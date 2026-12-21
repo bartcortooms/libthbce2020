@@ -1,9 +1,20 @@
 // A two-sided flow diagram: sources on the left, one central node, sinks on the right.
 // Band thickness is proportional to energy and both sides share one scale.
-import { h, s, tooltip } from './dom.js'
-import { n, signed } from './i18n.js'
+import { h, s, tooltip, narrow } from './dom.js'
+import { L, n, signed } from './i18n.js'
 
-export function sankey({ left, right, centre, unit, height = 430, label, digits = 0 }) {
+/** The same flows as two lists of bars on one scale, for a screen too narrow to letter a diagram. */
+function flowList({ left, right, unit, digits, leftTitle, rightTitle }) {
+  const top = Math.max(1e-9, ...[...left, ...right].map(item => item.value))
+  const rows = items => h('ul.chain', items.map(item => h('li',
+    h('span.name', item.label, item.delta !== undefined && Math.abs(item.delta) >= 0.5 * 10 ** -digits ? h('small', L('écart ', 'difference ') + signed(item.delta, digits) + ' ' + unit) : null),
+    h('span.bar', h('i', { style: { width: (100 * item.value / top) + '%', background: item.colour } })),
+    h('b', n(item.value, digits) + ' ' + unit))))
+  return h('div.flowList', h('h3', leftTitle ?? L('Ce qui entre', 'What comes in')), rows(left), h('h3', rightTitle ?? L('Ce qui sort', 'What goes out')), rows(right))
+}
+
+export function sankey({ left, right, centre, unit, height = 430, label, digits = 0, leftTitle, rightTitle }) {
+  if (narrow()) return flowList({ left, right, unit, digits, leftTitle, rightTitle })
   const width = 940, gap = 9, top = 14
   const sum = items => items.reduce((total, item) => total + item.value, 0)
   const total = Math.max(sum(left), sum(right), 1e-9)
