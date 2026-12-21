@@ -53,12 +53,20 @@ export function monthOf(hour) {
   while (month < 11 && hour >= monthStart(month + 1)) month++
   return month
 }
+// The method counts UTC rows. People read legal time: UTC+1 in winter, UTC+2 in summer (Annexe III §4.1.3.1).
+export const legalOffset = hour => hour >= 1896 && hour <= 7031 ? 2 : 1
+let precise = false
+/** At the method level a timestamp also carries the UTC hour and the row of the weather year. */
+export function setPreciseTime(value) { precise = value }
 export function stamp(hour, long = false) {
-  const month = monthOf(hour)
-  const day = 1 + Math.floor((hour - monthStart(month)) / 24)
+  const legal = (hour + legalOffset(hour)) % 8760
+  const month = monthOf(legal)
+  const day = 1 + Math.floor((legal - monthStart(month)) / 24)
   const names = long ? monthNames() : months()
   const date = lang === 'fr' ? (day === 1 ? '1er' : day) + ' ' + names[month] : day + ' ' + names[month]
-  return date + ' · ' + String(hour % 24).padStart(2, '0') + (lang === 'fr' ? ' h TU' : ':00 UTC')
+  const clock = lang === 'fr' ? (legal % 24) + ' h' : String(legal % 24).padStart(2, '0') + ':00'
+  const utc = precise && long ? (lang === 'fr' ? ' (' + String(hour % 24).padStart(2, '0') + ' h TU, ligne ' + hour + ')' : ' (' + String(hour % 24).padStart(2, '0') + ':00 UTC, row ' + hour + ')') : ''
+  return date + ' · ' + clock + utc
 }
 export function dayLabel(day) {
   const hour = day * 24

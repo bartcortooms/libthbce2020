@@ -1,7 +1,7 @@
 // The whole year at once. Pick a quantity, read its daily and seasonal rhythm, click an hour to explain it.
 import { h, tooltip, fill } from '../dom.js'
 import { L, n, signed, rich, months, monthStart, stamp, auto } from '../i18n.js'
-import { state, selectHour, setView } from '../store.js'
+import { state, selectHour, setView, on } from '../store.js'
 import { paintCarpet, hourAt, extent } from '../carpet.js'
 import { heat, cold, diverging, temperature, css } from '../color.js'
 import { monthBars } from '../charts.js'
@@ -130,8 +130,8 @@ function draw() {
 
   fill(root,
     h('header.vHead', h('div', h('h1', L('8 760 heures d’un seul regard', '8,760 hours at a glance')),
-      h('p.lede', rich(L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas. Une cellule, une heure simulée.',
-        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom. One cell, one simulated hour.'))))),
+      h('p.lede', rich(L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas, en temps universel. Une cellule, une heure simulée.',
+        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom, in universal time. One cell, one simulated hour.'))))),
     h('section.plate',
       h('div.carpetBar', select,
         before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la référence', 'Difference from reference')) : null,
@@ -149,6 +149,9 @@ function draw() {
       monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : référence épinglée.', 'Pale bar: pinned reference.')) : null))
   draw.place = place
 }
+
+// An experiment opens the carpet on the series it is about, as a difference from its reference.
+on('lessonView', lesson => { if (lesson.show) { choice = lesson.show; delta = true } })
 
 export function render(target) { root = target; draw() }
 export function hour() { draw.place?.() }

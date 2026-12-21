@@ -1,6 +1,6 @@
 // Th-D: the same house in a hotter year with cooling switched off. Which hours count, and why.
 import { h, s, tooltip, fill } from '../dom.js'
-import { L, n, signed, rich, p, stamp, months, monthStart, dayLabel } from '../i18n.js'
+import { L, n, signed, rich, p, stamp, months, monthStart, dayLabel, legalOffset } from '../i18n.js'
 import { state, observation, selectHour, peak } from '../store.js'
 import { linear, ticks, linePath, legend, monthBars } from '../charts.js'
 import { computed } from '../chrome.js'
@@ -97,7 +97,7 @@ function zoom(curves) {
   for (let index = 0; index < count; index++) {
     if (excess[index] > 0) svg.append(s('rect', { x: x(index) - band * 0.42, y: y(felt[index]), width: band * 0.84, height: Math.max(0.5, y(limit[index]) - y(felt[index])), fill: hot, opacity: .85, rx: 1.5 }))
     if (index % 24 === 0) svg.append(s('text.axis', { x: x(index) - band / 2 + 4, y: low + 17 }, dayLabel(Math.floor((from + index) / 24))))
-    if (index % 6 === 0 && index % 24) svg.append(s('text.axis', { x: x(index), y: low + 17, 'text-anchor': 'middle' }, (index % 24) + ' h'))
+    if (index % 6 === 0 && index % 24) svg.append(s('text.axis', { x: x(index), y: low + 17, 'text-anchor': 'middle' }, ((index + legalOffset(from + index)) % 24) + ' h'))
   }
   svg.append(s('path.line', { d: linePath(outside, x, y), stroke: cool }), s('path.line.dashed', { d: linePath(limit, x, y), stroke: limitInk }),
     s('path.line.thick', { d: linePath(felt, x, y), stroke: line }))

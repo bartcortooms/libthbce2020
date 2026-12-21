@@ -2,7 +2,7 @@
 
 Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
 
-The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Take the tour, try an experiment or go straight to the house. Reopen the guide with **Start**.
+The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose, and the opening card says why. Take the tour, ask **Que changer ? · What to change?**, or go straight to the house. The **Guide** menu in the header holds the tour, the experiments, the search for what to change, saved studies and the glossary.
 
 Select an indicator to inspect its calculation. For example, open Bbio to see the weighted needs and DH to explore overheating episodes. Select the weather label to check the source, assumptions and validation limits.
 
@@ -12,10 +12,10 @@ The house is recalculated in a web worker a moment after each change. There is n
 
 | Area | What it holds |
 | --- | --- |
-| Indicator strip | Bbio, DH, Cep, Cep,nr and annual final energy. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. With a pinned reference, a dot marks the earlier value and the difference is printed. |
+| Indicator strip | Bbio, DH, Cep, Cep,nr and annual final energy. At the Discover level they carry plain names (fabric need, summer discomfort, primary energy, energy bought) with the acronym beside them, and Cep,nr is left out. Once the strip scrolls away, one compact line keeps the figures in sight. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. With a pinned reference, a dot marks the earlier value and the difference is printed. |
 | Left rail | House, year, balance, hour, summer, energy and comparison. |
-| Right panel | The declaration: geometry, equipment, envelope sliders, shape and windows, weather, reference and downloads. |
-| Bottom strip | The whole year as a 365 × 24 carpet of outdoor temperature or needs. Click or drag to choose an hour. The play button advances hour by hour. Shortcuts jump to the peak of heating, cooling, discomfort, grid purchase, hot water draw, tank charge or heat pump use. |
+| Right panel | The declaration: geometry, equipment, envelope, shape and windows, weather, reference and downloads. At the Discover level the envelope is set with named steps (wall insulation: low, usual, high, very high). From the Design level up it is set with U-values and permeability. |
+| Bottom strip | The whole year as a 365 × 24 carpet of outdoor temperature or needs. Click or drag to choose an hour. The play button advances hour by hour. Shortcuts jump to the peak of heating, cooling or discomfort, and from the Design level up to the peak of grid purchase, hot water draw, tank charge or heat pump use. The strip is hidden in the balance and comparison views, which do not use an hour. |
 
 ### Three reading levels
 
@@ -25,7 +25,11 @@ The house is recalculated in a web worker a moment after each change. There is n
 | **Concevoir** · Design | A designer comparing options | Adds breakdowns per element, signed balances, monthly charts and the tables behind each figure |
 | **Méthode** · Method | A thermal engineer studying Th-BCE 2020 | Adds the equations with the numbers of the selected hour, conductances, residuals, page references to the annexes and the raw records |
 
-Dotted terms open a glossary entry. **Glossaire** lists all of them.
+Below each view, a note says what the next levels add and switches to them. Dotted terms open a glossary entry. **Guide › Glossaire** lists all of them.
+
+### What to change?
+
+**Que changer ? · What to change?** tests about ten single changes on the current house: more insulation, triple glazing, a tighter or heavier construction, a smaller south window, more openable windows and, for the electric rectangle, shutters, heat recovery, a heat pump or photovoltaics. Each one reruns the whole year. The three with the largest effect on the indicator furthest above its ceiling come first, each with the indicators it worsens. **Essayer sur la maison · Try it on the house** applies the change and pins the earlier house as the reference. The search covers the example houses with the teaching weather.
 
 ## The seven views
 
@@ -89,7 +93,7 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings, a
 
 The site belongs to the house. The synthetic teaching years need no file. To use your own weather, choose CSV files under weather: the raw Th-BC file, and for an equipped house the Th-D file as well. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
-Hours are zero-based UTC rows of the weather year, starting at midnight on 1 January. Legal time, used by schedules and by the summer comfort limit, can differ.
+The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. The Method level adds the UTC hour and the row number. The year carpet keeps its rows in UTC.
 
 The panel offers three downloads: the declaration, the annual report with the pinned comparison, and the records of the selected hour. They omit the weather files. Reloading without a study link clears the results and the reference.
 

@@ -51,7 +51,7 @@ async function page(name, templateName, inline = '', prepare = style => style) {
 await page('lab', 'index')
 const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
 const embedded = await fonts()
-const viewStyles = await Promise.all(['guide', 'compare', 'trace', 'inspect'].map(name =>
+const viewStyles = await Promise.all(['guide', 'compare', 'trace', 'inspect', 'simple'].map(name =>
   readFile('examples/studio/' + name + '.css', 'utf8')))
 const licences = await Promise.all(['IBMPlexSans', 'SourceSerif4'].map(face =>
   readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')))

@@ -1,7 +1,7 @@
 // One hour of Th-B, laid open: three temperatures, five conductances and the powers that move them.
 import { replayBbio } from '../../../dist/index.js'
 import { h, s, tooltip, fill } from '../dom.js'
-import { L, n, signed, rich, p, stamp, dayLabel, auto } from '../i18n.js'
+import { L, n, signed, rich, p, stamp, dayLabel, auto, legalOffset } from '../i18n.js'
 import { state, observation, selectHour } from '../store.js'
 import { temperature, css, inkOn } from '../color.js'
 import { linear, ticks, linePath, signedBars, legend } from '../charts.js'
@@ -40,7 +40,7 @@ function dayChart() {
       const was = Math.max(before.heating[from + hour], before.cooling[from + hour])
       if (was > 0) svg.append(s('line.refStep', { x1: x(hour) - band * 0.36, x2: x(hour) + band * 0.36, y1: yp(was), y2: yp(was) }))
     }
-    if (hour % 3 === 0) svg.append(s('text.axis', { x: x(hour), y: low + 16, 'text-anchor': 'middle' }, hour + ' h'))
+    if (hour % 3 === 0) svg.append(s('text.axis', { x: x(hour), y: low + 16, 'text-anchor': 'middle' }, ((hour + legalOffset(from)) % 24) + ' h'))
   }
   svg.append(s('path.line.dashed', { d: linePath(free, x, y), stroke: neutral }),
     s('path.line', { d: linePath(outdoor, x, y), stroke: cool }),

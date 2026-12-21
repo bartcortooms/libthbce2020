@@ -1,6 +1,6 @@
 // Entry point of the Th-BCE studio. Each view explains one stage of the method on the same run.
 import { el, h } from './studio/dom.js'
-import { L, language, setLanguage } from './studio/i18n.js'
+import { L, language, setLanguage, setPreciseTime } from './studio/i18n.js'
 import { state, on, runNow } from './studio/store.js'
 import { restoreFromLink } from './studio/studies.js'
 import { renderBasis, renderWelcome, renderHeader, renderRail, renderGauges, renderNotice, renderLegal, refreshDrawer } from './studio/chrome.js'
@@ -20,6 +20,7 @@ const views = { house, year, balance, hour, summer, energy, compare }
 function renderView() {
   const root = el('view')
   root.dataset.view = state.view
+  document.body.dataset.view = state.view
   if (!state.run) {
     root.replaceChildren(h('div.loading', h('h1', L('Première année en cours de calcul…', 'Running the first year…')),
       h('p', L('8 760 heures, trois calculs. Quelques secondes.', '8,760 hours, three calculations. A few seconds.'))))
@@ -50,7 +51,11 @@ function everything() {
 }
 
 on('language', everything)
-on('level', () => { renderHeader(); views[state.view].level?.() })
+// The level changes the words of the frame as well as the depth of each view.
+on('level', () => {
+  setPreciseTime(state.level === 3)
+  renderHeader(); renderRail(); renderGauges(); renderNotice(); renderPanel(); renderTimeline(); renderView(); renderLegal()
+})
 on('view', () => {
   renderRail()
   renderView()
@@ -82,6 +87,7 @@ on('playing', updateTimeline)
 on('inputs', key => { renderNotice(); renderWelcome(); if (key === undefined) renderPanel() })
 
 document.body.dataset.level = state.level
+setPreciseTime(state.level === 3)
 setLanguage(language())
 everything()
 if (!restoreFromLink()) runNow()

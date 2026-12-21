@@ -46,9 +46,9 @@ export function renderTimeline() {
     selectHour(state.hour + step)
   })
   readout = h('strong')
-  const jump = (label, mode, key, title) => {
+  const jump = (label, mode, key, title, expert = false) => {
     const hour = peak(mode, key)
-    return hour === undefined ? null : h('button.chip', { type: 'button', title, onclick: () => selectHour(hour) }, label)
+    return hour === undefined ? null : h('button.chip' + (expert ? '.lv2' : ''), { type: 'button', title, onclick: () => selectHour(hour) }, label)
   }
   const playButton = h('button.round', { type: 'button', id: 'playButton', onclick: () => play(!state.playing) })
   root.replaceChildren(
@@ -63,14 +63,14 @@ export function renderTimeline() {
     h('div.jumps',
       h('div.segment.small', [['outdoor', L('Extérieur', 'Outdoor')], ['needs', L('Besoins', 'Needs')]].map(([key, label]) =>
         h('button', { type: 'button', 'aria-pressed': String(variable === key), onclick: () => { variable = key; renderTimeline() } }, label))),
-      h('div.chips', h('small', L('Aller au pic de', 'Jump to peak')),
+      h('div.chips', h('small', state.level === 1 ? L('Aller à l’heure du plus fort', 'Jump to the hour of most') : L('Aller au pic de', 'Jump to peak')),
         jump(L('chauffage', 'heating'), 'bbio', 'heating', L('Plus fort besoin de chauffage Th-B', 'Largest Th-B heating need')),
         jump(L('froid', 'cooling'), 'bbio', 'cooling', L('Plus fort besoin de refroidissement Th-B', 'Largest Th-B cooling need')),
         jump(L('inconfort', 'discomfort'), 'comfort', 'excess', L('Heure la plus inconfortable Th-D', 'Most uncomfortable Th-D hour')),
-        jump(L('réseau', 'grid'), 'energy', 'electricity', L('Plus fort appel au réseau électrique Th-C', 'Largest Th-C grid electricity draw')),
-        jump(L('puisage', 'hot water'), 'energy', 'water', L('Plus fort puisage d’eau chaude', 'Largest hot water draw')),
-        jump(L('charge ballon', 'tank charge'), 'energy', 'charge', L('Plus forte charge du ballon', 'Largest tank charge')),
-        jump(L('PAC', 'heat pump'), 'energy', 'compressor', L('Plus forte consommation de la pompe à chaleur', 'Largest heat pump consumption')))))
+        jump(L('réseau', 'grid'), 'energy', 'electricity', L('Plus fort appel au réseau électrique Th-C', 'Largest Th-C grid electricity draw'), true),
+        jump(L('puisage', 'hot water'), 'energy', 'water', L('Plus fort puisage d’eau chaude', 'Largest hot water draw'), true),
+        jump(L('charge ballon', 'tank charge'), 'energy', 'charge', L('Plus forte charge du ballon', 'Largest tank charge'), true),
+        jump(L('PAC', 'heat pump'), 'energy', 'compressor', L('Plus forte consommation de la pompe à chaleur', 'Largest heat pump consumption'), true))))
   paint()
   updateTimeline()
 }

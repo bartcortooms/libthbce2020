@@ -90,7 +90,16 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ type: 'day', day, run: data.run, rows })
       return
     }
-    if (data.type !== 'run') throw new TypeError('Expected a run or a day request.')
+    if (data.type === 'probe') {
+      // A quick annual run of a candidate change: indicators only, no hourly records.
+      const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
+      const report = await simulate(compile(data.house, climate), {})
+      const values = {}
+      for (const key of ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']) if (report[key]?.status === 'computed') values[key] = report[key].value
+      self.postMessage({ type: 'probe', token: data.token, id: data.id, values })
+      return
+    }
+    if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
     const study = compile(house, climate)
@@ -103,6 +112,6 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ type: 'result', run: data.run, shell: study.kind === 'bioclimatic', report, curves },
     Object.values(curves).flatMap(mode => Object.values(mode).map(values => values.buffer)))
   } catch (error) {
-    self.postMessage({ type: 'error', run: data.run, message: error instanceof Error ? error.message : String(error) })
+    self.postMessage({ type: 'error', run: data.run, token: data.token, id: data.id, message: error instanceof Error ? error.message : String(error) })
   }
 }
