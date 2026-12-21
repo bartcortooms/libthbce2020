@@ -16,6 +16,7 @@ let study
 const french = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
   GROUP: ({ zones: [zone] }) => `Surface habitable ${n(zone.groups[0].area, 2)} m², volume ${n(zone.groups[0].volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`,
+  PERMEABILITY_SAMPLING: ({ zones: [zone] }) => `Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3), soit ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²).`,
   FAR_MASKS_UNIFORM: () => 'Masques lointains de même hauteur sur tout l’horizon.',
   OPAQUE: () => 'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',

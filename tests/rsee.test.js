@@ -282,6 +282,11 @@ describe('reading an RE2020 study file', () => {
     expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 5 })
     expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'direction-unknown', fields: ['Groupe/Entree_Air_Collection'] })
     expect(flags.unrecognised).toEqual([])
+    // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2, by the engine and here.
+    const sampled = importRsee(syntheticRsee().replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'))
+    expect(sampled.declaration.building.zones[0].effectiveQ4PaSurf).toBeCloseTo(0.72, 12)
+    expect(sampled.report.mapped.find(note => note.code === 'PERMEABILITY_SAMPLING').effect).toBe('none')
+    expect(importRsee(syntheticRsee()).report.mapped.map(note => note.code)).not.toContain('PERMEABILITY_SAMPLING')
     // Annexe III Tableau 22: a house is through-ventilated in winter whatever the file says.
     const closed = importRsee(syntheticRsee().replace('<Is_Traversant>1</Is_Traversant>', '<Is_Traversant>0</Is_Traversant>'))
     expect(closed.declaration.building.zones[0].infiltrationGeometry.winterTraversant).toBe(true)

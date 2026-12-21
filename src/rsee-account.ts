@@ -31,6 +31,7 @@ export const effects = {
   SITE: none, GROUP: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
   NEAR_MASKS: none, BRIDGES: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
+  PERMEABILITY_SAMPLING: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
   ALTITUDE_CLASS: none,
   // The 36 heights are equal: their order cannot matter.
@@ -197,7 +198,6 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
   // An entered permeability with no works outstanding, and an entered opening ratio.
   ...neutral('Permeabilite/Valeur_Saisie_Defaut_Q4PaSurf', '1', { 0: 'PERMEABILITY_FLAGS' }),
   ...neutral('Permeabilite/id_travaux_supplementaires', '0', { 1: 'PERMEABILITY_FLAGS' }),
-  ...neutral('Permeabilite/id_echantillonnage_permea', '1', { 0: 'PERMEABILITY_FLAGS' }),
   ...neutral('Baie/Valeur_Saisie_Defaut_Rouvmax', '1', { 0: 'OPENING_RATIO_DEFAULT' })
 ])
 
