@@ -87,10 +87,10 @@ function facts(item, row) {
   const periodLabel = periods().find(([id]) => id === period)[1]
   const summary = h('dl.partFacts',
     fact(wall ? L('Surface opaque', 'Opaque area') : L('Surface', 'Area'), n(item.areaM2, 2) + ' m²'),
-    fact(L('Pertes · ', 'Losses · ') + periodLabel.toLowerCase(), quantity(item.kWh, 'kWh')),
+    // Where the budget counts the windows together, a single window has no loss of its own: say so instead of a dash.
+    fact(L('Pertes · ', 'Losses · ') + periodLabel.toLowerCase(), item.grouped ? L('comptées avec les autres baies', 'counted with the other windows') : quantity(item.kWh, 'kWh')),
     item.u !== undefined && fact(item.protectedU !== undefined ? L('U sans volet', 'U without shutter') : 'U', n(item.u, 2) + ' W/(m²·K)'),
     item.protectedU !== undefined && fact(L('U volet fermé', 'U with shutter'), n(item.protectedU, 2) + ' W/(m²·K)'))
-  if (item.grouped) summary.append(fact(L('Pertes', 'Losses'), L('Groupées', 'Grouped')))
   if (state.level === 1) return [summary]
   if (!item.bays?.length) return [summary, h('p.hint', wall
     ? L('Ce mur ne comporte aucune baie.', 'This wall has no windows.')
