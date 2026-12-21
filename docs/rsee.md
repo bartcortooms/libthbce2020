@@ -1,6 +1,6 @@
 # Open a study exported by an RE2020 tool
 
-French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one single-family house from such a file and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out. It also returns the results the tool wrote in the file, so that both can be shown side by side.
+French RE2020 software exports a study as an RSEE file (*récapitulatif standardisé d'étude énergétique et environnementale*), in XML. `importRsee` reads one single-family house from such a file and returns a [`BioclimaticDeclaration`](api.md) for the Th-B calculation, with a report of what it kept, approximated and left out, and a statement of what a comparison with the file's results can show. It also returns the results the tool wrote in the file, so that both can be shown side by side.
 
 The import covers the envelope only. Installed equipment is not imported, so the result is Bbio and the heating, cooling and lighting needs. Cep, Cep,nr and DH need the installation and cannot be computed from an imported study.
 
@@ -41,7 +41,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `SEVERAL_ZONES`, `SEVERAL_GROUPS`, `SEVERAL_DWELLINGS` | More than one zone, group or dwelling |
 | `UNSUPPORTED_ELEMENT` | A solarised buffer space, an overseas department, a zone at 15 m or more, or an unknown surface type |
 
-The report has four lists of notes, each with a stable `code`, an English `message` and a `count` when it concerns elements. `fileResults` holds the tool's own Bbio, Bbio_max, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
+The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, Bbio_max, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
 ## What is kept
 
@@ -49,25 +49,87 @@ The report has four lists of notes, each with a stable `code`, an English `messa
 | --- | --- |
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
-| Habitable area, volume, daily inertia, Q4Pa-surf, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
+| Q4Pa-surf | Kept as entered. A value marked as a default, as measured by sampling or as measured before remaining works is reported: the method changes such a value (§5.6.3.3.3) and the import does not |
+| Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
 | Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed |
 | Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
-| Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class |
+| Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class. The flag for bays of rooms with passing occupancy is reported and not applied |
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
-| Horizon masks | Approximated: the 36 heights are taken in file order as the sectors of Annexe III Figure 10 |
+| Horizon masks | Approximated: the 36 heights are taken in file order as the sectors of Annexe III Figure 10. A horizon of one height all round is exact |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
 | Venetian blinds, a second protection, slat matrices | Dropped. The bay is carried without that protection |
-| Deciduous and vertical distant masks | Dropped. The surface receives more sun |
-| Sequential and annual inertia, lighting records | Dropped. This Th-B route does not use them |
-| Generators, emitters, hot water, ventilation units, ducts, photovoltaics | Dropped |
-| Bbio_max | Not recomputed: the engine input holds no permit date. The file's value is reported |
-| Names, descriptions, parties, life-cycle data | Dropped |
+| Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
+| Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
+| Air inlets, ceiling fans | Dropped, with an effect which is not established |
+| Sequential and annual inertia | Dropped. Th-B does not use them (§5.21.3) |
+| Lighting records | Dropped. The lighting need of a house comes from daylight and the conventional installation |
+| Generators, emitters, hot water, ventilation units, ducts, photovoltaics | Dropped. Bbio uses the conventional ventilation and emitter of the method (§6.1.3, §8.1.3.1.1) |
+| Bbio_max | Not recomputed. The file's value is reported |
+| Names, descriptions, comments, dates, parties, life-cycle data | Dropped |
 
 Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 19 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
+
+## What the report guarantees
+
+A study file holds several thousand values and the import uses a few hundred. The report accounts for all of them, so that a field the importer does not know cannot go unnoticed.
+
+Every element of the engine input is reached through one accessor, which records what it hands out. After the import, the tree of the imported building and of the data shared by all buildings is walked, and each element falls in one of three classes:
+
+| Class | Meaning | Where it shows |
+| --- | --- | --- |
+| Read | The import asked for it | `coverage.read` |
+| Known and unused | Listed in the importer's inventory with the reason it is left out, or part of a record dropped as a whole | `coverage.unused`, and a note with the reason |
+| Unrecognised | Neither | `coverage.unrecognised`, and one entry of `unrecognised` per name, with a count |
+
+`unrecognised` also lists XML attributes, which no known engine input has, and values of enumerated fields that the importer does not know: `{ kind: 'value', name: 'Baie/Type_Baie=0', count: 5 }`. Only short codes are quoted, never free text. Where carrying on would be meaningless, for example an unknown surface type, the import refuses instead.
+
+The count of what was read is recorded by the accessor, not kept by hand. A field added to a later edition of the engine input is therefore unrecognised until someone reads it or adds it to the inventory with a reason. The other buildings of the file, the results and the parts outside the engine input are not examined. The fields inside a record which is dropped as a whole, such as a generator or a bay facing an unheated space, are not examined one by one.
+
+Some unused fields are accepted only at the value which changes nothing, such as a bay of an ordinary room or a group which is not a hall. Another value is reported as unrecognised.
+
+### Effect of each line
+
+Every note says what it can do to the Th-B results:
+
+| `effect` | Meaning |
+| --- | --- |
+| `none` | Cannot change Bbio or the heating, cooling and lighting needs. The Th-B calculation does not use the value, or the import carries it exactly |
+| `direction-known` | Changes them, and `direction` says which need is `higher` or `lower` here than in the file's engine |
+| `direction-unknown` | Can change them, and the direction was not established from the method |
+
+The class follows from what the method and this calculation consume. When that could not be settled the line is `direction-unknown`. Unrecognised content is always `direction-unknown`. The codes and their classes are one table in [`rsee-account.ts`](../src/rsee-account.ts), and a code without a class does not compile.
+
+| Direction known | Here, against the file's engine |
+| --- | --- |
+| `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
+| `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
+
+Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices, air inlets, ceiling fans, an airtightness marked as default, as measured by sampling or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+
+### The verdict
+
+`report.verdict` turns the lists into one statement about the comparison with the file's results:
+
+```js
+const { verdict } = report
+verdict.complete      // true when nothing in the file is computed differently
+verdict.differences   // the lines whose effect is not 'none', with their direction
+verdict.assumed       // values the file does not hold and which can change a result
+verdict.weather       // { climateZone, altitudeM } of the conventional year to compare with
+verdict.message
+```
+
+- When `complete` is true: "Every input of this file which enters the Th-B calculation was read. With the conventional Th-BC year of zone H1c at 100 m, a difference from the file's results is a difference between the two calculations."
+- Otherwise: "4 things in this file are not computed as the file's engine computes them, so a difference from its results is expected, also with the conventional Th-BC year of zone H1c at 100 m." `differences` lists them.
+
+`complete` means that no approximated, dropped or unrecognised line can change a Th-B result. It does not mean that the two results are equal: [the comparison below](#agreement-with-the-official-engine) lists the differences between the two calculations that are known. The starting state is in `assumed` and does not make a file incomplete, since no file holds it. The verdict always assumes the conventional weather year. With any other weather the two results cannot be compared at all.
+
+On the real files examined, nothing is unrecognised. Of about 190 engine cases, all but five are complete: four have air inlets and one opens its windows automatically. None of the 15 real houses is complete: all have automatic shutters without settings, air inlets and bays marked for rooms with passing occupancy.
 
 ## Automatic shutters
 
@@ -75,8 +137,8 @@ Annexe III §5.9 closes an automatically managed shutter from a matrix of closur
 
 The engine input has optional fields for them (`Eclim_Auto`, `Temp_Op_Limh_Auto`, `Temp_Op_Limb_Auto`, and `Vvent_Lim_Auto` for the wind limit of an exterior roller blind). The importer reads them, with the clock type (`Type_Horl`, and `M_Horl_Jour` for a clock with set hours) and the presence detector of the manual override (`Detec_Pres`). The 15 real houses examined below leave the settings out. The method then cannot be followed from the file alone, and the importer does not guess:
 
-- Without settings, an automatic shutter is carried as a manual motorised one and reported under `AUTOMATIC_PROTECTION`. The Bbio is then an upper estimate.
-- Pass the settings of the installed controller to compute it as automatic. They are reported under `AUTOMATIC_SETTINGS_SUPPLIED` and listed in the declaration's assumptions.
+- Without settings, an automatic shutter is carried as a manual motorised one and reported under `AUTOMATIC_PROTECTION`. The Bbio is then an upper estimate, and the verdict says that heating and cooling are higher than in the file.
+- Pass the settings of the installed controller to compute it as automatic. They are reported under `AUTOMATIC_SETTINGS_SUPPLIED` and listed in the declaration's assumptions. The verdict keeps them as a difference of unknown direction, since they are not the file's.
 
 ```js
 const { declaration, report } = importRsee(xml, { building: house.position,
@@ -85,13 +147,17 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
-Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. A year which starts between the two limits and needs the branch before the temperature has left the band stops with an error, since the method gives no starting branch.
+Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. A year which starts between the two limits and needs the branch before the temperature has left the band stops with an error, since the method gives no starting branch. This reading is recorded as AMB-083 in [choices-envelope.md](choices-envelope.md).
 
 ## In the Atelier
 
 At the method level, choose **JSON personnalisé · Custom JSON** in the house list, then pick the XML file under **Ouvrir une étude RE2020 · Open an RE2020 study**. The file is read in the browser and is not uploaded. The page lists the buildings, imports the chosen house and shows the report. Once the run ends it shows the file's Bbio and needs next to the computed ones.
 
-The Atelier's built-in weather is not the conventional year the tool used. The two columns can only be compared after loading the Th-BC file of the climate zone. The house view shows losses by element but no drawing, since the file holds no geometry. Lessons, levers and experiments that reshape a compact house do not apply to an imported one.
+Under that table the page gives the verdict as one statement. With the Atelier's built-in weather it says that the two columns are not comparable and which Th-BC file to load. With the conventional year loaded it says either that a difference is a difference between the two calculations, or how many things are computed differently, and lists them with their direction. Each line of the report carries its effect, and unrecognised content is listed first.
+
+When the house has automatic shutters and the file holds no controller settings, the page asks for the illuminance threshold and the two temperature limits and imports again with them. The fields start empty and nothing is applied until the visitor asks. The page offers 20 000 lux, 26 °C and 25 °C as a suggestion to accept: values found by matching a daylight figure printed in real files, which come from neither the method nor the files and are not a regulatory value. The verdict then lists the supplied settings in place of the manual approximation. An exterior roller blind stays approximated until its wind limit is given too.
+
+The house view shows losses by element but no drawing, since the file holds no geometry. Lessons, levers and experiments that reshape a compact house do not apply to an imported one.
 
 ## Agreement with the official engine
 
