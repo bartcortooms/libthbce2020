@@ -1,6 +1,8 @@
 import { h, el } from './dom.js'
 import { L, n } from './i18n.js'
+import { distancesToMaxima } from '../../dist/index.js'
 import { state, setView, selectHour, peak, on } from './store.js'
+import { defaults } from './model.js'
 
 let step = -1
 let welcome = true
@@ -41,7 +43,7 @@ export function showStart() {
 on('inputs', leave)
 on('reference', leave)
 
-export function guide(experiments) {
+export function guide(experiments, levers) {
   const root = el('welcome')
   if (!welcome || state.lesson) return root.replaceChildren()
   const stops = tour().filter(([view]) => !state.run?.shell || !['summer', 'energy'].includes(view))
@@ -59,10 +61,14 @@ export function guide(experiments) {
   const actions = h('div.startActions')
   const box = h('aside.startGuide')
   if (step < 0) {
-    box.append(h('strong', L('Par où commencer ?', 'Where to start?')))
-    actions.append(button(L('Suivre la visite', 'Take a tour'), () => go(0), 'primary'),
-      button(L('Tester une idée', 'Try an experiment'), experiments),
-      button(L('Étudier la maison', 'Study the house'), leave, 'link'))
+    const over = state.run ? Object.values(distancesToMaxima(state.run.report)).some(item => item?.above) : false
+    const untouched = Object.keys(defaults).every(key => state.inputs[key] === defaults[key])
+    box.append(h('div', h('strong', untouched && over ? L('Une maison d’étude, volontairement imparfaite', 'A teaching house, imperfect on purpose') : L('Par où commencer ?', 'Where to start?')),
+      untouched && over ? h('p', L('Cette maison de 76 m² est chauffée par des panneaux électriques et calculée avec une météo inventée, qui comporte une canicule. Elle dépasse les plafonds de la RE2020 : c’est le point de départ. Voyez d’où viennent ces chiffres, puis cherchez ce qui la rapproche des plafonds.',
+        'This 76 m² house is heated by electric panels and calculated with invented weather that includes a heatwave. It exceeds the RE2020 ceilings: that is the starting point. See where the figures come from, then look for what brings it closer to the ceilings.')) : null))
+    actions.append(button(L('Suivre la visite', 'Take the tour'), () => go(0), 'primary'),
+      button(L('Que changer ?', 'What to change?'), levers),
+      button(L('Explorer librement', 'Explore freely'), leave, 'link'))
   } else {
     const [, title, description] = stops[step]
     box.append(h('div', h('strong', (step + 1) + ' / ' + stops.length + ' · ' + title), h('p', description)))
