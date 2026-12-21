@@ -206,11 +206,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 #panel .row button:hover:not(:disabled) { border-color: var(--sourdine); }
 #panel .files { display: grid; gap: 8px; }
 #panel .files label { display: grid; gap: 6px; }
-#panel small.caveat { display: block; margin: 6px 0 0 17px; color: var(--sourdine); }
 #panel .field.mode { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #panel .field.mode > span { font-size: 13.5px; color: var(--sourdine); }
-.refLine { font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
-.refLine i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--encre); flex: none; }
 #error { font: 14px/1.45 var(--texte); color: var(--trop); white-space: pre-wrap; }
 #error:empty { display: none; }
 

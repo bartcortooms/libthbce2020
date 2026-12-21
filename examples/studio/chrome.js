@@ -6,7 +6,7 @@ import { L, language, setLanguage, n, signed, rich } from './i18n.js'
 import { state, on, emit, views, setLevel, setView, setInputs, setReference, pin, selectHour } from './store.js'
 import { define, termKeys } from './glossary.js'
 import { lessons } from './lessons.js'
-import { intro, evidence } from './guide.js'
+import { intro, evidence, changes } from './guide.js'
 import { studiesContent } from './studies.js'
 import { traceContent } from './trace.js'
 import { leversContent } from './levers.js'
@@ -33,7 +33,7 @@ export function renderHeader() {
       onclick: () => { setLanguage(code); emit('language') } }, code.toUpperCase())))
   el('top').replaceChildren(
     h('div.brand', mark(), h('div', h('strong', 'Atelier Th-BCE'), h('span#brandNote'))),
-    h('div.tools', h('button.quiet', { type: 'button', onclick: () => openDrawer('studies') }, L('Enregistrer ou partager', 'Save or share')),
+    h('div.tools', h('button.quiet', { type: 'button', onclick: () => openDrawer('studies') }, L('Enregistrer', 'Save'), h('span.wide', L(' ou partager', ' or share'))),
       h('button.quiet', { type: 'button', onclick: () => openDrawer('glossary') }, L('Glossaire', 'Glossary')), segment, tongue))
   renderClimate()
   const edit = el('edit')
@@ -83,6 +83,7 @@ export function renderGauges() {
   const meta = indicators()
   const shown = shownKeys(run)
   const way = delta => delta < 0 ? 'down' : delta > 0 ? 'up' : 'same'
+  const edited = changes().length > 0
   const cards = shown.map(key => {
     const { name, short, unit, digits, judges } = meta[key]
     const measure = report[key]
@@ -99,22 +100,28 @@ export function renderGauges() {
     const tone = limit ? (limit.above ? 'over' : 'good') : 'plain'
     const bar = h('div.gBar', { 'aria-hidden': 'true' },
       h('i.fill', { style: { width: pct(measure.value) } }),
-      key === 'dh' && limit ? h('i.low', { style: { left: pct(350) }, title: '350 °C·h' }) : null,
+      key === 'dh' && limit ? h('i.low', { style: { left: pct(350) }, title: L('Seuil de confort : 350 °C·h', 'Comfort threshold: 350 °C·h') }) : null,
       limit ? h('i.max', { style: { left: pct(limit.maximum) } }) : null,
       before !== undefined ? h('i.ref', { style: { left: pct(before) } }) : null)
+    // The verdict in a word, then the distance to the ceiling. Nobody should have to read a bar to know.
     const verdict = limit
-      ? h('p.verdict', L('plafond ', 'ceiling ') + n(limit.maximum, digits) + ' · ', h('b', limit.above
-        ? L('dépassé de ', 'exceeded by ') + n(-limit.headroom, digits) : L('marge de ', 'headroom ') + n(limit.headroom, digits)))
+      ? h('p.verdict', h('b', limit.above ? L('Dépassé', 'Exceeded') : L('Respecté', 'Respected')), ' · ' + (limit.above
+        ? n(-limit.headroom, digits) + L(' au-dessus du plafond de ', ' above the ceiling of ') : n(limit.headroom, digits) + L(' sous le plafond de ', ' under the ceiling of ')) + n(limit.maximum, digits))
       : h('p.verdict', L('sans plafond', 'no ceiling'))
-    const delta = before !== undefined && deltas[key]
-      ? h('p.delta', { 'data-way': way(deltas[key].delta) }, 'Δ ' + signed(deltas[key].delta, digits), h('span', L(' · avant ', ' · before ') + n(before, digits)))
-      : null
+    // DH has a second threshold: under it the summer counts as comfortable, between the two it is allowed but hot.
+    const comfort = key === 'dh' && limit ? h('p.zone', measure.value <= 350 ? L('Sous le seuil de confort de 350 : été jugé confortable.', 'Under the comfort threshold of 350: summer counts as comfortable.')
+      : limit.above ? null : L('Au-dessus du seuil de confort de 350 : admis, mais l’été reste chaud.', 'Above the comfort threshold of 350: allowed, but summer stays hot.')) : null
+    const moved = before !== undefined && deltas[key] ? deltas[key].delta : undefined
+    const still = moved !== undefined && Math.abs(moved) < 0.5 * 10 ** -digits
+    const delta = moved === undefined || (still && !edited) ? null
+      : h('p.delta', { 'data-way': still ? 'same' : way(moved) }, still ? L('Inchangé', 'Unchanged') : h('b', signed(moved, digits)),
+        h('span', (still ? '' : L(' depuis la maison de départ', ' since the starting house')) + L(' (avant : ', ' (before: ') + n(before, digits) + ')'))
     return h('article.gauge', { 'data-tone': tone, tabindex: 0, role: 'button',
       'aria-label': fullName(meta[key]) + ' ' + n(measure.value, digits) + ' ' + unit + ' · ' + L('Voir le calcul', 'See the calculation'),
       onclick: () => openDrawer('trace', key),
       onkeydown: event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); openDrawer('trace', key) } } },
     head, h('p.judges', judges),
-    h('strong', n(measure.value, digits), h('small', ' ' + unit)), bar, verdict, delta,
+    h('strong', n(measure.value, digits), h('small', ' ' + unit)), bar, verdict, comfort, delta,
     h('span.open', { 'aria-hidden': 'true' }, h('span', L('Voir le calcul', 'See the calculation')), ' ›'))
   })
   if (run.shell && computed(report.bbio)) {
@@ -132,7 +139,7 @@ export function renderGauges() {
     const before = computed(reference?.[key]) && deltas[key] ? deltas[key].delta : undefined
     return h('button', { type: 'button', tabindex: -1, 'data-tone': limit ? (limit.above ? 'over' : 'good') : 'plain', onclick: () => openDrawer('trace', key) },
       h('span', key === 'finalEnergy' ? L('Achats', 'Bought') : short), h('b', n(report[key].value, digits)), limit ? h('i', limit.above ? '▲' : '✓') : null,
-      before !== undefined && Math.abs(before) >= 0.5 * 10 ** -digits ? h('em', { 'data-way': way(before) }, 'Δ ' + signed(before, digits)) : null)
+      before !== undefined && Math.abs(before) >= 0.5 * 10 ** -digits ? h('em', { 'data-way': way(before) }, signed(before, digits)) : null)
   })))
   checkMini()
 }

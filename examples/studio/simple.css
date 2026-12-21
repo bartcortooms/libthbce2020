@@ -16,17 +16,21 @@
 .gauge > strong { font-size: clamp(22px, 2.1vw, 30px); transition: opacity .15s; }
 .gauge > strong small { font-size: 12.5px; font-weight: 450; color: var(--sourdine); letter-spacing: 0; }
 #gauges[data-busy="true"] .gauge > strong { opacity: .4; }
-.gauge .verdict, .gauge .delta { display: inline; white-space: normal; line-height: 1.35; font-size: 12.5px; }
-.gauge .verdict { color: var(--sourdine); }
-.gauge .delta { margin-left: 10px; }
-.gauge .delta span { font-weight: 400; color: var(--sourdine); }
+.gauge .verdict, .gauge .delta, .gauge .zone { white-space: normal; line-height: 1.35; font-size: 12.5px; }
+.gauge .verdict { color: var(--sourdine); margin-top: 0; }
+.gauge .zone { color: var(--sourdine); }
+/* What the reader's changes did to this figure: its own line, under the verdict it may have changed. */
+.gauge .delta { margin-top: 5px; padding-top: 5px; border-top: 1px dotted var(--trait); font-weight: 400; color: var(--sourdine); }
+.gauge .delta b { font-weight: 650; font-size: 13.5px; }
+.gauge .delta[data-way="down"] b { color: var(--bien); }
+.gauge .delta[data-way="up"] b { color: var(--trop); }
 .gBar { margin-bottom: 9px; }
 .open { position: absolute; right: 16px; top: 12px; font-size: 12.5px; color: var(--clair); white-space: nowrap; }
 .gauge:hover .open { text-decoration: underline; text-underline-offset: 3px; }
 @container (max-width: 260px) {
   .open span, .judges { display: none; }
   .gHead { padding-right: 14px; flex-direction: column; align-items: flex-start; gap: 0; }
-  .gauge .delta { display: block; margin: 0; }
+  .gauge .zone { display: none; }
 }
 
 #mini { position: sticky; top: 0; height: 0; z-index: 7; }
@@ -46,8 +50,22 @@
 .miniBar em[data-way="up"] { color: var(--trop); }
 
 /* The headline: the verdict in one sentence, and the two ways to act on it. The figures below are its evidence. */
-.intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; padding: 18px 30px 16px; background: var(--nuit); }
+.intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; padding: 18px 30px 16px; background: var(--nuit); }
 .intro > div:first-child { flex: 1 1 600px; }
+/* Which house the sentence is about: an example, described from its settings. */
+.about { margin-top: 6px; max-width: 86ch; font-size: 14px; line-height: 1.45; color: var(--sourdine); text-wrap: pretty; }
+.about b { font-weight: 600; color: var(--encre); }
+/* What the reader changed since the starting house. Each change can be taken back where it is named. */
+.ledger { flex: 1 1 100%; display: grid; gap: 7px; padding-top: 12px; border-top: 1px solid var(--trait-doux); }
+.ledger h2 { font: 600 13.5px/1.3 var(--ui); color: var(--encre); }
+.ledger ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.ledger li { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px; border: 1px solid #c5d5ea; border-radius: 4px; background: var(--teinte); font-size: 13.5px; line-height: 1.35; }
+.ledger li b { font-weight: 600; }
+.ledger li small { font-size: 12.5px; color: var(--sourdine); }
+.ledger li button { flex: none; border: 0; background: none; border-radius: 4px; padding: 3px 8px; font-size: 12px; color: var(--sourdine); }
+.ledger li button:hover { background: #fff; color: var(--trop); }
+.ledgerNote { font-size: 12.5px; line-height: 1.45; color: var(--sourdine); }
+.ledgerNote .link { font-size: inherit; }
 .intro h1 { font: 600 25px/1.2 var(--texte); letter-spacing: -.005em; text-wrap: pretty; }
 .introActs { display: flex; gap: 8px; flex-wrap: wrap; }
 .introActs .primary { padding: 9px 20px; font-size: 15.5px; }
@@ -115,6 +133,7 @@
 .control.choice { grid-template-columns: 1fr; gap: 5px; }
 .control.choice .segment { display: flex; }
 .control.choice .segment button { flex: 1; padding: 5px 4px; font-size: 13px; white-space: normal; line-height: 1.2; }
+#panel small.auto { margin-top: -6px; }
 #panel small.real { font-size: 12px; color: var(--sourdine); font-variant-numeric: tabular-nums; }
 .door { font-size: 13.5px; color: var(--sourdine); }
 #legal { max-width: 1280px; }
@@ -153,16 +172,33 @@
   body { overflow: auto; display: block; }
   #app { display: block; }
   #stage { overflow: visible; }
-  #top { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+  #top { flex-wrap: wrap; padding: 8px 12px; gap: 4px 6px; position: relative; }
+  /* Two lines instead of three: the language sits beside the name. */
+  #top .brand { padding-right: 84px; }
+  #top .tongue { position: absolute; right: 12px; top: 7px; }
+  #top .tools { width: 100%; justify-content: flex-start; flex-wrap: nowrap; }
+  #top .tools .segment:not(.tongue) { order: -1; margin-right: auto; }
+  #top .quiet .wide { display: none; }
+  /* Method drawings keep their lettering and scroll sideways inside their plate. */
+  .pipeline, .network { min-width: 640px; }
   #top .brand svg { width: 23px; height: 23px; }
   #top .brand strong { font-size: 17px; }
   #top .tools { gap: 5px; justify-content: flex-start; }
   #top .segment button, .quiet { font-size: 13px; padding: 6px 8px; }
-  #gauges { grid-auto-columns: minmax(118px, 1fr); overflow-x: auto; }
-  .gauge { padding: 9px 10px 10px; }
-  .gauge > strong { font-size: 21px; margin: 2px 0 6px; }
+  /* One figure per line: its name on the left, its value on the right, the verdict in words under the bar. */
+  #gauges { display: block; }
+  .gauge { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; padding: 10px 14px 11px; border-left: 0; border-top: 1px solid var(--trait-doux); container-type: normal; }
+  .gauge:first-child { border-top: 0; }
+  .gauge > * { grid-column: 1 / -1; }
+  .gauge .gHead { grid-column: 1; padding-right: 0; flex-wrap: wrap; gap: 0 8px; }
+  .gauge .judges { grid-column: 1; }
+  .gauge > strong { grid-column: 2; grid-row: 1 / span 2; font-size: 24px; margin: 0; text-align: right; white-space: nowrap; }
   .gauge > strong small { font-size: 11.5px; }
-  .gHead .name { font-size: 13.5px; }
+  .gauge .gBar { margin: 8px 0 7px; }
+  .gauge .open { display: none; }
+  body:not([data-level="1"]) .gauge .judges { display: none; }
+  .about { font-size: 13.5px; }
+  .ledger li { align-items: flex-start; }
   .intro { padding: 14px 14px 16px; }
   .intro h1 { font-size: 21px; }
   #tabs > h2 { font-size: 17px; }
@@ -198,3 +234,9 @@
 #panel { background: #fafbfc; }
 #panel .pHead h2 { font: 600 17px/1.25 var(--texte); }
 #panel h3 { color: var(--encre); }
+
+/* Flows as two lists, where a diagram would be too small to read. */
+.flowList { display: grid; gap: 8px; margin-top: 12px; }
+.flowList h3 { margin-top: 6px; color: var(--encre); }
+.flowList .chain .name small { display: block; }
+.chip { white-space: nowrap; }
