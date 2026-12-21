@@ -211,6 +211,7 @@
   #tabs { padding: 12px 10px 0; }
   .tabList button { flex: none; min-width: 0; padding: 8px 12px 9px; }
   .tabList button span { display: none; }
+  .tabList button strong em { display: none; }
   #alert { padding: 10px 14px; }
   #notice { padding: 14px 14px 0; }
   #view { padding: 18px 14px 8px; }
