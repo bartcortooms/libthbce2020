@@ -4,10 +4,10 @@
 import { h, clamp } from './dom.js'
 import { L, n, lower, language } from './i18n.js'
 import { state, change, undo, want, runOf, failureOf } from './store.js'
-import { declare, defaults, houses, systems, systemKeys, shutterSystems, isDrawn, isSection, siteText, siteOfDeclaration } from './model.js'
+import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText, siteOfDeclaration } from './model.js'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.js'
 import { climateNames } from './climates.js'
-import { steps, inertiaNames, changesBetween } from './changes.js'
+import { steps, inertiaNames, changesBetween, relevant, withGlass } from './changes.js'
 import { indicators, shownKeys } from './indicators.js'
 import { pair, move } from './parts.js'
 import { effect } from './effect.js'
@@ -37,6 +37,12 @@ export function lines(inputs) {
     value: symbol + ' = ' + n(inputs[key], 2) + ' ' + unit, note,
     options: named[key].map(([value, name]) => ({ patch: { [key]: value }, name, value: symbol + ' = ' + n(value, 2) + ' ' + unit })),
     exact: [{ key, label: symbol, unit, ...exact }] })
+  // The shutter stays the same behind another glazing: the closed value follows, and is shown beside the bare one.
+  const shutters = relevant('protectedU', inputs), behind = value => shutters ? L(' · volet fermé ', ' · shutter closed ') + n(value, 2) : ''
+  const glazing = line => ({ ...line, value: line.value + behind(inputs.protectedU), options: line.options.map(option => {
+    const patch = withGlass(inputs, option.patch.glass, state.start)
+    return { ...option, patch, more: shutters ? L('volet fermé : ', 'shutter closed: ') + n(patch.protectedU, 2) : '' }
+  }) })
   const groups = []
 
   const where = []
@@ -79,8 +85,8 @@ export function lines(inputs) {
     options: [0, 90, 180, 270].map(turn => ({ patch: { turn }, name: turn + '°', value: '' })) })
   building.push(stepped('wall', L('Isolation des murs', 'Wall insulation'), 'U', uUnit, { min: 0.08, max: 0.6, step: 0.01 }),
     stepped('roof', type === 'attic' ? L('Isolation du plafond', 'Ceiling insulation') : L('Isolation de la toiture', 'Roof insulation'), 'U', uUnit, { min: 0.06, max: 0.5, step: 0.01 }),
-    stepped('glass', L('Vitrage', 'Glazing'), 'Uw', uUnit, { min: 0.7, max: 3, step: 0.05 }))
-  if (type === 'rectangle' && shutterSystems.includes(inputs.system)) building.push({ id: 'protectedU', keys: ['protectedU'], label: L('Vitrage, volet fermé', 'Glazing, shutter closed'),
+    glazing(stepped('glass', L('Vitrage', 'Glazing'), 'Uw', uUnit, { min: 0.7, max: 3, step: 0.05 })))
+  if (shutters) building.push({ id: 'protectedU', keys: ['protectedU'], label: L('Vitrage, volet fermé', 'Glazing, shutter closed'),
     word: inputs.protectedU > inputs.glass ? L('volet moins isolant que la vitre nue', 'shutter worse than the bare window') : L('volet qui isole la nuit', 'shutter that insulates at night'),
     value: 'Uw = ' + n(inputs.protectedU, 2) + ' ' + uUnit, exact: [{ key: 'protectedU', label: L('Uw volet fermé', 'Uw shutter closed'), unit: uUnit, min: 0.6, max: 3, step: 0.02 }] })
   building.push({ id: 'bay', keys: ['bay'], label: drawn ? L('Baie du séjour', 'Living-room window') : L('Grande baie au sud', 'Large south window'), word: n(inputs.bay, 1) + ' m²',
@@ -139,7 +145,7 @@ function exactField({ key, label, unit, min, max, step, digits = 2 }, id) {
       input.value = value
       rounded = value === typed ? undefined : { key, value }
       said.textContent = rounded ? L('Retenu : ', 'Taken as: ') + n(value, digits) : ''
-      change({ [key]: value }, id)
+      change(key === 'glass' ? withGlass(state.inputs, value, state.start) : { [key]: value }, id)
     } })
   return h('label.exact', h('span', label), input, h('span', unit), h('small', L(`de ${n(min, digits)} à ${n(max, digits)}`, `from ${n(min, digits)} to ${n(max, digits)}`)), said)
 }
@@ -166,11 +172,14 @@ export function fiche(redraw, files) {
   const before = new Map(lines(state.start).flatMap(group => group[1]).map(line => [line.id, line]))
   const moved = changesBetween(state.start, state.inputs)
   const draw = line => {
-    const mine = moved.filter(item => line.keys.some(key => key in item.back))
-    const was = mine.length ? before.get(line.id) : undefined, open = openLine === line.id
+    // A line can change because another one did: the closed U with the glazing, the equipment with the house. It is
+    // marked, and taken back where the change was made.
+    const mine = moved.filter(item => line.keys.includes(item.key))
+    const changed = mine.length > 0 || moved.some(item => line.keys.some(key => key in item.back && state.start[key] !== state.inputs[key]))
+    const was = changed ? before.get(line.id) : undefined, open = openLine === line.id
     const toggle = () => { openLine = open ? undefined : line.id; foresee(); redraw() }
     const editable = line.options || line.exact || line.date
-    return h('li.entry', { id: 'line-' + line.id, 'data-changed': String(mine.length > 0), 'data-open': String(open) },
+    return h('li.entry', { id: 'line-' + line.id, 'data-changed': String(changed), 'data-open': String(open) },
       h('span.acts', mine.length ? h('button.link', { type: 'button', 'data-focus': 'undo-' + line.id, 'aria-label': L('Annuler : ', 'Undo: ') + line.label,
         onclick: () => undo(Object.assign({}, ...mine.map(item => item.back))) }, L('annuler', 'undo')) : null,
       line.file ? h('button.link', { type: 'button', onclick: files }, L('ouvrir', 'open')) : editable ? h('button.link', { type: 'button', 'aria-expanded': String(open), 'data-focus': 'line-' + line.id,

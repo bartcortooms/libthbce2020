@@ -23,13 +23,21 @@ export const fullName = item => item.name + ' (' + item.short + ')'
 export const shownKeys = run => run?.shell ? ['bbio'] : ['bbio', 'dh', 'cep']
 
 /**
- * One figure of a run with its ceiling, or undefined when it has no value. The energy figure carries two ceilings,
- * Cep and Cep,nr: `over` is true when either is exceeded, so a verdict never forgets the second.
+ * One figure of a run with its ceiling, or undefined when it has no value. The energy figure carries two ceilings:
+ * `nr` is Cep,nr with its own, and `over` is true when either is exceeded, so a verdict never forgets the second.
  */
 export function figure(run, key) {
   const measure = run?.report[key]
   if (!computed(measure)) return undefined
   const maxima = distancesToMaxima(run.report), limit = maxima[key]
-  const nr = key === 'cep' && maxima.cepNr?.above ? maxima.cepNr : undefined
-  return { key, value: measure.value, maximum: limit?.maximum, above: Boolean(limit?.above), nr, over: Boolean(limit?.above || nr) }
+  const second = key === 'cep' && computed(run.report.cepNr) && maxima.cepNr?.maximum !== undefined ? maxima.cepNr : undefined
+  const nr = second && { value: run.report.cepNr.value, maximum: second.maximum, above: Boolean(second.above) }
+  return { key, value: measure.value, maximum: limit?.maximum, above: Boolean(limit?.above), nr, over: Boolean(limit?.above || nr?.above) }
+}
+
+/** How near its ceiling a figure is, the nearer of the two for energy: 1 is the ceiling. Undefined without one. */
+export function pressure(item) {
+  if (!item?.maximum) return undefined
+  const own = item.value / item.maximum, second = item.nr?.maximum ? item.nr.value / item.nr.maximum : 0
+  return second > own ? { share: second, nr: true } : { share: own, nr: false }
 }

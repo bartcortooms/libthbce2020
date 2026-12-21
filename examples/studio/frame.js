@@ -8,7 +8,7 @@ import { indicators, shownKeys, figure } from './indicators.js'
 import { changesBetween } from './changes.js'
 import { chapters, annexes, goTo } from './sections.js'
 import { gaugeOf, move, pair } from './parts.js'
-import { filesContent } from './files.js'
+import { filesContent, leaveFiles } from './files.js'
 
 const mark = () => s('svg', { viewBox: '0 0 40 40', width: 26, height: 26, 'aria-hidden': 'true' },
   s('path', { d: 'M5 19 20 6l15 13v15H5z', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }),
@@ -102,6 +102,7 @@ export function openFiles() {
 }
 export const refreshFiles = () => { if (el('sheet').open) openFiles() }
 on('files', refreshFiles)
+el('sheet').addEventListener('close', leaveFiles)
 el('sheet').addEventListener('click', event => { if (event.target === el('sheet')) el('sheet').close() })
 
 // --- A dotted word opens its definition beside it ---

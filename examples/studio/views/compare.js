@@ -5,11 +5,12 @@ import { h, el } from '../dom.js'
 import { L, n } from '../i18n.js'
 import { state, change, want, runOf, failureOf, same, keep, discard, open, maxVersions } from '../store.js'
 import { systems } from '../model.js'
-import { changesBetween, caveats } from '../changes.js'
-import { indicators, shownKeys, figure } from '../indicators.js'
+import { changesBetween, caveats, relevant, withGlass } from '../changes.js'
+import { indicators, shownKeys, figure, pressure } from '../indicators.js'
 import { heading, row, note, move, pair, gaugeOf, against } from '../parts.js'
 import { tightest } from '../prose.js'
 import { lines } from '../fiche.js'
+import { effect } from '../effect.js'
 
 let sorted, asked = false
 
@@ -22,7 +23,10 @@ export function candidates(inputs) {
   const lower = (value, floor) => Math.max(floor, Math.round(value * 65) / 100)
   if (inputs.wall > 0.1) { const wall = lower(inputs.wall, 0.08); add(L('Mieux isoler les murs', 'Insulate the walls more'), u('U', inputs.wall, wall), { wall }) }
   if (inputs.roof > 0.08) { const roof = lower(inputs.roof, 0.06); add(L('Mieux isoler la toiture', 'Insulate the roof more'), u('U', inputs.roof, roof), { roof }) }
-  if (inputs.glass > 0.95) add(L('Passer au triple vitrage', 'Switch to triple glazing'), u('Uw', inputs.glass, 0.9), { glass: 0.9 })
+  if (inputs.glass > 0.95) {
+    const patch = withGlass(inputs, 0.9, state.start)
+    add(L('Passer au triple vitrage', 'Switch to triple glazing'), u('Uw', inputs.glass, 0.9) + (relevant('protectedU', inputs) ? L(', volet fermé ', ', shutter closed ') + n(inputs.protectedU, 2) + ' → ' + n(patch.protectedU, 2) : ''), patch)
+  }
   if (inputs.q4 > 0.3) add(L('Soigner l’étanchéité à l’air', 'Make the envelope more airtight'), 'Q4Pa-surf ' + n(inputs.q4, 2) + ' → ' + n(0.3, 1) + ' m³/(h·m²)', { q4: 0.3 })
   if (inputs.inertia < 5) { const inertia = Math.min(5, inputs.inertia + 2); add(L('Construire plus lourd', 'Build heavier'), L('classe d’inertie ', 'inertia class ') + inputs.inertia + ' → ' + inertia, { inertia }) }
   if (inputs.bay > 3) { const bay = Math.round(inputs.bay) / 2; add(L('Réduire la grande baie', 'Make the large window smaller'), n(inputs.bay, 1) + ' → ' + n(bay, 1) + ' m²', { bay }) }
@@ -46,7 +50,7 @@ export function search(force = false) {
 
 /** The figure to rank by when the reader has not chosen: the one nearest its ceiling, or furthest above. */
 function pressing(run, keys) {
-  const ratio = key => { const item = figure(run, key); return item?.maximum ? item.value / item.maximum : 0 }
+  const ratio = key => pressure(figure(run, key))?.share ?? 0
   return keys.reduce((a, b) => ratio(b) > ratio(a) ? b : a)
 }
 
@@ -69,7 +73,7 @@ function levers(redraw) {
       h('tbody', rows.map((item, index) => {
         const kept = state.versions.some(other => same(other, item.inputs)), full = state.versions.length >= maxVersions
         return h('tr', h('td.what', h('strong', item.label), h('small', item.detail)), keys.map(key => cell(item, key)),
-          h('td.acts', h('button.link', { type: 'button', 'data-focus': 'apply-' + index, 'aria-label': L('Appliquer : ', 'Apply: ') + item.label, onclick: () => change(item.patch, Object.keys(item.patch).includes('open') ? 'open' : Object.keys(item.patch)[0]) }, L('appliquer', 'apply')),
+          h('td.acts', h('button.link', { type: 'button', 'data-focus': 'apply-' + index, 'aria-label': L('Appliquer : ', 'Apply: ') + item.label, onclick: () => change(item.patch, 'levers') }, L('appliquer', 'apply')),
             h('button.link', { type: 'button', 'data-focus': 'keep-' + index, 'aria-pressed': String(kept), disabled: !kept && full, 'aria-label': (kept ? L('Retirer de la comparaison : ', 'Remove from the comparison: ') : L('Comparer : ', 'Compare: ')) + item.label, onclick: () => kept ? discard(item.inputs) : keep(item.inputs) }, kept ? L('✓ comparé', '✓ compared') : L('comparer', 'compare'))))
       }))))
 }
@@ -123,8 +127,9 @@ export function chapter(redraw) {
   const { run } = state
   if (state.versions.length || !same(state.inputs, state.start)) want([state.start, ...state.versions], 'versions')
   return [row([heading(L('Chapitre 4', 'Chapter 4'), L('Qu’est-ce qui compte le plus ?', 'What matters most?')),
-    h('p', L('La réponse dépend de la maison. Voici ce que chaque changement ferait à celle-ci, en partant de son état actuel. ', 'The answer depends on the house. Here is what each change would do to this one, from its present state. '), tightest(run)),
-    levers(redraw)],
+    state.inputs.example === 'custom' ? null : h('p', L('La réponse dépend de la maison. Voici ce que chaque changement ferait à celle-ci, en partant de son état actuel. ', 'The answer depends on the house. Here is what each change would do to this one, from its present state. '), tightest(run)),
+    // Applied from here, a change reports here: the house and its lines are far above.
+    state.last?.place === 'levers' ? effect() : null, levers(redraw)],
   [note(L('Un plus un ne font pas deux', 'One plus one is not two'), L('Deux changements ensemble ne donnent pas la somme de leurs écarts. Comparez les deux, puis ajoutez la version qui les réunit : elle est calculée comme les autres.', 'Two changes together do not give the sum of their differences. Compare the two, then add the version with both: it is calculated like the others.')),
     note(L('Ce que le tableau ne dit pas', 'What the table does not say'), L('Ni le prix ni la difficulté des travaux. Il classe des effets calculés, pas des conseils.', 'Neither the price nor the difficulty of the work. It ranks computed effects, not advice.'))]),
   // The table takes the margin too: it can hold six houses.

@@ -53,10 +53,10 @@ const all = () => steady(() => { renderContents(); write(...Object.keys(parts)) 
 
 on('language', () => { document.title = 'Atelier Th-BCE'; renderHeader(); all(); refreshFiles() })
 on('run', () => { all(); refreshFiles(); compare.search(); elsewhere.search() })
-on('inputs', () => steady(() => { renderContents(); write('house', ...state.last?.place === 'place' ? ['elsewhere'] : [], ...state.run ? [] : ['title']) }))
+on('inputs', () => steady(() => { renderContents(); write('house', ...{ place: ['elsewhere'], levers: ['compare'] }[state.last?.place] ?? [], ...state.run ? [] : ['title']) }))
 on('versions', () => { if (state.run) steady(() => write('compare', 'house')) })
 on('progress', () => { renderProgress(); if (!state.run && !state.busy) write('title') })
-on('error', () => { renderProgress(); steady(() => write('house', 'elsewhere', ...state.run ? [] : ['title'])) })
+on('error', () => { renderProgress(); steady(() => write('house', ...state.run ? ['compare', 'elsewhere'] : ['title'])) })
 // A house calculated in the background: only the parts that list other houses have something new to say.
 let waiting
 on('known', () => {

@@ -68,6 +68,18 @@ export function relevant(key, inputs) {
   return true
 }
 
+const closed = (inputs, glass) => Math.min(3, Math.max(0.6, Math.round(50 / (1 / glass + 1 / inputs.protectedU - 1 / inputs.glass)) / 50))
+/**
+ * Another glazing behind the same shutter. What stays constant is the resistance the closed shutter adds, so the U of
+ * the window with its shutter closed follows, on the step of its own field. A closed U the visitor typed is kept until
+ * the glazing changes again. It follows on houses without shutters too: they may be added later.
+ * Counting from `start` where the pair still comes from it avoids drifting by a rounding step on the way back.
+ */
+export function withGlass(inputs, glass, start) {
+  const from = start && closed(start, inputs.glass) === inputs.protectedU ? start : inputs
+  return { glass, protectedU: closed(from, glass) }
+}
+
 /**
  * What differs between the starting house and the current one, one entry per setting:
  * { key, label, text, detail, back }. `text` is in plain words where the setting has named steps, `detail` is then
@@ -76,7 +88,10 @@ export function relevant(key, inputs) {
 export function changesBetween(before, after) {
   const names = labels()
   const out = []
+  // The closed U that only followed the glazing is part of that change, not a second one.
+  const followed = before.glass !== after.glass && after.protectedU === withGlass(before, after.glass).protectedU
   for (const key of Object.keys(names)) {
+    if (key === 'protectedU' && followed) continue
     if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
     const from = reading(key, before), to = reading(key, after)
     const words = Boolean(from.name && to.name)
@@ -84,7 +99,7 @@ export function changesBetween(before, after) {
     const back = key === 'example'
       // Another house brings its own equipment and window: going back restores them together.
       ? { example: before.example, system: before.system, bay: before.bay, json: before.json }
-      : { [key]: before[key] }
+      : key === 'glass' && followed ? { glass: before.glass, protectedU: before.protectedU } : { [key]: before[key] }
     out.push({ key, label: names[key], back, text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures, detail: words ? figures : undefined })
   }
   return out
@@ -98,6 +113,8 @@ export function caveats(reference, run) {
   if (!bundled && notes.some(note => /^(Weather|Th-|Sites)/.test(note)))
     out.push(L('La météo ou le site diffèrent entre les deux calculs : les écarts incluent leur effet.', 'Weather or site differ between the two runs: differences include their effect.'))
   for (const note of notes) {
+    // A figure that only one of the two houses has shows as absent in its own place.
+    if (/was not computed in both runs/.test(note)) continue
     const profiles = /^DH profiles differ \((.+) and (.+)\)/.exec(note)
     if (/^Library versions/.test(note)) out.push(L('Les deux calculs viennent de versions différentes de la bibliothèque.', 'The two runs come from different versions of the library.'))
     else if (/^Reference surfaces/.test(note)) out.push(L('Les surfaces de référence diffèrent : comparez aussi les kWh totaux, pas seulement les valeurs par m².', 'Reference floor areas differ: compare total kWh too, not only values per m².'))

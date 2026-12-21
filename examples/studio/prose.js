@@ -1,7 +1,7 @@
 // Sentences that state a result. Each one is put together from the computed values of the runs it is about, and
 // says only what those values say: which figure moved, by how much, what crossed a line. No cause is asserted.
 import { L, n, signed, way, lower } from './i18n.js'
-import { indicators, shownKeys, figure, computed } from './indicators.js'
+import { indicators, shownKeys, figure, computed, pressure } from './indicators.js'
 import { climateShort } from './climates.js'
 import { tally, periods } from './budget.js'
 import { pair } from './parts.js'
@@ -11,18 +11,23 @@ const and = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', 
 /** The verdict in one sentence: which ceilings, if any, the house is above. */
 export function verdict(run, example) {
   const items = shownKeys(run).map(key => figure(run, key)).filter(item => item?.maximum !== undefined)
-  const shell = run.inputs.example === 'shell'
+  const { shell } = run
   const who = shell ? L('Cette enveloppe', 'This shell') : example ? L('Cette maison d’exemple', 'This example house') : L('Cette maison', 'This house')
   const future = run.inputs.climate === 'csv' ? '' : climateShort()[run.inputs.future]
   const start = future ? L('Avec le ' + future + ', ' + lower(who), 'With the ' + future + ', ' + lower(who)) : who
   const many = shownKeys(run).length
-  if (!items.length) return L(`${who} n’a pas de plafond auquel se comparer`, `${who} has no ceiling to compare with`)
-  const over = items.filter(item => item.over), names = { bbio: L('besoin du bâti', 'building need'), dh: L('inconfort d’été', 'summer discomfort'), cep: L('énergie primaire', 'primary energy') }
+  const need = figure(run, 'bbio'), bbio = need && n(need.value, 1)
+  if (!items.length && !need) return L('Aucun des chiffres de cette maison n’a pu être calculé', 'None of the figures of this house could be computed')
+  if (!items.length) return L(`${who} demande ${bbio} points de Bbio`, `${who} asks for ${bbio} points of Bbio`)
+  const over = items.filter(item => item.over), names = { bbio: L('besoin du bâti', 'building need'), dh: L('inconfort d’été', 'summer discomfort'), cep: over.some(item => item.key === 'cep' && item.above) ? L('énergie primaire', 'primary energy') : L('énergie non renouvelable', 'non-renewable energy') }
   const today = future ? L(' d’aujourd’hui', ' of today') : ''
+  const ceilings = shell ? L('son plafond RE2020', 'its RE2020 ceiling') : L('ses plafonds thermiques RE2020', 'its RE2020 thermal ceilings')
   if (!over.length) return items.length < many ? L(`${start} est sous ${items.length > 1 ? 'les plafonds calculés' : 'le seul plafond calculé'}${today}`, `${start} is under the ${items.length > 1 ? 'ceilings computed' : 'only ceiling computed'}${today}`)
-    : items.length > 1 ? L(`${start} passe sous ses trois plafonds RE2020${today}`, `${start} comes under its three RE2020 ceilings${today}`)
-      : L(`${start} passe sous son plafond RE2020${today}`, `${start} comes under its RE2020 ceiling${today}`)
-  if (over.length === items.length && items.length > 1) return L(`${start} dépasse ses ${items.length === 3 ? 'trois' : 'deux'} plafonds RE2020${today}`, `${start} is above its ${items.length === 3 ? 'three' : 'two'} RE2020 ceilings${today}`)
+    : L(`${start} passe sous ${ceilings}${today}`, `${start} comes under ${ceilings}${today}`)
+  if (shell) return L(`${start} dépasse ${ceilings}${today}`, `${start} is above ${ceilings}${today}`)
+  // « Tous » counts Cep and Cep,nr apart: each has its own ceiling.
+  if (items.length === many && items.every(item => item.above && (!item.nr || item.nr.above)))
+    return L(`${start} dépasse tous ${ceilings}${today}`, `${start} is above all ${ceilings}${today}`)
   const list = over.map(item => names[item.key])
   return L(`${start} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'}${today} : ${and(list)}`, `${start} is above its ${over.length > 1 ? 'ceilings' : 'ceiling'}${today}: ${and(list)}`)
 }
@@ -31,10 +36,10 @@ export function verdict(run, example) {
 export function tightest(run) {
   const items = shownKeys(run).map(key => figure(run, key)).filter(item => item?.maximum)
   if (items.length < 2) return ''
-  const worst = items.reduce((a, b) => b.value / b.maximum > a.value / a.maximum ? b : a)
-  const name = indicators()[worst.key], share = n(100 * worst.value / worst.maximum, 0)
-  return worst.above ? L(`Le plus loin au-dessus : ${name.short}, à ${share} % de son plafond.`, `Furthest above: ${name.short}, at ${share}% of its ceiling.`)
-    : L(`Le plus près de son plafond : ${name.short}, à ${share} %.`, `Closest to its ceiling: ${name.short}, at ${share}%.`)
+  const worst = items.map(item => ({ ...pressure(item), short: item.key })).reduce((a, b) => b.share > a.share ? b : a)
+  const name = worst.nr ? 'Cep,nr' : indicators()[worst.short].short, share = n(100 * worst.share, 0)
+  return worst.share > 1 ? L(`Le plus loin au-dessus : ${name}, à ${share} % de son plafond.`, `Furthest above: ${name}, at ${share}% of its ceiling.`)
+    : L(`Le plus près de son plafond : ${name}, à ${share} %.`, `Closest to its ceiling: ${name}, at ${share}%.`)
 }
 
 const lossNames = () => ({ air: L('pertes par l’air (ventilation, fuites, fenêtres ouvertes)', 'losses by air (ventilation, leaks, open windows)'), walls: L('pertes par les murs', 'losses through the walls'), roof: L('pertes par la toiture ou le plafond', 'losses through the roof or ceiling'),
@@ -78,6 +83,7 @@ export function difference(before, after) {
     if (x.maximum !== undefined && y.maximum !== undefined) {
       if (way(y.maximum - x.maximum, digits) !== 'same') out.push(L(`Le plafond change aussi pour le ${short} : ${n(x.maximum, digits)} → ${n(y.maximum, digits)}.`, `The ceiling changes too for ${short}: ${n(x.maximum, digits)} → ${n(y.maximum, digits)}.`))
       if (x.above !== y.above) out.push(y.above ? L(`**Le ${short} passe au-dessus de son plafond.**`, `**${short} goes above its ceiling.**`) : L(`**Le ${short} passe sous son plafond.**`, `**${short} comes under its ceiling.**`))
+      if (x.nr && y.nr && x.nr.above !== y.nr.above) out.push(y.nr.above ? L('**La part non renouvelable (Cep,nr) passe au-dessus de son plafond.**', '**The non-renewable share (Cep,nr) goes above its ceiling.**') : L('**La part non renouvelable (Cep,nr) passe sous son plafond.**', '**The non-renewable share (Cep,nr) comes under its ceiling.**'))
     }
   }
   return out

@@ -17,7 +17,7 @@ export function setLanguage(value) {
   try { localStorage.setItem('studio.lang', lang) } catch { /* optional */ }
 }
 // French punctuation takes a no-break space, so a question mark never starts a line on its own.
-const french = text => typeof text === 'string' ? text.replace(/ ([?!;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : text
+const french = text => typeof text === 'string' ? text.replace(/ ([?!;:»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : text
 export const L = (fr, en) => lang === 'fr' ? french(fr) : en
 
 const formats = new Map()

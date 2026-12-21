@@ -3,6 +3,7 @@ import { declare, defaults } from '../examples/studio/model.js'
 import { readStudy, snapshot, linkFragment, canShare } from '../examples/studio/studies.js'
 import { keyOf, same, maxVersions } from '../examples/studio/store.js'
 import { lines } from '../examples/studio/fiche.js'
+import { changesBetween, withGlass } from '../examples/studio/changes.js'
 import { candidates } from '../examples/studio/views/compare.js'
 import { houses, systemKeys, isDrawn } from '../examples/studio/model.js'
 import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.js'
@@ -116,6 +117,24 @@ describe('Atelier choices', () => {
       }
     }
   }, 60_000)
+
+  it('keeps the resistance of the shutter when the glazing behind it changes', () => {
+    expect(withGlass(baseline, 0.9)).toEqual({ glass: 0.9, protectedU: 0.8 })
+    // There and back again gives the starting pair, whatever the step in between was rounded to.
+    for (const glass of [0.7, 0.9, 1.8, 3]) {
+      const other = { ...baseline, ...withGlass(baseline, glass, baseline) }
+      expect(withGlass(other, 1.25, baseline)).toEqual({ glass: 1.25, protectedU: 1.06 })
+      const [change, ...others] = changesBetween(baseline, other)
+      expect(others).toEqual([])
+      expect({ ...other, ...change.back }).toEqual(baseline)
+    }
+    // A closed value typed by the visitor is a change of its own, and a saved study keeps the pair it holds.
+    const typed = { ...baseline, glass: 0.9, protectedU: 1.06 }
+    expect(changesBetween(baseline, typed).map(item => item.key)).toEqual(['glass'])
+    expect(changesBetween(baseline, { ...typed, protectedU: 0.7 }).map(item => item.key)).toEqual(['glass', 'protectedU'])
+    expect(readStudy(snapshot(true, { ...session, inputs: typed }), true).current).toMatchObject({ glass: 0.9, protectedU: 1.06 })
+    expect(candidates(baseline).find(item => item.patch.glass).patch).toEqual({ glass: 0.9, protectedU: 0.8 })
+  })
 
   it('ranks only changes that stay inside those ranges', () => {
     for (const example of kinds) for (const system of isDrawn(example) ? ['electric'] : systemKeys) {

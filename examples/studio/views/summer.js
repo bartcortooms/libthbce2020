@@ -22,9 +22,9 @@ function scale(dh, high, before) {
     const at = value => (100 * Math.min(value, top) / top) + '%'
     const verdict = own === undefined ? '' : own <= low ? L('Sous 350 °C·h, l’été est jugé confortable.', 'Under 350 °C·h, summer counts as comfortable.')
       : own <= high ? L(`Entre 350 et ${n(high, 0)} °C·h : la maison est admise, mais l’été y sera chaud par moments. La RE2020 ajoute alors un forfait de refroidissement à l’énergie d’une maison sans climatisation.`, `Between 350 and ${n(high, 0)} °C·h: the house is allowed, but summer will be hot at times. RE2020 then adds a cooling allowance to the energy of a house without air conditioning.`)
-        : L(`Au-dessus de ${n(high, 0)} °C·h, le plafond de cette maison d’exemple. Vérifiez le plafond écrit dans votre étude : il peut différer.`, `Above ${n(high, 0)} °C·h, the ceiling of this example house. Check the ceiling written in your study: it can differ.`)
+        : L(`Au-dessus de ${n(high, 0)} °C·h, le plafond de la maison affichée ici. Vérifiez le plafond écrit dans votre étude : il peut différer.`, `Above ${n(high, 0)} °C·h, the ceiling of the house shown here. Check the ceiling written in your study: it can differ.`)
     fill(root.firstChild, h('div.zones', h('i.z1', { style: { width: at(low) } }), h('i.z2', { style: { width: (100 * (high - low) / top) + '%' } }), h('i.z3')),
-      h('div.zoneNames', h('span', { style: { width: at(low) } }, L('confortable', 'comfortable')), h('span', { style: { width: (100 * (high - low) / top) + '%' } }, L('admis, mais chaud', 'allowed, but hot')), h('span', L('trop chaud', 'too hot'))),
+      h('div.zoneNames', h('span', { style: { width: at(low) } }, L('confort', 'comfort')), h('span', { style: { width: (100 * (high - low) / top) + '%' } }, L('admis, mais chaud', 'allowed, but hot')), h('span', L('trop chaud', 'too hot'))),
       h('span.tick', { style: { left: at(low) } }, n(low, 0)), h('span.tick', { style: { left: at(high) } }, L('plafond ', 'ceiling ') + n(high, 0)),
       before !== undefined ? h('span.was', { style: { left: at(before) }, title: L('Maison de départ ', 'Starting house ') + n(before, 0) }) : null,
       h('span.here', { style: { left: at(dh) } }, h('b', L('cette maison ', 'this house ') + n(dh, 0))),

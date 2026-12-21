@@ -23,20 +23,21 @@ export const move = (delta, digits, unit = '') => h('span.move', { 'data-way': w
 /** The verdict on one figure in a few words. Never a claim of compliance: under or above a ceiling, no more. */
 export function standing(item) {
   const { digits } = indicators()[item.key]
-  if (item.maximum === undefined) return h('span', L('sans plafond ici', 'no ceiling here'))
+  if (item.maximum === undefined) return h('span', L('Sans plafond ici', 'No ceiling here'))
   const share = n(100 * item.value / item.maximum, 0)
   return h('span', h('b.state', { 'data-tone': item.above ? 'over' : 'good' }, item.above ? L('Au-dessus du plafond', 'Above the ceiling') : L('Sous le plafond', 'Under the ceiling')),
     L(' de ', ' of ') + n(item.maximum, digits) + L(` (${share} %)`, ` (${share}%)`),
     item.key === 'dh' && !item.above ? (item.value <= 350 ? L(', et sous le seuil de confort de 350', ', and under the comfort threshold of 350')
       : L(', mais au-dessus du seuil de confort de 350 : l’été reste chaud', ', but above the comfort threshold of 350: summer stays hot')) : null,
-    item.nr ? ['. ', h('b.state', { 'data-tone': 'over' }, L('La part non renouvelable (Cep,nr) dépasse le sien', 'The non-renewable share (Cep,nr) exceeds its own')), L(' : ', ': ') + n(item.nr.value, 1) + L(' pour ', ' for ') + n(item.nr.maximum, 1)] : null)
+    item.nr ? [L('. Part non renouvelable (Cep,nr) : ', '. Non-renewable share (Cep,nr): '), n(item.nr.value, 1), ', ', h('b.state', { 'data-tone': item.nr.above ? 'over' : 'good' }, item.nr.above ? L('au-dessus de', 'above') : L('sous', 'under')),
+      L(' son plafond de ', ' its ceiling of '), n(item.nr.maximum, 1)] : null)
 }
 
 /** The same verdict for the cell of a table: under or above, and the second energy ceiling when that one is exceeded. */
 export function against(item) {
   if (item.maximum === undefined) return null
   const { digits } = indicators()[item.key]
-  return h('small', { 'data-tone': item.over ? 'over' : 'good' }, item.above ? L('au-dessus de ', 'above ') : L('sous ', 'under '), n(item.maximum, digits), item.nr && !item.above ? L(', mais Cep,nr au-dessus', ', but Cep,nr above') : '')
+  return h('small', { 'data-tone': item.over ? 'over' : 'good' }, item.above ? L('au-dessus de ', 'above ') : L('sous ', 'under '), n(item.maximum, digits), item.nr?.above && !item.above ? L(', mais Cep,nr au-dessus', ', but Cep,nr above') : '')
 }
 
 /** The values of one figure in two runs. */

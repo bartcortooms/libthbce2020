@@ -2,7 +2,7 @@
 // so a saved input says which numbers are studio hypotheses.
 import { exampleHouse, exampleShell, exampleSystems, exampleDrawing, examplePitched, exampleAttic, exampleFloorCooling,
   exampleFloorPv, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleGasWater, exampleCombi, exampleShading } from '../../dist/index.js'
-import { L } from './i18n.js'
+import { L, n } from './i18n.js'
 import { siteOfZone } from './weather.js'
 import { rated, hygro, shuttered } from './typical.js'
 
@@ -175,5 +175,5 @@ export const isExpanded = house => Boolean(house?.building) && !house?.site
 
 export function siteText(site) {
   const zone = site.climateZone ?? site.zone
-  return zone + ' · ' + site.altitude + ' m · ' + site.latitude + '°, ' + site.longitude + '°'
+  return zone + ' · ' + n(site.altitude, 0) + ' m · ' + n(site.latitude, 2) + '° N, ' + n(site.longitude, 2) + '° E'
 }

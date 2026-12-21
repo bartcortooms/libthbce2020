@@ -48,6 +48,11 @@ async function openAny(file, close, say) {
   close()
   open({ inputs })
 }
+/** Closing the sheet drops a study that was waiting for its weather, and the files chosen so far. */
+export function leaveFiles() {
+  pendingStudy = undefined
+  chosen = {}
+}
 let refresh = () => {}
 const openWeather = () => refresh()
 
