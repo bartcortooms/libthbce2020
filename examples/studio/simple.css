@@ -49,7 +49,6 @@
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; padding: 18px 30px 16px; background: var(--nuit); }
 .intro > div:first-child { flex: 1 1 600px; }
 .intro h1 { font: 600 25px/1.2 var(--texte); letter-spacing: -.005em; text-wrap: pretty; }
-.intro p { font: 15.5px/1.5 var(--texte); color: var(--sourdine); max-width: 82ch; margin-top: 6px; }
 .introActs { display: flex; gap: 8px; flex-wrap: wrap; }
 .introActs .primary { padding: 9px 20px; font-size: 15.5px; }
 .introActs .ghost { padding: 8px 14px; }
@@ -160,7 +159,6 @@
   .gHead .name { font-size: 13.5px; }
   .intro { padding: 14px 14px 16px; }
   .intro h1 { font-size: 21px; }
-  #view h1 { font-size: 21px; }
   #tabs > h2 { font-size: 17px; }
   .intro p { font-size: 15px; }
   #tabs { padding: 12px 10px 0; }
@@ -190,7 +188,7 @@
 .real .link { font: inherit; }
 
 /* Three steps of importance: the verdict, the view that explains it, the plates inside the view. */
-#view h1 { font-size: 27px; }
+#view h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #panel { background: #fafbfc; }
 #panel .pHead h2 { font: 600 17px/1.25 var(--texte); }
 #panel h3 { color: var(--encre); }

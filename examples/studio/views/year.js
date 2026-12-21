@@ -134,8 +134,8 @@ function draw() {
 
   fill(root,
     h('header.vHead', h('div', h('h1', L('8 760 heures d’un seul regard', '8,760 hours at a glance')),
-      h('p.lede', L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas. Une cellule, une heure simulée.',
-        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom. One cell, one simulated hour.'),
+      h('p.lede', L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas.',
+        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom.'),
       h('span.lv2', L(' Les lignes suivent le temps universel de l’année météo.', ' Rows follow the universal time of the weather year.'))))),
     h('section.plate',
       h('div.carpetBar', select,
