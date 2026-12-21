@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · La lecture — 5. Ouvrir, garder, envoyer</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="a.css">
+
+<nav class="maquette"><strong>Maquette · A « La lecture »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="3b-ailleurs.html">3b Ailleurs, plus tard</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-dossier.html" aria-current="page">5 Ouvrir, garder, envoyer</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="#" style="border-color:var(--clair);color:var(--clair)">Ouvrir · Enregistrer</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="page"><div></div><main class="texte"><div class="rang titre"><div class="corps">
+  <p class="surtitre">Étude d’exemple · ne vaut pas attestation</p>
+  <h1>Cette maison d’exemple passe sous ses trois plafonds RE2020</h1>
+  <p class="chapo">De peu pour le premier. La RE2020 juge une maison neuve sur trois chiffres : ce que le bâti demande, la chaleur de l’été, l’énergie consommée.</p>
+</div></div></main></div>
+
+<div class="voile"></div>
+<section class="dossier" role="dialog" aria-label="Ouvrir · Enregistrer">
+  <header><h2>Ouvrir · Enregistrer</h2><button class="btn calme">Fermer ✕</button></header>
+  <p class="sourdine">Le seul endroit pour faire entrer une maison et pour emporter votre travail. Les fichiers sont lus sur cet appareil : rien n’est envoyé.</p>
+  <div class="deux">
+    <div>
+      <h3>Faire entrer une maison</h3>
+      <ul>
+        <li><strong>Une maison type de l’Atelier</strong><p>Plain-pied (ouverte) · plan en L · étage sous rampants · étage sous combles perdus · enveloppe seule</p><button class="btn mini">Choisir</button></li>
+        <li class="actif"><strong>L’étude RE2020 de votre maison</strong><p>Le fichier RSEE (.xml) qu’exporte le logiciel du bureau d’études. Maison individuelle, bâti seul : Bbio et besoins.</p><button class="btn mini plein">Choisir le fichier</button></li>
+        <li><strong>Une étude enregistrée ici</strong><p>Fichier .json de l’Atelier : réglages, maison de départ, endroit du document.</p><button class="btn mini">Choisir le fichier</button></li>
+        <li><strong>Une déclaration écrite à la main</strong><p>Le JSON complet de la maison, à éditer ou à coller. Pour qui connaît la bibliothèque.</p><button class="btn mini">Éditer</button></li>
+        <li><strong>Vos fichiers météo conventionnels</strong><p>Th-BC et Th-D en .csv, pour comparer avec une étude officielle. Vérifiez leur origine.</p><button class="btn mini">Choisir</button></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Garder ou envoyer</h3>
+      <ul>
+        <li><strong>Copier le lien de cette maison</strong><p>Rouvre le document tel que vous le lisez. Pour les maisons types avec la météo fournie.</p><button class="btn mini">Copier</button></li>
+        <li><strong>Enregistrer l’étude</strong><p>Un fichier .json à rouvrir ici. Contient votre déclaration, pas la météo.</p><button class="btn mini">Télécharger</button></li>
+        <li><strong>Imprimer le document</strong><p>Ou l’enregistrer en PDF : les chapitres, les figures, les notes de calcul et l’avertissement.</p><button class="btn mini">Imprimer</button></li>
+        <li><strong>Exporter les valeurs non arrondies</strong><p>Déclaration · rapport annuel · enregistrements de l’heure choisie (JSON).</p><button class="btn mini">Exporter…</button></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rapport">
+    <strong>etude-maison.xml</strong> <span class="sourdine">· 1 bâtiment · maison individuelle, 110 m², zone H1b</span>
+    <div class="cols">
+      <div>
+        <h3>Ce qui a été lu</h3>
+        <ul>
+          <li><span class="etat ok">Repris tel quel</span> · parois, baies, ponts thermiques, inertie, Q4Pa-surf, volets</li>
+          <li><span style="color:var(--attention);font-weight:600">Approché</span> · altitude (classe → 100 m) · volets à gestion automatique lus comme manuels motorisés</li>
+          <li><span class="etat non">Laissé de côté</span> · tous les équipements : pas de Cep ni de DH pour cette maison · masques végétaux · noms et adresses</li>
+          <li class="sourdine">Le fichier ne contient ni plan ni dimensions : la maison ne sera pas dessinée.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Les chiffres du fichier, à côté de ce calcul</h3>
+        <table class="plat">
+          <tr><th></th><th class="n">Fichier</th><th class="n">Ce calcul</th></tr>
+          <tr><td>Bbio</td><td class="n">71,4</td><td class="n">72,1</td></tr>
+          <tr><td>Chauffage, kWh/m²</td><td class="n">27,8</td><td class="n">27,9</td></tr>
+          <tr><td>Refroidissement, kWh/m²</td><td class="n">3,4</td><td class="n">3,7</td></tr>
+          <tr><td>Éclairage, kWh/m²</td><td class="n">1,8</td><td class="n">1,8</td></tr>
+        </table>
+        <p class="petit sourdine" style="margin-top:6px">Comparables seulement avec le fichier météo Th-BC de la zone. Avec la météo fournie, l’écart inclut celui du climat.</p>
+      </div>
+    </div>
+    <p style="margin-top:12px"><button class="btn plein">Lire cette maison dans le document</button> <span class="petit sourdine">Chapitre 1 seulement ; les chapitres 2 et 3 diront pourquoi ils sont vides.</span></p>
+  </div>
+</section>
+</html>

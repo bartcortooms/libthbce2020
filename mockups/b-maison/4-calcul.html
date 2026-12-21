@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · La maison — 4. Le calcul, pour l’expert</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="b.css">
+
+<nav class="maquette"><strong>Maquette · B « La maison »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html" aria-current="page">4 Le calcul, pour l’expert</a><a href="5-fichiers.html">5 Maisons et fichiers</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichiers.html">Maisons et fichiers</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="table">
+  <main class="scene">
+    <div class="vues">
+      <div class="onglets">
+        <a href="1-arrivee.html"><strong>L’hiver</strong><small>par où part la chaleur</small></a>
+        <a href="2-chiffre.html"><strong>L’été</strong><small>par où elle entre</small></a>
+        <a href="#"><strong>L’énergie</strong><small>ce que les équipements consomment</small></a>
+        <a href="4-calcul.html" aria-current="true"><strong>Une heure</strong><small>le calcul, nœud par nœud</small></a>
+      </div>
+      <div class="droite"><button class="btn mini">«</button><button class="btn mini">‹</button><strong style="color:var(--encre)">11 août · 19 h</strong><span>(17 h TU, ligne 5345)</span><button class="btn mini">›</button><button class="btn mini">»</button><button class="btn mini">▶</button></div>
+    </div>
+
+    <div class="plateau" style="aspect-ratio:auto;padding:44px 6% 34px">
+      <p class="titre-vue">La même maison, réduite par la méthode à <strong>trois températures</strong> : l’air, les surfaces, la masse. Il fait 29,6 °C dehors ; pour tenir 26 °C il faut évacuer <strong>2 284 W</strong>.</p>
+      <div data-chart="base-hour-network" style="margin-top:26px"></div>
+      <p class="aide">Aller à l’heure du plus fort : <button class="lien">chauffage</button> · <button class="lien">froid</button> · <strong>inconfort</strong></p>
+    </div>
+
+    <div class="etabli">
+      <div><h3 style="font:600 14px var(--ui);margin-bottom:6px">11 août · la journée</h3><div data-chart="base-hour-day"></div>
+        <p class="petit sourdine" style="margin-top:6px"><span class="pastille" style="background:#b8450f"></span>opérative régulée <span class="pastille" style="background:#8b96a5;margin-left:8px"></span>sans équipement <span class="pastille" style="background:#257de0;margin-left:8px"></span>extérieur et refroidissement</p></div>
+      <div><h3 style="font:600 14px var(--ui);margin-bottom:6px">Les baies à cette heure</h3>
+        <table class="plat">
+          <tr><th>Baie</th><th class="n">Éclairement</th><th class="n">Transmis</th><th class="n">Protection</th><th class="n">H (W/K)</th></tr>
+          <tr><td>sud · 8,5 m²</td><td class="n">162 W/m²</td><td class="n">358 W</td><td class="n">44 %</td><td class="n">9,91</td></tr>
+          <tr><td>ouest · 3,5 m²</td><td class="n">604 W/m²</td><td class="n">315 W</td><td class="n">70 %</td><td class="n">3,91</td></tr>
+          <tr><td>est · 3,5 m²</td><td class="n">104 W/m²</td><td class="n">101 W</td><td class="n">40 %</td><td class="n">4,11</td></tr>
+          <tr><td>nord · 2,5 m²</td><td class="n">104 W/m²</td><td class="n">72 W</td><td class="n">40 %</td><td class="n">2,93</td></tr>
+        </table></div>
+    </div>
+  </main>
+
+  <aside class="cote">
+    <p class="petit"><a href="1-arrivee.html">‹ Les trois chiffres</a></p>
+    <div>
+      <h1 style="font-size:22px">Les équations de l’heure, avec ses nombres</h1>
+      <p class="qui">L’air et les surfaces répondent instantanément ; seule la masse a une capacité et relie cette heure à la précédente.</p>
+    </div>
+    <div class="eqs">
+      <p class="eq">0 = Φ<sub>i</sub> + H<sub>ei</sub> (θ<sub>e</sub> − θ<sub>i</sub>) + H<sub>is</sub> (θ<sub>s</sub> − θ<sub>i</sub>)</p>
+      <p class="nombres">0 ≈ −832,67 + 42,35 × (29,64 − 25,61) + 1 178,86 × (26,17 − 25,61)</p><p class="res">résidu 1,1e-13 W</p>
+      <p class="eq">0 = Φ<sub>s</sub> + H<sub>es</sub> (θ<sub>e</sub> − θ<sub>s</sub>) + H<sub>is</sub> (θ<sub>i</sub> − θ<sub>s</sub>) + H<sub>ms</sub> (θ<sub>m</sub> − θ<sub>s</sub>)</p>
+      <p class="nombres">0 ≈ 210,92 + 20,86 × (29,64 − 26,17) + 1 178,86 × (25,61 − 26,17) + 1 729 × (26,39 − 26,17)</p><p class="res">résidu −6,3e-13 W</p>
+      <p class="eq">2 (C<sub>m</sub> / 3600) (θ<sub>m</sub> − θ<sub>m,préc</sub>) = Φ<sub>m</sub> + H<sub>em</sub> (θ<sub>e</sub> − θ<sub>m</sub>) + H<sub>ms</sub> (θ<sub>s</sub> − θ<sub>m</sub>)</p>
+      <p class="nombres">2 × 3 483,33 × (26,39 − 26,4) ≈ 180,84 + 166,6 − 378,9</p><p class="res">résidu −2,8e-12 W</p>
+      <p class="res" style="margin-top:8px">Annexe III, p. 318 · éq. 362–370</p>
+    </div>
+    <div class="journal">
+      <h2>Le bilan de l’heure</h2>
+      <ul>
+        <li><span>Apports solaires</span><strong>+1 049 W</strong></li><li><span>Apports internes</span><strong>+595 W</strong></li><li><span>Refroidissement</span><strong>−2 276 W</strong></li><li><span>Parois et baies</span><strong>+504 W</strong></li><li><span>Renouvellement d’air</span><strong>+97 W</strong></li><li><span>Stockage dans la masse</span><strong>+31 W</strong></li>
+      </ul>
+      <p class="petit sourdine" style="margin-top:8px">Somme : résidu de −3,3e-12 W. <a href="#">Rejouer l’heure</a> · <a href="5-fichiers.html">Exporter ses enregistrements</a> · <a href="#">Origine et limites</a></p>
+    </div>
+  </aside>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

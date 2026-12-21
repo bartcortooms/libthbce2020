@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Les variantes — 3. Changer et voir</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="c.css">
+
+<nav class="maquette"><strong>Maquette · C « Les variantes »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html" aria-current="page">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichier.html">5 Fichier</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichier.html">Fichier ▾</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="entete">
+  <h1>Trois variantes de la maison d’exemple</h1>
+  <p>Chaque colonne change une seule chose et recalcule l’année. Les écarts se lisent depuis la maison d’exemple. Rien ici n’atteste d’une conformité.</p>
+</div>
+<div class="onglets-tel"><span class="base">Maison d’exemple</span><span>+ triple vitrage ✕</span><span>+ construction lourde ✕</span><span>à Marseille ✕</span><span class="plus">Et si… ? +</span></div>
+<div class="plan large">
+  <section class="feuille" style="--n:4">
+    <div class="lig tetes"><div></div>
+      <div class="tete base"><strong>Maison d’exemple</strong><span class="diff">Tours, aujourd’hui · sert de référence</span></div>
+      <div class="tete var"><strong>+ triple vitrage</strong><span class="diff">Uw 1,25 → 0,9 W/(m²·K)</span><span class="actes"><button class="lien">retirer</button><button class="lien">partir de celle-ci</button></span></div>
+      <div class="tete var"><strong>+ construction lourde</strong><span class="diff">classe d’inertie 3 → 5</span><span class="actes"><button class="lien">retirer</button><button class="lien">partir de celle-ci</button></span></div>
+      <div class="tete var"><strong>à Marseille</strong><span class="diff">zone H3 · plafonds 68,5 · 1 250 · 74,3</span><span class="actes"><button class="lien">retirer</button><button class="lien">partir de celle-ci</button></span></div></div>
+    <div class="lig section"><div>Ce que la RE2020 juge</div></div>
+    <div class="lig chiffre choisie"><div class="lab"><strong><span class="plie">▾</span>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="sous">points · plafond 74,8</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">71,6</span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><p>marge 3,1 sous 74,8</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">68,8<em class="mieux">−2,8</em></span><div class="jauge"><i style="width:80.9%"></i><s style="left:84.2%"></s><b style="left:88%"></b></div><p>marge 5,9</p></div><div class="cel " data-col="+ construction lourde"><span class="v">61,2<em class="mieux">−10,4</em></span><div class="jauge"><i style="width:72%"></i><s style="left:84.2%"></s><b style="left:88%"></b></div><p>marge 13,5</p></div><div class="cel " data-col="à Marseille"><span class="v">83,2<em class="pire">+11,6</em></span><div class="jauge trop"><i style="width:97.9%"></i><s style="left:84.2%"></s><b style="left:80.6%"></b></div><p><span class="etat non">dépassé de 14,8</span> · plafond 68,5</p></div></div>
+<div class="lig sous-lig"><div class="lab">Chauffage, compté double</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>48,7 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="mieux">−2,8</span><b>45,9</b></div><div class="cel" data-col="+ construction lourde"><span class="mieux">−1,6</span><b>47,1</b></div><div class="cel" data-col="à Marseille"><span class="mieux">−22,5</span><b>26,2</b></div></div>
+<div class="lig sous-lig"><div class="lab">Froid, compté double</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>14,5 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>14,5</b></div><div class="cel" data-col="+ construction lourde"><span class="mieux">−8,7</span><b>5,8</b></div><div class="cel" data-col="à Marseille"><span class="pire">+34,4</span><b>48,9</b></div></div>
+<div class="lig sous-lig"><div class="lab">Éclairage, compté cinq fois</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>8,4 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>8,4</b></div><div class="cel" data-col="+ construction lourde"><span class="neutre"></span><b>8,3</b></div><div class="cel" data-col="à Marseille"><span class="neutre"></span><b>8,1</b></div></div>
+
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Inconfort d’été <span class="sigle">DH</span></strong><span class="sous">°C·h · plafond 1 250, confort 350</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">842</span><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p>408 sous 1 250</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">839<em class="neutre">−3</em></span><div class="jauge"><i style="width:59.1%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p>411 sous 1 250</p></div><div class="cel " data-col="+ construction lourde"><span class="v">511<em class="mieux">−331</em></span><div class="jauge"><i style="width:36%"></i><u style="left:24.6%"></u><s style="left:59.3%"></s><b style="left:88%"></b></div><p>739 sous 1 250</p></div><div class="cel " data-col="à Marseille"><span class="v">1 691<em class="pire">+849</em></span><div class="jauge trop"><i style="width:100%"></i><u style="left:18.2%"></u><s style="left:43.8%"></s><b style="left:65%"></b></div><p><span class="etat non">dépassé de 441</span></p></div></div>
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Énergie primaire <span class="sigle">Cep</span></strong><span class="sous">kWhep/m²·an · plafond 85,5</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">59,9</span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><p>marge 25,6 sous 85,5</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">58,5<em class="mieux">−1,4</em></span><div class="jauge"><i style="width:60.2%"></i><s style="left:61.6%"></s><b style="left:88%"></b></div><p>marge 27,0</p></div><div class="cel " data-col="+ construction lourde"><span class="v">55,2<em class="mieux">−4,7</em></span><div class="jauge"><i style="width:56.8%"></i><s style="left:61.6%"></s><b style="left:88%"></b></div><p>marge 30,3</p></div><div class="cel " data-col="à Marseille"><span class="v">55,5<em class="mieux">−4,4</em></span><div class="jauge"><i style="width:57.1%"></i><s style="left:61.6%"></s><b style="left:76.5%"></b></div><p>marge 18,7 sous 74,3</p></div></div>
+    <div class="lig section"><div>La maison · les lignes qui diffèrent <a href="#">voir les 10 lignes ▸</a></div></div>
+<div class="lig maison"><div class="lab">Lieu et climat</div><div class="cel" data-col="Maison d’exemple"><strong>Tours, aujourd’hui</strong><span class="val">zone H2b</span></div><div class="cel pareil" data-col="+ triple vitrage">=</div><div class="cel pareil" data-col="+ construction lourde">=</div><div class="cel diff" data-col="à Marseille"><strong>Marseille, aujourd’hui</strong><span class="val">zone H3 · station de Marignane, 6 m</span></div></div>
+<div class="lig maison"><div class="lab">Vitrage</div><div class="cel" data-col="Maison d’exemple"><strong>double</strong><span class="val">Uw = 1,25 W/(m²·K)</span></div><div class="cel diff" data-col="+ triple vitrage"><strong>triple</strong><span class="val">Uw = 0,9 W/(m²·K)</span></div><div class="cel pareil" data-col="+ construction lourde">=</div><div class="cel pareil" data-col="à Marseille">=</div></div>
+<div class="lig maison"><div class="lab">Poids de la construction</div><div class="cel" data-col="Maison d’exemple"><strong>moyen</strong><span class="val">classe d’inertie 3 sur 5</span></div><div class="cel pareil" data-col="+ triple vitrage">=</div><div class="cel diff" data-col="+ construction lourde"><strong>très lourd</strong><span class="val">classe d’inertie 5 sur 5</span></div><div class="cel pareil" data-col="à Marseille">=</div></div>
+
+  </section>
+
+  <aside class="etsi cache-tel">
+    <h2>Et si… ?</h2>
+    <p>Jusqu’à quatre variantes côte à côte.</p>
+    <ul>
+      <li><a href="#"><span>…ses murs étaient mieux isolés ?</span><span class="plus">+</span></a></li>
+      <li><a href="#"><span>…dans trente ans ?</span><span class="plus">+</span></a></li>
+      <li><a href="#"><span>…lourde <em>et</em> à Marseille ?</span><span class="plus">+</span><small>combiner deux colonnes</small></a></li>
+      <li><a href="#"><span>Changer une ligne moi-même</span><span class="plus">+</span></a></li>
+    </ul>
+    <h3>Garder</h3>
+    <ul><li><a href="5-fichier.html"><span>Copier le lien de cette feuille</span></a></li></ul>
+  </aside>
+
+  <section class="panneau dessous">
+    <p class="sur">Ligne choisie · Bbio · <a href="4-calcul.html">voir le calcul</a></p>
+    <h2>Le triple vitrage gagne 2,8 points, tout sur le chauffage. La construction lourde en gagne 10,4, surtout sur le froid.</h2>
+    <p>À Marseille, la même maison demande deux fois moins de chauffage et plus de trois fois plus de froid : son Bbio passe au-dessus d’un plafond lui-même plus bas.</p>
+    <div class="minis">
+      <div><h3>Maison d’exemple</h3><div data-chart="base-needs-months"></div><p>chauffage 1 852 kWh · froid 552 kWh</p></div>
+      <div><h3>+ triple vitrage</h3><div data-chart="triple-needs-months"></div><p>chauffage 1 746 kWh · les fenêtres perdent 227 kWh de moins sur l’année</p></div>
+      <div><h3>+ construction lourde</h3><div data-chart="lourd-needs-months"></div><p>chauffage 1 790 kWh · la masse garde la fraîcheur de la nuit</p></div>
+      <div><h3>à Marseille</h3><div data-chart="marseille-needs-months"></div><p>chauffage 997 kWh · le soleil par les baies apporte 6 683 kWh</p></div>
+    </div>
+    <p class="ui"><span class="pastille" style="background:#d9482f"></span>chauffage <span class="pastille" style="background:#257de0;margin-left:10px"></span>refroidissement <span class="pastille" style="background:#f2a900;margin-left:10px"></span>éclairage · dans chaque variante, la barre vide à droite de chaque mois est la maison d’exemple.</p>
+  </section>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

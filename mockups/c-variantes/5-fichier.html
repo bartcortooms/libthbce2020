@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Les variantes — 5. Fichier</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="c.css">
+
+<nav class="maquette"><strong>Maquette · C « Les variantes »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichier.html" aria-current="page">5 Fichier</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichier.html" style="border-color:var(--clair);color:var(--clair)">Fichier ▾</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="entete">
+  <h1>Votre étude, à côté de ce calcul</h1>
+  <p>Le fichier est lu sur cet appareil : rien n’est envoyé. Les deux colonnes ne sont comparables qu’avec le fichier météo Th-BC de la zone. Rien ici n’atteste d’une conformité.</p>
+</div>
+<nav class="menu" aria-label="Fichier">
+  <h3>Ouvrir</h3>
+  <a class="actif" href="#">L’étude RE2020 de votre maison…<small>fichier RSEE (.xml) du bureau d’études · devient deux colonnes</small></a>
+  <a href="#">Une feuille enregistrée ici…<small>fichier .json de l’Atelier</small></a>
+  <a href="#">Une déclaration écrite à la main…<small>JSON complet de la maison</small></a>
+  <a href="#">Vos fichiers météo conventionnels…<small>Th-BC et Th-D en .csv</small></a>
+  <hr>
+  <h3>Garder ou envoyer</h3>
+  <a href="#">Copier le lien de cette feuille<small>pour les maisons types avec la météo fournie</small></a>
+  <a href="#">Enregistrer la feuille<small>fichier .json : toutes les colonnes</small></a>
+  <a href="#">Exporter<small>la feuille en CSV · déclaration, rapport annuel, heure choisie en JSON</small></a>
+</nav>
+<div class="plan large" style="grid-template-columns:minmax(0,760px) 250px">
+  <section class="feuille" style="--n:2">
+    <div class="lig tetes"><div></div>
+      <div class="tete fichier"><strong>Votre étude · chiffres du fichier</strong><span class="diff">etude-maison.xml · maison de 110 m², zone H1b</span></div>
+      <div class="tete base"><strong>Votre étude · recalculée ici</strong><span class="diff">bâti lu dans le fichier, météo fournie</span></div></div>
+    <div class="lig section"><div>Ce que la RE2020 juge</div></div>
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▾</span>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="sous">points</span></div><div class="cel " data-col="Votre étude · chiffres du fichier"><span class="v">71,4</span><p>écrit par le logiciel</p></div><div class="cel " data-col="Votre étude · recalculée ici"><span class="v">72,1 <em class="neutre">+0,7</em></span><p>écart +0,9 %</p></div></div>
+<div class="lig sous-lig"><div class="lab">Chauffage, kWh/m²·an</div><div class="cel" data-col="Votre étude · chiffres du fichier"><span></span><b>27,8</b></div><div class="cel" data-col="Votre étude · recalculée ici"><span class="neutre">+0,1</span><b>27,9</b></div></div>
+<div class="lig sous-lig"><div class="lab">Froid, kWh/m²·an</div><div class="cel" data-col="Votre étude · chiffres du fichier"><span></span><b>3,4</b></div><div class="cel" data-col="Votre étude · recalculée ici"><span class="neutre">+0,3</span><b>3,7</b></div></div>
+<div class="lig sous-lig"><div class="lab">Éclairage, kWh/m²·an</div><div class="cel" data-col="Votre étude · chiffres du fichier"><span></span><b>1,8</b></div><div class="cel" data-col="Votre étude · recalculée ici"><span class="neutre">0</span><b>1,8</b></div></div>
+
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Inconfort d’été <span class="sigle">DH</span></strong><span class="sous">°C·h</span></div><div class="cel vide" data-col="fichier">non lu</div><div class="cel vide" data-col="recalculée">les équipements ne sont pas importés : pas de DH</div></div>
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Énergie primaire <span class="sigle">Cep</span></strong><span class="sous">kWhep/m²·an</span></div><div class="cel vide" data-col="fichier">non lu</div><div class="cel vide" data-col="recalculée">pas de Cep, pour la même raison</div></div>
+    <div class="lig section"><div>Ce qui a été lu dans le fichier</div></div>
+    <div class="lig" style="display:block;padding:12px 14px"><ul class="rapport">
+      <li><span class="etat ok">Repris tel quel</span> · parois, baies, ponts thermiques, inertie, Q4Pa-surf, volets</li>
+      <li><span style="color:var(--attention);font-weight:600">Approché</span> · altitude (classe → 100 m) · volets à gestion automatique lus comme manuels motorisés</li>
+      <li><span class="etat non">Laissé de côté</span> · tous les équipements · masques végétaux · noms et adresses</li></ul></div>
+  </section>
+  <aside class="etsi">
+    <h2>Et si… ?</h2>
+    <p>Les questions qui changent le bâti s’appliquent aussi à votre étude.</p>
+    <ul><li><a href="#"><span>…avec du triple vitrage ?</span><span class="plus">+</span></a></li><li><a href="#"><span>…dans trente ans ?</span><span class="plus">+</span></a></li></ul>
+  </aside>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

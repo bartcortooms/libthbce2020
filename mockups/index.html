@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Th-BCE · three directions for a new interface (mock-ups)</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+  body { background: #fff; }
+  main { max-width: 1060px; margin: 0 auto; padding: 28px 24px 80px; font: 15.5px/1.55 var(--ui); color: var(--encre); }
+  h1 { font: 600 32px/1.15 var(--texte); margin: 0 0 10px; }
+  h2 { font: 600 23px/1.2 var(--texte); margin: 44px 0 10px; padding-top: 18px; border-top: 2px solid var(--encre); }
+  h3 { font: 600 16px var(--ui); margin: 22px 0 6px; }
+  p, li { max-width: 760px; margin: 8px 0; } main ul { padding-left: 20px; list-style: disc; } main ol { list-style: decimal; } li { margin: 4px 0; }
+  .chapo { font: 18px/1.5 var(--texte); }
+  .garde { background: #fbf1d5; border-left: 3px solid #9a6b00; padding: 10px 14px; border-radius: 0 6px 6px 0; max-width: 760px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid #dfe3e8; }
+  th { font-weight: 600; font-size: 12.5px; color: #5a6572; }
+  .dir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 14px 0; }
+  .dir article { border: 1px solid #dfe3e8; border-radius: 8px; padding: 14px; }
+  .dir h3 { margin-top: 0; font: 600 19px var(--texte); }
+  .dir img { width: 100%; border: 1px solid #dfe3e8; border-radius: 4px; display: block; margin: 8px 0; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .dir ol { padding-left: 18px; font-size: 14px; } .dir small, .petit { font-size: 12.5px; color: #5a6572; }
+  .vignettes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .vignettes figure { margin: 0; font-size: 12.5px; color: #5a6572; } .vignettes img { width: 100%; border: 1px solid #dfe3e8; border-radius: 4px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .tel { width: 100%; border: 1px solid #dfe3e8; border-radius: 4px; }
+  .oui { color: #1a6b3a; font-weight: 600; } .moyen { color: #9a6b00; font-weight: 600; } .non { color: #b3261e; font-weight: 600; }
+  @media (max-width: 800px) { .dir, .vignettes { grid-template-columns: 1fr; } table { display: block; overflow-x: auto; } }
+</style>
+<main>
+<h1>Atelier Th-BCE: three directions for a new interface</h1>
+<p class="chapo">A proposal in mock-ups. Three structures for the same tool, each drawn at its key moments on a desktop and on a phone, with the figures, the French wording and the charts of the real calculation.</p>
+<p class="garde"><strong>These are mock-ups for a decision. Nothing here is implemented, and this folder is not meant to be merged as is.</strong> The pages are static HTML and CSS. Nothing reacts to a click except the links between pages. The charts are the application's own drawings, captured from the running page into <code>shared/charts.js</code>; the numbers are the ones the real calculation gave for the example house, for triple glazing, for a heavier construction and for Marseille.</p>
+
+<h2>1. What is wrong with the page today</h2>
+<p>I used the current page as each of the four people in <code>usability/PERSONAS.md</code>, at 1440 and 390 pixels, in every tab, at both levels, in French and English.</p>
+<div class="vignettes">
+  <figure><a href="screens/actuel/01-first-1440.png"><img src="screens/actuel/01-first-1440.png" alt=""></a>Arrival. Five header controls, two buttons, three tiles, five tabs and about fourteen settings before any explanation.</figure>
+  <figure><a href="screens/actuel/09-triple-1440.png"><img src="screens/actuel/09-triple-1440.png" alt=""></a>After one change. The answer is spread over the headline, the tiles, a chip row and the panel.</figure>
+  <figure><a href="screens/actuel/12-exp-result-1440.png"><img src="screens/actuel/12-exp-result-1440.png" alt=""></a>An experiment. The page has silently moved to another house and another tab.</figure>
+</div>
+<table>
+  <tr><th>Job</th><th>What happens today</th><th>Who it fails</th></tr>
+  <tr><td>1 · Say what the three figures judge</td><td>The headline sentence and the tiles do this well. But the explanation starts about 500 px down a 900 px screen, below a row of tabs, and the open tab, “La maison”, answers a question the visitor did not ask. The three tiles do not map onto the five tabs. “Voir le calcul” on a tile opens a formula drawer: an expert’s answer to a beginner’s question.</td><td>Builder or buyer, student</td></tr>
+  <tr><td>2 · Find what to change, and by how much</td><td>Changing lives in three places, each with its own way of showing the result: the side panel, “Que changer ?” and “Faire une expérience”. The panel shows about fourteen controls at once, which is the “screen of controls before any answer” the brief warns about. “Que changer ?” has the best content on the page and is behind a button.</td><td>Builder or buyer</td></tr>
+  <tr><td>3 · Marseille, or in thirty years</td><td>Place and climate are two selects at the top of the panel, with no hint that they are the most dramatic change available. The result is the same tiles, with no word on why the ceilings moved.</td><td>Builder or buyer, student</td></tr>
+  <tr><td>4 · Where a number comes from</td><td>Depth lives in five places: the “Voir le calcul” drawer, the Essentiel/Méthode switch, the Simples/Valeurs physiques switch, the Origine drawer and the glossary. The map of the calculation, “Le fil du calcul”, sits at the bottom of the house tab and only at Method level. The hypotheses list shows internal English strings.</td><td>Student, thermicien</td></tr>
+  <tr><td>5 · The physical value behind a choice</td><td>Good: each plain choice shows its value and unit underneath. Keep this.</td><td>—</td></tr>
+  <tr><td>6 · Keep or send; bring a house in</td><td>Five separate entry points: “Enregistrer ou partager” in the header, a JSON download link in the panel, the house type “JSON personnalisé”, the RSEE import underneath it, and the weather-file fields. The owner’s own verdict on the RSEE import: “not very intuitive”, and “having multiple places where to import/export projects is a bit unintuitive”. There is also no place for “my study says DH 900”: a reader with a real study cannot put its figure anywhere without importing a file.</td><td>Thermicien, builder or buyer</td></tr>
+  <tr><td>7 · Undo</td><td>Six words for it: ✕, Tout annuler, Repartir de la maison actuelle, Tout réinitialiser, Annuler ce changement, Revenir à ma maison. An experiment replaces the house without saying so.</td><td>Everyone</td></tr>
+  <tr><td>8 · On a phone</td><td>A floating “Modifier la maison” button covers text. The settings sheet hides the page, so a change and its effect are never on screen together. The tabs are cut off at the right edge.</td><td>Builder or buyer</td></tr>
+  <tr><td>Never read as compliance</td><td>“respecte ses 3 plafonds RE2020” with a green “Respecté” is the loudest thing on the page; the disclaimer is small grey text in the footer.</td><td>Thermicien, owner</td></tr>
+</table>
+<p>The pattern behind these: the page is laid out as a dashboard, with a results area and a settings panel, and everything added since has been attached to that frame as a tab, a drawer, a switch or a button. The content is good. The frame makes the reader assemble it.</p>
+<div class="vignettes">
+  <figure><a href="screens/actuel/20-phone-first-390.png"><img src="screens/actuel/20-phone-first-390.png" alt="" style="aspect-ratio:auto;max-height:420px;width:auto;display:block"></a>Phone, arrival.</figure>
+  <figure><a href="screens/actuel/21-phone-panel-390.png"><img src="screens/actuel/21-phone-panel-390.png" alt="" style="aspect-ratio:auto;max-height:420px;width:auto;display:block"></a>Phone, changing something: the page is hidden.</figure>
+  <figure><a href="screens/actuel/05-enregistrer-1440.png"><img src="screens/actuel/05-enregistrer-1440.png" alt=""></a>One of the five places files go in or out.</figure>
+</div>
+
+<h2>2. The three directions</h2>
+<div class="dir">
+  <article>
+    <h3>A · La lecture</h3>
+    <p>The tool becomes a document about one house: a short study in five chapters, one per figure, then “what matters most” and “elsewhere, and in thirty years”. The table of contents carries the three figures and their gauges. The house is a one-page “fiche” inside the document; a line of it is changed in place, and the chapters rewrite themselves. Method depth is in margin notes and annexes, not behind a switch.</p>
+    <a href="a-lecture/1-arrivee.html"><img src="screens/a/1-arrivee-1440.png" alt=""></a>
+    <ol>
+      <li><a href="a-lecture/1-arrivee.html">Arrival</a></li>
+      <li><a href="a-lecture/2-chiffre.html">Understanding one figure (DH)</a></li>
+      <li><a href="a-lecture/3-changement.html">Changing something and seeing what it did</a></li>
+      <li><a href="a-lecture/3b-ailleurs.html">Elsewhere, and in thirty years</a></li>
+      <li><a href="a-lecture/4-calcul.html">The calculation, for the expert</a></li>
+      <li><a href="a-lecture/5-dossier.html">Open, keep, send: one place</a></li>
+    </ol>
+    <small>Screens: <code>screens/a/</code>, each page at 1440 and 390.</small>
+  </article>
+  <article>
+    <h3>B · La maison</h3>
+    <p>The drawing of the house is the interface. Each part carries a label with its plain choice, its physical value and its share of the heat. Four views of the same drawing replace the tabs: winter, summer, energy, one hour. Clicking a part opens its options beside the drawing, each with its measured effect. The three figures stay in a column at the right.</p>
+    <a href="b-maison/1-arrivee.html"><img src="screens/b/1-arrivee-1440.png" alt=""></a>
+    <ol>
+      <li><a href="b-maison/1-arrivee.html">Arrival</a></li>
+      <li><a href="b-maison/2-chiffre.html">Understanding one figure (DH)</a></li>
+      <li><a href="b-maison/3-changement.html">Changing something and seeing what it did</a></li>
+      <li><a href="b-maison/4-calcul.html">The calculation, for the expert</a></li>
+      <li><a href="b-maison/5-fichiers.html">Houses and files: one place</a></li>
+    </ol>
+    <small>Screens: <code>screens/b/</code>.</small>
+  </article>
+  <article>
+    <h3>C · Les variantes</h3>
+    <p>The page is a comparison sheet: one column per house, one line per figure. Every question, “Et si… ?”, adds a column; triple glazing, Marseille and a reader’s own study file are all the same thing, a column. Undo is removing a column. Depth is opening a line, down to the operands; choosing a cell shows its formula and its reference.</p>
+    <a href="c-variantes/3-changement.html"><img src="screens/c/3-changement-1440.png" alt=""></a>
+    <ol>
+      <li><a href="c-variantes/1-arrivee.html">Arrival</a></li>
+      <li><a href="c-variantes/2-chiffre.html">Understanding one figure (DH)</a></li>
+      <li><a href="c-variantes/3-changement.html">Changing something and seeing what it did</a></li>
+      <li><a href="c-variantes/4-calcul.html">The calculation, for the expert</a></li>
+      <li><a href="c-variantes/5-fichier.html">File menu: one place</a></li>
+    </ol>
+    <small>Screens: <code>screens/c/</code>.</small>
+  </article>
+</div>
+<p>Phone, first screen of eight of the pages (A arrival, A change, A elsewhere, B arrival, B figure, C arrival, C change, A figure):</p>
+<a href="screens/telephones.png"><img class="tel" src="screens/telephones.png" alt=""></a>
+
+<h2>3. How each one does against the people and the jobs</h2>
+<p>Judged from the screenshots as harshly as the current page. <span class="oui">Good</span>, <span class="moyen">partly</span>, <span class="non">weak</span>.</p>
+<table>
+  <tr><th></th><th>A · La lecture</th><th>B · La maison</th><th>C · Les variantes</th></tr>
+  <tr><td>Builder or buyer: the three figures in one minute</td><td><span class="oui">Good.</span> Headline, one paragraph, three figures with a sentence each, all above the fold; nothing to operate.</td><td><span class="moyen">Partly.</span> The figures are there, but the eye goes to the drawing and its six labels in kWh, which answer “where does the heat go”, not “what is judged”.</td><td><span class="moyen">Partly.</span> Three figures are clear, but the house lines and the question list compete with them; it looks like a spreadsheet.</td></tr>
+  <tr><td>Change one thing in five minutes</td><td><span class="oui">Good.</span> One list of lines, options open under the line, a box says what the change did. But the fiche is a scroll away from the chapter that explains the effect; the contents column and the phone bar have to carry the result.</td><td><span class="oui">Good</span> for the six parts that can be drawn. <span class="non">Weak</span> for place, climate, air-tightness, weight of construction and equipment, which are not parts of a picture and end up in cards under it.</td><td><span class="oui">Good,</span> and the only one where two changes are compared side by side instead of remembered.</td></tr>
+  <tr><td>Marseille, in thirty years</td><td><span class="oui">Good.</span> A chapter of its own with the reason the ceilings move.</td><td><span class="non">Weak.</span> A place is not a part of the house; it is a select again.</td><td><span class="oui">Good.</span> A column like any other, with its ceilings in the header.</td></tr>
+  <tr><td>Student: cause to effect, how a number is made</td><td><span class="oui">Good.</span> Each chapter runs from the figure to its cause to the levers; the calculation note is under the figure it explains.</td><td><span class="oui">Good</span> for heat flows, which are drawn on the thing they cross. The hour view is the strongest screen of the three.</td><td><span class="moyen">Partly.</span> Shows what differs, well; explains why only in a panel under the sheet.</td></tr>
+  <tr><td>Thermicien: values, sources, differences, own study</td><td><span class="oui">Good.</span> Values on every line, annexes for the hour, the weather and the known gaps; the study’s own DH can be typed onto the scale without importing anything.</td><td><span class="non">Weak</span> on own study: an imported house has no geometry to draw, so the central object disappears exactly for this reader.</td><td><span class="oui">Best of the three.</span> The file’s figures and the recalculation are two columns; drilling to operands and exporting the sheet is what this reader does all day.</td></tr>
+  <tr><td>Owner: simple, trustworthy, document-like, every text in its place</td><td><span class="oui">Good.</span> It is a document. It also prints.</td><td><span class="non">Weak.</span> The closest to a toy; text has to fit in labels and popovers.</td><td><span class="moyen">Partly.</span> Sober and trustworthy, but a tool, not a document.</td></tr>
+  <tr><td>Undo</td><td>“Annuler” on the changed line; “Revenir à la maison d’exemple”. Two words.</td><td>Undo and redo arrows, plus the change list.</td><td>“Retirer” a column. One word, and nothing is ever overwritten.</td></tr>
+  <tr><td>Files in and out</td><td>One sheet, “Ouvrir · Enregistrer”, with the RSEE report in it.</td><td>One drawer, “Maisons et fichiers”, with a gallery of houses.</td><td>One “Fichier” menu; an opened study becomes two columns.</td></tr>
+  <tr><td>Phone</td><td><span class="oui">Good.</span> A document is the native shape of a phone; the three figures stay in a bar at the bottom, so a change and its effect are on screen together.</td><td><span class="moyen">Partly.</span> Labels become a numbered list under a small drawing; the link between part and label is weaker.</td><td><span class="moyen">Partly.</span> Columns turn into a stack per figure. It works for four variants and is long.</td></tr>
+  <tr><td>Never reads as compliance</td><td>Label above the title, “passe sous ses plafonds” instead of “respecte”, no green badge.</td><td>Sentence under the headline.</td><td>Sentence under the headline; a column called “chiffres du fichier” invites the comparison with a real study, which needs care.</td></tr>
+</table>
+
+<h2>4. What I would build</h2>
+<p><strong>A, “La lecture”, with one idea taken from C.</strong></p>
+<ul>
+  <li>It serves the main reader best. The builder or buyer gets an answer before any control, in the order a person would explain it, and can stop reading at any point with something true.</li>
+  <li>It removes the most machinery: no tabs, no level switch, no drawers, no experiments mode, no settings panel. Each existing text and chart gets one place, in the chapter of the figure it explains.</li>
+  <li>It is what the owner’s brief describes: document-like, text in its place, not gimmicky.</li>
+  <li>It is the best of the three on a phone.</li>
+</ul>
+<p>From C I would take the comparison: in chapter 4, “Qu’est-ce qui compte le plus ?”, let the reader keep two or three changes side by side as a small table, instead of only one current variant. That answers C’s best argument without making the whole page a grid.</p>
+<p>I would not build B as the frame. Its drawing-with-labels is worth keeping as the figure of chapter 1 in A, and its hour view is essentially today’s. As a frame it fails for everything that is not a visible part of a house, and for an imported study.</p>
+
+<h3>What A costs</h3>
+<table>
+  <tr><th>Survives as it is</th><td>The calculation and its worker, <code>model.js</code>, <code>store.js</code>, <code>studies.js</code>, <code>rsee.js</code>, <code>levers.js</code>, <code>changes.js</code>, <code>weather.js</code>, <code>climates.js</code>, <code>glossary.js</code>, <code>i18n.js</code>, <code>trace.js</code>, and the drawing code: <code>charts.js</code>, <code>sankey.js</code>, <code>carpet.js</code>, <code>timeline.js</code>, <code>house3d.js</code>. Together with the small helpers, roughly 40 % of the 385 KB under <code>examples/studio/</code> by size; the calculation library itself is untouched.</td></tr>
+  <tr><th>Rewritten</th><td><code>chrome.js</code> (header, tiles, tabs, drawers), <code>panel.js</code> (becomes the fiche), <code>guide.js</code> and <code>lessons.js</code> (their content moves into chapters 4 and 2), most of <code>studio.css</code>, and <code>studio.html</code>.</td></tr>
+  <tr><th>Taken apart and reassembled</th><td>The five files in <code>views/</code>. Each today builds a whole tab at two levels. Their figures have to become separate pieces that a chapter places, with the Method parts turned into notes and annexes. This is the largest part of the work and the one where text is most likely to be lost or duplicated.</td></tr>
+  <tr><th>New</th><td>The sentences that say what a change did; the “own study figure on the scale” input; the single open-and-save sheet; print styles.</td></tr>
+</table>
+<h3>Risks of A, stated plainly</h3>
+<ul>
+  <li><strong>Length.</strong> The arrival mock is about 2 400 px tall at 1440 and 3 500 px on a phone before any chapter is opened. If every chapter is rendered in full, the page is very long. The mocks assume chapters show their first screen and unfold; that has to be designed with care or the document becomes a wall.</li>
+  <li><strong>Distance between a change and its explanation.</strong> The fiche is near the top; the chapter that explains the effect may be far below. The contents column, the phone bar and the “what this change did” box are there to bridge it. I have not tested whether they are enough.</li>
+  <li><strong>Rewritten text has to be true.</strong> Sentences such as “the triple glazing gains 2,8 points, all on heating” must be generated from the numbers for every combination, in two languages. A sentence that is wrong once costs more trust than no sentence.</li>
+  <li><strong>It is less of a tool.</strong> A thermicien who wants to try ten things quickly will find a document slower than a panel. The side-by-side table from C is partly an answer.</li>
+  <li><strong>The margin has no home on a phone.</strong> Notes drop into the text flow there, which lengthens it further.</li>
+</ul>
+
+<h2>5. Where an open-source library would really add something</h2>
+<p>The owner allowed libraries “where it really would add something”. My honest reading is that the present hand-drawn SVG charts are good and small, and that the directions differ here.</p>
+<table>
+  <tr><th>Direction</th><th>Library</th><th>Licence</th><th>What it would replace or add</th><th>Rough size</th><th>Single offline file</th></tr>
+  <tr><td>A</td><td>None needed. Optionally uPlot.</td><td>MIT</td><td>Would add zoom and brushing over the 8 760 hours in the annexes, which the static carpets and the three-day strip do not give. It would not replace the monthly bars or the flow diagrams.</td><td>about 50 KB minified</td><td>Yes, when inlined by the build.</td></tr>
+  <tr><td>B</td><td>Three.js</td><td>MIT</td><td>Would replace <code>house3d.js</code> (21 KB, hand-written projection) with a house the reader can turn, with a real sun and shadows by hour. It is the one place where a library changes what can be shown. It is also what would push B further toward a toy.</td><td>several hundred KB minified</td><td>Yes when inlined; needs WebGL.</td></tr>
+  <tr><td>B</td><td>Floating UI</td><td>MIT</td><td>Placement of the part popovers so they never cover the part. Small, and only useful if B is built.</td><td>about 10–20 KB</td><td>Yes.</td></tr>
+  <tr><td>C</td><td>None.</td><td>—</td><td>The sheet is a CSS grid. A grid library would add weight and take away control of the wording. A spreadsheet export library is not worth its size when CSV does the job.</td><td>—</td><td>—</td></tr>
+</table>
+<p class="petit">Sizes are from memory and should be checked before any decision. No library is used in these mock-ups.</p>
+
+<h2>6. What was not mocked</h2>
+<ul>
+  <li>English. Every mock is in French only.</li>
+  <li>Any interaction: nothing calculates, opens or closes. States are separate pages.</li>
+  <li>The Energy chapter (Cep) and the year view in A and B; the glossary; the “computing” state and its delay; error states; an imported study in A beyond its report; multi-family or other house types.</li>
+  <li>Tablet widths between 390 and 1440.</li>
+  <li>Printing, although A is meant to print.</li>
+  <li>Accessibility beyond ordinary markup: no keyboard or screen-reader pass.</li>
+  <li>In the RSEE mocks the file’s figures (71,4 and so on) are illustrative, taken from the shape of the example in <code>docs/rsee.md</code>, not from a file read here. In A’s chapter 5, the Tours climate table is real; so are all figures for the four calculated houses.</li>
+</ul>
+</main>
+</html>

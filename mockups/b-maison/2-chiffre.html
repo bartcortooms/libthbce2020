@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · La maison — 2. Comprendre un chiffre</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="b.css">
+
+<nav class="maquette"><strong>Maquette · B « La maison »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html" aria-current="page">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichiers.html">5 Maisons et fichiers</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichiers.html">Maisons et fichiers</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="table">
+  <main class="scene">
+    <div class="vues">
+      <div class="onglets">
+        <a href="1-arrivee.html"><strong>L’hiver</strong><small>par où part la chaleur</small></a>
+        <a href="2-chiffre.html" aria-current="true"><strong>L’été</strong><small>par où elle entre</small></a>
+        <a href="#"><strong>L’énergie</strong><small>ce que les équipements consomment</small></a>
+        <a href="4-calcul.html" class="cache-tel"><strong>Une heure</strong><small>le calcul, nœud par nœud</small></a>
+      </div>
+      <div class="droite cache-tel"><button class="btn mini">↶</button><button class="btn mini">↷</button><label><input type="checkbox" checked> valeurs physiques</label></div>
+    </div>
+
+    <div class="plateau">
+      <p class="titre-vue">De juin à septembre, le soleil et les occupants apportent <strong>3 695 kWh</strong>. La maison n’en évacue que 3 189, surtout par les fenêtres ouvertes les nuits fraîches.</p>
+      <svg class="fils" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="22" y1="17" x2="44" y2="62"/><line x1="22" y1="45" x2="50" y2="38"/>
+        <line x1="78" y1="17" x2="67" y2="58"/><line x1="78" y1="45" x2="62" y2="66"/><line x1="78" y1="74" x2="55" y2="72"/>
+      </svg>
+      <div class="maison"><div data-chart="base-ete-house"></div>
+        <i class="pt" style="left:39%;top:70%">1</i><i class="pt" style="left:50%;top:26%">2</i><i class="pt" style="left:80%;top:62%">4</i><i class="pt" style="left:66%;top:78%">5</i><i class="pt" style="left:56%;top:56%">6</i>
+      </div>
+
+      <button class="etq" style="left:1.5%;top:9%"><span class="no">1</span><h3>Soleil par les baies <span>changer</span></h3><span class="mot">baie sud 8,5 m², volets roulants</span><span class="val">18 m² de baies · double vitrage</span>
+        <span class="flux entre"><span>entre</span><strong>2 363 kWh</strong></span><span class="trait entre" style="width:100%"></span></button>
+      <button class="etq" style="left:1.5%;top:37%"><span class="no">2</span><h3>Soleil sur le toit et les murs</h3><span class="mot">à travers l’isolant</span><span class="val">U = 0,11 et 0,22 W/(m²·K)</span>
+        <span class="flux entre"><span>entre</span><strong>263 kWh</strong></span><span class="trait entre" style="width:11%"></span></button>
+      <button class="etq" style="left:1.5%;top:63%"><span class="no">3</span><h3>Occupants et appareils</h3><span class="mot">quatre personnes types</span><span class="val">fixé par la convention</span>
+        <span class="flux entre"><span>entre</span><strong>1 068 kWh</strong></span><span class="trait entre" style="width:45%"></span></button>
+
+      <button class="etq" style="left:78%;top:9%"><span class="no">4</span><h3>Fenêtres ouvertes <span>changer</span></h3><span class="mot">baie coulissante, autres battantes</span><span class="val">ratio d’ouverture 40 % · 80 %</span>
+        <span class="flux froid"><span>évacue</span><strong>1 878 kWh</strong></span><span class="trait froid" style="width:79%"></span></button>
+      <button class="etq" style="left:78%;top:37%"><span class="no">5</span><h3>Murs, toit, sol, vitres</h3><span class="mot">à travers l’enveloppe</span><span class="val">quand il fait plus frais dehors</span>
+        <span class="flux froid"><span>évacue</span><strong>1 311 kWh</strong></span><span class="trait froid" style="width:55%"></span></button>
+      <button class="etq" style="left:78%;top:65%"><span class="no">6</span><h3>Masse de la maison <span>changer</span></h3><span class="mot">poids moyen</span><span class="val">classe d’inertie quotidienne 3 sur 5</span>
+        <span class="flux"><span>garde la chaleur de l’après-midi jusqu’au soir</span></span></button>
+      <p class="aide">Ce qui reste est le besoin de froid du Bbio (498 kWh). Sans climatiseur, il devient de la chaleur ressentie : le DH.</p>
+    </div>
+
+    <div class="frise">
+      <div class="tete"><h3>L’été, jour par jour <span class="discret" style="font-weight:400">· touchez un jour pour voir la maison ce jour-là</span></h3>
+        <div class="legende"><span><i style="background:#b8450f"></i>ressentie, max du jour</span><span><i style="background:#17202b"></i>limite de confort</span><span><i style="background:#257de0"></i>dehors</span><span><i style="background:#f47230;height:9px;width:9px"></i>DH du jour</span></div></div>
+      <div data-chart="base-season"></div>
+      <p><strong style="color:var(--encre)">11 août, 19 h</strong> · 35,8 °C ressentis pour une limite de 28 °C ; 36,2 °C dehors. Cette heure ajoute 7,75 °C·h. La canicule d’août pèse 657 des 842 °C·h.</p>
+    </div>
+  </main>
+
+  <aside class="cote">
+    <p class="petit"><a href="1-arrivee.html">‹ Les trois chiffres</a></p>
+    <div class="lecture">
+      <p class="sous sourdine" style="font:13px var(--ui)">Inconfort d’été <span class="sigle">DH</span></p>
+      <h1 style="margin-top:4px">842 °C·h : la chaleur en trop, l’été, sans climatisation</h1>
+      <div class="echelle">
+        <span class="z1" style="width:19.4%"></span><span class="z2" style="width:50%"></span><span class="z3" style="width:30.6%"></span>
+        <span class="rep" style="left:9.7%">confortable</span><span class="rep" style="left:19.4%;top:-16px">350</span>
+        <span class="rep" style="left:44.4%">admis, chaud</span><span class="rep" style="left:69.4%;top:-16px">1 250</span>
+        <span class="rep" style="left:84.7%">dépassé</span>
+        <span class="ici" style="left:46.8%" data-t="842"></span>
+      </div>
+      <p>Le calcul rejoue l’été sans climatiseur, avec une canicule. Chaque heure où la maison est occupée et plus chaude que la limite de confort ajoute son écart : une heure à 30 °C pour une limite de 28 °C compte 2 degrés-heures.</p>
+      <p>Ici 842, sur 283 heures. La maison est admise, mais l’été y reste chaud.</p>
+    </div>
+    <p class="petit"><a href="4-calcul.html">D’où vient ce chiffre : le calcul</a></p>
+    <div class="journal">
+      <h2>Ce qui le ferait baisser</h2>
+      <ul>
+        <li><span>Construire plus lourd</span><strong class="mieux">−331</strong><span class="val">classe d’inertie 3 → 5</span></li>
+        <li><span>Réduire la grande baie</span><strong class="mieux">−79</strong><span class="val">baie sud 8,5 → 4,3 m² · mais Bbio +0,7</span></li>
+        <li><span>Des fenêtres qui s’ouvrent en grand</span><strong class="mieux">−63</strong><span class="val">ratio d’ouverture → 80 %</span></li>
+      </ul>
+      <p class="petit" style="margin-top:8px"><a href="#">Les quatre autres pistes</a></p>
+    </div>
+    <div>
+      <a class="instr petit" href="#"><span class="l1"><strong>Besoin du bâti <span class="sigle">Bbio</span></strong></span><span class="v">71,6</span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div></a>
+      <a class="instr petit" href="#"><span class="l1"><strong>Énergie primaire <span class="sigle">Cep</span></strong></span><span class="v">59,9</span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div></a>
+    </div>
+  </aside>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

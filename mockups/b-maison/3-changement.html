@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · La maison — 3. Changer et voir</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="b.css">
+
+<nav class="maquette"><strong>Maquette · B « La maison »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html" aria-current="page">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichiers.html">5 Maisons et fichiers</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichiers.html">Maisons et fichiers</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="table">
+  <main class="scene">
+    <div class="vues">
+      <div class="onglets">
+        <a href="1-arrivee.html" aria-current="true"><strong>L’hiver</strong><small>par où part la chaleur</small></a>
+        <a href="2-chiffre.html"><strong>L’été</strong><small>par où elle entre</small></a>
+        <a href="#"><strong>L’énergie</strong><small>ce que les équipements consomment</small></a>
+        <a href="4-calcul.html" class="cache-tel"><strong>Une heure</strong><small>le calcul, nœud par nœud</small></a>
+      </div>
+      <div class="droite cache-tel"><button class="btn mini">↶</button><button class="btn mini">↷</button><label><input type="checkbox" checked> valeurs physiques</label></div>
+    </div>
+
+    <div class="plateau">
+      <p class="titre-vue">Pendant la saison de chauffe, cette maison laisse partir <strong>6 300 kWh</strong> <span class="avant">6 404</span>. Le chauffage en fournit 1 746 <span class="avant">1 852</span>.</p>
+      <svg class="fils" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="22" y1="17" x2="45" y2="37"/><line x1="22" y1="45" x2="35.5" y2="57"/><line x1="22" y1="74" x2="36" y2="67"/>
+        <line x1="78" y1="17" x2="67" y2="58"/><line x1="78" y1="45" x2="62" y2="64"/><line x1="78" y1="74" x2="58" y2="75"/>
+      </svg>
+      <div class="maison"><div data-chart="triple-house"></div>
+        <i class="pt" style="left:39%;top:70%">3</i><i class="pt" style="left:80%;top:62%">3</i>
+      </div>
+
+      <button class="etq cache-tel" style="left:1.5%;top:9%"><h3>Toiture <span>changer</span></h3><span class="mot">isolation courante</span><span class="val">U = 0,11 W/(m²·K)</span>
+        <span class="flux sort"><span>part</span><strong>574 kWh</strong></span><span class="trait" style="width:30%"></span></button>
+      <button class="etq cache-tel" style="left:1.5%;top:37%"><h3>Murs <span>changer</span></h3><span class="mot">isolation courante</span><span class="val">U = 0,22 W/(m²·K)</span>
+        <span class="flux sort"><span>part</span><strong>1 033 kWh</strong></span><span class="trait" style="width:54%"></span></button>
+      <button class="etq cache-tel" style="left:1.5%;top:66%"><h3>Plancher bas</h3><span class="mot">dalle sur terre-plein</span><span class="val">non modifiable dans cette maison</span>
+        <span class="flux sort"><span>part</span><strong>887 kWh</strong></span><span class="trait" style="width:46%"></span></button>
+
+      <button class="etq ouvert change" style="left:78%;top:9%"><span class="no">3</span><h3>Fenêtres <span>modifié</span></h3><span class="mot">triple vitrage · baie sud 8,5 m²</span><span class="val">Uw = 0,9 W/(m²·K) · 18 m² en tout</span>
+        <span class="flux sort"><span>part <span class="avant">1 302</span></span><strong>1 138 kWh</strong></span><span class="trait" style="width:60%"></span></button>
+      <button class="etq cache-tel" style="left:78%;top:37%"><h3>Air <span>changer</span></h3><span class="mot">étanchéité soignée, ventilation simple flux</span><span class="val">Q4Pa-surf = 0,5 m³/(h·m²)</span>
+        <span class="flux sort"><span>part</span><strong>1 910 kWh</strong></span><span class="trait" style="width:100%"></span></button>
+      <button class="etq cache-tel" style="left:78%;top:68%"><h3>Jonctions</h3><span class="mot">ponts thermiques</span><span class="val">3 liaisons déclarées</span>
+        <span class="flux sort"><span>part</span><strong>757 kWh</strong></span><span class="trait" style="width:40%"></span></button>
+
+      <section class="bulle" style="left:62.5%;top:33%">
+        <header><h3>Fenêtres</h3><button class="btn calme mini">Fermer ✕</button></header>
+        <div>
+          <h4>Vitrage <span>effet mesuré sur cette maison</span></h4>
+          <div class="opt"><i></i><span><strong>double ancien</strong><span class="val">Uw = 1,8 W/(m²·K)</span></span><span class="eff"><button class="lien">calculer</button></span></div>
+          <div class="opt"><i></i><span><strong>double</strong> <span class="discret petit">· maison d’exemple</span><span class="val">Uw = 1,25 W/(m²·K)</span></span><span class="eff">Bbio 71,6 · DH 842<br>Cep 59,9</span></div>
+          <div class="opt choisi"><i></i><span><strong>triple</strong><span class="val">Uw = 0,9 W/(m²·K)</span></span><span class="eff"><span class="mieux">Bbio −2,8</span> · DH −3<br><span class="mieux">Cep −1,4</span></span></div>
+        </div>
+        <div>
+          <h4>Grande baie au sud <span>8,5 m²</span></h4>
+          <div class="glisse" style="--p:55%"></div>
+          <p class="val" style="white-space:normal">réduite de moitié, à 4,3 m² : DH −79, mais Bbio +0,7</p>
+        </div>
+        <div>
+          <h4>Ouverture <span>ratio d’ouverture</span></h4>
+          <div class="choix" style="gap:4px">
+            <button style="min-width:0"><strong>entrebâillées</strong><small>20 %</small></button><button style="min-width:0"><strong>coulissantes</strong><small>40 %</small></button>
+            <button aria-pressed="true" style="min-width:0"><strong>baie coulissante, autres battantes</strong><small>40 % · 80 %</small></button><button style="min-width:0"><strong>battantes</strong><small>80 %</small></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="cote">
+    <div>
+      <h1>Cette maison passe toujours sous ses 3 plafonds, avec plus de marge.</h1>
+      <p class="qui">Maison d’exemple à Tours, <strong>avec 1 changement</strong>. Rien ici n’atteste d’une conformité.</p>
+    </div>
+    <div class="trio">
+      <a class="instr" href="#"><span class="l1"><strong>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="aller">comprendre ›</span></span>
+        <span class="v">68,8<em class="mieux">−2,8</em></span><div class="jauge"><i style="width:80.9%"></i><s style="left:84.2%"></s><b style="left:88%"></b></div><p>avant 71,6 · plafond 74,8 · marge 5,9</p></a>
+      <a class="instr" href="2-chiffre.html"><span class="l1"><strong>Inconfort d’été <span class="sigle">DH</span></strong><span class="aller">comprendre ›</span></span>
+        <span class="v">839<em class="neutre">−3</em></span><div class="jauge"><i style="width:59.1%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p>avant 842 · plafond 1 250</p></a>
+      <a class="instr" href="#"><span class="l1"><strong>Énergie primaire <span class="sigle">Cep</span></strong><span class="aller">comprendre ›</span></span>
+        <span class="v">58,5<em class="mieux">−1,4</em></span><div class="jauge"><i style="width:60.2%"></i><s style="left:61.6%"></s><b style="left:88%"></b></div><p>avant 59,9 · plafond 85,5</p></a>
+    </div>
+    <div class="lecture cache-tel"><p style="font-size:15px">Les fenêtres perdent 164 kWh de moins l’hiver : c’est tout le gain du Bbio. L’été ne bouge pas : le triple vitrage isole, il n’arrête pas le soleil.</p></div>
+    <div class="journal">
+      <h2>Vos changements</h2>
+      <ul>
+        <li><span>Vitrage : double → triple</span><button class="lien">annuler</button><span class="val">Uw 1,25 → 0,9 W/(m²·K)</span></li>
+      </ul>
+      <p class="petit" style="margin-top:8px"><button class="lien">Revenir à la maison d’exemple</button> · <a href="5-fichiers.html">Garder ou envoyer</a></p>
+    </div>
+  </aside>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

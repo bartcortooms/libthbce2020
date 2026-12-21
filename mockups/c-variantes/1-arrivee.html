@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Les variantes — 1. Arrivée</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="c.css">
+
+<nav class="maquette"><strong>Maquette · C « Les variantes »</strong>
+  <a href="1-arrivee.html" aria-current="page">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichier.html">5 Fichier</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichier.html">Fichier ▾</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="entete">
+  <h1>Cette maison d’exemple passe sous ses trois plafonds RE2020. Et si elle était autrement ?</h1>
+  <p>La maison est un exemple, la météo n’est pas le fichier réglementaire, le moteur n’est pas officiel : rien ici n’atteste d’une conformité. <a href="#">Origine et limites</a></p>
+</div>
+
+<div class="plan un">
+  <section class="feuille" style="--n:1">
+    <div class="lig tetes"><div></div><div class="tete base"><strong>Maison d’exemple</strong><span class="diff">plain-pied de 76 m² à Tours, aujourd’hui</span></div></div>
+    <div class="lig section"><div>Ce que la RE2020 juge</div></div>
+    <div class="lig chiffre seule choisie"><div class="lab"><strong><span class="plie">▸</span>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="sous">ce que la maison demande, avant tout équipement</span></div>
+      <div class="cel" data-col="Maison d’exemple"><span class="v">71,6<span class="unite">points</span></span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 74,8 · marge 3,1</p></div></div>
+    <div class="lig chiffre seule"><div class="lab"><strong><span class="plie">▸</span>Inconfort d’été <span class="sigle">DH</span></strong><span class="sous">la chaleur en trop l’été, sans climatisation</span></div>
+      <div class="cel" data-col="Maison d’exemple"><span class="v">842<span class="unite">°C·h</span></span><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 1 250, au-dessus du seuil de confort de 350</p></div></div>
+    <div class="lig chiffre seule"><div class="lab"><strong><span class="plie">▸</span>Énergie primaire <span class="sigle">Cep</span></strong><span class="sous">l’énergie consommée, comptée à sa source</span></div>
+      <div class="cel" data-col="Maison d’exemple"><span class="v">59,9<span class="unite">kWhep/m²·an</span></span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 85,5 · marge 25,6</p></div></div>
+    <div class="lig section"><div>La maison</div></div>
+    <div class="lig maison seule"><div class="lab">Lieu et climat</div><div class="cel"><strong>Tours, aujourd’hui</strong><span class="val">zone H2b · année type 2000–2018</span></div></div>
+    <div class="lig maison seule"><div class="lab">Isolation des murs</div><div class="cel"><strong>courante</strong><span class="val">U = 0,22 W/(m²·K)</span></div></div>
+    <div class="lig maison seule"><div class="lab">Isolation de la toiture</div><div class="cel"><strong>courante</strong><span class="val">U = 0,11 W/(m²·K)</span></div></div>
+    <div class="lig maison seule"><div class="lab">Vitrage</div><div class="cel"><strong>double</strong><span class="val">Uw = 1,25 W/(m²·K)</span></div></div>
+    <div class="lig maison seule"><div class="lab">Fenêtres</div><div class="cel"><strong>baie sud 8,5 m², coulissante</strong><span class="val">18 m² en tout · ouverture 40 % · 80 %</span></div></div>
+    <div class="lig maison seule"><div class="lab">Étanchéité à l’air</div><div class="cel"><strong>soignée</strong><span class="val">Q4Pa-surf = 0,5 m³/(h·m²)</span></div></div>
+    <div class="lig maison seule"><div class="lab">Poids de la construction</div><div class="cel"><strong>moyen</strong><span class="val">classe d’inertie quotidienne 3 sur 5</span></div></div>
+    <div class="lig maison seule"><div class="lab">Équipements</div><div class="cel"><strong>pompe à chaleur air/eau, volets roulants</strong><span class="val">COP 4,5 à 7/35 °C · ventilation hygro B</span></div></div>
+  </section>
+
+  <aside class="etsi">
+    <h2>Et si… ?</h2>
+    <p>Chaque question ajoute une colonne : la même maison, avec une seule chose changée, recalculée sur l’année.</p>
+    <ul>
+      <li><a href="3-changement.html"><span>…elle avait du triple vitrage ?</span><span class="plus">+</span><small>Uw 1,25 → 0,9 W/(m²·K)</small></a></li>
+      <li><a href="3-changement.html"><span>…ses murs étaient mieux isolés ?</span><span class="plus">+</span><small>U 0,22 → 0,14 W/(m²·K)</small></a></li>
+      <li><a href="3-changement.html"><span>…elle était construite plus lourd ?</span><span class="plus">+</span><small>classe d’inertie 3 → 5</small></a></li>
+      <li><a href="3-changement.html"><span>…elle était à Marseille ?</span><span class="plus">+</span><small>zone H3 · les plafonds changent aussi</small></a></li>
+      <li><a href="3-changement.html"><span>…dans trente ans ?</span><span class="plus">+</span><small>climat de la France à +2,7 °C, vers 2050</small></a></li>
+    </ul>
+    <h3>Ou bien</h3>
+    <ul>
+      <li><a href="#"><span>Changer une ligne moi-même</span><span class="plus">+</span></a></li>
+      <li><a href="#"><span>Chercher ce qui compte le plus</span><span class="plus">+</span><small>essaie les sept pistes, une minute de calcul</small></a></li>
+      <li><a href="5-fichier.html"><span>Ajouter mon étude (fichier)</span><span class="plus">+</span></a></li>
+    </ul>
+  </aside>
+
+  <section class="panneau">
+    <p class="sur">Ligne choisie</p>
+    <h2>Le Bbio : ce que la maison demande</h2>
+    <p>Avant de parler de pompe à chaleur, la RE2020 regarde le bâti seul : combien faut-il de chauffage, de froid et de lumière pour y vivre ? Le Bbio additionne ces trois besoins en points : le chauffage et le froid comptent double, l’éclairage cinq fois.</p>
+    <div class="barres" style="font-size:14px">
+      <span>Chauffage <span class="discret">2 × 24,4</span></span><span><span class="b" style="display:block;width:100%;background:#d9482f"></span></span><span class="n">48,7 <small>pts</small></span>
+      <span>Froid <span class="discret">2 × 7,3</span></span><span><span class="b" style="display:block;width:29.8%;background:#257de0"></span></span><span class="n">14,5 <small>pts</small></span>
+      <span>Éclairage <span class="discret">5 × 1,7</span></span><span><span class="b" style="display:block;width:17.2%;background:#f2a900"></span></span><span class="n">8,4 <small>pts</small></span>
+    </div>
+    <div data-chart="base-needs-months"></div>
+    <p class="ui">Les trois besoins, mois par mois, en kWh. Ouvrez la ligne (▸) pour les voir dans la feuille, puis par poste de perte.</p>
+  </section>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

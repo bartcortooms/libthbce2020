@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · La maison — 1. Arrivée</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="b.css">
+
+<nav class="maquette"><strong>Maquette · B « La maison »</strong>
+  <a href="1-arrivee.html" aria-current="page">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichiers.html">5 Maisons et fichiers</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichiers.html">Maisons et fichiers</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="table">
+  <main class="scene">
+    <div class="vues">
+      <div class="onglets">
+        <a href="1-arrivee.html" aria-current="true"><strong>L’hiver</strong><small>par où part la chaleur</small></a>
+        <a href="2-chiffre.html"><strong>L’été</strong><small>par où elle entre</small></a>
+        <a href="#"><strong>L’énergie</strong><small>ce que les équipements consomment</small></a>
+        <a href="4-calcul.html" class="cache-tel"><strong>Une heure</strong><small>le calcul, nœud par nœud</small></a>
+      </div>
+      <div class="droite cache-tel"><button class="btn mini">↶</button><button class="btn mini">↷</button><label><input type="checkbox" checked> valeurs physiques</label></div>
+    </div>
+
+    <div class="plateau">
+      <p class="titre-vue">Pendant la saison de chauffe, cette maison laisse partir <strong>6 404 kWh</strong>. Le soleil et les occupants en couvrent 71 % ; le chauffage fournit le reste.</p>
+      <svg class="fils" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="22" y1="17" x2="45" y2="37"/><line x1="22" y1="45" x2="35.5" y2="57"/><line x1="22" y1="74" x2="36" y2="67"/>
+        <line x1="78" y1="17" x2="67" y2="58"/><line x1="78" y1="45" x2="62" y2="64"/><line x1="78" y1="74" x2="58" y2="75"/>
+      </svg>
+      <div class="maison"><div data-chart="base-house"></div>
+        <i class="pt" style="left:50%;top:26%">1</i><i class="pt" style="left:24%;top:60%">2</i><i class="pt" style="left:39%;top:70%">3</i><i class="pt" style="left:80%;top:62%">3</i><i class="pt" style="left:66%;top:78%">4</i><i class="pt" style="left:45%;top:88%">5</i><i class="pt" style="left:62%;top:87%">6</i>
+      </div>
+
+      <button class="etq" style="left:1.5%;top:9%"><span class="no">1</span><h3>Toiture <span>changer</span></h3><span class="mot">isolation courante</span><span class="val">U = 0,11 W/(m²·K)</span>
+        <span class="flux sort"><span>part</span><strong>568 kWh</strong></span><span class="trait" style="width:30%"></span></button>
+      <button class="etq" style="left:1.5%;top:37%"><span class="no">2</span><h3>Murs <span>changer</span></h3><span class="mot">isolation courante</span><span class="val">U = 0,22 W/(m²·K)</span>
+        <span class="flux sort"><span>part</span><strong>1 022 kWh</strong></span><span class="trait" style="width:54%"></span></button>
+
+      <a class="etq" style="left:78%;top:9%;text-decoration:none;color:inherit" href="3-changement.html"><span class="no">3</span><h3>Fenêtres <span>changer</span></h3><span class="mot">double vitrage · baie sud 8,5 m²</span><span class="val">Uw = 1,25 W/(m²·K) · 18 m² en tout</span>
+        <span class="flux sort"><span>part</span><strong>1 302 kWh</strong></span><span class="trait" style="width:69%"></span></a>
+      <button class="etq" style="left:78%;top:37%"><span class="no">4</span><h3>Air <span>changer</span></h3><span class="mot">étanchéité soignée, ventilation simple flux</span><span class="val">Q4Pa-surf = 0,5 m³/(h·m²)</span>
+        <span class="flux sort"><span>part</span><strong>1 886 kWh</strong></span><span class="trait" style="width:100%"></span></button>
+      <button class="etq" style="left:1.5%;top:66%"><span class="no">5</span><h3>Plancher bas</h3><span class="mot">dalle sur terre-plein</span><span class="val">non modifiable dans cette maison</span>
+        <span class="flux sort"><span>part</span><strong>878 kWh</strong></span><span class="trait" style="width:47%"></span></button>
+      <button class="etq" style="left:78%;top:68%"><span class="no">6</span><h3>Jonctions</h3><span class="mot">ponts thermiques</span><span class="val">3 liaisons déclarées</span>
+        <span class="flux sort"><span>part</span><strong>749 kWh</strong></span><span class="trait" style="width:40%"></span></button>
+      <p class="aide">Cliquez une étiquette pour changer cette partie de la maison.</p>
+    </div>
+
+    <div class="etabli hors">
+      <div><h3 style="font:600 14px var(--ui);display:flex;justify-content:space-between">Lieu et climat <span class="lien" style="font-weight:400;font-size:12px">changer</span></h3><p style="margin-top:2px">Tours, aujourd’hui</p><p class="val" style="white-space:normal">zone H2b · année type 2000–2018 · moyenne 11,9 °C</p></div>
+      <div><h3 style="font:600 14px var(--ui);display:flex;justify-content:space-between">Construction <span class="lien" style="font-weight:400;font-size:12px">changer</span></h3><p style="margin-top:2px">poids moyen · plain-pied 10 × 8 m</p><p class="val" style="white-space:normal">classe d’inertie quotidienne 3 sur 5 · 76 m² habitables</p></div>
+      <div><h3 style="font:600 14px var(--ui);display:flex;justify-content:space-between">Équipements <span class="lien" style="font-weight:400;font-size:12px">changer</span></h3><p style="margin-top:2px">pompe à chaleur air/eau, volets roulants</p><p class="val" style="white-space:normal">COP 4,5 à 7/35 °C · ventilation hygroréglable B</p></div>
+    </div>
+  </main>
+
+  <aside class="cote">
+    <div>
+      <h1>Cette maison d’exemple passe sous ses 3 plafonds RE2020.</h1>
+      <p class="qui">Un plain-pied de 76 m² à Tours. Ce n’est pas la vôtre, et rien ici n’atteste d’une conformité. <a href="#">Origine et limites</a></p>
+    </div>
+    <div class="trio">
+      <a class="instr" href="#"><span class="l1"><strong>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="aller">comprendre ›</span></span><span class="sous">ce que la maison demande, avant tout équipement</span>
+        <span class="v">71,6<span class="unite">points</span></span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 74,8 · marge 3,1</p></a>
+      <a class="instr" href="2-chiffre.html"><span class="l1"><strong>Inconfort d’été <span class="sigle">DH</span></strong><span class="aller">comprendre ›</span></span><span class="sous">la chaleur en trop l’été, sans climatisation</span>
+        <span class="v">842<span class="unite">°C·h</span></span><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 1 250, au-dessus du seuil de confort de 350</p></a>
+      <a class="instr" href="#"><span class="l1"><strong>Énergie primaire <span class="sigle">Cep</span></strong><span class="aller">comprendre ›</span></span><span class="sous">l’énergie consommée, comptée à sa source</span>
+        <span class="v">59,9<span class="unite">kWhep/m²·an</span></span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 85,5 · marge 25,6</p></a>
+    </div>
+    <div class="journal cache-tel">
+      <h2>Par où commencer</h2>
+      <p class="petit sourdine">Le changement le plus efficace sur cette maison : une construction plus lourde (Bbio −10,4 · DH −331). <a href="#">Comparer les sept pistes</a></p>
+    </div>
+  </aside>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

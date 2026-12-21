@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · La lecture — 3b. Ailleurs, plus tard</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="a.css">
+<style>
+  .climats { width: 100%; font: 14px/1.35 var(--ui); }
+  .climats th { font: 600 12px var(--ui); color: var(--discret); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--trait); }
+  .climats td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--trait-doux); vertical-align: middle; }
+  .climats td:first-child strong { display: block; font-weight: 600; }
+  .climats .c { width: 24%; } .climats .c b { font: 600 17px var(--ui); margin-right: 6px; } .climats .c .jauge { margin-top: 6px; height: 4px; } .climats .c .jauge b { top: -3px; bottom: -3px; margin: 0; }
+  .climats tr.ici { background: var(--teinte); box-shadow: inset 3px 0 0 var(--clair); } .climats tr.ici td:first-child { padding-left: 10px; }
+  .villes { display: flex; flex-wrap: wrap; gap: 5px; } .villes span { border: 1px solid var(--trait); border-radius: 16px; padding: 4px 11px; font-size: 13.5px; } .villes span[aria-current] { border-color: var(--clair); background: var(--teinte); color: var(--clair); font-weight: 600; }
+  @media (max-width: 860px) { .climats, .climats tbody, .climats tr, .climats td { display: block; } .climats tr:first-child { display: none; } .climats tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--trait-doux); } .climats td { border: 0; padding: 0; } .climats td:first-child { grid-column: 1 / -1; } .climats .c { width: auto; } .climats .c b { font-size: 15px; display: block; } .climats .c::before { content: attr(data-n); font-size: 11.5px; color: var(--sourdine); } }
+</style>
+
+<nav class="maquette"><strong>Maquette · A « La lecture »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="3b-ailleurs.html" aria-current="page">3b Ailleurs, plus tard</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-dossier.html">5 Ouvrir, garder, envoyer</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-dossier.html">Ouvrir · Enregistrer</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="page">
+  <nav class="sommaire" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <a href="1-arrivee.html#maison">La maison étudiée</a>
+    <a class="ch" href="#"><b><span>1 · Besoin du bâti</span><span>83,2</span></b><div class="jauge trop"><i style="width:97.9%"></i><s style="left:84.2%"></s><b style="left:80.6%"></b></div><small><span class="pire">+11,6</span> <span class="discret">· plafond 68,5</span></small></a>
+    <a class="ch" href="#"><b><span>2 · Inconfort d’été</span><span>1 691</span></b><div class="jauge trop"><i style="width:100%"></i><s style="left:43.8%"></s><b style="left:65%"></b></div><small><span class="pire">+849</span> <span class="discret">· plafond 1 250</span></small></a>
+    <a class="ch" href="#"><b><span>3 · Énergie primaire</span><span>55,5</span></b><div class="jauge"><i style="width:57.1%"></i><s style="left:61.6%"></s><b style="left:76.5%"></b></div><small><span class="mieux">−4,4</span> <span class="discret">· plafond 74,3</span></small></a>
+    <a href="#">4 · Qu’est-ce qui compte le plus ?</a>
+    <a href="#" aria-current="true">5 · Ailleurs, et dans trente ans</a>
+    <div class="variante">
+      <h3>Vous avez changé 1 ligne</h3>
+      <ul><li><span>Lieu : Marseille</span><button class="lien">annuler</button></li></ul>
+      <p class="petit" style="margin-top:6px"><button class="lien">Revenir à la maison d’exemple</button></p>
+    </div>
+  </nav>
+
+  <main class="texte">
+    <div class="rang chapitre" style="margin-top:36px !important">
+      <div class="corps">
+        <h2><span class="no">Chapitre 5</span>Ailleurs, et dans trente ans</h2>
+        <p>La même maison, posée ailleurs, n’est plus la même pour la RE2020 : la météo change, et les plafonds aussi. Choisissez un lieu ; le document le calcule pour le climat d’aujourd’hui et pour trois climats futurs.</p>
+        <div class="villes"><span>Trappes</span><span>Nancy</span><span>Mâcon</span><span>Rennes</span><span>Tours · exemple</span><span>Agen</span><span>Carpentras</span><span aria-current="true">Marseille</span></div>
+        <p><strong>À Marseille, cette maison dépasse deux de ses trois plafonds.</strong> Elle demande deux fois moins de chauffage qu’à Tours, mais plus de trois fois plus de froid, et son plafond de Bbio est plus bas : 68,5 points au lieu de 74,8.</p>
+      </div>
+      <aside class="marge">
+        <div class="note"><h4>Huit lieux, huit zones</h4>Un lieu par zone climatique de la RE2020, à la station météo de référence de la zone. Marseille : zone H3, station de Marignane, 6 m.</div>
+        <div class="avis">Les plafonds restent ceux d’aujourd’hui. Un climat futur montre à quel point une maison y est sensible : ce n’est jamais un résultat de conformité.</div>
+      </aside>
+    </div>
+
+    <div class="rang">
+      <div class="corps">
+        <table class="climats">
+          <tr><th>Marseille</th><th>Besoin du bâti · Bbio</th><th>Inconfort d’été · DH</th><th>Énergie primaire · Cep</th></tr>
+          <tr class="ici"><td><strong>Aujourd’hui</strong><span class="val">relevés 2000–2018</span></td>
+            <td class="c" data-n="Bbio"><b>83,2</b><span class="etat non petit">dépassé</span><div class="jauge trop"><i style="width:92.4%"></i><b style="left:76.1%"></b></div></td>
+            <td class="c" data-n="DH"><b>1 691</b><span class="etat non petit">dépassé</span><div class="jauge trop"><i style="width:56.4%"></i><b style="left:41.7%"></b></div></td>
+            <td class="c" data-n="Cep"><b>55,5</b><span class="etat ok petit">sous 74,3</span><div class="jauge"><i style="width:61.7%"></i><b style="left:82.6%"></b></div></td></tr>
+          <tr><td><strong>France à +2,7 °C</strong><span class="val">vers 2050</span></td>
+            <td class="c" data-n="Bbio"><b>83,8</b><span class="pire petit">+0,6</span><div class="jauge trop"><i style="width:93.1%"></i><b style="left:76.1%"></b></div></td>
+            <td class="c" data-n="DH"><b>2 913</b><span class="pire petit">+1 222</span><div class="jauge trop"><i style="width:97.1%"></i><b style="left:41.7%"></b></div></td>
+            <td class="c" data-n="Cep"><b>48,0</b><span class="mieux petit">−7,5</span><div class="jauge"><i style="width:53.3%"></i><b style="left:82.6%"></b></div></td></tr>
+          <tr><td colspan="4" class="petit sourdine"><button class="lien">Calculer aussi +2 °C (vers 2030) et +4 °C (vers 2100)</button> · deux années de plus, une vingtaine de secondes</td></tr>
+        </table>
+        <p>Dans trente ans, le chauffage ne compte presque plus et le Cep baisse. C’est l’été qui se dégrade : le DH passe de 1 691 à 2 913 °C·h, plus du double du plafond.</p>
+        <figure class="fig">
+          <div class="tete"><h3>L’été à Marseille, aujourd’hui, jour par jour</h3>
+            <div class="legende"><span><i style="background:#b8450f"></i>ressentie</span><span><i style="background:#17202b"></i>limite de confort</span><span><i style="background:#257de0"></i>dehors</span><span><i style="background:#f47230;height:9px;width:9px"></i>DH du jour</span></div></div>
+          <div data-chart="marseille-season"></div>
+          <figcaption>788 heures au-dessus de la limite, contre 283 à Tours. Ici la chaleur n’est plus l’affaire d’une canicule : elle dure de juin à septembre.</figcaption>
+        </figure>
+        <p class="ui">Tout le document est maintenant écrit pour cette maison à Marseille. <a href="2-chiffre.html">Ce qui ferait baisser son DH, chapitre 2</a></p>
+      </div>
+      <aside class="marge">
+        <div class="note"><h4>Pour mémoire : à Tours</h4>
+          <table class="plat" style="font-size:12.5px"><tr><th></th><th class="n">Bbio</th><th class="n">DH</th><th class="n">Cep</th></tr>
+            <tr><td>aujourd’hui</td><td class="n">71,6</td><td class="n">842</td><td class="n">59,9</td></tr>
+            <tr><td>+2 °C</td><td class="n">78,5</td><td class="n">1 546</td><td class="n">60,9</td></tr>
+            <tr><td>+2,7 °C</td><td class="n">78,7</td><td class="n">1 374</td><td class="n">58,1</td></tr>
+            <tr><td>+4 °C</td><td class="n">82,9</td><td class="n">2 873</td><td class="n">55,4</td></tr></table></div>
+        <div class="note"><h4>Pourquoi +2 °C peut être pire que +2,7 °C</h4>Les années futures viennent d’un seul modèle de climat et les marches entre niveaux sont inégales. Lisez la tendance, pas l’écart entre deux niveaux.</div>
+        <div class="note"><h4>Source</h4>Fichiers prospectifs ADEME, Météo-France, CSTB et DHUP, niveaux de la trajectoire de réchauffement de référence (TRACC).</div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<nav class="regle" aria-label="Les trois chiffres">
+  <a href="#"><small>Bbio</small><strong>83,2</strong><em class="pire">+11,6</em><div class="jauge trop"><i style="width:97.9%"></i><b style="left:80.6%"></b></div></a>
+  <a href="#"><small>DH</small><strong>1 691</strong><em class="pire">+849</em><div class="jauge trop"><i style="width:100%"></i><b style="left:65%"></b></div></a>
+  <a href="#"><small>Cep</small><strong>55,5</strong><em class="mieux">−4,4</em><div class="jauge"><i style="width:57.1%"></i><b style="left:76.5%"></b></div></a>
+  <a class="plus" href="#">1 ligne<br>changée</a>
+</nav>
+<script src="../shared/charts.js"></script>
+</html>

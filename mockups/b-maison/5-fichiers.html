@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · La maison — 5. Maisons et fichiers</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="b.css">
+
+<nav class="maquette"><strong>Maquette · B « La maison »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichiers.html" aria-current="page">5 Maisons et fichiers</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn" href="#" style="border-color:var(--clair);color:var(--clair)">Maisons et fichiers</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="table">
+  <main class="scene">
+    <div class="plateau"><div class="maison"><div data-chart="base-house"></div></div></div>
+  </main>
+  <aside class="cote"><h1>Cette maison d’exemple passe sous ses 3 plafonds RE2020.</h1></aside>
+</div>
+
+<div class="voile"></div>
+<section class="tiroir" role="dialog" aria-label="Maisons et fichiers">
+  <header><h2>Maisons et fichiers</h2><button class="btn calme">Fermer ✕</button></header>
+  <p class="sourdine petit">Le seul endroit pour poser une autre maison sur la table et pour emporter votre travail. Les fichiers sont lus sur cet appareil : rien n’est envoyé.</p>
+  <div>
+    <h3>Poser une autre maison</h3>
+    <div class="galerie">
+      <div aria-current="true"><div class="vignette"><div data-chart="base-house"></div></div><strong>Plain-pied rectangulaire</strong>76 m², toit terrasse · sur la table</div>
+      <div><div class="vignette"><div data-chart="marseille-house"></div></div><strong>Plan en L</strong>76 m², baies positionnées</div>
+      <div><div class="vignette"><div data-chart="lourd-house"></div></div><strong>Étage sous rampants</strong>2 niveaux, toiture chauffée</div>
+      <div><div class="vignette"><div data-chart="triple-house"></div></div><strong>Étage sous combles perdus</strong>2 niveaux, plafond isolé</div>
+    </div>
+    <ul>
+      <li><strong>L’étude RE2020 de votre maison</strong><p>Fichier RSEE (.xml) du bureau d’études. Bâti seul : Bbio et besoins, à côté des chiffres du fichier. <strong>Sans plan dans le fichier, la maison ne peut pas être dessinée</strong> : elle apparaît comme une liste de parois.</p><button class="btn mini plein">Choisir le fichier</button></li>
+      <li><strong>Une étude enregistrée ici</strong><p>Fichier .json de l’Atelier.</p><button class="btn mini">Choisir le fichier</button></li>
+      <li><strong>Une déclaration écrite à la main · vos fichiers météo</strong><p>JSON complet de la maison ; Th-BC et Th-D en .csv.</p><button class="btn mini">Ouvrir…</button></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Garder ou envoyer la maison sur la table</h3>
+    <ul>
+      <li><strong>Copier le lien</strong><p>Rouvre cette maison, ses changements et la vue affichée.</p><button class="btn mini">Copier</button></li>
+      <li><strong>Enregistrer l’étude</strong><p>Fichier .json à rouvrir ici.</p><button class="btn mini">Télécharger</button></li>
+      <li><strong>Exporter les valeurs non arrondies</strong><p>Déclaration · rapport annuel · heure choisie (JSON).</p><button class="btn mini">Exporter…</button></li>
+    </ul>
+  </div>
+</section>
+<script src="../shared/charts.js"></script>
+</html>

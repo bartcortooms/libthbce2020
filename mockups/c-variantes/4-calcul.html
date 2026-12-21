@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Les variantes — 4. Le calcul, pour l’expert</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="c.css">
+
+<nav class="maquette"><strong>Maquette · C « Les variantes »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html" aria-current="page">4 Le calcul, pour l’expert</a><a href="5-fichier.html">5 Fichier</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichier.html">Fichier ▾</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="entete">
+  <h1>Deux variantes de la maison d’exemple</h1>
+  <p>Une ligne ouverte descend jusqu’aux opérandes. Une cellule choisie montre sa formule, ses nombres et sa référence dans la méthode.</p>
+</div>
+<div class="plan large" style="grid-template-columns:minmax(0,1fr) 360px">
+  <section class="feuille" style="--n:3">
+    <div class="lig tetes"><div></div>
+      <div class="tete base"><strong>Maison d’exemple</strong><span class="diff">Tours, aujourd’hui · sert de référence</span></div>
+      <div class="tete var"><strong>+ triple vitrage</strong><span class="diff">Uw 1,25 → 0,9 W/(m²·K)</span><span class="actes"><button class="lien">retirer</button><button class="lien">partir de celle-ci</button></span></div>
+      <div class="tete var"><strong>+ construction lourde</strong><span class="diff">classe d’inertie 3 → 5</span><span class="actes"><button class="lien">retirer</button><button class="lien">partir de celle-ci</button></span></div>
+      </div>
+    <div class="lig section"><div>Ce que la RE2020 juge <a href="#">valeurs non arrondies ☑</a></div></div>
+    <div class="lig chiffre choisie"><div class="lab"><strong><span class="plie">▾</span>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="sous">points · plafond 74,8</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">71,6</span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><p>marge 3,1 sous 74,8</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">68,8<em class="mieux">−2,8</em></span><div class="jauge"><i style="width:80.9%"></i><s style="left:84.2%"></s><b style="left:88%"></b></div><p>marge 5,9</p></div><div class="cel " data-col="+ construction lourde"><span class="v">61,2<em class="mieux">−10,4</em></span><div class="jauge"><i style="width:72%"></i><s style="left:84.2%"></s><b style="left:88%"></b></div><p>marge 13,5</p></div></div>
+<div class="lig sous-lig"><div class="lab">▾ Chauffage, compté double</div><div class="cel focus" data-col="Maison d’exemple"><span class="neutre"></span><b>48,7327 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="mieux">−2,8</span><b>45,9</b></div><div class="cel" data-col="+ construction lourde"><span class="mieux">−1,6</span><b>47,1</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Besoin annuel, kWh</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>1 851,843</b></div><div class="cel" data-col="+ triple vitrage"><span class="mieux">−106</span><b>1 746</b></div><div class="cel" data-col="+ construction lourde"><span class="mieux">−62</span><b>1 790</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">÷ surface habitable 76 m², kWh/m²·an</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>24,3664</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>23,0</b></div><div class="cel" data-col="+ construction lourde"><span class="neutre"></span><b>23,6</b></div></div>
+<div class="lig sous-lig"><div class="lab">▸ Froid, compté double</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>14,531 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>14,5</b></div><div class="cel" data-col="+ construction lourde"><span class="mieux">−8,7</span><b>5,8</b></div></div>
+<div class="lig sous-lig"><div class="lab">▸ Éclairage, compté cinq fois</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>8,351 pts</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>8,4</b></div><div class="cel" data-col="+ construction lourde"><span class="neutre"></span><b>8,3</b></div></div>
+<div class="lig sous-lig"><div class="lab">▾ Chaleur perdue sur l’année, kWh</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>10 475</b></div><div class="cel" data-col="+ triple vitrage"><span class="mieux">−115</span><b>10 360</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+397</span><b>10 872</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Renouvellement d’air</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>4 206</b></div><div class="cel" data-col="+ triple vitrage"><span class="pire">+62</span><b>4 267</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+323</span><b>4 529</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Fenêtres</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>1 795</b></div><div class="cel" data-col="+ triple vitrage"><span class="mieux">−227</span><b>1 568</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+21</span><b>1 817</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Murs</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>1 417</b></div><div class="cel" data-col="+ triple vitrage"><span class="pire">+16</span><b>1 433</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+16</span><b>1 434</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Plancher bas</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>1 217</b></div><div class="cel" data-col="+ triple vitrage"><span class="pire">+14</span><b>1 231</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+14</span><b>1 231</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Ponts thermiques</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>1 038</b></div><div class="cel" data-col="+ triple vitrage"><span class="pire">+12</span><b>1 050</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+12</span><b>1 050</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">Toiture</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>787</b></div><div class="cel" data-col="+ triple vitrage"><span class="pire">+9</span><b>796</b></div><div class="cel" data-col="+ construction lourde"><span class="pire">+9</span><b>796</b></div></div>
+<div class="lig sous-lig"><div class="lab">▸ Chaleur reçue sur l’année, kWh</div><div class="cel" data-col="Maison d’exemple"><span class="neutre"></span><b>11 027</b></div><div class="cel" data-col="+ triple vitrage"><span class="neutre"></span><b>10 911</b></div><div class="cel" data-col="+ construction lourde"><span class="neutre"></span><b>11 092</b></div></div>
+
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Inconfort d’été <span class="sigle">DH</span></strong><span class="sous">°C·h · plafond 1 250, confort 350</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">842</span><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p>408 sous 1 250</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">839<em class="neutre">−3</em></span><div class="jauge"><i style="width:59.1%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p>411 sous 1 250</p></div><div class="cel " data-col="+ construction lourde"><span class="v">511<em class="mieux">−331</em></span><div class="jauge"><i style="width:36%"></i><u style="left:24.6%"></u><s style="left:59.3%"></s><b style="left:88%"></b></div><p>739 sous 1 250</p></div></div>
+    <div class="lig chiffre"><div class="lab"><strong><span class="plie">▸</span>Énergie primaire <span class="sigle">Cep</span></strong><span class="sous">kWhep/m²·an · plafond 85,5</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">59,9</span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><p>marge 25,6 sous 85,5</p></div><div class="cel " data-col="+ triple vitrage"><span class="v">58,5<em class="mieux">−1,4</em></span><div class="jauge"><i style="width:60.2%"></i><s style="left:61.6%"></s><b style="left:88%"></b></div><p>marge 27,0</p></div><div class="cel " data-col="+ construction lourde"><span class="v">55,2<em class="mieux">−4,7</em></span><div class="jauge"><i style="width:56.8%"></i><s style="left:61.6%"></s><b style="left:88%"></b></div><p>marge 30,3</p></div></div>
+    <div class="lig section"><div>La maison · valeurs déclarées <a href="5-fichier.html">les 70 valeurs (JSON)</a></div></div>
+<div class="lig maison"><div class="lab">Vitrage</div><div class="cel" data-col="Maison d’exemple"><strong>double</strong><span class="val">Uw = 1,25 · volet fermé 1,06 W/(m²·K)</span></div><div class="cel diff" data-col="+ triple vitrage"><strong>triple</strong><span class="val">Uw = 0,9 · volet fermé 1,06 W/(m²·K)</span></div><div class="cel pareil" data-col="+ construction lourde">=</div></div>
+<div class="lig maison"><div class="lab">Poids de la construction</div><div class="cel" data-col="Maison d’exemple"><strong>moyen</strong><span class="val">classe 3 · Cm = 12,54 MJ/K</span></div><div class="cel pareil" data-col="+ triple vitrage">=</div><div class="cel diff" data-col="+ construction lourde"><strong>très lourd</strong><span class="val">classe d’inertie 5 sur 5</span></div></div>
+<div class="lig maison"><div class="lab">Météo</div><div class="cel" data-col="Maison d’exemple"><strong>année type ouverte</strong><span class="val">open-H2b.now-typical · open-H2b.now-heatwave</span></div><div class="cel pareil" data-col="+ triple vitrage">=</div><div class="cel pareil" data-col="+ construction lourde">=</div></div>
+
+  </section>
+
+  <section class="panneau trace">
+    <p class="sur">Cellule choisie · Chauffage · maison d’exemple</p>
+    <h2>48,7 points sur 71,6</h2>
+    <p class="formule">Bbio = 2 × B<sub>ch</sub> + 2 × B<sub>fr</sub> + 5 × B<sub>ecl</sub></p>
+    <p class="nombres">2 × 24,3664 + 2 × 7,2654 + 5 × 1,6702 ≈ 71,6144 points<br>B<sub>ch</sub> = 1 851,843 kWh ÷ 76 m² = 24,3664 kWh/m²·an</p>
+    <p class="ui">Th-B calcule les besoins avec des équipements conventionnels. Même sans climatiseur, il peut y avoir un besoin de froid.</p>
+    <p class="ref">Arrêté du 4 août 2021, annexe II §5.2.1, équation 126</p>
+    <div data-chart="base-needs-months"></div>
+    <p class="ui">D’où vient le besoin annuel : <a href="#">mois par mois</a> · <a href="#">l’année heure par heure</a> · <a href="#">l’heure du plus fort chauffage, nœud par nœud</a></p>
+    <p class="ui"><a href="5-fichier.html">Exporter cette feuille (CSV)</a> · <a href="#">Origine des résultats et écarts connus avec le moteur officiel</a></p>
+  </section>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

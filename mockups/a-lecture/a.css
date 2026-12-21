@@ -1,0 +1,182 @@
+/* Direction A · « La lecture ». The page is a document: a column of text, a margin for the calculation notes,
+   a contents list that carries the three figures. No panel, no tabs, no drawer except the file sheet. */
+.haut { display: flex; align-items: center; gap: 14px; padding: 10px 28px; border-bottom: 1px solid var(--trait-doux); }
+.haut .marque { font: 600 17px var(--texte); margin-right: auto; }
+.haut .marque small { font: 400 12.5px var(--ui); color: var(--discret); margin-left: 8px; }
+
+.page { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 0 44px; max-width: 1320px; margin: 0 auto; padding: 0 28px 120px; }
+
+/* Contents: also the place where the three figures stay in sight. */
+.sommaire { position: sticky; top: 0; align-self: start; padding: 34px 0 20px; font-size: 13.5px; max-height: 100vh; }
+.sommaire h2 { font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); margin: 0 0 8px; }
+.sommaire a { display: block; padding: 5px 0 5px 10px; border-left: 2px solid var(--trait-doux); color: var(--sourdine); text-decoration: none; }
+.sommaire a[aria-current] { border-color: var(--clair); color: var(--encre); font-weight: 600; }
+.sommaire .ch { padding: 8px 0 9px 10px; }
+.sommaire .ch b { display: flex; justify-content: space-between; gap: 8px; font-weight: inherit; }
+.sommaire .ch b span:last-child { color: var(--encre); font-weight: 600; }
+.sommaire .ch .jauge { margin-top: 6px; height: 4px; }
+.sommaire .ch .jauge b { top: -3px; bottom: -3px; }
+.sommaire .ch small { display: block; margin-top: 4px; font-size: 12px; }
+.sommaire hr { border: 0; border-top: 1px solid var(--trait-doux); margin: 12px 0; }
+.sommaire .variante { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--clair); border-radius: 6px; background: var(--teinte); }
+.sommaire .variante h3 { font: 600 12px var(--ui); color: var(--clair); margin-bottom: 4px; }
+.sommaire .variante li { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; }
+
+.texte { min-width: 0; }
+.rang { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 300px); gap: 0 48px; align-items: start; }
+.rang + .rang { margin-top: 22px; }
+.rang.large > .corps { grid-column: 1 / -1; }
+.corps > * + * { margin-top: 14px; }
+.corps p, .corps li { font: 17px/1.55 var(--texte); }
+.corps p strong { font-weight: 650; }
+.corps p.ui, .corps .ui p { font: 14px/1.45 var(--ui); color: var(--sourdine); }
+
+/* Title block */
+.titre { padding-top: 40px; }
+.surtitre { font: 600 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--attention); }
+h1 { font: 600 40px/1.12 var(--texte); letter-spacing: -.01em; margin-top: 10px; }
+.chapo { font: 21px/1.45 var(--texte) !important; margin-top: 16px !important; }
+h2 { font: 600 28px/1.2 var(--texte); }
+h2 .no { font: 600 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); display: block; margin-bottom: 6px; }
+h3 { font: 600 15px var(--ui); }
+.chapitre { margin-top: 64px !important; padding-top: 28px; border-top: 2px solid var(--encre); }
+
+/* The three figures as a statement, not as tiles. */
+.releve { width: 100%; border-top: 1px solid var(--trait); }
+.releve tr { border-bottom: 1px solid var(--trait); }
+.releve td { padding: 13px 10px 13px 0; vertical-align: middle; }
+.releve .nom { width: 36%; }
+.releve .nom strong { display: block; font: 600 16px var(--ui); white-space: nowrap; }
+.releve .nom span { font: 13px var(--ui); color: var(--sourdine); }
+.releve .chiffre { font: 600 30px/1 var(--ui); white-space: nowrap; text-align: right; padding-right: 18px; }
+.releve .mesure { width: 30%; min-width: 150px; }
+.releve .mesure p { font: 13px var(--ui); margin-top: 7px; color: var(--sourdine); }
+.releve .aller { text-align: right; padding-right: 0; font-size: 13px; white-space: nowrap; }
+
+/* Margin notes */
+.marge.bas { margin-top: 300px; }
+.marge { font: 13px/1.5 var(--ui); color: var(--sourdine); }
+.marge > * + * { margin-top: 12px; }
+.note { border-top: 1px solid var(--trait); padding-top: 8px; }
+.note h4 { font: 600 12px var(--ui); color: var(--encre); margin-bottom: 3px; }
+.note.calcul { border-top: 2px solid var(--clair); }
+.note.calcul h4 { color: var(--clair); letter-spacing: .02em; }
+.note .formule { font: italic 15px/1.4 var(--texte); color: var(--encre); margin: 4px 0; }
+.note .nombres { font: 12.5px/1.5 var(--ui); color: var(--encre); background: var(--teinte); padding: 6px 8px; border-radius: 4px; margin: 4px 0; overflow-wrap: anywhere; }
+.note .ref { font-size: 12px; color: var(--discret); }
+.appel { font: 600 11px var(--ui); color: var(--clair); border: 1px solid #b9cdea; background: var(--teinte); border-radius: 9px; padding: 0 5px; margin-left: 3px; vertical-align: 2px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.nb { border-bottom: 1px dotted var(--clair); cursor: pointer; white-space: nowrap; }   /* a number that can show its calculation */
+
+/* The house sheet: every characteristic, in words and in physical value, changed where it is written. */
+.fiche { width: 100%; font: 14.5px/1.35 var(--ui); border-top: 1px solid var(--trait); }
+.fiche caption { text-align: left; caption-side: top; padding-bottom: 8px; font: 13.5px var(--ui); color: var(--sourdine); }
+.fiche tr { border-bottom: 1px solid var(--trait-doux); }
+.fiche th { width: 27%; padding: 9px 10px 9px 0; color: var(--sourdine); font-weight: 400; vertical-align: top; }
+.fiche td { padding: 9px 10px 9px 0; vertical-align: top; }
+.fiche td.mot { font-weight: 600; width: 31%; }
+.fiche td.act { text-align: right; padding-right: 0; width: 1%; white-space: nowrap; }
+.fiche .groupe th { padding-top: 16px; font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); }
+.fiche tr.modifie { background: var(--teinte); box-shadow: inset 3px 0 0 var(--clair); }
+.fiche tr.modifie th { padding-left: 10px; color: var(--clair); font-weight: 600; }
+.fiche tr.ouvert { border-bottom: 0; }
+.fiche tr.options td { padding: 2px 0 14px; }
+.fiche tr.options .effets { margin-top: 8px; font-size: 13px; color: var(--sourdine); }
+
+.dessin { border: 1px solid var(--trait-doux); border-radius: 8px; padding: 10px 18px 6px; background: linear-gradient(#fff, #fafbfc); }
+.dessin figcaption, figure.fig figcaption { font: 13px/1.45 var(--ui); color: var(--sourdine); margin-top: 8px; }
+figure.fig { border-top: 1px solid var(--trait); padding-top: 12px; }
+figure.fig h3 { margin-bottom: 8px; }
+figure.fig .tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+
+/* Scale for DH */
+.echelle { position: relative; margin: 34px 0 26px; height: 16px; border-radius: 3px; display: flex; overflow: visible; }
+.echelle > span { height: 100%; }
+.echelle .z1 { background: #cfe5d6; border-radius: 3px 0 0 3px; } .echelle .z2 { background: #f2e2ae; } .echelle .z3 { background: #f0c4c0; border-radius: 0 3px 3px 0; }
+.echelle .rep { position: absolute; top: 20px; font: 12px var(--ui); color: var(--sourdine); transform: translateX(-50%); white-space: nowrap; }
+.echelle .ici { position: absolute; top: -7px; bottom: -7px; width: 3px; background: var(--encre); }
+.echelle .ici::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 600 13px var(--ui); white-space: nowrap; padding-bottom: 2px; }
+.echelle .ici.eux { background: var(--clair); } .echelle .ici.eux::after { color: var(--clair); bottom: auto; top: 100%; padding: 16px 0 0; }
+.echelle .ici.fantome { background: none; border-left: 2px dashed var(--discret); width: 0; } .echelle .ici.fantome::after { color: var(--discret); font-weight: 400; }
+
+/* Levers table */
+.pistes { width: 100%; font: 14px/1.35 var(--ui); }
+.pistes th { font: 600 12px var(--ui); color: var(--discret); padding: 6px 10px 6px 0; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+.pistes td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--trait-doux); vertical-align: middle; }
+.pistes td.n, .pistes th.n { text-align: right; white-space: nowrap; }
+.pistes td.n.tri { background: #f7f9fc; font-size: 15px; padding-right: 10px; }
+.pistes th.tri { color: var(--clair); padding-right: 10px; }
+.pistes td:last-child, .pistes th:last-child { padding-right: 0; text-align: right; }
+.pistes .quoi strong { font-weight: 600; display: block; }
+.pistes .trait { display: inline-block; height: 8px; background: var(--bien); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+.exercice { border: 1px solid var(--trait); border-radius: 8px; padding: 14px 16px; background: #fbfcfd; }
+.exercice h3 { font: 600 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--clair); margin-bottom: 4px; }
+.exercice p { font: 16px/1.5 var(--texte); }
+.exercice .choix { margin-top: 10px; }
+.exercice .choix > * { min-width: 0; padding: 6px 14px; }
+
+/* What a change did: printed under the line that was changed. */
+.effet { border: 1px solid var(--clair); border-radius: 8px; padding: 16px 18px; background: #f8fafd; }
+.effet > * + * { margin-top: 12px; }
+.effet h3 { font: 600 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--clair); }
+.effet .trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--trait); border-radius: 6px; background: #fff; }
+.effet .trois > div { padding: 10px 12px; } .effet .trois > div + div { border-left: 1px solid var(--trait-doux); }
+.effet .trois small { display: block; font-size: 12.5px; color: var(--sourdine); }
+.effet .trois strong { font: 600 22px/1.2 var(--ui); display: block; }
+.effet .trois em { font-style: normal; font-size: 13px; }
+.effet .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Sticky figures for the phone, and for the changed state on any screen. */
+.regle { display: none; }
+.equations p { font: 14px/1.5 var(--ui); } .equations .eq { font: italic 16px var(--texte); } .equations .res { font-size: 12px; color: var(--discret); }
+table.plat { width: 100%; font: 13.5px var(--ui); } table.plat th { font: 600 12px var(--ui); color: var(--discret); border-bottom: 1px solid var(--trait); padding: 5px 8px 5px 0; } table.plat td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--trait-doux); } table.plat .n { text-align: right; }
+
+/* The one file sheet */
+.voile { position: fixed; inset: 0; background: rgb(23 32 43 / .38); z-index: 20; }
+.dossier { position: fixed; z-index: 21; top: 40px; left: 50%; transform: translateX(-50%); width: min(980px, calc(100vw - 24px)); max-height: calc(100vh - 60px); overflow: auto; background: #fff; border-radius: 10px; box-shadow: 0 20px 60px rgb(0 0 0 / .25); padding: 24px 28px 28px; }
+.dossier header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.dossier h2 { font-size: 24px; }
+.dossier .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 18px; }
+.dossier h3 { font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); padding-bottom: 6px; border-bottom: 1px solid var(--trait); }
+.dossier li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 11px 0; border-bottom: 1px solid var(--trait-doux); align-items: center; }
+.dossier li strong { font-weight: 600; } .dossier li p { grid-column: 1; font-size: 13px; color: var(--sourdine); } .dossier li .btn { grid-row: 1 / span 2; grid-column: 2; }
+.dossier li.actif { background: var(--teinte); margin: 0 -10px; padding-inline: 10px; border-radius: 6px; }
+.rapport { margin-top: 18px; border: 1px solid var(--clair); border-radius: 8px; padding: 14px 16px; }
+.rapport .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; margin-top: 10px; }
+.rapport ul li { display: block; border: 0; padding: 2px 0; font-size: 13.5px; }
+
+@media (max-width: 1100px) {
+  .rang { grid-template-columns: minmax(0, 1fr) 250px; gap: 0 28px; }
+}
+@media (max-width: 860px) {
+  .haut { padding: 8px 14px; } .haut .marque small, .haut .cache-tel { display: none; }
+  .page { display: block; padding: 0 16px 110px; }
+  .sommaire { display: none; }
+  .rang { display: block; }
+  .marge, .marge.bas { margin-top: 12px; }
+  .marge .note { border: 0; border-left: 2px solid var(--trait); padding: 2px 0 2px 10px; }
+  .marge .note.calcul { border-left-color: var(--clair); }
+  h1 { font-size: 29px; } .chapo { font-size: 18px !important; } h2 { font-size: 23px; }
+  .titre { padding-top: 22px; }
+  .corps p, .corps li { font-size: 16.5px; }
+  .releve, .releve tbody, .releve tr, .releve td { display: block; }
+  .releve tr { display: grid; grid-template-columns: 1fr auto; padding: 11px 0; gap: 2px 10px; }
+  .releve td { padding: 0; } .releve .nom { width: auto; } .releve .nom strong { white-space: normal; } .releve .chiffre { font-size: 26px; padding: 0; align-self: center; } .releve .mesure { grid-column: 1 / -1; width: auto; margin-top: 8px; } .releve .aller { display: none; }
+  .fiche, .fiche tbody, .fiche tr, .fiche th, .fiche td { display: block; width: auto !important; }
+  .fiche caption { display: block; }
+  .fiche tr { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 9px 0; }
+  .fiche tr.modifie { padding-left: 10px; }
+  .fiche th { grid-column: 1; padding: 0 !important; font-size: 12.5px; } .fiche td { padding: 0; } .fiche td.mot { grid-column: 1; } .fiche td.v { grid-column: 1; } .fiche td.act { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .fiche .groupe { display: block; padding: 14px 0 4px; } .fiche tr.options { display: block; padding: 0 0 12px; }
+  .choix > * { min-width: 0; flex: 1 1 46%; }
+  .effet .trois strong { font-size: 19px; } .effet .trois > div { padding: 8px; }
+  .pistes .val { white-space: normal; } .pistes .cache-tel { display: none; }
+  .echelle .rep { font-size: 11px; }
+  /* three figures always in reach of the thumb */
+  .regle { display: grid; grid-template-columns: repeat(3, 1fr) auto; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff; border-top: 1px solid var(--trait); box-shadow: 0 -4px 16px rgb(0 0 0 / .08); }
+  .regle > a { padding: 8px 10px 9px; text-decoration: none; color: var(--encre); border-right: 1px solid var(--trait-doux); }
+  .regle small { display: block; font-size: 11.5px; color: var(--sourdine); } .regle strong { font: 600 16px var(--ui); } .regle em { font-style: normal; font-size: 12px; margin-left: 3px; }
+  .regle .jauge { height: 3px; margin-top: 5px; } .regle .jauge b { top: -3px; bottom: -3px; }
+  .regle .plus { display: grid; place-items: center; padding: 0 14px; font-size: 12px; color: var(--clair); font-weight: 600; text-align: center; border: 0; }
+  .dossier { top: 0; left: 0; transform: none; width: 100vw; max-height: 100vh; border-radius: 0; padding: 16px; } .dossier .deux, .rapport .cols { grid-template-columns: 1fr; gap: 18px; }
+}

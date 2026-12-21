@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Les variantes — 2. Comprendre un chiffre</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="c.css">
+
+<nav class="maquette"><strong>Maquette · C « Les variantes »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html" aria-current="page">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="4-calcul.html">4 Le calcul, pour l’expert</a><a href="5-fichier.html">5 Fichier</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn" href="5-fichier.html">Fichier ▾</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="entete">
+  <h1>Cette maison d’exemple passe sous ses trois plafonds RE2020. Et si elle était autrement ?</h1>
+  <p>La maison est un exemple, la météo n’est pas le fichier réglementaire, le moteur n’est pas officiel : rien ici n’atteste d’une conformité. <a href="#">Origine et limites</a></p>
+</div>
+<div class="plan un" style="grid-template-columns:500px minmax(0,1fr)">
+  <section class="feuille" style="--n:1">
+    <div class="lig tetes"><div></div><div class="tete base"><strong>Maison d’exemple</strong><span class="diff">plain-pied de 76 m² à Tours, aujourd’hui</span></div></div>
+    <div class="lig section"><div>Ce que la RE2020 juge</div></div>
+    <div class="lig chiffre seule"><div class="lab"><strong><span class="plie">▸</span>Besoin du bâti <span class="sigle">Bbio</span></strong><span class="sous">ce que la maison demande, avant tout équipement</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">71,6<span class=unite>points</span></span><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 74,8 · marge 3,1</p></div></div>
+    <div class="lig chiffre seule choisie"><div class="lab"><strong><span class="plie">▾</span>Inconfort d’été <span class="sigle">DH</span></strong><span class="sous">la chaleur en trop l’été, sans climatisation</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">842<span class=unite>°C·h</span></span><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 1 250, au-dessus du seuil de confort de 350</p></div></div>
+<div class="lig sous-lig"><div class="lab">Heures au-dessus de la limite</div><div class="cel" data-col="Maison d’exemple"><span></span><b>283 h</b></div></div>
+<div class="lig sous-lig n2"><div class="lab">dont au moins 2 °C au-dessus</div><div class="cel" data-col="Maison d’exemple"><span></span><b>170 h</b></div></div>
+<div class="lig sous-lig"><div class="lab">Mai à juillet</div><div class="cel" data-col="Maison d’exemple"><span></span><b>162 °C·h</b></div></div>
+<div class="lig sous-lig"><div class="lab">Août, avec la canicule</div><div class="cel" data-col="Maison d’exemple"><span></span><b>657 °C·h</b></div></div>
+<div class="lig sous-lig"><div class="lab">Septembre et octobre</div><div class="cel" data-col="Maison d’exemple"><span></span><b>23 °C·h</b></div></div>
+<div class="lig sous-lig"><div class="lab">Jour le plus chaud · 11 août</div><div class="cel" data-col="Maison d’exemple"><span></span><b>91 °C·h</b></div></div>
+<div class="lig sous-lig"><div class="lab">Forfait de froid ajouté au Cep</div><div class="cel" data-col="Maison d’exemple"><span></span><b>2,35 kWhep/m²</b></div></div>
+
+    <div class="lig chiffre seule"><div class="lab"><strong><span class="plie">▸</span>Énergie primaire <span class="sigle">Cep</span></strong><span class="sous">l’énergie consommée, comptée à sa source</span></div><div class="cel " data-col="Maison d’exemple"><span class="v">59,9<span class=unite>kWhep/m²·an</span></span><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><p><span class="etat ok">Sous le plafond</span> de 85,5 · marge 25,6</p></div></div>
+    <div class="lig section"><div>La maison <a href="#">10 lignes ▸</a></div></div>
+  </section>
+
+  <section class="panneau">
+    <p class="sur">Ligne choisie · <a href="4-calcul.html">voir le calcul</a></p>
+    <h2>Le DH : la chaleur en trop, l’été, sans climatisation</h2>
+    <div class="deux">
+      <div>
+        <p>Le calcul rejoue l’été sans climatiseur, avec une canicule. Chaque heure où la maison est occupée et plus chaude que la limite de confort ajoute son écart : une heure à 30 °C pour une limite de 28 °C compte 2 degrés-heures.</p>
+        <div class="echelle">
+          <span class="z1" style="width:19.4%"></span><span class="z2" style="width:50%"></span><span class="z3" style="width:30.6%"></span>
+          <span class="rep" style="left:9.7%">confortable</span><span class="rep" style="left:19.4%;top:-16px">350</span>
+          <span class="rep" style="left:44.4%">admis, mais chaud</span><span class="rep" style="left:69.4%;top:-16px">1 250</span>
+          <span class="rep" style="left:84.7%">dépassé</span>
+          <span class="ici" style="left:46.8%" data-t="842"></span>
+        </div>
+        <p>Ici 842, sur 283 heures : la maison est admise, mais l’été y reste chaud.</p>
+      </div>
+      <div class="etsi" style="align-self:start">
+        <h2 style="font-size:18px">Et si, pour l’été… ?</h2>
+        <ul style="margin-top:8px">
+          <li><a href="3-changement.html"><span>…elle était construite plus lourd ?</span><span class="plus">+</span><small>classe d’inertie 3 → 5</small></a></li>
+          <li><a href="#"><span>…la grande baie était réduite ?</span><span class="plus">+</span><small>baie sud 8,5 → 4,3 m²</small></a></li>
+          <li><a href="#"><span>…toutes les fenêtres s’ouvraient en grand ?</span><span class="plus">+</span><small>ratio d’ouverture → 80 %</small></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legende"><span><i style="background:#b8450f"></i>ressentie, max du jour</span><span><i style="background:#17202b"></i>limite de confort</span><span><i style="background:#257de0"></i>dehors, max du jour</span><span><i style="background:#f47230;height:9px;width:9px"></i>DH du jour</span></div>
+    <div data-chart="base-season"></div>
+    <p class="ui">La saison chaude, jour par jour. Presque tout vient de la canicule d’août : 657 des 842 °C·h.</p>
+  </section>
+</div>
+<script src="../shared/charts.js"></script>
+</html>

@@ -1,0 +1,137 @@
+/* Direction B · « La maison ». The page is the house: a drawing with a label on each part. A part is changed where it is
+   drawn. The three figures stand beside it as instruments; choosing one changes what the drawing shows. */
+body { background: var(--fond); }
+.haut { display: flex; align-items: center; gap: 14px; padding: 9px 20px; background: #fff; border-bottom: 1px solid var(--trait-doux); }
+.haut .marque { font: 600 17px var(--texte); margin-right: auto; }
+.haut .marque small { font: 400 12.5px var(--ui); color: var(--discret); margin-left: 8px; }
+
+.table { display: grid; grid-template-columns: minmax(0, 1fr) 410px; min-height: calc(100vh - 82px); }
+.scene { padding: 16px 20px 20px; min-width: 0; }
+.cote { background: #fff; border-left: 1px solid var(--trait); padding: 22px 22px 28px; }
+.cote > * + * { margin-top: 16px; }
+
+/* What the drawing shows */
+.vues { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.vues .onglets { display: inline-flex; background: #fff; border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; }
+.vues .onglets a { padding: 8px 14px; text-decoration: none; color: var(--sourdine); border-right: 1px solid var(--trait-doux); line-height: 1.25; }
+.vues .onglets a:last-child { border: 0; }
+.vues .onglets a strong { display: block; color: var(--encre); font-weight: 600; }
+.vues .onglets a small { font-size: 12px; }
+.vues .onglets a[aria-current] { background: var(--teinte); box-shadow: inset 0 -3px 0 var(--clair); } .vues .onglets a[aria-current] strong { color: var(--clair); }
+.vues .droite { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--sourdine); }
+
+.plateau { position: relative; aspect-ratio: 12 / 7; background: radial-gradient(ellipse at 50% 62%, #fff 0, #fff 38%, #f7f8fa 70%); border: 1px solid var(--trait); border-radius: 10px; }
+.plateau .fils { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.plateau .fils line { stroke: #8b96a5; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plateau .fils circle { fill: var(--encre); }
+.plateau .maison { position: absolute; left: 22%; width: 56%; top: 19%; }
+.plateau .titre-vue { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font: 15px/1.4 var(--texte); color: var(--sourdine); padding: 0 24%; }
+.plateau .titre-vue strong { color: var(--encre); }
+.plateau .aide { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12.5px; color: var(--discret); }
+.pt { display: none; position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--encre); color: #fff; font: 600 11px/20px var(--ui); text-align: center; font-style: normal; box-shadow: 0 0 0 2px #fff; }
+
+/* A label on a part of the house: its name, the choice in words, the value, and what the part does in this view. */
+.etq { position: absolute; width: 20.5%; text-align: left; background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 8px 10px 9px; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / .05); line-height: 1.3; }
+.etq .no { display: none; }
+.etq h3 { font: 600 14px var(--ui); display: flex; justify-content: space-between; gap: 6px; }
+.etq h3 span { font-weight: 400; color: var(--clair); font-size: 12px; }
+.etq .mot { font-size: 13px; color: var(--encre); }
+.etq .val { display: block; font-size: 12px; white-space: normal; }
+.etq .flux { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--trait-doux); font-size: 13px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.etq .flux strong { font-size: 15px; }
+.etq .flux.entre strong { color: #b26b00; } .etq .flux.sort strong { color: #a8401a; } .etq .flux.froid strong { color: var(--froid); }
+.etq .trait { display: block; height: 4px; border-radius: 2px; background: #b8451a; margin-top: 4px; } .etq .trait.entre { background: #f2a900; } .etq .trait.froid { background: var(--froid); }
+.etq.ouvert { border-color: var(--clair); box-shadow: 0 0 0 2px #c9dbf3; z-index: 3; }
+.etq.change { border-color: var(--clair); background: var(--teinte); }
+.etq.lieu { width: 23%; }
+
+/* The popover of one part: every setting of that part, each option with its value and its measured effect. */
+.bulle { position: absolute; z-index: 5; width: 36%; min-width: 330px; background: #fff; border: 1px solid var(--clair); border-radius: 10px; box-shadow: 0 12px 36px rgb(0 0 0 / .18); padding: 14px 16px 16px; }
+.bulle > * + * { margin-top: 12px; }
+.bulle header { display: flex; justify-content: space-between; align-items: baseline; }
+.bulle h3 { font: 600 17px var(--texte); }
+.bulle h4 { font: 600 12px var(--ui); color: var(--sourdine); margin-bottom: 5px; display: flex; justify-content: space-between; }
+.opt { display: grid; grid-template-columns: 18px 1fr auto; gap: 0 8px; align-items: center; padding: 7px 8px; border: 1px solid var(--trait-doux); border-radius: 6px; }
+.opt + .opt { margin-top: 4px; }
+.opt i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--discret); }
+.opt.choisi { border-color: var(--clair); background: var(--teinte); } .opt.choisi i { border: 4px solid var(--clair); }
+.opt strong { font-weight: 500; } .opt .val { display: block; }
+.opt .eff { font-size: 12px; text-align: right; color: var(--sourdine); line-height: 1.35; }
+.glisse { height: 4px; border-radius: 2px; background: var(--relief); position: relative; margin: 12px 0 14px; }
+.glisse::after { content: ""; position: absolute; left: var(--p, 50%); top: -6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; border: 2px solid var(--encre); }
+
+/* Side: the verdict and the three instruments */
+.cote h1 { font: 600 25px/1.2 var(--texte); }
+.cote .qui { font-size: 13.5px; color: var(--sourdine); margin-top: 6px; }
+.instr { border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px 13px; display: block; text-decoration: none; color: inherit; }
+.instr + .instr { margin-top: 8px; }
+.instr .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.instr .l1 strong { font-weight: 600; }
+.instr .l1 a, .instr .l1 span.aller { font-size: 12.5px; color: var(--clair); white-space: nowrap; }
+.instr .sous { font-size: 12.5px; color: var(--sourdine); }
+.instr .v { font: 600 30px/1.15 var(--ui); margin-top: 4px; display: flex; align-items: baseline; gap: 8px; }
+.instr .v em { font: 600 14px var(--ui); font-style: normal; }
+.instr .jauge { margin: 8px 0 8px; }
+.instr p { font-size: 13px; color: var(--sourdine); }
+.instr.actif { border-color: var(--clair); box-shadow: inset 3px 0 0 var(--clair); }
+.instr.petit { padding: 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline; } .instr.petit .v { font-size: 19px; margin: 0; } .instr.petit .jauge { grid-column: 1 / -1; margin: 6px 0 2px; height: 4px; }
+.journal { border-top: 1px solid var(--trait); padding-top: 12px; }
+.journal h2, .cote h2 { font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); margin-bottom: 6px; }
+.journal li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid var(--trait-doux); font-size: 14px; }
+.journal li .val { grid-column: 1; white-space: normal; }
+.cote .lecture p { font: 16px/1.5 var(--texte); } .cote .lecture p + p { margin-top: 10px; }
+.cote .echelle { position: relative; margin: 30px 0 26px; height: 14px; display: flex; }
+.cote .echelle .z1 { background: #cfe5d6; } .cote .echelle .z2 { background: #f2e2ae; } .cote .echelle .z3 { background: #f0c4c0; }
+.cote .echelle .rep { position: absolute; top: 18px; font-size: 11.5px; color: var(--sourdine); transform: translateX(-50%); white-space: nowrap; }
+.cote .echelle .ici { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--encre); }
+.cote .echelle .ici::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 600 12.5px var(--ui); white-space: nowrap; }
+
+/* Under the stage: the year as a strip to walk along */
+.frise { margin-top: 12px; background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 16px; }
+.frise .tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; align-items: baseline; margin-bottom: 6px; }
+.frise h3 { font: 600 14px var(--ui); }
+.frise p { font-size: 13px; color: var(--sourdine); margin-top: 6px; }
+
+.etabli { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 12px; }
+.etabli.hors { grid-template-columns: 1fr 1fr 1fr; }
+.etabli > div { background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 16px; }
+.eqs p { font-size: 13px; } .eqs .eq { font: italic 15px var(--texte); margin-top: 8px; } .eqs .nombres { background: var(--teinte); padding: 5px 8px; border-radius: 4px; font-size: 12.5px; } .eqs .res { font-size: 12px; color: var(--discret); }
+table.plat { width: 100%; font: 13px var(--ui); } table.plat th { font: 600 12px var(--ui); color: var(--discret); border-bottom: 1px solid var(--trait); padding: 5px 8px 5px 0; } table.plat td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--trait-doux); } table.plat .n { text-align: right; }
+
+/* Houses and files: one drawer */
+.voile { position: fixed; inset: 0; background: rgb(23 32 43 / .38); z-index: 20; }
+.tiroir { position: fixed; z-index: 21; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); overflow: auto; background: #fff; box-shadow: -12px 0 40px rgb(0 0 0 / .2); padding: 22px 24px 28px; }
+.tiroir > * + * { margin-top: 16px; }
+.tiroir header { display: flex; justify-content: space-between; align-items: baseline; }
+.tiroir h2 { font: 600 24px var(--texte); }
+.tiroir h3 { font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--discret); padding-bottom: 6px; border-bottom: 1px solid var(--trait); }
+.galerie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.galerie > * { border: 1px solid var(--trait); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.galerie > *[aria-current] { border-color: var(--clair); background: var(--teinte); }
+.galerie strong { display: block; font-size: 14px; }
+.galerie .vignette { height: 74px; display: grid; place-items: center; overflow: hidden; } .galerie .vignette > div { width: 130px; }
+.tiroir li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 10px 0; border-bottom: 1px solid var(--trait-doux); align-items: center; }
+.tiroir li strong { font-weight: 600; } .tiroir li p { grid-column: 1; font-size: 13px; color: var(--sourdine); } .tiroir li .btn { grid-row: 1 / span 2; grid-column: 2; }
+
+@media (max-width: 1180px) { .table { grid-template-columns: minmax(0, 1fr) 340px; } .etq { width: 23%; } }
+@media (max-width: 860px) {
+  .haut { padding: 8px 14px; } .haut .marque small, .cache-tel { display: none !important; }
+  .table { display: flex; flex-direction: column; }
+  .cote { order: -1; border: 0; border-bottom: 1px solid var(--trait); padding: 16px 14px; }
+  .cote h1 { font-size: 22px; }
+  .cote .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .cote .trio .instr { margin: 0; padding: 8px 9px; }
+  .cote .trio .instr .l1 a, .cote .trio .instr .l1 span.aller, .cote .trio .instr p, .cote .trio .instr .sous { display: none; } .cote .trio .instr .v { font-size: 20px; flex-wrap: wrap; gap: 0 5px; } .cote .trio .instr .l1 strong { font-size: 12.5px; font-weight: 500; } .cote .trio .instr .jauge { margin-bottom: 2px; }
+  .cote .trio .instr .v em { font-size: 12px; }
+  .scene { padding: 12px 14px 90px; }
+  .vues .onglets { width: 100%; } .vues .onglets a { flex: 1; padding: 7px 8px; } .vues .onglets a small { display: none; } .vues .droite { margin: 0; }
+  .plateau { aspect-ratio: auto; background: none; border: 0; display: flex; flex-direction: column; gap: 6px; }
+  .plateau .fils, .plateau .aide { display: none; }
+  .plateau .titre-vue { position: static; padding: 0; text-align: left; }
+  .plateau .maison { position: relative; left: 0; width: 100%; top: 0; background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 6px 8% 0; }
+  .pt { display: block; }
+  .etq, .etq.lieu { position: static; width: auto; display: grid; grid-template-columns: 24px 1fr auto; gap: 0 8px; align-items: start; padding: 10px 12px; }
+  .etq .no { display: block; grid-row: 1 / span 3; width: 20px; height: 20px; border-radius: 50%; background: var(--encre); color: #fff; font: 600 11px/20px var(--ui); text-align: center; margin-top: 1px; }
+  .etq h3, .etq .mot, .etq .val { grid-column: 2; } .etq .flux { grid-column: 3; grid-row: 1 / span 3; border: 0; margin: 0; padding: 0; flex-direction: column; align-items: flex-end; gap: 0; } .etq .trait { display: none; }
+  .bulle { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-radius: 14px 14px 0 0; border-width: 1px 0 0; max-height: 78vh; overflow: auto; }
+  .etabli, .etabli.hors { grid-template-columns: 1fr; gap: 6px; }
+}

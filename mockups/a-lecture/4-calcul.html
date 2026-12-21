@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · La lecture — 4. Le calcul, pour l’expert</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="a.css">
+
+<nav class="maquette"><strong>Maquette · A « La lecture »</strong>
+  <a href="1-arrivee.html">1 Arrivée</a><a href="2-chiffre.html">2 Comprendre un chiffre</a><a href="3-changement.html">3 Changer et voir</a><a href="3b-ailleurs.html">3b Ailleurs, plus tard</a><a href="4-calcul.html" aria-current="page">4 Le calcul, pour l’expert</a><a href="5-dossier.html">5 Ouvrir, garder, envoyer</a>
+  <a class="fin" href="../index.html">↑ toutes les directions</a></nav>
+
+<header class="haut">
+  <span class="marque">Atelier Th-BCE <small>Comprendre la RE2020 · outil d’étude, résultats non certifiés</small></span>
+  <label class="btn" style="border-color:var(--clair);background:var(--teinte);color:var(--clair)"><input type="checkbox" checked style="accent-color:var(--clair)"> Notes de calcul dépliées</label>
+  <a class="btn calme cache-tel" href="#">Glossaire</a>
+  <a class="btn cache-tel" href="5-dossier.html">Ouvrir · Enregistrer</a>
+  <span class="langue"><span aria-current="true">FR</span><span>EN</span></span>
+</header>
+
+<div class="page">
+  <nav class="sommaire" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <a href="1-arrivee.html#maison">La maison étudiée</a>
+    <a class="ch" href="#"><b><span>1 · Besoin du bâti</span><span>71,6</span></b><div class="jauge"><i style="width:84.2%"></i><b style="left:88%"></b></div><small class="discret">Bbio · plafond 74,8</small></a>
+    <a class="ch" href="#" aria-current="true"><b><span>2 · Inconfort d’été</span><span>842</span></b><div class="jauge"><i style="width:59.3%"></i><u style="left:24.6%"></u><b style="left:88%"></b></div><small class="discret">DH · plafond 1 250</small></a>
+    <a class="ch" href="#"><b><span>3 · Énergie primaire</span><span>59,9</span></b><div class="jauge"><i style="width:61.6%"></i><b style="left:88%"></b></div><small class="discret">Cep · plafond 85,5 · Cep,nr 62,7</small></a>
+    <a href="#">4 · Qu’est-ce qui compte le plus ?</a>
+    <a href="3b-ailleurs.html">5 · Ailleurs, et dans trente ans</a>
+    <hr>
+    <h2>Annexes</h2>
+    <a href="#heure">A · Une heure du calcul</a>
+    <a href="#">B · L’année, 8 760 heures</a>
+    <a href="#origine">C · Origine et limites</a>
+    <a href="#">D · Glossaire</a>
+  </nav>
+
+  <main class="texte">
+    <div class="rang chapitre" style="margin-top:36px !important">
+      <div class="corps">
+        <h2><span class="no">Chapitre 2 · DH · inconfort d’été</span>L’été, sans climatisation</h2>
+        <p>Le DH compte la chaleur en trop. Le calcul rejoue l’été sans climatiseur, avec une canicule, et regarde chaque heure où la maison est occupée. S’il y fait plus chaud que la limite de confort, l’heure ajoute son écart.</p>
+        <p>Cette maison en totalise <span class="nb">842 °C·h</span><a class="appel">1</a>, sur <span class="nb">283 heures</span><a class="appel">2</a>. La canicule d’août en pèse <span class="nb">657</span>.</p>
+        <figure class="fig">
+          <h3>Trois jours à la loupe : 10, 11 et 12 août</h3>
+          <div data-chart="base-zoom"></div>
+          <figcaption>Le 11 août à 19 h : ressentie 35,8 °C, limite 28 °C, 36,2 °C dehors. L’heure ajoute <span class="nb">7,75 °C·h</span><a class="appel">3</a>.</figcaption>
+        </figure>
+      </div>
+      <aside class="marge">
+        <div class="note calcul"><h4>1 · Calcul du DH · Th-D</h4>
+          <p class="formule">Σ max(0, θ<sub>op</sub> − θ<sub>limite corrigée</sub>) × 1 h</p>
+          <p class="nombres">0 + 0 + 0 + 0 + 10,4258 + 83,7289 + 67,8068 + 656,9742 + 3,7497 + 19,1714 + 0 + 0 ≈ 841,8568 °C·h</p>
+          <p>Seules les heures occupées de la période de confort adaptatif comptent. À la limite, l’heure ajoute zéro.</p>
+          <p class="ref">Arrêté du 4 août 2021, annexe III §§13.5.2 et 13.5.3.7–8, équations 2548–2552 · §5.17.3.3, équations 289–292</p></div>
+        <div class="note calcul"><h4>2 · Heures comptées</h4>
+          <p class="nombres">à la limite ou au-dessus : 283 h<br>au moins 1 °C au-dessus : 221 h<br>au moins 2 °C au-dessus : 170 h</p></div>
+        <div class="note calcul"><h4>3 · 11 août, 19 h</h4>
+          <p class="nombres">35,75 − 28,00 = 7,75 °C·h<br>17 h TU · ligne 5345 de l’année Th-D</p>
+          <p><a href="#heure">Ouvrir cette heure, annexe A</a> · <a href="#">Télécharger les enregistrements de l’heure (JSON)</a></p></div>
+        <div class="note"><h4>Entrées qui pèsent sur ce chiffre</h4>Inertie quotidienne classe 3 (C<sub>m</sub> = 12,54 MJ/K) · baie sud 8,5 m², ouvrante à 40 % · volets roulants · météo open-H2b.now-heatwave. <a href="5-dossier.html">Les 70 valeurs déclarées</a></div>
+      </aside>
+    </div>
+
+    <div class="rang chapitre" id="heure">
+      <div class="corps">
+        <h2><span class="no">Annexe A</span>Une heure du calcul</h2>
+        <p class="ui" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <button class="btn mini">«</button><button class="btn mini">‹</button><strong style="color:var(--encre);margin:0 6px">11 août · 19 h <span class="discret" style="font-weight:400">(17 h TU, ligne 5345)</span></strong><button class="btn mini">›</button><button class="btn mini">»</button>
+          <span style="margin-left:auto">Aller à l’heure du plus fort</span><button class="btn mini">chauffage</button><button class="btn mini">froid</button><button class="btn mini" style="background:var(--encre);color:#fff;border-color:var(--encre)">inconfort</button></p>
+        <p>Dans le calcul des besoins (Th-B), il fait 29,6 °C dehors et la maison est occupée. Sans équipement, sa température opérative moyenne sur l’heure serait de 27,5 °C. La limite haute est de 26 °C : il faut évacuer <strong>2 284 W</strong>.</p>
+      </div>
+      <aside class="marge"><div class="note"><h4>Heure légale, heure du fichier</h4>Le document parle en heure légale. La méthode compte les lignes du fichier météo en temps universel à partir du 1ᵉʳ janvier à minuit.</div></aside>
+    </div>
+
+    <div class="rang">
+      <div class="corps">
+        <figure class="fig">
+          <h3>Trois températures, un équilibre</h3>
+          <div data-chart="base-hour-network"></div>
+          <figcaption>La méthode réduit la maison à trois nœuds : l’air, les surfaces, la masse. À droite les puissances injectées dans chaque nœud, à gauche ce que chacun échange avec le dehors. L’épaisseur d’une flèche dit la puissance.</figcaption>
+        </figure>
+      </div>
+      <aside class="marge">
+        <div class="note calcul equations"><h4>Les équations de l’heure, avec ses nombres</h4>
+          <p class="eq">0 = Φ<sub>i</sub> + H<sub>ei</sub> (θ<sub>e</sub> − θ<sub>i</sub>) + H<sub>is</sub> (θ<sub>s</sub> − θ<sub>i</sub>)</p>
+          <p class="nombres">0 ≈ −832,67 + 42,35 × (29,64 − 25,61) + 1 178,86 × (26,17 − 25,61)</p><p class="res">résidu 1,1e-13 W</p>
+          <p class="eq">0 = Φ<sub>s</sub> + H<sub>es</sub> (θ<sub>e</sub> − θ<sub>s</sub>) + H<sub>is</sub> (θ<sub>i</sub> − θ<sub>s</sub>) + H<sub>ms</sub> (θ<sub>m</sub> − θ<sub>s</sub>)</p>
+          <p class="nombres">0 ≈ 210,92 + 20,86 × (29,64 − 26,17) + 1 178,86 × (25,61 − 26,17) + 1 729 × (26,39 − 26,17)</p><p class="res">résidu −6,3e-13 W</p>
+          <p class="eq">2 (C<sub>m</sub> / 3600) (θ<sub>m</sub> − θ<sub>m,préc</sub>) = Φ<sub>m</sub> + H<sub>em</sub> (θ<sub>e</sub> − θ<sub>m</sub>) + H<sub>ms</sub> (θ<sub>s</sub> − θ<sub>m</sub>)</p>
+          <p class="nombres">2 × 3 483,33 × (26,39 − 26,4) ≈ 180,84 + 166,6 − 378,9</p><p class="res">résidu −2,8e-12 W</p>
+          <p class="ref">Annexe III, p. 318 · éq. 362–370 · <a href="#">Rejouer l’heure</a></p></div>
+      </aside>
+    </div>
+
+    <div class="rang">
+      <div class="corps">
+        <figure class="fig"><h3>Les baies à cette heure</h3>
+          <table class="plat">
+            <tr><th>Baie</th><th class="n">Éclairement</th><th class="n">Soleil transmis</th><th class="n">Réémis</th><th class="n">Protection</th><th class="n">Ouverture</th><th class="n">H (W/K)</th></tr>
+            <tr><td>sud · 8,5 m²</td><td class="n">162 W/m²</td><td class="n">358 W</td><td class="n">96 W</td><td class="n">44 %</td><td class="n">0 / 3,4 m²</td><td class="n">9,91</td></tr>
+            <tr><td>ouest · 3,5 m²</td><td class="n">604 W/m²</td><td class="n">315 W</td><td class="n">124 W</td><td class="n">70 %</td><td class="n">0 / 2,8 m²</td><td class="n">3,91</td></tr>
+            <tr><td>est · 3,5 m²</td><td class="n">104 W/m²</td><td class="n">101 W</td><td class="n">26 W</td><td class="n">40 %</td><td class="n">0 / 2,8 m²</td><td class="n">4,11</td></tr>
+            <tr><td>nord · 2,5 m²</td><td class="n">104 W/m²</td><td class="n">72 W</td><td class="n">19 W</td><td class="n">40 %</td><td class="n">0 / 2 m²</td><td class="n">2,93</td></tr>
+          </table></figure>
+      </div>
+    </div>
+
+    <div class="rang chapitre" id="origine">
+      <div class="corps">
+        <h2><span class="no">Annexe C</span>Origine des résultats et limites connues</h2>
+        <p>Les valeurs servent à étudier les calculs. Des écarts subsistent avec le moteur réglementaire, surtout pour le confort d’été.</p>
+        <h3>Météo de ce résultat</h3>
+        <p class="ui">H2b · 108 m. Année type de la station de Tours (ISO 15927-4, relevés Météo-France 2000–2018), mois retenus : 2005, 2017, 2004, 2006, 2003, 2002, 2009, 2000, 2007, 2011, 2016, 2009. Année de confort d’été : la même, avec 902 heures de la canicule relevée à partir du 20 juillet 2003. <strong>Ce ne sont pas les fichiers réglementaires</strong> : un Bbio calculé avec ces années diffère d’environ 4 % en moyenne.</p>
+        <h3>Écart avec le moteur officiel, à météo égale</h3>
+        <table class="plat">
+          <tr><th>Cas (maison individuelle)</th><th class="n">Bbio officiel</th><th class="n">Bbio calculé ici</th><th class="n">Écart</th></tr>
+          <tr><td>H1a, 120 m²</td><td class="n">66,7</td><td class="n">65,9</td><td class="n">−1,2 %</td></tr>
+          <tr><td>H1c, 140 m²</td><td class="n">67,1</td><td class="n">67,5</td><td class="n">+0,6 %</td></tr>
+          <tr><td>H1b, 110 m²</td><td class="n">71,4</td><td class="n">72,1</td><td class="n">+0,9 %</td></tr>
+          <tr><td>H3, 100 m²</td><td class="n">58,4</td><td class="n">57,4</td><td class="n">−1,6 %</td></tr>
+          <tr><td>H1c, 64 m², zone de 10 m de haut</td><td class="n">117,7</td><td class="n">114,1</td><td class="n">−3,0 %</td></tr>
+        </table>
+        <p class="ui">Une centaine de cas du moteur 2025.E1 : Bbio à moins de 1 % pour la plupart, à moins de 3 % pour tous. Avec des volets à gestion automatique, lisez le Bbio comme une estimation haute, 5 à 13 % au-dessus du chiffre officiel. Aucun dossier complet (Cep, DH) n’a encore été reproduit de bout en bout.</p>
+      </div>
+      <aside class="marge">
+        <div class="note"><h4>Version</h4>libthbce2020 0.2.0 · coefficients Cep RIVATON_2026 · fichiers open-H2b.now-typical et open-H2b.now-heatwave</div>
+        <div class="note"><h4>Tout ce que le calcul suppose</h4><a href="#">18 hypothèses</a> · <a href="#">70 valeurs déclarées</a>, chacune avec son chemin dans la déclaration.</div>
+        <div class="note"><h4>Textes officiels</h4>Arrêté du 4 août 2021 et ses annexes II et III (méthode Th-BCE 2020).</div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="../shared/charts.js"></script>
+</html>
