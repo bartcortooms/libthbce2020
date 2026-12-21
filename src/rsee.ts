@@ -406,7 +406,10 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   const inertia = child(group, 'Inertie')!
   const permeability = child(group, 'Permeabilite') ?? group
   const enteredQ4 = number(permeability, 'Q4PaSurf', 'Permeabilite')
-  const q4 = enteredQ4
+  // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
+  // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
+  const sampled = choice(permeability, 'id_echantillonnage_permea', [0, 1]) === 0
+  const q4 = sampled ? enteredQ4 * 1.2 : enteredQ4
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
   const httf = number(group, 'Httf', G)
   const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
@@ -416,6 +419,10 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   // Tableau 22 fixes a single-family house as through-ventilated in winter.
   if (choice(zone, 'Is_Traversant', [0, 1]) === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
+  }
+  if (sampled) {
+    mapped.add('PERMEABILITY_SAMPLING', 'Airtightness measured by sampling: the entered Q4Pa-surf of ' + enteredQ4 +
+      ' m³/(h·m²) is multiplied by 1.2, as the method does (Annexe III §5.6.3.3.3).')
   }
   mapped.add('GROUP', 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
     (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +

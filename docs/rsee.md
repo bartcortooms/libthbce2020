@@ -50,7 +50,7 @@ The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaul
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
 | Habitable area, volume, daily inertia, hygiene airflow of Th-B, opening height, zone height | Kept |
-| Q4Pa-surf | Kept as entered. A value marked as a default, as measured by sampling or as measured before remaining works is reported: the method changes such a value (§5.6.3.3.3) and the import does not |
+| Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
 | Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed |
 | Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
@@ -109,7 +109,7 @@ The class follows from what the method and this calculation consume. When that c
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
 | `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
-Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices, air inlets, ceiling fans, an airtightness marked as default, as measured by sampling or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+Direction unknown: the order of horizon masks (`FAR_MASKS`), green surfaces, bays facing an unheated space, supplied controller settings, a closure matrix written in the file, automatic window opening, venetian blinds, a second or unknown protection, slat matrices, air inlets, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 
 ### The verdict
 
@@ -197,11 +197,11 @@ Fifteen houses of two dossiers were imported: A1 to A5 (engine 2022.E3) and B2 t
 | Import | Houses | Bbio Δ | Heating Δ | Cooling in file | Computed |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Default: manual motorised | A | +9 to +13 % | +5 to +8 % | 0.3 | 1.8 to 2.0 |
-| | B | +5 to +9 % | −1 to +5 % | 0.6 to 1.1 | 2.3 to 3.3 |
+| | B | +9 to +11 % | +3 to +6 % | 0.6 to 1.1 | 2.3 to 3.3 |
 | Automatic, settings supplied | A | −0.8 to −0.3 % | −2 % | 0.3 | 0.7 |
-| | B | −5.1 to −1.3 % | −7 to −2 % | 0.6 to 1.1 | 1.0 to 1.3 |
-| Same, clock type replaced by 0 | A | +2.5 to +3.1 % | +2 to +3 % | 0.3 | 0.6 to 0.7 |
-| | B | −0.5 to +1.0 %, one +3.7 % | −1 to +1 %, one +4 % | 0.6 to 1.1 | 0.9 to 1.3 |
+| | B | −1.3 to 0.0 % | −2 % | 0.6 to 1.1 | 1.0 to 1.3 |
+| Same, clock type replaced by 0 | A | +2.6 to +3.2 % | +2 to +3 % | 0.3 | 0.6 to 0.7 |
+| | B | +3.6 to +5.5 % | +4 to +6 % | 0.6 to 1.1 | 1.0 to 1.3 |
 
 The supplied settings were 20 000 lux, 26 °C and 25 °C. They come from neither the method nor the files and are not a default of this library. They were found by a search, described below, and are given here so that the figures can be reproduced:
 
@@ -215,8 +215,10 @@ What these runs establish:
 - **The cooling surplus of the default import is the manual approximation.** Without any shutter these houses need 4.0 to 6.5 kWh/m² of cooling, as manual shutters 1.8 to 3.3, as automatic ones 0.6 to 1.3, against 0.3 to 1.1 in the files. Automatic management closes an empty house by day in summer (75 or 100 %, Figure 44), which a manual shutter does not.
 - **The remaining cooling surplus, 0.1 to 0.4 kWh/m², is not specific to shutters.** It has the size of the spring surplus measured on the engine cases above.
 - **The settings can be recognised from a result the Bbio does not use.** Each file prints the number of occupied daylight hours with at least 300 lux of daylight indoors (Annexe III §7.1.3.5, Eq. 786). This library reproduces that count exactly on all 88 engine cases without shutters. On the 15 houses it is 7 to 58 hours off with manual shutters, 120 to 226 without shutters, and 0 to 22 with automatic ones at 20 000 lux and 26 °C. At 15 000 or 25 000 lux, or with the high limit at 25 or 27 °C, the mean gap is two to five times larger. A low limit of 24 or 25 °C gives the same count. Within that neighbourhood the computed Bbio moves by about 0.5 point at most.
-- **The night closure is unexplained.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is 2 to 7 % below the files of dossier B, and its worst month is 0.34 to 0.42 kWh/m² off for nine of the ten houses. With no day and night distinction (clock type 0) the worst month of those nine houses is 0.05 to 0.12 kWh/m² off, as it is with no shutters at all. The results of dossier B thus show no sign of the night closure. Dossier A does not confirm this: its annual heating lies halfway between the two readings, and its months fit the twilight clock slightly better (worst month 0.11 to 0.14 kWh/m² off, against 0.12 to 0.17). Whether the exporting tool, the engine edition or this reading of the clock type is the cause has not been established. The importer keeps the clock type the file declares.
+- **The night closure of Figure 44 fits both dossiers.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is about 2 % below the files in both dossiers, the gap of the engine cases above, and its worst month is 0.10 to 0.17 kWh/m² off. With no day and night distinction (clock type 0) heating is 2 to 6 % above the files and the worst month 0.12 to 0.32 kWh/m² off.
+- **Nine houses of dossier B declare an airtightness measured by sampling.** The method multiplies such a value by 1.2 (§5.6.3.3.3). Carried as entered, their heating is 6 to 7 % below the file, while the tenth house of the dossier, which is not sampled, is 2 % below like those of dossier A. With the multiplier all ten are 1.6 to 2.1 % below.
+- **These houses also hold what the import leaves out.** All fifteen have air inlets and bays marked for rooms with passing occupancy, and several have a horizon mask or a bay facing an unheated space. The effect of each on these figures has not been measured.
 
 Lighting needs are equal in all variants. The loss coefficients rebuilt from the imported walls and bridges equal those printed in dossier A to two decimals, so the envelope is carried exactly.
 
-Read the default Bbio of a house whose automatic shutters have no settings in the file as an upper estimate, some 5 to 13 % above the official figure.
+Read the default Bbio of a house whose automatic shutters have no settings in the file as an upper estimate, some 9 to 13 % above the official figure.
