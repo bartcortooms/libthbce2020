@@ -13,7 +13,7 @@ function polygonArea(points) {
   return Math.abs(area) / 2
 }
 
-/** Areas used to turn annual losses into a density. Dimensions come from the drawing, so they are schematic for compact houses. */
+/** Interior areas for a compact rectangle. Drawn plans use inspectDrawing's loss areas. */
 export function measure(massing) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const walls = footprint.map(([x, y], i) => {
@@ -22,12 +22,12 @@ export function measure(massing) {
     const alongRidge = ridge !== undefined && (ridgeAxis === 'x' ? Math.abs(b - y) < 1e-9 : Math.abs(a - x) < 1e-9)
     const gable = ridge !== undefined && !alongRidge && !massing.attic ? length * (ridge - height) / 2 : 0
     const glazed = windows.filter(bay => bay.edge === i).reduce((sum, bay) => sum + bay.areaM2, 0)
-    return Math.max(0.1, length * height + gable - glazed)
+    return length * height + gable - glazed
   })
   return { walls, floor: polygonArea(footprint), roof: polygonArea(footprint) }
 }
 
-export function drawHouse(massing, { azimuth = -32, paint, onHover, onTurn, label }) {
+function projection(massing, azimuth) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const cx = footprint.reduce((sum, p) => sum + p[0], 0) / footprint.length
   const cy = footprint.reduce((sum, p) => sum + p[1], 0) / footprint.length
@@ -94,39 +94,90 @@ export function drawHouse(massing, { azimuth = -32, paint, onHover, onTurn, labe
   const minX = Math.min(...all.map(p => p[0])), maxX = Math.max(...all.map(p => p[0]))
   const minY = Math.min(...all.map(p => p[1])), maxY = Math.max(...all.map(p => p[1]))
   const pad = 0.9
-  const svg = s('svg.house3d', { viewBox: [minX - pad, minY - pad - 0.5, maxX - minX + 2 * pad, maxY - minY + 2 * pad + 0.5].join(' '),
-    role: 'img', 'aria-label': label, tabindex: 0 })
+  const viewBox = [minX - pad, minY - pad - 0.5, maxX - minX + 2 * pad, maxY - minY + 2 * pad + 0.5].join(' ')
   const path = points => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + (points.length > 2 ? 'Z' : '')
-  for (const shape of visible) {
-    const style = paint(shape) ?? {}
-    const node = s('path', { d: path(shape.points), class: 'el ' + shape.kind, 'data-id': shape.id, fill: style.fill ?? 'none',
-      'vector-effect': 'non-scaling-stroke' })
-    if (style.title) node.append(s('title', style.title))
-    if (onHover && shape.kind !== 'level') {
-      node.addEventListener('pointerenter', event => onHover(shape.id, event))
-      node.addEventListener('pointermove', event => onHover(shape.id, event))
-      node.addEventListener('pointerleave', event => onHover(undefined, event))
-    }
-    svg.append(node)
-  }
   // North arrow on the ground, fixed to the site rather than to the rotated plan.
   const reach = Math.max(maxX - minX, maxY - minY) / 2 + 0.2
   const ground = ([x, y]) => { const [vx, vy] = view([x, y]); return [vx, -vy * Math.sin(elevation)] }
   const tail = ground([0, reach * 0.72]), tip = ground([0, reach * 0.98]), left = ground([-0.35, reach * 0.86]), right = ground([0.35, reach * 0.86])
-  svg.append(s('path.north', { d: path([tail, tip]) + path([left, tip, right]).replace('Z', ''), 'vector-effect': 'non-scaling-stroke' }),
-    s('text.northLabel', { x: tip[0], y: tip[1] - 0.25, 'text-anchor': 'middle' }, 'N'))
+  return { viewBox, visible, path, north: [
+    s('path.north', { d: path([tail, tip]) + path([left, tip, right]).replace('Z', ''), 'vector-effect': 'non-scaling-stroke' }),
+    s('text.northLabel', { x: tip[0], y: tip[1] - 0.25, 'text-anchor': 'middle' }, 'N')
+  ] }
+}
 
-  if (onTurn) {
-    let from
-    svg.addEventListener('pointerdown', event => { from = { x: event.clientX, azimuth }; svg.setPointerCapture(event.pointerId) })
-    svg.addEventListener('pointermove', event => { if (from) onTurn(from.azimuth + (event.clientX - from.x) * 0.5, false) })
-    const stop = event => { if (from) { const moved = Math.abs(event.clientX - from.x) > 3; from = undefined; if (moved) onTurn(undefined, true) } }
-    svg.addEventListener('pointerup', stop)
-    svg.addEventListener('pointercancel', stop)
-    svg.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft') onTurn(azimuth - 15, true)
-      if (event.key === 'ArrowRight') onTurn(azimuth + 15, true)
-    })
+/** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
+ * paths, so the timeline also works while a keyboard user is on a window. */
+export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, label }) {
+  const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
+  let drag
+  const repaint = () => {
+    for (const node of svg.querySelectorAll('.el:not(.level)')) {
+      const style = paint(node.dataset.id)
+      node.style.setProperty('--element-colour', style.colour)
+      node.setAttribute('aria-label', style.label)
+      node.setAttribute('aria-pressed', String(style.selected))
+    }
   }
-  return svg
+  function rotate(next) {
+    const active = document.activeElement
+    const focused = svg.contains(active) && active.dataset.id
+    azimuth = next
+    onTurn(next)
+    const { visible, viewBox, path, north } = projection(massing, next)
+    svg.setAttribute('viewBox', viewBox)
+    const nodes = visible.map(shape => {
+      const node = s('path', { d: path(shape.points), class: 'el ' + shape.kind, 'data-id': shape.id,
+        'vector-effect': 'non-scaling-stroke' })
+      if (shape.kind === 'level') return node
+      node.setAttribute('role', 'button')
+      node.setAttribute('tabindex', '0')
+      const hover = event => { if (!drag && event.pointerType !== 'touch') onHover(shape.id, event) }
+      node.addEventListener('pointerenter', hover)
+      node.addEventListener('pointermove', hover)
+      node.addEventListener('pointerleave', event => onHover(undefined, event))
+      // Assistive technology may dispatch a click without a preceding pointer.
+      node.addEventListener('click', event => { if (event.detail === 0) onSelect(shape.id) })
+      return node
+    })
+    svg.replaceChildren(...nodes, ...north)
+    repaint()
+    if (focused) (nodes.find(node => node.dataset.id === focused) ?? svg).focus({ preventScroll: true })
+  }
+  svg.addEventListener('pointerdown', event => {
+    if (drag || event.button !== 0 || !event.isPrimary) return
+    drag = { x: event.clientX, y: event.clientY, azimuth, id: event.target.dataset.id, pointer: event.pointerId }
+    svg.setPointerCapture(event.pointerId)
+    onHover(undefined, event)
+  })
+  svg.addEventListener('pointermove', event => {
+    if (drag?.pointer !== event.pointerId) return
+    const dx = event.clientX - drag.x
+    if (!drag.moved && Math.hypot(dx, event.clientY - drag.y) < 5) return
+    drag.moved = true
+    rotate(drag.azimuth + dx * 0.5)
+  })
+  const stop = event => {
+    if (drag?.pointer !== event.pointerId) return
+    if (event.type === 'pointerup' && !drag.moved && drag.id) onSelect(drag.id)
+    drag = undefined
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(type, stop)
+  svg.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      rotate(azimuth + (event.key === 'ArrowLeft' ? -15 : 15))
+    } else if (event.target.dataset.id && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault()
+      onSelect(event.target.dataset.id)
+    }
+  })
+  rotate(azimuth)
+  return { svg, repaint, rotateBy: degrees => rotate(azimuth + degrees),
+    reveal(edge) {
+      const points = massing.footprint, a = points[edge], b = points[(edge + 1) % points.length]
+      const direction = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI
+      rotate(massing.rotation - direction - 20)
+    }
+  }
 }

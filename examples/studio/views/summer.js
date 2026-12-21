@@ -184,14 +184,14 @@ function draw() {
       zoom(curves), h('div#summerHour', hourBlock(observation()?.comfort))),
     report.months?.[0]?.dh !== undefined ? h('section.plate.wide.lv2', h('h2', L('Degrés-heures par mois', 'Degree-hours per month')),
       monthBars({ stacks: [{ values: report.months.map(item => item.dh), colour: hot, label: 'DH' }], reference: reference?.report.months?.[0]?.dh !== undefined ? reference.report.months.map(item => item.dh) : undefined,
-        unit: '°C·h', label: L('Degrés-heures par mois', 'Degree-hours per month'), onPick: month => selectHour(monthStart(month) + 14 * 24 + 15) })) : null)
+        unit: '°C·h', label: L('Degrés-heures par mois', 'Degree-hours per month'), onPick: month => selectHour(report.months[month].comfort?.peak?.hour ?? (monthStart(month) + 14 * 24 + 15)) })) : null)
 }
 
 export function render(target) {
   root = target
   // Arriving from a winter hour would show three days where nothing can count: go to the hottest hour instead.
   const day = Math.floor(state.hour / 24), hottest = peak('comfort', 'excess')
-  if ((day < 120 || day >= 273) && hottest !== undefined) return selectHour(hottest)
+  if ((day < 120 || day >= 273) && !state.run.curves.comfort.excess[state.hour] && hottest !== undefined) return selectHour(hottest)
   draw()
 }
 export function hour() { draw() }

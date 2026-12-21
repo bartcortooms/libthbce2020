@@ -2,7 +2,9 @@
 
 Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
 
-The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device.
+The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Take the tour, try an experiment or go straight to the house. Reopen the guide with **Start**.
+
+Select an indicator to inspect its calculation. For example, open Bbio to see the weighted needs and DH to explore overheating episodes. Select the weather label to check the source, assumptions and validation limits.
 
 ## How the page is organised
 
@@ -11,7 +13,7 @@ The house is recalculated in a web worker a moment after each change. There is n
 | Area | What it holds |
 | --- | --- |
 | Indicator strip | Bbio, DH, Cep, Cep,nr and annual final energy. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. With a pinned reference, a dot marks the earlier value and the difference is printed. |
-| Left rail | Six views in the order of the calculation: house, year, balance, hour, summer, energy. |
+| Left rail | House, year, balance, hour, summer, energy and comparison. |
 | Right panel | The declaration: geometry, equipment, envelope sliders, shape and windows, weather, reference and downloads. |
 | Bottom strip | The whole year as a 365 × 24 carpet of outdoor temperature or needs. Click or drag to choose an hour. The play button advances hour by hour. Shortcuts jump to the peak of heating, cooling, discomfort, grid purchase, hot water draw, tank charge or heat pump use. |
 
@@ -25,18 +27,19 @@ The house is recalculated in a web worker a moment after each change. There is n
 
 Dotted terms open a glossary entry. **Glossaire** lists all of them.
 
-## The six views
+## The seven views
 
-1. **La maison · The house.** An axonometric drawing coloured by heat lost per square metre. Drag to turn it. The list ranks losses for the heating season, the summer or the year, and shows which gains offset them. A diagram of the calculation chain links to the other views.
+1. **La maison · The house.** An axonometric drawing coloured by heat lost per square metre. Drag to turn it. Select a wall or window in the drawing or list. For a window, choose **Hourly sun** and step through the 24-hour chart with the arrow keys. Switch between Th-B and Th-D to inspect solar gains, shutter state and actual opening when available. The list ranks losses for the heating season, the summer or the year, and shows which gains offset them. A diagram of the calculation chain links to the other views.
 2. **L’année · The year.** Any hourly series as a carpet: one column per day, one row per hour. Series are grouped by Th-B, Th-D and Th-C. With a pinned reference, the carpet can show the difference hour by hour.
 3. **Le bilan · The balance.** How the three needs are weighted into Bbio, how Bbio_max is modulated, and a flow diagram of the [annual heat budget](budget.md): gains on the left, losses on the right. Choose a month in the bar chart to redraw the flows for it.
 4. **L’heure · The hour.** The [three thermal nodes](method.md) of Th-B for the selected hour: air, surfaces and mass, with the power injected at each node and the heat exchanged with the outside. Arrows show the direction of heat and their thickness the power. The 24-hour chart compares the controlled temperature with the temperature the house would reach without equipment. At the method level the three balance equations are written with the hour’s numbers, and the hour can be [replayed](replay.md).
 5. **L’été · Summer.** Where DH sits against the 350 and 1,250 °C·h thresholds, the warm season day by day, and three days hour by hour with the counted excess shaded. Hours that cannot count are greyed. The view states what the cooling allowance adds to Cep.
 6. **L’énergie · Energy.** Carriers and regulated uses as a flow diagram, the chain from useful heat to purchased energy for heating and hot water, the allocation of PV production, the conversion to primary energy against Cep_max and Cep,nr_max, and the equipment record of the selected hour: generator demand, heat pump run time and COP, the four tank layers.
+7. **Comparer · Compare.** Inspect changes in the declarations, weighted needs, purchases and monthly results. Save up to six named runs for this session and choose one as a reference.
 
 ## Guided experiments
 
-**Expériences** opens nine short experiments. Each one sets a baseline, pins it as the reference, applies one change and says where to look. They are ordinary runs: you can keep changing the inputs afterwards.
+**Expériences** opens thirteen short experiments. Predict what will happen or skip straight to the calculation. Each experiment pins a baseline, applies a change and shows the measured difference. Open the comparison or keep editing the house.
 
 | Experiment | Change | What it shows |
 | --- | --- | --- |
@@ -44,17 +47,29 @@ Dotted terms open a glossary entry. **Glossaire** lists all of them.
 | Glazing | South bay from 6 to 12 m² | Less heating need, more cooling need and more DH |
 | Inertia | Very light to very heavy | The mass stores the afternoon sun; Bbio and DH both fall |
 | Shutters | Electric house with roller shutters | DH and Bbio fall, but the heating need and Cep rise |
-| Heat recovery | Balanced ventilation | Bbio is unchanged; the gain appears only in Th-C |
+| Heat recovery | Balanced ventilation | Bbio is unchanged. Check ventilation auxiliaries and DH separately |
 | Heat pump | Air-to-water in place of panels | Same envelope, less electricity; read the seasonal COP |
 | Photovoltaics | 3.2 kWp on the electric house | Allocation is hourly; a noon surplus does not offset a night purchase |
 | Wood | Pellet stove | Purchased energy rises while Cep,nr falls |
 | Airtightness | Q4Pa-surf from 1.2 to 0.3 | Mostly the air renewal line changes |
+| Window opening | Openable share from 0 to 40% | Inspect actual openings on a cool night and a hot afternoon |
+| Orientation | Rotate the L-shaped house by 90° | Follow the change in solar gains |
+| Active cooling | Air-to-air system | Compare summer discomfort with actual cooling purchases |
+| Meter | Add PV to the floor heating package | Distinguish self-consumption from exported production |
 
 A difference between two equipment packages combines every difference between them. To isolate one parameter, keep the package and move one slider.
 
 ## Compare two runs
 
 Choose **Épingler comme référence · Pin as reference**, then change the declaration. Differences are current minus reference. They appear on the indicator strip, in the monthly charts, on the flow diagrams and, in the year view, hour by hour. A measure missing from either run has no difference: a shell has no DH or Cep.
+
+## Save or share a study
+
+**Studies** saves the current inputs, pinned reference, language, reading level, view and hour. Opening the study recalculates both runs. Other named runs stay in the current session.
+
+For built-in examples with synthetic weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
+
+To compare climates, pin a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
 
 ## Study an envelope before choosing equipment
 
@@ -76,7 +91,7 @@ The site belongs to the house. The synthetic teaching years need no file. To use
 
 Hours are zero-based UTC rows of the weather year, starting at midnight on 1 January. Legal time, used by schedules and by the summer comfort limit, can differ.
 
-The panel offers three downloads: the declaration, the annual report with the pinned comparison, and the records of the selected hour. They omit the weather files. Reloading the page clears the results and the reference.
+The panel offers three downloads: the declaration, the annual report with the pinned comparison, and the records of the selected hour. They omit the weather files. Reloading without a study link clears the results and the reference.
 
 ## Fonts
 

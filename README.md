@@ -17,7 +17,7 @@ npm run lab
 
 For a local web address, run `npm run studio` in place of `npm run lab`. It builds the pages, serves them only on 127.0.0.1 and prints both addresses. Press Ctrl+C to stop.
 
-Open [Atelier online](https://bartcortooms.github.io/libthbce2020/) or open **dist/studio.html** offline. Choose French or English, select a teaching house, and change a wall or window. The six views follow the envelope, year, heat balance, hourly temperatures, summer comfort and energy use. See the [Atelier guide](docs/studio.md).
+Open [Atelier online](https://bartcortooms.github.io/libthbce2020/) or open **dist/studio.html** offline. Choose French or English, select a teaching house, and change a wall or window. Try predicting what happens when you double the south window area. Compare both runs, select an indicator to inspect its calculation and share the experiment with a link. See the [Atelier guide](docs/studio.md).
 
 For a first encounter with thermal mass, open **[dist/lab.html](dist/lab.html)**. It isolates one group over two days. Vary heat capacity and heating, watch the temperatures diverge and save an hour for replay.
 

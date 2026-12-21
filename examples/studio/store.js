@@ -15,7 +15,7 @@ function remember(key, value) {
   try { localStorage.setItem('studio.' + key, JSON.stringify(value)) } catch { /* optional */ }
 }
 
-export const views = ['house', 'year', 'balance', 'hour', 'summer', 'energy']
+export const views = ['house', 'year', 'balance', 'hour', 'summer', 'energy', 'compare']
 export const state = {
   level: recall('level', 1, [1, 2, 3]),
   view: 'house',
@@ -93,17 +93,19 @@ async function climateFile(file) {
 export async function runNow() {
   clearTimeout(timer)
   const number = ++runNumber
+  const inputs = { ...state.inputs }
+  const { bc, d } = state.files
   let house
   try {
-    house = declare(state.inputs)
+    house = declare(inputs)
   } catch (error) {
     return fail(error.message)
   }
   const shell = isShell(house)
   const request = { type: 'run', run: number, house }
   try {
-    if (state.inputs.climate === 'csv') {
-      if (!state.files.bc || (!shell && !state.files.d)) {
+    if (inputs.climate === 'csv') {
+      if (!bc || (!shell && !d)) {
         state.busy = false
         state.error = shell
           ? L('Choisissez le fichier Th-BC de votre zone pour lancer le calcul.', 'Choose the Th-BC file for your zone to run the calculation.')
@@ -111,12 +113,14 @@ export async function runNow() {
         emit('progress')
         return emit('error')
       }
-      request.thBC = await climateFile(state.files.bc)
+      request.thBC = await climateFile(bc)
+      if (number !== runNumber) return
       if (shell) request.thBC.bbioOnly = true
-      else request.thD = await climateFile(state.files.d)
+      else request.thD = await climateFile(d)
     }
   } catch (error) {
-    return fail(error.message)
+    if (number === runNumber) fail(error.message)
+    return
   }
   if (number !== runNumber) return
   // A run in flight cannot be interrupted, so replace its worker. Hour data of the shown run
@@ -130,7 +134,7 @@ export async function runNow() {
   state.phase = ''
   state.error = ''
   state.pendingShell = shell
-  state.pendingRun = { house, inputs: { ...state.inputs }, number }
+  state.pendingRun = { house, inputs, number }
   emit('progress')
   engine().postMessage(request)
 }
@@ -142,11 +146,13 @@ export function schedule(delay = 280) {
 
 export function setInput(key, value) {
   if (state.inputs[key] === value) return
+  state.lesson = undefined
   state.inputs[key] = value
   emit('inputs', key)
   schedule(key === 'json' ? 900 : 280)
 }
 export function setInputs(values, immediate = false) {
+  if (!immediate) state.lesson = undefined
   Object.assign(state.inputs, values)
   emit('inputs')
   if (immediate) runNow()
@@ -165,14 +171,12 @@ export function setView(view) {
   emit('view')
 }
 
-export function pin() {
-  state.reference = state.run
+export function setReference(run) {
+  state.reference = run
   emit('reference')
 }
-export function unpin() {
-  state.reference = undefined
-  emit('reference')
-}
+export function pin() { setReference(state.run) }
+export function unpin() { setReference(undefined) }
 
 /** The full observation for the selected hour, once its day has arrived from the worker. */
 export function observation(hour = state.hour) {
@@ -181,7 +185,7 @@ export function observation(hour = state.hour) {
 export const dayRows = day => days.get(day)
 
 function fetchDay(day) {
-  if (day < 0 || day > 364 || days.has(day) || pending.has(day) || !state.run || state.busy) return
+  if (day < 0 || day > 364 || days.has(day) || pending.has(day) || !state.run || state.busy || state.error || state.run.number !== runNumber) return
   pending.add(day)
   engine().postMessage({ type: 'day', day, run: runNumber })
 }

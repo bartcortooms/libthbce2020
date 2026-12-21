@@ -1,7 +1,7 @@
 // The house on the right: every control reruns the year a moment after it changes.
 import { h, el, download } from './dom.js'
 import { L, n, rich } from './i18n.js'
-import { state, on, setInput, setInputs, runNow, pin, unpin, observation } from './store.js'
+import { state, on, emit, setInput, setInputs, setView, runNow, pin, unpin, observation } from './store.js'
 import { compare } from '../../dist/index.js'
 import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText } from './model.js'
 
@@ -91,7 +91,7 @@ export function renderPanel() {
   }
 
   const fileInput = (key, label) => h('label', label, h('input', { type: 'file', accept: '.csv,text/csv',
-    onchange: event => { state.files[key] = event.target.files[0]; runNow() } }),
+    onchange: event => { state.files[key] = event.target.files[0]; emit('inputs', key); runNow() } }),
   state.files[key] ? h('small', state.files[key].name) : null)
   blocks.push(h('h3', L('Météo', 'Weather')),
     h('div.field', h('select', { 'aria-label': L('Météo', 'Weather'), onchange: event => { setInput('climate', event.target.value); renderPanel() } },
@@ -131,7 +131,8 @@ export function renderRunBits() {
     box.push(h('button.primary', { type: 'button', disabled: !run, onclick: pin }, L('Épingler comme référence', 'Pin as reference')),
       h('small', L('Épinglez, puis changez une seule chose.', 'Pin, then change one thing.')))
   }
-  el('refBox').replaceChildren(...box)
+  if (reference) box.push(h('button.link', { type: 'button', onclick: () => setView('compare') }, L('Comparer les variantes →', 'Compare designs →')))
+  el('refBox').replaceChildren(...box.filter(item => item != null))
   el('exports').replaceChildren(h('h3', L('Enregistrer', 'Save')), h('div.row',
     h('button', { type: 'button', onclick: () => { try { download('house', declare(state.inputs)) } catch (error) { state.error = error.message; renderStatus() } } }, L('Déclaration', 'Declaration')),
     h('button', { type: 'button', disabled: !run, onclick: () => download('annual-study', {

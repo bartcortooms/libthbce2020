@@ -1,0 +1,67 @@
+/* Keep the projected house still while the selected hour or camera changes. */
+.houseGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 352px), 1fr)); }
+.inspector { min-width: 0; container-type: inline-size; }
+.inspector .house3d { height: clamp(200px, 30vh, 336px); }
+.inspector .house3d .el:not(.level) { fill: var(--element-colour) !important; cursor: pointer; }
+.inspector .house3d:active .el { cursor: grabbing; }
+.inspector .house3d :is(.level, .north, .northLabel) { pointer-events: none; }
+.inspector .house3d .el:is(:hover, [aria-pressed="true"], :focus-visible) {
+  stroke: var(--clair);
+  stroke-width: 3px;
+  paint-order: fill stroke;
+}
+.inspector .house3d .el:focus-visible { stroke: var(--encre); stroke-dasharray: 4 2; }
+.inspector .ramp { justify-content: center; }
+.inspector .ramp i { max-width: none; }
+.inspectTools, .inspectPicker, .sunCaption, .sunAxis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.inspectPicker { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--trait); }
+.inspectPicker select { flex: 1; min-width: 0; width: auto; font-weight: 600; }
+.inspectTurn { display: flex; gap: 4px; }
+.inspectTurn .round { width: 31px; height: 31px; font-size: 19px; line-height: 1; }
+.inspector .segment { flex-shrink: 0; }
+.inspector .segment button { font-size: 13px; padding: 6px 9px; }
+.inspectClock { font-size: 13px; color: var(--clair); padding-top: 10px; }
+.partFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 7px 10px;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.partFacts.hourlyFacts {
+  border-top: 1px solid var(--trait-doux);
+  padding-top: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.partFacts dt, .sunCaption, .sunAxis { font-size: 12.5px; line-height: 1.35; color: var(--sourdine); }
+.partFacts dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+.hourlyFacts > div:first-child dd { color: var(--clair); }
+.sunDay { margin-top: 12px; }
+.sunStrip { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); margin-top: 5px; }
+.sunStrip button {
+  display: flex;
+  align-items: end;
+  height: 48px;
+  padding: 0 1px;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid var(--trait);
+  background: var(--fond);
+  cursor: pointer;
+}
+.sunStrip button i { display: block; width: 100%; background: #d97728; }
+.sunStrip button:is(:hover, [aria-pressed="true"]) { background: var(--teinte); border-color: var(--clair); }
+.sunStrip button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--clair); }
+.sunStrip button[aria-pressed="true"] i { background: var(--clair); }
+.sunStrip button:focus-visible { z-index: 1; }
+.sunAxis { font-variant-numeric: tabular-nums; margin-top: 3px; }
+@container (max-width: 324px) {
+  .inspector .segment button { font-size: 12px; padding: 6px; }
+  .inspectTools, .inspectPicker { flex-wrap: wrap; }
+  .inspectPicker select { flex-basis: 145px; }
+}
