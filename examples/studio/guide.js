@@ -40,16 +40,16 @@ export function intro(levers, experiments) {
   const about = h('p.about', h('b', L('Maison d’exemple : ', 'Example house: ')), houseSentence(state.inputs, state.inputs.example === 'shell'))
   const list = changes()
   const comparing = state.reference && state.reference !== state.run && !state.lesson
-  const ledger = list.length || comparing ? h('div.ledger',
-    h('h2', list.length ? L('Vos changements', 'Your changes') : L('Aucun changement depuis la maison de départ', 'No change since the starting house')),
+  const notes = comparing ? caveats(state.reference, state.run) : []
+  const ledger = list.length || notes.length ? h('div.ledger',
+    list.length ? h('h2', L('Vos changements', 'Your changes')) : null,
     list.length ? h('ul', list.map(item => h('li', h('span', h('b', item.label + L(' : ', ': ')), item.text, item.detail ? h('small', ' · ' + item.detail) : null),
       h('button', { type: 'button', title: L('Annuler ce changement', 'Undo this change'), 'aria-label': L('Annuler : ', 'Undo: ') + item.label, onclick: () => setInputs(item.back) }, '✕')))) : null,
-    h('p.ledgerNote', list.length ? L('Les écarts affichés sous chaque chiffre se mesurent depuis la maison de départ. ', 'The differences under each figure are measured from the starting house. ') : null,
-      list.length > 1 ? h('button.link', { type: 'button', onclick: () => setInputs({ ...state.reference.inputs }) }, L('Tout annuler', 'Undo all')) : null,
-      list.length > 1 ? ' · ' : null,
-      list.length ? h('button.link', { type: 'button', title: L('Les prochains écarts se mesureront depuis la maison actuelle.', 'The next differences will be measured from the current house.'), onclick: () => { if (!state.busy) pin() } },
-        L('Repartir de la maison actuelle', 'Start again from the current house')) : null),
-    comparing ? caveats(state.reference, state.run).map(note => h('p.ledgerNote', note)) : null) : null
+    list.length ? h('p.ledgerNote', L('Les écarts affichés sous chaque chiffre se mesurent depuis la maison de départ. ', 'The differences under each figure are measured from the starting house. '),
+      list.length > 1 ? [h('button.link', { type: 'button', onclick: () => setInputs({ ...state.reference.inputs }) }, L('Tout annuler', 'Undo all')), ' · '] : null,
+      h('button.link', { type: 'button', title: L('Les prochains écarts se mesureront depuis la maison actuelle.', 'The next differences will be measured from the current house.'), onclick: () => { if (!state.busy) pin() } },
+        L('Repartir de la maison actuelle', 'Start again from the current house'))) : null,
+    notes.map(note => h('p.ledgerNote', note))) : null
   root.replaceChildren(h('section.intro', { 'data-tone': !count ? 'plain' : over ? 'over' : 'good' },
     h('div.introMain', h('h1', title), about),
     h('div.introActs',
@@ -81,7 +81,7 @@ export function evidence() {
   }
   for (const [mode, source] of [['Th-BC', sources.thBC], ['Th-D', sources.thD]]) {
     if (source) detail.append(h('p', h('strong', mode + ' · '), source.id,
-      source.csvSha256 ? h('code', 'SHA-256 ' + source.csvSha256) : null))
+      source.csvSha256 ? h('code.lv3', 'SHA-256 ' + source.csvSha256) : null))
   }
   detail.append(h('h3', L('Méthode et hypothèses', 'Method and assumptions')),
     h('p', 'libthbce2020 ' + report.version + (report.cep?.detail?.edition?.id ? ' · Cep ' + report.cep.detail.edition.id : '')))

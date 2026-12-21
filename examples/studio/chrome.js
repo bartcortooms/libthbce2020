@@ -7,6 +7,7 @@ import { state, on, emit, views, setLevel, setView, setInputs, setReference, pin
 import { define, termKeys } from './glossary.js'
 import { lessons } from './lessons.js'
 import { intro, evidence, changes } from './guide.js'
+import { changesBetween } from './changes.js'
 import { studiesContent } from './studies.js'
 import { traceContent } from './trace.js'
 import { leversContent } from './levers.js'
@@ -60,6 +61,8 @@ export const viewQuestions = () => ({ house: L('Par où part la chaleur ?', 'Whe
 export function renderTabs() {
   const names = viewNames(), questions = viewQuestions()
   const shell = state.run?.shell
+  // Three views each explain one of the figures above: the tab carries its name, so the two rows read as one.
+  const figure = { balance: 'Bbio', summer: 'DH', energy: 'Cep' }
   // The hour belongs to the method level. It stays reachable while it is the view on screen.
   const shown = views.filter(id => id !== 'hour' || state.level > 1 || state.view === 'hour')
   el('tabs').replaceChildren(
@@ -68,7 +71,7 @@ export function renderTabs() {
       const off = shell && (id === 'summer' || id === 'energy')
       return h('button', { type: 'button', 'aria-current': state.view === id ? 'page' : undefined, disabled: off,
         title: off ? L('Une enveloppe seule n’a ni confort d’été ni consommations.', 'A shell has no summer comfort or consumption.') : undefined,
-        onclick: () => setView(id) }, h('strong', names[id]), h('span', questions[id]))
+        onclick: () => setView(id) }, h('strong', names[id], figure[id] ? h('em', figure[id]) : null), h('span', questions[id]))
     })))
 }
 
@@ -289,6 +292,11 @@ function endTrial(restore) {
   renderNotice()
   renderWelcome()
 }
+// Once every change has been taken back, the house is the starting house again: nothing is left to compare.
+on('run', () => {
+  const { reference, run } = state
+  if (reference && reference !== run && !state.lesson && run.inputs.climate !== 'csv' && !changesBetween(reference.inputs, run.inputs).length) setReference(undefined)
+})
 on('run', () => {
   const lesson = state.lesson
   if (!lesson) return
