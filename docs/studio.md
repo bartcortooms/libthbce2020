@@ -85,6 +85,8 @@ Choose **Régler en valeurs physiques · Set physical values**, then **Enveloppe
 
 Enter a permit filing date to obtain a Bbio ceiling for the teaching shell, or supply [a Bbio filing](shell.md#add-a-bbio-ceiling) in custom JSON.
 
+To open a study exported by an RE2020 tool, see [the RSEE import](rsee.md#in-the-atelier).
+
 ## Change the house
 
 Changing the width keeps the rectangular 80 m² interior floor area. The studio recomputes the depth and the perimeter lengths. The window marks on the rectangle represent façade shares: the declared areas do not fix positions.

@@ -46,6 +46,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Question | Worked guide |
 | --- | --- |
 | What can I calculate before choosing equipment? | [Start with the shell](docs/shell.md) |
+| Can I open a study exported by an RE2020 tool? | [Import the envelope of a house](docs/rsee.md) |
 | What changes when the heating system changes? | [Seven editable houses](docs/houses.md) |
 | Can I compare an application's shortlist? | [Thermal limits and design choices](docs/choices.md) |
 | Why do shutters improve comfort but increase imports? | [Solar protection](docs/shading.md) |
