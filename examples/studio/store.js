@@ -4,6 +4,7 @@ import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
 import { declare, defaults } from './model.js'
 import { L } from './i18n.js'
+import { openYears } from './weather.js'
 
 function recall(key, fallback, allowed) {
   try {
@@ -120,6 +121,12 @@ export async function runNow() {
       if (number !== runNumber) return
       if (shell) request.thBC.bbioOnly = true
       else request.thD = await climateFile(d)
+    } else {
+      const site = house.site
+      const years = await openYears(site.climateZone ?? site.zone, inputs.future)
+      if (number !== runNumber) return
+      request.thBC = shell ? { ...years.thBC, bbioOnly: true } : years.thBC
+      if (!shell) request.thD = years.thD
     }
   } catch (error) {
     if (number === runNumber) fail(error.message)

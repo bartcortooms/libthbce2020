@@ -3,10 +3,12 @@
 import { exampleHouse, exampleShell, exampleSystems, exampleDrawing, examplePitched, exampleAttic, exampleFloorCooling,
   exampleFloorPv, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleGasWater, exampleCombi, exampleShading } from '../../dist/index.js'
 import { L } from './i18n.js'
+import { siteOfZone } from './weather.js'
+import { rated, hygro, shuttered } from './typical.js'
 
 export const defaults = Object.freeze({
-  example: 'rectangle', system: 'electric', width: 10, bay: 6, wall: 0.23, roof: 0.16, glass: 1.35,
-  protectedU: 1.12, open: 40, turn: 0, filing: '', inertia: 3, q4: 0.5, climate: 'synthetic', json: ''
+  example: 'rectangle', system: 'typical', width: 10, bay: 8.5, wall: 0.22, roof: 0.11, glass: 1.25,
+  protectedU: 1.06, open: 40, turn: 0, filing: '', inertia: 3, q4: 0.5, climate: 'open', zone: 'H2b', future: 'now', json: ''
 })
 
 export const houses = () => [
@@ -18,10 +20,14 @@ export const houses = () => [
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
 ]
 
-const extra = { 'variable-flow': exampleVariableFlow, logs: exampleLogs, 'gas-water': exampleGasWater, combi: exampleCombi,
+// The shutter's closed U-value follows its slider, so it is set in `declare`.
+const extra = { typical: () => hygro(rated(exampleHouse('air-water'))), hygro: () => hygro(exampleHouse('electric')),
+  'variable-flow': exampleVariableFlow, logs: exampleLogs, 'gas-water': exampleGasWater, combi: exampleCombi,
   shutters: exampleShading, 'floor-cooling': exampleFloorCooling, 'floor-pv': exampleFloorPv, 'floor-cet': exampleFloorCet }
 
 export const systems = () => ({
+  typical: [L('Maison neuve courante', 'Typical new house'), L('Pompe à chaleur air/eau certifiée (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B, volets roulants.', 'Certified air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B), roller shutters.')],
+  hygro: [L('Électrique + ventilation hygroréglable', 'Electric + humidity-controlled ventilation'), L('Panneaux et ballon électriques, ventilation simple flux hygroréglable B.', 'Electric panels and tank with humidity-controlled single-flow ventilation (hygro B).')],
   electric: [L('Panneaux électriques', 'Electric panels'), L('Panneaux rayonnants de 5 kW et ballon électrique de 200 L.', '5 kW wall panels and a 200 L electric tank.')],
   'electric-pv': [L('Électrique + photovoltaïque', 'Electric + PV'), L('Panneaux et ballon électriques, 3,2 kWc en toiture.', 'Electric panels and tank with 3.2 kWp of roof-mounted PV.')],
   'double-flow': [L('Électrique + double flux', 'Electric + heat recovery'), L('Panneaux et ballon électriques, ventilation double flux avec échangeur à 75 %.', 'Electric panels and tank with balanced ventilation and a 75% exchanger.')],
@@ -38,6 +44,7 @@ export const systems = () => ({
   logs: [L('Poêle à bûches + panneaux', 'Log stove + electric panels'), L('Un poêle à chargement manuel assiste les panneaux. Ballon électrique.', 'A manually fired stove helps the electric panels. An electric cylinder serves the taps.')],
   pellet: [L('Poêle à granulés', 'Pellet stove'), L('Poêle à granulés avec panneaux d’appoint et ballon électrique.', 'Pellet stove with supplementary panels and an electric tank.')]
 })
+export const shutterSystems = ['shutters', 'typical']
 export const systemKeys = Object.keys(systems()).filter(key => exampleSystems.includes(key) || key in extra)
 
 const drawings = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }
@@ -60,8 +67,9 @@ export function declare(inputs) {
     return value
   }
   const drawn = isDrawn(type)
-  const house = type === 'shell' ? exampleShell() : drawn ? drawings[type]()
+  let house = type === 'shell' ? exampleShell() : drawn ? drawings[type]()
     : inputs.system in extra ? extra[inputs.system]() : exampleHouse(inputs.system)
+  if (type === 'rectangle' && inputs.system === 'typical') house = shuttered(house, inputs.protectedU)
   if (type === 'shell' && inputs.filing) {
     // Facts about the flat-roof teaching house only. Imported files own their filing.
     house.bbioFiling = {
@@ -72,6 +80,8 @@ export function declare(inputs) {
       basis: 'UNIFORM_HABITABLE_CEILING_HEIGHT', meters: 2.5, source: 'Classroom shell · uniform 2.5 m throughout the 76 m² dwelling'
     }
   }
+  // The example houses stand at the reference weather station of the chosen zone.
+  house.site = { ...house.site, ...siteOfZone(inputs.zone) }
   const envelope = house.envelope
   const wall = drawn ? envelope.wallConstructions.masonry : envelope.wall
   change(wall, 'uValue', inputs.wall, 'wall U in W/(m²·K)')
@@ -79,7 +89,7 @@ export function declare(inputs) {
   change(top, 'uValue', inputs.roof, (type === 'attic' ? 'ceiling' : 'roof') + ' U in W/(m²·K)')
   const glazing = envelope.windowTypes.clear
   change(glazing, 'uValue', inputs.glass, 'window U in W/(m²·K)')
-  if (type === 'rectangle' && inputs.system === 'shutters')
+  if (type === 'rectangle' && shutterSystems.includes(inputs.system))
     change(glazing, 'uValueWithPM', inputs.protectedU, 'window U with shutter closed in W/(m²·K)')
   change(glazing, 'aouvMaxFraction', inputs.open / 100, 'maximum opening fraction')
   if (house.inertia?.daily && house.inertia.daily.inertiaClass !== inputs.inertia) house.inertia.daily.inertiaClass = inputs.inertia
@@ -95,6 +105,11 @@ export function declare(inputs) {
     geometry.widthM = inputs.width
     for (const bridge of envelope.bridges.slice(0, 2)) bridge.lengthM = 2 * (inputs.width + geometry.depthM)
     envelope.windows.find(window => window.facade === 'SOUTH').areaM2 = inputs.bay
+    // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
+    // (observatory medians). The example's side windows and slab insulation are set accordingly.
+    for (const [facade, area] of [['WEST', 3.5], ['EAST', 3.5], ['NORTH', 2.5]]) envelope.windows.find(window => window.facade === facade).areaM2 = area
+    envelope.slab = { ...envelope.slab, effectiveFloorResistance: 4.49,
+      source: envelope.slab.source + ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = 3.5, 3.5 and 2.5 m²' }
   }
   return house
 }

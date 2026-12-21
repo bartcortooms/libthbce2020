@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { declare, defaults } from '../examples/studio/model.js'
 import { lessons } from '../examples/studio/lessons.js'
 import { readStudy, snapshot } from '../examples/studio/studies.js'
+import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.js'
+import { withSun } from '../examples/weather/sun.js'
 
 const baseline = { ...defaults, json: 'private draft left in editor' }
 const session = {
@@ -17,7 +19,7 @@ describe('Atelier study files and links', () => {
     expect(encoded).not.toContain('local')
     const study = readStudy(JSON.parse(decodeURIComponent(encoded)), true)
     expect(study.current.bay).toBe(12)
-    expect(study.reference.bay).toBe(6)
+    expect(study.reference.bay).toBe(defaults.bay)
     expect(study.current.json).toBe('')
     expect(study.view).toBe('compare')
     expect(study.hour).toBe(4936)
@@ -37,6 +39,32 @@ describe('Atelier study files and links', () => {
         expect(() => readStudy(file, true)).toThrow()
       }
     }
+  })
+
+  it('reopens a study saved before the regional weather, at Tours under today’s climate', () => {
+    const data = snapshot(true, session)
+    const { zone, future, ...old } = data.current
+    expect([zone, future]).toEqual(['H2b', 'now'])
+    const study = readStudy({ ...data, current: { ...old, climate: 'synthetic' } }, true)
+    expect(study.current).toMatchObject({ climate: 'open', zone: 'H2b', future: 'now' })
+    expect(() => readStudy({ ...data, current: { ...data.current, zone: 'H9' } }, true)).toThrow()
+    expect(() => readStudy({ ...data, current: { ...data.current, future: '6c' } }, true)).toThrow()
+  })
+
+  it('declares the house at the reference station of each zone', () => {
+    for (const zone of zones) {
+      const site = declare({ ...defaults, zone }).site
+      expect(site.climateZone).toBe(zone)
+      expect(site).toMatchObject(siteOfZone(zone))
+    }
+  })
+
+  it('puts the heatwave hours back into the typical year', () => {
+    const year = 'h,te0 (C)\n0,1.0\n1,2.0\n2,3.0\n'
+    expect(withHeatwave(year, 'h,te0 (C)\n1,9.5')).toBe('h,te0 (C)\n0,1.0\n1,9.5\n2,3.0\n')
+    const sunny = withSun('h,te0 (C)\n0,1.0\n12,2.0', 47.4, 0.7).split('\n')
+    expect(sunny[0]).toBe('h,te0 (C),Gamma (),Psi ()')
+    expect(sunny[1].split(',')).toHaveLength(4)
   })
 
   it('refuses invalid time, unknown settings and out-of-range controls', () => {

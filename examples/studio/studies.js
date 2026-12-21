@@ -3,6 +3,7 @@ import { isShell, compare } from '../../dist/index.js'
 import { h, download } from './dom.js'
 import { L, language, setLanguage } from './i18n.js'
 import { declare, houses, systemKeys, isDrawn, isSection } from './model.js'
+import { zones, climates } from './weather.js'
 import { state, savedViews, on, emit, play, setView, setLevel, selectHour, setInputs, setReference, observation } from './store.js'
 
 const format = 'atelier-thbce/1'
@@ -13,7 +14,10 @@ const ranges = {
   glass: [0.7, 3, 0.05], protectedU: [0.6, 3, 0.02], open: [0, 100, 5], turn: [0, 270, 90],
   inertia: [1, 5, 1], q4: [0.1, 1.7, 0.05]
 }
-const controls = ['example', 'system', 'climate', 'filing', ...Object.keys(ranges)]
+const controls = ['example', 'system', 'climate', 'zone', 'future', 'filing', ...Object.keys(ranges)]
+// Studies saved before the regional weather existed carry no zone and name the invented year.
+const modern = input => input && typeof input === 'object' && !Array.isArray(input)
+  ? { zone: 'H2b', future: 'now', ...input, climate: input.climate === 'synthetic' ? 'open' : input.climate } : input
 
 function check(condition) {
   if (!condition) throw new Error(L('Format ou réglage d’étude invalide.', 'Invalid study format or setting.'))
@@ -24,14 +28,15 @@ function exact(value, keys) {
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key)))
 }
 
-const shareable = input => input.example !== 'custom' && input.climate === 'synthetic'
+const shareable = input => input.example !== 'custom' && input.climate === 'open'
 
-function readControls(input, fromLink) {
+function readControls(saved, fromLink) {
+  const input = modern(saved)
   const custom = input?.example === 'custom'
   exact(input, custom ? [...controls, 'json'] : controls)
   check(!fromLink || shareable(input))
   check(houses().some(([key]) => key === input.example) && systemKeys.includes(input.system))
-  check(['synthetic', 'csv'].includes(input.climate) && (!isDrawn(input.example) || input.system === 'electric'))
+  check(['open', 'csv'].includes(input.climate) && zones.includes(input.zone) && climates.includes(input.future) && (!isDrawn(input.example) || input.system === 'electric'))
   for (const [key, [min, max, step]] of Object.entries(ranges)) {
     const value = input[key]
     check(Number.isFinite(value) && value >= min && value <= max &&

@@ -6,6 +6,7 @@ import { h, fill } from './dom.js'
 import { L, n, signed } from './i18n.js'
 import { state, on, emit } from './store.js'
 import { declare, systems } from './model.js'
+import { openYears } from './weather.js'
 import { indicators, fullName, shownKeys } from './indicators.js'
 
 const keys = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
@@ -50,7 +51,7 @@ on('inputs', () => { if (search.status !== 'idle') { reset(); emit('levers') } }
 
 const values = report => Object.fromEntries(keys.filter(key => report[key]?.status === 'computed').map(key => [key, report[key].value]))
 
-function start() {
+async function start() {
   const run = state.run
   if (!run || state.busy) return
   const list = candidates(run.inputs).filter(item => !run.shell || !item.change.system)
@@ -61,11 +62,14 @@ function start() {
     try { return { ...item, house: declare({ ...run.inputs, ...item.change }) } } catch { return undefined }
   }).filter(Boolean)
   search.total = queue.length
+  const years = await openYears(run.inputs.zone, run.inputs.future)
+  if (mine !== token) return
+  const weather = run.shell ? { thBC: { ...years.thBC, bbioOnly: true } } : years
   worker = createWorker()
   const next = () => {
     const item = queue.shift()
     if (!item) { search.status = 'done'; stop(); return emit('levers') }
-    worker.postMessage({ type: 'probe', token: mine, id: item.id, house: item.house })
+    worker.postMessage({ type: 'probe', token: mine, id: item.id, house: item.house, ...weather })
     worker.onmessage = ({ data }) => {
       if (data.token !== mine) return
       if (data.type === 'probe') search.rows.push({ ...item, values: data.values })
@@ -96,7 +100,7 @@ export function leversContent(close, tryChange) {
     const run = state.run
     if (!run) return box.replaceChildren(h('p', L('Le premier calcul est en cours.', 'The first run is in progress.')))
     if (run.inputs.example === 'custom' || run.inputs.climate === 'csv')
-      return box.replaceChildren(h('p.lede', L('Cette recherche fonctionne avec les maisons d’exemple et la météo d’étude.', 'This search works with the example houses and the teaching weather.')))
+      return box.replaceChildren(h('p.lede', L('Cette recherche fonctionne avec les maisons d’exemple et la météo fournie.', 'This search works with the example houses and the bundled weather.')))
     if (search.base && search.base.run !== run) reset()
     const meta = indicators()
     const label = Object.fromEntries(keys.map(key => [key, fullName(meta[key])]))

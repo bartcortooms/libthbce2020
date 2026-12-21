@@ -75,9 +75,13 @@ function observe(hour) {
   }
 }
 
+// "What to change?" asks for dozens of runs under one weather: parse it once.
+let lastKey, lastClimate
 async function climateFor(location, thBC, thD) {
   if (thBC === undefined && thD === undefined) return teachingClimate(location)
-  return loadClimate({ location, thBC, thD })
+  const key = JSON.stringify([location, thBC.id, thBC.bbioOnly, thBC.csv.length, thD?.id, thD?.csv.length])
+  if (key !== lastKey) [lastKey, lastClimate] = [key, await loadClimate({ location, thBC, thD })]
+  return lastClimate
 }
 
 self.onmessage = async ({ data }) => {
