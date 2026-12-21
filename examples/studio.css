@@ -417,9 +417,11 @@ table.grid tr.sum th, table.grid tr.sum td { border-bottom: 0; border-top: 1px s
 /* Long row names wrap inside their column instead of pushing the figures over the next one. */
 .hourCols > div { min-width: 0; }
 .hourCols table.grid tbody th { white-space: normal; }
-.tank { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
+.tank { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 12px; }
 .tank ol { border-radius: 22px 22px 10px 10px; overflow: hidden; border: 2px solid var(--trait); }
 .tank li { padding: 9px 4px; text-align: center; font-weight: 650; font-size: 13px; }
+.tank li.whole { padding: 42px 4px; }
+.tank li small { display: block; font-weight: 500; font-size: 11px; opacity: .85; }
 .tank figcaption { font-size: 12px; color: var(--discret); text-align: center; margin-top: 5px; }
 .runtime { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 4px 0; }
 .runtime .idle { background: var(--relief); }
