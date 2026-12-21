@@ -34,7 +34,7 @@ const catalogue = () => [
     ['energy.gas', L('Gaz', 'Gas'), 'Wh', 'heat', ''], ['energy.wood', L('Bois', 'Wood'), 'Wh', 'heat', ''],
     ['energy.heating', L('Chaleur utile de chauffage', 'Useful heating'), 'Wh', 'heat', L('La chaleur réellement demandée par les pièces, avec les consignes et l’émetteur installés.', 'The heat the rooms actually ask for, with the installed setpoints and emitter.')],
     ['energy.water', L('Puisage d’eau chaude', 'Hot water draw'), 'Wh', 'heat', L('Deux bandes horizontales : le matin et le soir, tous les jours de l’année.', 'Two horizontal bands: morning and evening, every day of the year.')],
-    ['energy.charge', L('Charge du ballon', 'Tank charge'), 'Wh', 'heat', L('Le ballon se recharge après les puisages, pas pendant : comparez avec la carte précédente.', 'The tank recharges after the draws, not during them: compare with the previous map.')],
+    ['energy.charge', L('Charge du ballon', 'Tank charge'), 'Wh', 'heat', L('Le ballon se recharge après les puisages, pas pendant : comparez avec le puisage d’eau chaude.', 'The tank recharges after the draws, not during them: compare with the hot water draw.')],
     ['energy.tank', L('Température haute du ballon', 'Tank top temperature'), '°C', 'tank', ''],
     ['energy.compressor', L('Électricité de la pompe à chaleur', 'Heat pump electricity'), 'Wh', 'heat', ''],
     ['energy.cop', L('COP horaire', 'Hourly COP'), '', 'cold', L('Plus clair : meilleur rendement. Il se dégrade les nuits froides, quand on en a le plus besoin.', 'Lighter: better efficiency. It degrades on cold nights, when it is needed most.')],
@@ -45,6 +45,14 @@ const catalogue = () => [
 
 // The essentials level offers the handful of series a newcomer can read without the method.
 const essentials = ['bbio.outdoor', 'bbio.heating', 'bbio.cooling', 'bbio.free', 'comfort.operative', 'comfort.excess', 'energy.imports']
+// Their names in plain words. The method's name and the unit stay in each button's tooltip and in the scale.
+const plainNames = () => ({
+  'bbio.outdoor': L('Température dehors', 'Outdoor temperature'), 'bbio.heating': L('Chauffage nécessaire', 'Heating needed'),
+  'bbio.cooling': L('Refroidissement nécessaire', 'Cooling needed'), 'bbio.free': L('Intérieur sans chauffage ni climatisation', 'Indoors with no heating or cooling'),
+  'comfort.operative': L('Température ressentie', 'Felt temperature'), 'comfort.excess': L('Heures trop chaudes', 'Hours too hot'),
+  'energy.imports': L('Énergie achetée', 'Energy bought')
+})
+const plainGroups = () => ({ 'Th-B': L('Hiver et besoins', 'Winter and needs'), 'Th-D': L('Été sans climatisation', 'Summer without air conditioning'), 'Th-C': L('Énergie', 'Energy') })
 
 const read = (run, key) => { const [mode, name] = key.split('.'); return run?.curves[mode]?.[name] }
 
@@ -53,7 +61,10 @@ function draw() {
   const groups = catalogue().map(([tag, title, items]) => [tag, title, items.filter(item => read(run, item[0]) && (state.level > 1 || essentials.includes(item[0]) || item[0] === choice))]).filter(group => group[2].length)
   const all = groups.flatMap(group => group[2])
   if (!all.some(item => item[0] === choice)) choice = all[0][0]
-  const [key, label, unit, kind, reading] = all.find(item => item[0] === choice)
+  const easy = state.level === 1, names = plainNames()
+  const nameOf = item => easy ? names[item[0]] ?? item[1] : item[1]
+  const chosen = all.find(item => item[0] === choice)
+  const [key, , unit, kind, reading] = chosen, label = nameOf(chosen)
   const series = read(run, key)
   const before = state.reference && state.reference !== run ? read(state.reference, key) : undefined
   const showDelta = delta && Boolean(before)
@@ -128,8 +139,19 @@ function draw() {
     !isTemp && kind !== 'signed' ? [h('dt', L('Heures non nulles', 'Non-zero hours')), h('dd', n(active, 0) + ' h')] : null,
     monthlyBefore && !mean ? [h('dt', L('Écart annuel', 'Annual difference')), h('dd', signed((total - before.reduce((a, b) => a + b, 0)) / (unit === '°C·h' ? 1 : 1000), 0) + ' ' + monthUnit)] : null)
 
-  const select = h('select', { 'aria-label': L('Grandeur affichée', 'Quantity shown'), onchange: event => { choice = event.target.value; draw() } },
-    groups.map(([tag, title, items]) => h('optgroup', { label: state.level > 1 ? tag + ' · ' + title : title }, items.map(item => h('option', { value: item[0], selected: item[0] === choice }, item[1])))))
+  // The maps a newcomer can read are buttons in plain sight. The method's longer list stays in a menu.
+  const visible = item => easy || essentials.includes(item[0])
+  const pick = h('div.carpetPick', groups.map(([tag, title, items]) => {
+    const shown = items.filter(visible)
+    return shown.length ? h('div.chips', { role: 'group', 'aria-label': title }, h("small", easy ? plainGroups()[tag] : tag),
+      shown.map(item => h('button.chip', { type: 'button', 'aria-pressed': String(item[0] === choice), title: item[1] + (item[2] ? ', ' + item[2] : ''),
+        onclick: () => { choice = item[0]; draw() } }, nameOf(item)))) : null
+  }))
+  const others = groups.map(([tag, title, items]) => [tag, title, items.filter(item => !visible(item))]).filter(group => group[2].length)
+  const select = others.length ? h('select', { 'aria-label': L('Autres grandeurs', 'Other quantities'), onchange: event => { choice = event.target.value; draw() } },
+    h('option', { value: '', disabled: true, selected: visible(chosen) }, L('Autres grandeurs…', 'Other quantities…')),
+    others.map(([tag, title, items]) => h('optgroup', { label: tag + ' · ' + title }, items.map(item => h('option', { value: item[0], selected: item[0] === choice }, item[1] + (item[2] ? ' · ' + item[2] : ''))))))
+    : null
   const where = key.startsWith('bbio') ? 'hour' : key.startsWith('comfort') ? 'summer' : 'energy'
 
   fill(root,
@@ -138,6 +160,7 @@ function draw() {
         'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom.'),
       h('span.lv2', L(' Les lignes suivent le temps universel de l’année météo.', ' Rows follow the universal time of the weather year.'))))),
     h('section.plate',
+      pick,
       h('div.carpetBar', select,
         before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la maison de référence', 'Difference from the reference house')) : null,
         ramp),
