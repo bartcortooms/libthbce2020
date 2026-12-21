@@ -9,6 +9,7 @@ import {
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
   distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
+  , importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote
 } from 'libthbce2020'
 
 export async function inspectComfort(study: Study, profile: ComfortProfile) {
@@ -87,4 +88,20 @@ export async function inspect() {
   const annual = await simulate(compileBioclimatic(collective, teachingClimate(siteOf(collective))))
   const parts = await simulateBbioParts(building, teachingClimate(siteOf(building.parts[0]!.declaration)))
   return { delta, distance, annual, parts, bay, comfortBay, budget, storage, airWater, gasC, gasD, peak }
+}
+
+export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResults, lines: RseeNote[] } | string {
+  const inventory: RseeInventory = inspectRsee(xml)
+  const house = inventory.buildings.find(item => item.importable)
+  if (!house) return inventory.buildings[0]?.refusal?.code ?? 'INVALID_FILE'
+  try {
+    const study = importRsee(xml, { building: house.position, site: { latitude: 47, longitude: 2 } })
+    const declaration: BioclimaticDeclaration = study.declaration
+    void declaration
+    const file = rseeResults(xml, house.position)
+    return { study, ...(file ? { file } : {}), lines: [...study.report.approximated, ...study.report.dropped] }
+  } catch (error) {
+    if (error instanceof RseeImportError) return error.code
+    throw error
+  }
 }

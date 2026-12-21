@@ -40,3 +40,5 @@ export { exampleVariableFlow } from './variable-flow.js'
 export { exampleLogs } from './logs.js'
 export { exampleCombi, exampleGasWater } from './gas-water.js'
 export { exampleShading } from './shading.js'
+export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeImportOptions, type RseeImportReport,
+  type RseeNote, type RseeFileResults, type RseeInventory, type RseeBuilding, type RseeRefusal } from './rsee.js'
