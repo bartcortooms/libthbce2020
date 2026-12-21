@@ -23,7 +23,7 @@ export function candidates(inputs) {
   if (inputs.q4 > 0.3) add('q4', L('Soigner l’étanchéité à l’air', 'Make the envelope more airtight'), 'Q4Pa-surf ' + n(inputs.q4, 2) + ' → ' + n(0.3, 1) + ' m³/(h·m²)', { q4: 0.3 })
   if (inputs.inertia < 5) add('inertia', L('Construire plus lourd', 'Build heavier'), L('classe d’inertie ', 'inertia class ') + inputs.inertia + ' → ' + Math.min(5, inputs.inertia + 2), { inertia: Math.min(5, inputs.inertia + 2) })
   if (inputs.bay > 3) add('bay', L('Réduire la grande baie', 'Make the large window smaller'), L('baie sud ', 'south window ') + n(inputs.bay, 1) + ' → ' + n(inputs.bay / 2, 1) + ' m²', { bay: Math.max(1, Math.round(inputs.bay) / 2) })
-  if (inputs.open < 80) add('open', L('Rendre plus de fenêtres ouvrables', 'Make more windows openable'), L('part ouvrable ', 'openable share ') + n(inputs.open, 0) + ' → 80 %', { open: 80 })
+  if (inputs.open < 80 || inputs.side < 80) add('open', L('Des fenêtres qui s’ouvrent en grand partout', 'Windows that open wide everywhere'), L('ratio d’ouverture ', 'opening ratio ') + n(inputs.open, 0) + ' / ' + n(inputs.side, 0) + ' → 80 %', { open: 80, side: 80 })
   if (inputs.example === 'rectangle' && inputs.system === 'electric') {
     const catalogue = systems()
     for (const [system, label] of [['shutters', L('Ajouter des volets roulants', 'Add roller shutters')], ['double-flow', L('Ventiler en double flux', 'Add heat-recovery ventilation')],
