@@ -2,7 +2,8 @@
 import { h, el } from './dom.js'
 import { L, n, longDate } from './i18n.js'
 import { distancesToMaxima } from '../../dist/index.js'
-import { state } from './store.js'
+import { state, setInputs, pin } from './store.js'
+import { changesBetween, houseSentence, caveats } from './changes.js'
 import { defaults } from './model.js'
 import { stationOf, figuresOf } from './weather.js'
 import { climateShort, climateNames } from './climates.js'
@@ -10,8 +11,15 @@ import { climateShort, climateNames } from './climates.js'
 /** True while the visitor looks at the untouched teaching house. */
 export const pristine = () => !state.lesson && !state.reference && Object.keys(defaults).every(key => state.inputs[key] === defaults[key])
 
+/** The settings that differ from the starting house. Empty during a trial, which reports its own change. */
+export function changes() {
+  const before = state.reference?.inputs
+  return before && !state.lesson ? changesBetween(before, state.inputs) : []
+}
+
 /**
- * The headline of the page: the verdict in one sentence and the two ways to act on it.
+ * The headline of the page: the verdict in one sentence, the house it is about, what the reader has changed
+ * since the starting house, and the two ways to act.
  */
 export function intro(levers, experiments) {
   const root = el('welcome')
@@ -28,11 +36,26 @@ export function intro(levers, experiments) {
         : over === count ? L(`Cette maison dépasse ses ${count} plafonds RE2020.`, `This house exceeds all ${count} RE2020 ceilings.`)
           : L(`Cette maison dépasse ${over} de ses ${count} plafonds RE2020.`, `This house exceeds ${over} of its ${count} RE2020 ceilings.`)
   const title = future && count ? L('Avec le ' + future + ', ' + verdict[0].toLowerCase() + verdict.slice(1), 'With the ' + future + ', ' + verdict[0].toLowerCase() + verdict.slice(1)) : verdict
+  // The sentence follows the controls, so it is already true while the new year is being calculated.
+  const about = h('p.about', h('b', L('Maison d’exemple : ', 'Example house: ')), houseSentence(state.inputs, state.inputs.example === 'shell'))
+  const list = changes()
+  const comparing = state.reference && state.reference !== state.run && !state.lesson
+  const ledger = list.length || comparing ? h('div.ledger',
+    h('h2', list.length ? L('Vos changements', 'Your changes') : L('Aucun changement depuis la maison de départ', 'No change since the starting house')),
+    list.length ? h('ul', list.map(item => h('li', h('span', h('b', item.label + L(' : ', ': ')), item.text, item.detail ? h('small', ' · ' + item.detail) : null),
+      h('button', { type: 'button', title: L('Annuler ce changement', 'Undo this change'), 'aria-label': L('Annuler : ', 'Undo: ') + item.label, onclick: () => setInputs(item.back) }, '✕')))) : null,
+    h('p.ledgerNote', list.length ? L('Les écarts affichés sous chaque chiffre se mesurent depuis la maison de départ. ', 'The differences under each figure are measured from the starting house. ') : null,
+      list.length > 1 ? h('button.link', { type: 'button', onclick: () => setInputs({ ...state.reference.inputs }) }, L('Tout annuler', 'Undo all')) : null,
+      list.length > 1 ? ' · ' : null,
+      list.length ? h('button.link', { type: 'button', title: L('Les prochains écarts se mesureront depuis la maison actuelle.', 'The next differences will be measured from the current house.'), onclick: () => { if (!state.busy) pin() } },
+        L('Repartir de la maison actuelle', 'Start again from the current house')) : null),
+    comparing ? caveats(state.reference, state.run).map(note => h('p.ledgerNote', note)) : null) : null
   root.replaceChildren(h('section.intro', { 'data-tone': !count ? 'plain' : over ? 'over' : 'good' },
-    h('div', h('h1', title)),
+    h('div.introMain', h('h1', title), about),
     h('div.introActs',
       h('button.primary', { type: 'button', onclick: levers }, L('Que changer ?', 'What to change?')),
-      h('button.ghost', { type: 'button', onclick: experiments }, L('Faire une expérience', 'Run an experiment')))))
+      h('button.ghost', { type: 'button', onclick: experiments }, L('Faire une expérience', 'Run an experiment'))),
+    ledger))
 }
 
 export function evidence() {
