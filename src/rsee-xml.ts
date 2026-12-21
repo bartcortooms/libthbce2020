@@ -1,11 +1,14 @@
-// A small reader for the element-only XML of RE2020 study files. It runs in a browser, a worker
-// and Node alike, so the importer needs neither DOMParser nor a dependency. It keeps element
-// names, their text and their order. Attributes, comments, processing instructions and a
-// document type are skipped: the thermal part of an RSEE carries its data in elements only.
+// A small reader for the XML of RE2020 study files. It runs in a browser, a worker and Node
+// alike, so the importer needs neither DOMParser nor a dependency. It keeps element names, their
+// attributes, their text and their order. Comments, processing instructions and a document type
+// are skipped. The thermal part of an RSEE carries its data in elements only: attributes are
+// kept so that the importer can say when a file holds one.
 
 export interface XmlNode {
   readonly name: string
   readonly children: XmlNode[]
+  /** Attributes as written, entities decoded. Namespace declarations are among them. */
+  readonly attributes: Readonly<Record<string, string>>
   /** Character data directly inside this element, entities decoded, untrimmed. */
   text: string
 }
@@ -21,11 +24,20 @@ function decode(text: string): string {
   })
 }
 
-const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<![A-Za-z][^>]*>|<(\/?)([A-Za-z_][\w.:-]*)(?:\s+[\w.:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*(\/?)>/g
+const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<![A-Za-z][^>]*>|<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[\w.:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g
+const attribute = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
+const none: Readonly<Record<string, string>> = Object.freeze({})
+
+function attributesOf(text: string | undefined): Readonly<Record<string, string>> {
+  if (!text) return none
+  const result: Record<string, string> = {}
+  for (const match of text.matchAll(attribute)) result[match[1]!] = decode(match[2] ?? match[3] ?? '')
+  return result
+}
 
 /** Parse a fragment or a document. Throws a SyntaxError when the tags do not nest. */
 export function parseXml(text: string): XmlNode {
-  const root: XmlNode = { name: '#document', children: [], text: '' }
+  const root: XmlNode = { name: '#document', children: [], attributes: none, text: '' }
   const stack = [root]
   let last = 0
   token.lastIndex = 0
@@ -41,9 +53,9 @@ export function parseXml(text: string): XmlNode {
       stack.pop()
       continue
     }
-    const node: XmlNode = { name, children: [], text: '' }
+    const node: XmlNode = { name, children: [], attributes: attributesOf(match[4]), text: '' }
     top.children.push(node)
-    if (!match[4]) stack.push(node)
+    if (!match[5]) stack.push(node)
   }
   if (stack.length !== 1) throw new SyntaxError('The XML file ends inside <' + stack[stack.length - 1]!.name + '>.')
   return root
