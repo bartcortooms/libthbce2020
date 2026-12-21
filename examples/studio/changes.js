@@ -93,7 +93,7 @@ const kitWords = () => ({ typical: L('pompe à chaleur air/eau, ventilation hygr
 
 /** The house the verdict is about, in one sentence built from the settings. */
 export function houseSentence(inputs, shell) {
-  if (inputs.example === 'custom') return L('Votre déclaration JSON.', 'Your JSON declaration.')
+  if (inputs.example === 'custom') return L('votre déclaration JSON ou votre étude importée.', 'your JSON declaration or imported study.')
   const [, name, note] = houses().find(([id]) => id === inputs.example)
   const climate = inputs.climate === 'csv' ? L('vos fichiers météo', 'your weather files')
     : inputs.future === 'now' ? L('climat d’aujourd’hui', 'today’s climate') : L('climat de la ', 'climate of ') + climateWord(inputs.future)

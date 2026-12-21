@@ -37,7 +37,8 @@ export function intro(levers, experiments) {
           : L(`Cette maison dépasse ${over} de ses ${count} plafonds RE2020.`, `This house exceeds ${over} of its ${count} RE2020 ceilings.`)
   const title = future && count ? L('Avec le ' + future + ', ' + verdict[0].toLowerCase() + verdict.slice(1), 'With the ' + future + ', ' + verdict[0].toLowerCase() + verdict.slice(1)) : verdict
   // The sentence follows the controls, so it is already true while the new year is being calculated.
-  const about = h('p.about', h('b', L('Maison d’exemple : ', 'Example house: ')), houseSentence(state.inputs, state.inputs.example === 'shell'))
+  const custom = state.inputs.example === 'custom'
+  const about = h('p.about', h('b', custom ? L('Maison étudiée : ', 'House studied: ') : L('Maison d’exemple : ', 'Example house: ')), houseSentence(state.inputs, state.inputs.example === 'shell'))
   const list = changes()
   const comparing = state.reference && state.reference !== state.run && !state.lesson
   const notes = comparing ? caveats(state.reference, state.run) : []

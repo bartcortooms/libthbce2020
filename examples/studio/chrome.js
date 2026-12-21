@@ -284,10 +284,14 @@ function tryLever(option, metric) {
 }
 function endTrial(restore) {
   const { saved } = state.lesson
+  const { lever } = state.lesson
   state.lesson = undefined
   if (restore) {
     setReference(saved.reference)
     setInputs({ ...saved.inputs }, true)
+  } else if (lever && saved.reference) {
+    // A kept option joins the reader's earlier changes: they are all measured from the same starting house.
+    setReference(saved.reference)
   }
   renderNotice()
   renderWelcome()
