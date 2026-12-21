@@ -253,7 +253,10 @@ function draw() {
   const paths = tally(run.report.heatBudget, months)
   const value = id => paths.find(path => path.id === id).value
   const lossIds = ['air', 'walls', 'roof', 'floor', 'windows', 'bridges']
-  const losses = lossIds.map(id => paths.find(path => path.id === id)).map(path => ({ ...path, kWh: -path.value })).sort((a, b) => b.kWh - a.kWh)
+  // Outside the heating season most of the heat carried out by air leaves through windows opened on
+  // cool nights: that is the house cooling itself, so the line says so.
+  const airLabel = period === 'winter' ? undefined : L('Air : fenêtres ouvertes et ventilation', 'Air: open windows and ventilation')
+  const losses = lossIds.map(id => paths.find(path => path.id === id)).map(path => ({ ...path, label: path.id === 'air' && airLabel ? airLabel : path.label, kWh: -path.value })).sort((a, b) => b.kWh - a.kWh)
   const totalLoss = losses.reduce((sum, item) => sum + item.kWh, 0)
   const reference = state.reference && state.reference !== run && state.reference.report.heatBudget ? tally(state.reference.report.heatBudget, months) : undefined
 
@@ -284,8 +287,8 @@ function draw() {
   const heating = value('heating'), cooling = -value('cooling')
   const cover = totalLoss > 0 ? 100 * Math.min(1, free / totalLoss) : 0
   const sentence = period === 'summer'
-    ? L(`De juin à septembre, le soleil et les apports internes apportent **${n(free, 0)} kWh**. L’enveloppe n’en évacue que ${n(totalLoss, 0)} : le calcul [[thb|Th-B]] compte **${n(cooling, 0)} kWh** de besoin de refroidissement, même sans climatiseur.`,
-      `From June to September, sun and internal gains bring **${n(free, 0)} kWh**. The envelope sheds only ${n(totalLoss, 0)}: the [[thb|Th-B]] calculation counts **${n(cooling, 0)} kWh** of cooling need, even without an air conditioner.`)
+    ? L(`De juin à septembre, le soleil et les apports internes apportent **${n(free, 0)} kWh**. La maison n’en évacue que ${n(totalLoss, 0)}, surtout par les fenêtres ouvertes les nuits fraîches : le calcul [[thb|Th-B]] compte **${n(cooling, 0)} kWh** de besoin de refroidissement, même sans climatiseur.`,
+      `From June to September, sun and internal gains bring **${n(free, 0)} kWh**. The house sheds only ${n(totalLoss, 0)}, mostly through windows opened on cool nights: the [[thb|Th-B]] calculation counts **${n(cooling, 0)} kWh** of cooling need, even without an air conditioner.`)
     : L(`${period === 'year' ? 'Sur l’année' : 'Sur la saison de chauffe'}, l’enveloppe laisse partir **${n(totalLoss, 0)} kWh**. Le soleil et les apports internes en couvrent ${n(cover, 0)} %. Le [[need|besoin]] de chauffage fournit le reste : **${n(heating, 0)} kWh**.`,
       `${period === 'year' ? 'Over the year' : 'Over the heating season'}, the envelope lets **${n(totalLoss, 0)} kWh** escape. Sun and internal gains cover ${n(cover, 0)}% of it. The heating [[need|need]] supplies the rest: **${n(heating, 0)} kWh**.`)
 
@@ -308,7 +311,7 @@ function draw() {
       h('p.lede', rich(sentence))), picker),
     h('div.houseGrid',
       explorer(data, run, highlight),
-      h('section.plate', h('h2', L('Les pertes, de la plus forte à la plus faible', 'Losses, largest first')), list,
+      h('section.plate', h('h2', period === 'summer' ? L('Ce qui évacue la chaleur', 'What carries the heat out') : L('Les pertes, de la plus forte à la plus faible', 'Losses, largest first')), list,
         reference ? h('p.hint', h('i.refTick.inline'), L('Le trait noir marque la maison de référence.', 'The black tick marks the reference house.')) : null,
         h('h2', period === 'summer' ? L('Ce qui chauffe la maison', 'What heats the house') : L('Ce qui les compense', 'What offsets them')), offset,
         h('p.note.lv2', rich(L('Les pertes des parois opaques sont réparties au prorata des conductances. Si le bilan regroupe les baies, la maison laisse leurs pertes individuelles en gris. La vue **Bilan** donne le détail signé.',
