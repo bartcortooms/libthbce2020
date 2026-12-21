@@ -17,15 +17,15 @@ export const lessons = () => [
     question: L('Une grande baie au sud capte du soleil gratuit en hiver. Que coûte-t-elle en été ?', 'A large south bay collects free sun in winter. What does it cost in summer?'),
     base: { ...defaults }, change: { bay: 12 }, show: 'bbio.cooling',
     why: L('La grande baie réduit le besoin de chauffage d’environ 28 %, mais le besoin de froid grimpe de 65 % et l’inconfort d’été avec lui. Au total, le Bbio se dégrade.', 'The large window cuts the heating need by about 28%, but the cooling need climbs 65% and summer discomfort with it. Overall, Bbio gets worse.'),
-    look: L('Sur le **tapis annuel**, affichez l’écart avec la référence pour le besoin de chaud puis de froid. Le Bbio additionne les deux : regardez lequel l’emporte. Ouvrez ensuite la vue **Été** : les degrés-heures augmentent.', 'On the **year carpet**, show the difference from the reference for the heating need, then for cooling. Bbio adds both: see which one wins. Then open the **Summer** view: the degree-hours rise.')
+    look: L('Sur la **carte de l’année**, affichez l’écart avec la maison de référence pour le besoin de chaud puis de froid. Le Bbio additionne les deux : regardez lequel l’emporte. Ouvrez ensuite la vue **Été** : les degrés-heures augmentent.', 'On the **map of the year**, show the difference from the reference house for the heating need, then for cooling. Bbio adds both: see which one wins. Then open the **Summer** view: the degree-hours rise.')
   },
   {
     id: 'inertia', metric: 'dh', view: 'hour',
     title: L('L’inertie, mémoire de la maison', 'Thermal mass, the memory of the house'),
     question: L('Pourquoi une maison lourde surchauffe-t-elle moins qu’une maison légère avec les mêmes murs ?', 'Why does a heavy house overheat less than a light one with the same walls?'),
-    base: { ...defaults, inertia: 1 }, change: { inertia: 5 }, hour: 4500,
+    base: { ...defaults, inertia: 1 }, change: { inertia: 5 }, hour: 4500, plainView: 'summer',
     why: L('Une structure lourde stocke la chaleur de l’après-midi et la rend la nuit : le besoin de froid est presque divisé par trois et l’inconfort d’été baisse de 40 %.', 'A heavy structure stores afternoon heat and returns it at night: the cooling need is almost divided by three and summer discomfort falls 40%.'),
-    look: L('Dans la vue **Heure**, un après-midi de juillet : la masse absorbe le soleil (flux « stockage ») au lieu de le céder à l’air. Faites défiler la journée : la masse rend cette chaleur la nuit. Le Bbio et les DH baissent tous les deux.', 'In the **Hour** view, on a July afternoon: the mass absorbs the sun (the “storage” flow) instead of passing it to the air. Scrub through the day: the mass returns that heat at night. Both Bbio and DH fall.')
+    look: L('Dans la vue **Été**, les trois jours à la loupe restent plus souvent sous la limite. Au niveau Méthode, la vue **Heure** montre un après-midi de juillet : la masse absorbe le soleil (flux « stockage ») au lieu de le céder à l’air. Faites défiler la journée : la masse rend cette chaleur la nuit. Le Bbio et les DH baissent tous les deux.', 'In the **Summer** view, the three days under the lens stay below the limit more often. At the Method level, the **Hour** view shows a July afternoon: the mass absorbs the sun (the “storage” flow) instead of passing it to the air. Scrub through the day: the mass returns that heat at night. Both Bbio and DH fall.')
   },
   {
     id: 'shutters', metric: 'cep', view: 'summer',
@@ -87,7 +87,7 @@ export const lessons = () => [
     title: L('Tourner le plan en L', 'Turn the L-shaped house'),
     question: L('Les mêmes baies font face à de nouvelles directions après un quart de tour. Quel effet sur le Bbio ?', 'A quarter turn gives the same windows a new exposure. How does Bbio change?'),
     base: { ...defaults, example: 'drawing' }, change: { turn: 90 },
-    look: L('Repérez le nord puis choisissez la baie du séjour. Comparez les apports du matin et de l’après-midi. Dans **Comparer**, observez séparément le chauffage et le froid.', 'Find north and select the living-room window. Compare morning and afternoon gains. In **Compare**, inspect the heating and cooling components separately.')
+    look: L('Repérez le nord puis choisissez la baie du séjour. Comparez les apports du matin et de l’après-midi. Dans **Le bilan**, observez séparément le chauffage et le froid.', 'Find north and select the living-room window. Compare morning and afternoon gains. In **The balance**, inspect the heating and cooling components separately.')
   },
   {
     id: 'active', metric: 'dh', view: 'summer',

@@ -36,12 +36,24 @@ export function tally(budget, months) {
   })
 }
 
+/** A readable name for a declared part. Identifiers of the declaration never reach the page as such. */
+export function partName(id) {
+  const words = { south: L('sud', 'south'), east: L('est', 'east'), north: L('nord', 'north'), west: L('ouest', 'west'),
+    'return-north': L('retour nord', 'north return'), 'return-east': L('retour est', 'east return'),
+    slab: L('dalle sur terre-plein', 'ground slab'), floor: L('plancher bas', 'ground floor'), 'flat-roof': L('toit terrasse', 'flat roof'),
+    roof: L('toiture', 'roof'), ceiling: L('plafond', 'ceiling'), ventilation: L('ventilation', 'ventilation'), infiltration: L('infiltrations', 'air leaks'),
+    wall: L('mur', 'wall'), gable: L('pignon', 'gable'), tiles: L('toiture en tuiles', 'tiled roof'), masonry: L('maçonnerie', 'masonry') }
+  const tail = id.replace(/^.*?-part-/, '').replace(/^wall-/, '')
+  return tail.split(':').map(part => {
+    const bridge = /^bridge-(\d+)$/.exec(part)
+    if (bridge) return L('pont thermique ', 'thermal bridge ') + bridge[1]
+    return words[part] ?? part.replace(/-/g, ' ')
+  }).join(' · ')
+}
+
 export function lineName(line) {
   const facing = () => typeof line.orientation === 'number' ? Math.round(line.orientation) + '°' : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') })[line.orientation] ?? line.orientation
   if (line.bayIndex !== undefined) return L('Baie ', 'Bay ') + (line.bayIndex + 1) + (line.orientation !== undefined ? ' · ' + facing() : '')
-  if (line.componentId) {
-    const tail = line.componentId.replace(/^.*?-part-/, '')
-    return tail.replace(/wall-/, '').replace(/:/g, ' · ')
-  }
+  if (line.componentId) return partName(line.componentId)
   return ({ 'glazing-reemission-credit': L('Réémission des vitrages vers l’intérieur', 'Glazing re-emission inwards'), 'solar-gain-air': L('vers l’air', 'to the air'), 'solar-gain-surface': L('vers les surfaces', 'to the surfaces'), 'solar-gain-mass': L('vers la masse', 'to the mass'), 'internal-gain-convective': L('part convective, vers l’air', 'convective share, to the air'), 'internal-gain-radiative-surface': L('part radiative, vers les surfaces', 'radiative share, to the surfaces'), 'internal-gain-radiative-mass': L('part radiative, vers la masse', 'radiative share, to the mass') })[line.component] ?? line.component
 }

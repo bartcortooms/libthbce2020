@@ -1,85 +1,29 @@
+// The opening card and the note on where the results come from.
 import { h, el } from './dom.js'
 import { L, n } from './i18n.js'
 import { distancesToMaxima } from '../../dist/index.js'
-import { state, setView, selectHour, peak, on } from './store.js'
+import { state } from './store.js'
 import { defaults } from './model.js'
 
-let step = -1
-let welcome = true
-try {
-  welcome = localStorage.getItem('studio.start') !== 'workspace'
-} catch { /* The guide also works without persistent storage. */ }
+/** True while the visitor looks at the untouched teaching house. */
+export const pristine = () => !state.lesson && !state.reference && Object.keys(defaults).every(key => state.inputs[key] === defaults[key])
 
-function leave() {
-  step = -1
-  welcome = false
-  try { localStorage.setItem('studio.start', 'workspace') } catch { /* Private browsing. */ }
-  el('welcome').replaceChildren()
-}
-
-const tour = () => [
-  ['house', L('D’où viennent les pertes ?', 'Where does heat escape?'),
-    L('Sélectionnez une paroi sur la maison. Les pertes dépendent de sa surface et de son isolation. Repérez aussi la part du renouvellement d’air.', 'Select a surface on the house. Losses depend on its area and insulation. Look for the share due to air renewal, too.')],
-  ['year', L('Choisissez une heure froide', 'Pick a cold hour'),
-    L('Choisissez le besoin de chauffage puis cliquez dans une zone colorée. La date en bas suit votre choix.', 'Select heating need and pick a coloured cell. The clock below follows your selection.')],
-  ['hour', L('Suivez le trajet de la chaleur', 'Follow the heat'),
-    L('À cette heure, comparez les températures de l’air, des surfaces et de la masse. Avancez de quelques heures pour observer l’inertie.', 'Compare air, surface and mass temperatures at this hour. Step forward a few hours to see the effect of stored heat.')],
-  ['balance', L('Retrouvez les points Bbio', 'Where do Bbio points come from?'),
-    L('Sur l’année, le chauffage, le froid et l’éclairage ont des poids différents. Cliquez sur la valeur Bbio pour déplier le calcul.', 'Annual heating, cooling and lighting carry different weights. Click the Bbio value to explore the calculation.')],
-  ['summer', L('Observez la surchauffe', 'Explore overheating'),
-    L('Le calcul Th-D utilise une autre météo et coupe le refroidissement actif. Suivez le dépassement de la limite pendant les heures occupées.', 'Th-D uses a different weather year with active cooling switched off. Follow the temperature excess during occupied hours.')],
-  ['energy', L('Du besoin à la consommation', 'From demand to consumption'),
-    L('Comparez la chaleur fournie aux pièces avec l’énergie achetée. Essayez ensuite une expérience pour changer les équipements.', 'Compare heat delivered to the rooms with purchased energy. Then try an experiment to change the equipment.')]
-]
-const button = (text, click, style = 'ghost') => h('button.' + style, { type: 'button', onclick: click }, text)
-
-export function showStart() {
-  welcome = true
-  step = -1
-  el('stage').scrollTop = 0
-  el('welcome').scrollIntoView({ block: 'nearest' })
-}
-
-on('inputs', leave)
-on('reference', leave)
-
-export function guide(experiments, levers) {
+/** Shown only on the untouched house: what the page judges, and the one thing to do next. */
+export function intro(levers, experiments) {
   const root = el('welcome')
-  if (!welcome || state.lesson) return root.replaceChildren()
-  const stops = tour().filter(([view]) => !state.run?.shell || !['summer', 'energy'].includes(view))
-  const go = index => {
-    if (index >= stops.length) return leave()
-    step = index
-    if (stops[index][0] === 'year') {
-      const hour = peak('bbio', 'heating')
-      if (hour !== undefined) selectHour(hour)
-    }
-    setView(stops[index][0])
-  }
-  if (step < 0 && state.view !== 'house') return root.replaceChildren()
-  if (step >= 0 && stops[step]?.[0] !== state.view) return leave()
-  const actions = h('div.startActions')
-  const box = h('aside.startGuide')
-  if (step < 0) {
-    const over = state.run ? Object.values(distancesToMaxima(state.run.report)).some(item => item?.above) : false
-    const untouched = Object.keys(defaults).every(key => state.inputs[key] === defaults[key])
-    box.append(h('div', h('strong', untouched && over ? L('Une maison d’étude, volontairement imparfaite', 'A teaching house, imperfect on purpose') : L('Par où commencer ?', 'Where to start?')),
-      untouched && over ? h('p', L('Cette maison de 76 m² est chauffée par des panneaux électriques et calculée avec une météo inventée, qui comporte une canicule. Elle dépasse les plafonds de la RE2020 : c’est le point de départ. Voyez d’où viennent ces chiffres, puis cherchez ce qui la rapproche des plafonds.',
-        'This 76 m² house is heated by electric panels and calculated with invented weather that includes a heatwave. It exceeds the RE2020 ceilings: that is the starting point. See where the figures come from, then look for what brings it closer to the ceilings.')) : null))
-    actions.append(button(L('Suivre la visite', 'Take the tour'), () => go(0), 'primary'),
-      button(L('Que changer ?', 'What to change?'), levers),
-      button(L('Explorer librement', 'Explore freely'), leave, 'link'))
-  } else {
-    const [, title, description] = stops[step]
-    box.append(h('div', h('strong', (step + 1) + ' / ' + stops.length + ' · ' + title), h('p', description)))
-    if (step) actions.append(button('← ' + L('Retour', 'Back'), () => go(step - 1)))
-    actions.append(step + 1 === stops.length
-      ? button(L('Expériences', 'Experiments'), () => { leave(); experiments() }, 'primary')
-      : button(L('Suite', 'Next') + ' →', () => go(step + 1), 'primary'),
-    button(L('Quitter', 'Exit'), leave, 'link'))
-  }
-  box.append(actions)
-  root.replaceChildren(box)
+  const shown = pristine() && state.view === 'house' && Boolean(state.run)
+  document.body.dataset.intro = String(shown)
+  if (!shown) return root.replaceChildren()
+  const over = Object.values(distancesToMaxima(state.run.report)).filter(item => item?.above).length
+  const title = over >= 3 ? L('Trois plafonds à respecter. Cette maison d’étude les dépasse tous.', 'Three ceilings to respect. This teaching house exceeds them all.')
+    : L('Trois plafonds à respecter', 'Three ceilings to respect')
+  root.replaceChildren(h('aside.intro',
+    h('div', h('h2', title),
+      h('p', L('La RE2020 juge une maison neuve sur ces trois chiffres. Celle-ci, 76 m² chauffés par des panneaux électriques sous une météo inventée, est imparfaite exprès. Changez une seule chose et voyez, calcul à l’appui, ce que cela fait aux trois chiffres.',
+        'RE2020 judges a new house on these three figures. This one, 76 m² heated by electric panels under invented weather, is imperfect on purpose. Change one thing and see, with the calculation behind it, what it does to the three figures.'))),
+    h('div.introActs',
+      h('button.primary', { type: 'button', onclick: levers }, L('Que changer ?', 'What to change?')),
+      h('button.ghost', { type: 'button', onclick: experiments }, L('Faire une expérience', 'Run an experiment')))))
 }
 
 export function evidence() {

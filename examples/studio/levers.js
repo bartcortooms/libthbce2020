@@ -4,16 +4,11 @@ import { distancesToMaxima } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
 import { h } from './dom.js'
 import { L, n, signed } from './i18n.js'
-import { state, on, emit, setInputs, setReference } from './store.js'
+import { state, on, emit } from './store.js'
 import { declare, systems } from './model.js'
+import { indicators, fullName, shownKeys } from './indicators.js'
 
 const keys = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
-const digits = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
-const units = () => ({ bbio: L('points', 'points'), dh: '°C·h', cep: L('kWhep/m²·an', 'kWhep/m²·yr'), cepNr: L('kWhep/m²·an', 'kWhep/m²·yr'), finalEnergy: L('kWh/an', 'kWh/yr') })
-export const names = () => state.level === 1
-  ? { bbio: L('Besoin du bâti', 'Fabric need'), dh: L('Inconfort d’été', 'Summer discomfort'), cep: L('Énergie primaire', 'Primary energy'),
-    cepNr: L('Énergie non renouvelable', 'Non-renewable energy'), finalEnergy: L('Énergie achetée', 'Energy bought') }
-  : { bbio: 'Bbio', dh: 'DH', cep: 'Cep', cepNr: 'Cep,nr', finalEnergy: L('Énergie finale', 'Final energy') }
 
 /** Single changes worth trying from the current controls. Each stays inside the range of its control. */
 export function candidates(inputs) {
@@ -21,18 +16,18 @@ export function candidates(inputs) {
   const list = []
   const add = (id, label, detail, change) => list.push({ id, label, detail, change })
   const lower = (value, floor) => Math.max(floor, Math.round(value * 65) / 100)
-  if (inputs.wall > 0.1) { const to = lower(inputs.wall, 0.08); add('wall', L('Mieux isoler les murs', 'Insulate the walls more'), 'U ' + n(inputs.wall, 2) + ' → ' + n(to, 2), { wall: to }) }
-  if (inputs.roof > 0.08) { const to = lower(inputs.roof, 0.06); add('roof', L('Mieux isoler la toiture', 'Insulate the roof more'), 'U ' + n(inputs.roof, 2) + ' → ' + n(to, 2), { roof: to }) }
-  if (inputs.glass > 0.95) add('glass', L('Passer au triple vitrage', 'Switch to triple glazing'), 'Uw ' + n(inputs.glass, 2) + ' → ' + n(0.9, 1), { glass: 0.9 })
-  if (inputs.q4 > 0.3) add('q4', L('Soigner l’étanchéité à l’air', 'Make the envelope more airtight'), n(inputs.q4, 2) + ' → ' + n(0.3, 1) + ' m³/(h·m²)', { q4: 0.3 })
-  if (inputs.inertia < 5) add('inertia', L('Construire plus lourd', 'Build heavier'), L('inertie plus forte de deux classes', 'two classes more thermal mass'), { inertia: Math.min(5, inputs.inertia + 2) })
-  if (inputs.bay > 3) add('bay', L('Réduire la grande baie', 'Make the large window smaller'), n(inputs.bay, 1) + ' → ' + n(inputs.bay / 2, 1) + ' m²', { bay: Math.max(1, Math.round(inputs.bay) / 2) })
-  if (inputs.open < 80) add('open', L('Rendre plus de fenêtres ouvrables', 'Make more windows openable'), n(inputs.open, 0) + ' → 80 %', { open: 80 })
+  if (inputs.wall > 0.1) { const to = lower(inputs.wall, 0.08); add('wall', L('Mieux isoler les murs', 'Insulate the walls more'), 'U ' + n(inputs.wall, 2) + ' → ' + n(to, 2) + ' W/(m²·K)', { wall: to }) }
+  if (inputs.roof > 0.08) { const to = lower(inputs.roof, 0.06); add('roof', L('Mieux isoler la toiture', 'Insulate the roof more'), 'U ' + n(inputs.roof, 2) + ' → ' + n(to, 2) + ' W/(m²·K)', { roof: to }) }
+  if (inputs.glass > 0.95) add('glass', L('Passer au triple vitrage', 'Switch to triple glazing'), 'Uw ' + n(inputs.glass, 2) + ' → ' + n(0.9, 1) + ' W/(m²·K)', { glass: 0.9 })
+  if (inputs.q4 > 0.3) add('q4', L('Soigner l’étanchéité à l’air', 'Make the envelope more airtight'), 'Q4Pa-surf ' + n(inputs.q4, 2) + ' → ' + n(0.3, 1) + ' m³/(h·m²)', { q4: 0.3 })
+  if (inputs.inertia < 5) add('inertia', L('Construire plus lourd', 'Build heavier'), L('classe d’inertie ', 'inertia class ') + inputs.inertia + ' → ' + Math.min(5, inputs.inertia + 2), { inertia: Math.min(5, inputs.inertia + 2) })
+  if (inputs.bay > 3) add('bay', L('Réduire la grande baie', 'Make the large window smaller'), L('baie sud ', 'south window ') + n(inputs.bay, 1) + ' → ' + n(inputs.bay / 2, 1) + ' m²', { bay: Math.max(1, Math.round(inputs.bay) / 2) })
+  if (inputs.open < 80) add('open', L('Rendre plus de fenêtres ouvrables', 'Make more windows openable'), L('part ouvrable ', 'openable share ') + n(inputs.open, 0) + ' → 80 %', { open: 80 })
   if (inputs.example === 'rectangle' && inputs.system === 'electric') {
     const catalogue = systems()
     for (const [system, label] of [['shutters', L('Ajouter des volets roulants', 'Add roller shutters')], ['double-flow', L('Ventiler en double flux', 'Add heat-recovery ventilation')],
       ['air-water', L('Chauffer avec une pompe à chaleur air/eau', 'Heat with an air-to-water heat pump')], ['electric-pv', L('Poser du photovoltaïque', 'Add photovoltaics')]])
-      add(system, label, catalogue[system][0], { system })
+      add(system, label, catalogue[system][1], { system })
   }
   return list
 }
@@ -95,27 +90,27 @@ function worst(report, among) {
   return best ?? among[0]
 }
 
-export function leversContent(close) {
-  const run = state.run
+export function leversContent(close, tryChange) {
   const box = h('div.levers')
   const draw = () => {
+    const run = state.run
     if (!run) return box.replaceChildren(h('p', L('Le premier calcul est en cours.', 'The first run is in progress.')))
     if (run.inputs.example === 'custom' || run.inputs.climate === 'csv')
       return box.replaceChildren(h('p.lede', L('Cette recherche fonctionne avec les maisons d’exemple et la météo d’étude.', 'This search works with the example houses and the teaching weather.')))
     if (search.base && search.base.run !== run) reset()
-    const label = names(), unit = units()
-    // For a newcomer Cep,nr repeats Cep, as in the indicator strip.
-    const shown = keys.filter(key => state.level > 1 || key !== 'cepNr')
+    const meta = indicators()
+    const label = Object.fromEntries(keys.map(key => [key, fullName(meta[key])]))
+    const unit = Object.fromEntries(keys.map(key => [key, meta[key].unit]))
+    const digits = Object.fromEntries(keys.map(key => [key, meta[key].digits]))
+    const shown = shownKeys(run)
     const maxima = distancesToMaxima(run.report)
     const available = shown.filter(key => run.report[key]?.status === 'computed')
     const target = available.includes(search.target) ? search.target : worst(run.report, shown)
     const intro = h('p.lede', L('Chaque piste change une seule chose sur la maison actuelle et recalcule l’année entière. Rien n’est supposé : les écarts sont mesurés.',
       'Each option changes one thing on the current house and reruns the whole year. Nothing is assumed: the differences are measured.'))
-    if (search.status === 'idle') {
-      return box.replaceChildren(intro, h('button.primary', { type: 'button', disabled: state.busy, onclick: start },
-        L('Chercher ce qui aiderait le plus', 'Find what would help most')),
-      h('p.hint', L('Une dizaine de calculs annuels, moins d’une minute.', 'About ten annual runs, under a minute.')))
-    }
+    // Opening the question is asking it: the search starts as soon as the house itself is computed.
+    if (search.status === 'idle') start()
+    if (search.status === 'idle') return box.replaceChildren(intro, h('p.hint', { role: 'status' }, L('Le calcul de la maison se termine…', 'The house is still being calculated…')))
     const base = search.base.values
     const limit = maxima[target]
     const rows = [...search.rows].sort((a, b) => (a.values[target] ?? Infinity) - (b.values[target] ?? Infinity))
@@ -123,7 +118,7 @@ export function leversContent(close) {
       h('select', { id: 'leverTarget', onchange: event => { search.target = event.target.value; draw() } },
         available.map(key => h('option', { value: key, selected: key === target }, label[key]))))
     const status = search.status === 'running'
-      ? h('p.hint', { role: 'status' }, L('Calcul ', 'Running ') + (search.rows.length + 1) + ' / ' + search.total + '…')
+      ? h('p.hint', { role: 'status' }, L('Calcul ', 'Running ') + Math.min(search.total, search.rows.length + 1) + ' / ' + search.total + L('… Une dizaine d’années à calculer, moins d’une minute.', '… About ten years to run, under a minute.'))
       : h('p.hint', limit ? L(`Aujourd’hui : ${n(base[target], digits[target])} ${unit[target]}, pour un plafond de ${n(limit.maximum, digits[target])}.`, `Today: ${n(base[target], digits[target])} ${unit[target]}, against a ceiling of ${n(limit.maximum, digits[target])}.`)
         : L(`Aujourd’hui : ${n(base[target], digits[target])} ${unit[target]}.`, `Today: ${n(base[target], digits[target])} ${unit[target]}.`))
     const biggest = Math.max(1e-9, ...rows.map(row => Math.abs((row.values[target] ?? base[target]) - base[target])))
@@ -137,15 +132,10 @@ export function leversContent(close) {
         h('div.leverBar', h('i', { 'data-way': delta < 0 ? 'down' : 'up', style: { width: (100 * Math.abs(delta) / biggest) + '%' } })),
         h('p.leverDelta', h('b', { 'data-way': delta < 0 ? 'down' : delta > 0 ? 'up' : 'same' }, label[target] + ' ' + signed(delta, digits[target]) + ' ' + unit[target]),
           passes ? h('span.pass', L(' · passe sous le plafond', ' · falls under the ceiling')) : null),
-        worse.length ? h('p.leverCost', L('Mais ', 'But ') + worse.map(item => label[item.key] + ' ' + signed(item.delta, digits[item.key])).join(', ')) : null,
+        worse.length ? h('p.leverCost', L('Mais ', 'But ') + worse.map(item => label[item.key] + ' ' + signed(item.delta, digits[item.key]) + ' ' + unit[item.key]).join(', ')) : null,
         h('details.lv2', h('summary', L('Tous les indicateurs', 'All indicators')),
           h('p', others.map(item => label[item.key] + ' ' + signed(item.delta, digits[item.key])).join(' · ') || L('Aucun autre écart.', 'No other change.'))),
-        h('button.ghost', { type: 'button', onclick: () => {
-          // Keep today's house as the reference so every view shows what the change did.
-          setReference(run)
-          setInputs({ ...row.change })
-          close()
-        } }, L('Essayer sur la maison', 'Try it on the house')))
+        h('button.ghost', { type: 'button', onclick: () => { close(); tryChange(row, target) } }, L('Essayer sur la maison', 'Try it on the house')))
     }
     // Three answers first: the question was what helps most, not everything that could be tried.
     const settled = search.status === 'done'

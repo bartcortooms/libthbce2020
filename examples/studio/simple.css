@@ -1,59 +1,123 @@
-/* Plain words for the newcomer, the method one step away for the engineer. */
-.menu { position: relative; }
-.menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 550; }
-.menu summary::-webkit-details-marker { display: none; }
-.menu summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
-.menu[open] summary { background: var(--teinte); border-color: var(--clair); color: var(--clair); }
-.menuList { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 300px; display: grid; background: var(--nuit); border: 1px solid var(--trait); border-radius: 6px; box-shadow: 0 8px 24px rgb(23 32 43 / .14); padding: 6px; }
-.menuList button { display: grid; gap: 1px; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 4px; }
-.menuList button:hover, .menuList button:focus-visible { background: var(--teinte); }
-.menuList strong { font-weight: 600; }
-.menuList span { font-size: 12.5px; color: var(--discret); }
+/* The frame: three verdicts, one next step, the views, and the house on the right. */
+.quiet { border: 0; background: none; padding: 6px 8px; color: var(--sourdine); font-weight: 500; border-radius: 4px; }
+.quiet:hover { color: var(--clair); text-decoration: underline; text-underline-offset: 3px; }
+#top { gap: 12px; }
+#top .tools { gap: 8px; }
+
+/* Verdicts */
+#gauges { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--trait); }
+.gauge { position: relative; padding: 12px 18px 13px; container-type: inline-size; }
+.gauge:hover { background: #fafbfc; }
+.gauge:not(.missing):focus-visible { outline-offset: -3px; }
+.gHead { justify-content: flex-start; gap: 8px; padding-right: 108px; }
+.gHead .name { font-weight: 600; font-size: 14.5px; color: var(--encre); }
+.gHead .short { font-size: 12.5px; color: var(--sourdine); white-space: nowrap; }
+.judges { font-size: 12.5px; line-height: 1.3; color: var(--discret); margin-top: 1px; }
+.gauge > strong { font-size: clamp(22px, 2.1vw, 30px); transition: opacity .15s; }
+.gauge > strong small { font-size: 12.5px; font-weight: 450; color: var(--sourdine); letter-spacing: 0; }
+#gauges[data-busy="true"] .gauge > strong { opacity: .4; }
+.gauge .verdict, .gauge .delta { display: inline; white-space: normal; line-height: 1.35; font-size: 12.5px; }
+.gauge .verdict { color: var(--sourdine); }
+.gauge .delta { margin-left: 10px; }
+.gauge .delta span { font-weight: 400; color: var(--sourdine); }
+.gBar { margin-bottom: 9px; }
+.open { position: absolute; right: 16px; top: 12px; font-size: 12.5px; color: var(--clair); white-space: nowrap; }
+.gauge:hover .open { text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 260px) {
+  .open span, .judges { display: none; }
+  .gHead { padding-right: 14px; flex-direction: column; align-items: flex-start; gap: 0; }
+  .gauge .delta { display: block; margin: 0; }
+}
 
 #mini { position: sticky; top: 0; height: 0; z-index: 7; }
-.miniBar { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 0; background: var(--nuit); border-bottom: 1px solid var(--trait); box-shadow: 0 2px 8px rgb(23 32 43 / .06);
+.miniBar { position: absolute; left: 0; right: 0; top: 0; display: flex; background: var(--nuit); border-bottom: 1px solid var(--trait); box-shadow: 0 2px 8px rgb(23 32 43 / .06);
   transform: translateY(-110%); transition: transform .18s ease; visibility: hidden; }
 #mini[data-shown="true"] .miniBar { transform: none; visibility: visible; }
-.miniBar button { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; justify-content: center; border: 0; border-left: 1px solid var(--trait-doux); background: none; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.miniBar button { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; justify-content: center; border: 0; border-left: 1px solid var(--trait-doux); background: none; padding: 6px 6px; font-size: 13px; white-space: nowrap; }
 .miniBar button:first-child { border-left: 0; }
 .miniBar button:hover { background: #fafbfc; }
-.miniBar span { color: var(--sourdine); overflow: hidden; text-overflow: ellipsis; }
+.miniBar span { color: var(--sourdine); }
+.miniBar button { overflow: hidden; }
 .miniBar b { font-weight: 600; font-size: 14.5px; }
 .miniBar i { font-style: normal; font-size: 10px; }
+.miniBar em { font-style: normal; font-size: 12px; font-weight: 600; }
 .miniBar [data-tone="over"] i { color: var(--trop); }
-.miniBar [data-tone="good"] i { color: var(--bien); }
+.miniBar [data-tone="good"] i, .miniBar em[data-way="down"] { color: var(--bien); }
+.miniBar em[data-way="up"] { color: var(--trop); }
 
-.gauge > strong small { font-size: 12.5px; font-weight: 450; color: var(--discret); letter-spacing: 0; }
-body[data-level="1"] .gHead > span { font-size: 11.5px; color: var(--discret); }
-#basis .leverDoor { margin-left: auto; }
-#basis .runStatus { margin-left: 12px; }
+/* The opening card: what is judged, and the one thing to do next. */
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 14px 32px; flex-wrap: wrap; padding: 16px 30px 18px; background: var(--teinte); border-bottom: 1px solid var(--trait); }
+.intro > div:first-child { flex: 1 1 460px; }
+.intro h2 { font: 600 19px/1.25 var(--texte); }
+.intro p { font: 15.5px/1.5 var(--texte); max-width: 78ch; margin-top: 5px; }
+.introActs { display: flex; gap: 8px; flex-wrap: wrap; }
+.introActs .primary { padding: 9px 20px; font-size: 15.5px; }
+.introActs .ghost { padding: 8px 14px; }
 
-.startGuide { align-items: flex-start; gap: 14px 24px; }
-.startGuide > div:first-child { flex: 1 1 420px; }
+/* Views as tabs. The two ways to try a change sit at the end of the same line. */
+#tabs { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 30px; background: var(--nuit); border-bottom: 1px solid var(--trait); }
+.tabList { display: flex; gap: 2px; overflow-x: auto; min-width: 0; }
+.tabList button { border: 0; background: none; padding: 12px 12px 10px; font-weight: 550; color: var(--sourdine); border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap; }
+.tabList button:hover:not(:disabled) { color: var(--encre); }
+.tabList button[aria-current="page"] { color: var(--clair); border-bottom-color: var(--clair); }
+.tabList button:focus-visible { outline-offset: -3px; }
+.acts { display: flex; gap: 6px; flex: none; }
+.acts button { font-size: 13.5px; padding: 5px 11px; }
+body[data-intro="true"] #tabs .acts { display: none; }
+#alert { padding: 10px 30px; font: 14.5px/1.45 var(--texte); color: var(--trop); background: #fdf3f2; border-bottom: 1px solid var(--trait); white-space: pre-wrap; }
+#alert:empty { display: none; }
 
-.control.choice { grid-template-columns: 1fr; gap: 6px; }
-.control.choice .segment { display: flex; }
-.control.choice .segment button { flex: 1; padding: 5px 4px; font-size: 13px; white-space: normal; line-height: 1.2; }
-.door { font-size: 13.5px; color: var(--sourdine); }
-#legal .door { display: flex; gap: 12px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 16px; border: 1px dashed var(--trait); border-radius: 6px; background: var(--nuit); font: 13.5px/1.45 var(--ui); max-width: none; }
-#legal .door p { flex: 1 1 380px; max-width: 78ch; }
-#legal { max-width: 1280px; }
-#legal > p { max-width: 900px; }
-
-.lesson .why { font: 16.5px/1.5 var(--texte); color: var(--encre); max-width: 78ch; margin: 6px 0 8px; }
+/* The result of a trial */
+#notice { scroll-margin-top: 44px; }
+.lesson { display: grid; gap: 4px; justify-items: start; }
+.lesson h2 { margin: 0; font: 600 18px/1.3 var(--texte); }
+.lesson .why { font: 16.5px/1.5 var(--texte); color: var(--encre); max-width: 78ch; margin: 4px 0; }
 .lesson details summary { cursor: pointer; color: var(--clair); font-size: 13.5px; font-weight: 550; }
 .lesson details p { margin-top: 6px; }
-.lesson .row { margin-top: 10px; }
-.lesson .row button { font-size: 13.5px; padding: 5px 11px; }
-.outcome { flex-direction: column; align-items: flex-start; gap: 2px; }
+.lesson .row { margin-top: 10px; align-items: center; gap: 8px 14px; }
+.lesson .row .ghost { font-size: 13.5px; padding: 5px 11px; }
+.lesson .row .link { font-size: 13.5px; }
+.outcome { display: grid; gap: 2px; margin: 6px 0 2px; }
+.outcome strong { color: var(--clair); font-size: 15.5px; }
 .outcome .also { font-size: 13.5px; color: var(--sourdine); }
 
+/* A definition beside its word */
+.defPop { position: fixed; z-index: 45; width: min(380px, calc(100vw - 24px)); display: grid; gap: 6px; justify-items: start; padding: 12px 14px 12px; background: var(--nuit); border: 1px solid var(--trait); border-radius: 6px; box-shadow: 0 8px 24px rgb(23 32 43 / .16); }
+.defPop strong { font-weight: 600; }
+.defPop p { font: 14.5px/1.5 var(--texte); color: var(--sourdine); }
+.defPop p strong { color: var(--encre); }
+.defPop .link { font-size: 13px; }
+
+/* The selected hour, in the views that explain one */
+.hourPicker { display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; margin-bottom: 18px; padding: 10px 14px; background: var(--nuit); border: 1px solid var(--trait); border-radius: 6px; }
+.plate > .hourPicker { border: 0; padding: 0; }
+.hourPicker .steps { display: flex; align-items: center; gap: 4px; }
+.hourPicker .steps strong { min-width: 15ch; padding: 0 8px; text-align: center; font-size: 15.5px; font-weight: 600; }
+.round.play { background: var(--encre); color: var(--nuit); border-color: var(--encre); font-size: 11px; margin-left: 8px; }
+.round.play:hover { background: var(--sourdine); }
+.hourPicker .chips { justify-content: flex-start; }
+
+/* The house panel */
+.pHead { gap: 10px; }
+.pHead h2 { margin-right: auto; }
+.pHead .link { font-size: 13px; }
+.pClose, #edit { display: none; }
+.control.choice { grid-template-columns: 1fr; gap: 5px; }
+.control.choice .segment { display: flex; }
+.control.choice .segment button { flex: 1; padding: 5px 4px; font-size: 13px; white-space: normal; line-height: 1.2; }
+#panel small.real { font-size: 12px; color: var(--sourdine); font-variant-numeric: tabular-nums; }
+.door { font-size: 13.5px; color: var(--sourdine); }
+#legal { max-width: 1280px; }
+#legal > p { max-width: 900px; }
+#legal .link { font-size: inherit; }
+
+/* What to change? */
 .levers { display: grid; gap: 14px; }
 .leverList { display: grid; gap: 10px; }
 .leverList li { display: grid; gap: 6px; justify-items: start; border: 1px solid var(--trait); border-radius: 6px; padding: 12px 14px; background: #fafbfc; }
 .leverHead { display: grid; gap: 1px; }
 .leverHead strong { font-size: 15.5px; font-weight: 600; }
-.leverHead small { color: var(--discret); font-size: 12.5px; }
+.leverHead small { color: var(--sourdine); font-size: 12.5px; }
 .leverBar { width: 100%; height: 6px; background: var(--trait-doux); }
 .leverBar i { display: block; height: 6px; min-width: 2px; }
 .leverBar i[data-way="down"] { background: var(--bien); }
@@ -68,13 +132,52 @@ body[data-level="1"] .gHead > span { font-size: 11.5px; color: var(--discret); }
 .leverList summary { cursor: pointer; }
 .leverList button { font-size: 13.5px; padding: 5px 11px; }
 
-/* The year strip only earns its place where a view explains an hour. */
-body[data-view="balance"] #timeline, body[data-view="compare"] #timeline { display: none; }
-#timeline { padding: 8px 20px 9px; }
-.strip canvas { height: 40px; }
-.playhead { height: 46px; }
-@media (max-height: 820px) {
-  .strip canvas { height: 30px; }
-  .playhead { height: 36px; }
-  .gauge > strong { margin: 2px 0 5px; }
+@media (max-width: 1240px) {
+  :root { --cote: 304px; }
+  #top .brand span { display: none; }
+  .houseGrid { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 28px; }
 }
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  body { overflow: auto; display: block; }
+  #app { display: block; }
+  #stage { overflow: visible; }
+  #top { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+  #top .brand svg { width: 23px; height: 23px; }
+  #top .brand strong { font-size: 17px; }
+  #top .tools { gap: 5px; justify-content: flex-start; }
+  #top .segment button, .quiet { font-size: 13px; padding: 6px 8px; }
+  #gauges { grid-auto-columns: minmax(118px, 1fr); overflow-x: auto; }
+  .gauge { padding: 9px 10px 10px; }
+  .gauge > strong { font-size: 21px; margin: 2px 0 6px; }
+  .gauge > strong small { font-size: 11.5px; }
+  .gHead .name { font-size: 13.5px; }
+  .intro { padding: 14px 14px 16px; }
+  .intro h2 { font-size: 17.5px; }
+  .intro p { font-size: 15px; }
+  #tabs { padding: 0 6px; flex-wrap: wrap; gap: 0; }
+  .tabList button { padding: 10px 9px 8px; }
+  .acts { padding: 6px 6px 8px; width: 100%; border-top: 1px solid var(--trait-doux); }
+  #alert { padding: 10px 14px; }
+  #notice { padding: 14px 14px 0; }
+  #view { padding: 18px 14px 8px; }
+  #view .plate { padding: 16px 12px; overflow-x: auto; }
+  .houseGrid, .hourGrid2, .energyGrid, .convert, .lines, .hourCols { grid-template-columns: minmax(0, 1fr); }
+  .chain li, .sRow { grid-template-columns: minmax(0, 1fr) minmax(34px, .7fr) auto; gap: 6px; }
+  .lossRow { grid-template-columns: minmax(0, 1fr) minmax(30px, .6fr) auto 40px; gap: 6px; }
+  .facts { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .facts dt, .facts dd { grid-row: auto; }
+  .facts dd { text-align: right; }
+  #legal { padding: 12px 14px 84px; }
+  .sheet { padding: 16px 14px 36px; }
+  /* The house controls become a sheet over the lower part of the screen; the three figures stay in sight above it. */
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 70vh; grid-template-columns: minmax(0, 1fr); border: 0; border-top: 1px solid var(--trait);
+    box-shadow: 0 -8px 28px rgb(23 32 43 / .16); transform: translateY(105%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
+  body[data-panel="open"] #panel { transform: none; visibility: visible; }
+  .pClose { display: inline-block; font-size: 13.5px; padding: 5px 11px; }
+  #edit { display: block; position: fixed; right: 14px; bottom: 14px; z-index: 19; padding: 11px 18px; box-shadow: 0 4px 14px rgb(23 32 43 / .22); }
+  body[data-panel="open"] #edit { display: none; }
+  body[data-panel="open"] .miniBar { position: fixed; transform: none; visibility: visible; z-index: 21; }
+}
+.real .link { font: inherit; }

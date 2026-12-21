@@ -7,8 +7,9 @@ import { sankey } from '../sankey.js'
 import { monthBars, legend } from '../charts.js'
 import { computed } from '../chrome.js'
 import { annex } from '../glossary.js'
+import { hourPicker } from '../timeline.js'
 
-let root
+let root, hourBox
 const posts = ['heating', 'cooling', 'ecs', 'lighting', 'ventilationAuxiliary', 'distributionAuxiliary', 'occupantMobility']
 const postNames = () => ({ heating: L('Chauffage', 'Heating'), cooling: L('Refroidissement', 'Cooling'), ecs: L('Eau chaude sanitaire', 'Domestic hot water'),
   lighting: L('Éclairage', 'Lighting'), ventilationAuxiliary: L('Auxiliaires de ventilation', 'Ventilation auxiliaries'),
@@ -68,7 +69,7 @@ function cepBar(report, reference) {
     const parts = perPost(measure)
     return h('div.cepRow', h('span.name', label), h('div.bbioBar', posts.filter(post => parts[post] > 0.05).map(post =>
       h('i', { style: { width: (100 * parts[post] / scale) + '%', background: uses[post] }, title: names[post] + ' · ' + n(parts[post], 1) + ' kWhep/m²' })),
-    max ? h('span.maxMark', { style: { left: (100 * max / scale) + '%' } }, h('b', 'max ' + n(max, 1))) : null,
+    max ? h('span.maxMark', { style: { left: (100 * max / scale) + '%' } }, h('b', L('plafond ', 'ceiling ') + n(max, 1))) : null,
     computed(before) ? h('span.refMark', { style: { left: (100 * before.value / scale) + '%' } }) : null), h('b', n(measure.value, 1)))
   }), legend(posts.filter(post => perPost(cep)[post] > 0.05).map(post => [uses[post], names[post]])))
 }
@@ -135,7 +136,7 @@ function draw() {
   const run = state.run, { report } = run
   const final = report.finalEnergy
   if (!computed(final)) {
-    fill(root, h('header.vHead', h('div', h('h1', L('Du besoin au Cep', 'From need to Cep')),
+    fill(root, h('header.vHead', h('div', h('h1', L('Du besoin à la consommation', 'From need to consumption')),
       h('p.lede', final?.status === 'unsupported' ? final.reasons.map(reason => reason.inputPaths.join(', ') + ' · ' + reason.message).join(' ') : final?.error?.message ?? L('Pas de calcul Th-C pour cette déclaration.', 'No Th-C calculation for this declaration.')))))
     return
   }
@@ -155,7 +156,7 @@ function draw() {
   const pv = a.photovoltaic
 
   fill(root,
-    h('header.vHead', h('div', h('h1', L('Du besoin au Cep', 'From need to Cep')),
+    h('header.vHead', h('div', h('h1', L('Du besoin à la consommation', 'From need to consumption')),
       h('p.lede', rich(L(`Le calcul [[thc|Th-C]] fait fonctionner les équipements déclarés, heure par heure. Pour livrer **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** de chaleur aux pièces et **${n(kwh(a.ecsWaterDemand), 0)} kWh** d’eau chaude aux robinets, la maison achète **${n(final.value, 0)} kWh** d’[[final|énergie finale]] par an${delta !== undefined ? ` (Δ ${signed(delta, 0)} par rapport à la référence)` : ''}.`,
         `The [[thc|Th-C]] calculation runs the declared equipment, hour by hour. To deliver **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** of heat to the rooms and **${n(kwh(a.ecsWaterDemand), 0)} kWh** of hot water to the taps, the house buys **${n(final.value, 0)} kWh** of [[final|final energy]] per year${delta !== undefined ? ` (Δ ${signed(delta, 0)} against the reference)` : ''}.`))))),
     h('section.plate', h('h2', L('Qui consomme quoi', 'Who uses what')),
@@ -189,8 +190,8 @@ function draw() {
         { label: L('Exportée vers le réseau', 'Exported to the grid'), value: kwh(pv.exported), colour: '#8a94a3' }]),
       p('La répartition est horaire ([[pv|autoconsommation]]) : un surplus de midi ne compense pas un achat du soir.', 'Allocation is hourly ([[pv|self-consumption]]): a midday surplus does not offset an evening purchase.', 'note')) : null,
     computed(report.cep) ? h('section.plate.wide', h('h2', L('De l’énergie finale à l’énergie primaire', 'From final to primary energy')),
-      p(`Les achats sont rapportés aux ${n(area, 0)} m² de SHAB, puis multipliés par un coefficient par vecteur. Le [[cepnr|Cep,nr]] compte le bois pour zéro.`,
-        `Purchases are divided by the ${n(area, 0)} m² of SHAB, then multiplied by a factor per carrier. [[cepnr|Cep,nr]] counts wood as zero.`, 'note'),
+      p(`L’[[cep|énergie primaire]] compte aussi ce qu’il a fallu dépenser pour produire et acheminer l’énergie achetée. Les achats sont rapportés aux ${n(area, 0)} m² de [[shab|surface habitable]], puis multipliés par un coefficient par énergie : **${n(report.cep.detail.byCarrier.electricity?.factor, 1)}** pour l’électricité. Le [[cepnr|Cep,nr]] compte le bois pour zéro.`,
+        `[[cep|Primary energy]] also counts what it took to produce and deliver the energy bought. Purchases are divided by the ${n(area, 0)} m² of [[shab|living area]], then multiplied by a factor per carrier: **${n(report.cep.detail.byCarrier.electricity?.factor, 1)}** for electricity. [[cepnr|Cep,nr]] counts wood as zero.`, 'note'),
       cepBar(report, reference),
       report.cep.detail.coolingForfait?.finalKwhPerM2 > 0 ? p(`Le refroidissement affiché n’est pas consommé : c’est le [[forfait|forfait]] de ${n(report.cep.detail.coolingForfait.finalKwhPerM2, 2)} kWh/m² ajouté parce que les DH dépassent 350 °C·h.`,
         `The cooling shown is not consumed: it is the ${n(report.cep.detail.coolingForfait.finalKwhPerM2, 2)} kWh/m² [[forfait|allowance]] added because DH exceeds 350 °C·h.`, 'note') : null,
@@ -199,8 +200,14 @@ function draw() {
     stacks.length ? h('section.plate.wide', h('h2', L('Les achats, mois par mois', 'Purchases, month by month')),
       monthBars({ stacks, reference: reference ? reference.months.map(item => item.finalEnergy.importedKWh) : undefined, unit: 'kWh', label: L('Énergie achetée par usage et par mois', 'Purchased energy per use and month') }),
       legend(stacks.map(stack => [stack.colour, stack.label]))) : null,
-    h('section.plate.wide', h('h2', L('L’heure choisie, côté équipements', 'The selected hour, equipment side')), hourBlock(observation()?.energy)))
+    h('section.plate.wide.lv2', h('h2', L('L’heure choisie, côté équipements', 'The selected hour, equipment side')), hourPicker('energy'), hourBox))
 }
 
-export function render(target) { root = target; draw() }
-export function hour() { draw() }
+export function render(target) {
+  root = target
+  hourBox = h('div')
+  draw()
+  hour()
+}
+// Only the hour section follows the selected hour: the annual figures above stay in place.
+export function hour() { if (state.level > 1) hourBox?.replaceChildren(hourBlock(observation()?.energy)) }

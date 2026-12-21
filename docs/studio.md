@@ -2,9 +2,9 @@
 
 Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
 
-The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose, and the opening card says why. Take the tour, ask **Que changer ? · What to change?**, or go straight to the house. The **Guide** menu in the header holds the tour, the experiments, the search for what to change, saved studies and the glossary.
+The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose, and the opening card says why. Ask **Que changer ? · What to change?**, run an experiment, or change the house yourself in the panel. Once the house has been changed, the card gives way and the same two actions sit at the right of the view tabs.
 
-Select an indicator to inspect its calculation. For example, open Bbio to see the weighted needs and DH to explore overheating episodes. Select the weather label to check the source, assumptions and validation limits.
+Select an indicator to inspect its calculation: Bbio opens the weighted needs, DH the overheating episodes. **Origine des résultats et limites connues · Where the results come from and known limits**, at the foot of the page, gives the weather source, the assumptions and the validation limits.
 
 ## How the page is organised
 
@@ -12,38 +12,41 @@ The house is recalculated in a web worker a moment after each change. There is n
 
 | Area | What it holds |
 | --- | --- |
-| Indicator strip | Bbio, DH, Cep, Cep,nr and annual final energy. At the Discover level they carry plain names (fabric need, summer discomfort, primary energy, energy bought) with the acronym beside them, and Cep,nr is left out. Once the strip scrolls away, one compact line keeps the figures in sight. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. With a pinned reference, a dot marks the earlier value and the difference is printed. |
-| Left rail | House, year, balance, hour, summer, energy and comparison. |
-| Right panel | The declaration: geometry, equipment, envelope, shape and windows, weather, reference and downloads. At the Discover level the envelope is set with named steps (wall insulation: low, usual, high, very high). From the Design level up it is set with U-values and permeability. |
-| Bottom strip | The whole year as a 365 × 24 carpet of outdoor temperature or needs. Click or drag to choose an hour. The play button advances hour by hour. Shortcuts jump to the peak of heating, cooling or discomfort, and from the Design level up to the peak of grid purchase, hot water draw, tank charge or heat pump use. The strip is hidden in the balance and comparison views, which do not use an hour. |
+| Indicators | Bbio, DH and Cep, each with a plain name, its regulatory acronym, its unit and its ceiling. The Method level adds Cep,nr and the annual final energy. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. Once the tiles scroll away, one compact line keeps the figures in sight. After a change, a dot marks the earlier value and the difference is printed. |
+| Tabs | The house, the balance, summer, energy and the year. The Method level adds the hour. |
+| Right panel | The house: example, equipment, insulation and construction, shape and windows. On a phone it opens from **Modifier la maison · Change the house**. |
 
-### Three reading levels
+Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Régler en valeurs physiques · Set physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
+
+The first change made by hand keeps the previous house as the reference for the differences. **Comparer à partir d’ici · Compare from here** in the panel moves the reference to the current house. **Tout réinitialiser · Reset everything** returns to the opening house.
+
+### Two reading levels
 
 | Level | Reader | What is shown |
 | --- | --- | --- |
-| **Découvrir** · Discover | An architect or client meeting the indicators for the first time | Pictures, plain sentences and the headline numbers |
-| **Concevoir** · Design | A designer comparing options | Adds breakdowns per element, signed balances, monthly charts and the tables behind each figure |
-| **Méthode** · Method | A thermal engineer studying Th-BCE 2020 | Adds the equations with the numbers of the selected hour, conductances, residuals, page references to the annexes and the raw records |
+| **Essentiel** · Essentials | An architect or client meeting the indicators for the first time | Pictures, plain sentences, the headline numbers, and the calculation behind each indicator one click away |
+| **Méthode** · Method | A designer or thermal engineer studying Th-BCE 2020 | Adds breakdowns per element, the tables behind each figure, the hour view, the equations with the numbers of the selected hour, conductances, residuals, page references to the annexes and the raw records |
 
-Below each view, a note says what the next levels add and switches to them. Dotted terms open a glossary entry. **Guide › Glossaire** lists all of them.
+Dotted terms open a short definition in place. **Glossaire · Glossary** in the header lists all of them.
 
 ### What to change?
 
-**Que changer ? · What to change?** tests about ten single changes on the current house: more insulation, triple glazing, a tighter or heavier construction, a smaller south window, more openable windows and, for the electric rectangle, shutters, heat recovery, a heat pump or photovoltaics. Each one reruns the whole year. The three with the largest effect on the indicator furthest above its ceiling come first, each with the indicators it worsens. **Essayer sur la maison · Try it on the house** applies the change and pins the earlier house as the reference. The search covers the example houses with the teaching weather.
+**Que changer ? · What to change?** tests about ten single changes on the current house: more insulation, triple glazing, a tighter or heavier construction, a smaller south window, more openable windows and, for the electric rectangle, shutters, heat recovery, a heat pump or photovoltaics. Each one reruns the whole year. The three with the largest effect on the indicator furthest above its ceiling come first, each with the physical values it changes and the indicators it worsens. **Essayer sur la maison · Try it on the house** applies the change and shows the measured result, with one button to undo it, one to keep it and one to look for the next change. The search covers the example houses with the teaching weather.
 
-## The seven views
+## The six views
 
-1. **La maison · The house.** An axonometric drawing coloured by heat lost per square metre. Drag to turn it. Select a wall or window in the drawing or list. For a window, choose **Hourly sun** and step through the 24-hour chart with the arrow keys. Switch between Th-B and Th-D to inspect solar gains, shutter state and actual opening when available. The list ranks losses for the heating season, the summer or the year, and shows which gains offset them. A diagram of the calculation chain links to the other views.
-2. **L’année · The year.** Any hourly series as a carpet: one column per day, one row per hour. Series are grouped by Th-B, Th-D and Th-C. With a pinned reference, the carpet can show the difference hour by hour.
-3. **Le bilan · The balance.** How the three needs are weighted into Bbio, how Bbio_max is modulated, and a flow diagram of the [annual heat budget](budget.md): gains on the left, losses on the right. Choose a month in the bar chart to redraw the flows for it.
-4. **L’heure · The hour.** The [three thermal nodes](method.md) of Th-B for the selected hour: air, surfaces and mass, with the power injected at each node and the heat exchanged with the outside. Arrows show the direction of heat and their thickness the power. The 24-hour chart compares the controlled temperature with the temperature the house would reach without equipment. At the method level the three balance equations are written with the hour’s numbers, and the hour can be [replayed](replay.md).
-5. **L’été · Summer.** Where DH sits against the 350 and 1,250 °C·h thresholds, the warm season day by day, and three days hour by hour with the counted excess shaded. Hours that cannot count are greyed. The view states what the cooling allowance adds to Cep.
-6. **L’énergie · Energy.** Carriers and regulated uses as a flow diagram, the chain from useful heat to purchased energy for heating and hot water, the allocation of PV production, the conversion to primary energy against Cep_max and Cep,nr_max, and the equipment record of the selected hour: generator demand, heat pump run time and COP, the four tank layers.
-7. **Comparer · Compare.** Inspect changes in the declarations, weighted needs, purchases and monthly results. Save up to six named runs for this session and choose one as a reference.
+1. **La maison · The house.** An axonometric drawing coloured by heat lost per square metre. Drag to turn it. Select a wall or window in the drawing or list. The list ranks losses for the heating season, the summer or the year, and shows which gains offset them. At the Method level, choose **Hourly sun** for a window and step through the 24-hour chart with the arrow keys, switch between Th-B and Th-D to inspect solar gains, shutter state and actual opening, and follow the diagram of the calculation chain to the other views.
+2. **Le bilan · The balance.** How the three needs are weighted into Bbio, how Bbio_max is modulated, and a flow diagram of the [annual heat budget](budget.md): gains on the left, losses on the right. Choose a month in the bar chart to redraw the flows for it.
+3. **L’été · Summer.** Where DH sits against the 350 and 1,250 °C·h thresholds, the warm season day by day, and three days hour by hour with the counted excess shaded. Hours that cannot count are greyed. The view states what the cooling allowance adds to Cep.
+4. **L’énergie · Energy.** Carriers and regulated uses as a flow diagram, the chain from useful heat to purchased energy for heating and hot water, the allocation of PV production, and the conversion to primary energy against Cep_max and Cep,nr_max. The Method level adds the conversion tables and the equipment record of the selected hour: generator demand, heat pump run time and COP, the four tank layers.
+5. **L’année · The year.** Any hourly series as a carpet: one column per day, one row per hour. Essentials offers the seven main series. Method offers all of them, grouped by Th-B, Th-D and Th-C. With a reference, the carpet can show the difference hour by hour. Click a cell to choose that hour.
+6. **L’heure · The hour** (Method). The [three thermal nodes](method.md) of Th-B for the selected hour: air, surfaces and mass, with the power injected at each node and the heat exchanged with the outside. Arrows show the direction of heat and their thickness the power. The 24-hour chart shows the legal day that contains the hour and compares the controlled temperature with the temperature the house would reach without equipment. The three balance equations are written with the hour’s numbers, and the hour can be [replayed](replay.md).
+
+The hour view and the hour block of the energy view carry the hour picker: step by an hour or a day, play the hours, or jump to the peak of heating, cooling or discomfort, and on the energy side to the peak of grid purchase, hot water draw or tank charge.
 
 ## Guided experiments
 
-**Expériences** opens thirteen short experiments. Predict what will happen or skip straight to the calculation. Each experiment pins a baseline, applies a change and shows the measured difference. Open the comparison or keep editing the house.
+**Expériences** opens thirteen short experiments. Predict what will happen or skip straight to the calculation. An experiment runs on its own starting house: yours is set aside, and the result offers **Revenir à ma maison · Back to my house** or **Garder cette maison · Keep this house**. The result states the measured difference, says whether the prediction held and points to the view that explains it.
 
 | Experiment | Change | What it shows |
 | --- | --- | --- |
@@ -65,19 +68,19 @@ A difference between two equipment packages combines every difference between th
 
 ## Compare two runs
 
-Choose **Épingler comme référence · Pin as reference**, then change the declaration. Differences are current minus reference. They appear on the indicator strip, in the monthly charts, on the flow diagrams and, in the year view, hour by hour. A measure missing from either run has no difference: a shell has no DH or Cep.
+Change the house: the run before your first change becomes the reference. Choose **Comparer à partir d’ici · Compare from here** to restart from the current house. Differences are current minus reference. They appear on the indicators, in the monthly charts, on the flow diagrams and, in the year view, hour by hour. A measure missing from either run has no difference: a shell has no DH or Cep.
 
 ## Save or share a study
 
-**Studies** saves the current inputs, pinned reference, language, reading level, view and hour. Opening the study recalculates both runs. Other named runs stay in the current session.
+**Enregistrer, rouvrir ou partager cette étude · Save, reopen or share this study**, at the foot of the panel, saves the current inputs, reference, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
 
 For built-in examples with synthetic weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
 
-To compare climates, pin a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
+To compare climates, set the reference on a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
 
 ## Study an envelope before choosing equipment
 
-Choose **Enveloppe seule · Shell only** under geometry. This 76 m² SHAB rectangle uses `exampleShell()`. Th-B applies conventional controls without requiring a ventilation product, a heating system or a permit date. The summer and energy views explain that there is nothing to show.
+Choose **Régler en valeurs physiques · Set physical values**, then **Enveloppe seule · Shell only** in the house list. The summer and energy tabs are disabled for a shell. This 76 m² SHAB rectangle uses `exampleShell()`. Th-B applies conventional controls without requiring a ventilation product, a heating system or a permit date.
 
 Enter a permit filing date to obtain a Bbio ceiling for the teaching shell, or supply [a Bbio filing](shell.md#add-a-bbio-ceiling) in custom JSON.
 
@@ -87,15 +90,15 @@ Changing the width keeps the rectangular 80 m² interior floor area. The studio 
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings, and can be rotated. The [heated gable and unheated attic](pitched.md) have two storeys. Drawn houses keep the electric panels.
 
-**JSON personnalisé · Custom JSON** starts from the current declaration. Edit the copy or load a complete `House`, `Drawing`, `Shell` or `ShellDrawing` file. The compiler checks the whole input and reports the first problem. All example constructions and edited U-values are hypotheses for study.
+**JSON personnalisé · Custom JSON**, in the same list, starts from the current declaration. Edit the copy or load a complete `House`, `Drawing`, `Shell` or `ShellDrawing` file. The compiler checks the whole input and reports the first problem. All example constructions and edited U-values are hypotheses for study.
 
 ## Weather and records
 
-The site belongs to the house. The synthetic teaching years need no file. To use your own weather, choose CSV files under weather: the raw Th-BC file, and for an equipped house the Th-D file as well. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
+The site belongs to the house. The synthetic teaching years need no file. To use your own weather, switch to physical values and choose CSV files under weather: the raw Th-BC file, and for an equipped house the Th-D file as well. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
 The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. The Method level adds the UTC hour and the row number. The year carpet keeps its rows in UTC.
 
-The panel offers three downloads: the declaration, the annual report with the pinned comparison, and the records of the selected hour. They omit the weather files. Reloading without a study link clears the results and the reference.
+The studies drawer offers three downloads: the declaration, the annual report with the comparison, and the records of the selected hour. They omit the weather files. Reloading without a study link clears the results and the reference.
 
 ## Fonts
 

@@ -1,37 +1,45 @@
 // The house on the right: every control reruns the year a moment after it changes.
-import { h, el, download } from './dom.js'
+import { h, el } from './dom.js'
 import { L, n, rich } from './i18n.js'
-import { state, on, emit, setInput, setInputs, setView, setLevel, runNow, pin, unpin, observation } from './store.js'
+import { state, emit, setInput, setInputs, setReference, runNow, pin } from './store.js'
 import { compare } from '../../dist/index.js'
 import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText } from './model.js'
+import { openDrawer, renderStatus } from './chrome.js'
+
+// Named steps by default. The same controls as physical quantities are one click away, at any level.
+let fine = false
+const uUnit = 'W/(m²·K)'
 
 const inertiaNames = () => [L('très légère', 'very light'), L('légère', 'light'), L('moyenne', 'medium'), L('lourde', 'heavy'), L('très lourde', 'very heavy')]
 
-function slider(key, label, { min, max, step, unit = '', digits = 2, term, show, hint }) {
+function slider(key, label, { min, max, step, unit = '', digits = 2, term, show, hint, real }) {
   const value = state.inputs[key]
   const output = h('output', show ? show(value) : n(value, digits) + (unit ? ' ' + unit : ''))
   const range = h('input', { type: 'range', min, max, step, value, id: 'in-' + key, 'aria-describedby': hint ? 'hint-' + key : undefined,
     oninput: event => {
       const next = event.target.valueAsNumber
       output.textContent = show ? show(next) : n(next, digits) + (unit ? ' ' + unit : '')
+      if (real) actual.textContent = L('Valeur calculée : ', 'Value used: ') + real(next)
       row.dataset.changed = String(next !== defaults[key])
       setInput(key, next)
     } })
+  const actual = real ? h('small.real', L('Valeur calculée : ', 'Value used: ') + real(value)) : null
   const row = h('div.control', { 'data-changed': String(value !== defaults[key]) },
     h('label', { for: 'in-' + key }, term ? h('button.term', { type: 'button', 'data-term': term }, label) : label),
-    output, range, hint ? h('small', { id: 'hint-' + key }, hint) : null)
+    output, range, actual, hint ? h('small', { id: 'hint-' + key }, hint) : null)
   return row
 }
 
-/** A few named steps in place of a physical quantity: the newcomer's version of a slider. */
-function choice(key, label, options) {
+/** A few named steps in place of a physical quantity. The value the calculation uses is printed under the choice. */
+function choice(key, label, options, real) {
   const value = state.inputs[key]
   const known = options.some(([step]) => Math.abs(step - value) < 1e-9)
   return h('div.control.choice', { 'data-changed': String(value !== defaults[key]) },
     h('label', label),
     h('div.segment', { role: 'group', 'aria-label': label }, options.map(([step, name]) =>
-      h('button', { type: 'button', 'aria-pressed': String(Math.abs(step - value) < 1e-9), onclick: () => { setInput(key, step); renderPanel() } }, name)),
-    known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))))
+      h('button', { type: 'button', title: real(step), 'aria-pressed': String(Math.abs(step - value) < 1e-9), onclick: () => { setInput(key, step); renderPanel() } }, name)),
+    known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))),
+    h('small.real', L('Valeur calculée : ', 'Value used: ') + real(value)))
 }
 
 export function renderPanel() {
@@ -40,6 +48,7 @@ export function renderPanel() {
   const type = inputs.example
   const custom = type === 'custom', shell = type === 'shell', drawn = isDrawn(type), section = isSection(type)
   const catalogue = systems()
+  const precise = state.level > 1 || fine
 
   const houseSelect = h('select', { id: 'in-example', onchange: event => {
     const next = event.target.value
@@ -51,11 +60,19 @@ export function renderPanel() {
     patch.bay = defaults.bay
     setInputs(patch)
     renderPanel()
-  } }, houses().map(([value, label, note]) => h('option', { value, selected: value === type }, label + ' · ' + note)))
+  } }, houses().filter(([value]) => precise || value === type || (value !== 'shell' && value !== 'custom'))
+    .map(([value, label, note]) => h('option', { value, selected: value === type }, label + ' · ' + note)))
 
-  const blocks = [h('div.pHead', h('h2', L('La maison étudiée', 'The house under study')),
-    h('button.link', { type: 'button', onclick: () => { state.lesson = undefined; setInputs({ ...defaults }); renderPanel() } }, L('Réinitialiser', 'Reset'))),
-  h('div.field', h('label', { for: 'in-example' }, L('Géométrie', 'Geometry')), houseSelect)]
+  const reset = () => {
+    state.lesson = undefined
+    fine = false
+    setReference(undefined)
+    setInputs({ ...defaults }, true)
+  }
+  const blocks = [h('div.pHead', h('h2', L('La maison', 'The house')),
+    h('button.link', { type: 'button', onclick: reset }, L('Tout réinitialiser', 'Reset everything')),
+    h('button.ghost.pClose', { type: 'button', onclick: () => { document.body.dataset.panel = '' } }, L('Voir le résultat', 'See the result'))),
+  h('div.field', h('label', { for: 'in-example' }, L('Maison', 'House')), houseSelect)]
 
   if (custom) {
     const area = h('textarea', { rows: 14, spellcheck: false, value: inputs.json, 'aria-label': L('Déclaration modifiable', 'Editable declaration'),
@@ -74,21 +91,25 @@ export function renderPanel() {
       blocks.push(h('div.field', h('label', { for: 'in-system' }, L('Équipements', 'Equipment')),
         h('select', { id: 'in-system', disabled: drawn, onchange: event => { setInput('system', event.target.value); renderPanel() } },
           systemKeys.map(key => h('option', { value: key, selected: key === inputs.system }, catalogue[key][0]))),
-        h('small', drawn ? L('Les maisons dessinées gardent les panneaux électriques.', 'Drawn houses keep the electric panels.') : catalogue[inputs.system][1])))
+        h('small', drawn ? L('Les maisons dessinées gardent les panneaux électriques.', 'Drawn houses keep the electric panels.') : catalogue[inputs.system][1]),
+        // A package stands for a whole declaration: say where every declared value can be read.
+        h('small.real', L('Valeurs calculées : ', 'Values used: '), h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('exporter la déclaration complète', 'export the full declaration')))))
     } else {
       blocks.push(h('div.field', h('label', { for: 'in-filing' }, L('Date de dépôt du permis · facultatif', 'Permit filing date · optional')),
         h('input', { id: 'in-filing', type: 'date', min: '2022-01-01', value: inputs.filing, onchange: event => setInput('filing', event.target.value) }),
         h('small', rich(L('Une date fixe l’édition du [[bbiomax|Bbio_max]]. Sans date, seuls les besoins sont calculés.', 'A date selects the [[bbiomax|Bbio_max]] edition. Without one, only the needs are computed.')))))
     }
 
-    const plain = state.level === 1
-    if (plain) {
+    const u = value => 'U = ' + n(value, 2) + ' ' + uUnit
+    const inertiaClass = L('Classe d’inertie quotidienne', 'Daily inertia class')
+    if (!precise) {
       blocks.push(h('h3', L('Isolation et construction', 'Insulation and construction')),
-        choice('wall', L('Isolation des murs', 'Wall insulation'), [[0.36, L('faible', 'low')], [0.23, L('courante', 'usual')], [0.15, L('renforcée', 'high')], [0.1, L('très forte', 'very high')]]),
-        choice('roof', type === 'attic' ? L('Isolation du plafond', 'Ceiling insulation') : L('Isolation de la toiture', 'Roof insulation'), [[0.25, L('faible', 'low')], [0.16, L('courante', 'usual')], [0.11, L('renforcée', 'high')], [0.08, L('très forte', 'very high')]]),
-        choice('glass', L('Vitrage', 'Glazing'), [[1.8, L('double ancien', 'older double')], [1.35, L('double', 'double')], [0.9, L('triple', 'triple')]]),
-        choice('q4', L('Étanchéité à l’air', 'Airtightness'), [[1, L('ordinaire', 'ordinary')], [0.5, L('soignée', 'careful')], [0.3, L('très soignée', 'very careful')]]),
-        slider('inertia', L('Poids de la construction', 'Weight of the construction'), { min: 1, max: 5, step: 1, term: 'inertia', show: value => inertiaNames()[value - 1] }),
+        choice('wall', L('Isolation des murs', 'Wall insulation'), [[0.36, L('faible', 'low')], [0.23, L('courante', 'usual')], [0.15, L('renforcée', 'high')], [0.1, L('très forte', 'very high')]], u),
+        choice('roof', type === 'attic' ? L('Isolation du plafond', 'Ceiling insulation') : L('Isolation de la toiture', 'Roof insulation'), [[0.25, L('faible', 'low')], [0.16, L('courante', 'usual')], [0.11, L('renforcée', 'high')], [0.08, L('très forte', 'very high')]], u),
+        choice('glass', L('Vitrage', 'Glazing'), [[1.8, L('double ancien', 'older double')], [1.35, L('double', 'double')], [0.9, L('triple', 'triple')]], value => 'Uw = ' + n(value, 2) + ' ' + uUnit),
+        choice('q4', L('Étanchéité à l’air', 'Airtightness'), [[1, L('ordinaire', 'ordinary')], [0.5, L('soignée', 'careful')], [0.3, L('très soignée', 'very careful')]], value => 'Q4Pa-surf = ' + n(value, 2) + ' m³/(h·m²)'),
+        slider('inertia', L('Poids de la construction', 'Weight of the construction'), { min: 1, max: 5, step: 1, term: 'inertia',
+          show: value => inertiaNames()[value - 1], real: value => inertiaClass.toLowerCase() + ' ' + value + L(' sur 5', ' of 5') }),
         h('h3', L('Forme et fenêtres', 'Shape and windows')))
       if (!drawn) blocks.push(slider('width', L('Largeur de la maison', 'Width of the house'), { min: 6, max: 16, step: 0.5, unit: 'm', digits: 1,
         show: value => n(value, 1) + ' × ' + n(80 / value, 2) + ' m' }))
@@ -104,7 +125,7 @@ export function renderPanel() {
           hint: inputs.protectedU > inputs.glass ? L('Supérieur au U nu : fermer le volet augmentera les pertes.', 'Above the bare U: closing the shutter will raise losses.') : undefined }))
       blocks.push(
         slider('q4', L('Perméabilité à l’air', 'Air permeability'), { min: 0.1, max: 1.7, step: 0.05, unit: 'm³/(h·m²)', term: 'q4' }),
-        slider('inertia', L('Inertie quotidienne', 'Daily inertia'), { min: 1, max: 5, step: 1, term: 'inertia', show: value => inertiaNames()[value - 1] }),
+        slider('inertia', inertiaClass, { min: 1, max: 5, step: 1, term: 'inertia', show: value => value + ' / 5 · ' + inertiaNames()[value - 1] }),
         h('h3', L('Forme et baies', 'Shape and windows')))
       if (!drawn) blocks.push(slider('width', L('Largeur du plan', 'Plan width'), { min: 6, max: 16, step: 0.5, unit: 'm', digits: 1,
         show: value => n(value, 1) + ' × ' + n(80 / value, 2) + ' m', hint: L('La surface intérieure reste de 80 m².', 'Interior floor area stays at 80 m².') }))
@@ -119,12 +140,11 @@ export function renderPanel() {
   const fileInput = (key, label) => h('label', label, h('input', { type: 'file', accept: '.csv,text/csv',
     onchange: event => { state.files[key] = event.target.files[0]; emit('inputs', key); runNow() } }),
   state.files[key] ? h('small', state.files[key].name) : null)
-  if (state.level === 1 && inputs.climate === 'synthetic') {
-    blocks.push(h('h3', L('Aller plus loin', 'Going further')),
-      h('p.door', L('Valeurs U, perméabilité, fichiers météo et JSON : ', 'U-values, permeability, weather files and JSON: '),
-        h('button.link', { type: 'button', onclick: () => setLevel(2) }, L('afficher les réglages détaillés', 'show detailed settings'))),
-      h('small#site'))
+  if (!precise) {
+    blocks.push(h('p.door', h('button.link', { type: 'button', onclick: () => { fine = true; renderPanel() } }, L('Régler en valeurs physiques', 'Set physical values')),
+      L(' : U, perméabilité, météo, déclaration JSON.', ': U-values, permeability, weather, JSON declaration.')))
   } else {
+    if (state.level === 1) blocks.push(h('p.door', h('button.link', { type: 'button', onclick: () => { fine = false; renderPanel() } }, L('Revenir aux réglages simples', 'Back to the simple settings'))))
     blocks.push(h('h3', L('Météo', 'Weather')),
       h('div.field', h('select', { 'aria-label': L('Météo', 'Weather'), onchange: event => { setInput('climate', event.target.value); renderPanel() } },
         h('option', { value: 'synthetic', selected: inputs.climate === 'synthetic' }, L('Années synthétiques d’étude', 'Synthetic teaching years')),
@@ -133,7 +153,8 @@ export function renderPanel() {
         h('small', L('Fichiers bruts de 8 760 heures pour la zone déclarée. Ils ne quittent pas cet appareil.', 'Raw 8,760-hour files for the declared zone. They never leave this device.'))) : null,
       h('small#site')))
   }
-  blocks.push(h('div#refBox'), h('div#exports'), h('p#status', { role: 'status' }), h('p#error', { role: 'alert' }))
+  blocks.push(h('div#refBox'), h('p#error', { role: 'alert' }),
+    h('p.door', h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('Enregistrer, rouvrir ou partager cette étude', 'Save, reopen or share this study'))))
   root.replaceChildren(...blocks)
   renderRunBits()
 }
@@ -143,49 +164,22 @@ function identity(run) {
   if (inputs.example === 'custom') return 'JSON · ' + run.house.id
   const house = houses().find(([key]) => key === inputs.example)[1]
   const system = run.shell ? '' : ' · ' + systems()[inputs.system][0]
-  return house + system + ' · U ' + n(inputs.wall, 2) + ' / ' + n(inputs.roof, 2) + ' / ' + n(inputs.glass, 2)
+  return house + system + ' · U ' + n(inputs.wall, 2) + ' / ' + n(inputs.roof, 2) + ' / ' + n(inputs.glass, 2) + ' ' + uUnit
 }
 
 /** Parts of the panel that follow the run rather than the controls. */
 export function renderRunBits() {
   if (!el('refBox')) return
   const run = state.run, reference = state.reference
-  try { el('site').textContent = siteText(declare(state.inputs).site) } catch { el('site').textContent = '' }
-  const box = [h('h3', L('Comparer', 'Compare'))]
-  if (reference) {
-    const notes = run && reference !== run ? compare(reference.report, run.report).notes : []
-    box.push(h('p.refLine', h('i'), L('Référence · ', 'Reference · ') + identity(reference)),
-      reference === run ? h('small', L('Changez un réglage : chaque vue affichera l’écart avec cette référence.', 'Change a setting: every view will show the difference from this reference.')) : null,
-      ...notes.map(note => h('small.warn', note)),
-      h('div.row', h('button', { type: 'button', disabled: !run || reference === run, onclick: pin }, L('Remplacer par l’actuelle', 'Replace with current')),
-        h('button', { type: 'button', onclick: unpin }, L('Retirer', 'Unpin'))))
-  } else {
-    box.push(h('button.primary', { type: 'button', disabled: !run, onclick: pin }, L('Épingler comme référence', 'Pin as reference')),
-      h('small', L('Épinglez, puis changez une seule chose.', 'Pin, then change one thing.')))
+  const site = el('site')
+  if (site) try { site.textContent = L('Site : ', 'Site: ') + siteText(declare(state.inputs).site) } catch { site.textContent = '' }
+  const box = []
+  if (reference && run && reference !== run) {
+    box.push(h('h3', L('Comparaison', 'Comparison')),
+      h('p.refLine', h('i'), L('Les écarts Δ se mesurent depuis : ', 'Differences Δ are measured from: ') + identity(reference)),
+      ...compare(reference.report, run.report).notes.map(note => h('small.warn', note)),
+      h('div.row', h('button', { type: 'button', onclick: pin }, L('Comparer à partir d’ici', 'Compare from here'))))
   }
-  if (reference) box.push(h('button.link', { type: 'button', onclick: () => setView('compare') }, L('Comparer les variantes →', 'Compare designs →')))
-  el('refBox').replaceChildren(...box.filter(item => item != null))
-  el('exports').replaceChildren(h('h3', L('Enregistrer', 'Save')), h('div.row',
-    h('button', { type: 'button', onclick: () => { try { download('house', declare(state.inputs)) } catch (error) { state.error = error.message; renderStatus() } } }, L('Déclaration', 'Declaration')),
-    h('button', { type: 'button', disabled: !run, onclick: () => download('annual-study', {
-      house: run.house, report: run.report,
-      ...(reference && reference !== run ? { reference: { house: reference.house, report: reference.report }, changes: compare(reference.report, run.report) } : {}) }) },
-    L('Rapport annuel', 'Annual report')),
-    h('button', { type: 'button', disabled: !run || !observation(), onclick: () => download('utc-hour-' + state.hour, {
-      study: run.report.id, climate: run.report.climate, ...observation() }) }, L('Heure choisie', 'Selected hour'))),
-  h('small', L('Les exports gardent les valeurs non arrondies et omettent les fichiers météo.', 'Exports keep unrounded values and omit the weather files.')))
+  el('refBox').replaceChildren(...box)
   renderStatus()
 }
-
-export function renderStatus() {
-  if (!el('status')) return
-  el('error').textContent = state.error
-  el('status').textContent = state.error ? '' : state.busy
-    ? L('Calcul de l’année', 'Running the year') + (state.phase ? ' · ' + state.phase : '') + ' · ' + Math.round(100 * state.progress) + ' %'
-    : state.run ? L('Année calculée. Les réglages relancent le calcul.', 'Year computed. Any setting reruns it.') : ''
-  const pulse = el('pulse')
-  pulse.dataset.busy = String(state.busy)
-  pulse.firstChild.style.width = (state.busy ? Math.max(4, 100 * state.progress) : 0) + '%'
-}
-on('progress', renderStatus)
-on('error', renderStatus)

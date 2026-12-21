@@ -6,7 +6,7 @@ import { state, setView, observation, dayRows, selectHour } from '../store.js'
 import { massing } from '../model.js'
 import { drawHouse, measure } from '../house3d.js'
 import { heat, css, diverging } from '../color.js'
-import { tally, periods, over } from '../budget.js'
+import { tally, periods, over, partName } from '../budget.js'
 import { computed } from '../chrome.js'
 
 let azimuth = -34, period = 'winter', root, selected, updateHour
@@ -87,10 +87,11 @@ function facts(item, row) {
   const periodLabel = periods().find(([id]) => id === period)[1]
   const summary = h('dl.partFacts',
     fact(wall ? L('Surface opaque', 'Opaque area') : L('Surface', 'Area'), n(item.areaM2, 2) + ' m²'),
-    fact('Th-B · ' + periodLabel, quantity(item.kWh, 'kWh')),
+    fact(L('Pertes · ', 'Losses · ') + periodLabel.toLowerCase(), quantity(item.kWh, 'kWh')),
     item.u !== undefined && fact(item.protectedU !== undefined ? L('U sans volet', 'U without shutter') : 'U', n(item.u, 2) + ' W/(m²·K)'),
     item.protectedU !== undefined && fact(L('U volet fermé', 'U with shutter'), n(item.protectedU, 2) + ' W/(m²·K)'))
   if (item.grouped) summary.append(fact(L('Pertes', 'Losses'), L('Groupées', 'Grouped')))
+  if (state.level === 1) return [summary]
   if (!item.bays?.length) return [summary, h('p.hint', wall
     ? L('Ce mur ne comporte aucune baie.', 'This wall has no windows.')
     : L('Le bilan donne les pertes de cette paroi pour toute la période.', 'The budget gives losses for this surface over the whole period.'))]
@@ -117,6 +118,7 @@ function explorer(data, run, highlight) {
   const { items, shape, lookup } = data
   if (!lookup(selected)) selected = (items.find(item => item.group === 'windows') ?? items[0]).id
   if (!run.curves.comfort) mode = 'bbio'
+  if (state.level === 1) layer = 'loss'
 
   const legend = h('div.ramp')
   const details = h('div.partReadings')
@@ -124,10 +126,10 @@ function explorer(data, run, highlight) {
   const note = h('p.hint')
   const picker = h('select', { 'aria-label': L('Élément de la maison', 'House element'),
     onchange: event => choose(event.target.value, true) }, items.map(item => h('option', { value: item.id }, item.label)))
-  const layers = h('div.segment.small', { role: 'group', 'aria-label': L('Couleur des surfaces', 'Surface colours') },
+  const layers = h('div.segment.small.lv2', { role: 'group', 'aria-label': L('Couleur des surfaces', 'Surface colours') },
     [['loss', L('Pertes · période', 'Period loss')], ['sun', L('Soleil · heure', 'Hourly sun')]].map(([key, title]) =>
       h('button', { type: 'button', value: key, onclick: () => { layer = key; refresh() } }, title)))
-  const modes = h('div.segment.small', { role: 'group', 'aria-label': L('Calcul horaire', 'Hourly calculation') },
+  const modes = h('div.segment.small.lv2', { role: 'group', 'aria-label': L('Calcul horaire', 'Hourly calculation') },
     ['bbio', 'comfort'].filter(key => run.curves[key]).map(key =>
       h('button', { type: 'button', value: key, onclick: () => { mode = key; refresh() } }, key === 'bbio' ? 'Th-B' : 'Th-D')))
   const values = items.map(density).filter(Number.isFinite)
@@ -181,14 +183,14 @@ function explorer(data, run, highlight) {
     } }, h('i')))
   const strip = h('div.sunStrip', { role: 'group', 'aria-label': L('Puissance solaire transmise en 24 heures', 'Transmitted solar power over 24 hours') }, bars)
   const peakLabel = h('b')
-  const daily = h('div.sunDay', h('div.sunCaption', L('Soleil transmis · 24 h', 'Transmitted sun · 24 h'), peakLabel), strip, h('div.sunAxis', h('span', '00'), h('span', '06'), h('span', '12'), h('span', '18'), h('span', '24')))
+  const daily = h('div.sunDay.lv2', h('div.sunCaption', L('Soleil transmis · 24 h', 'Transmitted sun · 24 h'), peakLabel), strip, h('div.sunAxis', h('span', '00'), h('span', '06'), h('span', '12'), h('span', '18'), h('span', '24')))
   const block = h('section.plate.inspector',
     h('div.inspectTools', layers, h('div.inspectTurn', turn(-30, L('Tourner à gauche', 'Turn left')), turn(30, L('Tourner à droite', 'Turn right')))),
     h('div.houseFigure', drawing.svg, legend, note),
-    h('div.inspectPicker', picker, modes), h('div.inspectClock', clock),
+    h('div.inspectPicker', picker, modes), h('div.inspectClock.lv2', clock),
     details, daily,
-    h('p.hint', L('Cliquez sur une paroi ou faites glisser la maison pour la tourner.', 'Select a surface or drag the house to rotate.'),
-      shape.schematic ? L(' Les baies sont schématiques. Seules leur surface et leur façade sont déclarées.', ' Windows are schematic. Only area and façade are declared.') : null))
+    h('p.hint', L('Cliquez sur une paroi. Faites glisser la maison pour la tourner.', 'Select a surface. Drag the house to turn it.'),
+      shape.schematic ? h('span.lv2', L(' Les baies sont schématiques. Seules leur surface et leur façade sont déclarées.', ' Windows are schematic. Only area and façade are declared.')) : null))
 
   function refresh() {
     tooltip()
@@ -213,7 +215,7 @@ function explorer(data, run, highlight) {
     h('span', quantity(top, solar ? 'W' : 'kWh/m²')))
     note.textContent = solar
       ? L('Soleil transmis à cette heure. L’échelle suit le maximum du jour sur l’ensemble des baies.', 'Sun transmitted this hour. The scale uses the day’s peak across all windows.')
-      : L('Pertes nettes Th-B par m² sur la période. Le gris signale l’absence de détail individuel.', 'Net Th-B loss per m² over the period. Grey means there is no individual value.')
+      : L('Couleur : chaleur perdue par m² sur la période. En gris, pas de valeur propre à l’élément.', 'Colour: heat lost per m² over the period. Grey means no value of its own.')
     drawing.repaint()
     fill(details, ...facts(item, current))
     const series = rows?.map(row => transmitted(row, item))
@@ -307,7 +309,7 @@ function draw() {
     h('div.houseGrid',
       explorer(data, run, highlight),
       h('section.plate', h('h2', L('Les pertes, de la plus forte à la plus faible', 'Losses, largest first')), list,
-        reference ? h('p.hint', h('i.refTick.inline'), L('Le trait clair marque la référence épinglée.', 'The pale tick marks the pinned reference.')) : null,
+        reference ? h('p.hint', h('i.refTick.inline'), L('Le trait noir marque la maison de référence.', 'The black tick marks the reference house.')) : null,
         h('h2', period === 'summer' ? L('Ce qui chauffe la maison', 'What heats the house') : L('Ce qui les compense', 'What offsets them')), offset,
         h('p.note.lv2', rich(L('Les pertes des parois opaques sont réparties au prorata des conductances. Si le bilan regroupe les baies, la maison laisse leurs pertes individuelles en gris. La vue **Bilan** donne le détail signé.',
           'Opaque losses are allocated by conductance. Where the budget groups windows, individual losses stay grey. The **Balance** view shows signed values.'))))),
@@ -315,10 +317,8 @@ function draw() {
 }
 
 function lineLabel(line) {
-  const names = faceNames()
   if (line.bayIndex !== undefined) return L('baie ', 'bay ') + (line.bayIndex + 1)
-  const tail = (line.componentId ?? line.component).replace(/^.*?-part-/, '').replace(/^wall-/, '')
-  return tail.split(':').map(part => names[part] ?? part).join(' · ')
+  return partName(line.componentId ?? line.component)
 }
 
 /** The method as a map: what feeds each calculation and which indicator it produces. */
@@ -368,7 +368,7 @@ function pipeline(run) {
         L('achats × coefficient d’énergie', 'purchases × carrier factor')], 'energy', 'out'),
       s('text.pipeNote', { x: 892, y: 188 }, L('forfait', 'allowance')), s('text.pipeNote', { x: 892, y: 203 }, L('de froid', 'for cooling')))
   }
-  return h('section.plate.wide', h('h2', L('Le fil du calcul', 'The thread of the calculation')),
+  return h('section.plate.wide.lv2', h('h2', L('Le fil du calcul', 'The thread of the calculation')),
     p('Trois calculs horaires se succèdent sur la même maison. Chaque case ouvre la vue qui l’explique.',
       'Three hourly calculations follow one another on the same house. Each box opens the view that explains it.', 'note'), svg)
 }

@@ -10,9 +10,9 @@ export const defaults = Object.freeze({
 })
 
 export const houses = () => [
-  ['rectangle', L('Plain-pied rectangulaire', 'Single-storey rectangle'), L('76 m² SHAB, toit terrasse', '76 m² SHAB, flat roof')],
+  ['rectangle', L('Plain-pied rectangulaire', 'Single-storey rectangle'), L('76 m² habitables, toit terrasse', '76 m² living area, flat roof')],
   ['shell', L('Enveloppe seule', 'Shell only'), L('Bbio sans équipement', 'Bbio without equipment')],
-  ['drawing', L('Plan en L', 'L-shaped plan'), L('76 m² SHAB, baies positionnées', '76 m² SHAB, positioned bays')],
+  ['drawing', L('Plan en L', 'L-shaped plan'), L('76 m² habitables, baies positionnées', '76 m² living area, positioned windows')],
   ['pitched', L('Étage sous rampants', 'Heated gable'), L('2 niveaux, toiture chauffée', '2 storeys, heated roof space')],
   ['attic', L('Étage sous combles perdus', 'Unheated attic'), L('2 niveaux, plafond isolé', '2 storeys, insulated ceiling')],
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]

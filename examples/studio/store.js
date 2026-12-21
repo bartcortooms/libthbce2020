@@ -15,9 +15,12 @@ function remember(key, value) {
   try { localStorage.setItem('studio.' + key, JSON.stringify(value)) } catch { /* optional */ }
 }
 
-export const views = ['house', 'year', 'balance', 'hour', 'summer', 'energy', 'compare']
+export const views = ['house', 'balance', 'summer', 'energy', 'year', 'hour']
+// Study files and links written before the comparison view was removed still open.
+export const savedViews = [...views, 'compare']
 export const state = {
-  level: recall('level', 1, [1, 2, 3]),
+  // Two reading levels: 1 for the essentials, 3 for the method. Older studies may carry 2.
+  level: recall('level', 1, [1, 2, 3]) === 1 ? 1 : 3,
   view: 'house',
   inputs: { ...defaults },
   files: {},
@@ -144,15 +147,24 @@ export function schedule(delay = 280) {
   timer = setTimeout(runNow, delay)
 }
 
+// A change made by hand keeps the house as it was as the reference, so every figure can say
+// what the change did. During an experiment it marks the experiment's house as altered.
+function byHand() {
+  const lesson = state.lesson
+  if (lesson) Object.assign(lesson, { stage: 'done', touched: true })
+  else if (!state.reference && state.run) setReference(state.run)
+}
+
 export function setInput(key, value) {
   if (state.inputs[key] === value) return
-  state.lesson = undefined
+  byHand()
   state.inputs[key] = value
   emit('inputs', key)
   schedule(key === 'json' ? 900 : 280)
 }
+/** `immediate` marks a change made by the page itself: an experiment, a reset, a reopened study. */
 export function setInputs(values, immediate = false) {
-  if (!immediate) state.lesson = undefined
+  if (!immediate) byHand()
   Object.assign(state.inputs, values)
   emit('inputs')
   if (immediate) runNow()
@@ -160,12 +172,14 @@ export function setInputs(values, immediate = false) {
 }
 
 export function setLevel(level) {
-  state.level = level
-  remember('level', level)
-  document.body.dataset.level = level
+  state.level = level === 1 ? 1 : 3
+  remember('level', state.level)
+  document.body.dataset.level = state.level
+  if (state.level === 1 && state.view === 'hour') state.view = 'house'
   emit('level')
 }
 export function setView(view) {
+  if (view === 'compare') view = 'balance'
   if (!views.includes(view)) return
   state.view = view
   emit('view')
@@ -176,7 +190,6 @@ export function setReference(run) {
   emit('reference')
 }
 export function pin() { setReference(state.run) }
-export function unpin() { setReference(undefined) }
 
 /** The full observation for the selected hour, once its day has arrived from the worker. */
 export function observation(hour = state.hour) {
