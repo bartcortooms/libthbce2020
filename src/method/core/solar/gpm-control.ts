@@ -255,7 +255,11 @@ export interface AutoGpmInputs {
   previousThermalState?: AutoGpmThermalState;
 }
 
-/** Figure 31 memory is valid only within the same matrix situation/settings. */
+/**
+ * Figure 31 memory: the limit which θop,fin(h−1) last lay strictly beyond, for
+ * one bay and one set of controller settings. `situation` records the matrix
+ * cell of the hour that returned it, for traces only.
+ */
 export interface AutoGpmThermalState {
   readonly situation: string;
   readonly controller: string;
@@ -273,7 +277,7 @@ export interface AutoGpmResult {
   partGpm: number;
   /** Aggregated Rprot,b = part·derog + (1−part)·auto (Eq. 209 block) */
   rprot: number;
-  /** Flat rows and wind overrides establish no thermal hysteresis branch. */
+  /** The Figure 31 branch after this hour; undefined while none is established. */
   thermalState: AutoGpmThermalState | undefined;
 }
 
@@ -321,9 +325,9 @@ export function computeJourAuto(typeHorl: 0 | 1 | 2, etpLux: number, personalize
  * Hysteresis column of the automatic matrix (Figure 44 headers):
  * "Toph-1limh < θop,fin(h−1)" ⇒ high limb; "θop,fin(h−1) < Toph-1limb" ⇒
  * low limb. Figure 31 retains an established branch inside the open band.
- * The caller must establish that history belongs to the same situation.
- * Unresolved initialization and nonflat equality fail rather than choosing
- * an unprinted inclusive/exclusive switching convention.
+ * The caller must establish that history belongs to the same bay and
+ * controller settings. Unresolved initialization and nonflat equality fail
+ * rather than choosing an unprinted inclusive/exclusive switching convention.
  */
 export function resolveAutoLimb(
   prevHourOperativeC: number | undefined,
@@ -353,7 +357,7 @@ export function resolveAutoLimb(
     throw new Error('GPM automatic law: nonflat Figure 31 threshold equality is not source-disposed.');
   }
   if (previousLimb !== 'high' && previousLimb !== 'low') {
-    throw new Error('GPM automatic law: Figure 31 middle band requires an established previous-hour branch in the same matrix situation and controller settings.');
+    throw new Error('GPM automatic law: Figure 31 middle band requires a branch established by an earlier temperature outside the band, with the same controller settings.');
   }
   return previousLimb;
 }
@@ -440,20 +444,27 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
     : undefined;
   const controller = JSON.stringify([pmType, typeHorl, eclimAutoLux, tophLimHighC, tophLimLowC, storeIsExterior, vventlimAutoMs, scheduleSettings]);
   let rprotAutoShare: number;
-  let thermalState: AutoGpmThermalState | undefined;
-  // Eqs.190–191 select wind override OR the matrix. They do not establish
-  // hidden hysteresis memory while wind forces the store up: invalidate it.
-  if (exteriorStore && windSpeedMs! >= vventlimAutoMs!) {
-    rprotAutoShare = 0;
-  } else if (column.high === column.low) {
-    rprotAutoShare = column.high;
-  } else {
-    const previousLimb = previousThermalState?.situation === situation && previousThermalState.controller === controller
-      ? previousThermalState.limb : undefined;
-    const limb = resolveAutoLimb(prevHourOperativeC, tophLimHighC, tophLimLowC, previousLimb);
+  let limb: 'high' | 'low' | undefined;
+  // §5.9.3.2.8 and Figure 31: the hysteresis is a function of θop,fin(h−1)
+  // alone. Its axis carries no occupancy, season, clock or illuminance, so the
+  // branch a temperature established outside the band is kept when the matrix
+  // cell changes, through cells whose two limbs are equal and through the wind
+  // override of Eqs. 190–191. Only x and y are read "dans une situation
+  // donnée". A change of controller settings discards the branch.
+  const established = previousThermalState?.controller === controller ? previousThermalState.limb : undefined;
+  const windForced = exteriorStore && windSpeedMs! >= vventlimAutoMs!;
+  if (!windForced && column.high !== column.low) {
+    limb = resolveAutoLimb(prevHourOperativeC, tophLimHighC, tophLimLowC, established);
     rprotAutoShare = column[limb];
-    thermalState = { situation, controller, limb };
+  } else {
+    // The result does not depend on the branch here: follow the temperature
+    // without requiring a branch, and without deciding exact equality.
+    rprotAutoShare = windForced ? 0 : column.high;
+    limb = prevHourOperativeC === undefined ? established
+      : prevHourOperativeC > tophLimHighC ? 'high'
+        : prevHourOperativeC < tophLimLowC ? 'low' : established;
   }
+  const thermalState: AutoGpmThermalState | undefined = limb === undefined ? undefined : { situation, controller, limb };
 
   // ---- Derogation share (occupation only): manual law, DEROGATION rows ----
   let rprotDerogationShare = 0;
