@@ -1,0 +1,498 @@
+{
+ "H1a": {
+  "station": "Trappes",
+  "post": "78621001",
+  "latitude": 48.774,
+  "longitude": 2.01,
+  "altitude": 167,
+  "months": [
+   2003,
+   2005,
+   2015,
+   2006,
+   2012,
+   2014,
+   2002,
+   2004,
+   2012,
+   2014,
+   2006,
+   2006
+  ],
+  "meanC": 11.1,
+  "maxC": 33.3,
+  "heatwaveMaxC": 38.9,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H1a.csv) with 902 hours from 2003-07-21 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4842,
+     5743
+    ],
+    "hours": 902,
+    "from": "2003-07-21 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H1b": {
+  "station": "Nancy-Essey",
+  "post": "54526001",
+  "latitude": 48.687,
+  "longitude": 6.222,
+  "altitude": 212,
+  "months": [
+   2012,
+   2001,
+   2004,
+   2006,
+   2005,
+   2015,
+   2001,
+   2011,
+   2009,
+   2017,
+   2008,
+   2003
+  ],
+  "meanC": 11.05,
+  "maxC": 33,
+  "heatwaveMaxC": 39,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H1b.csv) with 902 hours from 2003-07-19 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4794,
+     5695
+    ],
+    "hours": 902,
+    "from": "2003-07-19 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H1c": {
+  "station": "Mâcon",
+  "post": "71105001",
+  "latitude": 46.297,
+  "longitude": 4.795,
+  "altitude": 219,
+  "months": [
+   2015,
+   2000,
+   2002,
+   2006,
+   2007,
+   2001,
+   2009,
+   2000,
+   2005,
+   2012,
+   2008,
+   2008
+  ],
+  "meanC": 12.15,
+  "maxC": 33.7,
+  "heatwaveMaxC": 39.4,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H1c.csv) with 902 hours from 2003-07-21 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4842,
+     5743
+    ],
+    "hours": 902,
+    "from": "2003-07-21 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H2a": {
+  "station": "Rennes-Saint-Jacques",
+  "post": "35281001",
+  "latitude": 48.069,
+  "longitude": -1.734,
+  "altitude": 36,
+  "months": [
+   2011,
+   2015,
+   2015,
+   2006,
+   2005,
+   2000,
+   2001,
+   2017,
+   2010,
+   2002,
+   2016,
+   2006
+  ],
+  "meanC": 11.79,
+  "maxC": 32.4,
+  "heatwaveMaxC": 39.5,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H2a.csv) with 902 hours from 2003-07-19 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4794,
+     5695
+    ],
+    "hours": 902,
+    "from": "2003-07-19 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H2b": {
+  "station": "Tours",
+  "post": "37179001",
+  "latitude": 47.444,
+  "longitude": 0.727,
+  "altitude": 108,
+  "months": [
+   2005,
+   2017,
+   2004,
+   2006,
+   2003,
+   2002,
+   2009,
+   2000,
+   2007,
+   2011,
+   2016,
+   2009
+  ],
+  "meanC": 11.87,
+  "maxC": 34.2,
+  "heatwaveMaxC": 39.5,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H2b.csv) with 902 hours from 2003-07-20 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4818,
+     5719
+    ],
+    "hours": 902,
+    "from": "2003-07-20 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H2c": {
+  "station": "Agen-La Garenne",
+  "post": "47091001",
+  "latitude": 44.179,
+  "longitude": 0.598,
+  "altitude": 58,
+  "months": [
+   2009,
+   2001,
+   2014,
+   2016,
+   2006,
+   2012,
+   2010,
+   2010,
+   2000,
+   2012,
+   2018,
+   2008
+  ],
+  "meanC": 13.43,
+  "maxC": 40.6,
+  "heatwaveMaxC": 40.6,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H2c.csv) with 902 hours from 2003-07-19 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4794,
+     5695
+    ],
+    "hours": 902,
+    "from": "2003-07-19 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H2d": {
+  "station": "Carpentras",
+  "post": "84031001",
+  "latitude": 44.083,
+  "longitude": 5.058,
+  "altitude": 98,
+  "months": [
+   2011,
+   2015,
+   2016,
+   2003,
+   2002,
+   2015,
+   2008,
+   2013,
+   2000,
+   2003,
+   2010,
+   2004
+  ],
+  "meanC": 13.83,
+  "maxC": 36.9,
+  "heatwaveMaxC": 41.8,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H2d.csv) with 902 hours from 2003-07-18 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4770,
+     5671
+    ],
+    "hours": 902,
+    "from": "2003-07-18 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ },
+ "H3": {
+  "station": "Marignane (Marseille-Provence)",
+  "post": "13054001",
+  "latitude": 43.438,
+  "longitude": 5.216,
+  "altitude": 6,
+  "months": [
+   2006,
+   2015,
+   2016,
+   2015,
+   2003,
+   2012,
+   2009,
+   2001,
+   2012,
+   2002,
+   2010,
+   2004
+  ],
+  "meanC": 15.61,
+  "maxC": 34,
+  "heatwaveMaxC": 37.2,
+  "method": "ISO 15927-4 typical year from the reference station's hourly records, 2000-2018: per calendar month, the year whose daily temperature, global radiation and humidity distributions are closest to the station's (Finkelstein-Schafer), wind deciding among the best three; T, U and FF smoothed over the 8 hours around each junction. Built without the licensed Th-BC files.",
+  "columns": {
+   "te0": "station T + 0.005 * station altitude",
+   "we0": "humidity ratio from station U, T and PSTAT (Magnus) + 0.0025 * station altitude",
+   "Vent": "station FF (10 m)",
+   "dirN, diff": "global: station hourly GLO (radiation \"station\"); else the station's daily GLOT spread over the hours by its hourly sunshine INS (radiation \"daily\"); else PVGIS SARAH-3 for the same hours (radiation \"pvgis\"). Diffuse from station DIF where recorded, else the station's own measured kd(kt) curve",
+   "Teciel": "from station INFRAR where recorded, else Clark-Allen clear-sky emissivity with 5 tenths of cloud",
+   "Teau": "Hendron & Burch (2007) mains correlation + 0.005 * station altitude (not used by Bbio)",
+   "Gamma, Psi": "Cooper declination and Duffie-Beckman equation of time at the station, middle of the hour"
+  },
+  "sources": [
+   {
+    "source": "Météo-France, Données climatologiques de base - horaires et quotidiennes (data.gouv.fr), 2000-2018",
+    "license": "Licence Ouverte 2.0 (Etalab)"
+   },
+   {
+    "source": "PVGIS 5.3 hourly series, PVGIS-SARAH3, European Commission Joint Research Centre",
+    "license": "CC BY 4.0; SARAH-3 (EUMETSAT CM SAF)"
+   }
+  ],
+  "attribution": "Données Météo-France (Licence Ouverte 2.0, 2000-2018, relevées le 23 septembre 2026) et PVGIS (c) Union européenne, SARAH-3 (EUMETSAT CM SAF). Données modifiées. Estimation, pas un calcul réglementaire RE2020.",
+  "summer": {
+   "method": "The shipped typical year (H3.csv) with 902 hours from 2003-07-19 18:00 local replaced by the reference station's own observed 2003 heatwave record for the same dates, junctions ramped over 12 hours. RE2020's Th-D year is its Th-BC year with a heatwave sequence inserted (Annexe II Tableau 2; Guide RE2020 2025); the 2003 heatwave is that sequence. The window dates are this app's choice. Built without the licensed files.",
+   "window": {
+    "rows": [
+     4794,
+     5695
+    ],
+    "hours": 902,
+    "from": "2003-07-19 18:00 local",
+    "blendHoursEachEnd": 12
+   },
+   "columns": {
+    "te0, we0, Vent, Teciel": "in the window, from the station's 2003 T, U, PSTAT, FF (and INFRAR where recorded, else Clark-Allen), as the shipped year's columns are built; elsewhere the shipped year",
+    "dirN, diff": "in the window, the station's 2003 daily GLOT spread over the hours by its hourly sunshine INS and split by the station's own kd(kt) curve; an hour whose day lacks either keeps the shipped year's",
+    "Teau, Gamma, Psi": "the shipped year's"
+   }
+  }
+ }
+}

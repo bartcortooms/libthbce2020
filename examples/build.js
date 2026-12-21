@@ -55,6 +55,14 @@ const viewStyles = await Promise.all(['guide', 'trace', 'inspect', 'simple'].map
   readFile('examples/studio/' + name + '.css', 'utf8')))
 const licences = await Promise.all(['IBMPlexSans', 'SourceSerif4'].map(face =>
   readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')))
+// The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
+const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))
+const sets = zones.flatMap(zone => [[zone + '.now', zone], ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])])
+const packed = Object.fromEntries(await Promise.all(sets.map(async ([key, file]) => [key, {
+  year: (await readFile('examples/weather/' + file + '.csv.gz')).toString('base64'),
+  summer: (await readFile('examples/weather/' + file + '.summer.csv.gz')).toString('base64')
+}])))
+const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
-await page('studio', 'studio', fontNotice + '<script id="studio-worker" type="application/json">' + worker + '</script>',
+await page('studio', 'studio', fontNotice + weather + '<script id="studio-worker" type="application/json">' + worker + '</script>',
   style => [style.replace('/*@fonts*/', () => embedded), ...viewStyles].join('\n'))
