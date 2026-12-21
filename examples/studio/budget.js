@@ -42,7 +42,7 @@ export function partName(id) {
     'return-north': L('retour nord', 'north return'), 'return-east': L('retour est', 'east return'),
     slab: L('dalle sur terre-plein', 'ground slab'), floor: L('plancher bas', 'ground floor'), 'flat-roof': L('toit terrasse', 'flat roof'),
     roof: L('toiture', 'roof'), ceiling: L('plafond', 'ceiling'), ventilation: L('ventilation', 'ventilation'), infiltration: L('infiltrations', 'air leaks'),
-    wall: L('mur', 'wall'), gable: L('pignon', 'gable'), tiles: L('toiture en tuiles', 'tiled roof'), masonry: L('maçonnerie', 'masonry') }
+    wall: L('mur', 'wall'), window: L('toutes les baies ensemble', 'all windows together'), 'vr-box': L('coffres de volets', 'shutter boxes'), gable: L('pignon', 'gable'), tiles: L('toiture en tuiles', 'tiled roof'), masonry: L('maçonnerie', 'masonry') }
   const tail = id.replace(/^.*?-part-/, '').replace(/^wall-/, '')
   return tail.split(':').map(part => {
     const bridge = /^bridge-(\d+)$/.exec(part)
