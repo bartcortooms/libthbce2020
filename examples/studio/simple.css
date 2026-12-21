@@ -45,25 +45,30 @@
 .miniBar [data-tone="good"] i, .miniBar em[data-way="down"] { color: var(--bien); }
 .miniBar em[data-way="up"] { color: var(--trop); }
 
-/* The opening card: what is judged, and the one thing to do next. */
-.intro { display: flex; align-items: center; justify-content: space-between; gap: 14px 32px; flex-wrap: wrap; padding: 16px 30px 18px; background: var(--teinte); border-bottom: 1px solid var(--trait); }
-.intro > div:first-child { flex: 1 1 460px; }
-.intro h2 { font: 600 19px/1.25 var(--texte); }
-.intro p { font: 15.5px/1.5 var(--texte); max-width: 78ch; margin-top: 5px; }
+/* The headline: the verdict in one sentence, and the two ways to act on it. The figures below are its evidence. */
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; padding: 18px 30px 16px; background: var(--nuit); }
+.intro > div:first-child { flex: 1 1 600px; }
+.intro h1 { font: 600 25px/1.2 var(--texte); letter-spacing: -.005em; text-wrap: pretty; }
+.intro p { font: 15.5px/1.5 var(--texte); color: var(--sourdine); max-width: 82ch; margin-top: 6px; }
 .introActs { display: flex; gap: 8px; flex-wrap: wrap; }
 .introActs .primary { padding: 9px 20px; font-size: 15.5px; }
 .introActs .ghost { padding: 8px 14px; }
+#gauges { border-top: 1px solid var(--trait-doux); }
 
-/* Views as tabs. The two ways to try a change sit at the end of the same line. */
-#tabs { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 30px; background: var(--nuit); border-bottom: 1px solid var(--trait); }
-.tabList { display: flex; gap: 2px; overflow-x: auto; min-width: 0; }
-.tabList button { border: 0; background: none; padding: 12px 12px 10px; font-weight: 550; color: var(--sourdine); border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap; }
-.tabList button:hover:not(:disabled) { color: var(--encre); }
-.tabList button[aria-current="page"] { color: var(--clair); border-bottom-color: var(--clair); }
+/* The views. Each tab names a view and the question it answers, and the open tab joins the page below it. */
+#tabs { padding: 18px 30px 0; background: var(--relief); border-bottom: 1px solid var(--trait); }
+#tabs > h2 { font: 600 19px/1.25 var(--texte); margin-bottom: 12px; }
+.tabList { display: flex; gap: 4px; overflow-x: auto; min-width: 0; margin-bottom: -1px; }
+.tabList button { flex: 1 1 0; min-width: 132px; max-width: 250px; display: grid; gap: 2px; align-content: start; text-align: left; padding: 10px 14px 11px;
+  border: 1px solid transparent; border-top: 3px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: none; color: var(--sourdine); }
+.tabList button strong { font-size: 15.5px; font-weight: 600; color: var(--encre); white-space: nowrap; }
+.tabList button span { font-size: 12.5px; line-height: 1.3; }
+.tabList button:hover:not(:disabled) { background: rgb(255 255 255 / .6); }
+.tabList button:hover:not(:disabled) strong { color: var(--clair); }
+.tabList button[aria-current="page"] { background: var(--fond); border-color: var(--trait); border-top-color: var(--clair); }
+.tabList button[aria-current="page"] strong { color: var(--clair); }
+.tabList button:disabled strong { color: var(--discret); }
 .tabList button:focus-visible { outline-offset: -3px; }
-.acts { display: flex; gap: 6px; flex: none; }
-.acts button { font-size: 13.5px; padding: 5px 11px; }
-body[data-intro="true"] #tabs .acts { display: none; }
 #alert { padding: 10px 30px; font: 14.5px/1.45 var(--texte); color: var(--trop); background: #fdf3f2; border-bottom: 1px solid var(--trait); white-space: pre-wrap; }
 #alert:empty { display: none; }
 
@@ -154,11 +159,13 @@ body[data-intro="true"] #tabs .acts { display: none; }
   .gauge > strong small { font-size: 11.5px; }
   .gHead .name { font-size: 13.5px; }
   .intro { padding: 14px 14px 16px; }
-  .intro h2 { font-size: 17.5px; }
+  .intro h1 { font-size: 21px; }
+  #view h1 { font-size: 21px; }
+  #tabs > h2 { font-size: 17px; }
   .intro p { font-size: 15px; }
-  #tabs { padding: 0 6px; flex-wrap: wrap; gap: 0; }
-  .tabList button { padding: 10px 9px 8px; }
-  .acts { padding: 6px 6px 8px; width: 100%; border-top: 1px solid var(--trait-doux); }
+  #tabs { padding: 12px 10px 0; }
+  .tabList button { flex: none; min-width: 0; padding: 8px 12px 9px; }
+  .tabList button span { display: none; }
   #alert { padding: 10px 14px; }
   #notice { padding: 14px 14px 0; }
   #view { padding: 18px 14px 8px; }
@@ -181,3 +188,9 @@ body[data-intro="true"] #tabs .acts { display: none; }
   body[data-panel="open"] .miniBar { position: fixed; transform: none; visibility: visible; z-index: 21; }
 }
 .real .link { font: inherit; }
+
+/* Three steps of importance: the verdict, the view that explains it, the plates inside the view. */
+#view h1 { font-size: 27px; }
+#panel { background: #fafbfc; }
+#panel .pHead h2 { font: 600 17px/1.25 var(--texte); }
+#panel h3 { color: var(--encre); }

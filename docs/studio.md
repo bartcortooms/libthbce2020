@@ -12,8 +12,9 @@ The house is recalculated in a web worker a moment after each change. There is n
 
 | Area | What it holds |
 | --- | --- |
+| Headline | The verdict in one sentence, such as "This house exceeds 2 of its 3 ceilings", with the two ways to act on it: **Que changer ? · What to change?** and **Faire une expérience · Run an experiment**. On the untouched teaching house it also says what is judged and why this house fails. |
 | Indicators | Bbio, DH and Cep, each with a plain name, its regulatory acronym, its unit and its ceiling. The Method level adds Cep,nr and the annual final energy. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. Once the tiles scroll away, one compact line keeps the figures in sight. After a change, a dot marks the earlier value and the difference is printed. |
-| Tabs | The house, the balance, summer, energy and the year. The Method level adds the hour. |
+| Tabs | Under "Comprendre ces chiffres · Understand these figures": the house, the balance, summer, energy and the year, each printed with the question it answers. The Method level adds the hour. |
 | Right panel | The house: example, equipment, insulation and construction, shape and windows. On a phone it opens from **Modifier la maison · Change the house**. |
 
 Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Régler en valeurs physiques · Set physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
