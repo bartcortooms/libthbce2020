@@ -33,7 +33,7 @@ function reading(key, inputs) {
     case 'protectedU': return { number: n(value, 2), unit: uUnit }
     case 'width': return { number: n(value, 1) + ' × ' + n(80 / value, 2), unit: 'm' }
     case 'bay': return { number: n(value, 1), unit: 'm²' }
-    case 'open': return { number: n(value, 0), unit: '%' }
+    case 'open': case 'side': return { number: n(value, 0), unit: '%' }
     case 'turn': return { number: value + '°', unit: '' }
     case 'example': return { number: houses().find(([id]) => id === value)?.[1] ?? value, unit: '' }
     case 'system': return { number: systems()[value]?.[0] ?? value, unit: '' }
@@ -48,7 +48,7 @@ function reading(key, inputs) {
 const labels = () => ({
   example: L('Maison', 'House'), system: L('Équipements', 'Equipment'), zone: L('Lieu', 'Place'), future: L('Climat', 'Climate'),
   wall: L('Murs', 'Walls'), roof: L('Toiture', 'Roof'), glass: L('Vitrage', 'Glazing'), q4: L('Étanchéité à l’air', 'Airtightness'),
-  inertia: L('Construction', 'Construction'), width: L('Largeur', 'Width'), bay: L('Grande baie', 'Large window'), open: L('Fenêtres ouvrables', 'Openable windows'),
+  inertia: L('Construction', 'Construction'), width: L('Largeur', 'Width'), bay: L('Grande baie', 'Large window'), open: L('Ouverture de la baie', 'Opening of the large window'), side: L('Ouverture des autres fenêtres', 'Opening of the other windows'),
   protectedU: L('Uw volet fermé', 'Uw shutter closed'), turn: L('Rotation', 'Rotation'), filing: L('Date du permis', 'Permit date'),
   climate: L('Météo', 'Weather'), json: L('Déclaration JSON', 'JSON declaration')
 })
@@ -58,6 +58,7 @@ function relevant(key, inputs) {
   const type = inputs.example
   if (type === 'custom') return ['example', 'json', 'climate'].includes(key)
   if (key === 'json') return false
+  if (key === 'side') return ['rectangle', 'shell'].includes(type)
   if (key === 'system') return type === 'rectangle'
   if (key === 'width') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return type === 'rectangle' && ['shutters', 'typical'].includes(inputs.system)

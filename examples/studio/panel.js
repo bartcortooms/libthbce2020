@@ -51,9 +51,8 @@ function opening() {
   return h('div.control.choice.stack', { 'data-changed': String(open !== defaults.open || side !== defaults.side) },
     h('label', label),
     h('div.segment', { role: 'group', 'aria-label': label }, kinds.map(([bay, rest, name]) =>
-      h('button', { type: 'button', 'aria-pressed': String(bay === open && rest === side), onclick: () => { setInputs({ open: bay, side: rest }); renderPanel() } }, name)),
-    known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))),
-    h('small.real', L(`Ratio d’ouverture : baie sud ${n(open, 0)} %, autres fenêtres ${n(side, 0)} %`, `Opening ratio: south window ${n(open, 0)}%, other windows ${n(side, 0)}%`)))
+      h('button', { type: 'button', 'aria-pressed': String(bay === open && rest === side), onclick: () => { setInputs({ open: bay, side: rest }); renderPanel() } }, name))),
+    h('small.real', (known ? '' : L('sur mesure · ', 'custom · ')) + L(`Ratio d’ouverture : baie sud ${n(open, 0)} %, autres fenêtres ${n(side, 0)} %`, `Opening ratio: south window ${n(open, 0)}%, other windows ${n(side, 0)}%`)))
 }
 
 export function renderPanel() {
