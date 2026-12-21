@@ -21,7 +21,7 @@ export const lessons = () => [
     question: L('Une grande baie au sud capte du soleil gratuit en hiver. Que coûte-t-elle en été ?', 'A large south bay collects free sun in winter. What does it cost in summer?'),
     base: { ...plain }, change: { bay: 12 }, show: 'bbio.cooling',
     why: L('La grande baie réduit le besoin de chauffage d’environ 12 %, mais le besoin de froid double presque et l’inconfort d’été monte de 21 %. Au total, le Bbio se dégrade.', 'The large window cuts the heating need by about 12%, but the cooling need almost doubles and summer discomfort rises 21%. Overall, Bbio gets worse.'),
-    look: L('Sur la **carte de l’année**, affichez l’écart avec la maison de référence pour le besoin de chaud puis de froid. Le Bbio additionne les deux : regardez lequel l’emporte. Ouvrez ensuite la vue **Été** : les degrés-heures augmentent.', 'On the **map of the year**, show the difference from the reference house for the heating need, then for cooling. Bbio adds both: see which one wins. Then open the **Summer** view: the degree-hours rise.')
+    look: L('Sur la **carte de l’année**, affichez l’écart avec la maison de départ pour le besoin de chaud puis de froid. Le Bbio additionne les deux : regardez lequel l’emporte. Ouvrez ensuite la vue **Été** : les degrés-heures augmentent.', 'On the **map of the year**, show the difference from the starting house for the heating need, then for cooling. Bbio adds both: see which one wins. Then open the **Summer** view: the degree-hours rise.')
   },
   {
     id: 'inertia', metric: 'dh', view: 'hour',

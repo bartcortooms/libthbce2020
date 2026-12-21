@@ -312,7 +312,7 @@ function draw() {
     h('div.houseGrid',
       explorer(data, run, highlight),
       h('section.plate', h('h2', period === 'summer' ? L('Ce qui évacue la chaleur', 'What carries the heat out') : L('Les pertes, de la plus forte à la plus faible', 'Losses, largest first')), list,
-        reference ? h('p.hint', h('i.refTick.inline'), L('Le trait noir marque la maison de référence.', 'The black tick marks the reference house.')) : null,
+        reference ? h('p.hint', h('i.refTick.inline'), L('Le trait noir marque la maison de départ.', 'The black tick marks the starting house.')) : null,
         h('h2', period === 'summer' ? L('Ce qui chauffe la maison', 'What heats the house') : L('Ce qui les compense', 'What offsets them')), offset,
         h('p.note.lv2', rich(L('Les pertes des parois opaques sont réparties au prorata des conductances. Si le bilan regroupe les baies, la maison laisse leurs pertes individuelles en gris. La vue **Bilan** donne le détail signé.',
           'Opaque losses are allocated by conductance. Where the budget groups windows, individual losses stay grey. The **Balance** view shows signed values.'))))),

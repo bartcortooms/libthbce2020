@@ -169,7 +169,7 @@ function draw() {
       h('p.lede', rich(L(`Le calcul [[thd|Th-D]] rejoue l’année avec une météo plus chaude et sans refroidissement actif${cooled ? ', même si un climatiseur est installé' : ''}. Chaque heure occupée au-dessus de la limite de [[adaptive|confort adaptatif]] ajoute ses degrés d’écart : **${n(dh.value, 0)} °C·h** sur **${n(d.hoursAtOrAboveComfort, 0)} heures**. ${zone}`,
         `The [[thd|Th-D]] calculation replays the year with hotter weather and no active cooling${cooled ? ', even when an air conditioner is installed' : ''}. Each occupied hour above the [[adaptive|adaptive comfort]] limit adds its degrees of excess: **${n(dh.value, 0)} °C·h** over **${n(d.hoursAtOrAboveComfort, 0)} hours**. ${zone}`))))),
     h('section.plate', h('h2', L('Où se situe la maison', 'Where the house stands')), scale(dh.value, limit, before, forfait),
-      before !== undefined ? h('p.hint', L('Le point clair marque la référence : ', 'The pale dot marks the reference: ') + n(before, 0) + ' °C·h (Δ ' + signed(dh.value - before, 0) + ').') : null,
+      before !== undefined ? h('p.hint', L('Le point clair marque la maison de départ : ', 'The pale dot marks the starting house: ') + n(before, 0) + ' °C·h (Δ ' + signed(dh.value - before, 0) + ').') : null,
       h('dl.facts.lv2', h('dt', L('Heures à la limite ou au-dessus', 'Hours at or above the limit')), h('dd', n(d.hoursAtOrAboveComfort, 0) + ' h'),
         h('dt', L('Au moins 1 °C au-dessus', 'At least 1 °C above')), h('dd', n(d.hoursAtOrAboveComfortPlusOneDegree, 0) + ' h'),
         h('dt', L('Au moins 2 °C au-dessus', 'At least 2 °C above')), h('dd', n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0) + ' h')),
