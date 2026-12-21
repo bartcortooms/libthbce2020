@@ -76,12 +76,17 @@ function cepBar(report, reference) {
 
 function tank(storage) {
   const kinds = { DIRECT_JOULE: L('Ballon électrique', 'Electric cylinder'), THERMODYNAMIC_WATER_HEATER: L('Chauffe-eau thermodynamique', 'Heat pump water heater'), SHARED_HEAT_PUMP: L('Ballon indirect sur PAC', 'Indirect cylinder on heat pump') }
-  const layers = [3, 2, 1, 0].map(zone => {
-    const value = storage.zoneTemperaturesC[zone], colour = temperature(value, 10, 65)
-    return h('li', { style: { background: css(colour), color: inkOn(colour) } }, n(value, 1) + ' °C')
-  })
-  return h('div.tank', h('figure', h('ol', { 'aria-label': L('Températures du ballon, du haut vers le bas', 'Tank temperatures, top to bottom') }, layers),
-    h('figcaption', kinds[storage.kind] ?? storage.kind)),
+  // The method follows the water in four stacked layers. Say which end is which, and that they are results.
+  const ends = { 3: L('haut', 'top'), 0: L('bas', 'bottom') }
+  const layer = (value, label, uniform) => {
+    const colour = temperature(value, 10, 65)
+    return h('li', { class: uniform ? 'whole' : undefined, style: { background: css(colour), color: inkOn(colour) } }, label ? h('small', label) : null, n(value, 1) + ' °C')
+  }
+  // Most tanks are recharged as they are drawn and stay at one temperature: four equal figures would say nothing.
+  const zones = storage.zoneTemperaturesC, even = Math.max(...zones) - Math.min(...zones) < 0.5
+  const layers = even ? [layer(zones[3], L('tout le ballon', 'whole tank'), true)] : [3, 2, 1, 0].map(zone => layer(zones[zone], ends[zone]))
+  return h('div.tank', h('figure', h('ol', { 'aria-label': L('Températures calculées de l’eau du ballon, du haut vers le bas', 'Computed water temperatures in the tank, top to bottom') }, layers),
+    h('figcaption', (kinds[storage.kind] ?? storage.kind) + L(' : température d’eau calculée', ': computed water temperature'))),
   h('table.grid', h('tbody',
     row(L('Chaleur injectée', 'Heat injected'), storage.suppliedChargeWh), row(L('Puisée pour l’eau chaude', 'Drawn for hot water'), storage.deliveredDrawWh),
     row(L('Pertes du ballon', 'Standing loss'), storage.signedStandingLossWh), row(L('Variation du stock', 'Change in stored heat'), storage.storedEnergyChangeWh, true),
