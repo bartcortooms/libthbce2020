@@ -256,7 +256,7 @@ export interface AutoGpmInputs {
 }
 
 /**
- * Figure 31 memory: the limit which θop,fin(h−1) last lay strictly beyond, for
+ * AMB-083. Figure 31 memory: the limit which θop,fin(h−1) last lay strictly beyond, for
  * one bay and one set of controller settings. `situation` records the matrix
  * cell of the hour that returned it, for traces only.
  */
@@ -445,7 +445,7 @@ export function computeAutoRprot(inputs: AutoGpmInputs): AutoGpmResult {
   const controller = JSON.stringify([pmType, typeHorl, eclimAutoLux, tophLimHighC, tophLimLowC, storeIsExterior, vventlimAutoMs, scheduleSettings]);
   let rprotAutoShare: number;
   let limb: 'high' | 'low' | undefined;
-  // §5.9.3.2.8 and Figure 31: the hysteresis is a function of θop,fin(h−1)
+  // 🔧 AMB-083. §5.9.3.2.8 and Figure 31: the hysteresis is a function of θop,fin(h−1)
   // alone. Its axis carries no occupancy, season, clock or illuminance, so the
   // branch a temperature established outside the band is kept when the matrix
   // cell changes, through cells whose two limbs are equal and through the wind
