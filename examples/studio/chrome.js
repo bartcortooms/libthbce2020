@@ -41,9 +41,9 @@ export function renderHeader() {
 
 /** The standing caveat under the name: which weather, and that nothing here certifies. */
 export function renderClimate() {
-  const local = state.run?.report.climate.kind === 'provided'
+  const local = state.run?.inputs.climate === 'csv'
   el('brandNote').textContent = local ? L('Comprendre la RE2020 · fichiers météo locaux, résultats non certifiés', 'Understanding RE2020 · local weather files, results not certified')
-    : L('Comprendre la RE2020 · météo fictive, résultats non certifiés', 'Understanding RE2020 · invented weather, results not certified')
+    : L('Comprendre la RE2020 · résultats non certifiés', 'Understanding RE2020 · results not certified')
 }
 
 export const viewNames = () => ({ house: L('La maison', 'The house'), balance: L('Le bilan', 'The balance'), summer: L('L’été', 'Summer'),
@@ -343,7 +343,7 @@ export function renderNotice() {
 }
 
 export function renderLegal() {
-  el('legal').replaceChildren(h('p', rich(L('Outil d’étude indépendant. Les maisons et le [[teaching|climat d’étude]] sont inventés : aucun résultat n’atteste d’une conformité RE2020. ',
-    'Independent study tool. The houses and the [[teaching|teaching climate]] are invented: no result certifies RE2020 compliance. ')),
+  el('legal').replaceChildren(h('p', rich(L('Outil d’étude indépendant. La maison est un exemple et la [[teaching|météo]] n’est pas le fichier réglementaire : aucun résultat n’atteste d’une conformité RE2020. ',
+    'Independent study tool. The house is an example and the [[teaching|weather]] is not the regulatory file: no result certifies RE2020 compliance. ')),
   h('button.link', { type: 'button', onclick: () => openDrawer('evidence') }, L('Origine des résultats et limites connues', 'Where the results come from and known limits'))))
 }

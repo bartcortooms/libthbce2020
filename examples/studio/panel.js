@@ -3,8 +3,10 @@ import { h, el } from './dom.js'
 import { L, n, rich } from './i18n.js'
 import { state, emit, setInput, setInputs, setReference, runNow, pin } from './store.js'
 import { compare } from '../../dist/index.js'
-import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText } from './model.js'
+import { declare, defaults, houses, systems, systemKeys, shutterSystems, isDrawn, isSection, siteText } from './model.js'
 import { openDrawer, renderStatus } from './chrome.js'
+import { zones, climates, cityOf, stationOf, figuresOf } from './weather.js'
+import { climateNames } from './climates.js'
 
 // Named steps by default. The same controls as physical quantities are one click away, at any level.
 let fine = false
@@ -73,6 +75,24 @@ export function renderPanel() {
     h('button.link', { type: 'button', onclick: reset }, L('Tout réinitialiser', 'Reset everything')),
     h('button.ghost.pClose', { type: 'button', onclick: () => { document.body.dataset.panel = '' } }, L('Voir le résultat', 'See the result'))),
   h('div.field', h('label', { for: 'in-example' }, L('Maison', 'House')), houseSelect)]
+  if (!custom) {
+    const station = stationOf(inputs.zone)
+    blocks.push(h('div.field', h('label', { for: 'in-zone' }, L('Lieu', 'Place')),
+      h('select', { id: 'in-zone', onchange: event => { setInput('zone', event.target.value); renderPanel() } },
+        zones.map(zone => h('option', { value: zone, selected: zone === inputs.zone }, cityOf(zone) + ' · ' + L('zone ', 'zone ') + zone))),
+      h('small.real', L('Station Météo-France ' + station.station + ', ' + station.altitude + ' m', 'Météo-France station ' + station.station + ', ' + station.altitude + ' m') +
+        (inputs.climate === 'csv' ? L(' · vos fichiers météo', ' · your weather files') : ''))))
+    if (inputs.climate !== 'csv') {
+      const figures = figuresOf(inputs.zone, inputs.future), names = climateNames()
+      blocks.push(h('div.field', h('label', { for: 'in-future' }, h('button.term', { type: 'button', 'data-term': 'tracc' }, L('Climat', 'Climate'))),
+        h('select', { id: 'in-future', onchange: event => { setInput('future', event.target.value); renderPanel() } },
+          climates.map(key => h('option', { value: key, selected: key === inputs.future }, names[key]))),
+        h('small.real', L(`Moyenne annuelle ${n(figures.meanC, 1)} °C · maximum ${n(figures.heatwaveMaxC, 1)} °C pendant la canicule`,
+          `Annual mean ${n(figures.meanC, 1)} °C · peak ${n(figures.heatwaveMaxC, 1)} °C during the heatwave`) +
+          // The method accepts outdoor air up to 50 °C: hotter published hours are computed at that limit.
+          (figures.cappedHours?.heatwave.hot ? L(`, dont ${figures.cappedHours.heatwave.hot} h calculées à 50 °C, limite de la méthode`, `, of which ${figures.cappedHours.heatwave.hot} h computed at 50 °C, the method’s limit`) : ''))))
+    }
+  }
 
   if (custom) {
     const area = h('textarea', { rows: 14, spellcheck: false, value: inputs.json, 'aria-label': L('Déclaration modifiable', 'Editable declaration'),
@@ -104,9 +124,9 @@ export function renderPanel() {
     const inertiaClass = L('Classe d’inertie quotidienne', 'Daily inertia class')
     if (!precise) {
       blocks.push(h('h3', L('Isolation et construction', 'Insulation and construction')),
-        choice('wall', L('Isolation des murs', 'Wall insulation'), [[0.36, L('faible', 'low')], [0.23, L('courante', 'usual')], [0.15, L('renforcée', 'high')], [0.1, L('très forte', 'very high')]], u),
-        choice('roof', type === 'attic' ? L('Isolation du plafond', 'Ceiling insulation') : L('Isolation de la toiture', 'Roof insulation'), [[0.25, L('faible', 'low')], [0.16, L('courante', 'usual')], [0.11, L('renforcée', 'high')], [0.08, L('très forte', 'very high')]], u),
-        choice('glass', L('Vitrage', 'Glazing'), [[1.8, L('double ancien', 'older double')], [1.35, L('double', 'double')], [0.9, L('triple', 'triple')]], value => 'Uw = ' + n(value, 2) + ' ' + uUnit),
+        choice('wall', L('Isolation des murs', 'Wall insulation'), [[0.36, L('faible', 'low')], [0.22, L('courante', 'usual')], [0.15, L('renforcée', 'high')], [0.1, L('très forte', 'very high')]], u),
+        choice('roof', type === 'attic' ? L('Isolation du plafond', 'Ceiling insulation') : L('Isolation de la toiture', 'Roof insulation'), [[0.2, L('faible', 'low')], [0.11, L('courante', 'usual')], [0.08, L('renforcée', 'high')], [0.06, L('très forte', 'very high')]], u),
+        choice('glass', L('Vitrage', 'Glazing'), [[1.8, L('double ancien', 'older double')], [1.25, L('double', 'double')], [0.9, L('triple', 'triple')]], value => 'Uw = ' + n(value, 2) + ' ' + uUnit),
         choice('q4', L('Étanchéité à l’air', 'Airtightness'), [[1, L('ordinaire', 'ordinary')], [0.5, L('soignée', 'careful')], [0.3, L('très soignée', 'very careful')]], value => 'Q4Pa-surf = ' + n(value, 2) + ' m³/(h·m²)'),
         slider('inertia', L('Poids de la construction', 'Weight of the construction'), { min: 1, max: 5, step: 1, term: 'inertia',
           show: value => inertiaNames()[value - 1], real: value => inertiaClass.toLowerCase() + ' ' + value + L(' sur 5', ' of 5') }),
@@ -120,7 +140,7 @@ export function renderPanel() {
         slider('wall', L('U des murs', 'Wall U'), { min: 0.08, max: 0.6, step: 0.01, unit: 'W/(m²·K)', term: 'u' }),
         slider('roof', type === 'attic' ? L('U du plafond', 'Ceiling U') : L('U de la toiture', 'Roof U'), { min: 0.06, max: 0.5, step: 0.01, unit: 'W/(m²·K)' }),
         slider('glass', L('Uw des fenêtres', 'Window Uw'), { min: 0.7, max: 3, step: 0.05, unit: 'W/(m²·K)' }))
-      if (type === 'rectangle' && inputs.system === 'shutters')
+      if (type === 'rectangle' && shutterSystems.includes(inputs.system))
         blocks.push(slider('protectedU', L('Uw volet fermé', 'Uw with shutter closed'), { min: 0.6, max: 3, step: 0.02, unit: 'W/(m²·K)',
           hint: inputs.protectedU > inputs.glass ? L('Supérieur au U nu : fermer le volet augmentera les pertes.', 'Above the bare U: closing the shutter will raise losses.') : undefined }))
       blocks.push(
@@ -147,10 +167,10 @@ export function renderPanel() {
     if (state.level === 1) blocks.push(h('p.door', h('button.link', { type: 'button', onclick: () => { fine = false; renderPanel() } }, L('Revenir aux réglages simples', 'Back to the simple settings'))))
     blocks.push(h('h3', L('Météo', 'Weather')),
       h('div.field', h('select', { 'aria-label': L('Météo', 'Weather'), onchange: event => { setInput('climate', event.target.value); renderPanel() } },
-        h('option', { value: 'synthetic', selected: inputs.climate === 'synthetic' }, L('Années synthétiques d’étude', 'Synthetic teaching years')),
-        h('option', { value: 'csv', selected: inputs.climate === 'csv' }, L('Fichiers CSV conventionnels locaux', 'Local conventional CSV files'))),
+        h('option', { value: 'open', selected: inputs.climate === 'open' }, L('Années types ouvertes fournies', 'Bundled open typical years')),
+        h('option', { value: 'csv', selected: inputs.climate === 'csv' }, L('Vos fichiers CSV conventionnels', 'Your conventional CSV files'))),
       inputs.climate === 'csv' ? h('div.files', fileInput('bc', 'Th-BC'), shell || (custom && false) ? null : fileInput('d', 'Th-D'),
-        h('small', L('Fichiers bruts de 8 760 heures pour la zone déclarée. Ils ne quittent pas cet appareil.', 'Raw 8,760-hour files for the declared zone. They never leave this device.'))) : null,
+        h('small', L('Fichiers bruts de 8 760 heures pour la zone choisie. Ils ne quittent pas cet appareil.', 'Raw 8,760-hour files for the chosen zone. They never leave this device.'))) : null,
       h('small#site')))
   }
   blocks.push(h('div#refBox'), h('p#error', { role: 'alert' }),
