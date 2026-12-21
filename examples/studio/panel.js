@@ -69,7 +69,7 @@ export function renderPanel() {
     setReference(undefined)
     setInputs({ ...defaults }, true)
   }
-  const blocks = [h('div.pHead', h('h2', L('La maison', 'The house')),
+  const blocks = [h('div.pHead', h('h2', L('Modifier la maison', 'Change the house')),
     h('button.link', { type: 'button', onclick: reset }, L('Tout réinitialiser', 'Reset everything')),
     h('button.ghost.pClose', { type: 'button', onclick: () => { document.body.dataset.panel = '' } }, L('Voir le résultat', 'See the result'))),
   h('div.field', h('label', { for: 'in-example' }, L('Maison', 'House')), houseSelect)]

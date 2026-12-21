@@ -8,19 +8,28 @@ import { defaults } from './model.js'
 /** True while the visitor looks at the untouched teaching house. */
 export const pristine = () => !state.lesson && !state.reference && Object.keys(defaults).every(key => state.inputs[key] === defaults[key])
 
-/** Shown only on the untouched house: what the page judges, and the one thing to do next. */
+/**
+ * The headline of the page: the verdict in one sentence and the two ways to act on it.
+ * On the untouched teaching house it also says what is being judged and why this house fails.
+ */
 export function intro(levers, experiments) {
   const root = el('welcome')
-  const shown = pristine() && state.view === 'house' && Boolean(state.run)
-  document.body.dataset.intro = String(shown)
-  if (!shown) return root.replaceChildren()
-  const over = Object.values(distancesToMaxima(state.run.report)).filter(item => item?.above).length
-  const title = over >= 3 ? L('Trois plafonds à respecter. Cette maison d’étude les dépasse tous.', 'Three ceilings to respect. This teaching house exceeds them all.')
-    : L('Trois plafonds à respecter', 'Three ceilings to respect')
-  root.replaceChildren(h('aside.intro',
-    h('div', h('h2', title),
-      h('p', L('La RE2020 juge une maison neuve sur ces trois chiffres. Celle-ci, 76 m² chauffés par des panneaux électriques sous une météo inventée, est imparfaite exprès. Changez une seule chose et voyez, calcul à l’appui, ce que cela fait aux trois chiffres.',
-        'RE2020 judges a new house on these three figures. This one, 76 m² heated by electric panels under invented weather, is imperfect on purpose. Change one thing and see, with the calculation behind it, what it does to the three figures.'))),
+  if (!state.run) return root.replaceChildren()
+  const first = pristine()
+  document.body.dataset.intro = String(first)
+  const maxima = distancesToMaxima(state.run.report)
+  const judged = ['bbio', 'dh', 'cep', ...(state.level > 1 ? ['cepNr'] : [])].map(key => maxima[key]).filter(Boolean)
+  const over = judged.filter(item => item.above).length, count = judged.length
+  const title = !count ? L('Cette enveloppe n’a pas de plafond à respecter sans date de permis.', 'This shell has no ceiling to respect without a permit date.')
+    : first && over === count && count === 3 ? L('Trois plafonds à respecter. Cette maison d’étude les dépasse tous.', 'Three ceilings to respect. This teaching house exceeds them all.')
+      : over === 0 ? (count === 1 ? L('Cette maison respecte son plafond.', 'This house respects its ceiling.') : L(`Cette maison respecte ses ${count} plafonds.`, `This house respects all ${count} ceilings.`))
+        : count === 1 ? L('Cette maison dépasse son plafond.', 'This house exceeds its ceiling.')
+          : over === count ? L(`Cette maison dépasse ses ${count} plafonds.`, `This house exceeds all ${count} ceilings.`)
+            : L(`Cette maison dépasse ${over} de ses ${count} plafonds.`, `This house exceeds ${over} of its ${count} ceilings.`)
+  root.replaceChildren(h('section.intro', { 'data-tone': !count ? 'plain' : over ? 'over' : 'good' },
+    h('div', h('h1', title),
+      first ? h('p', L('La RE2020 juge une maison neuve sur ces trois chiffres. Celle-ci, 76 m² chauffés par des panneaux électriques sous une météo inventée, est imparfaite exprès. Changez une seule chose et voyez, calcul à l’appui, ce que cela fait aux trois chiffres.',
+        'RE2020 judges a new house on these three figures. This one, 76 m² heated by electric panels under invented weather, is imperfect on purpose. Change one thing and see, with the calculation behind it, what it does to the three figures.')) : null),
     h('div.introActs',
       h('button.primary', { type: 'button', onclick: levers }, L('Que changer ?', 'What to change?')),
       h('button.ghost', { type: 'button', onclick: experiments }, L('Faire une expérience', 'Run an experiment')))))

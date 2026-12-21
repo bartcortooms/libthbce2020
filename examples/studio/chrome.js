@@ -49,21 +49,25 @@ export function renderClimate() {
 export const viewNames = () => ({ house: L('La maison', 'The house'), balance: L('Le bilan', 'The balance'), summer: L('L’été', 'Summer'),
   energy: L('L’énergie', 'Energy'), year: L('L’année', 'The year'), hour: L('L’heure', 'The hour') })
 
+// Each view answers one question about the verdicts above. The question is printed on the tab,
+// so a visitor can tell what is behind it without opening it.
+export const viewQuestions = () => ({ house: L('Par où part la chaleur ?', 'Where does the heat go?'), balance: L('De quoi le besoin est-il fait ?', 'What is the need made of?'),
+  summer: L('Quand fait-il trop chaud ?', 'When is it too hot?'), energy: L('Du besoin à l’énergie comptée', 'From need to counted energy'),
+  year: L('Les 8 760 heures, une à une', 'All 8,760 hours, one by one'), hour: L('Le calcul d’une heure', 'The calculation of one hour') })
+
 export function renderTabs() {
-  const names = viewNames()
+  const names = viewNames(), questions = viewQuestions()
   const shell = state.run?.shell
   // The hour belongs to the method level. It stays reachable while it is the view on screen.
   const shown = views.filter(id => id !== 'hour' || state.level > 1 || state.view === 'hour')
   el('tabs').replaceChildren(
+    h('h2', L('Comprendre ces chiffres', 'Understand these figures')),
     h('div.tabList', shown.map(id => {
       const off = shell && (id === 'summer' || id === 'energy')
       return h('button', { type: 'button', 'aria-current': state.view === id ? 'page' : undefined, disabled: off,
         title: off ? L('Une enveloppe seule n’a ni confort d’été ni consommations.', 'A shell has no summer comfort or consumption.') : undefined,
-        onclick: () => setView(id) }, names[id])
-    })),
-    h('div.acts',
-      h('button.ghost', { type: 'button', onclick: () => openDrawer('levers') }, L('Que changer ?', 'What to change?')),
-      h('button.ghost', { type: 'button', onclick: () => openDrawer('lessons') }, L('Expériences', 'Experiments'))))
+        onclick: () => setView(id) }, h('strong', names[id]), h('span', questions[id]))
+    })))
 }
 
 export function renderGauges() {
