@@ -1,6 +1,9 @@
-import { compile, explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compile as compileDesign, compileBioclimatic, explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
 
 let hours
+
+// An expanded envelope study (for example an imported RSEE) has a building in place of a compact site.
+const compile = (house, climate) => house?.building && !house.site ? compileBioclimatic(house, climate) : compileDesign(house, climate)
 
 const sum = record => {
   let total = 0

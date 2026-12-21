@@ -3,7 +3,7 @@ import { inspectDrawing } from '../../../dist/index.js'
 import { h, s, tooltip, fill } from '../dom.js'
 import { L, n, auto, rich, p, stamp } from '../i18n.js'
 import { state, setView, observation, dayRows, selectHour } from '../store.js'
-import { massing } from '../model.js'
+import { massing, siteOfDeclaration } from '../model.js'
 import { drawHouse, measure } from '../house3d.js'
 import { heat, css, diverging } from '../color.js'
 import { tally, periods, over, partName } from '../budget.js'
@@ -339,7 +339,7 @@ function pipeline(run) {
     return group
   }
   const link = (x1, y1, x2, y2) => s('path.pipeLink', { d: `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}` })
-  const site = run.house.site
+  const site = siteOfDeclaration(run.house)
   const bbio = report.bbio, parts = computed(bbio) ? bbio.detail.components : undefined
   const recap = computed(bbio) ? bbio.detail.envelopeSurfaceRecaps?.[0] : undefined
   const area = parts ? bbio.detail.referenceSurface.value : undefined
