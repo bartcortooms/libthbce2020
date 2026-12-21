@@ -59,7 +59,7 @@ export function sankey({ left, right, centre, unit, height = 430, label, digits 
       const anchor = isLeft ? 'end' : 'start'
       svg.append(s('text.sName', { x, y: at - 2, 'text-anchor': anchor, class: 'sName' + (item.strong ? ' strong' : '') }, item.label),
         s('text.sValue', { x, y: at + 13, 'text-anchor': anchor }, n(item.value, digits) + ' ' + unit,
-          item.delta !== undefined && Math.abs(item.delta) >= 0.5 * 10 ** -digits ? s('tspan', { class: item.delta > 0 ? 'up' : 'down', dx: 8 }, 'Δ ' + signed(item.delta, digits)) : null))
+          item.delta !== undefined && Math.abs(item.delta) >= 0.5 * 10 ** -digits ? s('tspan', { class: !item.strong ? undefined : item.delta > 0 ? 'up' : 'down', dx: 8 }, 'Δ ' + signed(item.delta, digits)) : null))
     }
   }
   side(left, true)

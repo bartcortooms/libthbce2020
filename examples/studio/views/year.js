@@ -1,7 +1,7 @@
 // The whole year at once. Pick a quantity, read its daily and seasonal rhythm, click an hour to explain it.
 import { h, tooltip, fill } from '../dom.js'
 import { L, n, signed, months, monthStart, stamp, auto } from '../i18n.js'
-import { state, selectHour, setView, on } from '../store.js'
+import { state, selectHour, setDetail } from '../store.js'
 import { paintCarpet, hourAt, extent } from '../carpet.js'
 import { heat, cold, diverging, temperature, css } from '../color.js'
 import { monthBars } from '../charts.js'
@@ -11,7 +11,7 @@ let choice = 'bbio.heating', delta = false, root
 const catalogue = () => [
   ['Th-B', L('Besoins, équipement conventionnel', 'Needs, conventional equipment'), [
     ['bbio.outdoor', L('Température extérieure', 'Outdoor temperature'), '°C', 'temp', L('L’année conventionnelle : nuits froides en haut et en bas de chaque colonne, après-midi au milieu.', 'The conventional year: cold nights at the top and bottom of each column, afternoons in the middle.')],
-    ['bbio.heating', L('Besoin de chauffage', 'Heating need'), 'W', 'heat', L('Le chauffage se concentre la nuit et le matin d’hiver. Les après-midi ensoleillés d’hiver restent sombres : le soleil suffit.', 'Heating concentrates on winter nights and mornings. Sunny winter afternoons stay dark: the sun is enough.')],
+    ['bbio.heating', L('Besoin de chauffage', 'Heating need'), 'W', 'heat', L('Plus la teinte est foncée, plus il faut chauffer. Les après-midi ensoleillés d’hiver restent pâles quand le soleil suffit.', 'The darker the shade, the more heating is needed. Sunny winter afternoons stay pale when the sun is enough.')],
     ['bbio.cooling', L('Besoin de refroidissement', 'Cooling need'), 'W', 'cold', L('Le besoin de froid suit le soleil avec retard : il culmine en fin d’après-midi, quand la masse a fini de se charger.', 'The cooling need follows the sun with a delay: it peaks late in the afternoon, once the mass has charged.')],
     ['bbio.free', L('Température sans chauffage ni froid', 'Temperature without heating or cooling'), '°C', 'temp', L('Ce que la maison ferait seule, heure par heure, à partir de son état réel. L’écart à la consigne est le besoin.', 'What the house would do on its own, hour by hour, from its actual state. The gap to the setpoint is the need.')],
     ['bbio.operative', L('Température opérative régulée', 'Controlled operative temperature'), '°C', 'temp', L('Entre 19 et 26 °C en occupation : le calcul des besoins tient la consigne par construction.', 'Between 19 and 26 °C when occupied: the needs calculation holds the setpoint by construction.')],
@@ -43,7 +43,7 @@ const catalogue = () => [
   ]]
 ]
 
-// The essentials level offers the handful of series a newcomer can read without the method.
+// The handful of series a newcomer can read without the method. The others stay in a menu.
 const essentials = ['bbio.outdoor', 'bbio.heating', 'bbio.cooling', 'bbio.free', 'comfort.operative', 'comfort.excess', 'energy.imports']
 // Their names in plain words. The method's name and the unit stay in each button's tooltip and in the scale.
 const plainNames = () => ({
@@ -58,11 +58,10 @@ const read = (run, key) => { const [mode, name] = key.split('.'); return run?.cu
 
 function draw() {
   const run = state.run
-  const groups = catalogue().map(([tag, title, items]) => [tag, title, items.filter(item => read(run, item[0]) && (state.level > 1 || essentials.includes(item[0]) || item[0] === choice))]).filter(group => group[2].length)
+  const groups = catalogue().map(([tag, title, items]) => [tag, title, items.filter(item => read(run, item[0]))]).filter(group => group[2].length)
   const all = groups.flatMap(group => group[2])
   if (!all.some(item => item[0] === choice)) choice = all[0][0]
-  const easy = state.level === 1, names = plainNames()
-  const nameOf = item => easy ? names[item[0]] ?? item[1] : item[1]
+  const names = plainNames(), nameOf = item => names[item[0]] ?? item[1]
   const chosen = all.find(item => item[0] === choice)
   const [key, , unit, kind, reading] = chosen, label = nameOf(chosen)
   const series = read(run, key)
@@ -100,7 +99,7 @@ function draw() {
   canvas.addEventListener('pointermove', event => {
     const hour = hourAt(canvas, event)
     tooltip(event, h('div', h('b', stamp(hour)), h('br'), label + ' ', h('b', (showDelta ? 'Δ ' + signed(values[hour], 1) : auto(series[hour])) + ' ' + unit),
-      before && !showDelta ? h('div.muted', L('Référence ', 'Reference ') + auto(before[hour]) + ' ' + unit) : null))
+      before && !showDelta ? h('div.muted', L('Première maison ', 'First house ') + auto(before[hour]) + ' ' + unit) : null))
   })
   canvas.addEventListener('pointerleave', event => tooltip(event))
   canvas.addEventListener('click', event => selectHour(hourAt(canvas, event)))
@@ -132,7 +131,7 @@ function draw() {
   for (let hour = 0; hour < 8760; hour++) { total += series[hour]; if (series[hour] > series[peak]) peak = hour }
   let active = 0
   for (const value of series) if (value > 0) active++
-  const facts = h('dl.facts.lv2',
+  const facts = h('dl.facts',
     mean ? [h('dt', L('Moyenne annuelle', 'Annual mean')), h('dd', n(total / 8760, 1) + ' ' + unit)]
       : [h('dt', L('Total annuel', 'Annual total')), h('dd', unit === '°C·h' ? n(total, 0) + ' °C·h' : n(total / 1000, 0) + ' kWh')],
     h('dt', L('Maximum', 'Maximum')), h('dd', auto(series[peak]) + ' ' + unit + ' · ', h('button.link', { type: 'button', onclick: () => selectHour(peak) }, stamp(peak))),
@@ -140,10 +139,10 @@ function draw() {
     monthlyBefore && !mean ? [h('dt', L('Écart annuel', 'Annual difference')), h('dd', signed((total - before.reduce((a, b) => a + b, 0)) / (unit === '°C·h' ? 1 : 1000), 0) + ' ' + monthUnit)] : null)
 
   // The maps a newcomer can read are buttons in plain sight. The method's longer list stays in a menu.
-  const visible = item => easy || essentials.includes(item[0])
+  const visible = item => essentials.includes(item[0])
   const pick = h('div.carpetPick', groups.map(([tag, title, items]) => {
     const shown = items.filter(visible)
-    return shown.length ? h('div.chips', { role: 'group', 'aria-label': title }, h("small", easy ? plainGroups()[tag] : tag),
+    return shown.length ? h('div.chips', { role: 'group', 'aria-label': title }, h('small', plainGroups()[tag]),
       shown.map(item => h('button.chip', { type: 'button', 'aria-pressed': String(item[0] === choice), title: item[1] + (item[2] ? ', ' + item[2] : ''),
         onclick: () => { choice = item[0]; draw() } }, nameOf(item)))) : null
   }))
@@ -158,28 +157,25 @@ function draw() {
     h('header.vHead', h('div', h('h1', L('8 760 heures d’un seul regard', '8,760 hours at a glance')),
       h('p.lede', L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas.',
         'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom.'),
-      h('span.lv2', L(' Les lignes suivent le temps universel de l’année météo.', ' Rows follow the universal time of the weather year.'))))),
+      h('span', L(' Les lignes suivent le temps universel de l’année météo.', ' Rows follow the universal time of the weather year.'))))),
     h('section.plate',
       pick,
       h('div.carpetBar', select,
-        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la maison de départ', 'Difference from the starting house')) : null,
+        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la première maison', 'Difference from the first house')) : null,
         ramp),
       h('div.carpet', h('div.hours', ['0 h', '6 h', '12 h', '18 h'].map((text, index) => h('span', { style: { top: (25 * index) + '%' } }, text))),
         h('div.field2', h('div.cv', canvas, cross), h('div.monthTicks', months().map((name, month) => h('span', { style: { left: (100 * monthStart(month) / 8760) + '%' } }, name))))),
       reading ? h('p.note.reading', reading) : null,
       h('p.hint', L('Heure choisie : ', 'Selected hour: '), picked, L('. Cliquez une cellule pour en changer, puis ', '. Click a cell to change it, then '),
-        h('button.link', { type: 'button', onclick: () => setView(where) }, L('ouvrez la vue qui l’explique', 'open the view that explains it')), '.'),
+        h('button.link', { type: 'button', onclick: () => setDetail(where) }, L('ouvrez la vue qui l’explique', 'open the view that explains it')), '.'),
       facts),
     h('section.plate.wide', h('h2', label + (mean ? L(' · moyenne par mois', ' · monthly mean') : L(' · par mois', ' · per month'))),
       plain ? monthBars({ stacks: [{ values: monthly, colour: barColour, label: L('Actuel', 'Current') }], reference: monthlyBefore, unit: monthUnit, digits: mean ? 1 : 0,
         label, selected: undefined, onPick: month => selectHour(monthStart(month) + 14 * 24 + 12) })
         : h('p.note', L('Cette grandeur change de signe : lisez-la sur la carte, où le bleu marque les valeurs négatives.', 'This quantity changes sign: read it on the map, where blue marks negative values.')),
-      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : maison de départ.', 'Pale bar: starting house.')) : null))
+      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : première maison.', 'Pale bar: first house.')) : null))
   draw.place = place
 }
-
-// An experiment opens the carpet on the series it is about, as a difference from its reference.
-on('lessonView', lesson => { if (lesson.show) { choice = lesson.show; delta = true } })
 
 export function render(target) { root = target; draw() }
 export function hour() { draw.place?.() }

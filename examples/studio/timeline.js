@@ -21,7 +21,7 @@ function refresh() {
 on('hour', refresh)
 on('playing', refresh)
 // Playback belongs to the view that started it.
-on('view', () => { if (state.playing) play(false) })
+on('detail', () => { if (state.playing) play(false) })
 
 const peaks = () => ({
   needs: [[L('chauffage', 'heating'), 'bbio', 'heating'], [L('froid', 'cooling'), 'bbio', 'cooling'], [L('inconfort', 'discomfort'), 'comfort', 'excess']],

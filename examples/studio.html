@@ -8,25 +8,20 @@
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.js"></script>
 </head>
-<body data-level="1">
-  <a class="skip" href="#view">Aller au contenu</a>
+<body>
+  <a class="skip" href="#main"></a>
   <header id="top"></header>
-  <div id="app">
-    <main id="stage" tabindex="-1">
-      <div id="pulse" aria-hidden="true"><i></i></div>
-      <div id="mini"></div>
-      <div id="welcome"></div>
-      <section id="gauges" aria-live="polite"></section>
-      <nav id="tabs" aria-label="Vues"></nav>
-      <p id="alert" role="alert"></p>
-      <div id="notice"></div>
-      <div id="view"></div>
-      <footer id="legal"></footer>
-    </main>
-    <aside id="panel"></aside>
-  </div>
-  <button id="edit" type="button" class="primary"></button>
-  <div id="drawer" hidden></div>
+  <main id="main" tabindex="-1">
+    <div id="head"></div>
+    <div id="notice" role="status"></div>
+    <div id="work">
+      <div id="sheet" role="table"></div>
+      <aside id="panel"></aside>
+    </div>
+    <div id="detail" hidden></div>
+  </main>
+  <p id="live" role="status"></p>
+  <dialog id="drawer"></dialog>
   <noscript>Cet atelier a besoin de JavaScript. Il fonctionne hors ligne, sans envoyer vos données.</noscript>
 </body>
 </html>

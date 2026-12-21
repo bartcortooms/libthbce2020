@@ -39,7 +39,9 @@ function profiles({ bbio, comfort, energy }) {
     limit: curve(comfort, r => r.correctedComfortC),
     excess: curve(comfort, r => r.degreeHours),
     opening: curve(comfort, r => r.openingAreaM2 ?? 0),
-    occupied: curve(comfort, r => r.occupied && r.adaptiveComfortPeriod ? 1 : 0)
+    occupied: curve(comfort, r => r.occupied && r.adaptiveComfortPeriod ? 1 : 0),
+    solar: curve(comfort, r => r.solar?.fs1W ?? 0),
+    mass: curve(comfort, r => r.end.massC)
   }
   if (energy.length) {
     const first = energy[0]
@@ -108,6 +110,8 @@ self.onmessage = async ({ data }) => {
     }
     if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
     const { house, thBC, thD } = data
+    // Two years of full records would not fit beside each other on a small device.
+    hours = undefined
     const climate = await climateFor(siteOf(house), thBC, thD)
     const study = compile(house, climate)
     const { hours: rows, ...report } = await simulate(study, {

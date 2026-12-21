@@ -13,7 +13,7 @@ export const language = () => lang
 export const longDate = iso => new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 export function setLanguage(value) {
   lang = value === 'en' ? 'en' : 'fr'
-  document.documentElement.lang = lang
+  if (globalThis.document) document.documentElement.lang = lang
   try { localStorage.setItem('studio.lang', lang) } catch { /* optional */ }
 }
 // French punctuation takes a no-break space, so a question mark never starts a line on its own.
@@ -30,11 +30,11 @@ function format(digits, sign) {
 /** Rounded for reading. Exports keep the unrounded values. */
 export function n(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, false).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return format(digits, false).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).replace('-', '−')
 }
 export function signed(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).replace('-', '−')
 }
 /** A residual in scientific notation, with the decimal mark of the language. */
 export const sci = (value, digits = 1) => lang === 'fr' ? value.toExponential(digits).replace('.', ',') : value.toExponential(digits)
@@ -52,7 +52,7 @@ export const monthNames = () => lang === 'fr'
 
 const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 export const monthStart = month => monthDays.slice(0, month).reduce((a, b) => a + b, 0) * 24
-export function monthOf(hour) {
+function monthOf(hour) {
   let month = 0
   while (month < 11 && hour >= monthStart(month + 1)) month++
   return month
@@ -101,7 +101,7 @@ export function rich(text) {
 export const p = (fr, en, cls) => h('p' + (cls ? '.' + cls : ''), rich(L(fr, en)))
 
 /** a_b becomes a subscript and a^b a superscript. Input is always authored text, never user data. */
-export function math(text) {
+function math(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/_\(([^)]+)\)|_([A-Za-z0-9,]+)/g, (_, a, b) => '<sub>' + (a ?? b) + '</sub>')
     .replace(/\^\(([^)]+)\)|\^([A-Za-z0-9−-]+)/g, (_, a, b) => '<sup>' + (a ?? b) + '</sup>')

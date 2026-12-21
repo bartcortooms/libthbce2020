@@ -6,22 +6,15 @@ import { state, observation } from '../store.js'
 import { uses, temperature, css, inkOn } from '../color.js'
 import { sankey } from '../sankey.js'
 import { monthBars, legend } from '../charts.js'
-import { computed } from '../chrome.js'
+import { computed } from '../indicators.js'
 import { annex } from '../glossary.js'
+import { posts, postNames, gasLedger } from '../rows.js'
 import { hourPicker } from '../timeline.js'
 
 let root, hourBox
-const posts = ['heating', 'cooling', 'ecs', 'lighting', 'ventilationAuxiliary', 'distributionAuxiliary', 'occupantMobility']
-const postNames = () => ({ heating: L('Chauffage', 'Heating'), cooling: L('Refroidissement', 'Cooling'), ecs: L('Eau chaude sanitaire', 'Domestic hot water'),
-  lighting: L('Éclairage', 'Lighting'), ventilationAuxiliary: L('Auxiliaires de ventilation', 'Ventilation auxiliaries'),
-  distributionAuxiliary: L('Auxiliaires de distribution', 'Distribution auxiliaries'), occupantMobility: L('Déplacements des occupants', 'Occupant mobility') })
 const carrierNames = () => ({ electricity: L('Électricité', 'Electricity'), naturalGas: L('Gaz naturel', 'Natural gas'), wood: L('Bois', 'Wood') })
 const carrierInk = { grid: '#8a94a3', pv: '#f2a600', gas: '#5a6fd8', wood: '#9a6a2f' }
 const kwh = wh => wh / 1000
-
-function gasLedger(period) {
-  return [period.gas, period.standaloneGas, period.sharedGas].find(value => value !== undefined)
-}
 
 function annualFlows(a) {
   const gas = gasLedger(a)
@@ -105,8 +98,8 @@ function pump(hp) {
     h('table.grid', h('tbody', row(L('COP à pleine charge', 'Full-load COP'), hp.fullLoadCop, false, '', 2), row(L('Puissance disponible', 'Available power'), hp.availableW, false, 'W'),
       row(L('Chaleur demandée', 'Heat requested'), hp.requestedWh), row(L('Chaleur fournie', 'Heat delivered'), hp.suppliedWh), row(L('Reste avant appoint', 'Left before backup'), hp.remainingWh),
       row(L('Électricité consommée', 'Electricity consumed'), hp.consumedWh),
-      h('tr.lv3', h('th', { scope: 'row' }, L('Départ / retour d’eau', 'Water supply / return')), h('td', n(hp.departureC, 1) + ' / ' + n(hp.returnC, 1) + ' °C')),
-      h('tr.lv3', h('th', { scope: 'row' }, L('Compresseur, cyclage, auxiliaires', 'Compressor, cycling, auxiliaries')), h('td', n(hp.compressorWh, 0) + ' / ' + n(hp.cyclingWh, 0) + ' / ' + n(hp.auxiliaryWh, 0) + ' Wh')))))
+      h('tr', h('th', { scope: 'row' }, L('Départ / retour d’eau', 'Water supply / return')), h('td', n(hp.departureC, 1) + ' / ' + n(hp.returnC, 1) + ' °C')),
+      h('tr', h('th', { scope: 'row' }, L('Compresseur, cyclage, auxiliaires', 'Compressor, cycling, auxiliaries')), h('td', n(hp.compressorWh, 0) + ' / ' + n(hp.cyclingWh, 0) + ' / ' + n(hp.auxiliaryWh, 0) + ' Wh')))))
 }
 
 function hourBlock(row) {
@@ -119,7 +112,7 @@ function hourBlock(row) {
     h('table.grid', h('tbody', row0(L('Chaleur utile dans les pièces', 'Useful heat in the rooms'), need.usefulRoomWh),
       need.floorBackLossWh ? row0(L('Perte arrière du plancher', 'Floor back loss'), need.floorBackLossWh) : null,
       row0(L('Demande à l’émetteur', 'Emitter request'), need.emitterRequestWh), row0(L('Demande au générateur, distribution comprise', 'Generator demand, incl. distribution'), service.freshWh),
-      h('tr.lv2', h('th', { scope: 'row' }, L('Avec le report de l’heure précédente', 'With carry-over from the previous hour')), h('td', n(service.requestedWh, 0) + ' Wh')),
+      h('tr', h('th', { scope: 'row' }, L('Avec le report de l’heure précédente', 'With carry-over from the previous hour')), h('td', n(service.requestedWh, 0) + ' Wh')),
       row0(L('Chaleur fournie', 'Heat supplied'), service.suppliedWh), service.remainingWh > 0.5 ? row0(L('Reste dû à l’heure suivante', 'Still owed next hour'), service.remainingWh) : null,
       row0(L('Électricité pour le chauffage', 'Electricity for heating'), row.electricityWh.heating), fuel ? row0(row.gasWh ? L('Gaz pour le chauffage', 'Gas for heating') : L('Bois pour le chauffage', 'Wood for heating'), fuel) : null)))]
   if (row.airWater) blocks.push(pump(row.airWater))
@@ -134,7 +127,7 @@ function hourBlock(row) {
   return h('div', p(`À ${stamp(state.hour).replace(/.*· /, '')}, il fait ${n(row.outdoorC, 1)} °C dehors et ${n(row.end.operativeC, 1)} °C dedans en fin d’heure. Les usages réglementés achètent **${n(bought, 0)} Wh**.`,
     `At ${stamp(state.hour).replace(/.*· /, '')}, it is ${n(row.outdoorC, 1)} °C outside and ${n(row.end.operativeC, 1)} °C inside at the end of the hour. The regulated uses buy **${n(bought, 0)} Wh**.`, 'note big'),
   h('div.hourCols', blocks),
-  h('details.raw.lv3', h('summary', L('Enregistrement brut de l’heure', 'Raw record of the hour')), h('pre', JSON.stringify(row, null, 1))))
+  h('details.raw', h('summary', L('Enregistrement brut de l’heure', 'Raw record of the hour')), h('pre', JSON.stringify(row, null, 1))))
 }
 const row0 = (label, value) => row(label, value)
 
@@ -163,8 +156,8 @@ function draw() {
 
   fill(root,
     h('header.vHead', h('div', h('h1', L('Du besoin à la consommation', 'From need to consumption')),
-      h('p.lede', rich(L(`Le calcul [[thc|Th-C]] fait fonctionner les équipements déclarés, heure par heure. Pour livrer **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** de chaleur aux pièces et **${n(kwh(a.ecsWaterDemand), 0)} kWh** d’eau chaude aux robinets, la maison achète **${n(final.value, 0)} kWh** d’[[final|énergie finale]] par an${delta !== undefined ? ` (Δ ${signed(delta, 0)} par rapport à la maison de départ)` : ''}.`,
-        `The [[thc|Th-C]] calculation runs the declared equipment, hour by hour. To deliver **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** of heat to the rooms and **${n(kwh(a.ecsWaterDemand), 0)} kWh** of hot water to the taps, the house buys **${n(final.value, 0)} kWh** of [[final|final energy]] per year${delta !== undefined ? ` (Δ ${signed(delta, 0)} against the starting house)` : ''}.`))))),
+      h('p.lede', rich(L(`Le calcul [[thc|Th-C]] fait fonctionner les équipements déclarés, heure par heure. Pour livrer **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** de chaleur aux pièces et **${n(kwh(a.ecsWaterDemand), 0)} kWh** d’eau chaude aux robinets, la maison achète **${n(final.value, 0)} kWh** d’[[final|énergie finale]] par an${delta !== undefined ? ` (Δ ${signed(delta, 0)} par rapport à la première maison)` : ''}.`,
+        `The [[thc|Th-C]] calculation runs the declared equipment, hour by hour. To deliver **${n(kwh(a.heatingNeed.usefulRoomWh), 0)} kWh** of heat to the rooms and **${n(kwh(a.ecsWaterDemand), 0)} kWh** of hot water to the taps, the house buys **${n(final.value, 0)} kWh** of [[final|final energy]] per year${delta !== undefined ? ` (Δ ${signed(delta, 0)} against the first house)` : ''}.`))))),
     h('section.plate', h('h2', L('Qui consomme quoi', 'Who uses what')),
       sankey({ left, right, centre: L('Usages réglementés', 'Regulated uses'), unit: 'kWh', height: 340, label: L('Énergies achetées et usages réglementés', 'Purchased energy and regulated uses'),
         leftTitle: L('Énergie achetée', 'Energy bought'), rightTitle: L('Usages réglementés', 'Regulated uses') }),
@@ -182,7 +175,7 @@ function draw() {
         ratio > 1.05 ? `Each kWh bought delivers **${n(ratio, 2)} kWh** of heat: this is the installation’s seasonal [[cop|COP]], auxiliaries included.`
           : `Each kWh bought delivers **${n(ratio, 2)} kWh** of heat to the heating circuit.`, 'note') : null,
         p('Le besoin Th-C diffère du besoin Th-B : les consignes, la ventilation et l’émetteur sont ceux de l’installation réelle.',
-          'The Th-C need differs from the Th-B need: setpoints, ventilation and the emitter are those of the actual installation.', 'note lv2')),
+          'The Th-C need differs from the Th-B need: setpoints, ventilation and the emitter are those of the actual installation.', 'note')),
       h('section.plate', h('h2', L('La chaîne de l’eau chaude', 'The hot water chain')),
         chain([{ label: L('Eau puisée aux robinets', 'Water drawn at the taps'), value: kwh(a.ecsWaterDemand), colour: '#f2a600' },
           { label: L('Avec les pertes des tuyaux', 'With pipe losses'), value: kwh(a.services.ecs.freshDemand), colour: '#f47230' },
@@ -202,12 +195,12 @@ function draw() {
       cepBar(report, reference),
       report.cep.detail.coolingForfait?.finalKwhPerM2 > 0 ? p(`Le refroidissement affiché n’est pas consommé : c’est le [[forfait|forfait]] de ${n(report.cep.detail.coolingForfait.finalKwhPerM2, 2)} kWh/m² ajouté parce que les DH dépassent 350 °C·h.`,
         `The cooling shown is not consumed: it is the ${n(report.cep.detail.coolingForfait.finalKwhPerM2, 2)} kWh/m² [[forfait|allowance]] added because DH exceeds 350 °C·h.`, 'note') : null,
-      h('div.convert.lv2', conversion(report, 'cep'), conversion(report, 'cepNr')),
-      h('p.lv3', L('Annexe II §5.2.2, équations 127–128 et tableau 11. ', 'Annexe II §5.2.2, equations 127–128 and table 11. '), annex(1385, L('forfait, éq. 2494', 'allowance, Eq. 2494')))) : null,
+      h('div.convert', conversion(report, 'cep'), conversion(report, 'cepNr')),
+      h('p', L('Annexe II §5.2.2, équations 127–128 et tableau 11. ', 'Annexe II §5.2.2, equations 127–128 and table 11. '), annex(1385, L('forfait, éq. 2494', 'allowance, Eq. 2494')))) : null,
     stacks.length ? h('section.plate.wide', h('h2', L('Les achats, mois par mois', 'Purchases, month by month')),
       monthBars({ stacks, reference: reference ? reference.months.map(item => item.finalEnergy.importedKWh) : undefined, unit: 'kWh', label: L('Énergie achetée par usage et par mois', 'Purchased energy per use and month') }),
       legend(stacks.map(stack => [stack.colour, stack.label]))) : null,
-    h('section.plate.wide.lv2', h('h2', L('L’heure choisie, côté équipements', 'The selected hour, equipment side')), hourPicker('energy'), hourBox))
+    h('section.plate.wide', h('h2', L('L’heure choisie, côté équipements', 'The selected hour, equipment side')), hourPicker('energy'), hourBox))
 }
 
 export function render(target) {
@@ -217,4 +210,4 @@ export function render(target) {
   hour()
 }
 // Only the hour section follows the selected hour: the annual figures above stay in place.
-export function hour() { if (state.level > 1 && hourBox) fill(hourBox, hourBlock(observation()?.energy)) }
+export function hour() { if (hourBox) fill(hourBox, hourBlock(observation()?.energy)) }

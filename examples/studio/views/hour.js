@@ -137,8 +137,8 @@ function network(group, outdoorC) {
     const [symbol, value, what] = conductance[key]
     // Positive exchange enters the node from outside: travel left to right.
     svg.append(link(122, y, nx - 46, y, out, out >= 0 ? warm : cool, what),
-      tag(214, y - 14, [signed(out, 0) + ' W']), s('text.tag.sub.lv2', { x: 214, y: y + 24, 'text-anchor': 'middle' }, what),
-      s('text.tag.sub.lv3', { x: 214, y: y + 39, 'text-anchor': 'middle' }, symbol.replace('_', ' ') + ' = ' + n(value, 1) + ' W/K'))
+      tag(214, y - 14, [signed(out, 0) + ' W']), s('text.tag.sub', { x: 214, y: y + 24, 'text-anchor': 'middle' }, what),
+      s('text.tag.sub', { x: 214, y: y + 39, 'text-anchor': 'middle' }, symbol.replace('_', ' ') + ' = ' + n(value, 1) + ' W/K'))
     // Injected power arrives from the right when positive.
     svg.append(link(826, y, nx + 46, y, inn, inn >= 0 ? warm : cool, L('puissance injectée', 'injected power')),
       tag(726, y - 14, [signed(inn, 0) + ' W']))
@@ -149,9 +149,9 @@ function network(group, outdoorC) {
       s('text.tag.sub', { x: 858, y: y - 17 + index * 19, opacity: Math.abs(watts) < 0.5 ? .45 : 1 }, label + ' ' + signed(watts, 0) + ' W')))
   }
   svg.append(link(nx, ys.surface - 46, nx, ys.air + 46, surfaceToAir, neutral, 'H_is'), tag(nx + 20, (ys.air + ys.surface) / 2 + 4, [signed(surfaceToAir, 0) + ' W'], 'start'),
-    s('text.tag.sub.lv3', { x: nx - 20, y: (ys.air + ys.surface) / 2 + 4, 'text-anchor': 'end' }, 'H is = ' + n(model.airSurfaceWK, 0) + ' W/K'),
+    s('text.tag.sub', { x: nx - 20, y: (ys.air + ys.surface) / 2 + 4, 'text-anchor': 'end' }, 'H is = ' + n(model.airSurfaceWK, 0) + ' W/K'),
     link(nx, ys.mass - 46, nx, ys.surface + 46, massToSurface, neutral, 'H_ms'), tag(nx + 20, (ys.surface + ys.mass) / 2 + 4, [signed(massToSurface, 0) + ' W'], 'start'),
-    s('text.tag.sub.lv3', { x: nx - 20, y: (ys.surface + ys.mass) / 2 + 4, 'text-anchor': 'end' }, 'H ms = ' + n(model.surfaceMassWK, 0) + ' W/K'))
+    s('text.tag.sub', { x: nx - 20, y: (ys.surface + ys.mass) / 2 + 4, 'text-anchor': 'end' }, 'H ms = ' + n(model.surfaceMassWK, 0) + ' W/K'))
 
   for (const key of ['air', 'surface', 'mass']) {
     const y = ys[key], value = mean[key + 'C'], colour = temperature(value)
@@ -169,7 +169,7 @@ function network(group, outdoorC) {
     s('rect', { x: nx - 66, y: 496, width: Math.max(2, 132 * Math.min(1, Math.abs(storing) / biggest)), height: 22, rx: 5, fill: storing >= 0 ? warm : cool, opacity: .85 }),
     s('text.tag', { x: nx + 84, y: 505 }, (storing >= 0 ? L('stocke ', 'stores ') : L('restitue ', 'releases ')) + n(Math.abs(storing), 0) + ' W'),
     s('text.tag.sub', { x: nx + 84, y: 521 }, L('masse ', 'mass ') + signed(rise, 2) + ' K' + L(' sur l’heure', ' over the hour')),
-    s('text.tag.sub.lv3', { x: nx - 84, y: 512, 'text-anchor': 'end' }, 'C m = ' + n(model.capacityJK / 1e6, 2) + ' MJ/K'))
+    s('text.tag.sub', { x: nx - 84, y: 512, 'text-anchor': 'end' }, 'C m = ' + n(model.capacityJK / 1e6, 2) + ' MJ/K'))
   return svg
 }
 
@@ -234,14 +234,14 @@ function replayBlock(group) {
 function bays(group) {
   if (!group.bays?.length) return null
   const facing = bay => typeof bay.orientation === 'number' ? n(bay.orientation, 0) + '°' : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') })[bay.orientation] ?? bay.orientation
-  return h('section.plate.lv2', h('h2', L('Les baies à cette heure', 'The windows this hour')),
+  return h('section.plate', h('h2', L('Les baies à cette heure', 'The windows this hour')),
     h('div.scroll', h('table.grid', h('thead', h('tr', h('th', L('Baie', 'Window')), h('th', L('Éclairement', 'Irradiance')), h('th', { title: 'Fs1' }, L('Soleil transmis', 'Sun transmitted')),
-      h('th', { title: 'Fs2' }, L('Réémis vers l’intérieur', 'Re-emitted inwards')), h('th', L('Protection', 'Shading')), h('th', L('Ouverture', 'Opening')), h('th.lv3', 'H (W/K)'))),
+      h('th', { title: 'Fs2' }, L('Réémis vers l’intérieur', 'Re-emitted inwards')), h('th', L('Protection', 'Shading')), h('th', L('Ouverture', 'Opening')), h('th', 'H (W/K)'))),
     h('tbody', group.bays.map(bay => h('tr', h('th', { scope: 'row' }, facing(bay) + ' · ' + n(bay.areaM2, 1) + ' m²'), h('td', n(bay.irradianceWm2, 0) + ' W/m²'), h('td', n(bay.fs1W, 0) + ' W'),
       h('td', n(bay.fs2W, 0) + ' W'), h('td', bay.shade ? n(100 * bay.shade.rprot, 0) + ' %' : '–'),
-      h('td', bay.opening ? n(bay.opening.actualM2, 2) + ' / ' + n(bay.opening.maximumM2, 2) + ' m²' : '–'), h('td.lv3', n(bay.transmissionWK, 2))))))),
+      h('td', bay.opening ? n(bay.opening.actualM2, 2) + ' / ' + n(bay.opening.maximumM2, 2) + ' m²' : '–'), h('td', n(bay.transmissionWK, 2))))))),
     p('Le soleil transmis ({Fs_1}) alimente directement les trois nœuds. La part réémise ({Fs_2}) et le rayonnement vers le ciel froid corrigent la transmission des vitrages.',
-      'Transmitted sun ({Fs_1}) feeds the three nodes directly. The re-emitted share ({Fs_2}) and radiation to the cold sky correct the transmission through the glazing.', 'note lv3'))
+      'Transmitted sun ({Fs_1}) feeds the three nodes directly. The re-emitted share ({Fs_2}) and radiation to the cold sky correct the transmission through the glazing.', 'note'))
 }
 
 function draw() {
@@ -253,7 +253,7 @@ function draw() {
       ['#d9482f', L('chauffage', 'heating')], ['#257de0', L('refroidissement', 'cooling')]])), dayChart(),
   h('p.hint', L('Cliquez une heure, ou lancez la lecture ci-dessus pour voir la journée défiler.', 'Click an hour, or press play above to watch the day unfold.')))
   if (!row) {
-    fill(body, head, chart, h('p.empty', state.busy ? L('Le détail de cette heure arrive avec le calcul en cours.', 'The detail of this hour arrives with the run in progress.') : L('Chargement de l’heure…', 'Loading the hour…')))
+    fill(body, head, chart, h('p.empty', L('Le détail de cette heure se prépare…', 'The detail of this hour is on its way…')))
     return
   }
   const group = row.groups[0], f = group.flows
@@ -264,7 +264,7 @@ function draw() {
       'The method reduces the house to [[nodes|three temperatures]]. On the right, the power injected at each node. On the left, what each node exchanges with the outside. Arrows show the direction of heat and their thickness the power: the larger it is, the faster the dash moves.', 'note'),
     network(group, row.outdoorC),
     row.groups.length > 1 ? h('p.hint', L('Cette étude a plusieurs groupes : le premier est affiché.', 'This study has several groups: the first is shown.')) : null)
-  const balance = h('section.plate.lv2', h('h2', L('Le bilan de l’heure', 'The balance of the hour')),
+  const balance = h('section.plate', h('h2', L('Le bilan de l’heure', 'The balance of the hour')),
     signedBars([
       { label: L('Apports solaires', 'Solar gains'), value: f.solarInjectedW, colour: '#f2a600' },
       { label: L('Apports internes', 'Internal gains'), value: f.internalInjectedW, colour: '#b23a7f' },
@@ -275,7 +275,7 @@ function draw() {
     ], 'W'),
     p(`Somme : résidu de ${sci(f.residualW)} W. Consignes de l’heure : chauffage ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'autorisé' : 'non autorisé'}), refroidissement ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'autorisé' : 'non autorisé'}). Éclairage : ${n(group.lightingW, 1)} W.`,
       `Sum: residual of ${sci(f.residualW)} W. Setpoints this hour: heating ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'authorised' : 'not authorised'}), cooling ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'authorised' : 'not authorised'}). Lighting: ${n(group.lightingW, 1)} W.`, 'note'))
-  const method = h('section.plate.lv3', h('h2', L('Les équations de l’heure, avec ses nombres', 'The equations of the hour, with its numbers')),
+  const method = h('details.plate.more', h('summary', L('Les équations de l’heure, avec ses nombres', 'The equations of the hour, with its numbers')),
     p('Températures moyennes sur l’heure. L’air et les surfaces répondent instantanément ; seule la masse a une capacité et relie cette heure à la précédente.',
       'Mean temperatures over the hour. Air and surfaces respond instantly; only the mass has a capacity and links this hour to the previous one.', 'note'),
     equations(group, row.outdoorC),

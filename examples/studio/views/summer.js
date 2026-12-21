@@ -4,7 +4,7 @@ import { h, s, tooltip, fill, narrow } from '../dom.js'
 import { L, n, signed, rich, p, stamp, months, monthStart, dayLabel, legalOffset } from '../i18n.js'
 import { state, observation, selectHour, peak } from '../store.js'
 import { linear, ticks, linePath, legend, monthBars } from '../charts.js'
-import { computed } from '../chrome.js'
+import { computed } from '../indicators.js'
 import { annex } from '../glossary.js'
 
 let root
@@ -73,7 +73,7 @@ function season(curves, before) {
     const index = pick(event)
     tooltip(event, h('div', h('b', dayLabel(first + index)), h('div', L('Ressentie max ', 'Peak felt ') + n(felt[index], 1) + ' °C'), h('div', L('Extérieur max ', 'Peak outdoor ') + n(outside[index], 1) + ' °C'),
       h('div', L('Limite ', 'Limit ') + n(limit[index], 1) + ' °C'), h('div', 'DH ', h('b', n(dh[index], 1) + ' °C·h')),
-      dhBefore ? h('div.muted', L('Maison de départ ', 'Starting house ') + n(dhBefore[index], 1) + ' °C·h') : null))
+      dhBefore ? h('div.muted', L('Première maison ', 'First house ') + n(dhBefore[index], 1) + ' °C·h') : null))
   })
   svg.addEventListener('pointerleave', event => tooltip(event))
   return svg
@@ -131,11 +131,11 @@ function hourBlock(row) {
     p(`À ${stamp(state.hour).replace(/.*· /, '')}, la température ressentie en fin d’heure est de **${n(row.operativeC, 1)} °C** pour une limite de **${n(row.correctedComfortC, 1)} °C** ; il fait ${n(row.outdoorC, 1)} °C dehors. ${verdict}`,
       `At ${stamp(state.hour).replace(/.*· /, '')}, the felt temperature at the end of the hour is **${n(row.operativeC, 1)} °C** against a limit of **${n(row.correctedComfortC, 1)} °C**; it is ${n(row.outdoorC, 1)} °C outside. ${verdict}`, 'note big'),
     h('ul.gates', gates.map(([open, label]) => h('li', { 'data-open': String(open) }, h('i', open ? '✓' : '✕'), label))),
-    h('dl.facts.lv2', h('dt', L('Extérieur, moyenne glissante', 'Outdoor running mean')), h('dd', n(row.rollingOutdoorC, 1) + ' °C'),
+    h('dl.facts', h('dt', L('Extérieur, moyenne glissante', 'Outdoor running mean')), h('dd', n(row.rollingOutdoorC, 1) + ' °C'),
       h('dt', L('Fenêtres ouvertes', 'Windows open')), h('dd', n(row.openingAreaM2 ?? 0, 2) + ' m²'),
       h('dt', L('Débit par les fenêtres', 'Flow through windows')), h('dd', n(row.openingFlowM3PerHour ?? 0, 0) + ' m³/h'),
       h('dt', L('Soleil transmis', 'Sun transmitted')), h('dd', n(row.solar?.fs1W ?? 0, 0) + ' W')),
-    h('div.lv3', h('p.eq', h('var', { html: 'DH<sub>h</sub> = occupé × adaptatif × max(0, θ<sub>op,fin</sub> − θ<sub>limite</sub>) × 1 h' })),
+    h('details.more', h('summary', L('Les nombres de cette heure', 'The numbers of this hour')), h('p.eq', h('var', { html: 'DH<sub>h</sub> = occupé × adaptatif × max(0, θ<sub>op,fin</sub> − θ<sub>limite</sub>) × 1 h' })),
       h('p.eq.num', `${row.occupied && row.adaptiveComfortPeriod ? 1 : 0} × max(0, ${n(row.operativeC, 4)} − ${n(row.correctedComfortC, 4)}) = ${n(row.degreeHours, 4)} °C·h`),
       p(`Limite adaptative : pendant la journée légale (7 h–22 h), 0,33 × moyenne glissante + 20,8, bornée entre la consigne de ${n(row.occupiedCoolingSetpointC ?? 26, 0)} °C et 2 K au-dessus ; la nuit, la consigne. Ici la limite brute est ${n(row.rawComfortC, 2)} °C (heure légale ${row.legalHour} h). Températures de fin d’heure : air ${n(row.end.airC, 2)}, rayonnante ${n(row.end.radiantC, 2)}, masse ${n(row.end.massC, 2)} °C.`,
         `Adaptive limit: during the legal day (07:00–22:00), 0.33 × running mean + 20.8, bounded between the ${n(row.occupiedCoolingSetpointC ?? 26, 0)} °C setpoint and 2 K above it; at night, the setpoint. Here the raw limit is ${n(row.rawComfortC, 2)} °C (legal hour ${row.legalHour}). End-of-hour temperatures: air ${n(row.end.airC, 2)}, radiant ${n(row.end.radiantC, 2)}, mass ${n(row.end.massC, 2)} °C.`, 'note'),
@@ -160,19 +160,19 @@ function draw() {
   const cooled = forfait?.status === 'NOT_APPLICABLE_CLIMATISE'
   const zone = limit === undefined ? L('Maximum non disponible.', 'No maximum is available.')
     : dh.value > limit ? L('Le maximum est dépassé.', 'The house exceeds the maximum.')
-      : L('Le résultat respecte le maximum de DH.', 'The result is within the DH limit.')
-  const forfaitBlock = forfait && forfait.finalKwhPerM2 > 0 ? h('div.lv2', h('h3', L('Ce que l’inconfort ajoute au Cep', 'What discomfort adds to Cep')),
+      : L('Le résultat reste sous le maximum de DH.', 'The result is within the DH limit.')
+  const forfaitBlock = forfait && forfait.finalKwhPerM2 > 0 ? h('div', h('h3', L('Ce que l’inconfort ajoute au Cep', 'What discomfort adds to Cep')),
     p(`La maison n’a pas de refroidissement actif. La méthode ajoute une consommation fictive de 0,011 kWhep/m² par degré-heure au-delà de ${n(forfait.lowerThreshold, 0)}, sur des DH plafonnés à ${n(forfait.upperThreshold, 0)} et modulés par la zone et l’altitude (× ${n(forfait.climateAltitudeModulation, 2)}) : (${n(forfait.cappedGroupDh, 0)} − ${n(forfait.lowerThreshold, 0)}) × 0,011 × ${n(forfait.climateAltitudeModulation, 2)} donne **${n(forfait.finalKwhPerM2 * factor, 2)} kWhep/m²·an**, soit ${n(forfait.finalKwhPerM2, 2)} kWh/m² d’électricité.`,
       `The house has no active cooling. The method adds a notional consumption of 0.011 kWhep/m² per degree-hour beyond ${n(forfait.lowerThreshold, 0)}, on DH capped at ${n(forfait.upperThreshold, 0)} and modulated by zone and altitude (× ${n(forfait.climateAltitudeModulation, 2)}): (${n(forfait.cappedGroupDh, 0)} − ${n(forfait.lowerThreshold, 0)}) × 0.011 × ${n(forfait.climateAltitudeModulation, 2)} gives **${n(forfait.finalKwhPerM2 * factor, 2)} kWhep/m²·yr**, i.e. ${n(forfait.finalKwhPerM2, 2)} kWh/m² of electricity.`, 'note'),
-    h('p.lv3', annex(1385, L('éq. 2494', 'Eq. 2494')))) : null
+    h('p', annex(1385, L('éq. 2494', 'Eq. 2494')))) : null
 
   fill(root,
     h('header.vHead', h('div', h('h1', L('Quand fait-il trop chaud ?', 'When is it too hot?')),
       h('p.lede', rich(L(`Le calcul [[thd|Th-D]] rejoue l’année avec une météo plus chaude et sans refroidissement actif${cooled ? ', même si un climatiseur est installé' : ''}. Chaque heure occupée au-dessus de la limite de [[adaptive|confort adaptatif]] ajoute ses degrés d’écart : **${n(dh.value, 0)} °C·h** sur **${n(d.hoursAtOrAboveComfort, 0)} heures**. ${zone}`,
         `The [[thd|Th-D]] calculation replays the year with hotter weather and no active cooling${cooled ? ', even when an air conditioner is installed' : ''}. Each occupied hour above the [[adaptive|adaptive comfort]] limit adds its degrees of excess: **${n(dh.value, 0)} °C·h** over **${n(d.hoursAtOrAboveComfort, 0)} hours**. ${zone}`))))),
     h('section.plate', h('h2', L('Où se situe la maison', 'Where the house stands')), scale(dh.value, limit, before, forfait),
-      before !== undefined ? h('p.hint', L('Le point clair marque la maison de départ : ', 'The pale dot marks the starting house: ') + n(before, 0) + ' °C·h (Δ ' + signed(dh.value - before, 0) + ').') : null,
-      h('dl.facts.lv2', h('dt', L('Heures à la limite ou au-dessus', 'Hours at or above the limit')), h('dd', n(d.hoursAtOrAboveComfort, 0) + ' h'),
+      before !== undefined ? h('p.hint', L('Le point clair marque la première maison : ', 'The pale dot marks the first house: ') + n(before, 0) + ' °C·h (Δ ' + signed(dh.value - before, 0) + ').') : null,
+      h('dl.facts', h('dt', L('Heures à la limite ou au-dessus', 'Hours at or above the limit')), h('dd', n(d.hoursAtOrAboveComfort, 0) + ' h'),
         h('dt', L('Au moins 1 °C au-dessus', 'At least 1 °C above')), h('dd', n(d.hoursAtOrAboveComfortPlusOneDegree, 0) + ' h'),
         h('dt', L('Au moins 2 °C au-dessus', 'At least 2 °C above')), h('dd', n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0) + ' h')),
       forfaitBlock),
@@ -184,7 +184,7 @@ function draw() {
       p('La surface orange est ce que les DH additionnent : l’écart entre la température ressentie et la limite, pour les seules heures qui comptent. Les heures grisées ne comptent pas : le logement est supposé vide, ou la saison de confort adaptatif n’a pas commencé.',
         'The orange area is what DH adds up: the gap between felt temperature and the limit, only for hours that count. Greyed hours do not count: the dwelling is assumed empty, or the adaptive comfort season has not begun.', 'note'),
       zoom(curves), h('div#summerHour', hourBlock(observation()?.comfort))),
-    report.months?.[0]?.dh !== undefined ? h('section.plate.wide.lv2', h('h2', L('Degrés-heures par mois', 'Degree-hours per month')),
+    report.months?.[0]?.dh !== undefined ? h('section.plate.wide', h('h2', L('Degrés-heures par mois', 'Degree-hours per month')),
       monthBars({ stacks: [{ values: report.months.map(item => item.dh), colour: hot, label: 'DH' }], reference: reference?.report.months?.[0]?.dh !== undefined ? reference.report.months.map(item => item.dh) : undefined,
         unit: '°C·h', label: L('Degrés-heures par mois', 'Degree-hours per month'), onPick: month => selectHour(report.months[month].comfort?.peak?.hour ?? (monthStart(month) + 14 * 24 + 15)) })) : null)
 }

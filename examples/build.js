@@ -51,8 +51,6 @@ async function page(name, templateName, inline = '', prepare = style => style) {
 await page('lab', 'index')
 const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
 const embedded = await fonts()
-const viewStyles = await Promise.all(['guide', 'trace', 'inspect', 'simple'].map(name =>
-  readFile('examples/studio/' + name + '.css', 'utf8')))
 const licences = await Promise.all(['IBMPlexSans', 'SourceSerif4'].map(face =>
   readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')))
 // The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
@@ -65,4 +63,4 @@ const packed = Object.fromEntries(await Promise.all(sets.map(async ([key, file])
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
 await page('studio', 'studio', fontNotice + weather + '<script id="studio-worker" type="application/json">' + worker + '</script>',
-  style => [style.replace('/*@fonts*/', () => embedded), ...viewStyles].join('\n'))
+  style => style.replace('/*@fonts*/', () => embedded))

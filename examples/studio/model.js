@@ -3,7 +3,7 @@
 import { exampleHouse, exampleShell, exampleSystems, exampleDrawing, examplePitched, exampleAttic, exampleFloorCooling,
   exampleFloorPv, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleGasWater, exampleCombi, exampleShading } from '../../dist/index.js'
 import { L } from './i18n.js'
-import { siteOfZone } from './weather.js'
+import { siteOfZone, zones } from './weather.js'
 import { rated, hygro, shuttered } from './typical.js'
 
 export const defaults = Object.freeze({
@@ -17,7 +17,7 @@ export const houses = () => [
   ['drawing', L('Plan en L', 'L-shaped plan'), L('76 m² habitables, baies positionnées', '76 m² living area, positioned windows')],
   ['pitched', L('Étage sous rampants', 'Heated gable'), L('2 niveaux, toiture chauffée', '2 storeys, heated roof space')],
   ['attic', L('Étage sous combles perdus', 'Unheated attic'), L('2 niveaux, plafond isolé', '2 storeys, insulated ceiling')],
-  ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
+  ['custom', L('Votre déclaration', 'Your declaration'), L('JSON ou étude importée', 'JSON or imported study')]
 ]
 
 // The shutter's closed U-value follows its slider, so it is set in `declare`.
@@ -57,6 +57,39 @@ function change(target, key, value, description) {
   target.source += ' · Studio assumption for ' + description + ' = ' + value
 }
 
+/** What a variant of an imported study may change: a share of the declared U-values, or one declared value. */
+export const editRanges = { wall: [0.3, 2], roof: [0.3, 2], glass: [0.5, 3], q4: [0.1, 1.7] }
+
+/** The opaque exterior elements of an expanded study that an edit applies to. */
+export const opaque = (house, key) => house.building.envelope[key + 's'].filter(item => item.declaredEffectiveBoundary?.bTherm === 1)
+const mean = (items, read) => {
+  const area = items.reduce((sum, item) => sum + item.area, 0)
+  return area ? items.reduce((sum, item) => sum + item.area * read(item), 0) / area : undefined
+}
+/** Area-weighted declared values of an expanded study, for the lines of the sheet. */
+export function declared(house) {
+  const { envelope, zones: [zone] } = house.building
+  return { wall: mean(opaque(house, 'wall'), item => item.uValue), roof: mean(opaque(house, 'roof'), item => item.uValue),
+    glass: mean(envelope.windows, item => item.uValue), windowM2: envelope.windows.reduce((sum, item) => sum + item.area, 0),
+    q4: zone.effectiveQ4PaSurf, areaM2: zone.groups[0].area }
+}
+function edited(value, edits) {
+  if (!isExpanded(value)) throw new Error(L('Cette déclaration ne peut pas être modifiée ligne par ligne.', 'This declaration cannot be changed line by line.'))
+  const house = structuredClone(value)
+  for (const key of ['wall', 'roof']) if (edits[key]) for (const item of opaque(house, key)) item.uValue *= edits[key]
+  if (edits.glass) for (const bay of house.building.envelope.windows) {
+    const ratio = Math.min(1, edits.glass / bay.uValue)
+    bay.uValue *= ratio
+    if (bay.uValueWithPM !== undefined) bay.uValueWithPM *= ratio
+  }
+  if (edits.q4) house.building.zones[0].effectiveQ4PaSurf = edits.q4
+  return house
+}
+
+/** True when two sets of controls declare the same house under the same weather. */
+export const sameHouse = (a, b) => [...Object.keys(defaults), 'edits'].every(key => (key === 'json' && a.example !== 'custom' && b.example !== 'custom') ||
+  (a[key] === b[key]) || (key === 'edits' && JSON.stringify(a.edits) === JSON.stringify(b.edits)))
+
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
 export function declare(inputs) {
   const type = inputs.example
@@ -66,7 +99,9 @@ export function declare(inputs) {
     const site = siteOfDeclaration(value)
     if (!site || typeof site !== 'object')
       throw new Error(L('Fournissez une déclaration House, Drawing, Shell ou ShellDrawing avec son site.', 'Provide a House, Drawing, Shell or ShellDrawing JSON document with its site.'))
-    return value
+    if (!zones.includes(site.climateZone ?? site.zone))
+      throw new Error(L('La zone climatique du site manque ou n’existe pas : attendu H1a, H1b, H1c, H2a, H2b, H2c, H2d ou H3.', 'The climate zone of the site is missing or unknown: expected H1a, H1b, H1c, H2a, H2b, H2c, H2d or H3.'))
+    return inputs.edits ? edited(value, inputs.edits) : value
   }
   const drawn = isDrawn(type)
   let house = type === 'shell' ? exampleShell() : drawn ? drawings[type]()

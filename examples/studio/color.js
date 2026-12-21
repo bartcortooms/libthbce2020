@@ -32,3 +32,5 @@ export const uses = {
   ventilationAuxiliary: '#00b894', distributionAuxiliary: '#6a4ce2', occupantMobility: '#6a4ce2'
 }
 export const ink = { gain: '#f47230', loss: '#257de0', reference: '#6b7684', good: '#17703a', over: '#b3261e' }
+
+export const needInk = { heating: '#d9482f', cooling: '#257de0', lighting: '#f2a600' }

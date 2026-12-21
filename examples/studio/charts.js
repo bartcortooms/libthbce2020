@@ -20,8 +20,7 @@ export const linePath = (values, x, y) => values.map((value, index) => (index ? 
  * Twelve month columns. `stacks` are stacked segments of the current run, `reference` an optional total per month.
  * One axis, zero-based. Hover gives the month's figures and a click picks the month.
  */
-export function monthBars({ stacks, reference, unit, digits = 0, selected, onPick, height = 190, label }) {
-  const slim = narrow()
+export function monthBars({ stacks, reference, unit, digits = 0, selected, onPick, height = 190, label, slim = narrow() }) {
   const width = slim ? 400 : 720, margin = { top: 14, right: 8, bottom: 24, left: slim ? 38 : 46 }
   const totals = Array.from({ length: 12 }, (_, month) => stacks.reduce((sum, stack) => sum + Math.max(0, stack.values[month]), 0))
   const top = Math.max(1e-9, ...totals, ...(reference ?? []))
@@ -52,7 +51,7 @@ export function monthBars({ stacks, reference, unit, digits = 0, selected, onPic
     const describe = () => h('div', h('b', name), stacks.filter(stack => stacks.length === 1 || stack.values[month] > 0).map(stack =>
       h('div', h('i.dot', { style: { background: stack.colour } }), stack.label + ' ', h('b', n(stack.values[month], digits) + ' ' + unit))),
     stacks.length > 1 ? h('div', L('Total ', 'Total '), h('b', n(totals[month], digits) + ' ' + unit)) : null,
-    reference ? h('div.muted', L('Maison de départ ', 'Starting house ') + n(reference[month], digits) + L(' · écart ', ' · difference ') + signed(totals[month] - reference[month], digits)) : null)
+    reference ? h('div.muted', L('Première maison ', 'First house ') + n(reference[month], digits) + L(' · écart ', ' · difference ') + signed(totals[month] - reference[month], digits)) : null)
     group.addEventListener('pointermove', event => tooltip(event, describe()))
     group.addEventListener('pointerleave', event => tooltip(event))
     if (onPick) {

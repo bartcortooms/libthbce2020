@@ -14,7 +14,8 @@ function assign(element, attrs, children, svg) {
   }
   for (const child of children.flat(Infinity)) {
     if (child === undefined || child === null || child === false) continue
-    element.append(child instanceof Node ? child : String(child))
+    // A number and its unit never part at the end of a line.
+    element.append(child instanceof Node ? child : String(child).replace(/(\d) (?=[%°]|k?Wh?\b|m[²³]|m\b)/g, '$1\u00a0').replace(/^ (?=[%°])/, '\u00a0'))
   }
   return element
 }
@@ -50,9 +51,9 @@ export const narrow = () => typeof matchMedia === 'function' && matchMedia('(max
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
 export function download(name, value) {
-  const link = document.createElement('a')
-  link.download = name + '.json'
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }))
+  const text = typeof value === 'string', link = document.createElement('a')
+  link.download = name + (text ? '.csv' : '.json')
+  link.href = URL.createObjectURL(new Blob([text ? '\uFEFF' + value : JSON.stringify(value, null, 2)], { type: text ? 'text/csv' : 'application/json' }))
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
@@ -80,4 +81,4 @@ export function tooltip(event, content) {
 }
 
 /** Replace the children of a node, skipping absent ones. */
-export const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter(kid => kid !== null && kid !== undefined && kid !== false))
+export const fill = (node, ...kids) => node.replaceChildren(...kids.flat(Infinity).filter(kid => kid !== null && kid !== undefined && kid !== false))

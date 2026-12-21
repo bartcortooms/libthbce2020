@@ -1,40 +1,40 @@
-// One place for the study state: inputs, the current and pinned runs, and the selected hour.
-// The annual calculation lives in a worker. A new input supersedes a run that is still in flight.
+// One place for the sheet: its columns, the cell being explained and the selected hour.
+// A column is one house and its year. One worker computes the columns in turn.
 import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
-import { declare, defaults, isExpanded, siteOfDeclaration } from './model.js'
+import { declare, defaults, isExpanded, sameHouse, siteOfDeclaration } from './model.js'
 import { L } from './i18n.js'
 import { openYears } from './weather.js'
 
-function recall(key, fallback, allowed) {
-  try {
-    const value = JSON.parse(localStorage.getItem('studio.' + key))
-    return allowed.includes(value) ? value : fallback
-  } catch { return fallback }
-}
-function remember(key, value) {
-  try { localStorage.setItem('studio.' + key, JSON.stringify(value)) } catch { /* optional */ }
-}
+/** A finished column costs a few megabytes, but more than five cannot be read side by side. */
+export const MAX_COLUMNS = 5
 
-export const views = ['house', 'balance', 'summer', 'energy', 'year', 'hour']
-// Study files and links written before the comparison view was removed still open.
-export const savedViews = [...views, 'compare']
+let nextId = 1, runNumber = 0
+const column = (inputs, more) => ({ id: 'c' + nextId++, kind: 'house', inputs: { ...defaults, ...inputs }, files: {}, status: 'waiting', progress: 0, phase: '', ...more })
+
 export const state = {
-  // Two reading levels: 1 for the essentials, 3 for the method. Older studies may carry 2.
-  level: recall('level', 1, [1, 2, 3]) === 1 ? 1 : 3,
-  view: 'house',
-  inputs: { ...defaults },
-  files: {},
-  run: undefined,
-  reference: undefined,
+  columns: [column()],
+  /** The cell explained beside the sheet. A row starting with "@" is a panel with no line of its own. */
+  focus: { row: 'bbio', col: undefined },
+  /** The column that a question starts from. */
+  from: undefined,
+  open: new Set(),
+  /** The last figure looked at: a new column is explained by it. */
+  figure: 'bbio',
+  detail: undefined,
   hour: 14 * 24 + 7,
-  busy: false,
-  progress: 0,
-  phase: '',
-  error: '',
   playing: false,
-  lesson: undefined
+  notice: '',
+  undo: undefined,
+  /** The house every other column is measured from: the first one that is computed here. */
+  get base() { return this.columns.find(item => item.kind === 'house') },
+  get studied() { return this.columns.find(item => item.id === this.focus.col && item.kind === 'house') ?? this.base },
+  get asked() { return this.columns.find(item => item.id === this.from && item.kind === 'house') ?? this.base },
+  // The detail views read one run and, when another column is studied, the run it is measured from.
+  get run() { return this.studied.run },
+  get reference() { return this.studied === this.base ? undefined : this.base.run }
 }
+state.focus.col = state.columns[0].id
 
 const listeners = new Map()
 export function on(event, listener) {
@@ -45,179 +45,295 @@ export function emit(event, detail) {
   for (const listener of listeners.get(event) ?? []) listener(detail)
 }
 
-let worker, runNumber = 0, timer
-const days = new Map()
-const pending = new Set()
+export const find = id => state.columns.find(item => item.id === id)
+export const houses = () => state.columns.filter(item => item.kind === 'house')
+/** What a column's figures are compared with: the study file for a recalculated house, the first house otherwise. */
+export function against(item) {
+  if (item.kind === 'file') return undefined
+  return item === state.base ? state.columns.find(other => other.kind === 'file' && isStudyHouse(item, other.study)) : state.base
+}
+/** True while a column still holds the declaration read from the study file, unchanged. */
+export const isStudyHouse = (item, study) => item.kind === 'house' && item.inputs.json === study.json && !item.inputs.edits && item.inputs.example === 'custom'
+
+// ---- The engine -------------------------------------------------------------------------------
+
+let worker, job
+// The full hourly records of one run take close to 100 MB, so the worker keeps those of a single column.
+let held
+const days = new Map(), pending = new Set()
+
+function forgetHours() {
+  held = undefined
+  days.clear()
+  pending.clear()
+}
+
+function stopWorker() {
+  worker?.terminate()
+  worker = undefined
+  job = undefined
+  forgetHours()
+}
 
 function engine() {
   if (worker) return worker
   worker = createWorker()
-  worker.onerror = error => fail(error.message)
+  worker.onerror = error => failed(error.message)
   worker.onmessage = ({ data }) => {
-    if (data.run !== runNumber) return
-    if (data.type === 'error') return fail(data.message)
+    if (data.type === 'day') {
+      if (data.run !== held) return
+      pending.delete(data.day)
+      if (days.size > 20) days.delete(days.keys().next().value)
+      days.set(data.day, data.rows)
+      return emit('day', data.day)
+    }
+    if (!job || data.run !== job.number) return
+    if (data.type === 'error') return failed(data.message)
+    const { item } = job
     if (data.type === 'progress') {
-      const order = { bbio: 0, dh: 1, thc: 2 }
-      const stages = state.pendingShell ? 1 : 3
-      state.progress = Math.min(1, (order[data.mode] + data.completed / data.total) / stages)
-      state.phase = { bbio: 'Th-B', dh: 'Th-D', thc: 'Th-C' }[data.mode]
-      emit('progress')
+      const stage = { bbio: 0, dh: 1, thc: 2 }[data.mode]
+      item.progress = Math.min(1, (stage + data.completed / data.total) / (job.shell ? 1 : 3))
+      return emit('progress', item)
     }
     if (data.type === 'result') {
-      state.busy = false
-      state.error = ''
-      state.run = { ...data, ...state.pendingRun }
-      days.clear()
-      pending.clear()
-      emit('run')
-      selectHour(state.hour)
-    }
-    if (data.type === 'day') {
-      pending.delete(data.day)
-      days.set(data.day, data.rows)
-      emit('day', data.day)
+      if (!job.again) item.run = { report: data.report, curves: data.curves, shell: data.shell, house: job.house, inputs: job.inputs, number: data.run }
+      else item.run.number = data.run
+      item.status = 'done'
+      item.error = ''
+      held = data.run
+      const again = job.again
+      job = undefined
+      if (!again) emit('run', item)
+      next()
+      if (state.detail) fetchDay(Math.floor(state.hour / 24))
+      emit('hour')
     }
   }
   return worker
 }
 
-function fail(message) {
-  state.busy = false
-  state.error = message
-  worker?.terminate()
-  worker = undefined
-  emit('progress')
-  emit('error')
-}
-
-async function climateFile(file) {
-  return { csv: await file.text(), id: file.name, source: 'Local CSV · ' + file.name }
-}
-
-export async function runNow() {
-  clearTimeout(timer)
-  const number = ++runNumber
-  const inputs = { ...state.inputs }
-  const { bc, d } = state.files
-  let house
-  try {
-    house = declare(inputs)
-  } catch (error) {
-    return fail(error.message)
+function failed(message) {
+  const { item, again } = job ?? {}
+  stopWorker()
+  if (item && !again) {
+    item.status = 'error'
+    item.error = message
+    emit('run', item)
   }
-  const shell = isShell(house) || isExpanded(house)
-  const request = { type: 'run', run: number, house }
+  next()
+}
+
+const climateFile = async file => ({ csv: await file.text(), id: file.name, source: 'Local CSV · ' + file.name })
+
+async function weatherOf(item, house, shell) {
+  if (item.inputs.climate === 'csv') {
+    const { bc, d } = item.files
+    if (!bc || (!shell && !d)) return undefined
+    const thBC = await climateFile(bc)
+    return shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(d) }
+  }
+  const site = siteOfDeclaration(house)
+  const years = await openYears(site.climateZone ?? site.zone, item.inputs.future)
+  return shell ? { thBC: { ...years.thBC, bbioOnly: true } } : years
+}
+
+/** Start the next waiting column, or rebuild the hourly records a detail view asked for. */
+async function next(again) {
+  if (job) return
+  const item = state.columns.find(other => other.status === 'waiting') ?? again
+  if (!item) return
+  const mine = job = { item, number: ++runNumber, inputs: { ...item.inputs }, again: item === again && item.status === 'done' }
+  item.progress = 0
+  if (!mine.again) item.status = 'busy'
+  forgetHours()
   try {
-    if (inputs.climate === 'csv') {
-      if (!bc || (!shell && !d)) {
-        state.busy = false
-        state.error = ''
-        state.notice = shell
-          ? L('Choisissez le fichier Th-BC de votre zone pour lancer le calcul.', 'Choose the Th-BC file for your zone to run the calculation.')
-          : L('Choisissez les fichiers Th-BC et Th-D de votre zone pour lancer le calcul.', 'Choose both the Th-BC and Th-D files for your zone to run the calculation.')
-        emit('progress')
-        return emit('error')
-      }
-      state.notice = undefined
-      request.thBC = await climateFile(bc)
-      if (number !== runNumber) return
-      if (shell) request.thBC.bbioOnly = true
-      else request.thD = await climateFile(d)
-    } else {
-      const site = siteOfDeclaration(house)
-      const years = await openYears(site.climateZone ?? site.zone, inputs.future)
-      if (number !== runNumber) return
-      request.thBC = shell ? { ...years.thBC, bbioOnly: true } : years.thBC
-      if (!shell) request.thD = years.thD
+    mine.house = declare(item.inputs)
+    mine.shell = isShell(mine.house) || isExpanded(mine.house)
+    const weather = await weatherOf(item, mine.house, mine.shell)
+    if (job !== mine) return
+    if (!weather) {
+      item.status = 'files'
+      job = undefined
+      emit('run', item)
+      return next()
     }
+    emit('progress', item)
+    engine().postMessage({ type: 'run', run: mine.number, house: mine.house, ...weather })
   } catch (error) {
-    if (number === runNumber) fail(error.message)
-    return
+    if (job === mine) failed(error instanceof Error ? error.message : String(error))
   }
-  if (number !== runNumber) return
-  // A run in flight cannot be interrupted, so replace its worker. Hour data of the shown run
-  // then waits for the new result, which arrives within a few seconds.
-  if (state.busy) {
-    worker?.terminate()
-    worker = undefined
+}
+
+/** Ask for a column's year again: its inputs changed. A run of it in flight is dropped. */
+function restart(item) {
+  if (job?.item === item) stopWorker()
+  Object.assign(item, { run: undefined, status: 'waiting', error: '', progress: 0 })
+}
+
+// ---- The sheet --------------------------------------------------------------------------------
+
+const picture = () => ({ columns: state.columns.map(item => ({ ...item })), focus: { ...state.focus }, from: state.from })
+
+/** Keep the sheet as it is now, so that the next action can be taken back in one click. */
+function remember(label) {
+  state.undo = { label, ...picture() }
+  state.notice = ''
+}
+
+/** Settle the sheet after its columns changed: drop a run nobody needs and start what is missing. */
+function changed() {
+  if (job && !state.columns.includes(job.item)) stopWorker()
+  if (!find(state.focus.col)) state.focus.col = state.base.id
+  if (!find(state.from)) state.from = undefined
+  emit('columns')
+  next()
+}
+
+export function undo() {
+  const before = state.undo
+  if (!before) return
+  // A column captured while it was being computed starts again.
+  Object.assign(state, { columns: before.columns.map(item => ['busy', 'waiting'].includes(item.status) ? { ...item, status: 'waiting' } : item),
+    focus: before.focus, from: before.from, undo: undefined, notice: '' })
+  stopWorker()
+  changed()
+}
+
+export const full = () => state.columns.length >= MAX_COLUMNS
+
+/** Add the same house with something changed. An identical house already in the sheet is shown instead. */
+export function addColumn(inputs, { files, row } = {}) {
+  const twin = houses().find(item => sameHouse(item.inputs, { ...defaults, ...inputs }) && (inputs.climate !== 'csv' || item.files === files))
+  if (twin) {
+    state.notice = L('Cette maison est déjà dans la feuille.', 'This house is already in the sheet.')
+    state.focus = { row: row ?? state.focus.row, col: twin.id }
+    emit('columns')
+    return twin
   }
-  state.busy = true
-  state.progress = 0
-  state.phase = ''
-  state.error = ''
-  state.pendingShell = shell
-  state.pendingRun = { house, inputs, number }
-  emit('progress')
-  engine().postMessage(request)
+  if (full()) return undefined
+  const item = column(inputs, files ? { files } : {})
+  state.columns.push(item)
+  state.notice = ''
+  state.undo = undefined
+  state.focus = { row: row ?? (state.focus.row && state.figure), col: item.id }
+  changed()
+  return item
 }
 
-export function schedule(delay = 280) {
-  clearTimeout(timer)
-  timer = setTimeout(runNow, delay)
+/** Change a column in place. The previous sheet can be brought back. */
+export function changeColumn(item, change, label) {
+  remember(label)
+  item.inputs = { ...item.inputs, ...change }
+  restart(item)
+  changed()
 }
 
-// A change made by hand keeps the house as it was as the reference, so every figure can say
-// what the change did. During an experiment it marks the experiment's house as altered.
-function byHand() {
-  state.notice = undefined
-  const lesson = state.lesson
-  if (lesson) Object.assign(lesson, { stage: 'done', touched: true })
-  else if (!state.reference && state.run) setReference(state.run)
+export function removeColumn(item, label) {
+  remember(label)
+  const at = state.columns.indexOf(item)
+  // A study file is only worth showing beside the house read from it.
+  state.columns = state.columns.filter(other => other !== item && !(item === state.base && other.kind === 'file'))
+  if (state.focus.col === item.id) state.focus.col = (state.columns[Math.max(0, at - 1)] ?? state.columns[0]).id
+  changed()
 }
 
-export function setInput(key, value) {
-  if (state.inputs[key] === value) return
-  byHand()
-  state.inputs[key] = value
-  emit('inputs', key)
-  schedule(key === 'json' ? 900 : 280)
-}
-/** `immediate` marks a change made by the page itself: an experiment, a reset, a reopened study. */
-export function setInputs(values, immediate = false) {
-  if (!immediate) byHand()
-  Object.assign(state.inputs, values)
-  emit('inputs')
-  if (immediate) runNow()
-  else schedule()
+/** Measure every other column from this one. Nothing is computed again. */
+export function makeBase(item, label) {
+  remember(label)
+  state.columns = [item, ...state.columns.filter(other => other !== item && other.kind === 'house')]
+  changed()
 }
 
-export function setLevel(level) {
-  state.level = level === 1 ? 1 : 3
-  remember('level', state.level)
-  document.body.dataset.level = state.level
-  if (state.level === 1 && state.view === 'hour') state.view = 'house'
-  emit('level')
-}
-export function setView(view) {
-  if (view === 'compare') view = 'balance'
-  if (!views.includes(view)) return
-  state.view = view
-  emit('view')
+/** Replace the whole sheet: a file, a link, a ready-made comparison or the example house. */
+export function openSheet(list, { label, focus, hour, study } = {}) {
+  if (label) remember(label)
+  else state.undo = undefined
+  stopWorker()
+  state.columns = [...(study ? [{ id: 'c' + nextId++, kind: 'file', study, inputs: {}, files: {}, status: 'done' }] : []),
+    ...list.map(({ inputs, files }) => column(inputs, files ? { files } : {}))]
+  state.focus = { row: focus ?? 'bbio', col: (focus ? state.columns.at(-1) : state.base).id }
+  state.from = undefined
+  state.open.clear()
+  state.detail = undefined
+  if (hour !== undefined) state.hour = hour
+  emit('detail')
+  changed()
 }
 
-export function setReference(run) {
-  state.reference = run
-  emit('reference')
+export function setFiles(items, files, label) {
+  remember(label)
+  for (const item of items) {
+    item.files = { ...files }
+    item.inputs = { ...item.inputs, climate: 'csv' }
+    restart(item)
+  }
+  changed()
 }
-export function pin() { setReference(state.run) }
+
+/** Another reading of the open study file: the columns that hold its house follow. */
+export function replaceStudy(study, label) {
+  remember(label)
+  const file = state.columns.find(item => item.kind === 'file'), before = file.study.json
+  file.study = study
+  for (const item of houses()) if (item.inputs.json === before) {
+    item.inputs = { ...item.inputs, json: study.json }
+    restart(item)
+  }
+  changed()
+}
+
+export function start() { changed() }
+
+export function setFocus(row, col = state.focus.col) {
+  state.focus = { row, col }
+  emit('focus')
+}
+export function setFrom(id) {
+  state.from = id
+  emit('columns')
+}
+export function toggleRow(id) {
+  if (!state.open.delete(id)) state.open.add(id)
+  emit('columns')
+}
+export function say(text) {
+  state.notice = text
+  emit('notice')
+}
+
+/** Open one of the detail views on the studied column, or return to the sheet. */
+export function setDetail(view) {
+  state.detail = view
+  if (state.playing) play(false)
+  emit('detail')
+  if (view) selectHour(state.hour)
+}
+
+// ---- The selected hour ------------------------------------------------------------------------
 
 /** The full observation for the selected hour, once its day has arrived from the worker. */
 export function observation(hour = state.hour) {
-  return days.get(Math.floor(hour / 24))?.[hour % 24]
+  return state.run?.number === held ? days.get(Math.floor(hour / 24))?.[hour % 24] : undefined
 }
-export const dayRows = day => days.get(day)
+export const dayRows = day => state.run?.number === held ? days.get(day) : undefined
+/** True while the records of the studied column are being rebuilt. */
+export const rebuilding = () => Boolean(job?.again)
+
+/** The views that explain an hour from its full record. The others read the curves every column keeps. */
+export const recordViews = ['hour', 'energy', 'heat', 'summer']
 
 function fetchDay(day) {
-  if (day < 0 || day > 364 || days.has(day) || pending.has(day) || !state.run || state.busy || state.error || state.run.number !== runNumber) return
+  const run = state.run
+  if (day < 0 || day > 364 || !run || !recordViews.includes(state.detail)) return
+  if (run.number !== held) return next(state.studied)
+  if (job || days.has(day) || pending.has(day)) return
   pending.add(day)
-  engine().postMessage({ type: 'day', day, run: runNumber })
+  engine().postMessage({ type: 'day', day, run: held })
 }
 
 export function selectHour(hour) {
-  hour = Math.min(8759, Math.max(0, Math.round(hour)))
-  state.hour = hour
-  const day = Math.floor(hour / 24)
-  fetchDay(day)
+  state.hour = Math.min(8759, Math.max(0, Math.round(hour)))
+  fetchDay(Math.floor(state.hour / 24))
   emit('hour')
 }
 
@@ -226,7 +342,6 @@ export function play(value) {
   state.playing = value
   clearInterval(ticker)
   if (value) ticker = setInterval(() => {
-    if (state.busy) return
     selectHour(state.hour >= 8759 ? 0 : state.hour + 1)
     fetchDay(Math.floor(state.hour / 24) + 1)
   }, 520)

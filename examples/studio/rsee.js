@@ -1,16 +1,10 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
-// house of it becomes an envelope-only declaration, and the import report says what was kept.
+// house of it becomes an envelope-only declaration, and the import report says what was kept. The sheet then
+// shows two columns: the figures written in the file, and that house recalculated here.
 import { importRsee, inspectRsee } from '../../dist/index.js'
 import { h } from './dom.js'
 import { L, n } from './i18n.js'
-import { state, setInput } from './store.js'
-import { computed } from './indicators.js'
-
-// The last import of this session. The declaration carries no trace of the file's own results.
-let last
-// The file being read, the building chosen in it and the controller settings the visitor supplied.
-// They live in memory for this session only: the panel is drawn again whenever an input changes.
-let study
+import { state, replaceStudy, isStudyHouse } from './store.js'
 
 // French wording of the library's report lines, by code. Values come from the declaration.
 const french = {
@@ -94,9 +88,7 @@ const unknownNames = {
 }
 const unknownLine = item => unknownNames[item.kind](item.name) + (item.count > 1 ? ' (× ' + item.count + ')' : '')
 
-function reportBox() {
-  if (!last) return []
-  const { report, declaration } = last
+function reportBox({ report, declaration }) {
   const line = (text, item) => h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
   const group = (title, notes, open) => notes.length ? h('details', { open },
     h('summary', title + ' · ' + notes.length), h('ul', notes.map(note => line(sentence(note, declaration.building), note)))) : null
@@ -117,7 +109,8 @@ function reportBox() {
 }
 
 /** One statement of what the two columns can be compared for, weather included. */
-function statement(report, conventional) {
+export function statement({ last: { report } }, conventional) {
+  if (!report.fileResults) return L('Ce fichier ne contient pas de résultats Th-B : seule la colonne recalculée porte des chiffres.', 'This file holds no Th-B results: only the recalculated column has figures.')
   const { verdict } = report, count = verdict.differences.length, zone = verdict.weather.climateZone
   const weather = L(`Les deux colonnes ne sont pas comparables : ce calcul n’utilise pas l’année météo conventionnelle de la zone ${zone}, avec laquelle le fichier a été calculé. Chargez le fichier Th-BC de cette zone pour comparer. `,
     `The two columns are not comparable: this run does not use the conventional weather year of zone ${zone}, with which the file was computed. Load the Th-BC file of that zone to compare. `)
@@ -132,40 +125,15 @@ function statement(report, conventional) {
     ? L(`${count} éléments de ce fichier ne sont pas calculés comme le fait le moteur du fichier`, `${count} things in this file are not computed as the file’s engine computes them`)
     : L('Un élément de ce fichier n’est pas calculé comme le fait le moteur du fichier', 'One thing in this file is not computed as the file’s engine computes it')
   return conventional
-    ? L(`Un écart avec les résultats du fichier est attendu, même avec l’année météo conventionnelle que ce calcul utilise. ${things} :`,
-      `A difference from the file’s results is expected, even with the conventional weather year this run uses. ${things}:`)
-    : weather + L(`Même avec elle, un écart est attendu. ${things} :`, `Even with it, a difference is expected. ${things}:`)
+    ? L(`Un écart avec les résultats du fichier est attendu, même avec l’année météo conventionnelle que ce calcul utilise. ${things}.`,
+      `A difference from the file’s results is expected, even with the conventional weather year this run uses. ${things}.`)
+    : weather + L(`Même avec elle, un écart est attendu. ${things}.`, `Even with it, a difference is expected. ${things}.`)
 }
 
 const difference = (item, report, building) => {
   const note = [...report.approximated, ...report.dropped, ...report.defaults].find(line => line.code === item.code)
   const text = note ? sentence(note, building) : unknownLine(report.unrecognised.find(line => 'UNRECOGNISED_' + line.kind.toUpperCase() === item.code && line.name === item.name))
   return h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
-}
-
-/** "The file says X, this calculation gives Y", once the imported house has been computed. */
-export function rseeVerdict(run = state.run) {
-  const box = document.getElementById('rseeVerdict')
-  if (!box) return
-  const file = last?.report.fileResults
-  if (!file || !run || run.house?.id !== last.declaration.id || !computed(run.report?.bbio)) return box.replaceChildren()
-  const { report, declaration } = last
-  const bbio = run.report.bbio
-  const energy = bbio.detail.annualEnergy, area = bbio.detail.referenceSurface.value
-  const rows = [['Bbio', file.bbio, bbio.value, L('points', 'points')],
-    [L('Chauffage', 'Heating'), file.heatingKWhM2, energy.heating / 1000 / area, 'kWh/m²'],
-    [L('Refroidissement', 'Cooling'), file.coolingKWhM2, energy.cooling / 1000 / area, 'kWh/m²'],
-    [L('Éclairage', 'Lighting'), file.lightingKWhM2, energy.lighting / 1000 / area, 'kWh/m²']].filter(row => row[1] !== undefined)
-  const { verdict } = report
-  box.replaceChildren(
-    h('h3', L('Le fichier et ce calcul', 'The file and this calculation')),
-    h('table.rsee', h('thead', h('tr', h('th'), h('th', L('Fichier', 'File')), h('th', L('Ce calcul', 'This run')))),
-      h('tbody', rows.map(([name, theirs, ours, unit]) => h('tr', h('th', name), h('td', n(theirs, 1)), h('td', n(ours, 1) + ' ' + unit))))),
-    h('p.rseeStatement', { 'data-complete': String(verdict.complete && run.inputs.climate === 'csv') }, statement(report, run.inputs.climate === 'csv')),
-    verdict.differences.length ? h('ul.rseeDifferences', verdict.differences.map(item => difference(item, report, declaration.building))) : null,
-    verdict.assumed.length ? h('small', L('Ce calcul suppose aussi ce que le fichier ne contient pas : ', 'This run also assumes what the file does not hold: ') +
-      verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')) : null,
-    file.bbioMax === undefined ? null : h('small', L(`Bbio_max du fichier : ${n(file.bbioMax, 1)} points (non recalculé).`, `Bbio_max in the file: ${n(file.bbioMax, 1)} points (not recomputed).`)))
 }
 
 // Found by matching a daylight figure printed in real files: see docs/rsee.md. Never applied unasked.
@@ -175,8 +143,8 @@ const suggestion = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
  * Controller settings of automatic shutters which the file does not hold. Nothing is filled in
  * or applied until the visitor asks: the method gives these settings no conventional value.
  */
-function automaticBox(reload) {
-  if (!last || !study) return null
+function automaticBox(study, reload) {
+  const { last } = study
   const pending = last.report.approximated.find(note => note.code === 'AUTOMATIC_PROTECTION')
   const used = last.report.approximated.find(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED')
   if (!pending && !used && !study.settings) return null
@@ -211,8 +179,8 @@ function automaticBox(reload) {
           'Without settings they are computed as manual motorised shutters, which overstates heating and cooling. Give the settings of the installed controller to compute them as automatic.'))),
     lux, high, low, wind,
     h('div.row',
-      h('button', { type: 'button', onclick: apply }, used ? L('Réimporter avec ces réglages', 'Import again with these settings') : L('Importer avec ces réglages', 'Import with these settings')),
-      study.settings ? h('button', { type: 'button', onclick: () => reload(undefined) }, L('Retirer ces réglages', 'Remove these settings')) : null),
+      h('button.ghost', { type: 'button', onclick: apply }, used ? L('Réimporter avec ces réglages', 'Import again with these settings') : L('Importer avec ces réglages', 'Import with these settings')),
+      study.settings ? h('button.ghost', { type: 'button', onclick: () => reload(undefined) }, L('Retirer ces réglages', 'Remove these settings')) : null),
     message,
     h('small', L('Si vous ne connaissez pas l’automate : 20 000 lux, 26 °C et 25 °C ont été trouvés en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. Ces valeurs ne viennent ni de la méthode ni des fichiers, et ne sont pas une valeur réglementaire. ',
       'If you do not know the controller: 20,000 lux, 26 °C and 25 °C were found by matching a daylight figure printed in real files. These values come from neither the method nor the files, and are not a regulatory value. '),
@@ -223,68 +191,49 @@ function automaticBox(reload) {
     } }, L('Placer ces valeurs dans les champs', 'Put these values in the fields'))))
 }
 
-/** The field shown under "Custom JSON": pick a study file, choose a house, read the report. */
-export function rseeField(area) {
-  const status = h('small', { role: 'status' })
-  const choice = h('select', { hidden: true, 'aria-label': L('Bâtiment de l’étude', 'Building of the study') })
-  const report = h('div.rseeReport')
-  const show = () => {
-    report.replaceChildren(...[...reportBox(), automaticBox(settings => load(study.position, settings))].filter(Boolean))
-    rseeVerdict()
+/** One building of a study file as { text, buildings, position, settings, last, json }. Throws when it cannot be read. */
+function take(study, position, settings) {
+  const last = importRsee(study.text, { building: position, ...(settings ? { automaticProtection: settings } : {}) })
+  return { text: study.text, buildings: study.buildings, position, settings, last, json: JSON.stringify(last.declaration, null, 1) }
+}
+
+/** Read a study file and import its first importable house. The error it throws is already in the page's language. */
+export function openStudy(text) {
+  try {
+    const { buildings } = inspectRsee(text)
+    const usable = buildings.find(item => item.importable)
+    if (!usable) throw buildings[0]?.refusal ? Object.assign(new Error(buildings[0].refusal.message), { code: buildings[0].refusal.code }) : new Error('No building')
+    return take({ text, buildings }, usable.position)
+  } catch (error) { throw new Error(reason(error), { cause: error }) }
+}
+
+/** What was read, what was not, and what the comparison can and cannot show. */
+export function studyPanel() {
+  const column = state.columns.find(item => item.kind === 'file')
+  if (!column) return h('p', L('Aucune étude n’est ouverte.', 'No study is open.'))
+  const { study } = column, { last, buildings } = study, { report, declaration } = last
+  const status = h('p.warn', { role: 'status' })
+  const reload = (position, settings) => {
+    try { replaceStudy(take(study, position, settings), L('Étude réimportée.', 'Study imported again.')) }
+    catch (error) { status.textContent = reason(error) }
   }
-  function load(position, settings) {
-    study = { ...study, position, settings }
-    try {
-      last = importRsee(study.text, { building: position, ...(settings ? { automaticProtection: settings } : {}) })
-      // The declaration is a few dozen kilobytes. The study file itself never enters the page.
-      area.value = JSON.stringify(last.declaration, null, 1)
-      setInput('json', area.value)
-      status.textContent = ''
-    } catch (error) {
-      last = undefined
-      status.textContent = reason(error)
-    }
-    show()
-  }
-  const options = buildings => buildings.map(item => h('option', { value: item.position, disabled: !item.importable },
-    L('Bâtiment ', 'Building ') + (item.position + 1) + ' · ' + n(item.shabM2, 0) + ' m²' +
-    (item.importable ? '' : ' · ' + L('non importable', 'not importable'))))
-  // Another building of the same file starts without settings: they describe one house's controller.
-  choice.addEventListener('change', () => load(Number(choice.value)))
-  const input = h('input', { type: 'file', accept: '.xml,text/xml,application/xml', onchange: async event => {
-    const file = event.target.files[0]
-    if (!file) return
-    status.textContent = L('Lecture du fichier…', 'Reading the file…')
-    try {
-      const text = await file.text()
-      const { buildings } = inspectRsee(text)
-      const usable = buildings.filter(item => item.importable)
-      choice.replaceChildren(...options(buildings))
-      choice.hidden = buildings.length < 2
-      if (!usable.length) throw buildings[0].refusal ? Object.assign(new Error(buildings[0].refusal.message), { code: buildings[0].refusal.code }) : new Error('No building')
-      study = { text, buildings }
-      choice.value = String(usable[0].position)
-      load(usable[0].position)
-      if (buildings.length > 1) status.textContent = L(`Ce fichier décrit ${buildings.length} bâtiments, dont ${usable.length} maisons importables. Choisissez-en une.`,
-        `This file describes ${buildings.length} buildings, ${usable.length} of them importable houses. Choose one.`)
-    } catch (error) {
-      last = study = undefined
-      choice.hidden = true
-      report.replaceChildren()
-      status.textContent = reason(error)
-    }
-  } })
-  // The panel is drawn again on every change of input: show the study still in memory.
-  if (study && last) {
-    choice.replaceChildren(...options(study.buildings))
-    choice.hidden = study.buildings.length < 2
-    choice.value = String(study.position)
-    show()
-  }
-  return h('div.field',
-    h('label', L('Ouvrir une étude RE2020 exportée par un logiciel (RSEE, fichier XML)', 'Open an RE2020 study exported by a tool (RSEE, XML file)'), input),
-    choice, status, report,
-    h('small', L('Seule l’enveloppe d’une maison individuelle est reprise, pour calculer le Bbio. Le fichier reste sur cet appareil et aucun nom ni adresse n’est repris.',
-      'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.')),
-    h('div#rseeVerdict'))
+  const { verdict } = report, usable = buildings.filter(item => item.importable).length
+  return h('div.rsee',
+    h('h2', L('Ce qui a été lu dans le fichier', 'What was read from the file')),
+    // Another building of the same file starts without settings: they describe one house's controller.
+    buildings.length > 1 ? h('label.field', L(`Ce fichier décrit ${buildings.length} bâtiments, dont ${usable} importable${usable > 1 ? 's' : ''}`, `This file describes ${buildings.length} buildings, ${usable} of them importable`),
+      h('select', { onchange: event => reload(Number(event.target.value)) }, buildings.map(item => h('option', { value: item.position, disabled: !item.importable, selected: item.position === study.position },
+        L('Bâtiment ', 'Building ') + (item.position + 1) + ' · ' + n(item.shabM2, 0) + ' m²' + (item.importable ? '' : ' · ' + L('non importable', 'not importable')))))) : null,
+    status,
+    h('h3', L('Peut-on comparer les deux colonnes ?', 'Can the two columns be compared?')),
+    h('p.rseeStatement', statement(study, state.base.inputs.climate === 'csv')),
+    report.fileResults && verdict.differences.length ? h('ul.rseeList', verdict.differences.map(item => difference(item, report, declaration.building))) : null,
+    verdict.assumed.length ? h('p.ui', L('Ce calcul suppose aussi ce que le fichier ne contient pas : ', 'This run also assumes what the file does not hold: ') +
+      verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')) : null,
+    isStudyHouse(state.base, study) ? null : h('p.ui', L('La première maison calculée n’est plus celle du fichier : elle ne se compare plus à lui.', 'The first calculated house is no longer the one in the file: it is not compared with it.')),
+    automaticBox(study, settings => reload(study.position, settings)),
+    h('h3', L('Le rapport d’import', 'The import report')),
+    reportBox(last),
+    h('p.ui', L('Seule l’enveloppe d’une maison individuelle est reprise, pour calculer le Bbio. Le fichier reste sur cet appareil et aucun nom ni adresse n’est repris.',
+      'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.')))
 }
