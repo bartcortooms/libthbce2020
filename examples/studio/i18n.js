@@ -9,6 +9,8 @@ try {
 } catch { /* storage can be unavailable from disk */ }
 
 export const language = () => lang
+/** An ISO date as a reader writes it: 1 juillet 2026. */
+export const longDate = iso => new Date(String(iso).slice(0, 10) + 'T12:00:00Z').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 export function setLanguage(value) {
   lang = value === 'en' ? 'en' : 'fr'
   document.documentElement.lang = lang

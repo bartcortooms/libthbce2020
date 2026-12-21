@@ -1,10 +1,10 @@
 // The house on the right: every control reruns the year a moment after it changes.
-import { h, el } from './dom.js'
+import { h, el, download } from './dom.js'
 import { L, n, rich } from './i18n.js'
 import { state, emit, setInput, setInputs, setReference, runNow, pin } from './store.js'
 import { compare } from '../../dist/index.js'
 import { declare, defaults, houses, systems, systemKeys, shutterSystems, isDrawn, isSection, siteText } from './model.js'
-import { openDrawer, renderStatus } from './chrome.js'
+import { renderStatus } from './chrome.js'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.js'
 import { climateNames } from './climates.js'
 
@@ -55,7 +55,8 @@ export function renderPanel() {
   const houseSelect = h('select', { id: 'in-example', onchange: event => {
     const next = event.target.value
     const patch = { example: next }
-    if (next === 'custom') {
+    // Keep a declaration already being edited.
+    if (next === 'custom' && !inputs.json) {
       try { patch.json = JSON.stringify(declare({ ...inputs, example: inputs.example === 'custom' ? 'rectangle' : inputs.example }), null, 2) } catch { patch.json = '' }
     }
     if (isDrawn(next)) patch.system = 'electric'
@@ -117,7 +118,7 @@ export function renderPanel() {
           systemKeys.map(key => h('option', { value: key, selected: key === inputs.system }, catalogue[key][0]))),
         h('small', drawn ? L('Les maisons dessinées gardent les panneaux électriques.', 'Drawn houses keep the electric panels.') : catalogue[inputs.system][1]),
         // A package stands for a whole declaration: say where every declared value can be read.
-        h('small.real', h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('Voir toutes les valeurs déclarées', 'See every declared value')))))
+        h('small.real', h('button.link', { type: 'button', onclick: () => download('house', declare(state.inputs)) }, L('Télécharger toutes les valeurs déclarées (JSON)', 'Download every declared value (JSON)')))))
     } else {
       blocks.push(h('div.field', h('label', { for: 'in-filing' }, L('Date de dépôt du permis · facultatif', 'Permit filing date · optional')),
         h('input', { id: 'in-filing', type: 'date', min: '2022-01-01', value: inputs.filing, onchange: event => setInput('filing', event.target.value) }),
@@ -173,8 +174,7 @@ export function renderPanel() {
         h('small', L('Fichiers bruts de 8 760 heures pour la zone choisie. Ils ne quittent pas cet appareil.', 'Raw 8,760-hour files for the chosen zone. They never leave this device.'))) : null,
       h('small#site')))
   }
-  blocks.push(h('div#refBox'), h('p#error', { role: 'alert' }),
-    h('p.door', h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('Enregistrer, rouvrir ou partager cette étude', 'Save, reopen or share this study'))))
+  blocks.push(h('div#refBox'), h('p#error', { role: 'alert' }))
   root.replaceChildren(...blocks)
   renderRunBits()
 }

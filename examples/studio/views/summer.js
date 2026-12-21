@@ -1,4 +1,5 @@
 // Th-D: the same house in a hotter year with cooling switched off. Which hours count, and why.
+import { whyNodes } from '../reasons.js'
 import { h, s, tooltip, fill } from '../dom.js'
 import { L, n, signed, rich, p, stamp, months, monthStart, dayLabel, legalOffset } from '../i18n.js'
 import { state, observation, selectHour, peak } from '../store.js'
@@ -146,7 +147,7 @@ function draw() {
   const dh = report.dh, curves = run.curves.comfort
   if (!computed(dh) || !curves) {
     fill(root, h('header.vHead', h('div', h('h1', L('Quand fait-il trop chaud ?', 'When is it too hot?')),
-      h('p.lede', dh?.status === 'unsupported' ? dh.reasons.map(reason => reason.message).join(' ') : dh?.error?.message ?? L('Pas de calcul Th-D pour cette déclaration.', 'No Th-D calculation for this declaration.')))))
+      whyNodes(dh, state.run.shell))))
     return
   }
   const reference = state.reference && state.reference !== run ? state.reference : undefined

@@ -1,4 +1,5 @@
 // Th-C: from what the rooms need to what the meter records, then to primary energy.
+import { whyNodes } from '../reasons.js'
 import { h, fill } from '../dom.js'
 import { L, n, signed, rich, p, stamp } from '../i18n.js'
 import { state, observation } from '../store.js'
@@ -142,7 +143,7 @@ function draw() {
   const final = report.finalEnergy
   if (!computed(final)) {
     fill(root, h('header.vHead', h('div', h('h1', L('Du besoin à la consommation', 'From need to consumption')),
-      h('p.lede', final?.status === 'unsupported' ? final.reasons.map(reason => reason.inputPaths.join(', ') + ' · ' + reason.message).join(' ') : final?.error?.message ?? L('Pas de calcul Th-C pour cette déclaration.', 'No Th-C calculation for this declaration.')))))
+      whyNodes(final, state.run.shell))))
     return
   }
   const a = final.detail.annual

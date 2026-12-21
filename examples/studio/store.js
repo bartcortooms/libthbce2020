@@ -111,12 +111,14 @@ export async function runNow() {
     if (inputs.climate === 'csv') {
       if (!bc || (!shell && !d)) {
         state.busy = false
-        state.error = shell
+        state.error = ''
+        state.notice = shell
           ? L('Choisissez le fichier Th-BC de votre zone pour lancer le calcul.', 'Choose the Th-BC file for your zone to run the calculation.')
           : L('Choisissez les fichiers Th-BC et Th-D de votre zone pour lancer le calcul.', 'Choose both the Th-BC and Th-D files for your zone to run the calculation.')
         emit('progress')
         return emit('error')
       }
+      state.notice = undefined
       request.thBC = await climateFile(bc)
       if (number !== runNumber) return
       if (shell) request.thBC.bbioOnly = true
@@ -157,6 +159,7 @@ export function schedule(delay = 280) {
 // A change made by hand keeps the house as it was as the reference, so every figure can say
 // what the change did. During an experiment it marks the experiment's house as altered.
 function byHand() {
+  state.notice = undefined
   const lesson = state.lesson
   if (lesson) Object.assign(lesson, { stage: 'done', touched: true })
   else if (!state.reference && state.run) setReference(state.run)

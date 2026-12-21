@@ -1,6 +1,6 @@
 // The opening card and the note on where the results come from.
 import { h, el } from './dom.js'
-import { L, n } from './i18n.js'
+import { L, n, longDate } from './i18n.js'
 import { distancesToMaxima } from '../../dist/index.js'
 import { state } from './store.js'
 import { defaults } from './model.js'
@@ -47,7 +47,7 @@ export function evidence() {
   const { location, sources } = report.climate
   detail.append(h('p', location.zone + ' · ' + n(location.altitude, 0) + ' m'),
     h('p', local ? L('Fichiers locaux. Leur origine et leur zone restent à vérifier.', 'Local files. Check their source and region yourself.')
-      : station ? L(`Année type de la station ${station.station}, mois retenus : ${station.months.join(', ')}. Année de confort d’été : la même, avec ${station.heatwaveHours} heures de la canicule relevée à partir du ${station.heatwaveFrom.slice(0, 10)}. Ce ne sont pas les fichiers réglementaires.`,
+      : station ? L(`Année type de la station ${station.station}, mois retenus : ${station.months.join(', ')}. Année de confort d’été : la même, avec ${station.heatwaveHours} heures de la canicule relevée à partir du ${longDate(station.heatwaveFrom)}. Ce ne sont pas les fichiers réglementaires.`,
         `Typical year of the ${station.station} station, months taken from: ${station.months.join(', ')}. Summer-comfort year: the same, with ${station.heatwaveHours} hours of the heatwave recorded from ${station.heatwaveFrom.slice(0, 10)}. These are not the regulatory files.`) : ''),
     station ? h('p', station.attribution) : null)
   if (station && future !== 'now') {

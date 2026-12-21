@@ -70,6 +70,12 @@
 .tabList button:focus-visible { outline-offset: -3px; }
 #alert { padding: 10px 30px; font: 14.5px/1.45 var(--texte); color: var(--trop); background: #fdf3f2; border-bottom: 1px solid var(--trait); white-space: pre-wrap; }
 #alert:empty { display: none; }
+#alert[data-tone="note"] { color: var(--sourdine); background: var(--panneau); }
+/* The banner carries the message on a wide screen: the panel's copy is for the phone, where the panel covers it. */
+@media (min-width: 861px) { #panel #error { display: none; } }
+/* Loading and failure have no other heading. */
+#view .loading h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+#drawer dt.here { background: var(--teinte); }
 
 /* The result of a trial */
 #notice { scroll-margin-top: 44px; }

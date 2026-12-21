@@ -73,7 +73,7 @@ Change the house: the run before your first change becomes the starting house. C
 
 ## Save or share a study
 
-**Enregistrer, rouvrir ou partager cette étude · Save, reopen or share this study**, at the foot of the panel, saves the current inputs, starting house, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
+**Enregistrer ou partager · Save or share**, in the header, saves the current inputs, starting house, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
 
 For built-in examples with the bundled weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
 

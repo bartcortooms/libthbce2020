@@ -1,4 +1,5 @@
 // The frame around the views: header, the three verdicts, the tabs, the result of a trial and the side drawer.
+import { why } from './reasons.js'
 import { compare, distancesToMaxima } from '../../dist/index.js'
 import { h, s, el, clamp } from './dom.js'
 import { L, language, setLanguage, n, signed, rich } from './i18n.js'
@@ -32,7 +33,8 @@ export function renderHeader() {
       onclick: () => { setLanguage(code); emit('language') } }, code.toUpperCase())))
   el('top').replaceChildren(
     h('div.brand', mark(), h('div', h('strong', 'Atelier Th-BCE'), h('span#brandNote'))),
-    h('div.tools', h('button.quiet', { type: 'button', onclick: () => openDrawer('glossary') }, L('Glossaire', 'Glossary')), segment, tongue))
+    h('div.tools', h('button.quiet', { type: 'button', onclick: () => openDrawer('studies') }, L('Enregistrer ou partager', 'Save or share')),
+      h('button.quiet', { type: 'button', onclick: () => openDrawer('glossary') }, L('Glossaire', 'Glossary')), segment, tongue))
   renderClimate()
   const edit = el('edit')
   edit.textContent = L('Modifier la maison', 'Change the house')
@@ -86,10 +88,9 @@ export function renderGauges() {
     const measure = report[key]
     const head = h('div.gHead', h('span.name', name), h('span.short', short))
     if (!computed(measure)) {
-      const reason = measure?.status === 'unsupported' ? measure.reasons.map(r => r.message).join(' ')
-        : measure?.error?.message ?? L('Non calculé pour cette déclaration.', 'Not computed for this declaration.')
-      return h('article.gauge.missing', { title: reason }, head, h('strong', '–'),
-        h('p', measure?.status === 'unsupported' ? L('Hors périmètre', 'Out of scope') : L('Indisponible', 'Unavailable')))
+      const shell = run.shell && key !== 'bbio'
+      return h('article.gauge.missing', { title: why(measure, shell).text }, head, h('strong', '–'),
+        h('p', shell ? L('Sans objet : enveloppe seule', 'Not applicable: shell only') : measure?.status === 'unsupported' ? L('Non calculable ici', 'Not computable here') : L('Indisponible', 'Unavailable')))
     }
     const limit = maxima[key]
     const before = computed(reference?.[key]) ? reference[key].value : undefined
@@ -148,7 +149,9 @@ export function renderWelcome() { intro(() => openDrawer('levers'), () => openDr
 
 /** What is running or what went wrong. A finished run needs no message: the figures have changed. */
 export function renderStatus() {
-  el('alert').textContent = state.error ? (state.run ? L('Résultat précédent affiché. ', 'Showing the previous result. ') : '') + state.error : ''
+  // A request for input is not a failure: it is said in plain ink.
+  el('alert').textContent = state.error ? (state.run ? L('Résultat précédent affiché. ', 'Showing the previous result. ') : '') + state.error : state.notice ?? ''
+  el('alert').dataset.tone = state.error ? 'error' : 'note'
   el('gauges').dataset.busy = String(state.busy)
   const pulse = el('pulse')
   pulse.dataset.busy = String(state.busy)
@@ -196,12 +199,13 @@ export function openDrawer(mode, key) {
         'The experiment runs on its own starting house. Yours is set aside: one click brings it back at the end.')) : null,
       h('button.link', { type: 'button', onclick: () => openDrawer('lessons') }, '← ' + L('Toutes les expériences', 'All experiments'))]
   } else if (mode === 'glossary') {
+    if (key) queueMicrotask(() => el('term-' + key)?.scrollIntoView({ block: 'center' }))
     body = [head(L('Glossaire', 'Glossary')),
       h('p.lede', L('Les mots de la RE2020, dans l’ordre où on les rencontre.', 'The words of RE2020, in the order you meet them.')),
-      h('dl', termKeys.map(term => { const entry = define(term); return [h('dt', entry.title), h('dd', entry.body)] }))]
+      h('dl', termKeys.map(term => { const entry = define(term); return [h('dt', { id: 'term-' + term, class: term === key ? 'here' : undefined }, entry.title), h('dd', entry.body)] }))]
   } else {
     body = [head(L('Expériences', 'Experiments')),
-      h('ol.pickList', lessons().map(lesson => h('li', h('button', { type: 'button', onclick: () => openDrawer('predict', lesson.id) },
+      h('ol.pickList', lessons().filter(lesson => shownKeys().includes(lesson.metric)).map(lesson => h('li', h('button', { type: 'button', onclick: () => openDrawer('predict', lesson.id) },
         h('strong', lesson.title), h('span', lesson.question)))))]
   }
   root.replaceChildren(h('div.sheet', { role: 'dialog', 'aria-modal': 'false' }, body), h('div.scrim', { onclick: close }))
@@ -231,7 +235,7 @@ function showTerm(anchor, key) {
   const entry = define(key)
   if (again || !entry) return
   pop = h('div.defPop', { role: 'status' }, h('strong', entry.title), h('p', entry.body),
-    h('button.link', { type: 'button', onclick: () => openDrawer('glossary') }, L('Tout le glossaire', 'Whole glossary')))
+    h('button.link', { type: 'button', onclick: () => openDrawer('glossary', key) }, L('Tout le glossaire', 'Whole glossary')))
   pop.anchor = anchor
   document.body.append(pop)
   const box = anchor.getBoundingClientRect(), size = pop.getBoundingClientRect()
