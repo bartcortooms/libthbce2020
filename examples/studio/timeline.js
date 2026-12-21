@@ -20,12 +20,11 @@ function refresh() {
 }
 on('hour', refresh)
 on('playing', refresh)
-// Playback belongs to the view that started it.
-on('view', () => { if (state.playing) play(false) })
 
 const peaks = () => ({
-  needs: [[L('chauffage', 'heating'), 'bbio', 'heating'], [L('froid', 'cooling'), 'bbio', 'cooling'], [L('inconfort', 'discomfort'), 'comfort', 'excess']],
-  energy: [[L('achat au réseau', 'grid purchase'), 'energy', 'electricity'], [L('puisage', 'hot water draw'), 'energy', 'water'],
+  summer: [[L('inconfort', 'discomfort'), 'comfort', 'excess']],
+  needs: [[L('chauffage', 'heating'), 'bbio', 'heating'], [L('froid', 'cooling'), 'bbio', 'cooling'], [L('inconfort', 'discomfort'), 'comfort', 'excess'],
+    [L('achat au réseau', 'grid purchase'), 'energy', 'electricity'], [L('puisage', 'hot water draw'), 'energy', 'water'],
     [L('charge du ballon', 'tank charge'), 'energy', 'charge'], [L('pompe à chaleur', 'heat pump'), 'energy', 'compressor']]
 })
 

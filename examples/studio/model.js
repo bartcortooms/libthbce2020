@@ -26,7 +26,7 @@ const extra = { typical: () => hygro(rated(exampleHouse('air-water'))), hygro: (
   shutters: exampleShading, 'floor-cooling': exampleFloorCooling, 'floor-pv': exampleFloorPv, 'floor-cet': exampleFloorCet }
 
 export const systems = () => ({
-  typical: [L('Maison neuve courante', 'Typical new house'), L('Pompe à chaleur air/eau certifiée (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B, volets roulants.', 'Certified air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B), roller shutters.')],
+  typical: [L('Pompe à chaleur certifiée + volets roulants', 'Certified heat pump + roller shutters'), L('L’équipement courant d’une maison neuve : pompe à chaleur air/eau (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B, volets roulants.', 'The usual equipment of a new house: air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B), roller shutters.')],
   hygro: [L('Électrique + ventilation hygroréglable', 'Electric + humidity-controlled ventilation'), L('Panneaux et ballon électriques, ventilation simple flux hygroréglable B.', 'Electric panels and tank with humidity-controlled single-flow ventilation (hygro B).')],
   electric: [L('Panneaux électriques', 'Electric panels'), L('Panneaux rayonnants de 5 kW et ballon électrique de 200 L.', '5 kW wall panels and a 200 L electric tank.')],
   'electric-pv': [L('Électrique + photovoltaïque', 'Electric + PV'), L('Panneaux et ballon électriques, 3,2 kWc en toiture.', 'Electric panels and tank with 3.2 kWp of roof-mounted PV.')],

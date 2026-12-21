@@ -8,25 +8,29 @@
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.js"></script>
 </head>
-<body data-level="1">
-  <a class="skip" href="#view">Aller au contenu</a>
+<body>
+  <a class="skip" href="#text">Aller au contenu</a>
+  <div id="pulse" aria-hidden="true"></div>
   <header id="top"></header>
-  <div id="app">
-    <main id="stage" tabindex="-1">
-      <div id="pulse" aria-hidden="true"><i></i></div>
-      <div id="mini"></div>
-      <div id="welcome"></div>
-      <section id="gauges" aria-live="polite"></section>
-      <nav id="tabs" aria-label="Vues"></nav>
-      <p id="alert" role="alert"></p>
-      <div id="notice"></div>
-      <div id="view"></div>
-      <footer id="legal"></footer>
+  <div id="page">
+    <aside id="contents"></aside>
+    <main id="text" tabindex="-1">
+      <section id="title"></section>
+      <div id="alert" role="alert"></div>
+      <section id="house"></section>
+      <section id="balance"></section>
+      <section id="summer"></section>
+      <section id="energy"></section>
+      <section id="compare"></section>
+      <section id="elsewhere"></section>
+      <section id="hour" class="annex"></section>
+      <section id="year" class="annex"></section>
+      <section id="origin" class="annex"></section>
+      <section id="glossary" class="annex"></section>
     </main>
-    <aside id="panel"></aside>
   </div>
-  <button id="edit" type="button" class="primary"></button>
-  <div id="drawer" hidden></div>
+  <div id="bar"></div>
+  <dialog id="sheet"></dialog>
   <noscript>Cet atelier a besoin de JavaScript. Il fonctionne hors ligne, sans envoyer vos données.</noscript>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { compile as compileDesign, compileBioclimatic, explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compile as compileDesign, compileBioclimatic, explainBalance, explainComfort, loadClimate, simulate, siteOf } from '../dist/index.js'
 
 let hours
 
@@ -78,47 +78,41 @@ function observe(hour) {
   }
 }
 
-// "What to change?" asks for dozens of runs under one weather: parse it once.
+// Many runs share one weather: parse it once.
 let lastKey, lastClimate
 async function climateFor(location, thBC, thD) {
-  if (thBC === undefined && thD === undefined) return teachingClimate(location)
   const key = JSON.stringify([location, thBC.id, thBC.bbioOnly, thBC.csv.length, thD?.id, thD?.csv.length])
   if (key !== lastKey) [lastKey, lastClimate] = [key, await loadClimate({ location, thBC, thD })]
   return lastClimate
 }
 
+// Every answer carries the key of the house it is about, so the page can ignore one that arrives too late.
 self.onmessage = async ({ data }) => {
+  const { key } = data
   try {
     if (data.type === 'day') {
       const day = data.day
       if (!Number.isInteger(day) || day < 0 || day > 364 || !hours) throw new RangeError('Select a completed day.')
       const rows = []
       for (let hour = day * 24; hour < day * 24 + 24; hour++) rows.push(observe(hour))
-      self.postMessage({ type: 'day', day, run: data.run, rows })
+      self.postMessage({ type: 'day', day, key, rows })
       return
     }
-    if (data.type === 'probe') {
-      // A quick annual run of a candidate change: indicators only, no hourly records.
-      const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
-      const report = await simulate(compile(data.house, climate), {})
-      const values = {}
-      for (const key of ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']) if (report[key]?.status === 'computed') values[key] = report[key].value
-      self.postMessage({ type: 'probe', token: data.token, id: data.id, values })
-      return
-    }
-    if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
+    if (data.type !== 'run') throw new TypeError('Expected a run or a day request.')
     const { house, thBC, thD } = data
+    hours = undefined
     const climate = await climateFor(siteOf(house), thBC, thD)
     const study = compile(house, climate)
     const { hours: rows, ...report } = await simulate(study, {
       hours: 'all', heatBudget: true,
-      onProgress(progress) { self.postMessage({ type: 'progress', run: data.run, ...progress }) }
+      onProgress(progress) { self.postMessage({ type: 'progress', key, ...progress }) }
     })
-    hours = rows
+    // Only the house of the document keeps its hourly records. The others are read for their annual figures.
+    if (data.keep) hours = rows
     const curves = profiles(rows)
-    self.postMessage({ type: 'result', run: data.run, shell: study.kind === 'bioclimatic', report, curves },
-    Object.values(curves).flatMap(mode => Object.values(mode).map(values => values.buffer)))
+    self.postMessage({ type: 'result', key, shell: study.kind === 'bioclimatic', report, curves },
+      Object.values(curves).flatMap(mode => Object.values(mode).map(values => values.buffer)))
   } catch (error) {
-    self.postMessage({ type: 'error', run: data.run, token: data.token, id: data.id, message: error instanceof Error ? error.message : String(error) })
+    self.postMessage({ type: 'error', key, message: error instanceof Error ? error.message : String(error) })
   }
 }

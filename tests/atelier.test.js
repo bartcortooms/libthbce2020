@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { declare, defaults } from '../examples/studio/model.js'
-import { lessons } from '../examples/studio/lessons.js'
-import { readStudy, snapshot } from '../examples/studio/studies.js'
+import { readStudy, snapshot, linkFragment, canShare } from '../examples/studio/studies.js'
+import { keyOf, same, maxVersions } from '../examples/studio/store.js'
+import { lines } from '../examples/studio/fiche.js'
+import { candidates } from '../examples/studio/views/compare.js'
+import { houses, systemKeys, isDrawn } from '../examples/studio/model.js'
 import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.js'
 import { withSun } from '../examples/weather/sun.js'
 
 const baseline = { ...defaults, json: 'private draft left in editor' }
 const session = {
-  inputs: { ...baseline, bay: 12 }, reference: { inputs: baseline },
-  level: 2, view: 'compare', hour: 4936
+  inputs: { ...baseline, bay: 12 }, start: baseline, versions: [], section: 'compare', hour: 4936
 }
 
 describe('Atelier study files and links', () => {
@@ -23,7 +25,7 @@ describe('Atelier study files and links', () => {
     expect(study.current.json).toBe('')
     expect(study.view).toBe('compare')
     expect(study.hour).toBe(4936)
-    expect(study.level).toBe(2)
+    expect(study.versions).toEqual([])
   })
 
   it('allows private inputs only in files, on either side of the comparison', () => {
@@ -31,7 +33,7 @@ describe('Atelier study files and links', () => {
       { ...baseline, climate: 'csv' },
       { ...baseline, example: 'custom', json: JSON.stringify(declare(defaults)) }
     ]) {
-      for (const variation of [{ inputs: input }, { reference: { inputs: input } }]) {
+      for (const variation of [{ inputs: input }, { start: input }, { versions: [input] }]) {
         const privateStudy = { ...session, ...variation }
         expect(() => snapshot(true, privateStudy)).toThrow()
         const file = snapshot(false, privateStudy)
@@ -75,12 +77,53 @@ describe('Atelier study files and links', () => {
     }
   })
 
-  it('can reopen every experiment with its original pair of declarations', () => {
-    for (const lesson of lessons()) {
-      const pair = { ...session, inputs: { ...lesson.base, ...lesson.change }, reference: { inputs: lesson.base }, view: lesson.view }
-      const restored = readStudy(snapshot(true, pair), true)
-      expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(pair.inputs)))
-      expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(lesson.base)))
+  it('reopens a link made by an earlier edition of the page, reading level and all', () => {
+    const { versions, ...data } = snapshot(true, session)
+    expect(versions).toBeUndefined()
+    for (const view of ['house', 'balance', 'summer', 'energy', 'year', 'hour', 'compare']) {
+      const study = readStudy({ ...data, view, level: 3, reference: null }, true)
+      expect(study.view).toBe(view)
+      expect(study.reference).toBeNull()
     }
   })
+
+  it('keeps the versions side by side, in a link that stays under its limit', () => {
+    const versions = [0, 1, 2, 3].map(index => ({ ...baseline, wall: 0.1 + index / 100, zone: 'H3' }))
+    const full = { ...session, versions }
+    expect(readStudy(snapshot(true, full), true).versions.map(item => item.wall)).toEqual(versions.map(item => item.wall))
+    expect(linkFragment(full).length).toBeLessThan(4096)
+    expect(canShare(full)).toBe(true)
+    expect(() => snapshot(true, { ...session, versions: Array(maxVersions + 1).fill(baseline) })).toThrow()
+  })
+
+  it('says that a study shows its starting house when nothing the calculation uses differs', () => {
+    // A rectangular house has no rotation: a value left there is not a change.
+    expect(same(baseline, { ...baseline, turn: 90 })).toBe(true)
+    expect(keyOf(baseline)).not.toBe(keyOf({ ...baseline, wall: 0.15 }))
+    expect(snapshot(true, { ...session, inputs: { ...baseline, turn: 90 } }).reference).toBeNull()
+  })
+})
+
+describe('Atelier choices', () => {
+  const kinds = houses().map(([id]) => id).filter(id => id !== 'custom')
+
+  it('offers only options a study can be saved with, and that the library accepts', () => {
+    for (const example of kinds) {
+      const inputs = { ...baseline, example, system: isDrawn(example) ? 'electric' : baseline.system }
+      for (const line of lines(inputs).flatMap(group => group[1])) for (const { patch } of line.options ?? []) {
+        const house = { ...inputs, ...patch }
+        expect(() => readStudy(snapshot(true, { ...session, inputs: house }), true), example + ' ' + line.id).not.toThrow()
+      }
+    }
+  }, 60_000)
+
+  it('ranks only changes that stay inside those ranges', () => {
+    for (const example of kinds) for (const system of isDrawn(example) ? ['electric'] : systemKeys) {
+      const inputs = { ...baseline, example, system, bay: 3.5, wall: 0.11, roof: 0.09 }
+      for (const { patch } of candidates(inputs)) {
+        expect(same(inputs, { ...inputs, ...patch })).toBe(false)
+        expect(() => snapshot(true, { ...session, inputs: { ...inputs, ...patch } })).not.toThrow()
+      }
+    }
+  }, 60_000)
 })

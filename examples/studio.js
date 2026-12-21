@@ -1,81 +1,78 @@
-// Entry point of the Atelier. One house, three verdicts, and views that explain them on the same run.
-import { el, h } from './studio/dom.js'
-import { L, language, setLanguage, setPreciseTime } from './studio/i18n.js'
+// Entry point of the Atelier: a document about one house. Each part writes itself from the run on screen.
+import { el } from './studio/dom.js'
+import { L, language, setLanguage } from './studio/i18n.js'
 import { state, on, runNow } from './studio/store.js'
 import { restoreFromLink } from './studio/studies.js'
-import { renderWelcome, renderHeader, renderClimate, renderTabs, renderGauges, renderNotice, renderLegal, renderStatus, refreshDrawer } from './studio/chrome.js'
-import { renderPanel, renderRunBits } from './studio/panel.js'
-import * as house from './studio/views/house.js'
-import * as year from './studio/views/year.js'
+import { renderHeader, renderContents, renderProgress, openFiles, refreshFiles, spy } from './studio/frame.js'
+import { title, house } from './studio/title.js'
 import * as balance from './studio/views/balance.js'
-import * as hour from './studio/views/hour.js'
 import * as summer from './studio/views/summer.js'
 import * as energy from './studio/views/energy.js'
+import * as compare from './studio/views/compare.js'
+import * as elsewhere from './studio/views/elsewhere.js'
+import { annex, followHour } from './studio/views/annexes.js'
 
-const views = { house, year, balance, hour, summer, energy }
-
-function renderView() {
-  const root = el('view')
-  if (!state.run) {
-    root.replaceChildren(h('div.loading', h('h1', L('Première année en cours de calcul…', 'Running the first year…')),
-      h('p', L('8 760 heures, trois calculs. Quelques secondes.', '8,760 hours, three calculations. A few seconds.'))))
-    return
+/** Write parts of the page again without moving what the reader is looking at, nor losing the keyboard focus. */
+function steady(write) {
+  const focus = document.activeElement?.dataset?.focus
+  const line = Math.min(innerHeight * 0.4, 300)
+  const spots = () => document.querySelectorAll('main > section[id], main .entry, main .fold[data-fold]')
+  let spot
+  if (scrollY > 0) for (const node of spots()) { const { top, height } = node.getBoundingClientRect(); if (height && top <= line) spot = { id: node.id, fold: node.dataset.fold, top } }
+  write()
+  if (spot) {
+    const now = spot.id ? el(spot.id) : document.querySelector(`[data-fold="${spot.fold}"]`)
+    if (now) { const by = now.getBoundingClientRect().top - spot.top; if (Math.abs(by) > 1) scrollBy({ top: by, behavior: 'instant' }) }
   }
-  if (state.run.shell && (state.view === 'summer' || state.view === 'energy')) state.view = 'balance'
-  root.dataset.view = state.view
-  try {
-    views[state.view].render(root)
-  } catch (error) {
-    console.error(error)
-    root.replaceChildren(h('div.loading', h('h1', L('Cette vue n’a pas pu s’afficher', 'This view could not be drawn')), h('p', String(error.message ?? error))))
-  }
+  if (focus && !document.activeElement?.dataset?.focus) document.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true })
 }
 
-function everything() {
-  document.title = 'Atelier Th-BCE · libthbce2020'
-  renderHeader()
-  renderGauges()
-  renderWelcome()
-  renderTabs()
-  renderNotice()
-  renderPanel()
-  renderView()
-  renderLegal()
-  renderStatus()
-  refreshDrawer()
+const parts = {
+  title: () => title(openFiles),
+  house: () => house(() => steady(() => write('house')), openFiles),
+  balance: () => state.run && balance.chapter(),
+  summer: () => state.run && summer.chapter(),
+  energy: () => state.run && energy.chapter(),
+  compare: () => state.run && compare.chapter(() => steady(() => write('compare'))),
+  elsewhere: () => state.run && elsewhere.chapter(),
+  ...Object.fromEntries(['hour', 'year', 'origin', 'glossary'].map(id => [id, () => state.run && annex(id)]))
 }
+function write(...ids) {
+  for (const id of ids) {
+    try {
+      el(id).replaceChildren(...[parts[id]()].flat().filter(Boolean))
+    } catch (error) {
+      console.error(error)
+      const failed = document.createElement('p')
+      failed.textContent = L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + (error.message ?? error)
+      el(id).replaceChildren(failed)
+    }
+  }
+}
+const all = () => steady(() => { renderContents(); write(...Object.keys(parts)) })
 
-on('language', everything)
-on('level', () => {
-  setPreciseTime(state.level === 3)
-  everything()
+on('language', () => { document.title = 'Atelier Th-BCE'; renderHeader(); all(); refreshFiles() })
+on('run', () => { all(); refreshFiles(); compare.search(); elsewhere.search() })
+on('inputs', () => steady(() => { renderContents(); write('house', ...state.last?.place === 'place' ? ['elsewhere'] : [], ...state.run ? [] : ['title']) }))
+on('versions', () => { if (state.run) steady(() => write('compare', 'house')) })
+on('progress', () => { renderProgress(); if (!state.run && !state.busy) write('title') })
+on('error', () => { renderProgress(); steady(() => write('house', 'elsewhere', ...state.run ? [] : ['title'])) })
+// A house calculated in the background: only the parts that list other houses have something new to say.
+let waiting
+on('known', () => {
+  if (state.run) waiting ??= requestAnimationFrame(() => { waiting = undefined; steady(() => write('house', 'compare', 'elsewhere')) })
 })
-on('view', () => {
-  renderTabs()
-  renderView()
-  renderWelcome()
-  el('stage').scrollTop = 0
-  if (matchMedia('(max-width: 860px)').matches) el('tabs').scrollIntoView({ block: 'nearest' })
-})
-on('run', () => {
-  renderClimate()
-  renderGauges()
-  renderWelcome()
-  renderTabs()
-  renderRunBits()
-  renderView()
-  refreshDrawer(true)
-})
-on('progress', renderStatus)
-on('error', renderStatus)
-on('reference', () => { renderGauges(); renderWelcome(); renderRunBits(); if (state.run) renderView() })
-on('hour', () => { if (state.run) views[state.view].hour?.() })
-on('day', () => { if (state.run) views[state.view].hour?.() })
-// A bulk change (an experiment, a reset) arrives without a key: the controls must show it.
-on('inputs', key => { renderNotice(); renderWelcome(); if (key === undefined) renderPanel() })
+// The starting house of a reopened study is calculated after the document: every difference waits for it.
+on('reference', all)
+on('open', id => { if (state.run) write(id) })
+on('hour', () => { if (state.run) { followHour(); summer.hour() } })
+on('day', () => { if (state.run) { followHour(); summer.hour() } })
+matchMedia('(max-width: 900px)').addEventListener('change', all)
+addEventListener('scroll', spy, { passive: true })
 
-document.body.dataset.level = state.level
-setPreciseTime(state.level === 3)
 setLanguage(language())
-everything()
+renderHeader()
+all()
+compare.watch()
+elsewhere.watch()
 if (!restoreFromLink()) runNow()

@@ -1,14 +1,16 @@
-// One hour of Th-B, laid open: three temperatures, five conductances and the powers that move them.
+// Annex A. One hour of the calculation, laid open: three temperatures, five conductances and the powers that move them.
 import { replayBbio } from '../../../dist/index.js'
 import { h, s, tooltip, fill, narrow } from '../dom.js'
 import { L, n, signed, rich, p, stamp, auto, legalOffset, sci } from '../i18n.js'
-import { state, observation, selectHour } from '../store.js'
+import { state, reference, observation, needDay, selectHour } from '../store.js'
 import { temperature, css, inkOn } from '../color.js'
 import { linear, ticks, linePath, signedBars, legend } from '../charts.js'
 import { annex } from '../glossary.js'
 import { hourPicker } from '../timeline.js'
+import { fold } from '../parts.js'
+import { hourBlock } from './energy.js'
 
-let root, body, extra = 0
+let body, extra = 0
 
 // The chart covers the legal day of the selected hour, so its heading and the sentence above name the same date.
 const dayStart = hour => {
@@ -24,7 +26,7 @@ function dayChart() {
   const from = dayStart(state.hour)
   const slice = key => Array.from(curves[key].subarray(from, from + 24))
   const outdoor = slice('outdoor'), free = slice('free'), operative = slice('operative'), heating = slice('heating'), cooling = slice('cooling')
-  const before = state.reference && state.reference !== run ? state.reference.curves.bbio : undefined
+  const before = reference()?.curves.bbio
   const width = narrow() ? 420 : 720, top = 12, mid = 168, low = 262, left = 44, right = 12
   const x = hour => left + (width - left - right) * (hour + 0.5) / 24
   const all = [...outdoor, ...free, ...operative]
@@ -137,8 +139,8 @@ function network(group, outdoorC) {
     const [symbol, value, what] = conductance[key]
     // Positive exchange enters the node from outside: travel left to right.
     svg.append(link(122, y, nx - 46, y, out, out >= 0 ? warm : cool, what),
-      tag(214, y - 14, [signed(out, 0) + ' W']), s('text.tag.sub.lv2', { x: 214, y: y + 24, 'text-anchor': 'middle' }, what),
-      s('text.tag.sub.lv3', { x: 214, y: y + 39, 'text-anchor': 'middle' }, symbol.replace('_', ' ') + ' = ' + n(value, 1) + ' W/K'))
+      tag(214, y - 14, [signed(out, 0) + ' W']), s('text.tag.sub', { x: 214, y: y + 24, 'text-anchor': 'middle' }, what),
+      s('text.tag.sub', { x: 214, y: y + 39, 'text-anchor': 'middle' }, symbol.replace('_', ' ') + ' = ' + n(value, 1) + ' W/K'))
     // Injected power arrives from the right when positive.
     svg.append(link(826, y, nx + 46, y, inn, inn >= 0 ? warm : cool, L('puissance injectée', 'injected power')),
       tag(726, y - 14, [signed(inn, 0) + ' W']))
@@ -149,9 +151,9 @@ function network(group, outdoorC) {
       s('text.tag.sub', { x: 858, y: y - 17 + index * 19, opacity: Math.abs(watts) < 0.5 ? .45 : 1 }, label + ' ' + signed(watts, 0) + ' W')))
   }
   svg.append(link(nx, ys.surface - 46, nx, ys.air + 46, surfaceToAir, neutral, 'H_is'), tag(nx + 20, (ys.air + ys.surface) / 2 + 4, [signed(surfaceToAir, 0) + ' W'], 'start'),
-    s('text.tag.sub.lv3', { x: nx - 20, y: (ys.air + ys.surface) / 2 + 4, 'text-anchor': 'end' }, 'H is = ' + n(model.airSurfaceWK, 0) + ' W/K'),
+    s('text.tag.sub', { x: nx - 20, y: (ys.air + ys.surface) / 2 + 4, 'text-anchor': 'end' }, 'H is = ' + n(model.airSurfaceWK, 0) + ' W/K'),
     link(nx, ys.mass - 46, nx, ys.surface + 46, massToSurface, neutral, 'H_ms'), tag(nx + 20, (ys.surface + ys.mass) / 2 + 4, [signed(massToSurface, 0) + ' W'], 'start'),
-    s('text.tag.sub.lv3', { x: nx - 20, y: (ys.surface + ys.mass) / 2 + 4, 'text-anchor': 'end' }, 'H ms = ' + n(model.surfaceMassWK, 0) + ' W/K'))
+    s('text.tag.sub', { x: nx - 20, y: (ys.surface + ys.mass) / 2 + 4, 'text-anchor': 'end' }, 'H ms = ' + n(model.surfaceMassWK, 0) + ' W/K'))
 
   for (const key of ['air', 'surface', 'mass']) {
     const y = ys[key], value = mean[key + 'C'], colour = temperature(value)
@@ -169,7 +171,7 @@ function network(group, outdoorC) {
     s('rect', { x: nx - 66, y: 496, width: Math.max(2, 132 * Math.min(1, Math.abs(storing) / biggest)), height: 22, rx: 5, fill: storing >= 0 ? warm : cool, opacity: .85 }),
     s('text.tag', { x: nx + 84, y: 505 }, (storing >= 0 ? L('stocke ', 'stores ') : L('restitue ', 'releases ')) + n(Math.abs(storing), 0) + ' W'),
     s('text.tag.sub', { x: nx + 84, y: 521 }, L('masse ', 'mass ') + signed(rise, 2) + ' K' + L(' sur l’heure', ' over the hour')),
-    s('text.tag.sub.lv3', { x: nx - 84, y: 512, 'text-anchor': 'end' }, 'C m = ' + n(model.capacityJK / 1e6, 2) + ' MJ/K'))
+    s('text.tag.sub', { x: nx - 84, y: 512, 'text-anchor': 'end' }, 'C m = ' + n(model.capacityJK / 1e6, 2) + ' MJ/K'))
   return svg
 }
 
@@ -204,7 +206,7 @@ function equations(group, outdoorC) {
 
 function replayBlock(group) {
   let observed
-  try { observed = replayBbio(group) } catch (error) { return h('p.note', L('Rejeu indisponible pour cette heure : ', 'Replay unavailable for this hour: ') + error.message) }
+  try { observed = replayBbio(group) } catch (error) { return h('p.small', L('Rejeu indisponible pour cette heure : ', 'Replay unavailable for this hour: ') + error.message) }
   const error = Math.max(...['airC', 'surfaceC', 'massC', 'operativeC'].flatMap(key => [Math.abs(observed.mean[key] - group.mean[key]), Math.abs(observed.end[key] - group.end[key])]))
   const result = h('div.trial', { role: 'status' })
   const show = () => {
@@ -217,55 +219,48 @@ function replayBlock(group) {
           row(L('Masse, fin d’heure', 'Mass, end of hour'), observed.end.massC, trial.end.massC, '°C', 3),
           row(L('Puissance stockée', 'Stored power'), observed.flows.storageW, trial.flows.storageW, 'W', 0),
           row(L('Pertes vers l’extérieur', 'Losses to outside'), observed.flows.ventilationLossW + observed.flows.transmissionLossW, trial.flows.ventilationLossW + trial.flows.transmissionLossW, 'W', 0))))
-    } catch (failure) { result.replaceChildren(h('p.note', failure.message)) }
+    } catch (failure) { result.replaceChildren(h('p.small', failure.message)) }
   }
   const output = h('output', signed(extra, 0) + ' W')
   const slider = h('input', { type: 'range', min: -1500, max: 1500, step: 50, value: extra, 'aria-label': L('Puissance ajoutée dans l’air', 'Power added to the air'),
     oninput: event => { extra = event.target.valueAsNumber; output.textContent = signed(extra, 0) + ' W'; show() } })
   show()
   return h('div.replay', p(`Le rejeu résout à nouveau cette heure à partir de la masse précédente, de la température extérieure, des trois puissances nodales, des conductances et de la capacité. Il retrouve le calcul annuel à **${sci(error)} K** près.`,
-    `The replay solves this hour again from the previous mass temperature, the outdoor temperature, the three node powers, the conductances and the capacity. It matches the annual run within **${sci(error)} K**.`, 'note'),
+    `The replay solves this hour again from the previous mass temperature, the outdoor temperature, the three node powers, the conductances and the capacity. It matches the annual run within **${sci(error)} K**.`, 'small'),
   h('div.control', h('label', L('Et si on ajoutait de la puissance dans l’air ?', 'What if power were added to the air?')), output, slider),
   result,
   p('L’essai garde les décisions de régulation de l’heure observée : il ne prédit pas une économie annuelle. Une partie de la puissance ajoutée part dans la masse au lieu de réchauffer l’air : c’est l’inertie.',
-    'The trial keeps the control decisions of the observed hour: it does not predict an annual saving. Part of the added power goes into the mass instead of warming the air: that is inertia.', 'note'))
+    'The trial keeps the control decisions of the observed hour: it does not predict an annual saving. Part of the added power goes into the mass instead of warming the air: that is inertia.', 'small'))
 }
 
 function bays(group) {
   if (!group.bays?.length) return null
   const facing = bay => typeof bay.orientation === 'number' ? n(bay.orientation, 0) + '°' : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') })[bay.orientation] ?? bay.orientation
-  return h('section.plate.lv2', h('h2', L('Les baies à cette heure', 'The windows this hour')),
-    h('div.scroll', h('table.grid', h('thead', h('tr', h('th', L('Baie', 'Window')), h('th', L('Éclairement', 'Irradiance')), h('th', { title: 'Fs1' }, L('Soleil transmis', 'Sun transmitted')),
-      h('th', { title: 'Fs2' }, L('Réémis vers l’intérieur', 'Re-emitted inwards')), h('th', L('Protection', 'Shading')), h('th', L('Ouverture', 'Opening')), h('th.lv3', 'H (W/K)'))),
+  return h('div', h('div.scroll', h('table.grid', h('thead', h('tr', h('th', L('Baie', 'Window')), h('th', L('Éclairement', 'Irradiance')), h('th', { title: 'Fs1' }, L('Soleil transmis', 'Sun transmitted')),
+      h('th', { title: 'Fs2' }, L('Réémis vers l’intérieur', 'Re-emitted inwards')), h('th', L('Protection', 'Shading')), h('th', L('Ouverture', 'Opening')), h('th', 'H (W/K)'))),
     h('tbody', group.bays.map(bay => h('tr', h('th', { scope: 'row' }, facing(bay) + ' · ' + n(bay.areaM2, 1) + ' m²'), h('td', n(bay.irradianceWm2, 0) + ' W/m²'), h('td', n(bay.fs1W, 0) + ' W'),
       h('td', n(bay.fs2W, 0) + ' W'), h('td', bay.shade ? n(100 * bay.shade.rprot, 0) + ' %' : '–'),
-      h('td', bay.opening ? n(bay.opening.actualM2, 2) + ' / ' + n(bay.opening.maximumM2, 2) + ' m²' : '–'), h('td.lv3', n(bay.transmissionWK, 2))))))),
+      h('td', bay.opening ? n(bay.opening.actualM2, 2) + ' / ' + n(bay.opening.maximumM2, 2) + ' m²' : '–'), h('td', n(bay.transmissionWK, 2))))))),
     p('Le soleil transmis ({Fs_1}) alimente directement les trois nœuds. La part réémise ({Fs_2}) et le rayonnement vers le ciel froid corrigent la transmission des vitrages.',
-      'Transmitted sun ({Fs_1}) feeds the three nodes directly. The re-emitted share ({Fs_2}) and radiation to the cold sky correct the transmission through the glazing.', 'note lv3'))
+      'Transmitted sun ({Fs_1}) feeds the three nodes directly. The re-emitted share ({Fs_2}) and radiation to the cold sky correct the transmission through the glazing.', 'small'))
 }
 
 function draw() {
-  const row = observation()?.bbio
-  const lede = h('p.lede')
-  const head = h('header.vHead', h('div', h('h1', L('Trois nœuds, un équilibre', 'Three nodes, one balance')), lede))
-  const chart = h('section.plate', h('div.plateHead', h('h2', stamp(state.hour, true).replace(/ · .*/, '') + L(' · la journée', ' · the day')),
-    legend([[indoor, L('opérative régulée', 'controlled operative'), 'line'], [neutral, L('sans équipement', 'without equipment'), 'dash'], [cool, L('extérieur', 'outside'), 'line'],
-      ['#d9482f', L('chauffage', 'heating')], ['#257de0', L('refroidissement', 'cooling')]])), dayChart(),
-  h('p.hint', L('Cliquez une heure, ou lancez la lecture ci-dessus pour voir la journée défiler.', 'Click an hour, or press play above to watch the day unfold.')))
-  if (!row) {
-    fill(body, head, chart, h('p.empty', state.busy ? L('Le détail de cette heure arrive avec le calcul en cours.', 'The detail of this hour arrives with the run in progress.') : L('Chargement de l’heure…', 'Loading the hour…')))
-    return
-  }
-  const group = row.groups[0], f = group.flows
+  needDay()
+  const row = observation()?.bbio, lede = h('p')
+  const chart = h('section.figure', h('h3', stamp(state.hour, true).replace(/ · .*/, '') + L(', la journée', ', the day')), dayChart(),
+    legend([[indoor, L('température intérieure', 'indoor temperature'), 'line'], [neutral, L('sans chauffage ni froid', 'without heating or cooling'), 'dash'], [cool, L('dehors', 'outside'), 'line'],
+      ['#d9482f', L('chauffage', 'heating')], ['#257de0', L('refroidissement', 'cooling')]]))
+  if (!row) return fill(body, lede, chart, h('p.small', { role: 'status' }, L('Le détail de cette heure est en cours de calcul…', 'The detail of this hour is being calculated…')))
+  const group = row.groups[0], f = group.flows, energy = observation()?.energy
   lede.append(rich(story(row, group)))
   const system = f.systemAirW + f.systemSurfaceW + f.systemMassW
-  const net = h('section.plate.netPlate', h('h2', L('Le réseau de chaleur de la maison', 'The heat network of the house')),
-    p('La méthode réduit la maison à [[nodes|trois températures]]. À droite, les puissances injectées dans chaque nœud. À gauche, ce que chaque nœud échange avec l’extérieur. Les flèches indiquent le sens de la chaleur, leur épaisseur la puissance : plus elle est grande, plus le tiret avance vite.',
-      'The method reduces the house to [[nodes|three temperatures]]. On the right, the power injected at each node. On the left, what each node exchanges with the outside. Arrows show the direction of heat and their thickness the power: the larger it is, the faster the dash moves.', 'note'),
-    network(group, row.outdoorC),
-    row.groups.length > 1 ? h('p.hint', L('Cette étude a plusieurs groupes : le premier est affiché.', 'This study has several groups: the first is shown.')) : null)
-  const balance = h('section.plate.lv2', h('h2', L('Le bilan de l’heure', 'The balance of the hour')),
-    signedBars([
+  fill(body, lede, chart,
+    h('section.figure', h('h3', L('La chaleur entre l’air, les surfaces et la masse', 'Heat between the air, the surfaces and the mass')),
+      p('La méthode réduit la maison à [[nodes|trois températures]]. À droite, les puissances injectées dans chaque nœud. À gauche, ce que chacun échange avec l’extérieur. L’épaisseur d’une flèche suit la puissance.',
+        'The method reduces the house to [[nodes|three temperatures]]. On the right, the power injected at each node. On the left, what each exchanges with the outside. The thickness of an arrow follows the power.'),
+      h('div.scroll', network(group, row.outdoorC)), row.groups.length > 1 ? h('p.small', L('Cette étude a plusieurs groupes : le premier est affiché.', 'This study has several groups: the first is shown.')) : null),
+    fold('hour-balance', L('Le bilan de l’heure', 'The balance of the hour'), L('résidu ', 'residual ') + sci(f.residualW) + ' W', () => [signedBars([
       { label: L('Apports solaires', 'Solar gains'), value: f.solarInjectedW, colour: '#f2a600' },
       { label: L('Apports internes', 'Internal gains'), value: f.internalInjectedW, colour: '#b23a7f' },
       { label: system >= 0 ? L('Chauffage', 'Heating') : L('Refroidissement', 'Cooling'), value: system, colour: system >= 0 ? '#d9482f' : '#257de0' },
@@ -273,23 +268,21 @@ function draw() {
       { label: L('Renouvellement d’air', 'Air renewal'), value: -f.ventilationLossW, colour: '#519ced' },
       { label: L('Stockage dans la masse', 'Storage in the mass'), value: -f.storageW, colour: neutral }
     ], 'W'),
-    p(`Somme : résidu de ${sci(f.residualW)} W. Consignes de l’heure : chauffage ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'autorisé' : 'non autorisé'}), refroidissement ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'autorisé' : 'non autorisé'}). Éclairage : ${n(group.lightingW, 1)} W.`,
-      `Sum: residual of ${sci(f.residualW)} W. Setpoints this hour: heating ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'authorised' : 'not authorised'}), cooling ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'authorised' : 'not authorised'}). Lighting: ${n(group.lightingW, 1)} W.`, 'note'))
-  const method = h('section.plate.lv3', h('h2', L('Les équations de l’heure, avec ses nombres', 'The equations of the hour, with its numbers')),
-    p('Températures moyennes sur l’heure. L’air et les surfaces répondent instantanément ; seule la masse a une capacité et relie cette heure à la précédente.',
-      'Mean temperatures over the hour. Air and surfaces respond instantly; only the mass has a capacity and links this hour to the previous one.', 'note'),
-    equations(group, row.outdoorC),
-    h('p', annex(318, L('éq. 362–370', 'Eqs. 362–370'))),
-    h('h2', L('Rejouer l’heure', 'Replay the hour')), replayBlock(group),
-    h('details.raw', h('summary', L('Enregistrement brut de l’heure', 'Raw record of the hour')), h('pre', JSON.stringify(row, null, 1))))
-  fill(body, head, h('div.hourGrid', chart, net), h('div.hourGrid2', balance, bays(group)), method)
+    p(`Consignes de l’heure : chauffage ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'autorisé' : 'non autorisé'}), refroidissement ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'autorisé' : 'non autorisé'}). Éclairage : ${n(group.lightingW, 1)} W.`,
+      `Setpoints this hour: heating ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'authorised' : 'not authorised'}), cooling ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'authorised' : 'not authorised'}). Lighting: ${n(group.lightingW, 1)} W.`)]),
+    group.bays?.length ? fold('hour-bays', L('Les fenêtres à cette heure', 'The windows this hour'), L('soleil, volets, ouverture', 'sun, shutters, opening'), () => bays(group)) : null,
+    fold('hour-equations', L('Les équations, avec leurs nombres', 'The equations, with their numbers'), L('éq. 362–370', 'Eqs. 362–370'), () => [p('Températures moyennes sur l’heure. L’air et les surfaces répondent instantanément ; seule la masse a une capacité et relie cette heure à la précédente.',
+      'Mean temperatures over the hour. Air and surfaces respond instantly; only the mass has a capacity and links this hour to the previous one.'), equations(group, row.outdoorC), h('p.small', annex(318, L('éq. 362–370', 'Eqs. 362–370'))),
+    h('details.raw', h('summary', L('Enregistrement brut de l’heure', 'Raw record of the hour')), h('pre', JSON.stringify(row, null, 1)))]),
+    fold('hour-replay', L('Rejouer l’heure', 'Replay the hour'), L('et ajouter une puissance pour voir', 'and add some power to see'), () => replayBlock(group)),
+    energy ? fold('hour-energy', L('La même heure, côté équipements', 'The same hour, equipment side'), L('chauffage, eau chaude, compteur', 'heating, hot water, meter'), () => hourBlock(energy)) : null)
 }
 
 // The picker stays mounted while the hour changes, so a keyboard user keeps their place on it.
-export function render(target) {
-  root = target
+export function render() {
   body = h('div')
-  fill(root, hourPicker('needs'), body)
+  const root = h('div', hourPicker('needs'), body)
   draw()
+  return root
 }
-export function hour() { draw() }
+export function hour() { if (body?.isConnected) draw() }

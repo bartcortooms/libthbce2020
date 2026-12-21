@@ -1,9 +1,9 @@
 // Start with the unrounded report. The compact hourly curves only locate a peak.
 import { explain } from '../../dist/index.js'
 import { h } from './dom.js'
-import { L, n, signed, monthNames, stamp, sci } from './i18n.js'
-import { state, peak, selectHour, setView, play } from './store.js'
-import { tally, lineName, over } from './budget.js'
+import { L, n, monthNames, stamp } from './i18n.js'
+import { state, peak, selectHour, play } from './store.js'
+import { goTo } from './sections.js'
 
 const perArea = () => L('kWh/m²·an', 'kWh/m²·yr')
 const primary = () => L('kWhep/m²·an', 'kWhep/m²·yr')
@@ -12,22 +12,19 @@ const note = text => h('p.traceNote', text)
 const fold = (label, value, ...body) => h('details.traceFold',
   h('summary', h('span', label), h('b', value)), h('div.traceBody', body))
 
-function jump(close, view, text, hour) {
+function jump(section, detail, text, hour) {
   return h('button.traceJump', { type: 'button', onclick: () => {
-    close()
     if (hour !== undefined) {
       if (state.playing) play(false)
       selectHour(hour)
     }
-    setView(view)
+    goTo(section, detail)
   } }, h('span', text), h('span', { 'aria-hidden': 'true' }, '→'))
 }
 
-function peakLink(close, mode, series, view) {
+function peakLink(mode, series, detail) {
   const hour = peak(mode, series)
-  // The hour view belongs to the method level.
-  return hour === undefined || (view === 'hour' && state.level === 1) ? null : jump(close, view,
-    L('Voir la pointe du ', 'Inspect peak on ') + stamp(hour), hour)
+  return hour === undefined ? null : jump('hour', detail, L('Voir la pointe du ', 'Inspect peak on ') + stamp(hour), hour)
 }
 
 // explain() supplies the rounded operands and result in en-GB. Only localise
@@ -37,39 +34,7 @@ function substitution(text) {
     .replace('/year', '/an'), text)
 }
 
-function heatBudget(budget) {
-  const names = monthNames()
-  const select = h('select', { 'aria-label': L('Période du bilan', 'Heat balance period') },
-    h('option', { value: 'year' }, L('Année entière', 'Whole year')),
-    names.map((name, i) => h('option', { value: String(i) }, name)))
-  const content = h('div.traceBudget')
-  function display() {
-    const year = select.value === 'year'
-    const indices = year ? budget.months.map((_, i) => i) : [Number(select.value)]
-    const balance = year ? budget.annual : budget.months[indices[0]]
-    const entries = tally(budget, indices).filter(item => item.lines.length)
-    content.replaceChildren(
-      note(L('Un signe positif indique de la chaleur reçue par les pièces. La chaleur de l’éclairage fait déjà partie des apports internes.',
-        'Positive values bring heat into the rooms. Internal gains already include heat from lighting.')),
-      ...entries.map(path => {
-        const value = signed(path.value, 2) + ' kWh'
-        if (path.lines.length === 1) return row(path.label, value)
-        return fold(path.label, value, path.lines.map(line => {
-          const label = lineName(line)
-          const share = line.attribution === 'pro-rata' ? L(' · au prorata', ' · pro rata') : ''
-          return row((label === line.component ? path.label : label) + share, signed(path.sign * over(line, indices), 2) + ' kWh')
-        }))
-      }),
-      row(L('Résidu du bilan', 'Balance residual'), sci(balance.residualKWh, 2) + ' kWh'),
-      note(L('Apports + chauffage − refroidissement − pertes − stockage = résidu.',
-        'Gains + heating − cooling − losses − storage = residual.')))
-  }
-  select.addEventListener('change', display)
-  display()
-  return fold(L('Bilan de chaleur', 'Heat balance'), 'kWh', select, content)
-}
-
-function bbio(report, close) {
+function bbio(report) {
   const { referenceSurface: area, annualEnergy, components, weightedComponents } = report.bbio.detail
   // Annexe II §5.2.1, Eq. 126. Use the actual weighted score even for zero demand.
   const parts = [
@@ -85,7 +50,7 @@ function bbio(report, close) {
       row(L('Besoin annuel', 'Annual need'), n(energy, 3) + ' kWh'),
       row('÷ ' + n(area.value, 3) + ' m²', n(need, 4) + ' ' + perArea()),
       row('× ' + factor, n(points, 4) + ' points'),
-      peakLink(close, 'bbio', key, 'hour'))
+      peakLink('bbio', key))
   })
   const largest = parts.reduce((a, b) => weightedComponents[b[0]] > weightedComponents[a[0]] ? b : a)
   sections[parts.indexOf(largest)].open = true
@@ -94,12 +59,11 @@ function bbio(report, close) {
       'Th-B uses conventional equipment. A home without air conditioning can still have a cooling need.')),
     row(L('Surface de référence', 'Reference area') + ' · ' + area.basis, n(area.value, 3) + ' m²'),
     h('div.traceGroup', sections),
-    report.heatBudget ? heatBudget(report.heatBudget) : null,
-    jump(close, 'balance', L('Voir les trois besoins mois par mois', 'Compare monthly needs'))
+    jump('balance', 'bbio-months', L('Le bilan de chaleur, ligne par ligne', 'The heat balance, line by line'))
   ]
 }
 
-function discomfort(report, close) {
+function discomfort(report) {
   const d = report.dh.detail
   const names = monthNames()
   return [
@@ -118,16 +82,15 @@ function discomfort(report, close) {
         note(L('Plus grand dépassement horaire', 'Largest hourly excess')),
         h('div.traceMath', '(' + n(top.operativeC, 3) + ' − ' + n(top.correctedComfortC, 3) + ') °C × 1 h ≈ ' +
           n(top.excessK, 3) + ' °C·h'),
-        jump(close, 'summer', stamp(top.hour), top.hour),
+        jump('summer', 'summer-zoom', stamp(top.hour), top.hour),
         spell ? [note(L('Plus longue séquence du mois', 'Longest uninterrupted spell this month')),
           row((spell.lastHour - spell.firstHour + 1) + ' h', n(spell.degreeHours, 2) + ' °C·h'),
-          jump(close, 'summer', stamp(spell.firstHour) + ' → ' + stamp(spell.lastHour), spell.firstHour)] : null)
-    })),
-    jump(close, 'summer', L('Explorer le confort d’été', 'Explore summer comfort'))
+          jump('summer', 'summer-zoom', stamp(spell.firstHour) + ' → ' + stamp(spell.lastHour), spell.firstHour)] : null)
+    }))
   ]
 }
 
-function energy(report, key, close) {
+function energy(report, key) {
   const d = report[key].detail
   const names = { electricity: L('Réseau électrique', 'Grid electricity'), naturalGas: L('Gaz naturel', 'Natural gas'), wood: L('Bois', 'Wood') }
   const uses = { heating: L('Chauffage', 'Heating'), cooling: L('Refroidissement', 'Cooling'),
@@ -160,13 +123,12 @@ function energy(report, key, close) {
         row(L('Forfait de froid inclus dans l’électricité', 'Cooling allowance included in electricity'), n(d.coolingForfait.finalKwhPerM2, 4) + ' ' + perArea())
     ],
     h('div.traceGroup', sections),
-    physical ? peakLink(close, 'energy', 'imports', 'energy') : null,
-    jump(close, 'energy', L('Explorer les consommations', 'Explore energy use'))
+    physical ? peakLink('energy', 'imports', 'hour-energy') : null
   ]
 }
 
-/** The drawer supplies its own heading and close button. */
-export function traceContent(key, close) {
+/** One figure worked out again: its formula with its numbers, the operands, and where the method states it. */
+export function traceContent(key) {
   const report = state.run?.report
   const explanation = report && explain(report, key)
   if (!explanation) return [note(L('Cet indicateur est indisponible pour cette étude.', 'This indicator is unavailable for this study.'))]
@@ -182,7 +144,7 @@ export function traceContent(key, close) {
   return [h('div.trace',
     h('div.traceEquation', h('span', mode), h('var', formula[key]), h('div.traceMath', substitution(explanation.substitution))),
     basis?.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' ? note(L('Profil de comparaison Th-D · ', 'Th-D comparison profile · ') + basis.profile) : null,
-    key === 'bbio' ? bbio(report, close) : key === 'dh' ? discomfort(report, close) : energy(report, key, close),
+    key === 'bbio' ? bbio(report) : key === 'dh' ? discomfort(report) : energy(report, key),
     h('div.traceSources', h('b', L('Références de calcul', 'Method references')),
       explanation.sources.map(source => h('div', L(source.replaceAll(' and ', ' et ').replace('equation', 'équation').replace('table ', 'tableau '), source)))),
     note(L('Les valeurs affichées sont arrondies. Le calcul conserve toute la précision.', 'Displayed values are rounded. The calculation uses full precision.')))]

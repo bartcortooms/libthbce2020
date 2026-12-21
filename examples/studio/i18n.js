@@ -30,14 +30,19 @@ function format(digits, sign) {
 /** Rounded for reading. Exports keep the unrounded values. */
 export function n(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, false).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return format(digits, false).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).replace('-', '−')
 }
 export function signed(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).replace('-', '−')
 }
 /** A residual in scientific notation, with the decimal mark of the language. */
 export const sci = (value, digits = 1) => lang === 'fr' ? value.toExponential(digits).replace('.', ',') : value.toExponential(digits)
+/** A sentence starts with a capital, and a name inside one does not. */
+export const capital = text => text ? text[0].toUpperCase() + text.slice(1) : text
+export const lower = text => text ? text[0].toLowerCase() + text.slice(1) : text
+/** The moves of a figure in words of colour: less is better for every figure of this page. */
+export const way = (delta, digits = 1) => Math.abs(delta) < 0.5 * 10 ** -digits ? 'same' : delta < 0 ? 'down' : 'up'
 /** Three significant figures or so, for powers and energies of very different sizes. */
 export function auto(value) {
   const size = Math.abs(value)
@@ -59,9 +64,7 @@ export function monthOf(hour) {
 }
 // The method counts UTC rows. People read legal time: UTC+1 in winter, UTC+2 in summer (Annexe III §4.1.3.1).
 export const legalOffset = hour => hour >= 1896 && hour <= 7031 ? 2 : 1
-let precise = false
-/** At the method level a timestamp also carries the UTC hour and the row of the weather year. */
-export function setPreciseTime(value) { precise = value }
+/** A long timestamp also carries the UTC hour and the row of the weather year. */
 export function stamp(hour, long = false) {
   const legal = (hour + legalOffset(hour)) % 8760
   const month = monthOf(legal)
@@ -69,7 +72,7 @@ export function stamp(hour, long = false) {
   const names = long ? monthNames() : months()
   const date = lang === 'fr' ? (day === 1 ? '1er' : day) + ' ' + names[month] : day + ' ' + names[month]
   const clock = lang === 'fr' ? (legal % 24) + ' h' : String(legal % 24).padStart(2, '0') + ':00'
-  const utc = precise && long ? (lang === 'fr' ? ' (' + String(hour % 24).padStart(2, '0') + ' h TU, ligne ' + hour + ')' : ' (' + String(hour % 24).padStart(2, '0') + ':00 UTC, row ' + hour + ')') : ''
+  const utc = long ? (lang === 'fr' ? ' (' + String(hour % 24).padStart(2, '0') + ' h TU, ligne ' + hour + ')' : ' (' + String(hour % 24).padStart(2, '0') + ':00 UTC, row ' + hour + ')') : ''
   return date + ' · ' + clock + utc
 }
 export function dayLabel(day) {

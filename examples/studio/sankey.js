@@ -15,12 +15,12 @@ function flowList({ left, right, unit, digits, leftTitle, rightTitle }) {
 
 export function sankey({ left, right, centre, unit, height = 430, label, digits = 0, leftTitle, rightTitle }) {
   if (narrow()) return flowList({ left, right, unit, digits, leftTitle, rightTitle })
-  const width = 940, gap = 9, top = 14
+  const width = 820, gap = 9, top = 14
   const sum = items => items.reduce((total, item) => total + item.value, 0)
   const total = Math.max(sum(left), sum(right), 1e-9)
   const room = height - top * 2 - gap * (Math.max(left.length, right.length) - 1)
   const k = room / total
-  const xL = 250, xC = 462, xR = 674, block = 16
+  const xL = 252, xC = 402, xR = 552, block = 16
   const svg = s('svg.sankey', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label })
   const centreHeight = total * k
   const centreTop = (height - centreHeight) / 2
