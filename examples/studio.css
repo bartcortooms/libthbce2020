@@ -520,3 +520,4 @@ input[type="range"]::-moz-range-thumb { background: var(--nuit); border: 2px sol
 table.rsee { border-collapse: collapse; font-size: 13.5px; width: 100%; }
 table.rsee th, table.rsee td { text-align: right; padding: 3px 0 3px 10px; border-bottom: 1px solid var(--trait-doux); font-weight: 400; }
 table.rsee th:first-child { text-align: left; padding-left: 0; color: var(--sourdine); }
+

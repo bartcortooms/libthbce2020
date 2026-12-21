@@ -8,7 +8,7 @@ import { rated, hygro, shuttered } from './typical.js'
 
 export const defaults = Object.freeze({
   example: 'rectangle', system: 'typical', width: 10, bay: 8.5, wall: 0.22, roof: 0.11, glass: 1.25,
-  protectedU: 1.06, open: 40, turn: 0, filing: '', inertia: 3, q4: 0.5, climate: 'open', zone: 'H2b', future: 'now', json: ''
+  protectedU: 1.06, open: 40, side: 80, turn: 0, filing: '', inertia: 3, q4: 0.5, climate: 'open', zone: 'H2b', future: 'now', json: ''
 })
 
 export const houses = () => [
@@ -109,7 +109,10 @@ export function declare(inputs) {
     envelope.windows.find(window => window.facade === 'SOUTH').areaM2 = inputs.bay
     // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
     // (observatory medians). The example's side windows and slab insulation are set accordingly.
-    for (const [facade, area] of [['WEST', 3.5], ['EAST', 3.5], ['NORTH', 2.5]]) envelope.windows.find(window => window.facade === facade).areaM2 = area
+    // The large bay slides. The other windows are casements, which open wider (Annexe III §5.13.3.2.4, Table 44: 40 % and 80 %).
+    envelope.windowTypes.casement = { ...structuredClone(glazing), aouvMaxFraction: inputs.side / 100, openingType: 'française',
+      source: glazing.source + ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100 }
+    for (const [facade, area] of [['WEST', 3.5], ['EAST', 3.5], ['NORTH', 2.5]]) Object.assign(envelope.windows.find(window => window.facade === facade), { areaM2: area, typeId: 'casement' })
     envelope.slab = { ...envelope.slab, effectiveFloorResistance: 4.49,
       source: envelope.slab.source + ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = 3.5, 3.5 and 2.5 m²' }
   }

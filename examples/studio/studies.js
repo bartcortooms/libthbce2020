@@ -11,13 +11,14 @@ const maxBytes = 2 * 1024 * 1024
 const prefix = '#study='
 const ranges = {
   width: [6, 16, 0.5], bay: [1, 16, 0.5], wall: [0.08, 0.6, 0.01], roof: [0.06, 0.5, 0.01],
-  glass: [0.7, 3, 0.05], protectedU: [0.6, 3, 0.02], open: [0, 100, 5], turn: [0, 270, 90],
+  glass: [0.7, 3, 0.05], protectedU: [0.6, 3, 0.02], open: [0, 100, 5], side: [0, 100, 5], turn: [0, 270, 90],
   inertia: [1, 5, 1], q4: [0.1, 1.7, 0.05]
 }
 const controls = ['example', 'system', 'climate', 'zone', 'future', 'filing', ...Object.keys(ranges)]
 // Studies saved before the regional weather existed carry no zone and name the invented year.
+// Older ones had one opening ratio for every window.
 const modern = input => input && typeof input === 'object' && !Array.isArray(input)
-  ? { zone: 'H2b', future: 'now', ...input, climate: input.climate === 'synthetic' ? 'open' : input.climate } : input
+  ? { zone: 'H2b', future: 'now', side: input.open, ...input, climate: input.climate === 'synthetic' ? 'open' : input.climate } : input
 
 function check(condition) {
   if (!condition) throw new Error(L('Format ou réglage d’étude invalide.', 'Invalid study format or setting.'))

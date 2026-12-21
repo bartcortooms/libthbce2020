@@ -45,6 +45,19 @@ function choice(key, label, options, real) {
     h('small.real', real(value)))
 }
 
+/** How the windows open, as the method's conventional opening ratios (Annexe III, Table 44): free area over window area. */
+function opening() {
+  const kinds = [[20, 20, L('entrebâillées', 'tilted')], [40, 40, L('coulissantes', 'sliding')], [40, 80, L('baie coulissante, autres battantes', 'sliding bay, casements')], [80, 80, L('battantes', 'casements')]]
+  const { open, side } = state.inputs, label = L('Ouverture des fenêtres', 'How the windows open')
+  const known = kinds.some(([bay, rest]) => bay === open && rest === side)
+  return h('div.control.choice.stack', { 'data-changed': String(open !== defaults.open || side !== defaults.side) },
+    h('label', label),
+    h('div.segment', { role: 'group', 'aria-label': label }, kinds.map(([bay, rest, name]) =>
+      h('button', { type: 'button', 'aria-pressed': String(bay === open && rest === side), onclick: () => { setInputs({ open: bay, side: rest }); renderPanel() } }, name)),
+    known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))),
+    h('small.real', L(`Ratio d’ouverture : baie sud ${n(open, 0)} %, autres fenêtres ${n(side, 0)} %`, `Opening ratio: south window ${n(open, 0)}%, other windows ${n(side, 0)}%`)))
+}
+
 export function renderPanel() {
   const root = el('panel')
   const inputs = state.inputs
@@ -141,7 +154,7 @@ export function renderPanel() {
       if (!drawn) blocks.push(slider('width', L('Largeur de la maison', 'Width of the house'), { min: 6, max: 16, step: 0.5, unit: 'm', digits: 1,
         show: value => n(value, 1) + ' × ' + n(80 / value, 2) + ' m' }))
       blocks.push(slider('bay', drawn ? L('Baie du séjour', 'Living-room window') : L('Grande baie au sud', 'Large south window'), { min: 1, max: section ? 10 : 16, step: 0.5, unit: 'm²', digits: 1 }),
-        slider('open', L('Part des fenêtres qui s’ouvrent', 'Share of windows that open'), { min: 0, max: 100, step: 5, unit: '%', digits: 0 }))
+        drawn ? slider('open', L('Ouverture maximale des fenêtres', 'Maximum window opening'), { min: 0, max: 100, step: 5, unit: '%', digits: 0, hint: L('Surface libre une fois ouverte, en part de la fenêtre.', 'Free area once open, as a share of the window.') }) : opening())
     } else {
       blocks.push(h('h3', L('Enveloppe', 'Envelope')),
         slider('wall', L('U des murs', 'Wall U'), { min: 0.08, max: 0.6, step: 0.01, unit: 'W/(m²·K)', term: 'u' }),
@@ -157,7 +170,8 @@ export function renderPanel() {
       if (!drawn) blocks.push(slider('width', L('Largeur du plan', 'Plan width'), { min: 6, max: 16, step: 0.5, unit: 'm', digits: 1,
         show: value => n(value, 1) + ' × ' + n(80 / value, 2) + ' m', hint: L('La surface intérieure reste de 80 m².', 'Interior floor area stays at 80 m².') }))
       blocks.push(slider('bay', drawn ? L('Baie du séjour', 'Living-room bay') : L('Baie sud', 'South bay'), { min: 1, max: section ? 10 : 16, step: 0.5, unit: 'm²', digits: 1 }),
-        slider('open', L('Part ouvrable des baies', 'Openable share of windows'), { min: 0, max: 100, step: 5, unit: '%', digits: 0 }))
+        slider('open', drawn ? L('Ratio d’ouverture des baies', 'Opening ratio of the windows') : L('Ratio d’ouverture de la baie sud', 'Opening ratio of the south window'), { min: 0, max: 100, step: 5, unit: '%', digits: 0 }),
+        drawn ? null : slider('side', L('Ratio d’ouverture des autres fenêtres', 'Opening ratio of the other windows'), { min: 0, max: 100, step: 5, unit: '%', digits: 0 }))
     }
     if (type === 'drawing') blocks.push(h('div.field', h('label', L('Rotation du plan (sens horaire)', 'Plan rotation (clockwise)')),
       h('div.segment', [0, 90, 180, 270].map(turn => h('button', { type: 'button', 'aria-pressed': String(inputs.turn === turn),

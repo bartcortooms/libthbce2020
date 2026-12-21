@@ -17,7 +17,7 @@ The house is recalculated in a web worker a moment after each change. There is n
 | Tabs | Under "Comprendre ces chiffres · Understand these figures": the house, the balance, summer, energy and the year, each printed with the question it answers. The Method level adds the hour. |
 | Right panel | The house: example, equipment, insulation and construction, shape and windows. On a phone it opens from **Modifier la maison · Change the house**. |
 
-Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Réglages : Valeurs physiques · Settings: Physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
+How the windows open is a choice of window type, with the method's opening ratio for each (free area once open over window area; Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. The typical house has a sliding south bay and casements elsewhere. Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Réglages : Valeurs physiques · Settings: Physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
 
 The first change made by hand keeps the previous house as the starting house (maison de départ) that differences are measured from. **Repartir de la maison actuelle · Start again from the current house** in the panel moves it to the current house. **Tout réinitialiser · Reset everything** returns to the opening house.
 
@@ -32,7 +32,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 ### What to change?
 
-**Que changer ? · What to change?** tests about ten single changes on the current house: more insulation, triple glazing, a tighter or heavier construction, a smaller south window, more openable windows and, for the electric rectangle, shutters, heat recovery, a heat pump or photovoltaics. Each one reruns the whole year. The three with the largest effect on the indicator furthest above its ceiling come first, each with the physical values it changes and the indicators it worsens. **Essayer sur la maison · Try it on the house** applies the change and shows the measured result, with one button to undo it, one to keep it and one to look for the next change. The search covers the example houses with the teaching weather.
+**Que changer ? · What to change?** tests about ten single changes on the current house: more insulation, triple glazing, a tighter or heavier construction, a smaller south window, windows that open wide everywhere and, for the electric rectangle, shutters, heat recovery, a heat pump or photovoltaics. Each one reruns the whole year. The three with the largest effect on the indicator furthest above its ceiling come first, each with the physical values it changes and the indicators it worsens. **Essayer sur la maison · Try it on the house** applies the change and shows the measured result, with one button to undo it, one to keep it and one to look for the next change. The search covers the example houses with the teaching weather.
 
 ## The six views
 
@@ -60,7 +60,7 @@ The hour view and the hour block of the energy view carry the hour picker: step 
 | Photovoltaics | 3.2 kWp on the electric house | Allocation is hourly; a noon surplus does not offset a night purchase |
 | Wood | Pellet stove | Purchased energy rises while Cep,nr falls |
 | Airtightness | Q4Pa-surf from 1.2 to 0.3 | Mostly the air renewal line changes |
-| Window opening | Openable share from 0 to 40% | Inspect actual openings on a cool night and a hot afternoon |
+| Window opening | Opening ratio from 0 to 40% (fixed to sliding) | Inspect actual openings on a cool night and a hot afternoon |
 | Orientation | Rotate the L-shaped house by 90° | Follow the change in solar gains |
 | Active cooling | Air-to-air system | Compare summer discomfort with actual cooling purchases |
 | Meter | Add PV to the floor heating package | Distinguish self-consumption from exported production |

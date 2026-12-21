@@ -4,7 +4,7 @@ import { defaults } from './model.js'
 
 // Experiments start from a plain house rather than the typical one: electric panels, no shutters and
 // ordinary insulation, so that each change has room to show its effect.
-const plain = Object.freeze({ ...defaults, system: 'electric', wall: 0.23, roof: 0.16, glass: 1.35, bay: 6, protectedU: 1.12 })
+const plain = Object.freeze({ ...defaults, system: 'electric', wall: 0.23, roof: 0.16, glass: 1.35, bay: 6, protectedU: 1.12, side: 40 })
 
 export const lessons = () => [
   {
@@ -82,8 +82,8 @@ export const lessons = () => [
   {
     id: 'opening', metric: 'dh', view: 'summer',
     title: L('Une baie fermée, une baie ouvrable', 'Fixed or openable windows'),
-    question: L('La part ouvrable passe de 0 à 40 %. Que devient l’inconfort ?', 'The openable share rises from 0 to 40%. What happens to overheating?'),
-    base: { ...plain, open: 0 }, change: { open: 40 },
+    question: L('Les fenêtres, fixes, deviennent coulissantes : leur ratio d’ouverture passe de 0 à 40 %. Que devient l’inconfort ?', 'The fixed windows become sliding ones: their opening ratio rises from 0 to 40%. What happens to overheating?'),
+    base: { ...plain, open: 0, side: 0 }, change: { open: 40, side: 40 },
     look: L('Dans **L’année**, choisissez l’ouverture des baies. Comparez une nuit fraîche et un après-midi chaud. Une ouverture possible reste soumise aux conditions de commande.', 'In **The year**, choose window opening. Compare a cool night with a hot afternoon. An openable window still depends on the opening controls.')
   },
   {
