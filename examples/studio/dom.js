@@ -45,6 +45,8 @@ export function s(spec, attrs, ...children) {
 }
 
 export const el = id => document.getElementById(id)
+/** True on a phone-width screen. Drawings are then laid out narrower so that their lettering stays readable. */
+export const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
 export function download(name, value) {

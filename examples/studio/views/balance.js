@@ -1,6 +1,6 @@
 // The Th-B heat balance and how three needs become one Bbio score.
 import { whyNodes } from '../reasons.js'
-import { h, fill } from '../dom.js'
+import { h, fill, narrow } from '../dom.js'
 import { L, n, signed, rich, p, monthNames, sci, longDate } from '../i18n.js'
 import { state } from '../store.js'
 import { tally, over, lineName } from '../budget.js'
@@ -119,9 +119,12 @@ function draw() {
     const balance = month < 0 ? budget.annual : budget.months[month]
     const title = month < 0 ? L('Le bilan de chaleur de l’année', 'The heat balance of the year') : L('Le bilan de chaleur de ', 'The heat balance of ') + names[month]
     sections.push(h('section.plate.wide', h('h2', title),
-      p('À gauche, ce qui apporte de la chaleur aux pièces. À droite, ce qui l’emporte. Les deux côtés s’équilibrent à chaque heure : le chauffage et le refroidissement sont ce qu’il faut ajouter pour tenir les consignes.',
+      narrow() ? p('Ce qui apporte de la chaleur aux pièces et ce qui l’emporte s’équilibrent à chaque heure : le chauffage et le refroidissement sont ce qu’il faut ajouter pour tenir les consignes.',
+        'What brings heat into the rooms and what takes it away balance every hour: heating and cooling are what must be added to hold the setpoints.', 'note')
+      : p('À gauche, ce qui apporte de la chaleur aux pièces. À droite, ce qui l’emporte. Les deux côtés s’équilibrent à chaque heure : le chauffage et le refroidissement sont ce qu’il faut ajouter pour tenir les consignes.',
         'On the left, what brings heat into the rooms. On the right, what takes it away. Both sides balance every hour: heating and cooling are what must be added to hold the setpoints.', 'note'),
-      sankey({ left, right, centre: L('Les pièces', 'The rooms'), unit: 'kWh', label: title }),
+      sankey({ left, right, centre: L('Les pièces', 'The rooms'), unit: 'kWh', label: title,
+        leftTitle: L('Ce qui apporte de la chaleur', 'What brings heat in'), rightTitle: L('Ce qui l’emporte', 'What takes it away') }),
       h('div.lv2', h('h3', L('Chaque ligne du bilan', 'Every line of the balance')),
         h('div.lines', paths.filter(path => path.lines.length).map(path => h('details', h('summary', h('i.dot', { style: { background: colours[path.id] } }), path.label, h('b', signed(path.value, 0) + ' kWh')),
           h('ul', path.lines.map(line => h('li', h('span', lineName(line)), h('b', signed(path.sign * over(line, months), 0) + ' kWh'),

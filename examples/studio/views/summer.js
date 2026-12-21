@@ -1,6 +1,6 @@
 // Th-D: the same house in a hotter year with cooling switched off. Which hours count, and why.
 import { whyNodes } from '../reasons.js'
-import { h, s, tooltip, fill } from '../dom.js'
+import { h, s, tooltip, fill, narrow } from '../dom.js'
 import { L, n, signed, rich, p, stamp, months, monthStart, dayLabel, legalOffset } from '../i18n.js'
 import { state, observation, selectHour, peak } from '../store.js'
 import { linear, ticks, linePath, legend, monthBars } from '../charts.js'
@@ -35,7 +35,7 @@ function season(curves, before) {
   })
   const felt = daily(curves.operative, 'max'), outside = daily(curves.outdoor, 'max'), limit = daily(curves.limit, 'max'), dh = daily(curves.excess, 'sum')
   const dhBefore = before ? daily(before.excess, 'sum') : undefined
-  const width = 940, left = 44, right = 10, top = 12, mid = 200, low = 300
+  const width = narrow() ? 440 : 940, left = 44, right = 10, top = 12, mid = 200, low = 300
   const x = index => left + (width - left - right) * (index + 0.5) / count
   const floor = Math.min(...outside, ...felt) - 1, ceiling = Math.max(...outside, ...felt, ...limit) + 1
   const marks = ticks(floor, ceiling, 4)
@@ -73,7 +73,7 @@ function season(curves, before) {
     const index = pick(event)
     tooltip(event, h('div', h('b', dayLabel(first + index)), h('div', L('Ressentie max ', 'Peak felt ') + n(felt[index], 1) + ' °C'), h('div', L('Extérieur max ', 'Peak outdoor ') + n(outside[index], 1) + ' °C'),
       h('div', L('Limite ', 'Limit ') + n(limit[index], 1) + ' °C'), h('div', 'DH ', h('b', n(dh[index], 1) + ' °C·h')),
-      dhBefore ? h('div.muted', L('Référence ', 'Reference ') + n(dhBefore[index], 1) + ' °C·h') : null))
+      dhBefore ? h('div.muted', L('Maison de départ ', 'Starting house ') + n(dhBefore[index], 1) + ' °C·h') : null))
   })
   svg.addEventListener('pointerleave', event => tooltip(event))
   return svg
@@ -85,7 +85,8 @@ function zoom(curves) {
   const from = Math.max(0, Math.min(8760 - 72, (day - 1) * 24)), count = 72
   const take = key => Array.from(curves[key].subarray(from, from + count))
   const felt = take('operative'), limit = take('limit'), outside = take('outdoor'), counted = take('occupied'), excess = take('excess')
-  const width = 940, left = 44, right = 10, top = 14, low = 250
+  const slim = narrow()
+  const width = slim ? 440 : 940, left = 44, right = 10, top = 14, low = 250
   const x = index => left + (width - left - right) * (index + 0.5) / count
   const floor = Math.min(...outside, ...felt) - 1, ceiling = Math.max(...outside, ...felt, ...limit) + 1
   const marks = ticks(floor, ceiling, 5)
@@ -98,7 +99,7 @@ function zoom(curves) {
   for (let index = 0; index < count; index++) {
     if (excess[index] > 0) svg.append(s('rect', { x: x(index) - band * 0.42, y: y(felt[index]), width: band * 0.84, height: Math.max(0.5, y(limit[index]) - y(felt[index])), fill: hot, opacity: .85, rx: 1.5 }))
     if (index % 24 === 0) svg.append(s('text.axis', { x: x(index) - band / 2 + 4, y: low + 17 }, dayLabel(Math.floor((from + index) / 24))))
-    if (index % 6 === 0 && index % 24) svg.append(s('text.axis', { x: x(index), y: low + 17, 'text-anchor': 'middle' }, ((index + legalOffset(from + index)) % 24) + ' h'))
+    if (index % (slim ? 12 : 6) === 0 && index % 24) svg.append(s('text.axis', { x: x(index), y: low + 17, 'text-anchor': 'middle' }, ((index + legalOffset(from + index)) % 24) + ' h'))
   }
   svg.append(s('path.line', { d: linePath(outside, x, y), stroke: cool }), s('path.line.dashed', { d: linePath(limit, x, y), stroke: limitInk }),
     s('path.line.thick', { d: linePath(felt, x, y), stroke: line }))

@@ -1,6 +1,6 @@
 // One hour of Th-B, laid open: three temperatures, five conductances and the powers that move them.
 import { replayBbio } from '../../../dist/index.js'
-import { h, s, tooltip, fill } from '../dom.js'
+import { h, s, tooltip, fill, narrow } from '../dom.js'
 import { L, n, signed, rich, p, stamp, auto, legalOffset, sci } from '../i18n.js'
 import { state, observation, selectHour } from '../store.js'
 import { temperature, css, inkOn } from '../color.js'
@@ -25,7 +25,7 @@ function dayChart() {
   const slice = key => Array.from(curves[key].subarray(from, from + 24))
   const outdoor = slice('outdoor'), free = slice('free'), operative = slice('operative'), heating = slice('heating'), cooling = slice('cooling')
   const before = state.reference && state.reference !== run ? state.reference.curves.bbio : undefined
-  const width = 720, top = 12, mid = 168, low = 262, left = 44, right = 12
+  const width = narrow() ? 420 : 720, top = 12, mid = 168, low = 262, left = 44, right = 12
   const x = hour => left + (width - left - right) * (hour + 0.5) / 24
   const all = [...outdoor, ...free, ...operative]
   const floor = Math.min(...all) - 1, ceiling = Math.max(...all) + 1
