@@ -74,7 +74,11 @@ export function renderPanel() {
   const blocks = [h('div.pHead', h('h2', L('Modifier la maison', 'Change the house')),
     h('button.link', { type: 'button', onclick: reset }, L('Tout réinitialiser', 'Reset everything')),
     h('button.ghost.pClose', { type: 'button', onclick: () => { document.body.dataset.panel = '' } }, L('Voir le résultat', 'See the result'))),
-  h('div.field', h('label', { for: 'in-example' }, L('Maison', 'House')), houseSelect)]
+  // Two ways to set the same house. The Method level always shows the physical values.
+  state.level === 1 ? h('div.field.mode', h('span', { id: 'mode-label' }, L('Réglages', 'Settings')),
+    h('div.segment.small', { role: 'group', 'aria-labelledby': 'mode-label' }, [[false, L('Simples', 'Simple')], [true, L('Valeurs physiques', 'Physical values')]].map(([value, label]) =>
+      h('button', { type: 'button', 'aria-pressed': String(fine === value), onclick: () => { fine = value; renderPanel() } }, label)))) : null,
+  h('div.field', h('label', { for: 'in-example' }, L('Maison', 'House')), houseSelect)].filter(Boolean)
   if (!custom) {
     const station = stationOf(inputs.zone)
     blocks.push(h('div.field', h('label', { for: 'in-zone' }, L('Lieu', 'Place')),
@@ -160,11 +164,7 @@ export function renderPanel() {
   const fileInput = (key, label) => h('label', label, h('input', { type: 'file', accept: '.csv,text/csv',
     onchange: event => { state.files[key] = event.target.files[0]; emit('inputs', key); runNow() } }),
   state.files[key] ? h('small', state.files[key].name) : null)
-  if (!precise) {
-    blocks.push(h('p.door', h('button.link', { type: 'button', onclick: () => { fine = true; renderPanel() } }, L('Régler en valeurs physiques', 'Set physical values')),
-      L(' : U, perméabilité, météo, déclaration JSON.', ': U-values, permeability, weather, JSON declaration.')))
-  } else {
-    if (state.level === 1) blocks.push(h('p.door', h('button.link', { type: 'button', onclick: () => { fine = false; renderPanel() } }, L('Revenir aux réglages simples', 'Back to the simple settings'))))
+  if (precise) {
     blocks.push(h('h3', L('Météo', 'Weather')),
       h('div.field', h('select', { 'aria-label': L('Météo', 'Weather'), onchange: event => { setInput('climate', event.target.value); renderPanel() } },
         h('option', { value: 'open', selected: inputs.climate === 'open' }, L('Années types ouvertes fournies', 'Bundled open typical years')),
@@ -187,6 +187,30 @@ function identity(run) {
   return house + system + ' · U ' + n(inputs.wall, 2) + ' / ' + n(inputs.roof, 2) + ' / ' + n(inputs.glass, 2) + ' ' + uUnit
 }
 
+/** What else differs between the two runs, so a difference is not read as the effect of one change. */
+function caveats(reference, run) {
+  const before = reference.inputs, after = run.inputs, out = []
+  const notes = compare(reference.report, run.report).notes
+  const bundled = before.climate === 'open' && after.climate === 'open'
+  const place = bundled && before.zone !== after.zone, climate = bundled && before.future !== after.future
+  if (place || climate) {
+    const where = [place ? L('à ', 'in ') + cityOf(before.zone) : '', climate ? L('sous le climat « ', 'under the climate “') + climateNames()[before.future] + L(' »', '”') : ''].filter(Boolean).join(', ')
+    const what = place && climate ? L('du lieu et du climat', 'of the place and the climate') : place ? L('du lieu', 'of the place') : L('du climat', 'of the climate')
+    out.push(L(`La maison de départ est calculée ${where} : les écarts incluent l’effet ${what}.`, `The starting house is computed ${where}: differences include the effect ${what}.`))
+  } else if (notes.some(note => /^(Weather|Th-|Sites)/.test(note))) {
+    out.push(L('La météo ou le site diffèrent entre les deux calculs : les écarts incluent leur effet.', 'Weather or site differ between the two runs: differences include their effect.'))
+  }
+  for (const note of notes) {
+    const profiles = /^DH profiles differ \((.+) and (.+)\)/.exec(note)
+    if (/^Library versions/.test(note)) out.push(L('Les deux calculs viennent de versions différentes de la bibliothèque.', 'The two runs come from different versions of the library.'))
+    else if (/^Reference surfaces/.test(note)) out.push(L('Les surfaces de référence diffèrent : comparez aussi les kWh totaux, pas seulement les valeurs par m².', 'Reference floor areas differ: compare total kWh too, not only values per m².'))
+    else if (profiles) out.push(L(`Les profils DH diffèrent (${profiles[1]} et ${profiles[2]}), ce qui peut aussi changer l’énergie primaire.`, `DH profiles differ (${profiles[1]} and ${profiles[2]}), which can also change primary energy.`))
+    else if (/^Primary energy editions/.test(note)) out.push(L('Les coefficients d’énergie primaire ne sont pas de la même édition.', 'The primary energy factors are not from the same edition.'))
+    else if (!/^(Weather|Th-|Sites)/.test(note)) out.push(note)
+  }
+  return out
+}
+
 /** Parts of the panel that follow the run rather than the controls. */
 export function renderRunBits() {
   if (!el('refBox')) return
@@ -196,9 +220,9 @@ export function renderRunBits() {
   const box = []
   if (reference && run && reference !== run) {
     box.push(h('h3', L('Comparaison', 'Comparison')),
-      h('p.refLine', h('i'), L('Les écarts Δ se mesurent depuis : ', 'Differences Δ are measured from: ') + identity(reference)),
-      ...compare(reference.report, run.report).notes.map(note => h('small.warn', note)),
-      h('div.row', h('button', { type: 'button', onclick: pin }, L('Comparer à partir d’ici', 'Compare from here'))))
+      h('p.refLine', h('i'), L('Les écarts Δ se mesurent depuis la maison de départ : ', 'Differences Δ are measured from the starting house: ') + identity(reference)),
+      ...caveats(reference, run).map(note => h('small.caveat', note)),
+      h('div.row', h('button', { type: 'button', onclick: pin }, L('Repartir de la maison actuelle', 'Start again from the current house'))))
   }
   el('refBox').replaceChildren(...box)
   renderStatus()

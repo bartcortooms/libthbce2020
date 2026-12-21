@@ -200,8 +200,8 @@ export function studiesContent(close) {
     }
   }
   return h('div.field',
-    h('p.lede', L('Retrouvez les réglages, la maison de référence, la vue, l’heure, la langue et le niveau de lecture. L’atelier recalcule chaque année à l’ouverture.',
-      'Keep the settings, reference house, view, hour, language and reading level. The studio recalculates each year when opened.')),
+    h('p.lede', L('Retrouvez les réglages, la maison de départ, la vue, l’heure, la langue et le niveau de lecture. L’atelier recalcule chaque année à l’ouverture.',
+      'Keep the settings, starting house, view, hour, language and reading level. The studio recalculates each year when opened.')),
     h('ul.lessons',
       h('li', h('h3', L('Enregistrer une étude', 'Save a study')),
         h('p', L('Le fichier inclut vos déclarations personnalisées. La météo reste sur cet appareil.',
@@ -211,8 +211,8 @@ export function studiesContent(close) {
         h('label', L('Fichier JSON de l’atelier · 2 Mio maximum', 'Studio JSON file · 2 MiB maximum'),
           h('input', { type: 'file', accept: '.json,application/json', onchange: open })), attached),
       h('li', h('h3', L('Partager un exemple', 'Share an example')),
-        h('p', L('Les liens sont réservés aux exemples de l’atelier avec météo synthétique, référence comprise.',
-          'Links are available only for built-in examples with synthetic weather, including the reference.')),
+        h('p', L('Les liens sont réservés aux exemples de l’atelier avec la météo fournie, maison de départ comprise.',
+          'Links are available only for built-in examples with the bundled weather, including the starting house.')),
         local ? h('p', L('Ajoutez le fragment à l’adresse de votre atelier, puis rechargez la page.',
           'Append the fragment to your studio address, then reload the page.')) : null,
         h('button.ghost', { type: 'button', disabled: !canShare, onclick: share },

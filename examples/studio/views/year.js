@@ -162,7 +162,7 @@ function draw() {
     h('section.plate',
       pick,
       h('div.carpetBar', select,
-        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la maison de référence', 'Difference from the reference house')) : null,
+        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la maison de départ', 'Difference from the starting house')) : null,
         ramp),
       h('div.carpet', h('div.hours', ['0 h', '6 h', '12 h', '18 h'].map((text, index) => h('span', { style: { top: (25 * index) + '%' } }, text))),
         h('div.field2', h('div.cv', canvas, cross), h('div.monthTicks', months().map((name, month) => h('span', { style: { left: (100 * monthStart(month) / 8760) + '%' } }, name))))),
@@ -174,7 +174,7 @@ function draw() {
       plain ? monthBars({ stacks: [{ values: monthly, colour: barColour, label: L('Actuel', 'Current') }], reference: monthlyBefore, unit: monthUnit, digits: mean ? 1 : 0,
         label, selected: undefined, onPick: month => selectHour(monthStart(month) + 14 * 24 + 12) })
         : h('p.note', L('Cette grandeur change de signe : lisez-la sur la carte, où le bleu marque les valeurs négatives.', 'This quantity changes sign: read it on the map, where blue marks negative values.')),
-      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : maison de référence.', 'Pale bar: reference house.')) : null))
+      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : maison de départ.', 'Pale bar: starting house.')) : null))
   draw.place = place
 }
 

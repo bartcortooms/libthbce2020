@@ -17,9 +17,9 @@ The house is recalculated in a web worker a moment after each change. There is n
 | Tabs | Under "Comprendre ces chiffres · Understand these figures": the house, the balance, summer, energy and the year, each printed with the question it answers. The Method level adds the hour. |
 | Right panel | The house: example, equipment, insulation and construction, shape and windows. On a phone it opens from **Modifier la maison · Change the house**. |
 
-Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Régler en valeurs physiques · Set physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
+Every named choice prints the value the calculation uses under it: wall insulation "high" shows `U = 0.15 W/(m²·K)`, airtightness shows Q4Pa-surf, the construction weight shows its daily inertia class, and an equipment package shows its description. **Réglages : Valeurs physiques · Settings: Physical values** replaces the named steps with sliders in U-values and permeability and adds the shell, custom JSON, the site and the weather files. The Method level always shows them.
 
-The first change made by hand keeps the previous house as the reference for the differences. **Comparer à partir d’ici · Compare from here** in the panel moves the reference to the current house. **Tout réinitialiser · Reset everything** returns to the opening house.
+The first change made by hand keeps the previous house as the starting house (maison de départ) that differences are measured from. **Repartir de la maison actuelle · Start again from the current house** in the panel moves it to the current house. **Tout réinitialiser · Reset everything** returns to the opening house.
 
 ### Two reading levels
 
@@ -40,7 +40,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 2. **Le bilan · The balance.** How the three needs are weighted into Bbio, how Bbio_max is modulated, and a flow diagram of the [annual heat budget](budget.md): gains on the left, losses on the right. Choose a month in the bar chart to redraw the flows for it.
 3. **L’été · Summer.** Where DH sits against the 350 and 1,250 °C·h thresholds, the warm season day by day, and three days hour by hour with the counted excess shaded. Hours that cannot count are greyed. The view states what the cooling allowance adds to Cep.
 4. **L’énergie · Energy.** Carriers and regulated uses as a flow diagram, the chain from useful heat to purchased energy for heating and hot water, the allocation of PV production, and the conversion to primary energy against Cep_max and Cep,nr_max. The Method level adds the conversion tables and the equipment record of the selected hour: generator demand, heat pump run time and COP, the four tank layers.
-5. **L’année · The year.** Any hourly series as a carpet: one column per day, one row per hour. Essentials offers the seven main series. Method offers all of them, grouped by Th-B, Th-D and Th-C. With a reference, the carpet can show the difference hour by hour. Click a cell to choose that hour.
+5. **L’année · The year.** Any hourly series as a carpet: one column per day, one row per hour. Essentials offers the seven main series. Method offers all of them, grouped by Th-B, Th-D and Th-C. With a starting house, the carpet can show the difference hour by hour. Click a cell to choose that hour.
 6. **L’heure · The hour** (Method). The [three thermal nodes](method.md) of Th-B for the selected hour: air, surfaces and mass, with the power injected at each node and the heat exchanged with the outside. Arrows show the direction of heat and their thickness the power. The 24-hour chart shows the legal day that contains the hour and compares the controlled temperature with the temperature the house would reach without equipment. The three balance equations are written with the hour’s numbers, and the hour can be [replayed](replay.md).
 
 The hour view and the hour block of the energy view carry the hour picker: step by an hour or a day, play the hours, or jump to the peak of heating, cooling or discomfort, and on the energy side to the peak of grid purchase, hot water draw or tank charge.
@@ -69,19 +69,19 @@ A difference between two equipment packages combines every difference between th
 
 ## Compare two runs
 
-Change the house: the run before your first change becomes the reference. Choose **Comparer à partir d’ici · Compare from here** to restart from the current house. Differences are current minus reference. They appear on the indicators, in the monthly charts, on the flow diagrams and, in the year view, hour by hour. A measure missing from either run has no difference: a shell has no DH or Cep.
+Change the house: the run before your first change becomes the starting house. Choose **Repartir de la maison actuelle · Start again from the current house** to restart from the current house. Differences are current minus starting house. When the two were computed in different places or climates, the panel says so. They appear on the indicators, in the monthly charts, on the flow diagrams and, in the year view, hour by hour. A measure missing from either run has no difference: a shell has no DH or Cep.
 
 ## Save or share a study
 
-**Enregistrer, rouvrir ou partager cette étude · Save, reopen or share this study**, at the foot of the panel, saves the current inputs, reference, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
+**Enregistrer, rouvrir ou partager cette étude · Save, reopen or share this study**, at the foot of the panel, saves the current inputs, starting house, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
 
 For built-in examples with the bundled weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
 
-To compare climates, set the reference on a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
+To compare climates with your own files, set the starting house on a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
 
 ## Study an envelope before choosing equipment
 
-Choose **Régler en valeurs physiques · Set physical values**, then **Enveloppe seule · Shell only** in the house list. The summer and energy tabs are disabled for a shell. This 76 m² SHAB rectangle uses `exampleShell()`. Th-B applies conventional controls without requiring a ventilation product, a heating system or a permit date.
+Choose **Réglages : Valeurs physiques · Settings: Physical values**, then **Enveloppe seule · Shell only** in the house list. The summer and energy tabs are disabled for a shell. This 76 m² SHAB rectangle uses `exampleShell()`. Th-B applies conventional controls without requiring a ventilation product, a heating system or a permit date.
 
 Enter a permit filing date to obtain a Bbio ceiling for the teaching shell, or supply [a Bbio filing](shell.md#add-a-bbio-ceiling) in custom JSON.
 
