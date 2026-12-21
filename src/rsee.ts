@@ -85,6 +85,21 @@ export interface RseeImport {
   readonly report: RseeImportReport
 }
 
+/**
+ * Settings of the controller of automatically managed shutters and roller blinds (Annexe III
+ * §5.9.2, Tableau 33). The method gives them no conventional value: they describe the installed device.
+ */
+export interface RseeAutomaticProtection {
+  /** Eclim_auto: incident illuminance on the bay, in lux, from which the bright columns of the closure matrix apply. */
+  eclimAutoLux: number
+  /** Toph-1limh_auto: operative temperature of the previous hour, in °C, above which the warm columns apply. */
+  tophLimHighC: number
+  /** Toph-1limb_auto: operative temperature of the previous hour, in °C, below which the cool columns apply. */
+  tophLimLowC: number
+  /** Vventlim_auto: wind speed, in m/s, from which an exterior roller blind is raised. Shutters have no wind rule. */
+  vventlimAutoMs?: number
+}
+
 export interface RseeImportOptions {
   /** Zero-based position of the building. Required when the file holds several. */
   building?: number
@@ -94,6 +109,12 @@ export interface RseeImportOptions {
   site?: { latitude: number, longitude: number, timeZone?: number }
   /** Th-B starting state, which no study file holds. Reported as defaults when omitted. */
   initial?: { massC: number, humidityKgPerKg: number }
+  /**
+   * Controller settings for the automatically managed protections of a file which does not hold
+   * them. Settings written in the file take precedence. Without either, these protections are
+   * carried as manual motorised ones and reported as approximated.
+   */
+  automaticProtection?: RseeAutomaticProtection
 }
 
 // Approximate coordinates of the eight stations behind the conventional years. They place the
@@ -258,6 +279,23 @@ class Notes {
   }
 }
 
+/** Tableau 33 bounds: an illuminance and a wind speed from zero, and a high limit not below the low one. */
+function controller(eclimAutoLux: number | undefined, tophLimHighC: number | undefined, tophLimLowC: number | undefined,
+  vventlimAutoMs: number | undefined): RseeAutomaticProtection | undefined {
+  if (eclimAutoLux === undefined || tophLimHighC === undefined || tophLimLowC === undefined) return undefined
+  if (!(eclimAutoLux >= 0) || !Number.isFinite(eclimAutoLux) || !Number.isFinite(tophLimHighC) || !Number.isFinite(tophLimLowC) ||
+      tophLimHighC < tophLimLowC || (vventlimAutoMs !== undefined && !(vventlimAutoMs >= 0 && Number.isFinite(vventlimAutoMs)))) return undefined
+  return { eclimAutoLux, tophLimHighC, tophLimLowC, ...(vventlimAutoMs === undefined ? {} : { vventlimAutoMs }) }
+}
+
+/** Figure 29: M_horl_jour holds the first and last day hour, each for winter, mid-season and summer. */
+function daySchedule(text: string | undefined) {
+  const rows = (text ?? '').split(';').map(row => row.split(/\s+/).filter(Boolean).map(Number))
+  if (rows.length !== 2 || rows.some(row => row.length !== 3 || row.some(hour => !(hour >= 1 && hour <= 24)))) return undefined
+  const [start, end] = rows as [number[], number[]]
+  return Object.fromEntries((['winter', 'mid', 'summer'] as const).map((season, i) => [season, { startHour: start[i]!, endHour: end[i]! }]))
+}
+
 type Building = BioclimaticDeclaration['building']
 type Envelope = Building['envelope']
 type AzimuthalMask = { kind: 'permanent', horizon: number[] }
@@ -296,6 +334,10 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   if (summary.refusal) refuse(summary.refusal.code, summary.refusal.message)
 
   const mapped = new Notes(), approximated = new Notes(), dropped = new Notes(), defaults = new Notes()
+  const supplied = options.automaticProtection
+  if (supplied !== undefined && !controller(supplied.eclimAutoLux, supplied.tophLimHighC, supplied.tophLimLowC, supplied.vventlimAutoMs)) {
+    throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
+  }
   const node = source.buildings[position]!
   const zone = zonesOf(node)[0]!
   const group = groupsOf(zone)[0]!
@@ -416,7 +458,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 
   // Bays.
   const bays = childrenOf(child(group, 'Baie_Collection'), 'Baie')
-  let protectedBays = 0, nearCount = 0, windows = 0
+  let protectedBays = 0, automaticBays = 0, nearCount = 0, windows = 0
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
     const read = (name: string) => number(item, name, where)
@@ -457,18 +499,46 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     const choice = read('Choix_PM_GPM')
     const airClass = read('Typo_Permea_PM')
     let protection = {}
+    let suppliedSettings = false
     if (choice >= 7 && choice <= 9) {
       dropped.add('VENETIAN_BLIND', 'Venetian blinds: their slat optics are not in the file. These bays are carried without protection.', 1)
     } else if (choice >= 1 && choice <= 6 && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
       const family = choice <= 3 ? 'volet' : 'store_enroulable'
       const mode = (choice - 1) % 3
+      const exterior = read('Prot_Ext') === 1
+      // Automatic management (§5.9.3.4.1.1, §5.9.3.4.2.1) needs the clock, the presence detector of the
+      // manual override and the controller settings of Tableau 33. The engine input has optional
+      // fields for the settings; when a file leaves them out, only the caller can supply them.
+      let management: object = { gpmControl: 'manual', pmMotorized: mode !== 1 }
       if (mode === 0) {
-        approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds: the file does not hold the controller thresholds. Carried as manual motorised protections.', 1)
+        const own = controller(optional(item, 'Eclim_Auto'), optional(item, 'Temp_Op_Limh_Auto'), optional(item, 'Temp_Op_Limb_Auto'), optional(item, 'Vvent_Lim_Auto'))
+        const settings = own ?? supplied
+        const clock = optional(item, 'Type_Horl'), detector = optional(item, 'Detec_Pres')
+        const schedule = clock === 2 ? daySchedule(textOf(item, 'M_Horl_Jour')) : undefined
+        const wind = family === 'store_enroulable' && exterior ? settings?.vventlimAutoMs : undefined
+        const complete = settings !== undefined && (clock === 0 || clock === 1 || schedule !== undefined) && (detector === 0 || detector === 1) &&
+          (family === 'volet' || !exterior || wind !== undefined)
+        if (complete) {
+          automaticBays++
+          suppliedSettings = own === undefined
+          management = { gpmControl: 'auto', gpmClockType: clock, pmDetecPres: detector === 1, ...(schedule ? { gpmDaySchedule: schedule } : {}),
+            gpmAutoController: { eclimAutoLux: settings.eclimAutoLux, tophLimHighC: settings.tophLimHighC, tophLimLowC: settings.tophLimLowC,
+              ...(wind === undefined ? {} : { vventlimAutoMs: wind }) } }
+          if ((textOf(item, 'M_Rprot1_Auto') ?? '').trim()) {
+            approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44 is used instead.', 1)
+          }
+        } else {
+          approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives the illuminance and temperature limits no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
+        }
+      }
+      if (suppliedSettings) {
+        approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
+          supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C.', 1)
       }
       protectedBays++
       protection = {
-        pmType: family, gpmControl: 'manual', pmMotorized: mode !== 1, hasSecondPM: false, pmAirPassageClass: airClass,
-        ...(family === 'store_enroulable' ? { pmStoreIsExterior: read('Prot_Ext') === 1 } : {}),
+        pmType: family, ...management, hasSecondPM: false, pmAirPassageClass: airClass,
+        ...(family === 'store_enroulable' ? { pmStoreIsExterior: exterior } : {}),
         uValueWithPM: inclinedU(read('Uap_Vert'), read('Uap_Horiz'), beta),
         protectedAssembledSolarFactors: { c: { sw1: read('Sw1_ap'), sw2: read('Sw2_ap'), sw3: read('Sw3_ap') } },
         protectedLightTransmission: { global: read('Tli_ap'), diffuse: read('Tlid_ap') }
@@ -499,6 +569,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   })
   mapped.add('BAYS', 'Bays with their area, orientation, tilt, U-value (Annexe III Eq. 207 between 30° and 60°), winter and summer solar factors, light transmission, openable share and noise class.', windows)
   if (protectedBays) mapped.add('PROTECTIONS', 'Shutters and roller blinds: closed U-value, solar factors, light transmission and air-passage class.', protectedBays)
+  if (automaticBays) mapped.add('AUTOMATIC_PROTECTIONS', 'Automatic management of shutters and roller blinds: clock type, presence detector of the manual override and controller settings, with the conventional closure matrix of Annexe III Figure 44.', automaticBays)
   if (nearCount) mapped.add('NEAR_MASKS', 'Overhangs and side fins of the bays.', nearCount)
 
   // Linear thermal bridges.
@@ -535,7 +606,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   if (equipment) dropped.add('EQUIPMENT', 'All installed equipment: heat generators, emitters, hot water, ventilation units and ducts, photovoltaics. Only the Th-B needs (Bbio) can be computed, not Cep, Cep,nr or DH.')
   dropped.add('ARTIFICIAL_LIGHTING', 'The lighting records: Th-B uses the conventional dwelling lighting.')
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed: the thermal input holds no permit date. The file\'s own Bbio_max is shown when present.')
-  dropped.add('UNREAD_FIELDS', 'Fields with no role in this Th-B calculation: summer cross-ventilation flag, group noise class, occupancy counts, air inlets, clock and presence settings of automatic protections, bay opening schedules.')
+  dropped.add('UNREAD_FIELDS', 'Fields with no role in this Th-B calculation: summer cross-ventilation flag, group noise class, occupancy counts, air inlets, bay opening schedules.')
   dropped.add('IDENTITY', 'Names, descriptions, parties and addresses. Elements are numbered in file order.')
   dropped.add('LIFE_CYCLE', 'The life-cycle (carbon) part of the study.')
 
@@ -576,6 +647,9 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       { inputPath: 'building.location', basis: 'CALLER_ASSUMPTION',
         source: options.site ? 'Coordinates supplied to the importer' : 'Importer default: conventional station of the climate zone',
         description: 'Latitude, longitude and time zone are not in the study file. Altitude is the correction height of the file\'s altitude class.' },
+      ...(approximated.list().some(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED') ? [{ inputPath: 'building.envelope.windows', basis: 'CALLER_ASSUMPTION',
+        source: 'Controller settings supplied to the importer',
+        description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
       { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
         source: options.initial ? 'Starting state supplied to the importer' : 'Importer default', description: 'Initial Th-B condition at the end of hour zero.' },
       { inputPath: 'bbio.initialHumidity[0].humidity', basis: 'CALLER_ASSUMPTION',
