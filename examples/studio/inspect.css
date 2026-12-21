@@ -2,15 +2,10 @@
 .houseGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 352px), 1fr)); }
 .inspector { min-width: 0; container-type: inline-size; }
 .inspector .house3d { height: clamp(200px, 30vh, 336px); }
-.inspector .house3d .el:not(.level) { fill: var(--element-colour) !important; cursor: pointer; }
 .inspector .house3d:active .el { cursor: grabbing; }
-.inspector .house3d :is(.level, .north, .northLabel) { pointer-events: none; }
-.inspector .house3d .el:is(:hover, [aria-pressed="true"], :focus-visible) {
-  stroke: var(--clair);
-  stroke-width: 3px;
-  paint-order: fill stroke;
-}
-.inspector .house3d .el:focus-visible { stroke: var(--encre); stroke-dasharray: 4 2; }
+.inspector .house3d .el:hover .ring { stroke: var(--clair); stroke-width: 2px; }
+.inspector .house3d .el[aria-pressed="true"] .ring { stroke: var(--clair); stroke-width: 2.75px; }
+.inspector .house3d .el:focus-visible .ring { stroke: var(--encre); stroke-width: 2px; stroke-dasharray: 4 3; }
 .inspector .ramp { justify-content: center; }
 .inspector .ramp i { max-width: none; }
 .inspectTools, .inspectPicker, .sunCaption, .sunAxis {
