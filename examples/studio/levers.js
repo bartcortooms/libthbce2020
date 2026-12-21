@@ -2,7 +2,7 @@
 // in a second worker, so the answer is measured rather than assumed.
 import { distancesToMaxima } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
-import { h } from './dom.js'
+import { h, fill } from './dom.js'
 import { L, n, signed } from './i18n.js'
 import { state, on, emit } from './store.js'
 import { declare, systems } from './model.js'
@@ -142,7 +142,8 @@ export function leversContent(close, tryChange) {
     const list = h('ol.leverList', rows.slice(0, settled ? 3 : rows.length).map(card))
     const rest = settled && rows.length > 3 ? h('details.more', h('summary', L(`Voir les ${rows.length - 3} autres pistes`, `See the ${rows.length - 3} other options`)),
       h('ol.leverList', { start: 4 }, rows.slice(3).map(card))) : null
-    box.replaceChildren(intro, picker, status, list, rest,
+    // While the search runs there is no remainder and no closing note: fill() leaves the gaps out.
+    fill(box, intro, picker, status, list, rest,
       search.status === 'done' ? h('p.note', L('Ces pistes sont testées une par une. Deux pistes combinées ne donnent pas la somme de leurs écarts : essayez-en une, puis relancez la recherche.',
         'Options are tested one at a time. Two combined do not give the sum of their differences: try one, then search again.')) : null)
   }

@@ -210,4 +210,4 @@ export function render(target) {
   hour()
 }
 // Only the hour section follows the selected hour: the annual figures above stay in place.
-export function hour() { if (state.level > 1) hourBox?.replaceChildren(hourBlock(observation()?.energy)) }
+export function hour() { if (state.level > 1 && hourBox) fill(hourBox, hourBlock(observation()?.energy)) }
