@@ -119,6 +119,7 @@ export function restoreFromLink() {
     study = readStudy(JSON.parse(decodeURIComponent(hash.slice(prefix.length))), true)
   } catch {
     // Invalid fragments cannot change inputs or trigger a custom calculation.
+    state.notice = L('Ce lien d’étude est illisible : la maison par défaut est affichée.', 'This study link could not be read: showing the default house.')
     return false
   }
   restore(study)
@@ -216,7 +217,8 @@ export function studiesContent(close) {
         local ? h('p', L('Ajoutez le fragment à l’adresse de votre atelier, puis rechargez la page.',
           'Append the fragment to your studio address, then reload the page.')) : null,
         h('button.ghost', { type: 'button', disabled: !canShare, onclick: share },
-          local ? L('Copier le fragment', 'Copy fragment') : L('Copier le lien', 'Copy link')), link),
+          local ? L('Copier le fragment', 'Copy fragment') : L('Copier le lien', 'Copy link')),
+        canShare ? null : h('small', L(' Indisponible pour cette étude : elle utilise une déclaration JSON ou vos fichiers météo. Enregistrez-la en fichier.', ' Unavailable for this study: it uses a JSON declaration or your weather files. Save it as a file.')), link),
       h('li', h('h3', L('Exporter les données', 'Export the data')),
         h('p', L('Des fichiers JSON aux valeurs non arrondies, sans les fichiers météo.', 'JSON files with unrounded values, without the weather files.')),
         h('div.row',

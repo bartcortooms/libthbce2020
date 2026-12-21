@@ -92,7 +92,7 @@ function draw() {
   paintCarpet(canvas, values, colour)
   const cross = h('i.cross'), picked = h('b')
   const place = () => {
-    picked.textContent = stamp(state.hour)
+    picked.textContent = stamp(state.hour) + L(' : ', ': ') + auto(series[state.hour]) + (unit ? ' ' + unit : '')
     cross.style.left = (100 * (Math.floor(state.hour / 24) + 0.5) / 365) + '%'
     cross.style.top = (100 * (state.hour % 24 + 0.5) / 24) + '%'
   }
@@ -167,7 +167,7 @@ function draw() {
       h('div.carpet', h('div.hours', ['0 h', '6 h', '12 h', '18 h'].map((text, index) => h('span', { style: { top: (25 * index) + '%' } }, text))),
         h('div.field2', h('div.cv', canvas, cross), h('div.monthTicks', months().map((name, month) => h('span', { style: { left: (100 * monthStart(month) / 8760) + '%' } }, name))))),
       reading ? h('p.note.reading', reading) : null,
-      h('p.hint' + (where === 'summer' ? '' : '.lv2'), L('Heure choisie : ', 'Selected hour: '), picked, L('. Cliquez une cellule pour en changer, puis ', '. Click a cell to change it, then '),
+      h('p.hint', L('Heure choisie : ', 'Selected hour: '), picked, L('. Cliquez une cellule pour en changer, puis ', '. Click a cell to change it, then '),
         h('button.link', { type: 'button', onclick: () => setView(where) }, L('ouvrez la vue qui l’explique', 'open the view that explains it')), '.'),
       facts),
     h('section.plate.wide', h('h2', label + (mean ? L(' · moyenne par mois', ' · monthly mean') : L(' · par mois', ' · per month'))),

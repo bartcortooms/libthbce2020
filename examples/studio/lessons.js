@@ -105,6 +105,6 @@ export const lessons = () => [
     title: L('Qu’est-ce qui passe par le compteur ?', 'What crosses the meter?'),
     question: L('Ajoutez 3,2 kWc de solaire au plancher chauffant avec ballon indépendant. Comment évoluent les achats annuels ?', 'Add 3.2 kWp of PV to floor heating with a separate tank. What happens to annual purchases?'),
     base: { ...plain, system: 'floor-cet' }, change: { system: 'floor-pv' },
-    look: L('Ouvrez **Énergie finale**. Comparez production, autoconsommation et achats. Les usages personnels, les tarifs et les abonnements manquent pour estimer une facture.', 'Open **Final energy**. Compare generation, self-consumption and purchases. A bill also needs actual household use, tariffs and standing charges.')
+    look: L('Dans la vue **L’énergie**, comparez production, autoconsommation et achats. Les usages personnels, les tarifs et les abonnements manquent pour estimer une facture.', 'In the **Energy** view, compare generation, self-consumption and purchases. A bill also needs actual household use, tariffs and standing charges.')
   }
 ]
