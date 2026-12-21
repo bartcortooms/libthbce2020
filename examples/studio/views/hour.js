@@ -1,20 +1,27 @@
 // One hour of Th-B, laid open: three temperatures, five conductances and the powers that move them.
 import { replayBbio } from '../../../dist/index.js'
 import { h, s, tooltip, fill } from '../dom.js'
-import { L, n, signed, rich, p, stamp, dayLabel, auto, legalOffset } from '../i18n.js'
+import { L, n, signed, rich, p, stamp, auto, legalOffset, sci } from '../i18n.js'
 import { state, observation, selectHour } from '../store.js'
 import { temperature, css, inkOn } from '../color.js'
 import { linear, ticks, linePath, signedBars, legend } from '../charts.js'
 import { annex } from '../glossary.js'
+import { hourPicker } from '../timeline.js'
 
-let root, extra = 0
+let root, body, extra = 0
+
+// The chart covers the legal day of the selected hour, so its heading and the sentence above name the same date.
+const dayStart = hour => {
+  const shift = legalOffset(hour)
+  return Math.max(0, Math.min(8760 - 24, Math.floor((hour + shift) / 24) * 24 - shift))
+}
 
 const warm = '#f47230', cool = '#257de0', neutral = '#8a94a3', indoor = '#b8450f'
 
 /** The 24 hours around the selected one, drawn from the annual curves so it appears at once. */
 function dayChart() {
   const run = state.run, curves = run.curves.bbio
-  const day = Math.floor(state.hour / 24), from = day * 24
+  const from = dayStart(state.hour)
   const slice = key => Array.from(curves[key].subarray(from, from + 24))
   const outdoor = slice('outdoor'), free = slice('free'), operative = slice('operative'), heating = slice('heating'), cooling = slice('cooling')
   const before = state.reference && state.reference !== run ? state.reference.curves.bbio : undefined
@@ -27,7 +34,7 @@ function dayChart() {
   const peak = Math.max(1, ...heating, ...cooling, ...(before ? [...before.heating.subarray(from, from + 24), ...before.cooling.subarray(from, from + 24)] : []))
   const yp = linear(0, peak, low, mid + 34)
   const svg = s('svg.chart.dayChart', { viewBox: `0 0 ${width} ${low + 22}`, role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 23,
-    'aria-valuenow': state.hour % 24, 'aria-label': L('Heure du jour', 'Hour of the day') })
+    'aria-valuenow': state.hour - from, 'aria-label': L('Heure du jour', 'Hour of the day') })
   for (const mark of marks) svg.append(s('line.grid', { x1: left, x2: width - right, y1: y(mark), y2: y(mark) }),
     s('text.axis', { x: left - 7, y: y(mark) + 4, 'text-anchor': 'end' }, n(mark, 0) + '°'))
   svg.append(s('line.grid', { x1: left, x2: width - right, y1: low, y2: low }), s('text.axis', { x: left - 7, y: yp(peak) + 4, 'text-anchor': 'end' }, auto(peak)),
@@ -40,12 +47,12 @@ function dayChart() {
       const was = Math.max(before.heating[from + hour], before.cooling[from + hour])
       if (was > 0) svg.append(s('line.refStep', { x1: x(hour) - band * 0.36, x2: x(hour) + band * 0.36, y1: yp(was), y2: yp(was) }))
     }
-    if (hour % 3 === 0) svg.append(s('text.axis', { x: x(hour), y: low + 16, 'text-anchor': 'middle' }, ((hour + legalOffset(from)) % 24) + ' h'))
+    if (hour % 3 === 0) svg.append(s('text.axis', { x: x(hour), y: low + 16, 'text-anchor': 'middle' }, ((from + hour + legalOffset(from + hour)) % 24) + ' h'))
   }
   svg.append(s('path.line.dashed', { d: linePath(free, x, y), stroke: neutral }),
     s('path.line', { d: linePath(outdoor, x, y), stroke: cool }),
     s('path.line.thick', { d: linePath(operative, x, y), stroke: indoor }))
-  const now = state.hour % 24
+  const now = state.hour - from
   svg.append(s('line.cursor', { x1: x(now), x2: x(now), y1: top - 4, y2: low }),
     s('circle', { cx: x(now), cy: y(operative[now]), r: 4.5, fill: indoor, stroke: '#ffffff', 'stroke-width': 2 }),
     s('circle', { cx: x(now), cy: y(outdoor[now]), r: 4, fill: cool, stroke: '#ffffff', 'stroke-width': 2 }))
@@ -185,7 +192,7 @@ function equations(group, outdoorC) {
   const air = inputs.airW + m.airOutsideWK * (outdoorC - mean.airC) + m.airSurfaceWK * (mean.surfaceC - mean.airC)
   const surface = inputs.surfaceW + m.surfaceOutsideWK * (outdoorC - mean.surfaceC) + m.airSurfaceWK * (mean.airC - mean.surfaceC) + m.surfaceMassWK * (mean.massC - mean.surfaceC)
   const mass = inputs.massW + m.massOutsideWK * (outdoorC - mean.massC) + m.surfaceMassWK * (mean.surfaceC - mean.massC) - 2 * D * (mean.massC - group.previousMassC)
-  const line = (symbolic, numeric, residual) => h('div.eqBlock', h('p.eq', h('var', { html: symbolic })), h('p.eq.num', numeric), h('small', L('résidu ', 'residual ') + residual.toExponential(1) + ' W'))
+  const line = (symbolic, numeric, residual) => h('div.eqBlock', h('p.eq', h('var', { html: symbolic })), h('p.eq.num', numeric), h('small', L('résidu ', 'residual ') + sci(residual) + ' W'))
   return h('div.equations',
     line('0 = Φ<sub>i</sub> + H<sub>ei</sub> (θ<sub>e</sub> − θ<sub>i</sub>) + H<sub>is</sub> (θ<sub>s</sub> − θ<sub>i</sub>)',
       `0 ≈ ${f(inputs.airW)} + ${f(m.airOutsideWK)} × (${f(outdoorC)} − ${f(mean.airC)}) + ${f(m.airSurfaceWK)} × (${f(mean.surfaceC)} − ${f(mean.airC)})`, air),
@@ -216,8 +223,8 @@ function replayBlock(group) {
   const slider = h('input', { type: 'range', min: -1500, max: 1500, step: 50, value: extra, 'aria-label': L('Puissance ajoutée dans l’air', 'Power added to the air'),
     oninput: event => { extra = event.target.valueAsNumber; output.textContent = signed(extra, 0) + ' W'; show() } })
   show()
-  return h('div.replay', p(`Le rejeu résout à nouveau cette heure à partir de la masse précédente, de la température extérieure, des trois puissances nodales, des conductances et de la capacité. Il retrouve le calcul annuel à **${error.toExponential(1)} K** près (branche « ${observed.replay} »).`,
-    `The replay solves this hour again from the previous mass temperature, the outdoor temperature, the three node powers, the conductances and the capacity. It matches the annual run within **${error.toExponential(1)} K** (“${observed.replay}” branch).`, 'note'),
+  return h('div.replay', p(`Le rejeu résout à nouveau cette heure à partir de la masse précédente, de la température extérieure, des trois puissances nodales, des conductances et de la capacité. Il retrouve le calcul annuel à **${sci(error)} K** près.`,
+    `The replay solves this hour again from the previous mass temperature, the outdoor temperature, the three node powers, the conductances and the capacity. It matches the annual run within **${sci(error)} K**.`, 'note'),
   h('div.control', h('label', L('Et si on ajoutait de la puissance dans l’air ?', 'What if power were added to the air?')), output, slider),
   result,
   p('L’essai garde les décisions de régulation de l’heure observée : il ne prédit pas une économie annuelle. Une partie de la puissance ajoutée part dans la masse au lieu de réchauffer l’air : c’est l’inertie.',
@@ -241,12 +248,12 @@ function draw() {
   const row = observation()?.bbio
   const lede = h('p.lede')
   const head = h('header.vHead', h('div', h('h1', L('Trois nœuds, un équilibre', 'Three nodes, one balance')), lede))
-  const chart = h('section.plate', h('div.plateHead', h('h2', dayLabel(Math.floor(state.hour / 24)) + L(' · 24 heures', ' · 24 hours')),
+  const chart = h('section.plate', h('div.plateHead', h('h2', stamp(state.hour, true).replace(/ · .*/, '') + L(' · la journée', ' · the day')),
     legend([[indoor, L('opérative régulée', 'controlled operative'), 'line'], [neutral, L('sans équipement', 'without equipment'), 'dash'], [cool, L('extérieur', 'outside'), 'line'],
       ['#d9482f', L('chauffage', 'heating')], ['#257de0', L('refroidissement', 'cooling')]])), dayChart(),
-  h('p.hint', L('Cliquez une heure, ou lancez la lecture en bas pour voir la journée défiler.', 'Click an hour, or press play below to watch the day unfold.')))
+  h('p.hint', L('Cliquez une heure, ou lancez la lecture ci-dessus pour voir la journée défiler.', 'Click an hour, or press play above to watch the day unfold.')))
   if (!row) {
-    fill(root, head, chart, h('p.empty', state.busy ? L('Le détail de cette heure arrive avec le calcul en cours.', 'The detail of this hour arrives with the run in progress.') : L('Chargement de l’heure…', 'Loading the hour…')))
+    fill(body, head, chart, h('p.empty', state.busy ? L('Le détail de cette heure arrive avec le calcul en cours.', 'The detail of this hour arrives with the run in progress.') : L('Chargement de l’heure…', 'Loading the hour…')))
     return
   }
   const group = row.groups[0], f = group.flows
@@ -266,8 +273,8 @@ function draw() {
       { label: L('Renouvellement d’air', 'Air renewal'), value: -f.ventilationLossW, colour: '#519ced' },
       { label: L('Stockage dans la masse', 'Storage in the mass'), value: -f.storageW, colour: neutral }
     ], 'W'),
-    p(`Somme : résidu de ${f.residualW.toExponential(1)} W. Consignes de l’heure : chauffage ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'autorisé' : 'non autorisé'}), refroidissement ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'autorisé' : 'non autorisé'}). Éclairage : ${n(group.lightingW, 1)} W.`,
-      `Sum: residual of ${f.residualW.toExponential(1)} W. Setpoints this hour: heating ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'authorised' : 'not authorised'}), cooling ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'authorised' : 'not authorised'}). Lighting: ${n(group.lightingW, 1)} W.`, 'note'))
+    p(`Somme : résidu de ${sci(f.residualW)} W. Consignes de l’heure : chauffage ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'autorisé' : 'non autorisé'}), refroidissement ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'autorisé' : 'non autorisé'}). Éclairage : ${n(group.lightingW, 1)} W.`,
+      `Sum: residual of ${sci(f.residualW)} W. Setpoints this hour: heating ${n(group.heatingSetpointC, 1)} °C (${group.heatingAuthorized ? 'authorised' : 'not authorised'}), cooling ${n(group.coolingSetpointC, 1)} °C (${group.coolingAuthorized ? 'authorised' : 'not authorised'}). Lighting: ${n(group.lightingW, 1)} W.`, 'note'))
   const method = h('section.plate.lv3', h('h2', L('Les équations de l’heure, avec ses nombres', 'The equations of the hour, with its numbers')),
     p('Températures moyennes sur l’heure. L’air et les surfaces répondent instantanément ; seule la masse a une capacité et relie cette heure à la précédente.',
       'Mean temperatures over the hour. Air and surfaces respond instantly; only the mass has a capacity and links this hour to the previous one.', 'note'),
@@ -275,8 +282,14 @@ function draw() {
     h('p', annex(318, L('éq. 362–370', 'Eqs. 362–370'))),
     h('h2', L('Rejouer l’heure', 'Replay the hour')), replayBlock(group),
     h('details.raw', h('summary', L('Enregistrement brut de l’heure', 'Raw record of the hour')), h('pre', JSON.stringify(row, null, 1))))
-  fill(root, head, h('div.hourGrid', chart, net), h('div.hourGrid2', balance, bays(group)), method)
+  fill(body, head, h('div.hourGrid', chart, net), h('div.hourGrid2', balance, bays(group)), method)
 }
 
-export function render(target) { root = target; draw() }
+// The picker stays mounted while the hour changes, so a keyboard user keeps their place on it.
+export function render(target) {
+  root = target
+  body = h('div')
+  fill(root, hourPicker('needs'), body)
+  draw()
+}
 export function hour() { draw() }

@@ -1,11 +1,10 @@
-// Entry point of the Th-BCE studio. Each view explains one stage of the method on the same run.
+// Entry point of the Atelier. One house, three verdicts, and views that explain them on the same run.
 import { el, h } from './studio/dom.js'
 import { L, language, setLanguage, setPreciseTime } from './studio/i18n.js'
 import { state, on, runNow } from './studio/store.js'
 import { restoreFromLink } from './studio/studies.js'
-import { renderBasis, renderWelcome, renderHeader, renderRail, renderGauges, renderNotice, renderLegal, refreshDrawer } from './studio/chrome.js'
+import { renderWelcome, renderHeader, renderClimate, renderTabs, renderGauges, renderNotice, renderLegal, renderStatus, refreshDrawer } from './studio/chrome.js'
 import { renderPanel, renderRunBits } from './studio/panel.js'
-import { renderTimeline, updateTimeline } from './studio/timeline.js'
 import * as house from './studio/views/house.js'
 import * as year from './studio/views/year.js'
 import * as balance from './studio/views/balance.js'
@@ -13,20 +12,17 @@ import * as hour from './studio/views/hour.js'
 import * as summer from './studio/views/summer.js'
 import * as energy from './studio/views/energy.js'
 
-import * as compare from './studio/views/compare.js'
-
-const views = { house, year, balance, hour, summer, energy, compare }
+const views = { house, year, balance, hour, summer, energy }
 
 function renderView() {
   const root = el('view')
-  root.dataset.view = state.view
-  document.body.dataset.view = state.view
   if (!state.run) {
     root.replaceChildren(h('div.loading', h('h1', L('Première année en cours de calcul…', 'Running the first year…')),
       h('p', L('8 760 heures, trois calculs. Quelques secondes.', '8,760 hours, three calculations. A few seconds.'))))
     return
   }
   if (state.run.shell && (state.view === 'summer' || state.view === 'energy')) state.view = 'balance'
+  root.dataset.view = state.view
   try {
     views[state.view].render(root)
   } catch (error) {
@@ -36,53 +32,45 @@ function renderView() {
 }
 
 function everything() {
-  document.title = L('Atelier Th-BCE · libthbce2020', 'Th-BCE studio · libthbce2020')
+  document.title = 'Atelier Th-BCE · libthbce2020'
   renderHeader()
-  renderBasis()
-  renderWelcome()
-  renderRail()
   renderGauges()
+  renderWelcome()
+  renderTabs()
   renderNotice()
   renderPanel()
-  renderTimeline()
   renderView()
   renderLegal()
+  renderStatus()
   refreshDrawer()
 }
 
 on('language', everything)
-// The level changes the words of the frame as well as the depth of each view.
 on('level', () => {
   setPreciseTime(state.level === 3)
-  renderHeader(); renderRail(); renderGauges(); renderNotice(); renderPanel(); renderTimeline(); renderView(); renderLegal()
+  everything()
 })
 on('view', () => {
-  renderRail()
+  renderTabs()
   renderView()
   renderWelcome()
   el('stage').scrollTop = 0
-  if (matchMedia('(max-width: 860px)').matches) {
-    el('rail').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    el('stage').scrollIntoView()
-  }
+  if (matchMedia('(max-width: 860px)').matches) el('tabs').scrollIntoView({ block: 'nearest' })
 })
 on('run', () => {
-  if (state.run.shell && ['summer', 'energy'].includes(state.view)) state.view = 'balance'
-  renderRail()
-  renderBasis()
-  renderWelcome()
+  renderClimate()
   renderGauges()
+  renderWelcome()
+  renderTabs()
   renderRunBits()
-  renderTimeline()
   renderView()
   refreshDrawer(true)
 })
-on('progress', renderBasis)
-on('error', renderBasis)
-on('reference', () => { renderNotice(); renderRail(); renderGauges(); renderRunBits(); renderView() })
-on('hour', () => { updateTimeline(); if (state.run) views[state.view].hour?.() })
-on('day', () => { if (state.run) views[state.view].hour?.(); renderRunBits() })
-on('playing', updateTimeline)
+on('progress', renderStatus)
+on('error', renderStatus)
+on('reference', () => { renderGauges(); renderWelcome(); renderRunBits(); if (state.run) renderView() })
+on('hour', () => { if (state.run) views[state.view].hour?.() })
+on('day', () => { if (state.run) views[state.view].hour?.() })
 // A bulk change (an experiment, a reset) arrives without a key: the controls must show it.
 on('inputs', key => { renderNotice(); renderWelcome(); if (key === undefined) renderPanel() })
 

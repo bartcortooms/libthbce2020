@@ -1,6 +1,6 @@
 // The whole year at once. Pick a quantity, read its daily and seasonal rhythm, click an hour to explain it.
 import { h, tooltip, fill } from '../dom.js'
-import { L, n, signed, rich, months, monthStart, stamp, auto } from '../i18n.js'
+import { L, n, signed, months, monthStart, stamp, auto } from '../i18n.js'
 import { state, selectHour, setView, on } from '../store.js'
 import { paintCarpet, hourAt, extent } from '../carpet.js'
 import { heat, cold, diverging, temperature, css } from '../color.js'
@@ -43,11 +43,14 @@ const catalogue = () => [
   ]]
 ]
 
+// The essentials level offers the handful of series a newcomer can read without the method.
+const essentials = ['bbio.outdoor', 'bbio.heating', 'bbio.cooling', 'bbio.free', 'comfort.operative', 'comfort.excess', 'energy.imports']
+
 const read = (run, key) => { const [mode, name] = key.split('.'); return run?.curves[mode]?.[name] }
 
 function draw() {
   const run = state.run
-  const groups = catalogue().map(([tag, title, items]) => [tag, title, items.filter(item => read(run, item[0]))]).filter(group => group[2].length)
+  const groups = catalogue().map(([tag, title, items]) => [tag, title, items.filter(item => read(run, item[0]) && (state.level > 1 || essentials.includes(item[0]) || item[0] === choice))]).filter(group => group[2].length)
   const all = groups.flatMap(group => group[2])
   if (!all.some(item => item[0] === choice)) choice = all[0][0]
   const [key, label, unit, kind, reading] = all.find(item => item[0] === choice)
@@ -76,8 +79,9 @@ function draw() {
 
   const canvas = h('canvas', { tabindex: 0, role: 'img', 'aria-label': label + L(' : une colonne par jour, une ligne par heure', ': one column per day, one row per hour') })
   paintCarpet(canvas, values, colour)
-  const cross = h('i.cross')
+  const cross = h('i.cross'), picked = h('b')
   const place = () => {
+    picked.textContent = stamp(state.hour)
     cross.style.left = (100 * (Math.floor(state.hour / 24) + 0.5) / 365) + '%'
     cross.style.top = (100 * (state.hour % 24 + 0.5) / 24) + '%'
   }
@@ -125,28 +129,29 @@ function draw() {
     monthlyBefore && !mean ? [h('dt', L('Écart annuel', 'Annual difference')), h('dd', signed((total - before.reduce((a, b) => a + b, 0)) / (unit === '°C·h' ? 1 : 1000), 0) + ' ' + monthUnit)] : null)
 
   const select = h('select', { 'aria-label': L('Grandeur affichée', 'Quantity shown'), onchange: event => { choice = event.target.value; draw() } },
-    groups.map(([tag, title, items]) => h('optgroup', { label: tag + ' · ' + title }, items.map(item => h('option', { value: item[0], selected: item[0] === choice }, item[1])))))
+    groups.map(([tag, title, items]) => h('optgroup', { label: state.level > 1 ? tag + ' · ' + title : title }, items.map(item => h('option', { value: item[0], selected: item[0] === choice }, item[1])))))
   const where = key.startsWith('bbio') ? 'hour' : key.startsWith('comfort') ? 'summer' : 'energy'
 
   fill(root,
     h('header.vHead', h('div', h('h1', L('8 760 heures d’un seul regard', '8,760 hours at a glance')),
-      h('p.lede', rich(L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas, en temps universel. Une cellule, une heure simulée.',
-        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom, in universal time. One cell, one simulated hour.'))))),
+      h('p.lede', L('Chaque colonne est un jour, de janvier à décembre. Chaque ligne est une heure, de minuit en haut à 23 h en bas. Une cellule, une heure simulée.',
+        'Each column is a day, from January to December. Each row is an hour, from midnight at the top to 23:00 at the bottom. One cell, one simulated hour.'),
+      h('span.lv2', L(' Les lignes suivent le temps universel de l’année météo.', ' Rows follow the universal time of the weather year.'))))),
     h('section.plate',
       h('div.carpetBar', select,
-        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la référence', 'Difference from reference')) : null,
+        before ? h('label.check', h('input', { type: 'checkbox', checked: delta, onchange: event => { delta = event.target.checked; draw() } }), L('Écart avec la maison de référence', 'Difference from the reference house')) : null,
         ramp),
       h('div.carpet', h('div.hours', ['0 h', '6 h', '12 h', '18 h'].map((text, index) => h('span', { style: { top: (25 * index) + '%' } }, text))),
         h('div.field2', h('div.cv', canvas, cross), h('div.monthTicks', months().map((name, month) => h('span', { style: { left: (100 * monthStart(month) / 8760) + '%' } }, name))))),
       reading ? h('p.note.reading', reading) : null,
-      h('p.hint', L('Cliquez une cellule pour choisir cette heure, puis ', 'Click a cell to select that hour, then '),
+      h('p.hint' + (where === 'summer' ? '' : '.lv2'), L('Heure choisie : ', 'Selected hour: '), picked, L('. Cliquez une cellule pour en changer, puis ', '. Click a cell to change it, then '),
         h('button.link', { type: 'button', onclick: () => setView(where) }, L('ouvrez la vue qui l’explique', 'open the view that explains it')), '.'),
       facts),
     h('section.plate.wide', h('h2', label + (mean ? L(' · moyenne par mois', ' · monthly mean') : L(' · par mois', ' · per month'))),
       plain ? monthBars({ stacks: [{ values: monthly, colour: barColour, label: L('Actuel', 'Current') }], reference: monthlyBefore, unit: monthUnit, digits: mean ? 1 : 0,
         label, selected: undefined, onPick: month => selectHour(monthStart(month) + 14 * 24 + 12) })
         : h('p.note', L('Cette grandeur change de signe : lisez-la sur la carte, où le bleu marque les valeurs négatives.', 'This quantity changes sign: read it on the map, where blue marks negative values.')),
-      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : référence épinglée.', 'Pale bar: pinned reference.')) : null))
+      monthlyBefore && plain ? h('p.hint', h('i.swatch.ref'), L('Barre claire : maison de référence.', 'Pale bar: reference house.')) : null))
   draw.place = place
 }
 

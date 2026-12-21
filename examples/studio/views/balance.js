@@ -1,6 +1,6 @@
 // The Th-B heat balance and how three needs become one Bbio score.
 import { h, fill } from '../dom.js'
-import { L, n, signed, rich, p, monthNames } from '../i18n.js'
+import { L, n, signed, rich, p, monthNames, sci } from '../i18n.js'
 import { state } from '../store.js'
 import { tally, over, lineName } from '../budget.js'
 import { sankey } from '../sankey.js'
@@ -80,7 +80,7 @@ function draw() {
         before ? h('em', 'Δ ' + signed(bbio.value - before.value, 1)) : h('em', ' '))),
       h('div.bbioBar', { role: 'img', 'aria-label': 'Bbio ' + n(bbio.value, 1) },
         parts.map(([label, , , points, colour]) => h('i', { style: { width: (100 * points / scale) + '%', background: colour }, title: label + ' · ' + n(points, 1) + ' points' })),
-        limit ? h('span.maxMark', { style: { left: (100 * limit.raw / scale) + '%' } }, h('b', 'Bbio_max ' + n(limit.raw, 1))) : null,
+        limit ? h('span.maxMark', { style: { left: (100 * limit.raw / scale) + '%' } }, h('b', L('plafond Bbio_max ', 'ceiling Bbio_max ') + n(limit.raw, 1))) : null,
         before ? h('span.refMark', { style: { left: (100 * before.value / scale) + '%' }, title: L('Référence ', 'Reference ') + n(before.value, 1) }) : null),
       h('p.note.lv1only', rich(L('Lecture : baisser le chauffage de 1 kWh/m² rapporte 2 points. Agrandir une baie peut en gagner en chauffage et en éclairage, et en perdre en refroidissement.',
         'Reading: cutting heating by 1 kWh/m² earns 2 points. Enlarging a window can gain on heating and lighting, and lose on cooling.'))),
@@ -125,8 +125,8 @@ function draw() {
         h('div.lines', paths.filter(path => path.lines.length).map(path => h('details', h('summary', h('i.dot', { style: { background: colours[path.id] } }), path.label, h('b', signed(path.value, 0) + ' kWh')),
           h('ul', path.lines.map(line => h('li', h('span', lineName(line)), h('b', signed(path.sign * over(line, months), 0) + ' kWh'),
             h('small.lv3', (line.attribution === 'pro-rata' ? L('réparti au prorata', 'split pro rata') : L('direct', 'direct')) + ' · ' + line.citation))))))),
-        h('p.note.lv3', rich(L(`Convention de signe : positif apporte de la chaleur au groupe. Bilan du solveur sur la période : apports ${n(balance.gainsKWh, 1)} + chauffage ${n(balance.heatingKWh, 1)} − refroidissement ${n(balance.coolingKWh, 1)} − pertes ${n(balance.lossesKWh, 1)} − stockage ${n(balance.storageKWh, 1)} = résidu ${balance.residualKWh.toExponential(1)} kWh. La chaleur de l’éclairage est déjà dans les apports internes.`,
-          `Sign convention: positive brings heat to the group. Solver balance over the period: gains ${n(balance.gainsKWh, 1)} + heating ${n(balance.heatingKWh, 1)} − cooling ${n(balance.coolingKWh, 1)} − losses ${n(balance.lossesKWh, 1)} − storage ${n(balance.storageKWh, 1)} = residual ${balance.residualKWh.toExponential(1)} kWh. Lighting heat is already inside internal gains.`))),
+        h('p.note.lv3', rich(L(`Convention de signe : positif apporte de la chaleur au groupe. Bilan du solveur sur la période : apports ${n(balance.gainsKWh, 1)} + chauffage ${n(balance.heatingKWh, 1)} − refroidissement ${n(balance.coolingKWh, 1)} − pertes ${n(balance.lossesKWh, 1)} − stockage ${n(balance.storageKWh, 1)} = résidu ${sci(balance.residualKWh)} kWh. La chaleur de l’éclairage est déjà dans les apports internes.`,
+          `Sign convention: positive brings heat to the group. Solver balance over the period: gains ${n(balance.gainsKWh, 1)} + heating ${n(balance.heatingKWh, 1)} − cooling ${n(balance.coolingKWh, 1)} − losses ${n(balance.lossesKWh, 1)} − storage ${n(balance.storageKWh, 1)} = residual ${sci(balance.residualKWh)} kWh. Lighting heat is already inside internal gains.`))),
         h('p.lv3', annex(318, L('bilan à trois nœuds, éq. 362–370', 'three-node balance, Eqs. 362–370'))))))
   }
   fill(root, ...sections)

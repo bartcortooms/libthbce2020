@@ -1,22 +1,6 @@
-#basis, .startGuide, .startActions, .forecast, .outcome {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-}
-#basis {
-  justify-content: space-between; padding: 6px 16px; background: #f0f5fa;
-  border-bottom: 1px solid var(--trait); color: var(--sourdine); font-size: 12.5px;
-}
-#basis .link { font-size: inherit; text-decoration: none; font-weight: 600; }
-#basis .link:hover { text-decoration: underline; }
-#basis .editToggle { display: none; }
-.runStatus { overflow-wrap: anywhere; }
-#basis .link span { font-weight: 450; color: var(--sourdine); }
-.startGuide { justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--trait); background: white; }
-.startGuide strong { font: 600 18px var(--texte); }
-.startGuide p { margin-top: 5px; max-width: 76ch; font-size: 15px; line-height: 1.45; }
-.startActions button, .forecast button { font-size: 14px; padding: 7px 10px; }
-.startActions, .forecast { gap: 6px; }
-.outcome { margin: 8px 0; color: var(--clair); }
-.outcome button { font-weight: 550; }
+/* Drawer contents: a prediction, the origin of the results. */
+.forecast { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.forecast button { font-size: 14px; padding: 7px 14px; }
 .evidence h3, .evidence details { margin: 20px 0 6px; }
 .evidence p { margin-top: 8px; overflow-wrap: anywhere; }
 .evidence code { display: block; font-size: 12.5px; overflow-wrap: anywhere; }
@@ -24,68 +8,12 @@
 #drawer .sheet { grid-template-columns: minmax(0, 1fr); }
 #drawer textarea { max-width: 100%; }
 #drawer [hidden] { display: none; }
-.gauge .verdict, .gauge .delta { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
-.gauge .verdict b { display: block; }
-.gauge .gHead { flex-wrap: wrap; gap: 0 4px; }
-.gauge { padding: 10px 12px; }
-.gauge > strong { font-size: clamp(22px, 2.1vw, 30px); }
-.gauge:not(.missing):focus-visible { outline-offset: -3px; }
-#rail ol button { padding-block: 9px; }
-#rail li:last-child strong { color: var(--clair); }
-#rail li:last-child button::before { border-radius: 2px; }
-#rail ol button span { line-height: 1.25; }
-#top { gap: 12px; }
-#top .tools { gap: 6px; }
-@media (max-width: 1240px) {
-  #top .brand span { display: none; }
-  .gauge { padding: 10px 8px; }
-  .gauge .gHead { min-height: 32px; align-content: start; }
-  #app { --rail: 100px; }
-  #rail ol button span, #rail ol button::before, #rail ol::before, #rail .railNote { display: none; }
-  #rail ol button { padding: 8px 3px; text-align: center; justify-items: center; }
-  #rail ol button strong { font-size: 13px; }
-  #rail { padding-inline: 5px; }
-  .houseGrid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 1040px) {
-  #top { flex-wrap: wrap; }
-  .gauge .verdict, .gauge .delta { font-size: 12px; }
-  .gauge .gHead { min-height: 48px; }
-  #app #gauges { display: flex; overflow-x: auto; }
-  #app .gauge { flex: 1 0 124px; }
-}
-@media (max-width: 860px) {
-  #top { padding: 8px 12px; gap: 7px; }
-  #top .brand svg { width: 23px; height: 23px; }
-  #top .brand strong { font-size: 17px; }
-  #top .tools { gap: 5px; }
-  #top .tools .ghost, #top .segment button { font-size: 13px; padding: 6px 8px; }
-  #rail { padding: 4px 6px; }
-  #rail ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-  #rail ol li { flex: 1 1 auto; }
-  #rail ol li button { justify-content: center; padding: 5px 6px; }
-  html { scroll-padding-top: 80px; }
-  #rail ol button { padding: 8px; white-space: nowrap; scroll-snap-align: start; }
-  #rail ol button small { display: none; }
-  #basis { gap: 5px; padding: 6px 10px; }
-  #basis .editToggle { display: inline-block; }
-  #basis .runStatus { display: none; }
-  #basis[data-pending="true"] .runStatus { display: block; order: 3; width: 100%; }
-  #app .gauge { padding: 8px 10px; scroll-snap-align: start; flex-basis: 145px; }
-  #app #gauges { scroll-snap-type: x proximity; }
-  .gauge .gHead { min-height: auto; }
-  .gauge .verdict { margin-top: 4px; }
-  #gauges .gauge strong { font-size: 22px; }
-  .startGuide { padding: 10px 12px; gap: 6px; }
-  .startGuide strong { font-size: 16px; }
-  .startActions { gap: 4px; }
-  .startActions button { padding: 6px; font-size: 13px; }
-  #timeline { padding: 6px 12px; gap: 3px; }
-  #timeline .strip { height: 50px; }
-  #timeline .strip canvas { height: 32px; }
-  #timeline .now { gap: 4px; }
-  #timeline .now strong { font-size: 14px; }
-  #panel { padding-bottom: 130px; }
-  .lesson { flex-wrap: wrap; gap: 6px; }
-  .sheet { padding: 16px 14px 36px; }
-}
+.sheet .def p { font: 15.5px/1.5 var(--texte); color: var(--sourdine); }
+.sheet .hint { font: 13.5px/1.45 var(--ui); color: var(--sourdine); }
+.sheet .row .ghost { font-size: 13.5px; padding: 5px 11px; }
+.pickList { display: grid; gap: 8px; }
+.pickList button { display: grid; gap: 3px; width: 100%; text-align: left; border: 1px solid var(--trait); border-radius: 6px; padding: 11px 14px; background: #fafbfc; }
+.pickList button:hover { border-color: var(--clair); background: var(--teinte); }
+.pickList strong { font-size: 15.5px; font-weight: 600; }
+.pickList span { font: 14.5px/1.45 var(--texte); color: var(--sourdine); }
+.sheet > .link { justify-self: start; }

@@ -1,7 +1,7 @@
 // Start with the unrounded report. The compact hourly curves only locate a peak.
 import { explain } from '../../dist/index.js'
 import { h } from './dom.js'
-import { L, n, signed, monthNames, stamp } from './i18n.js'
+import { L, n, signed, monthNames, stamp, sci } from './i18n.js'
 import { state, peak, selectHour, setView, play } from './store.js'
 import { tally, lineName, over } from './budget.js'
 
@@ -25,7 +25,8 @@ function jump(close, view, text, hour) {
 
 function peakLink(close, mode, series, view) {
   const hour = peak(mode, series)
-  return hour === undefined ? null : jump(close, view,
+  // The hour view belongs to the method level.
+  return hour === undefined || (view === 'hour' && state.level === 1) ? null : jump(close, view,
     L('Voir la pointe du ', 'Inspect peak on ') + stamp(hour), hour)
 }
 
@@ -47,7 +48,6 @@ function heatBudget(budget) {
     const indices = year ? budget.months.map((_, i) => i) : [Number(select.value)]
     const balance = year ? budget.annual : budget.months[indices[0]]
     const entries = tally(budget, indices).filter(item => item.lines.length)
-    const residual = balance.residualKWh.toExponential(2)
     content.replaceChildren(
       note(L('Un signe positif indique de la chaleur reçue par les pièces. La chaleur de l’éclairage fait déjà partie des apports internes.',
         'Positive values bring heat into the rooms. Internal gains already include heat from lighting.')),
@@ -60,7 +60,7 @@ function heatBudget(budget) {
           return row((label === line.component ? path.label : label) + share, signed(path.sign * over(line, indices), 2) + ' kWh')
         }))
       }),
-      row(L('Résidu du bilan', 'Balance residual'), L(residual.replace('.', ','), residual) + ' kWh'),
+      row(L('Résidu du bilan', 'Balance residual'), sci(balance.residualKWh, 2) + ' kWh'),
       note(L('Apports + chauffage − refroidissement − pertes − stockage = résidu.',
         'Gains + heating − cooling − losses − storage = residual.')))
   }

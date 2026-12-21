@@ -34,6 +34,8 @@ export function signed(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
   return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
 }
+/** A residual in scientific notation, with the decimal mark of the language. */
+export const sci = (value, digits = 1) => lang === 'fr' ? value.toExponential(digits).replace('.', ',') : value.toExponential(digits)
 /** Three significant figures or so, for powers and energies of very different sizes. */
 export function auto(value) {
   const size = Math.abs(value)
