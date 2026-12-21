@@ -26,7 +26,7 @@ The zone and scenario are declarations. A file's contents cannot prove its origi
 
 ## Where the weather comes from
 
-The API has two entry points. `teachingClimate` generates an invented year pair. The example studies and Studio start with this option. `loadClimate` takes your own uncorrected CSV text. The CLI reads local files and Studio accepts them through **Weather → Local conventional CSV files**. A missing scenario stays missing.
+The API has two entry points. `teachingClimate` generates an invented year pair. The example studies and Studio start with this option. `loadClimate` takes your own uncorrected CSV text. The CLI reads local files and the Atelier accepts them through **File → Use your weather files**. A missing scenario stays missing.
 
 The [ministry's RE2020 weather page](https://rt-re-batiment.developpement-durable.gouv.fr/documents-complementaires-a706.html) describes the conventional years derived from Météo-France observations for 2000–2018. It restricts those data to RE2020 regulatory calculations and prohibits sharing them, including extracts. Keep them outside version control. The ministry workbook must be converted to hourly CSV before loading. An open typical year from the same station can differ substantially, especially in the choice and timing of hot weather. Use the same input files on both sides when comparing calculation methods.
 

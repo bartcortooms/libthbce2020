@@ -6,7 +6,7 @@ Understand how the French RE2020 regulation judges a house. The Atelier calculat
 
 **[Open the Atelier online](https://bartcortooms.github.io/libthbce2020/)**. It runs in your browser, in French or English, with nothing to install and no account. Your inputs and weather files stay on your device.
 
-[![The Atelier: a house judged against its three RE2020 ceilings, with where it loses its heat](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
+[![The Atelier: a house and two variants side by side, judged against their three RE2020 ceilings](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
 
 This is an independent study tool. It is unofficial, has [known differences](docs/validation.md) from the regulatory engine and cannot certify a project. The example house is a typical new house, not a real one, and its weather is an open typical year per climate zone rather than the regulatory file.
 
@@ -14,30 +14,20 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 
 | You want to | In the Atelier |
 | --- | --- |
-| See where a house loses its heat | **La maison**: the house coloured by heat loss, with walls, roof, floor, windows, air and thermal bridges ranked |
-| Know why Bbio is above its ceiling | **Le bilan**: the three needs, their weights, the ceiling and the heat balance behind them |
-| Test a design idea | Choose more insulation, a larger south window, heavier construction or better airtightness. The three figures update in a moment, with the difference from before |
-| Find what would help most | **Que changer ?** tests about ten single changes on your house and ranks them by measured effect |
-| See how a figure is calculated | Select Bbio, DH or Cep to follow it down to the formula, its terms and the legal reference |
-| Check your intuition | Predict what happens when you double the south window area, then run it |
-| Show a result to someone | Save the study or share it with a link |
-| Find the hours that matter | **L’année**: all 8,760 hours in one picture |
+| Know whether a house passes, and on what | The sheet opens with a house, the three figures RE2020 judges and their ceilings |
+| Test a design idea | **Et si… ?** asks a question and adds a column: the same house with one thing changed, the year recalculated, and the differences from the first |
+| Take a change back | Remove its column |
+| Find what would help most | **Chercher ce qui compte le plus** tests single changes on your house and ranks them by measured effect |
+| See how a figure is calculated | Choose any number to read its explanation, formula, terms and legal reference beside the sheet. Open a line to see its operands |
+| See where a house loses its heat | **La chaleur**: the house coloured by heat loss, with walls, roof, floor, windows, air and thermal bridges ranked |
+| Follow a change from cause to effect | **Suivre un jour**: three days, from the weather outside to the figure, for two houses at once |
 | Understand summer discomfort | **L’été**: which hours count towards DH, by how much, and what that adds to Cep |
-| Compare heating systems | **L’énergie**: electric panels, heat pumps, gas, wood and PV on the same house, from useful heat to primary energy |
-| Study the method itself | **L’heure**, at the Method level: the three thermal nodes, the equations with the numbers of the hour, and page references to Annexe III |
+| Compare heating systems | Electric panels, heat pumps, gas and wood as columns, or **L’énergie** from useful heat to primary energy |
+| Compare your study with this calculation | Open an RE2020 study file: its own figures and the same house recalculated here, side by side |
+| Show a result to someone | Save the sheet or share it with a link |
+| Study the method itself | **Une heure**: the three thermal nodes, the equations with the numbers of the hour, and page references to Annexe III |
 
-Not sure where to start? **Expériences** offers thirteen short guided experiments, such as “Shutters: better in summer, not free in winter”.
-
-## Who it is for
-
-The Atelier has two reading levels, and you can switch at any time.
-
-| Level | For | You see |
-| --- | --- | --- |
-| **Essentiel** | Architects, clients and students meeting RE2020 | Pictures, plain sentences and the three figures. Each named choice shows the value the calculation uses, such as the U-value behind "high insulation" |
-| **Méthode** | Designers and thermal engineers studying Th-BCE 2020 | Breakdowns per element, the hour view, equations, conductances, residuals and raw hourly records |
-
-The [Atelier guide](docs/studio.md) describes each view, the experiments, your own house as JSON and your own weather files.
+Each named choice shows the value the calculation uses, such as the U-value behind "high insulation". The [Atelier guide](docs/studio.md) describes the sheet, the close views, your own house as JSON and your own weather files.
 
 ## Questions it can answer
 
