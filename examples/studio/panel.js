@@ -38,9 +38,9 @@ function choice(key, label, options, real) {
   return h('div.control.choice', { 'data-changed': String(value !== defaults[key]) },
     h('label', label),
     h('div.segment', { role: 'group', 'aria-label': label }, options.map(([step, name]) =>
-      h('button', { type: 'button', title: real(step), 'aria-pressed': String(Math.abs(step - value) < 1e-9), onclick: () => { setInput(key, step); renderPanel() } }, name)),
-    known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))),
-    h('small.real', real(value)))
+      h('button', { type: 'button', title: real(step), 'aria-pressed': String(Math.abs(step - value) < 1e-9), onclick: () => { setInput(key, step); renderPanel() } }, name))),
+    // A value between two steps keeps every step readable: it is named under them, not squeezed in as one more.
+    h('small.real', (known ? '' : L('sur mesure · ', 'custom · ')) + real(value)))
 }
 
 /** How the windows open, as the method's conventional opening ratios (Annexe III, Table 44): free area over window area. */

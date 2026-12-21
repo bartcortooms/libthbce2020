@@ -227,7 +227,10 @@
   #panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 70vh; grid-template-columns: minmax(0, 1fr); border: 0; border-top: 1px solid var(--trait);
     box-shadow: 0 -8px 28px rgb(23 32 43 / .16); transform: translateY(105%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
   body[data-panel="open"] #panel { transform: none; visibility: visible; }
-  .pClose { display: inline-block; font-size: 13.5px; padding: 5px 11px; }
+  .pClose { display: inline-block; font-size: 13.5px; padding: 5px 11px; white-space: nowrap; }
+  .pHead { flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .pHead h2 { white-space: nowrap; }
+  .pHead .link { order: 3; flex-basis: 100%; text-align: left; }
   #edit { display: block; position: fixed; right: 14px; bottom: 14px; z-index: 19; padding: 11px 18px; box-shadow: 0 4px 14px rgb(23 32 43 / .22); }
   body[data-panel="open"] #edit { display: none; }
   body[data-panel="open"] .miniBar { position: fixed; transform: none; visibility: visible; z-index: 21; }
@@ -245,3 +248,4 @@
 .flowList h3 { margin-top: 6px; color: var(--encre); }
 .flowList .chain .name small { display: block; }
 .chip { white-space: nowrap; }
+.tabList button strong em { margin-left: 7px; padding: 0 5px; border: 1px solid var(--trait); border-radius: 3px; font: 500 11.5px/1.5 var(--ui); color: var(--sourdine); background: var(--nuit); vertical-align: 2px; }
