@@ -1,0 +1,235 @@
+/** REQ-051 and AMB-046. Type-1 residential double-flow ventilation in Th-D. */
+import {
+  type Celsius, type KilogramsPerCubicMeter, celsius,
+} from '../../utils/units.js';
+import {
+  type HumidityAwareAirState, createCtaDryAirState, createSupplyAirStateFromExternal,
+} from './air-state.js';
+import { requireZoneMoistAir } from './zone-airflow.js';
+import {
+  calculateFixedResidentialMouth, type FixedResidentialMouthInput,
+} from './residential-installed-mouth.js';
+
+export interface DhDoubleFlowMouth extends FixedResidentialMouthInput {
+  readonly systemKind: 'DOUBLE_FLOW';
+  /** §6.3 Eq395, resistance of duct outside heated volume, m².K/W. Zero is valid. */
+  readonly outsideDuctResistanceM2KPerW: number;
+}
+
+export interface DhDoubleFlowSystem {
+  readonly groupId: string;
+  readonly systemId: string;
+  readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
+  readonly kind: 'FIXED_RESIDENTIAL_DOUBLE_FLOW';
+  /** Exactly one authored mouth for each circuit: no duplicated conventional area. */
+  readonly supply: DhDoubleFlowMouth;
+  readonly extract: DhDoubleFlowMouth;
+  /** Eq471: authored/proven b of the unheated location, 0..1; never inferred. */
+  readonly ductAmbientReductionFactor: number;
+  readonly fans: {
+    readonly supplyBaseW: number; readonly supplyPeakW: number;
+    readonly extractBaseW: number; readonly extractPeakW: number;
+    readonly peakHoursPerWeek: number;
+  };
+  readonly exchanger: {
+    readonly kind: 'SIMPLIFIED';
+    readonly efficiencyStatus: 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
+    readonly efficiency: number;
+    readonly electricalPowerW: number;
+    /** Is_antigel = 0 (Table62). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051). */
+    readonly frostProtection: 'NONE';
+    /** Table62 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1, which is unsupported. */
+    readonly exhaustFrostLimit: Celsius;
+    readonly bypass: { readonly kind: 'NONE' } | {
+      readonly kind: 'TEMPERATURE_CONTROLLED';
+      readonly heatingOutdoorThreshold: Celsius; readonly heatingIndoorThreshold: Celsius;
+      readonly otherOutdoorThreshold: Celsius; readonly otherIndoorThreshold: Celsius;
+    };
+  };
+  /** These declarations must come from the actual system; missing is not absent. */
+  readonly extras: {
+    readonly climaticWell: 'NONE'; readonly hydraulicWell: 'NONE';
+    readonly preheating: 'NONE'; readonly precooling: 'NONE';
+    readonly winterHumidification: 'NONE'; readonly summerHumidification: 'NONE';
+    readonly mechanicalOverventilation: 'NONE'; readonly recirculation: 'NONE';
+  };
+}
+
+export interface DhDoubleFlowHourInput {
+  readonly hour: number;
+  readonly groupId: string;
+  readonly externalAir: HumidityAwareAirState<'external'>;
+  readonly previousGroup: {
+    readonly endHour: number;
+    readonly air: HumidityAwareAirState<'internal'>;
+  };
+  readonly previousSupply: {
+    readonly endHour: number;
+    readonly densityConvention: 'annex-iii-6.3-dry-20c';
+    readonly density: KilogramsPerCubicMeter;
+  };
+  readonly heatingAuthorized: boolean;
+}
+
+/** @source ✅ Annexe III §6.3 Table62, Cpa in J/(kg.K). */
+const AIR_HEAT_CAPACITY = 1006;
+/** @source ✅ Annexe III §6.3 Table62, eta_el,vent. */
+const FAN_HEAT_FRACTION = .8;
+/** @source ✅ Annexe III §6.3 Eq395, superficial duct thermal resistance. */
+const DUCT_SURFACE_RESISTANCE = .02;
+/** @source ✅ Annexe III §6.3, Table 62, minimum θs,ech,rep,LIM (°C). */
+export const EXHAUST_FROST_LIMIT_MIN_C = -10;
+/** @source ✅ Annexe III §6.3, Table 62, maximum θs,ech,rep,LIM (°C). */
+export const EXHAUST_FROST_LIMIT_MAX_C = 10;
+
+function finiteNonnegative(value: number, label: string): number {
+  if (!Number.isFinite(value) || value < 0) throw new Error(`DH double-flow requires finite nonnegative ${label}.`);
+  return value;
+}
+function fraction(value: number, label: string): number {
+  finiteNonnegative(value, label);
+  if (value > 1) throw new Error(`DH double-flow ${label} must not exceed 1.`);
+  return value;
+}
+function temperature(value: Celsius, label: string): number {
+  if (!Number.isFinite(value)) throw new Error(`DH double-flow requires finite ${label}.`);
+  return celsius(value);
+}
+
+/**
+ * @source ✅ Annexe III §6.3 Eqs390–398,420,429,443,451,469–475,
+ * 487,494–498,512–520,557–564; contextual Th-D applicability AMB-046.
+ * Section 6.3.3.4.6.4 (Eqs. 506–511) is omitted for Is_antigel = 0 (REQ-051).
+ * Stateless: the caller owns genuine preceding-hour states and startup provenance.
+ * Group volumes/air below feed §5.6 Eqs156/157; §6.3 masses remain separate.
+ */
+export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhDoubleFlowHourInput) {
+  if (!system || system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW' || (system.usage !== 'INDIVIDUAL_HOUSE' && system.usage !== 'COLLECTIVE_HOUSING') ||
+      !system.groupId?.trim() || !system.systemId?.trim()) {
+    throw new Error('DH double-flow requires an identified fixed residential type-1 system.');
+  }
+  if (!input || input.groupId !== system.groupId || !Number.isSafeInteger(input.hour) || input.hour < 1 ||
+      input.previousGroup?.endHour !== input.hour - 1 || input.previousSupply?.endHour !== input.hour - 1 ||
+      typeof input.heatingAuthorized !== 'boolean') {
+    throw new Error('DH double-flow requires matching group, hour, preceding endpoints and explicit heating authorization.');
+  }
+  for (const key of ['climaticWell', 'hydraulicWell', 'preheating', 'precooling', 'winterHumidification',
+    'summerHumidification', 'mechanicalOverventilation', 'recirculation'] as const) {
+    if (system.extras?.[key] !== 'NONE') throw new Error(`DH double-flow ${key} must be explicitly absent in this family.`);
+  }
+  requireZoneMoistAir(input.externalAir, 'external');
+  requireZoneMoistAir(input.previousGroup.air, 'internal');
+  if (input.previousSupply.densityConvention !== 'annex-iii-6.3-dry-20c' ||
+      !Number.isFinite(input.previousSupply.density) || input.previousSupply.density <= 0) {
+    throw new Error('DH double-flow requires a positive explicit preceding Eq564 dry20C supply density.');
+  }
+  for (const [direction, mouth] of [['SUPPLY', system.supply], ['EXTRACT', system.extract]] as const) {
+    if (!mouth || mouth.systemKind !== 'DOUBLE_FLOW' || mouth.direction !== direction ||
+        mouth.groupId !== system.groupId || mouth.systemId !== system.systemId || mouth.usage !== system.usage) {
+      throw new Error('DH double-flow requires one matching supply and one extract mouth with the system usage.');
+    }
+    finiteNonnegative(mouth.outsideDuctResistanceM2KPerW, `${direction} duct resistance`);
+  }
+  if (system.supply.mouthId === system.extract.mouthId) throw new Error('DH double-flow mouth identities must be distinct.');
+  const supply = calculateFixedResidentialMouth(system.supply);
+  const extract = calculateFixedResidentialMouth(system.extract);
+  // Positive flow is this branch's explicit support boundary: Eq469/470 otherwise divide by zero.
+  if (supply.fanFlow <= 0 || extract.fanFlow <= 0) throw new Error('DH double-flow requires positive flow in both circuits.');
+  const b = fraction(system.ductAmbientReductionFactor, 'duct ambient reduction factor');
+  const fans = system.fans;
+  if (!fans) throw new Error('DH double-flow requires explicit fan powers and peak duration.');
+  for (const key of ['supplyBaseW', 'supplyPeakW', 'extractBaseW', 'extractPeakW', 'peakHoursPerWeek'] as const) {
+    finiteNonnegative(fans[key], key);
+  }
+  if (fans.peakHoursPerWeek > 168) throw new Error('DH double-flow peak duration must not exceed 168 h/week.');
+  const supplyFanW = ((168 - fans.peakHoursPerWeek) * fans.supplyBaseW + fans.peakHoursPerWeek * fans.supplyPeakW) / 168;
+  const extractFanW = ((168 - fans.peakHoursPerWeek) * fans.extractBaseW + fans.peakHoursPerWeek * fans.extractPeakW) / 168;
+  const exchanger = system.exchanger;
+  if (!exchanger || exchanger.kind !== 'SIMPLIFIED' || exchanger.frostProtection !== 'NONE') {
+    throw new Error('DH double-flow supports an explicit simplified exchanger without active frost protection.');
+  }
+  const declaredEfficiency = fraction(exchanger.efficiency, 'exchanger efficiency');
+  finiteNonnegative(exchanger.electricalPowerW, 'exchanger electrical power');
+  let efficiency: number;
+  switch (exchanger.efficiencyStatus) {
+    case 'CERTIFIED': efficiency = declaredEfficiency; break; // Eq396
+    case 'JUSTIFIED': efficiency = .9 * declaredEfficiency; break; // Eq397
+    case 'DECLARED': efficiency = Math.min(.8 * declaredEfficiency, .5); break; // Eq398
+    default: throw new Error('DH double-flow requires explicit exchanger efficiency status.');
+  }
+  // Table 62 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the unsupported
+  // Is_antigel = 1 branch uses the value in §6.3.3.4.6.4 (REQ-051).
+  const frostLimit = temperature(exchanger.exhaustFrostLimit, 'declared exhaust frost limit');
+  if (frostLimit < EXHAUST_FROST_LIMIT_MIN_C || frostLimit > EXHAUST_FROST_LIMIT_MAX_C) {
+    throw new Error(`DH double-flow exhaust frost limit ${frostLimit} °C lies outside Table62's ` +
+      `[${EXHAUST_FROST_LIMIT_MIN_C}, ${EXHAUST_FROST_LIMIT_MAX_C}] °C range.`);
+  }
+  const outdoor = input.externalAir.temperature;
+  const indoor = input.previousGroup.air.temperature;
+  const ambient = (1 - b) * indoor + b * outdoor; // Eq471
+  let temperatureBypass = false;
+  switch (exchanger.bypass?.kind) {
+    case 'NONE': break;
+    case 'TEMPERATURE_CONTROLLED': {
+      const bp = exchanger.bypass;
+      for (const key of ['heatingOutdoorThreshold', 'heatingIndoorThreshold', 'otherOutdoorThreshold', 'otherIndoorThreshold'] as const) {
+        temperature(bp[key], key);
+      }
+      const outdoorThreshold = input.heatingAuthorized ? bp.heatingOutdoorThreshold : bp.otherOutdoorThreshold;
+      const indoorThreshold = input.heatingAuthorized ? bp.heatingIndoorThreshold : bp.otherIndoorThreshold;
+      temperatureBypass = outdoor < indoor && outdoor > outdoorThreshold && indoor > indoorThreshold;
+      break;
+    }
+    default: throw new Error('DH double-flow requires an explicit exchanger bypass branch.');
+  }
+  if (temperatureBypass) efficiency = 0; // Eq496
+  const exchangerElectricityWh = temperatureBypass ? 0 : exchanger.electricalPowerW; // Eqs496/497
+  const extractDensity = createCtaDryAirState(celsius(indoor)).density; // Eq412: dry20C, not zone Eq132.
+  const supplyFanMassKgPerS = input.previousSupply.density * supply.fanFlow / 3600; // Eq420
+  const extractFanMassKgPerS = -extractDensity * extract.fanFlow / 3600; // Eq443
+  const supplyGroupMassKgPerS = input.previousSupply.density * supply.groupFlow / 3600; // Eq429
+  const extractGroupMassKgPerS = -extractDensity * extract.groupFlow / 3600; // Eq451
+  const returnMixed = (extractGroupMassKgPerS * indoor +
+    (extractFanMassKgPerS - extractGroupMassKgPerS) * ambient) / extractFanMassKgPerS; // Eq470
+  const extractConductance = extract.outsideHeatedVolumeDuctAreaM2 /
+    (system.extract.outsideDuctResistanceM2KPerW + DUCT_SURFACE_RESISTANCE);
+  const supplyConductance = supply.outsideHeatedVolumeDuctAreaM2 /
+    (system.supply.outsideDuctResistanceM2KPerW + DUCT_SURFACE_RESISTANCE);
+  // Eq469 uses the extraction magnitude; sign is owned by direction, not repaired with abs().
+  const returnDuctOutlet = ambient + (returnMixed - ambient) *
+    Math.exp(-extractConductance / (AIR_HEAT_CAPACITY * -extractFanMassKgPerS));
+  const returnAfterFan = returnDuctOutlet + FAN_HEAT_FRACTION * extractFanW /
+    (AIR_HEAT_CAPACITY * -extractFanMassKgPerS); // Eq474
+  // No indirect humidification: Eqs484/485 keep this state unchanged.
+  // REQ-051. Section 6.3.3.4.6.4 is headed « Prise en compte de la
+  // sécurité antigel de l'échangeur (Is_antigel = 1) » and « L'algorithme n'est appelé qu'au cours
+  // de la saison de chauffage effective ». This family is Is_antigel = 0, so the section, including
+  // its « Si Is_antigel=0 … ε(h)=0 (509) » branch, is not executed: no frost bypass, no Eq506 threshold.
+  const afterExchanger = outdoor + efficiency * (returnAfterFan - outdoor); // Eq512
+  const rejectedTemperature = returnAfterFan - efficiency * (returnAfterFan - outdoor); // Eq513
+  const afterSupplyFan = afterExchanger + FAN_HEAT_FRACTION * supplyFanW /
+    (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq519
+  // No preconditioning/humidification: Eqs517/518,557/558,560/561.
+  const supplyTemperature = celsius(ambient + (afterSupplyFan - ambient) *
+    Math.exp(-supplyConductance / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS))); // Eq562
+  const supplyAir = createSupplyAirStateFromExternal(supplyTemperature, input.externalAir); // Eqs514/563 and zone Eq133
+  const nextSupply = createCtaDryAirState(supplyTemperature); // Eq564, distinct dry20C density
+  return {
+    groupId: system.groupId, systemId: system.systemId, hour: input.hour,
+    supplyMouth: supply, extractMouth: extract,
+    /** §5.6 Eqs156/157 consume these volumes with the role-specific moist states. */
+    pressureMechanical: { kind: 'explicit' as const, supplyFlow: supply.groupFlow, extractFlow: extract.groupFlow, supplyAir },
+    supplyAir,
+    nextSupply: { endHour: input.hour, densityConvention: 'annex-iii-6.3-dry-20c' as const, density: nextSupply.density },
+    /** §6.3 diagnostics, not a replacement for §5.6 pressure stream conversion. */
+    systemMassFlows: { supplyFanMassKgPerS, extractFanMassKgPerS, supplyGroupMassKgPerS, extractGroupMassKgPerS },
+    diagnostics: { ambientTemperatureC: ambient, returnMixedTemperatureC: returnMixed,
+      returnDuctOutletTemperatureC: returnDuctOutlet, returnAfterFanTemperatureC: returnAfterFan,
+      afterExchangerTemperatureC: afterExchanger, afterSupplyFanTemperatureC: afterSupplyFan,
+      rejectedTemperatureC: rejectedTemperature, extractConductanceWPerK: extractConductance,
+      supplyConductanceWPerK: supplyConductance, efficiency, temperatureBypass,
+      supplyFanW, extractFanW, exchangerElectricityWh, fanElectricityWh: supplyFanW + extractFanW },
+  };
+}
+
+export type DhDoubleFlowHourResult = ReturnType<typeof calculateDhDoubleFlowHour>;

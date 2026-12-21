@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal lab · libthbce2020</title>
+  <link href="./lab.css" rel="stylesheet">
+  <script type="module" src="./lab.js"></script>
+</head>
+<body>
+  <header><div class="wrap">
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#006962"/><path d="M5 12q5-8 11-2t11-2 M5 18q5-8 11-2t11-2 M5 24q5-8 11-2t11-2" stroke="white" fill="none" stroke-width="2"/></svg>
+    <strong>libthbce2020</strong><span>Thermal lab</span>
+  </div></header>
+  <main class="wrap">
+    <h1>How does a house store heat?</h1>
+    <p>Both days have the same outdoor temperatures. Day two gets less sun. Change the thermal mass or heating setpoint to see how the house responds.</p>
+    <section class="panel experiment" aria-label="Two-day experiment">
+      <aside>
+        <div class="row"><h2>Experiment</h2><button id="reset">Reset</button></div>
+        <label for="inertia">Thermal mass <output id="massValue" for="inertia"></output></label>
+        <input id="inertia" type="range" min="0.6" max="2" step="0.1" value="1">
+        <div class="row scale"><span>0.6×</span><span>2.0×</span></div>
+        <label for="setpoint">Heating setpoint <output id="setValue" for="setpoint"></output></label>
+        <input id="setpoint" type="range" min="16" max="22" step="0.5" value="20">
+        <div class="row scale"><span>16 °C</span><span>22 °C</span></div>
+        <div class="summary">
+          <small>Heating over 48 hours</small>
+          <strong id="total"></strong>
+          <span id="change"></span>
+        </div>
+      </aside>
+      <div class="plot">
+        <div class="row"><h2>Hourly temperatures</h2><span class="time"></span></div>
+        <div id="legend"></div>
+        <div id="chart">
+          <svg id="graph" aria-hidden="true"></svg>
+          <input type="range" aria-label="Select hour" id="hour" min="0" max="47" value="14">
+        </div>
+        <div class="caption">Lines connect hourly means. Select a point or use the arrow keys to inspect an hour.</div>
+      </div>
+    </section>
+    <section class="panel inspector">
+      <div class="row">
+        <h2>Inside the hour</h2>
+        <div class="nav"><button id="back" aria-label="Previous hour">←</button><span class="time" aria-live="polite"></span><button id="next" aria-label="Next hour">→</button></div>
+      </div>
+      <div id="metrics"></div>
+      <p id="story"></p>
+      <button id="export" type="button">Save this hour as JSON ↓</button>
+      <details open><summary>Energy balance</summary>
+        <div id="balance"></div>
+      </details>
+      <details><summary>Reconstruct the temperatures</summary>
+        <div id="equations"></div>
+        <p>Source basis — Arrêté du 4 août 2021, Annexe III, §5.21.3.11–12, equations 362–368. This experiment uses a common outdoor boundary and balances each link using temperature differences. Equation 367 includes the outdoor surface term that is absent from the printed equation 366.</p>
+      </details>
+    </section>
+    <footer>Educational experiment with synthetic weather and heat gains. An ideal air heater supplies just enough heat to reach the mean air setpoint if needed. No active cooling. Heating totals cover only these two days. The building can finish with different amounts of stored heat, so the difference in heating is not an annual saving. This example does not assess regulatory compliance.</footer>
+  </main>
+</body>
+</html>

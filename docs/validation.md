@@ -1,0 +1,54 @@
+# What the numbers establish
+
+The purpose of this library is to inspect and reproduce a calculation. The results are **not certified RE2020 assessments**. There are material differences from the official tool, particularly in summer discomfort.
+
+## Reproducible checks in this repository
+
+Run `npm run check` after `npm ci`. The tests use deliberately constructed teaching data. No paid tool, login, climate download or private reference file is required.
+
+- The small network is checked against independent balances, response columns and limiting cases. The three-node solver in the annual engine also handles signed or isolated cases that the small teaching network rejects.
+- The electric example is solved over all 8,760 hours. Each Th-B hour is replayed with the separate small solver. Air, surface and mass temperatures at the mean and endpoint agree within 10⁻⁸ K. The absolute heat balance residual stays below 10⁻⁶ W. The checks include setpoint control, physical gains, radiative losses and storage.
+- For three kinds of [water cylinder](storage.md), every hour's change in stored heat is reconstructed from all four water temperatures. Energy flows also reconcile with each month and the year. Instantaneous equipment has no cylinder record.
+- The Th-D test reconstructs DH from occupancy, the adaptive-period flag, the corrected operative endpoint and the corrected comfort limit. It also checks the count at and above the threshold.
+- Hourly imports are summed independently. The equipment examples check monthly against annual quantities, fuel factors, the cooling addition and the split of photovoltaic output across regulated uses, household appliances and exports. The heated-floor tests compare otherwise identical declarations with and without separate cooling or PV.
+- Exercises for pitched roofs, collective housing and separate building parts check geometric identities, occupant and ventilation inputs, group ownership and area-weighted results. The synthetic exercises have no independent official end-to-end comparison.
+- The plan, climate and installation tests check valid declarations alongside rejected combinations. A zero value, a missing input and a refused computation have different meanings.
+
+These checks establish internal consistency and protect known examples against unintended changes. Two implementations of the same interpretation can share an error.
+
+## Public tenders
+
+The [case list](../tests/tenders.json) identifies 27 public procurement studies by anonymous ID. These are the only external test cases in this repository. Ordinary unit tests and teaching examples use constructed inputs. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
+
+- Three studies have PDF reports only. Review their displayed results manually and record missing declarations before attempting a simulation.
+- The other 24 have 33 distinct RE2020 XML files with 114 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
+- The optional check reads only the installed files. It checks input and output edition, group count, finite nonnegative DH, ordered hour counts and agreement with any repeated project summary. A summary can list only some groups. A PDF check verifies its header only.
+
+### Check the local files
+
+Use Python 3 and `defusedxml`. For each XML use `.local/tenders/<case>/<sha256>.xml` with the lowercase digest of the original bytes. For a report use `.local/tenders/<case>/report.pdf`. The digest detects a file changing under its existing name. The case list contains no original file hashes or result values.
+
+```sh
+python3 tests/tenders.py rset-e
+python3 tests/tenders.py
+```
+
+A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. **No tender case has a verified end-to-end comparison in this library yet.**
+
+For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
+
+## Summer comfort
+
+Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) help isolate the effect of opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. They can improve one design and worsen another. The tender checks do not yet establish whether these differences recur in real projects.
+
+The workbook itself can also matter. In H1c the conventional Th-D outdoor temperature is 1.095 K lower than Th-BC outside the heatwave interval. Keep the original values and apply the documented [site correction](climate.md) once.
+
+## Additional equipment cases
+
+Instantaneous gas water heaters can show material differences in standby fuel. Inspect the [hourly accounts](gas-water.md) before interpreting a total. Integrated backup uses the §9.9.3.2.1 initial temperature of 50 °C at h−1. The earlier reading needed at h−2 by Eq. 1814 uses the same temperature under the library's conventional start. This assumption can affect the first thermostat decision.
+
+## Boundaries
+
+The all-indicator house calculation covers the implemented single-house, single-group service combinations. An unsupported installation, missing product, unmapped service stock or unestablished regulatory election should produce a refusal. Individual equipment support does not imply every possible combination. In particular a reversible air/water machine shared between heating, cooling and domestic hot water has no admitted Th-C calculation here. The selected permit-date scope is documented in [editions.md](editions.md).
+
+The [calculation notes](decisions.md) distinguish source requirements, interpretation choices and measured discrepancies. An equation reference indicates the intended rule. Agreement with a regulatory product requires separate evidence.

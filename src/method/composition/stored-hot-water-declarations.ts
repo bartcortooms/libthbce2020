@@ -1,0 +1,164 @@
+/**
+ * Check Joule tank losses (REQ-073/076) and thermodynamic water heater eligibility
+ * (REQ-080–082/095) at each component's declaration path.
+ */
+import { resolveJouleTankStandingLoss, JouleTankLossInputError } from '../core/thermal-model/dh-joule-storage.js';
+import { CetTankFieldError, prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { idcetIdleRatioIssue } from '../core/generation/ecs-only-air-heat-pump.js';
+import { extraThermodynamicWaterHeaterField } from '../simulation/thermodynamic-water-heater-tank-hour.js';
+import { ConsumerInputError, sameDeclaration } from './consumer-input.js';
+import type { ResidentialUnsupportedReason } from '../authoring/residential-evaluation-types.js';
+
+/** Actual direct-Joule storage declarations are checked before annual execution. */
+export function requireJouleTankLoss(configuration: object, path: string): void {
+  if (!('directJouleTank' in configuration) || configuration.directJouleTank === undefined) return;
+  const assembly = configuration.directJouleTank;
+  if (assembly === null || typeof assembly !== 'object' || !('tank' in assembly) ||
+    assembly.tank === null || typeof assembly.tank !== 'object') return; // Existing assembly admission owns missing tanks.
+  const tank = assembly.tank;
+  // Property-by-property boundary observation retains malformed JSON without casting it into a valid union.
+  const volume = 'volume' in tank ? tank.volume : undefined;
+  const lossStatus = 'lossStatus' in tank ? tank.lossStatus : undefined;
+  const lossCoefficient = 'lossCoefficient' in tank ? tank.lossCoefficient : undefined;
+  const orientation = 'orientation' in tank ? tank.orientation : undefined;
+  try {
+    resolveJouleTankStandingLoss({ volume, lossStatus, orientation,
+      ...('lossCoefficient' in tank ? { lossCoefficient } : {}) });
+  } catch (error) {
+    if (!(error instanceof JouleTankLossInputError)) throw error;
+    throw new ConsumerInputError({ code: error.code, inputPaths: [`${path}.tank.${error.operand}`], message: error.message });
+  }
+}
+
+/**
+ * REQ-080–082: pure admission of one declared CET before any simulation. Out-of-family
+ * installations are refused at their own path; nothing is defaulted or substituted.
+ */
+export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefix: string): ResidentialUnsupportedReason | undefined {
+  const reason = (code: ResidentialUnsupportedReason['code'], paths: string[], message: string) =>
+    ({ code, inputPaths: paths.map(path => `${prefix}${path}`), message });
+  if (system === null || typeof system !== 'object' || Array.isArray(system)) {
+    return reason('MISSING_INPUT', [''], 'Supply the complete installed thermodynamic water heater declaration.');
+  }
+  const cet = system as Record<string, unknown> & { tank?: Record<string, unknown> & { position?: { kind?: unknown };
+    controller?: Record<string, unknown>; condenser?: { relativeHeight?: unknown } };
+    generator?: Record<string, unknown> & { idleRatio?: { status?: unknown; ratio?: unknown }; ecs?: unknown };
+    condenserCorrection?: { kind?: unknown } };
+  if (cet.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
+    return reason('EQUIPMENT_SCENARIO_MISMATCH', ['.kind'], 'Only a separate single-house exterior-air thermodynamic water heater is admitted.');
+  }
+  // REQ-095 / AMB-066 T1: IdCET describes the base; the installed element is never ignored.
+  const declaredTank = cet.tank;
+  if (!declaredTank || typeof declaredTank !== 'object' || Array.isArray(declaredTank))
+    return reason(declaredTank === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', ['.tank'], 'Supply the explicit type0 or type1 CET tank.');
+  if (declaredTank.productionType === 0) {
+    if (declaredTank.kind !== 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK' || cet.backup !== 'NONE' || declaredTank.backup !== 'NONE')
+      return reason(cet.backup === undefined || declaredTank.backup === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
+        ['.backup', '.tank.backup', '.tank.productionType'], 'AMB-066: type0 CET must attest no integrated element on both assembly and tank.');
+  } else if (declaredTank.productionType === 1) {
+    if (declaredTank.kind !== 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE')
+      return reason('INVALID_DECLARATION', ['.tank.kind', '.tank.productionType'], 'REQ-095: type1 CET requires the integrated-Joule tank kind.');
+    for (const [path, value] of [['.backup', cet.backup], ['.tank.backup', declaredTank.backup]] as const) {
+      if (!value || typeof value !== 'object' || Array.isArray(value))
+        return reason(value === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [path], 'AMB-066 T1 requires the complete installed Joule element; NONE cannot omit an existing backup.');
+      for (const key of ['kind', 'generatorId', 'nominalPowerW', 'identicalGenerators', 'zone', 'sensorZone',
+        'relativeHeight', 'programming', 'hysteresis', 'heatedFraction', 'source', 'basis']) {
+        if (!Object.hasOwn(value, key) || (value as Record<string, unknown>)[key] === undefined)
+          return reason('MISSING_INPUT', [`${path}.${key}`], 'REQ-095: every backup operand must be declared.');
+      }
+      const backup = value as Record<string, unknown>;
+      if (backup.programming !== 'PERMANENT' && backup.programming !== 'DAY_ONLY')
+        return reason('UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.programming`], 'AMB-066 / REQ-095: only generic permanent/day-only integrated Joule controls are implemented; optimized-night regulation remains outside this slice.');
+      for (const field of ['hysteresis', 'heatedFraction']) {
+        const operand = backup[field];
+        if (!operand || typeof operand !== 'object' || Array.isArray(operand) || !Object.hasOwn(operand, 'status') ||
+            (operand as Record<string, unknown>).status === undefined)
+          return reason('MISSING_INPUT', [`${path}.${field}.status`], 'REQ-095: an explicit entered/elected backup status is required.');
+        const declared = operand as Record<string, unknown>;
+        const enteredKey = field === 'hysteresis' ? 'kelvin' : 'fraction';
+        if (declared.status === 'ENTERED' && declared[enteredKey] === undefined)
+          return reason('MISSING_INPUT', [`${path}.${field}.${enteredKey}`], 'REQ-095: an entered backup status requires its entered value.');
+      }
+    }
+    if (!sameDeclaration(cet.backup, declaredTank.backup))
+      return reason('INVALID_DECLARATION', ['.backup', '.tank.backup'], 'REQ-095: assembly and tank backup declarations must match, independent of JSON key order.');
+  } else return reason(declaredTank.productionType === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+    ['.tank.productionType'], 'AMB-066 / REQ-095: declare type0 without an element or type1 with a complete integrated Joule element.');
+  const extra = extraThermodynamicWaterHeaterField(cet);
+  if (extra !== undefined) return reason('INVALID_DECLARATION', [`.${extra}`], 'REQ-082/095: the CET assembly declaration is closed.');
+  if (cet.location !== 'HEATED_VOLUME' || cet.tank?.position?.kind !== 'HEATED_VOLUME') {
+    return reason('UNSUPPORTED_RESIDENTIAL_SCOPE', ['.location', '.tank.position'],
+      'Only a thermodynamic water heater installed inside the heated volume is admitted.');
+  }
+  const generator = cet.generator;
+  if (!generator || typeof generator !== 'object' || Array.isArray(generator) || generator.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
+    return reason('MISSING_INPUT', ['.generator'], 'Supply the actual exterior-air thermodynamic generator declaration.');
+  }
+  if (generator.upstreamSource !== 'EXTERIOR_AIR') {
+    return reason(generator.upstreamSource === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.upstreamSource'],
+      'Only exterior-air units (Sys_Thermo_ECS = 1, Eq1406) are admitted; ambient-air, extract-air and ground or water sources are outside this admission.');
+  }
+  if (generator.ducting !== 'NON_DUCTED') {
+    return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
+      'Only non-ducted units (Eq1443) are admitted.');
+  }
+  if (generator.compressorControl !== 'ON_OFF') {
+    return reason(generator.compressorControl === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+      ['.generator.compressorControl'], 'Declare Fonc_compr explicitly; only ON_OFF (Fonc_compr = 2, the IdCET value) is admitted.');
+  }
+  if (generator.seasonalOperation !== 'ALL_YEAR') {
+    return reason(generator.seasonalOperation === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+      ['.generator.seasonalOperation'], 'Declare the generator season by meaning; only ALL_YEAR is admitted for the separate exterior-air CET tank.');
+  }
+  if (generator.identicalMachines !== 1) {
+    return reason('INVALID_DECLARATION', ['.generator.identicalMachines'], 'A thermodynamic water heater has Rdim = 1 (one unit per house).');
+  }
+  if (generator.ecs === undefined) {
+    return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the Figure 126 ECS performance declaration with its status.');
+  }
+  if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(String(generator.idleRatio?.status))) {
+    return reason('MISSING_INPUT', ['.generator.idleRatio'], 'Declare Taux with CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT status.');
+  }
+  const performance = (generator.ecs as { performance?: { kind?: unknown; status?: unknown } } | null)?.performance;
+  if (performance?.kind === 'MEASURED_PIVOT' && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
+    // REQ-081 / §9.22.3.5.1–2 (Eqs2251/2252): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
+    const issue = idcetIdleRatioIssue(generator.idleRatio as { status: string; ratio?: unknown }, performance.status);
+    if (issue) return reason('INVALID_DECLARATION', [`.generator.idleRatio.${issue.field}`], issue.message);
+  }
+  const owners = [['assemblyId', cet.assemblyId, declaredTank.assemblyId],
+    ['generatorId', generator.generatorId, declaredTank.generatorId],
+    ['generationId', generator.generationId, declaredTank.generationId],
+    ['groupId', generator.groupId, declaredTank.groupId]] as const;
+  for (const [key, left, right] of owners) if (typeof left !== 'string' || !left.trim() || left !== right)
+    return reason('INVALID_DECLARATION', [`.tank.${key}`], 'REQ-082/095: CET assembly, base generator and tank must have matching explicit ownership.');
+  const lossStatus = declaredTank.standingLossStatus;
+  if (lossStatus !== 'CERTIFIED' && lossStatus !== 'JUSTIFIED' && lossStatus !== 'SOURCE_DEFAULT_OTHER_TANK') {
+    return reason('MISSING_INPUT', ['.tank.standingLossStatus'],
+      'Declare the tank loss status: CERTIFIED or JUSTIFIED with its UA, or the explicitly elected SOURCE_DEFAULT_OTHER_TANK row.');
+  }
+  if (lossStatus !== 'SOURCE_DEFAULT_OTHER_TANK' && typeof declaredTank.standingLossCoefficient !== 'number') {
+    return reason('MISSING_INPUT', ['.tank.standingLossCoefficient'], 'A certified or justified tank loss status requires its UA.');
+  }
+  if (typeof declaredTank.condenser?.relativeHeight !== 'number') {
+    return reason('MISSING_INPUT', ['.tank.condenser.relativeHeight'], 'Declare the condenser height (IdCET h_rel_ech_base).');
+  }
+  const controller = declaredTank.controller;
+  if (controller === null || (controller !== undefined && (typeof controller !== 'object' || Array.isArray(controller)))) {
+    return reason('INVALID_DECLARATION', ['.tank.controller'], 'The base thermostat must be a complete declaration.');
+  }
+  if (controller === undefined || controller.programming === undefined || controller.hysteresis === undefined ||
+      controller.baseSensorZone === undefined) {
+    return reason('MISSING_INPUT', ['.tank.controller'], 'Declare the base thermostat sensor zone, programming and hysteresis status.');
+  }
+  try { prepareThermodynamicWaterHeaterStorage(declaredTank as unknown as ThermodynamicWaterHeaterStorageSystem); }
+  catch (error) {
+    const path = error instanceof CetTankFieldError ? `.tank.${error.field}` : '.tank';
+    return reason('INVALID_DECLARATION', [path], error instanceof Error ? error.message : String(error));
+  }
+  const correction = cet.condenserCorrection?.kind;
+  if (correction !== 'AMB_063_CONVENTIONAL_UAHX' && correction !== 'DECLARED_PRODUCT_UA') {
+    return reason('MISSING_INPUT', ['.condenserCorrection'],
+      'Select the AMB-063 conventional condenser correction or an attributable declared product UA; zero correction is not admitted.');
+  }
+  return undefined;
+}

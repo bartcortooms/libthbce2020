@@ -1,0 +1,233 @@
+import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
+import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
+import { kelvinToCelsius, type Celsius, type Kelvin, type WattHours } from '../utils/units.js';
+import type { HeatingNeed, ResidentialThCHour, ThCElectricityUses } from './annual-thc.js';
+import type { AirWaterHeatingHour } from './air-water-heating-hour.js';
+export type { AirWaterHeatingHour } from './air-water-heating-hour.js';
+
+/** Service ledger in Wh. Only fresh and supplied energy are additive across hours. */
+export interface EnergyService {
+  readonly freshWh: number;
+  /** Includes any opening carry requested again this hour. */
+  readonly requestedWh: number;
+  readonly suppliedWh: number;
+  /** Closing unmet request, a stock that can subsequently be served. */
+  readonly remainingWh: number;
+}
+
+type ElectricityWh = Readonly<Record<keyof ThCElectricityUses, number>>;
+
+/** Thermal balance of the domestic hot-water cylinder. All energies are in Wh of heat. */
+export interface StorageHour {
+  readonly kind: 'DIRECT_JOULE' | 'THERMODYNAMIC_WATER_HEATER' | 'SHARED_HEAT_PUMP';
+  /** Total of the base and any integrated backup requests in this hour. */
+  readonly controllerRequestWh: number;
+  /** Total heat injected into the tank, including any backup. */
+  readonly suppliedChargeWh: number;
+  readonly baseChargeWh: number;
+  /** Present even at zero when an integrated cylinder element is installed. */
+  readonly backupChargeWh?: number;
+  /** Diagnostic shortfall at the generators. This is not a draw carry. */
+  readonly unservedChargeWh: number;
+  /** Thermal energy withdrawn from the tank, including any served draw carry. */
+  readonly deliveredDrawWh: number;
+  /** Positive for heat leaving the tank, negative for heat gained from the surroundings. */
+  readonly signedStandingLossWh: number;
+  /** Heat removed by the maximum-temperature limit. */
+  readonly capSinkWh: number;
+  /** Closing storage minus opening storage. */
+  readonly storedEnergyChangeWh: number;
+  /** Change − injected heat + delivered draw + signed losses + cap sink. */
+  readonly conservationResidualWh: number;
+  /** Generation ambient used for tank losses. */
+  readonly ambientC: number;
+  /** End-of-hour water temperatures from the bottom zone (1) to the top (4). */
+  readonly zoneTemperaturesC: readonly [number, number, number, number];
+  /** Thermostat and programme decision, independent of generator capacity. */
+  readonly baseControlActive: boolean;
+  readonly backupControlActive?: boolean;
+}
+
+/** Detached view of an executed physical Th-C hour, before any annual regulatory adjustments. */
+export interface EnergyHour {
+  /** Zero-based index into the 8,760-hour weather year. */
+  readonly hour: number;
+  /** Calendar month from 1 to 12. */
+  readonly month: number;
+  readonly outdoorC: number;
+  readonly end: {
+    readonly airC: number;
+    /** Fictive θs resolution node of the thermal network. */
+    readonly surfaceC: number;
+    readonly massC: number;
+    /** End-of-hour operative temperature after the emitter drift correction. */
+    readonly operativeC: number;
+  };
+  readonly humidityKgPerKg: number;
+  readonly heatingAuthorized: boolean;
+  /** Null for an uncooled group. */
+  readonly coolingAuthorized: boolean | null;
+  /** Corrected setpoints used for the thermal solve, independent of authorisation. */
+  readonly heatingTargetC: number;
+  readonly coolingTargetC?: number;
+  /** Ideal room demand before back losses, distribution losses and generator constraints. */
+  readonly usefulHeatingWh: number;
+  /** Group demand at the emitter, before distribution losses or generation carry. */
+  readonly heatingNeed: HeatingNeed;
+  readonly services: {
+    readonly heating: EnergyService;
+    /** Domestic hot water. For storage systems this represents the draw, not the charge. */
+    readonly ecs: EnergyService;
+    /** Positive magnitudes, only for a cooled group. */
+    readonly cooling?: EnergyService;
+  };
+  readonly ecsWaterWh: number;
+  readonly ecsPipeLossWh: number;
+  /** Absent with instantaneous domestic hot water. */
+  readonly storage?: StorageHour;
+  /** Dedicated gas heater. Gas and auxiliary electricity are already in the carrier accounts. */
+  readonly gasWaterHeater?: GasWaterHeaterHour;
+  /** Actual space-heating operation of an installed air/water heat pump, before backup. */
+  readonly airWater?: AirWaterHeatingHour;
+  /** Consumed electricity by regulated use, before allocation of local generation. */
+  readonly electricityWh: ElectricityWh;
+  /** Grid electricity by regulated use after hourly self-consumption. */
+  readonly importedWh: ElectricityWh;
+  /** Fuel consumption equals imports on the supported gas and wood routes. */
+  readonly gasWh?: { readonly heating?: number; readonly ecs?: number };
+  readonly woodWh?: { readonly heating: number };
+  readonly photovoltaic?: {
+    readonly productionWh: number;
+    /** Includes the household share. Only the regulatory share reduces regulated imports. */
+    readonly selfConsumedWh: number;
+    readonly exportedWh: number;
+    readonly householdWh: number;
+    readonly importedHouseholdWh: number;
+  };
+}
+
+export interface EnergyTrace {
+  /** Retain the full device ledgers in the internal annual result. */
+  readonly retainHourly: boolean;
+  /** Synchronous callback, independent of full ledger retention. */
+  readonly onHour?: (row: EnergyHour) => void;
+}
+
+function service(ledger: ResidentialThCHour['services']['heating']): EnergyService {
+  return {
+    freshWh: ledger.freshDemand,
+    requestedWh: ledger.requestedEnergy,
+    suppliedWh: ledger.suppliedEnergy,
+    remainingWh: ledger.remainingEnergy,
+  };
+}
+
+// Read the completed hour before its checkpoint advances. Direct and independent units expose
+// the base controller on the assembly. The shared unit exposes the same decision on its tank plan.
+type ExecutedStorage = {
+  readonly ambient: Kelvin;
+  readonly tank: {
+    readonly suppliedBaseHeat: WattHours;
+    readonly conservationResidual: WattHours;
+    readonly checkpoint: { readonly temperatures: DhStorageTemperatures };
+    readonly integratedBackup?: { readonly controller: { readonly active: boolean } };
+  };
+} & ({ readonly controller: { readonly active: boolean } } |
+  { readonly plan: { readonly controller: { readonly active: boolean } } });
+
+function storageHour(row: ResidentialThCHour, executed: ExecutedStorage | undefined): StorageHour | undefined {
+  const { tankCharge: charge, integratedTankBackup: backup } = row;
+  if (executed === undefined && charge === undefined && backup === undefined) return undefined;
+  if (executed === undefined || charge === undefined) throw new Error('Th-C storage observation requires the executed tank and its charge ledger.');
+  const { tank } = executed;
+  if ((backup === undefined) !== (tank.integratedBackup === undefined)) {
+    throw new Error('Th-C storage observation requires matching integrated backup and ledger.');
+  }
+  const [bottom, second, third, top] = tank.checkpoint.temperatures;
+  const control = 'controller' in executed ? executed.controller : executed.plan.controller;
+  return {
+    kind: row.shared !== undefined ? 'SHARED_HEAT_PUMP'
+      : row.thermodynamicWaterHeater !== undefined ? 'THERMODYNAMIC_WATER_HEATER' : 'DIRECT_JOULE',
+    controllerRequestWh: charge.controllerRequest,
+    suppliedChargeWh: charge.suppliedCharge,
+    baseChargeWh: tank.suppliedBaseHeat,
+    ...(backup === undefined || tank.integratedBackup === undefined ? {} : {
+      backupChargeWh: backup.supplied,
+      backupControlActive: tank.integratedBackup.controller.active,
+    }),
+    unservedChargeWh: charge.unservedChargeDiagnostic,
+    deliveredDrawWh: charge.deliveredDraw,
+    signedStandingLossWh: charge.signedStandingLoss,
+    capSinkWh: charge.capSink,
+    storedEnergyChangeWh: charge.storedEnergyChange,
+    conservationResidualWh: tank.conservationResidual,
+    ambientC: kelvinToCelsius(executed.ambient),
+    zoneTemperaturesC: [kelvinToCelsius(bottom), kelvinToCelsius(second), kelvinToCelsius(third), kelvinToCelsius(top)],
+    baseControlActive: control.active,
+  };
+}
+
+/** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
+export function recordEnergyHour(
+  trace: EnergyTrace | undefined,
+  hourly: ResidentialThCHour[],
+  row: ResidentialThCHour,
+  outdoorC: Celsius,
+  heating: { readonly correctedHeatingSetpoint: Kelvin },
+  executedStorage?: ExecutedStorage,
+  airWater?: AirWaterHeatingHour,
+): void {
+  if (trace === undefined || trace.retainHourly) hourly.push(row);
+  const onHour = trace?.onHour;
+  if (onHour === undefined) return;
+
+  const { cooling, photovoltaic: pv, standaloneGasHotWater: gas } = row;
+  const storage = storageHour(row, executedStorage);
+  onHour({
+    hour: row.endHour - 1,
+    month: row.month,
+    outdoorC,
+    end: {
+      airC: kelvinToCelsius(row.thermal.air),
+      surfaceC: kelvinToCelsius(row.thermal.resolution),
+      massC: kelvinToCelsius(row.thermal.mass),
+      operativeC: kelvinToCelsius(row.operativeTemperature),
+    },
+    humidityKgPerKg: row.humidity,
+    heatingAuthorized: row.effectiveHeatingAuthorized,
+    coolingAuthorized: cooling === undefined ? null : cooling.effectiveCoolingAuthorized,
+    heatingTargetC: kelvinToCelsius(heating.correctedHeatingSetpoint),
+    ...(cooling === undefined ? {} : { coolingTargetC: cooling.correctedCoolingSetpointC }),
+    usefulHeatingWh: row.heatingNeed.usefulRoomWh,
+    heatingNeed: { ...row.heatingNeed },
+    services: {
+      heating: service(row.services.heating),
+      ecs: service(row.services.ecs),
+      ...(cooling === undefined ? {} : { cooling: {
+        freshWh: cooling.freshDemand,
+        requestedWh: cooling.requested,
+        suppliedWh: cooling.supplied,
+        remainingWh: cooling.remaining,
+      } }),
+    },
+    ecsWaterWh: row.ecsWaterDemand,
+    ecsPipeLossWh: row.ecsPipeLoss,
+    ...(storage === undefined ? {} : { storage }),
+    ...(airWater === undefined ? {} : { airWater }),
+    ...(gas === undefined ? {} : { gasWaterHeater:
+      gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
+    electricityWh: { ...row.electricity },
+    importedWh: { ...(pv === undefined ? row.electricity : pv.imported) },
+    ...(row.gas === undefined ? {} : { gasWh: { ...row.gas.consumed } }),
+    ...(row.standaloneGas === undefined ? {} : { gasWh: { ...row.standaloneGas.consumed } }),
+    ...(row.sharedGas === undefined ? {} : { gasWh: { ...row.sharedGas.consumed } }),
+    ...(row.wood === undefined ? {} : { woodWh: { ...row.wood.consumed } }),
+    ...(pv === undefined ? {} : { photovoltaic: {
+      productionWh: pv.production,
+      selfConsumedWh: pv.selfConsumed,
+      exportedWh: pv.exported,
+      householdWh: pv.householdAppliances,
+      importedHouseholdWh: pv.importedHouseholdAppliances,
+    } }),
+  });
+}

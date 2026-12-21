@@ -1,0 +1,130 @@
+import type { HeatingEmitterTypologyContext } from '../core/generation/heating-emitter-typology.js';
+/** REQ-067: source-owned Th-C floor → hydraulic demand → one shared HP/tank hour. */
+import { calculateResidentialUnderfloorHeatingDemandHour,
+  type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
+import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem,
+  type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
+import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
+import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
+import { type Kelvin, type WattHours, type Watts, watts } from '../utils/units.js';
+
+type HeatingPredecessor = ResidentialUnderfloorHeatingDemandInput['previous'] & {
+  readonly thermal: ResidentialUnderfloorHeatingDemandInput['thermal']['previous'];
+};
+export interface ResidentialSharedHpConnectedCheckpoint {
+  readonly endHour: number;
+  readonly storage: ResidentialSharedHpStorageCheckpoint;
+  readonly heating: HeatingPredecessor;
+}
+type HeatingCurrent = Omit<ResidentialUnderfloorHeatingDemandInput, 'thermal' | 'previous'> & {
+  readonly thermal: Omit<ResidentialUnderfloorHeatingDemandInput['thermal'], 'previous' | 'baseFluxes'> & {
+    /** Actual Th-C forcing before this installation's delayed tank/secondary recovery; annual caller owns assessment. */
+    readonly baseFluxesBeforeStorageRecovery: ResidentialUnderfloorHeatingDemandInput['thermal']['baseFluxes'];
+  };
+};
+export interface ResidentialSharedHpConnectedHourInput extends
+  Omit<ResidentialSharedHpStorageHourInput, 'previous' | 'heatingDemand' | 'heatingAuthorized'> {
+  readonly previous: ResidentialSharedHpConnectedCheckpoint;
+  readonly heatingDemand: HeatingCurrent;
+}
+
+/** Combine signed tank and secondary recovery separately from nonnegative hydraulic recovery. */
+function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { convective: Watts; radiative: Watts } {
+  const tank = checkpoint.tank.recoveredForNextHour;
+  const secondary = checkpoint.secondaryRecoveredForNextHour;
+  if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
+    throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');
+  }
+  const convective = tank.convective + secondary.convective;
+  const radiative = tank.radiative + secondary.radiative;
+  if (!Number.isFinite(convective) || !Number.isFinite(radiative)) {
+    throw new Error('Connected shared HP hour combined prior storage recovery must remain finite.');
+  }
+  return { convective: watts(convective), radiative: watts(radiative) };
+}
+
+/** Preserves the sign while using the established §5.21 radiative geometry, whose API accepts magnitudes. */
+function routeSignedStorageRadiation(power: Watts, input: HeatingCurrent) {
+  const thermal = input.thermal;
+  if (!input.radiativeRecoveryRouting) {
+    throw new Error('Connected shared HP hour requires the actual group radiative recovery geometry.');
+  }
+  const inertia = resolveThCDailyInertia(thermal.inertia);
+  const context = `Shared HP storage recovery ${thermal.groupId}, hour ${thermal.endHour}`;
+  const geometry = deriveInternalGainRoutingGeometry(input.radiativeRecoveryRouting.glazingAreaM2,
+    inertia.Hgis, inertia.Hgmqs, context);
+  const sign = power < 0 ? -1 : 1;
+  const routed = routeInternalRadiativeGains({ ...geometry, groupAreaRatio: 1,
+    eq361SurfaceLossFactor: input.radiativeRecoveryRouting.eq361SurfaceLossFactor,
+    context, radiativeZonePower: watts(sign * power) });
+  return { surface: watts(sign * routed.surfaceRadiativePower),
+    mass: watts(sign * routed.massRadiativePower),
+    bayLoss: watts(sign * routed.bayLossRadiativePower) };
+}
+
+/**
+ * The caller supplies Th-C forcing, emitter and hydraulic declarations.
+ * The annual calculation also verifies assessed ventilation for the full year.
+ * Each hour advances both predecessor states through one REQ-065 calculation.
+ */
+export function prepareResidentialSharedHpConnectedHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext) {
+  const assembly = prepareResidentialSharedHpStorageHour(system, context, heatingContext);
+  const initialCheckpoint = (firstGenerationAmbient: Kelvin, heating: HeatingPredecessor):
+    ResidentialSharedHpConnectedCheckpoint => {
+    if (!heating || heating.endHour !== 0 || heating.thermal?.endHour !== 0 ||
+        heating.groupId !== assembly.groupId || heating.generationId !== assembly.generationId ||
+        !Number.isFinite(heating.generationCarry) || heating.generationCarry !== 0) {
+      throw new Error('Connected shared HP startup requires actual hour0 heating state and explicit empty heating carry.');
+    }
+    return Object.freeze({ endHour: 0, storage: assembly.initialCheckpoint(firstGenerationAmbient),
+      heating: Object.freeze({ ...heating }) });
+  };
+  const evaluate = (input: ResidentialSharedHpConnectedHourInput) => {
+    const previous = input?.previous;
+    const heating = input?.heatingDemand;
+    const thermal = heating?.thermal;
+    if (!previous || previous.endHour !== input.endHour - 1 ||
+        previous.storage?.endHour !== previous.endHour || previous.heating?.endHour !== previous.endHour ||
+        previous.heating.thermal?.endHour !== previous.endHour ||
+        previous.heating.groupId !== assembly.groupId || previous.heating.generationId !== assembly.generationId ||
+        !thermal || thermal.endHour !== input.endHour || thermal.groupId !== assembly.groupId ||
+        heating.hydraulic?.generationId !== assembly.generationId || heating.outdoorAirC !== input.outdoorAirC ||
+        typeof thermal.effectiveHeatingAuthorized !== 'boolean' ||
+        input.ambientDispatch?.kind !== 'TH_C' ||
+        typeof input.ambientDispatch.generationHeatingSeason !== 'boolean') {
+      throw new Error('Connected shared HP hour requires one contiguous actual floor/storage/generation predecessor.');
+    }
+    const priorStorageRecovery = storageRecovery(previous.storage);
+    const routed = routeSignedStorageRadiation(priorStorageRecovery.radiative, heating);
+    const before = thermal.baseFluxesBeforeStorageRecovery;
+    if (!before || ![before.φi, before.φs, before.φmq, before.φsl, before.φsh].every(Number.isFinite)) {
+      throw new Error('Connected shared HP hour requires assessed base forcing before delayed storage recovery.');
+    }
+    const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating,
+      previous: previous.heating,
+      thermal: { ...thermal, previous: previous.heating.thermal,
+        baseFluxes: { ...before,
+          φi: watts(before.φi + priorStorageRecovery.convective),
+          φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } });
+    const hour = assembly.evaluate({ endHour: input.endHour, previous: previous.storage,
+      coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater, outdoorAirC: input.outdoorAirC,
+      heatingDemand: demand, heatingAuthorized: thermal.effectiveHeatingAuthorized,
+      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch });
+    const successor: HeatingPredecessor = { ...demand.nextHeatingStateBeforeGeneration,
+      generationCarry: hour.service.heatingCarry };
+    const checkpoint: ResidentialSharedHpConnectedCheckpoint = Object.freeze({ endHour: input.endHour,
+      storage: hour.checkpoint, heating: Object.freeze(successor) });
+    return Object.freeze({ ...hour, heatingDemand: demand, checkpoint,
+      injectedPreviousStorageRecovery: priorStorageRecovery,
+      routedStorageRadiation: routed,
+      // REQ-093 Eq1035: the carry is the last cascade generator's remainder (the heat pump's without a backup).
+      heatingGenerationCarry: hour.service.heatingCarry as WattHours });
+  };
+  return Object.freeze({ assemblyId: assembly.assemblyId, chargeExchanger: assembly.chargeExchanger,
+    temperatureConvention: assembly.temperatureConvention,
+    ...(assembly.heatingEmitterTypologyProvenance === undefined ? {} : { heatingEmitterTypologyProvenance: assembly.heatingEmitterTypologyProvenance }),
+    ...(assembly.heatedPipeLengthProvenance === undefined ? {} : { heatedPipeLengthProvenance: assembly.heatedPipeLengthProvenance }),
+    groupId: assembly.groupId,
+    generationId: assembly.generationId, generatorId: assembly.generatorId, initialCheckpoint, evaluate });
+}

@@ -1,0 +1,219 @@
+/** REQ-102: one coordinated shared natural-gas boiler, with independent adjacent service histories. */
+import { type WattHours, watts, wattHours } from '../../utils/units.js';
+import { captureNaturalGasCondensingBoilerDeclaration, prepareNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
+  type PreparedNaturalGasCondensingBoiler } from './natural-gas-condensing-boiler.js';
+
+interface Owner { readonly generatorId: string; readonly generationId: string; readonly groupId: string }
+export interface SharedNaturalGasCondensingBoilerDeclaration extends Omit<NaturalGasCondensingBoilerDeclaration, 'service'> {
+  readonly service: 'HEATING_AND_ECS';
+}
+export interface PreparedSharedNaturalGasCondensingBoiler extends Omit<PreparedNaturalGasCondensingBoiler, 'declaration'> {
+  readonly declaration: SharedNaturalGasCondensingBoilerDeclaration;
+}
+export interface SharedBoilerServiceState {
+  readonly suppliedEnergy: WattHours;
+  readonly waterTemperatureC: number;
+  /** Actual fraction of the full corrected service capacity, including explicit zero at idle. */
+  readonly runtimeRatio: number;
+}
+export interface SharedNaturalGasCondensingBoilerState extends Owner {
+  readonly endHour: number;
+  readonly ecs: SharedBoilerServiceState;
+  readonly heating: SharedBoilerServiceState;
+}
+export interface SharedBoilerServiceRequest {
+  readonly requestedEnergyIncludingCarry: WattHours;
+  readonly waterTemperatureC: number;
+}
+export interface SharedNaturalGasCondensingBoilerHourRequest extends Owner {
+  readonly endHour: number;
+  readonly heatingEnabled: boolean;
+  readonly ecsEnabled: boolean;
+  readonly ambientTemperatureC: number;
+  readonly ecs: SharedBoilerServiceRequest;
+  readonly heating: SharedBoilerServiceRequest;
+  readonly previous: SharedNaturalGasCondensingBoilerState;
+}
+export class SharedNaturalGasCondensingBoilerInputError extends Error {
+  constructor(readonly inputPath: string, message: string) {
+    super(`${inputPath}: ${message}`); this.name = 'SharedNaturalGasCondensingBoilerInputError';
+  }
+}
+function fail(path: string, message: string): never { throw new SharedNaturalGasCondensingBoilerInputError(path, message); }
+function record(value: unknown, path: string): Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value) ||
+    (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null))
+    fail(path, 'Require a plain own-data declaration.');
+  const result: Record<string, unknown> = {};
+  // Inspect every descriptor before any dependent discriminant or operand is read.
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== 'string') fail(path, 'Symbol operands are unsupported.');
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !('value' in descriptor))
+      fail(`${path}.${key}`, 'Require enumerable own data; accessors and hidden fields are unsupported.');
+    Object.defineProperty(result, key, { value: descriptor.value, enumerable: true });
+  }
+  return result;
+}
+function keys(value: Record<string, unknown>, expected: readonly string[], path: string): void {
+  for (const key of Object.keys(value)) if (!expected.includes(key)) fail(`${path}.${key}`, 'Unexpected operand.');
+  for (const key of expected) if (!Object.hasOwn(value, key)) fail(`${path}.${key}`, 'Required explicit operand.');
+}
+function number(value: unknown, path: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, 'Require a finite numeric value.');
+  return value;
+}
+function nonnegative(value: unknown, path: string): number {
+  const result = number(value, path); if (result < 0) fail(path, 'Require a nonnegative value.'); return result;
+}
+function positive(value: unknown, path: string): number {
+  const result = number(value, path); if (result <= 0) fail(path, 'Require positive finite capacity or efficiency.'); return result;
+}
+function temperature(value: unknown, path: string): number {
+  const result = number(value, path);
+  if (result < -50 || result > 100) fail(path, 'Actual temperature must lie within -50 to 100 degrees Celsius.');
+  return result;
+}
+
+/** Own-data capture precedes product projection; the shared raw service is retained, not relabeled. */
+export function captureSharedNaturalGasCondensingBoilerDeclaration(value: unknown): SharedNaturalGasCondensingBoilerDeclaration {
+  const input = record(value, 'boiler');
+  if (input.service !== 'HEATING_AND_ECS') fail('boiler.service', 'Require one shared HEATING_AND_ECS boiler.');
+  // One common preprocessing uses the unchanged product/status equations; no hour is dispatched here.
+  const product = captureNaturalGasCondensingBoilerDeclaration({ ...input, service: 'HEATING_ONLY' });
+  return Object.freeze({ ...product, service: 'HEATING_AND_ECS' });
+}
+const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
+/** ✅ Annexe III §8.19.3.1, Tables117–120, Eqs1073–1075: unchanged common product preprocessing. */
+export function prepareSharedNaturalGasCondensingBoiler(value: unknown): PreparedSharedNaturalGasCondensingBoiler {
+  const declaration = captureSharedNaturalGasCondensingBoilerDeclaration(value);
+  const prepared = prepareNaturalGasCondensingBoiler({ ...declaration, service: 'HEATING_ONLY' });
+  const result = Object.freeze({ ...prepared, declaration });
+  preparedObjects.add(result); return result;
+}
+function ratio(value: unknown, path: string): number {
+  const result = nonnegative(value, path); if (result > 1) fail(path, 'Require a fraction in [0,1].'); return result;
+}
+// Seven elementary rounded operations span correction, capacity, runtime and the two-service sum.
+// Four epsilons bound their unit-roundoff accumulation at this fraction scale; this is not a physical tolerance.
+const RUNTIME_ROUNDOFF = 4 * Number.EPSILON;
+function serviceState(system: PreparedSharedNaturalGasCondensingBoiler, value: unknown, path: string): SharedBoilerServiceState {
+  const input = record(value, path); keys(input, ['suppliedEnergy', 'waterTemperatureC', 'runtimeRatio'], path);
+  const suppliedEnergy = wattHours(nonnegative(input.suppliedEnergy, `${path}.suppliedEnergy`));
+  const waterTemperatureC = temperature(input.waterTemperatureC, `${path}.waterTemperatureC`);
+  const runtimeRatio = ratio(input.runtimeRatio, `${path}.runtimeRatio`);
+  if ((suppliedEnergy > 0) !== (runtimeRatio > 0)) fail(path, 'Actual supplied heat and runtime must agree on activity.');
+  if (suppliedEnergy > 0 && waterTemperatureC < 30) fail(`${path}.waterTemperatureC`, 'Prior active water must retain its corrected operating temperature.');
+  if (suppliedEnergy > 0) {
+    const correctedEfficiency = positive(system.nominalEfficiencyPercentPCS + .2 * (70 - waterTemperatureC), `${path}.correctedEfficiency`);
+    const correctedCapacity = positive(system.declaration.nominalPower * correctedEfficiency / system.nominalEfficiencyPercentPCS, `${path}.correctedCapacity`);
+    const expectedRuntime = positive(suppliedEnergy / correctedCapacity, `${path}.expectedRuntime`);
+    const difference = runtimeRatio - expectedRuntime;
+    const budget = RUNTIME_ROUNDOFF * Math.max(1, runtimeRatio, expectedRuntime);
+    if (difference > budget || difference < -budget || expectedRuntime > 1 + RUNTIME_ROUNDOFF)
+      fail(`${path}.runtimeRatio`, 'Prior runtime must equal actual supplied energy divided by its corrected capacity (Eq1085).');
+  }
+  return Object.freeze({ suppliedEnergy, waterTemperatureC, runtimeRatio });
+}
+function serviceRequest(value: unknown, path: string) {
+  const input = record(value, path); keys(input, ['requestedEnergyIncludingCarry', 'waterTemperatureC'], path);
+  return Object.freeze({ requestedEnergy: wattHours(nonnegative(input.requestedEnergyIncludingCarry, `${path}.requestedEnergyIncludingCarry`)),
+    waterTemperatureC: temperature(input.waterTemperatureC, `${path}.waterTemperatureC`) });
+}
+/**
+ * ✅ Arrêté du 4 août 2021, Annexe III §§8.17.3.4 and 8.19.3.3–6, Eqs. 1082–1118.
+ * Hot water takes priority. Each service accounts for full-hour losses and
+ * auxiliaries (AMB-069) with the active/idle fuel convention of AMB-070.
+ * Total activity determines ambient heat. The caller applies §11.1 recovery
+ * and injects it at the next hour.
+ */
+export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSharedNaturalGasCondensingBoiler,
+  value: SharedNaturalGasCondensingBoilerHourRequest) {
+  if (!preparedObjects.has(system)) fail('boiler', 'Require the original prepared immutable shared boiler.');
+  const input = record(value, 'request');
+  keys(input, ['generatorId', 'generationId', 'groupId', 'endHour', 'heatingEnabled', 'ecsEnabled',
+    'ambientTemperatureC', 'ecs', 'heating', 'previous'], 'request');
+  const previous = record(input.previous, 'request.previous');
+  keys(previous, ['generatorId', 'generationId', 'groupId', 'endHour', 'ecs', 'heating'], 'request.previous');
+  for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
+    if (input[key] !== system[key] || previous[key] !== system[key]) fail(`request.${key}`, 'Request and adjacent history must belong to the prepared shared owner.');
+  }
+  const endHour = number(input.endHour, 'request.endHour');
+  if (!Number.isSafeInteger(endHour) || endHour < 1) fail('request.endHour', 'Require a positive safe-integer complete hour.');
+  if (previous.endHour !== endHour - 1) fail('request.previous.endHour', 'Require actual adjacent history, including explicit hour zero.');
+  if (typeof input.heatingEnabled !== 'boolean' || typeof input.ecsEnabled !== 'boolean') fail('request', 'Explicit service authorizations required.');
+  const priorEcs = serviceState(system, previous.ecs, 'request.previous.ecs');
+  const priorHeating = serviceState(system, previous.heating, 'request.previous.heating');
+  if (priorEcs.runtimeRatio + priorHeating.runtimeRatio > 1 + RUNTIME_ROUNDOFF) fail('request.previous', 'Prior services cannot exceed the single boiler runtime.');
+  const ecsInput = serviceRequest(input.ecs, 'request.ecs'), heatingInput = serviceRequest(input.heating, 'request.heating');
+  const ambient = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
+  function standby(water: number): number {
+    return nonnegative(system.standbyLoss * (Math.max(0, water - ambient) / 30) ** 1.25, 'boiler.hour.standbyLoss');
+  }
+  function operate(service: 'ECS' | 'HEATING', request: ReturnType<typeof serviceRequest>, enabled: boolean, availableFraction: number,
+    idleLoss: () => number, idleAuthorized: boolean) {
+    const operatingWater = enabled && request.requestedEnergy > 0 ? Math.max(30, request.waterTemperatureC) : request.waterTemperatureC;
+    let maximumPower = watts(0), intermediatePower = watts(0), availableEnergy = wattHours(0), suppliedEnergy = wattHours(0);
+    let thermalLossEnergy = wattHours(0), gasEnergy = wattHours(0), auxiliaryEnergy = wattHours(0);
+    let nominalPercentPCS: number | undefined, intermediatePercentPCS: number | undefined;
+    if (enabled) {
+      // Eq1100 gives Qfou,ch=0 when Rpuisdispo=0, so ECS saturation enters the zero-delivery branch below:
+      // Eq. 1105 scales losses by zero remaining time. Eq. 1110 counts a full hour of standby electricity (AMB-069).
+      if (request.requestedEnergy > 0 && availableFraction > 0) {
+        nominalPercentPCS = positive(system.nominalEfficiencyPercentPCS + .2 * (70 - operatingWater), 'boiler.hour.nominalEfficiency');
+        intermediatePercentPCS = positive(system.intermediateEfficiencyPercentPCS + .2 * (33 - operatingWater), 'boiler.hour.intermediateEfficiency');
+        maximumPower = watts(positive(system.declaration.nominalPower * nominalPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
+        intermediatePower = watts(positive(system.declaration.intermediatePower * intermediatePercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
+        if (intermediatePower >= maximumPower) fail('boiler.hour.intermediatePower', 'Corrected intermediate capacity must stay below nominal capacity.');
+        availableEnergy = wattHours(maximumPower * availableFraction);
+        suppliedEnergy = wattHours(Math.min(request.requestedEnergy, availableEnergy));
+        const low = suppliedEnergy <= intermediatePower;
+        const fraction = low ? suppliedEnergy / intermediatePower : (suppliedEnergy - intermediatePower) / (maximumPower - intermediatePower);
+        const nominalLoss = maximumPower * (100 / nominalPercentPCS - 1), intermediateLoss = intermediatePower * (100 / intermediatePercentPCS - 1);
+        thermalLossEnergy = wattHours(number(low ? fraction * intermediateLoss + (1 - fraction) * standby(operatingWater)
+          : fraction * nominalLoss + (1 - fraction) * intermediateLoss, 'boiler.hour.thermalLossEnergy'));
+        auxiliaryEnergy = wattHours(nonnegative(low ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
+          : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary, 'boiler.hour.auxiliaryEnergy'));
+        gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / 1.11, 'boiler.hour.gasEnergy'));
+      } else if (idleAuthorized) {
+        thermalLossEnergy = wattHours(nonnegative(idleLoss(), 'boiler.hour.idleLoss'));
+        gasEnergy = thermalLossEnergy;
+        auxiliaryEnergy = wattHours(system.standbyAuxiliary);
+      }
+    }
+    const runtimeRatio = maximumPower > 0 ? suppliedEnergy / maximumPower : 0;
+    const state = Object.freeze({ suppliedEnergy, waterTemperatureC: suppliedEnergy > 0 ? operatingWater : request.waterTemperatureC, runtimeRatio });
+    return Object.freeze({ service, enabled, endHour, requestedEnergy: request.requestedEnergy,
+      maximumPower, intermediatePower, maximumEnergy: wattHours(maximumPower), availableEnergy, availableFraction,
+      suppliedEnergy, remainingEnergy: wattHours(request.requestedEnergy - suppliedEnergy), thermalLossEnergy, gasEnergy, auxiliaryEnergy,
+      loadingRatio: availableEnergy > 0 ? suppliedEnergy / availableEnergy : 0, runtimeRatio,
+      correctedEfficiencies: Object.freeze({ nominalPercentPCS, intermediatePercentPCS }), state,
+      gas: Object.freeze({ endUse: service, carrier: 'NATURAL_GAS' as const, energy: gasEnergy }),
+      electricity: Object.freeze({ endUse: service, carrier: 'ELECTRICITY' as const, energy: auxiliaryEnergy }) });
+  }
+  const ecs = operate('ECS', ecsInput, input.ecsEnabled, 1,
+    () => priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC), !input.heatingEnabled);
+  const availableHeatingFraction = 1 - ecs.runtimeRatio;
+  const heating = operate('HEATING', heatingInput, input.heatingEnabled, availableHeatingFraction, () => {
+    if (ecs.runtimeRatio > 0) return availableHeatingFraction * standby(ecs.state.waterTemperatureC);
+    if (priorHeating.suppliedEnergy > 0) return availableHeatingFraction * standby(priorHeating.waterTemperatureC);
+    if (priorEcs.suppliedEnergy > 0) return priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC);
+    return 0;
+  }, true);
+  const suppliedEnergy = wattHours(nonnegative(ecs.suppliedEnergy + heating.suppliedEnergy, 'boiler.hour.suppliedEnergy'));
+  const thermalLossEnergy = wattHours(number(ecs.thermalLossEnergy + heating.thermalLossEnergy, 'boiler.hour.thermalLossEnergy'));
+  const gasEnergy = wattHours(nonnegative(ecs.gasEnergy + heating.gasEnergy, 'boiler.hour.gasEnergy'));
+  const auxiliaryEnergy = wattHours(nonnegative(ecs.auxiliaryEnergy + heating.auxiliaryEnergy, 'boiler.hour.auxiliaryEnergy'));
+  const d = system.declaration, wallShare = suppliedEnergy > 0 ? .3 : d.wallLossCategory === 1 ? .5 : d.wallLossCategory === 2 ? .75 : 1;
+  const componentAmbientEnergy = wattHours(number(d.location === 'HEATED_VOLUME' ? wallShare * thermalLossEnergy + auxiliaryEnergy : 0, 'boiler.hour.componentAmbientEnergy'));
+  const state: SharedNaturalGasCondensingBoilerState = Object.freeze({ generatorId: system.generatorId,
+    generationId: system.generationId, groupId: system.groupId, endHour, ecs: ecs.state, heating: heating.state });
+  return Object.freeze({ generatorId: system.generatorId, generationId: system.generationId, groupId: system.groupId,
+    service: 'HEATING_AND_ECS' as const, endHour, ecs, heating, availableHeatingFraction,
+    requestedEnergy: wattHours(nonnegative(ecs.requestedEnergy + heating.requestedEnergy, 'boiler.hour.requestedEnergy')),
+    remainingEnergy: wattHours(nonnegative(ecs.remainingEnergy + heating.remainingEnergy, 'boiler.hour.remainingEnergy')),
+    maximumPower: watts(number(ecs.runtimeRatio * ecs.maximumPower + availableHeatingFraction * heating.maximumPower, 'boiler.hour.maximumPower')),
+    suppliedEnergy, thermalLossEnergy, gasEnergy, auxiliaryEnergy, componentAmbientEnergy,
+    loadingRatio: ecs.runtimeRatio + heating.runtimeRatio,
+    efficiency: gasEnergy > 0 ? suppliedEnergy / gasEnergy : 0, state, nextState: state });
+}

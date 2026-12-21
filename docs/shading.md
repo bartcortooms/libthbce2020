@@ -1,0 +1,67 @@
+# Why do shutters improve comfort but increase electricity use here?
+
+Fit the same manual exterior roller shutter to each of the four sliding windows in the [electric lesson house](houses.md). The windows cover 13 m², including 6 m² facing south. Both houses have electric wall panels, the same hot water cylinder and **no mechanical cooling**. The only physical change is the shutter assembly.
+
+```js
+import {
+  compare, compile, exampleHouse, exampleShading, simulate, siteOf, teachingClimate
+} from 'libthbce2020'
+
+const bare = exampleHouse('electric')
+const shutters = exampleShading()
+const climate = teachingClimate(siteOf(bare))
+const before = await simulate(compile(bare, climate))
+const after = await simulate(compile(shutters, climate))
+const difference = compare(before, after)
+if (difference.notes.length) console.log(difference.notes)
+console.table(difference.changes)
+console.table(difference.months.map(m => ({ month: m.month, ...m.bbio, dh: m.dh })))
+```
+
+## What changed in the teaching climate?
+
+Each difference is the shutter case minus the bare case, rounded after subtraction. These are results on invented weather and equipment. They describe this example only.
+
+| Annual quantity | Bare | Shutters | Change |
+| --- | ---: | ---: | ---: |
+| Th-B heating need, kWh | 2,189.59 | 2,461.25 | +271.65 |
+| Th-B cooling need, kWh | 1,621.03 | 1,007.20 | −613.83 |
+| Th-B lighting need, kWh | 135.63 | 145.02 | +9.40 |
+| Bbio, points | 109.20 | 100.82 | −8.39 |
+| Summer discomfort DH, °C·h | 1,743.04 | 1,226.24 | −516.80 |
+| Imported electricity, kWh | 5,744.45 | 6,085.08 | +340.64 |
+| Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.79 | +10.05 |
+
+Shutters cut summer solar gains and admit less daylight. They also intercept useful sun when heating is needed. With 76 m² of reference area, the three contributions to the Bbio change are about +7.15 points for heating, −16.15 for cooling and +0.62 for lighting. You can reproduce the total with `(2 × (Δheating + Δcooling) + 5 × Δlighting) / 76` using kWh. The monthly table helps locate those effects.
+
+**Why do imports rise?** Th-B measures the cooling need even in a house with no air conditioner. This house spends zero electricity on cooling in both Th-C runs, so lower cooling need saves no compressor electricity. Th-C simulates actual equipment and controls separately. Its imports cannot be recovered by summing the three Th-B changes. Cep also includes a conventional cooling allowance for this uncooled house. Inspect `after.cep.detail.coolingForfait` when Cep has status `computed`.
+
+## What a shutter changes each hour
+
+The [editable declaration](../src/shading.ts) adds the following fields to `shutters.envelope.windowTypes.clear`. All product figures are invented for this exercise. They describe the complete installed window with its shutter in place.
+
+| Input | Meaning in this exercise |
+| --- | --- |
+| `pmType`, `gpmControl`, `pmMotorized` | One `volet` per window, manual control without a motor. The [manual control model](../src/method/core/solar/gpm-control.ts) calculates a closure fraction from occupancy, daylight and seasonal conditions, including temperature history. |
+| `uValueWithPM` | Heat transfer falls from 1.35 to 1.12 W/(m²·K) when fully covered. At a fixed 20 K difference across all 13 m² that reduces transmission by 59.8 W. |
+| `protectedAssembledSolarFactors` | Each triple describes direct transmission, inward heat transfer and heat from an interior-ventilated air layer. The [solar model](../src/method/core/solar/sw-components.ts) uses `c` for Th-B and Th-C, and `e` for Th-D. The sums fall from 0.54 to 0.065 and from 0.48 to 0.058, respectively. |
+| `protectedLightTransmission` | Integrated global and diffuse light transmission change from 0.62 and 0.08 to 0.028 and 0.016. The [daylight model](../src/method/core/lighting/einat.ts) uses these independently of the solar factors. |
+| `pmAirPassageClass` | The assumed shutter has no projection and a 5% perforated curtain. Class 1 gives 10% air passage at full closure under [Annexe III Table 40](../src/method/core/ventilation/pm-air-passage.ts). |
+
+Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
+
+## Isolate the insulating effect
+
+Try a third run with a hypothetical shutter that adds no thermal resistance. Keep its solar, light and air passage data identical. Compare this run against the original shutter case to isolate the effect of deleting the U-value improvement, including any feedback through controls.
+
+```js
+const sameU = exampleShading()
+sameU.id = 'lesson-shutters-same-u'
+const product = sameU.envelope.windowTypes.clear
+product.uValueWithPM = product.uValue
+product.source = 'Synthetic sensitivity test with the same U-value at every closure fraction'
+const third = await simulate(compile(sameU, climate))
+console.table(compare(after, third).changes)
+```
+
+The compact house currently requires one consistent choice for all openable windows. Keep every window on the shared type for this comparison. For a real design, replace the invented data and their attribution together.

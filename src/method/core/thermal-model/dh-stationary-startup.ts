@@ -1,0 +1,273 @@
+/**
+ * Engineering convention for the first hour (AMB-039).
+ * Solve only unspecified physical predecessors. The caller freezes the actual
+ * first hour and preserves every source-prescribed initial counter/history.
+ */
+import {
+  type Kelvin, type KilogramsPerKilogram, type KilogramsPerCubicMeter,
+  kelvin, kilogramsPerKilogram, kilogramsPerCubicMeter, isValidTemperature,
+} from '../../utils/units.js';
+
+export interface DhExtractionStartupState {
+  readonly air: Kelvin;
+  readonly resolution: Kelvin;
+  readonly mass: Kelvin;
+  readonly groupHumidity: KilogramsPerKilogram;
+}
+
+export interface DhStationaryStartupState extends DhExtractionStartupState {
+  /** VMC DF Eq564 density, distinct from moisture-corrected group density. */
+  readonly previousSupplyDensity: KilogramsPerCubicMeter;
+}
+
+export interface DhExtractionStartupResidual {
+  readonly air: number;
+  readonly resolution: number;
+  readonly mass: number;
+  readonly groupHumidity: number;
+}
+
+export interface DhStationaryStartupResidual extends DhExtractionStartupResidual {
+  readonly previousSupplyDensity: number;
+}
+
+interface StartupStartDiagnostic<S, R> {
+  readonly seed: S;
+  readonly state: S;
+  readonly iterations: number;
+  readonly evaluations: number;
+  /** Signed F(state)-state in K, kg/kg, kg/m³ respectively. */
+  readonly residual: R;
+  readonly scaledResidualNorm: number;
+  readonly scaledNewtonCorrectionNorm: number;
+}
+
+export interface DhStartupResult<S, R> {
+  readonly state: S;
+  readonly provenance: 'engineering:first-hour-stationary-boundary';
+  readonly diagnostics: {
+    readonly starts: readonly StartupStartDiagnostic<S, R>[];
+    readonly absoluteTolerances: R;
+    readonly maximumScaledStartDisagreement: number;
+    /** Local Jacobian/residual and supplied-start agreement do not prove global uniqueness. */
+    readonly localVerificationOnly: true;
+  };
+}
+
+export type DhStationaryStartupStartDiagnostic = StartupStartDiagnostic<DhStationaryStartupState, DhStationaryStartupResidual>;
+export type DhStationaryStartupResult = DhStartupResult<DhStationaryStartupState, DhStationaryStartupResidual>;
+export type DhExtractionStartupResult = DhStartupResult<DhExtractionStartupState, DhExtractionStartupResidual>;
+
+type Vector = number[];
+/** @source 🔧 Numerical coordinate scales only: K, kg/kg, kg/m³; no physical seed. */
+const SCALES: Readonly<Vector> = [1, 1, 1, .01, 1];
+/** @source 🔧 Fixed numerical resolution, set before reference comparison; native units. */
+const TOLERANCES: Readonly<Vector> = [1e-7, 1e-7, 1e-7, 1e-10, 1e-9];
+/** @source 🔧 Bounded nonlinear solve and line search; neither advances physical time. */
+const MAX_ITERATIONS = 60;
+/** @source 🔧 At most 24 halvings of a Newton step, without clipping a physical state. */
+const MAX_BACKTRACKS = 24;
+/** @source 🔧 Relative forward-difference step for the actual-coordinate residual Jacobian. */
+const DIFFERENCE_STEP = 1e-6;
+/** @source 🔧 Relative numerical pivot threshold, after row scaling. */
+const PIVOT_THRESHOLD = 1e-10;
+/** @source 🔧 Multi-start comparison allowance in units of fixed numerical tolerance. */
+const AGREEMENT_TOLERANCES = 10;
+
+function raw(state: DhStationaryStartupState): Vector {
+  if (state === undefined || state === null) throw new Error('DH stationary startup requires a complete five-component state.');
+  return [state.air, state.resolution, state.mass, state.groupHumidity, state.previousSupplyDensity];
+}
+
+function admissible(values: readonly number[]): boolean {
+  // Convert the three temperatures to Celsius for the shared range check.
+  return values.length === 5 && values.every(Number.isFinite) &&
+    values.slice(0, 3).every(value => isValidTemperature(value - 273.15)) &&
+    values[3] >= 0 && values[4] > 0;
+}
+
+function checkedState(values: Vector, context: string): DhStationaryStartupState {
+  if (!admissible(values)) {
+    throw new Error(`DH stationary startup ${context} is inadmissible: finite thermal-domain Kelvin, nonnegative kg/kg and positive kg/m³ required; received ${JSON.stringify(values)}.`);
+  }
+  return Object.freeze({ air: kelvin(values[0]), resolution: kelvin(values[1]), mass: kelvin(values[2]),
+    groupHumidity: kilogramsPerKilogram(values[3]), previousSupplyDensity: kilogramsPerCubicMeter(values[4]) });
+}
+
+function residualRecord(values: readonly number[]): DhStationaryStartupResidual {
+  return { air: values[0], resolution: values[1], mass: values[2],
+    groupHumidity: values[3], previousSupplyDensity: values[4] };
+}
+
+/** Local actual-coordinate linear solve, with scaled partial pivoting and a residual check. */
+function solveLinear(source: readonly (readonly number[])[], sourceRhs: readonly number[]): Vector {
+  const dimension = sourceRhs.length;
+  const matrix = source.map(row => [...row]);
+  const rhs = [...sourceRhs];
+  const rowScales = matrix.map(row => Math.max(...row.map(value => Math.abs(value))));
+  if (matrix.some(row => row.some(value => !Number.isFinite(value))) || rowScales.some(value => value === 0) ||
+      rhs.some(value => !Number.isFinite(value))) {
+    throw new Error('DH stationary startup has a singular or non-finite local Jacobian; a locally isolated solution is not established.');
+  }
+  for (let column = 0; column < dimension; column++) {
+    let pivot = column;
+    for (let row = column + 1; row < dimension; row++) {
+      if (Math.abs(matrix[row][column]) / rowScales[row] > Math.abs(matrix[pivot][column]) / rowScales[pivot]) pivot = row;
+    }
+    if (Math.abs(matrix[pivot][column]) <= PIVOT_THRESHOLD * rowScales[pivot]) {
+      throw new Error('DH stationary startup has a singular or ill-conditioned local Jacobian; a locally isolated solution is not established.');
+    }
+    [matrix[column], matrix[pivot]] = [matrix[pivot], matrix[column]];
+    [rhs[column], rhs[pivot]] = [rhs[pivot], rhs[column]];
+    [rowScales[column], rowScales[pivot]] = [rowScales[pivot], rowScales[column]];
+    for (let row = column + 1; row < dimension; row++) {
+      const multiplier = matrix[row][column] / matrix[column][column];
+      matrix[row][column] = 0;
+      for (let inner = column + 1; inner < dimension; inner++) matrix[row][inner] -= multiplier * matrix[column][inner];
+      rhs[row] -= multiplier * rhs[column];
+    }
+  }
+  const solution: Vector = Array.from({ length: dimension }, () => 0);
+  for (let row = dimension - 1; row >= 0; row--) {
+    let remainder = rhs[row];
+    for (let column = row + 1; column < dimension; column++) remainder -= matrix[row][column] * solution[column];
+    solution[row] = remainder / matrix[row][row];
+  }
+  if (solution.some(value => !Number.isFinite(value))) throw new Error('DH stationary startup Newton correction is non-finite.');
+  for (let row = 0; row < dimension; row++) {
+    const terms = source[row].map((coefficient, column) => coefficient * solution[column]);
+    const error = terms.reduce((sum, value) => sum + value, 0) - sourceRhs[row];
+    const scale = Math.max(1, Math.abs(sourceRhs[row]) + terms.reduce((sum, value) => sum + Math.abs(value), 0));
+    if (Math.abs(error) > 256 * Number.EPSILON * scale) throw new Error('DH stationary startup linear solve failed its backward-error check.');
+  }
+  return solution;
+}
+
+/**
+ * @source 🔧 AMB-039. Solve for a stationary state under first-hour conditions.
+ * Numerical seeds are starting guesses, never accepted physical initial values.
+ * Every supplied distinct start must converge and agree. A nonsingular local
+ * Jacobian and multi-start agreement are bounded checks, not global uniqueness.
+ *
+ * The callback must be deterministic/pure and freeze first-hour forcings and
+ * source-prescribed histories. Each call receives a frozen copy of the five
+ * unknowns. Callback errors propagate; no physical fallback is attempted.
+ */
+export function solveDhStationaryStartup(
+  initialNumericalSeeds: readonly DhStationaryStartupState[],
+  evaluateFrozenFirstHour: (state: Readonly<DhStationaryStartupState>) => DhStationaryStartupState
+): DhStationaryStartupResult {
+  return solveStartup(initialNumericalSeeds, evaluateFrozenFirstHour,
+    { raw, checkedState, admissible, residualRecord, scales: SCALES, tolerances: TOLERANCES });
+}
+
+function extractionRaw(state: DhExtractionStartupState): Vector {
+  if (state === undefined || state === null) throw new Error('DH extraction startup requires a complete four-component state.');
+  return [state.air, state.resolution, state.mass, state.groupHumidity];
+}
+function extractionAdmissible(values: readonly number[]): boolean {
+  return values.length === 4 && values.every(Number.isFinite) &&
+    values.slice(0, 3).every(value => isValidTemperature(value - 273.15)) && values[3] >= 0;
+}
+function checkedExtractionState(values: Vector, context: string): DhExtractionStartupState {
+  if (!extractionAdmissible(values)) throw new Error(`DH extraction startup ${context} is inadmissible: finite thermal-domain Kelvin and nonnegative kg/kg required; received ${JSON.stringify(values)}.`);
+  return Object.freeze({ air: kelvin(values[0]), resolution: kelvin(values[1]), mass: kelvin(values[2]),
+    groupHumidity: kilogramsPerKilogram(values[3]) });
+}
+function extractionResidualRecord(values: readonly number[]): DhExtractionStartupResidual {
+  return { air: values[0], resolution: values[1], mass: values[2], groupHumidity: values[3] };
+}
+
+/**
+ * REQ-054; AMB-039: same engineering first-hour policy on the four actual
+ * extraction-only predecessors. No supply circuit or dummy density coordinate.
+ * @source 🔧 Stationarity is an engineering choice where the method supplies no initializer.
+ */
+export function solveDhExtractionStartup(
+  initialNumericalSeeds: readonly DhExtractionStartupState[],
+  evaluateFrozenFirstHour: (state: Readonly<DhExtractionStartupState>) => DhExtractionStartupState
+): DhExtractionStartupResult {
+  return solveStartup(initialNumericalSeeds, evaluateFrozenFirstHour,
+    { raw: extractionRaw, checkedState: checkedExtractionState, admissible: extractionAdmissible,
+      residualRecord: extractionResidualRecord, scales: SCALES.slice(0, 4), tolerances: TOLERANCES.slice(0, 4) });
+}
+
+function solveStartup<S, R>(
+  initialNumericalSeeds: readonly S[], evaluateFrozenFirstHour: (state: Readonly<S>) => S,
+  coordinates: { raw: (state: S) => Vector; checkedState: (values: Vector, context: string) => S;
+    admissible: (values: readonly number[]) => boolean; residualRecord: (values: readonly number[]) => R;
+    scales: readonly number[]; tolerances: readonly number[] }
+): DhStartupResult<S, R> {
+  const { raw, checkedState, admissible, residualRecord, scales, tolerances } = coordinates;
+  const dimension = scales.length;
+  // Magnitudes measure numerical error; physical signs are never altered.
+  const norm = (values: readonly number[]) => Math.max(...values.map((value, index) =>
+    Math.abs(value) * scales[index] / tolerances[index]));
+  if (!Array.isArray(initialNumericalSeeds) || initialNumericalSeeds.length < 2 || typeof evaluateFrozenFirstHour !== 'function') {
+    throw new Error('DH stationary startup requires at least two distinct explicit numerical seeds and a frozen-first-hour evaluator.');
+  }
+  const seeds = initialNumericalSeeds.map((seed, index) => checkedState(raw(seed), `numerical seed ${index}`));
+  if (new Set(seeds.map(seed => JSON.stringify(raw(seed)))).size !== seeds.length) {
+    throw new Error('DH stationary startup numerical seeds must be distinct for multi-start verification.');
+  }
+  const starts = seeds.map((seed, startIndex): StartupStartDiagnostic<S, R> => {
+    let evaluations = 0;
+    const evaluate = (point: Vector): Vector => {
+      const state = checkedState(point.map((value, index) => value * scales[index]) as Vector, `trial for start ${startIndex}`);
+      const next = checkedState(raw(evaluateFrozenFirstHour(state)), `evaluator output for start ${startIndex}`);
+      evaluations++;
+      return raw(next).map((value, index) => value / scales[index] - point[index]) as Vector;
+    };
+    let point = raw(seed).map((value, index) => value / scales[index]) as Vector;
+    let residual = evaluate(point);
+    for (let iteration = 0; iteration <= MAX_ITERATIONS; iteration++) {
+      const jacobian = Array.from({ length: dimension }, () => Array.from({ length: dimension }, () => 0));
+      for (let column = 0; column < dimension; column++) {
+        const h = DIFFERENCE_STEP * Math.max(1, Math.abs(point[column]));
+        const probe = [...point] as Vector;
+        probe[column] += h;
+        if (!admissible(probe.map((value, index) => value * scales[index]))) probe[column] = point[column] - h;
+        const step = probe[column] - point[column];
+        const shifted = evaluate(probe);
+        for (let row = 0; row < dimension; row++) jacobian[row][column] = (shifted[row] - residual[row]) / step;
+      }
+      const correction = solveLinear(jacobian, residual.map(value => -value));
+      const residualNorm = norm(residual);
+      const correctionNorm = norm(correction);
+      if (residualNorm <= 1 && correctionNorm <= 1) {
+        const verified = evaluate(point);
+        if (norm(verified) > 1 || norm(verified.map((value, index) => value - residual[index])) > 1) {
+          throw new Error('DH stationary startup frozen evaluator is not repeatable at the accepted state.');
+        }
+        return { seed, state: checkedState(point.map((value, index) => value * scales[index]) as Vector, 'accepted state'),
+          iterations: iteration, evaluations, residual: residualRecord(verified.map((value, index) => value * scales[index])),
+          scaledResidualNorm: norm(verified), scaledNewtonCorrectionNorm: correctionNorm };
+      }
+      if (iteration === MAX_ITERATIONS) break;
+      let accepted: { point: Vector; residual: Vector } | undefined;
+      for (let backtrack = 0; backtrack < MAX_BACKTRACKS; backtrack++) {
+        const factor = 2 ** -backtrack;
+        const trial = point.map((value, index) => value + factor * correction[index]) as Vector;
+        if (!admissible(trial.map((value, index) => value * scales[index]))) continue;
+        const next = evaluate(trial);
+        if (norm(next) < residualNorm) {
+          accepted = { point: trial, residual: next };
+          break;
+        }
+      }
+      if (accepted === undefined) throw new Error(`DH stationary startup did not converge for numerical start ${startIndex}: no admissible residual-reducing Newton step.`);
+      point = accepted.point;
+      residual = accepted.residual;
+    }
+    throw new Error(`DH stationary startup did not converge within ${MAX_ITERATIONS} iterations for numerical start ${startIndex}.`);
+  });
+  const state = starts[0].state;
+  const first = raw(state);
+  const maximumScaledStartDisagreement = Math.max(...starts.map(start =>
+    norm(raw(start.state).map((value, index) => (value - first[index]) / scales[index]))));
+  if (maximumScaledStartDisagreement > AGREEMENT_TOLERANCES) {
+    throw new Error(`DH stationary startup solutions disagree across numerical starts (${maximumScaledStartDisagreement} tolerance units); uniqueness is not established.`);
+  }
+  return { state, provenance: 'engineering:first-hour-stationary-boundary',
+    diagnostics: { starts, absoluteTolerances: residualRecord(tolerances), maximumScaledStartDisagreement, localVerificationOnly: true } };
+}

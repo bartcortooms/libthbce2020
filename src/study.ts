@@ -1,0 +1,255 @@
+import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
+import { prepareBbioLimit } from './bbio-limit.js'
+import { authorDrawing, type Drawing } from './drawing.js'
+import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
+import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialDerived,
+  type CompactResidentialProvenance } from './method/authoring/compact-residential.js'
+import type { ResidentialComposedEvaluationRequest as Request, ResidentialUnsupportedReason as Reason }
+  from './method/authoring/residential-evaluation-types.js'
+import { authorResidentialBuilding, prepareResidentialBbio, requireScenario } from './method/authoring/residential-evaluation-house.js'
+import { prepareEvaluation, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
+import { isDhComparisonProfile, type ComfortProfile } from './method/simulation/dh-comparison.js'
+import { kilogramsPerKilogram } from './method/utils/units.js'
+import { HouseInputError, type InputIssue, invalid, issues, guarded, snapshot, requireKeys, rejectAuthoring } from './input.js'
+import { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
+
+export { HouseInputError, type InputIssue } from './input.js'
+
+function matchSite(site: House['site'], path: 'site' | 'building.location', climate: Climate) {
+  weatherFor(climate)
+  if (!site || typeof site !== 'object') invalid(path, 'Declare the site including a time zone.')
+  let expected
+  try {
+    expected = climateZoneFor(site.department)
+  } catch (error) {
+    if (error instanceof RangeError) invalid(path + '.department', error.message, error)
+    throw error
+  }
+  if (site.climateZone !== expected) {
+    invalid(path + '.climateZone', 'Department ' + site.department + ' is in ' + expected + ' under Chapter IV.')
+  }
+  try {
+    assertClimateLocation(climate, siteOf({ site }))
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) invalid(path, error.message, error)
+    throw error
+  }
+}
+
+const bioclimaticKeys = ['id', 'building', 'bbio', 'assumptions'] satisfies (keyof BioclimaticDeclaration)[]
+const declarationKeys = [...bioclimaticKeys, 'permitDepositDate', 'actualEquipment', 'scenario', 'installation',
+  'cep', 'limits'] satisfies (keyof StudyDeclaration)[]
+
+// A JS caller can reuse a bay object at two positions. Give each occurrence
+// the same identity it would have after reading a plain JSON declaration.
+function distinguishWindows(input: Pick<StudyDeclaration, 'building'>) {
+  const windows = input.building?.envelope?.windows
+  if (Array.isArray(windows) && new Set(windows).size !== windows.length) {
+    input.building.envelope.windows = windows.map(bay => structuredClone(bay))
+  }
+}
+
+export type Admission =
+  | { readonly status: 'ready' }
+  | { readonly status: 'unsupported', readonly issues: readonly InputIssue[] }
+  | { readonly status: 'execution_error', readonly message: string }
+
+type Mode = 'bbio' | 'dh' | 'thc'
+
+export interface Study {
+  readonly id: string
+  readonly kind: 'house' | 'bioclimatic'
+  readonly climate: Climate
+  /** Admission at the weather and equipment boundary. Some checks require an actual simulation. */
+  readonly preflight: Readonly<Record<Mode, Admission>>
+  /** Available when geometry was authored by this library. */
+  readonly derived?: CompactResidentialDerived
+  readonly provenance?: CompactResidentialProvenance
+}
+
+interface HousePlan {
+  kind: 'house'
+  request: Request
+  plan: EvaluationPlan
+}
+
+interface BioclimaticPlan {
+  kind: 'bioclimatic'
+  input: BioclimaticDeclaration
+  prepared: ReturnType<typeof prepareResidentialBbio>
+  ceiling?: ReturnType<typeof prepareBbioLimit>
+}
+
+const plans = new WeakMap<Study, HousePlan | BioclimaticPlan>()
+
+/** @internal Public observations never expose the prepared engine state. */
+export function planOf(study: Study) {
+  const plan = plans.get(study)
+  if (plan === undefined) throw new TypeError('Expected a compiled study. Recompile a saved declaration with its climate.')
+  return plan
+}
+
+function admission(stage: { issues?: readonly Reason[], error?: unknown }, climate: Climate, mode: Mode): Admission {
+  if (stage.issues !== undefined) return { status: 'unsupported', issues: issues(stage.issues) }
+  if ('error' in stage) return { status: 'execution_error', message: String(stage.error) }
+  if (!climate.available[mode]) return { status: 'unsupported', issues: [{
+    path: 'weather.' + mode, code: 'MISSING_INPUT',
+    message: mode === 'bbio' ? 'Provide a complete Th-BC year.' :
+      'Provide a complete ' + (mode === 'dh' ? 'Th-D' : 'Th-BC') + ' year with hourly cold-water temperatures.'
+  }] }
+  return { status: 'ready' }
+}
+
+function prepareHouse(request: Request, climate: Climate,
+  information?: { derived: CompactResidentialDerived, provenance: CompactResidentialProvenance }): Study {
+  requireScenario(request)
+  const plan = prepareEvaluation(request)
+  plan.getBuilding()
+  const study: Study = Object.freeze({
+    kind: 'house', id: request.id, climate,
+    preflight: Object.freeze({
+      bbio: admission(plan.bbio, climate, 'bbio'), dh: admission(plan.dh, climate, 'dh'),
+      thc: admission(plan.thc, climate, 'thc')
+    }),
+    ...structuredClone(information)
+  })
+  plans.set(study, { kind: 'house', request, plan })
+  return study
+}
+
+/** Choose a compact or drawn building, with or without installed equipment. */
+export type DesignInput = House | Drawing | Shell | ShellDrawing
+
+/** Discriminate a design before compilation. This does not validate its fields. */
+export function isShell(input: DesignInput): input is Shell | ShellDrawing {
+  return input !== null && typeof input === 'object' &&
+    (Object.hasOwn(input, 'bbioInitial') || Object.hasOwn(input, 'wetRooms'))
+}
+
+/** Author the building and place any devices once. The result can be simulated repeatedly. */
+export function compile(input: DesignInput, climate: Climate): Study {
+  return guarded(() => {
+    const house = snapshot(input, 'house')
+    if (isShell(house)) return compileShell(house, climate)
+    matchSite(house.site, 'site', climate)
+    const { bbioHumidity, ...construction } = house
+    if (!bbioHumidity || !Number.isFinite(bbioHumidity.kgPerKg) || bbioHumidity.kgPerKg < 0 ||
+      typeof bbioHumidity.source !== 'string' || !bbioHumidity.source.trim()) {
+      invalid('bbioHumidity', 'Declare a nonnegative humidity ratio in kg/kg and its source.')
+    }
+    requireKeys(bbioHumidity, ['kgPerKg', 'source'], 'bbioHumidity')
+    if ('physicalHouse' in house || ('house' in house && 'geometry' in house)) {
+      invalid('house', 'Choose exactly one drawing or compact geometry.')
+    }
+    const weather = weatherFor(climate)
+    const authored = 'house' in house ? authorDrawing(house, weather)
+      : authorCompactResidential(construction as CompactResidentialInput, weather)
+    if (authored.status === 'invalid') rejectAuthoring(authored.reasons)
+    const { request, derived, provenance } = authored
+    const group = request.building.zones[0]?.groups[0]
+    if (group === undefined || request.bbio === undefined) throw new Error('Authored house is missing its Th-B group.')
+    request.bbio.initialHumidity = [{ groupId: group.id, endHour: 0, humidity: kilogramsPerKilogram(bbioHumidity.kgPerKg) }]
+    request.assumptions.push({
+      inputPath: 'bbio.initialHumidity[0].humidity', basis: 'CALLER_ASSUMPTION',
+      description: 'Initial humidity ratio in kg of water per kg of dry air', source: bbioHumidity.source
+    })
+    return prepareHouse(request, climate, { derived, provenance })
+  })
+}
+
+export type Compilation = { status: 'compiled', model: Study } | { status: 'invalid', issues: readonly InputIssue[] }
+
+/** For forms and batch importers. Computational errors still propagate. */
+export function tryCompile(input: DesignInput, climate: Climate): Compilation {
+  try {
+    return { status: 'compiled', model: compile(input, climate) }
+  } catch (error) {
+    if (error instanceof HouseInputError) return { status: 'invalid', issues: error.issues }
+    throw error
+  }
+}
+
+/**
+ * Change only the summer calculation. The weather, physical declarations and
+ * installation are identical. Cep and Cep,nr reuse the selected DH year.
+ * Export the resulting declaration to retain that choice across processes.
+ */
+export function withComfortProfile(study: Study, profile: ComfortProfile): Study {
+  const state = planOf(study)
+  if (state.kind !== 'house') throw new TypeError('A comfort comparison requires an installed house.')
+  if (profile !== 'published' && !isDhComparisonProfile(profile)) {
+    invalid('installation.house.dh.comfortProfile', 'Unrecognised comfort profile.')
+  }
+  const request = structuredClone(state.request)
+  const dh = request.installation?.house?.dh
+  if (dh === null || typeof dh !== 'object' || Array.isArray(dh)) {
+    invalid('installation.house.dh', 'This study requires a Th-D installation object.')
+  }
+  const { comfortProfile: prior, ...unchanged } = dh
+  void prior
+  const installation = { ...request.installation, house: { ...request.installation.house,
+    dh: profile === 'published' ? unchanged : { ...unchanged, comfortProfile: profile }
+  } }
+  const information = study.derived === undefined || study.provenance === undefined
+    ? undefined : { derived: study.derived, provenance: study.provenance }
+  return guarded(() => prepareHouse({ ...request, installation }, study.climate, information))
+}
+
+/** A detached declaration for JSON export, editing or reuse with compileDeclaration. */
+export function declaration(model: Study): StudyDeclaration {
+  const state = planOf(model)
+  if (state.kind !== 'house') throw new TypeError('Use bioclimaticDeclaration for a Th-B-only study.')
+  const { requestedIndicators, ...input } = state.request
+  void requestedIndicators
+  return structuredClone(input) as unknown as StudyDeclaration
+}
+
+/** Advanced input with explicit service bindings, per-mode starts and envelope inventories. */
+export function compileDeclaration(input: StudyDeclaration, climate: Climate): Study {
+  return guarded(() => {
+    const captured = snapshot(input, 'declaration')
+    requireKeys(captured, declarationKeys)
+    distinguishWindows(captured)
+    matchSite(captured.building?.location, 'building.location', climate)
+    return prepareHouse({ ...captured, requestedIndicators: [] } as unknown as Request, climate)
+  })
+}
+
+export function bioclimaticDeclaration(model: Study): BioclimaticDeclaration {
+  const state = planOf(model)
+  if (state.kind === 'bioclimatic') return structuredClone(state.input)
+  const { id, building, assumptions, bbio } = declaration(model)
+  if (bbio === undefined) invalid('bbio', 'Study has no bioclimatic declaration.')
+  const used = assumptions.filter(item => /^(building|bbio|weather\.bbio)(\.|\[|$)/.test(item.inputPath))
+  return { id, building, assumptions: used, bbio }
+}
+
+/** A conventional envelope study has no installation. A dated Bbio ceiling is optional. */
+export function compileBioclimatic(input: BioclimaticDeclaration, climate: Climate): Study {
+  return guarded(() => {
+    const captured = snapshot(input, 'bioclimatic')
+    requireKeys(captured, [...bioclimaticKeys, 'bbioFiling'])
+    distinguishWindows(captured)
+    matchSite(captured.building?.location, 'building.location', climate)
+    if (typeof captured.id !== 'string' || !captured.id.trim()) invalid('id', 'Name this bioclimatic study.')
+    if (!Array.isArray(captured.assumptions) || captured.assumptions.some(item =>
+      !item || !['SOURCE_DECLARATION', 'CALLER_ASSUMPTION'].includes(item.basis) ||
+      [item.source, item.inputPath, item.description].some(value => typeof value !== 'string' || !value.trim()))) {
+      invalid('assumptions', 'Declare each assumption with its path, basis, source and description.')
+    }
+    const raw = captured as unknown as Pick<Request, 'building' | 'bbio'>
+    const prepared = prepareResidentialBbio(raw, () => authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio))
+    const noEquipment: Admission = { status: 'unsupported', issues: [{ code: 'MISSING_INPUT', path: 'installation',
+      message: 'A bioclimatic study has no installed equipment.' }] }
+    const study: Study = Object.freeze({ kind: 'bioclimatic', id: captured.id, climate,
+      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh: noEquipment, thc: noEquipment }) })
+    const ceiling = captured.bbioFiling === undefined ? {} : { ceiling: prepareBbioLimit(prepared.building, captured.bbioFiling) }
+    plans.set(study, { kind: 'bioclimatic', input: captured, prepared, ...ceiling })
+    return study
+  })
+}
+
+/** Prepare an annual Th-B study directly from a house shell or dimensioned drawing. */
+export function compileShell(input: Shell | ShellDrawing, climate: Climate): Study {
+  return compileBioclimatic(authorBioclimatic(input), climate)
+}

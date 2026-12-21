@@ -1,0 +1,90 @@
+// Compile as a client against the built package's public declarations only.
+import {
+  withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
+  type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleCombi, exampleGasWater, compileShell, authorBioclimatic,
+  exampleHouse, exampleFloorCooling, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
+  exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
+  prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
+  checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour,
+  declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
+  distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
+  type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
+} from 'libthbce2020'
+
+export async function inspectComfort(study: Study, profile: ComfortProfile) {
+  const report = await simulate(withComfortProfile(study, profile), { indicators: ['dh'], hours: [4000] })
+  if (report.dh?.status !== 'computed' || !report.hours) return
+  const basis: DhCalculationBasis = report.dh.detail.calculationBasis
+  const selected: ComfortProfile | undefined = comfortProfileOf(report)
+  return { profile: basis.profile, selected, solar: report.hours.comfort[0]?.solar.opaqueSolarW,
+    tank: report.hours.comfort[0]?.heatPumpWaterHeater?.ambientC }
+}
+
+export function heating(point: HeatingPoint): AirWaterHeatingResult {
+  const product: AirWaterHeatingProduct = exampleHouse('air-water').installation.hp.heating
+  // @ts-expect-error An isolated operating point has no installed emitter to resolve.
+  const emitter: AirWaterHeatingProduct['compressor']['emitterTypology'] = { kind: 'SOURCE_HEATING_EMITTER_TYPOLOGY' }
+  void emitter
+  return prepareAirWaterHeating(product).step(point)
+}
+
+export function readShell(input: Shell | ShellDrawing) {
+  const climate = teachingClimate(siteOf(input))
+  const expanded: BioclimaticDeclaration = authorBioclimatic(input)
+  const model: Study = compileShell(input, climate)
+  return { expanded, model }
+}
+
+export async function inspect() {
+  const compact: Shell = exampleShell()
+  compact.envelope.wall.uValue = 0.15
+  const filing: BbioFiling = { applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4',
+    permitDepositDate: '2025-01-03', finishedAtticFloorAreaBelow1p8: 0 }
+  compact.bbioFiling = filing
+  readShell(compact)
+  compile(compact, teachingClimate(siteOf(compact)))
+  const example = exampleHouse('electric')
+  example.envelope.wall.uValue = 0.15
+  const site: Climate = teachingClimate(siteOf(example))
+  const designs: Array<House | Drawing> = [example, exampleHouse('air-air'), exampleHouse('pellet'),
+    exampleHouse('gas'), exampleHouse('electric-pv'), exampleHouse('double-flow'), exampleHouse('air-water'),
+    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleCombi(), exampleGasWater(), exampleVariableFlow()]
+  const studies: Study[] = designs.map(d => compile(d, site))
+  const first = studies[0]!
+  const full: StudyDeclaration = declaration(first)
+  const shell: BioclimaticDeclaration = bioclimaticDeclaration(first)
+  const options = { indicators: ['bbio', 'dh', 'finalEnergy', 'cep', 'cepNr'], hours: [0, 7], ledger: true, heatBudget: true } satisfies SimulationOptions
+  const report: Report = await simulate(compileDeclaration(full, site), options)
+  const month: MonthlyComfort | undefined = report.months[0]?.comfort
+  const peak: number | undefined = month?.peak?.hour
+  const airWater: AirWaterHeatingHour | undefined = report.hours.energy[0]?.airWater
+  const gasC: GasWaterHeaterHour | undefined = report.hours.energy[0]?.gasWaterHeater
+  const gasD: GasWaterHeaterHour | undefined = report.hours.comfort[0]?.gasWaterHeater
+  const storage: StorageHour | undefined = report.hours.energy[0]?.storage
+  const next = await simulate(compileBioclimatic(shell, site))
+  const delta: number | undefined = compare(report, next).changes.bbio?.delta
+  const distance: number | undefined = distancesToMaxima(report).cep?.headroom
+  const group = report.hours.bbio[0]?.groups[0]
+  const comfortBay: ComfortBayHour | undefined = report.hours.comfort[0]?.bays[0]
+  const bay: BbioBayHour | undefined = group?.bays[0]
+  const budget: HeatBudget | undefined = report.heatBudget
+  const comparison = studyDesigns({ label: 'Electric', input: example }, [{ label: 'Roller', input: exampleShading() }], site)
+  for await (const choice of comparison) {
+    if (choice.kind !== 'invalid') checkLimits(choice.report)
+  }
+  if (group?.replay === 'kernel') prepare(group.model).step(group, group.inputs)
+  if (report.bbio?.status === 'computed') {
+    const unit: 'points' = report.bbio.unit
+    const points: number = report.bbio.value
+    if (points > 0 && unit === 'points') explain(report, 'bbio')
+  } else if (report.bbio?.status === 'unsupported') {
+    report.bbio.reasons.map(reason => reason.inputPaths)
+  }
+  const input = tryCompile(example, site)
+  if (input.status === 'invalid') return input.issues.map(issue => issue.path)
+  const collective = exampleCollective()
+  const building = exampleBbioParts()
+  const annual = await simulate(compileBioclimatic(collective, teachingClimate(siteOf(collective))))
+  const parts = await simulateBbioParts(building, teachingClimate(siteOf(building.parts[0]!.declaration)))
+  return { delta, distance, annual, parts, bay, comfortBay, budget, storage, airWater, gasC, gasD, peak }
+}

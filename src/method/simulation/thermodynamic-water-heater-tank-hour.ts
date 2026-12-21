@@ -1,0 +1,238 @@
+/**
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063 / AMB-062: one owned, indoor, exterior-air
+ * thermodynamic water heater (CET), explicit type0 or type1 tank, in Th-C or Th-D.
+ * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
+ * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
+ */
+import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
+import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
+import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
+  resolveEcsHeatedPipeLength, type EcsHeatedLengthContext, type DhStorageSecondaryDistributionDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
+  type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
+  type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
+  wattsPerKelvin } from '../utils/units.js';
+
+/**
+ * AMB-063 decision D: the 2012 Eq1497 conventional UAhx(Vtot) = 6·Vtot W/K (Vtot in litres,
+ * unclamped), or option B, an attributable product condenser UA that overrides it.
+ */
+export type ThermodynamicWaterHeaterCondenserCorrection =
+  | { readonly kind: 'AMB_063_CONVENTIONAL_UAHX' }
+  | { readonly kind: 'DECLARED_PRODUCT_UA'; readonly status: 'CERTIFIED' | 'JUSTIFIED';
+      readonly transferCoefficient: WattsPerKelvin; readonly source: string };
+
+interface ThermodynamicWaterHeaterSystemBase {
+  readonly kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
+  readonly assemblyId: string;
+  readonly emitter: DhMiEcsDemandEmitter;
+  readonly secondary: DhStorageSecondaryDistributionDeclaration;
+  readonly generator: ThermodynamicWaterHeaterGenerator;
+  readonly location: 'HEATED_VOLUME';
+  readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
+}
+
+/** REQ-095 / AMB-066: neither an existing element nor contradictory duplicate operands may be ignored. */
+export type ThermodynamicWaterHeaterBaseOnlySystem = ThermodynamicWaterHeaterSystemBase & {
+  readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 0 }>; readonly backup: 'NONE';
+};
+export type ThermodynamicWaterHeaterIntegratedBackupSystem = ThermodynamicWaterHeaterSystemBase & {
+  readonly tank: Extract<ThermodynamicWaterHeaterStorageSystem, { productionType: 1 }>;
+  readonly backup: IntegratedTankJouleBackup;
+};
+export type ThermodynamicWaterHeaterSystem = ThermodynamicWaterHeaterBaseOnlySystem | ThermodynamicWaterHeaterIntegratedBackupSystem;
+
+/** Table 292 production type belongs to the tank. The assembly must not override its inputs. */
+export function extraThermodynamicWaterHeaterField(system: object): string | undefined {
+  const allowed: readonly (keyof ThermodynamicWaterHeaterSystem)[] = [
+    'kind', 'assemblyId', 'emitter', 'secondary', 'tank', 'generator', 'location', 'backup', 'condenserCorrection'
+  ];
+  return Object.keys(system).find(key => !allowed.some(field => field === key));
+}
+
+/** Canonical declared backup operands; fixed ordering also accepts an equivalent JSON key order. */
+function backupOperands(value: IntegratedTankJouleBackup): string {
+  return JSON.stringify([value.kind, value.generatorId, value.nominalPowerW, value.identicalGenerators,
+    value.zone, value.sensorZone, value.relativeHeight, value.programming, value.hysteresis.status,
+    value.hysteresis.status === 'ENTERED' ? value.hysteresis.kelvin : null,
+    value.heatedFraction.status, value.heatedFraction.status === 'ENTERED' ? value.heatedFraction.fraction : null,
+    value.source, value.basis]);
+}
+
+export interface ThermodynamicWaterHeaterHourInput {
+  readonly endHour: number;
+  readonly previous: IndirectHpStorageCheckpoint;
+  readonly coldWaterBasis: 'SITE_CORRECTED';
+  readonly coldWater: DhEcsColdWaterHour;
+  readonly meanAirTemperature: Kelvin;
+  /** ✅ Eq1406 θamont(h) = θext(h) of the running mode's weather. */
+  readonly outdoorAirC: Celsius;
+}
+
+/** ✅ Eq1949 ECS-only setpoint. */
+export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
+/** ✅ §8.17.3.5.8 indoor zero-service temperature in Th-C (REQ-076), extended to Th-D by AMB-062. */
+export const THERMODYNAMIC_WATER_HEATER_AMBIENT_C = 23;
+/** 🔧 Th-D comparison only. Matched 2025.E1.0.0 cases support a 20 °C equivalent
+ * tank ambient for Eq1771. The 20 °C in §9.22.3.2.2 applies to IdCET testing only. */
+const TH_D_CET_COMPARISON_AMBIENT_C = 20;
+/** 🔧 AMB-063: 2012 Eq1497 slope, 1200 W/K at 200 L through 12000 W/K at 2000 L (intercept 0). */
+export const AMB063_UAHX_W_PER_K_PER_LITRE = 6;
+const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
+
+function finite(value: number, name: string): number {
+  if (!Number.isFinite(value)) throw new Error(`Thermodynamic water heater ${name} must be finite.`);
+  return value;
+}
+
+/** AMB-063: resolve the condenser UA once; the result records which branch was used. */
+export function resolveThermodynamicWaterHeaterCondenser(system: Pick<ThermodynamicWaterHeaterSystem,
+  'condenserCorrection' | 'tank'>) {
+  const correction = system.condenserCorrection;
+  if (correction?.kind === 'AMB_063_CONVENTIONAL_UAHX') {
+    const litres = finite(system.tank.volume, 'tank litres');
+    if (litres <= 0) throw new Error('Thermodynamic water heater AMB-063 UAhx requires a positive tank volume.');
+    return Object.freeze({ kind: correction.kind, transferCoefficient: wattsPerKelvin(AMB063_UAHX_W_PER_K_PER_LITRE * litres),
+      source: 'AMB-063 option D: Th-BCE 2012 Eqs1496–1497 UAhx = 6·Vtot W/K (Vtot in litres, unclamped)' as const });
+  }
+  if (correction?.kind === 'DECLARED_PRODUCT_UA') {
+    if ((correction.status !== 'CERTIFIED' && correction.status !== 'JUSTIFIED') ||
+        typeof correction.source !== 'string' || !correction.source.trim() ||
+        !Number.isFinite(correction.transferCoefficient) || correction.transferCoefficient <= 0) {
+      throw new Error('Thermodynamic water heater declared condenser UA requires CERTIFIED/JUSTIFIED status, a named source and a positive W/K value.');
+    }
+    // 🔧 §§9.11–9.14 print no status rule for an exchanger/condenser UA, so a JUSTIFIED value is used as
+    // attributed, without the ×1,1 of Eq1768-style penalties; this is optimistic versus a penalised UA.
+    return Object.freeze({ kind: correction.kind, status: correction.status,
+      transferCoefficient: wattsPerKelvin(correction.transferCoefficient), source: correction.source });
+  }
+  throw new Error('Thermodynamic water heater requires an explicit condenserCorrection: AMB_063_CONVENTIONAL_UAHX or an attributable DECLARED_PRODUCT_UA; a zero correction is not admitted (AMB-063 option A rejected).');
+}
+
+export function prepareThermodynamicWaterHeaterHour(
+  system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
+  context?: EcsHeatedLengthContext, comparisonVersion?: '2025.E1.0.0',
+) {
+  if (mode !== 'TH_C' && mode !== 'TH_D') {
+    throw new Error('Thermodynamic water heater requires TH_C or TH_D mode.');
+  }
+  const compareAmbient = comparisonVersion === '2025.E1.0.0';
+  if (comparisonVersion !== undefined && (!compareAmbient || mode !== 'TH_D')) {
+    throw new Error('CET tank ambient comparison requires TH_D mode and version 2025.E1.0.0.');
+  }
+  if (!system || system.kind !== 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
+    throw new Error('Thermodynamic water heater requires one explicit separate exterior-air CET assembly.');
+  }
+  if (system.location !== 'HEATED_VOLUME') {
+    throw new Error('Thermodynamic water heater is admitted only inside the heated volume.');
+  }
+  if (system.tank?.productionType === 0) {
+    if (system.backup !== 'NONE' || system.tank.backup !== 'NONE')
+      throw new Error('REQ-095 / AMB-066: type0 CET must attest backup NONE on both assembly and tank.');
+  } else if (system.tank?.productionType === 1) {
+    if (system.backup === 'NONE') throw new Error('REQ-095 / AMB-066: type1 CET requires its complete installed backup on both assembly and tank.');
+    if (!system.generator || typeof system.generator.generatorId !== 'string')
+      throw new Error('REQ-095: type1 CET requires its explicitly identified base generator.');
+    const assemblyBackup = prepareIntegratedTankJouleBackup(system.backup, system.generator.generatorId);
+    const tankBackup = prepareIntegratedTankJouleBackup(system.tank.backup, system.generator.generatorId);
+    if (backupOperands(assemblyBackup) !== backupOperands(tankBackup))
+      throw new Error('REQ-095: assembly and tank integrated-Joule backup declarations must match.');
+  } else throw new Error('REQ-095 / AMB-066: CET requires an explicit type0 or type1 storage declaration.');
+  const extra = extraThermodynamicWaterHeaterField(system);
+  if (extra !== undefined) throw new Error(`CET assembly.${extra} is not declarable.`);
+  if (typeof system.assemblyId !== 'string' || !system.assemblyId.trim()) {
+    throw new Error('Thermodynamic water heater requires assemblyId.');
+  }
+  const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
+  const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
+  const emitter = prepareDhMiEcsDemand(system.emitter);
+  const lengthResolution = resolveEcsHeatedPipeLength(system.secondary, context, system.emitter);
+  const secondary = Object.freeze(lengthResolution.secondary);
+  if (tank.assemblyId !== system.assemblyId || tank.generatorId !== generator.generatorId ||
+      tank.generationId !== generator.generationId || tank.groupId !== generator.groupId ||
+      !secondary || secondary.kind !== 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS' ||
+      secondary.storageAssemblyId !== system.assemblyId || secondary.networkId !== emitter.secondaryNetworkId ||
+      secondary.groupId !== tank.groupId || emitter.groupId !== tank.groupId ||
+      emitter.generationId !== tank.generationId) {
+    throw new Error('Thermodynamic water heater emitter, secondary, tank and generator need matching owned installation.');
+  }
+  if (!Number.isFinite(secondary.distributionTemperature) ||
+      secondary.distributionTemperature > THERMODYNAMIC_WATER_HEATER_SETPOINT_C) {
+    throw new Error('Thermodynamic water heater secondary departure cannot exceed its fixed 55°C ECS setpoint.');
+  }
+  if (system.tank.maximumTemperature < celsiusToKelvin(celsius(FIRST_WATER_C))) {
+    throw new Error('Thermodynamic water heater product maximum cannot be below the prescribed 50°C initial water.');
+  }
+  const condenser = resolveThermodynamicWaterHeaterCondenser(system);
+  const ambient = celsiusToKelvin(celsius(compareAmbient ? TH_D_CET_COMPARISON_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C));
+  const setpoint = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_SETPOINT_C));
+  const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,
+    generationId: tank.generationId, generatorId: tank.generatorId });
+
+  /** AMB-062 / DEC-005 named start tuple, as for the direct-Joule tank. */
+  const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(ambient);
+
+  const evaluate = (input: ThermodynamicWaterHeaterHourInput) => {
+    if (!input || input.coldWaterBasis !== 'SITE_CORRECTED' || input.coldWater?.endHour !== input.endHour) {
+      throw new Error('Thermodynamic water heater requires an actual site-corrected water hour.');
+    }
+    const previous = input.previous;
+    const demand = emitter.evaluate({ groupId: tank.groupId, emitterId: emitter.emitterId,
+      endHour: input.endHour, coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater });
+    const drawOccurred = demand.energyDemand > 0;
+    if (typeof previous?.previousDrawOccurred !== 'boolean') {
+      throw new Error('Thermodynamic water heater requires the previous draw occurrence in its checkpoint.');
+    }
+    const secondaryHour = calculateDhStorageSecondaryDistributionHour(secondary, {
+      hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
+      drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
+    });
+    const freshDraw = finite(demand.energyDemand + secondaryHour.pipeLoss, 'fresh draw including secondary');
+    const plan = tank.planHour({ ...owner, endHour: input.endHour, previous, ambient,
+      enteringWater: celsiusToKelvin(celsius(input.coldWater.temperature)),
+      downstreamTarget: celsiusToKelvin(celsius(secondary.distributionTemperature)),
+      drawOccurred, freshDrawRequest: wattHours(freshDraw) });
+    // REQ-081 (🔧 reading of §9.14 « autorisé à fonctionner »): the base is called in every
+    // programmed hour (f_p = 1) of its ALL_YEAR operation, even without activation.
+    const called = plan.controller.programmingEligible;
+    const machine = calculateThermodynamicWaterHeaterHour(generator, { generatorId: generator.generatorId,
+      generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
+      storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
+      exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
+      condenserTransferCoefficient: condenser.transferCoefficient });
+    const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
+    // ✅ §9.14.3.2.4 Eq1960: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
+    if (tankHour.belowSetpointHours > 168) {
+      throw new Error('Thermodynamic water heater tank stayed below its 55°C setpoint for more than 168 consecutive hours.');
+    }
+    const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({
+      convective: watts(finite(tankHour.recoveredForNextHour.convective + secondaryHour.recoveredForNextHour.convective, 'convective recovery')),
+      radiative: watts(finite(tankHour.recoveredForNextHour.radiative + secondaryHour.recoveredForNextHour.radiative, 'radiative recovery')) });
+    return Object.freeze({ ...owner, endHour: input.endHour, ambient, demand, secondary: secondaryHour,
+      plan, controller: Object.freeze({ ...plan.controller, called, chargeRequest: plan.currentControllerChargeRequest }),
+      machine, tank: tankHour, checkpoint: tankHour.checkpoint, recoveredForNextHour,
+      reportAlert: tankHour.reportAlert, setpointReached: tankHour.checkpoint.temperatures[3] >= setpoint,
+      service: Object.freeze({ drawFresh: wattHours(freshDraw), drawRequestedIncludingCarry: plan.drawRequestIncludingCarry,
+        drawDelivered: plan.deliveredDrawEnergy, drawCarry: plan.unservedDrawEnergy,
+        ecsControllerChargeRequest: tankHour.integratedBackup === undefined ? plan.currentControllerChargeRequest
+          : wattHours(plan.currentControllerChargeRequest + tankHour.integratedBackup.requestedEnergy),
+        ecsSuppliedCharge: tankHour.integratedBackup === undefined ? machine.suppliedEnergy
+          : wattHours(machine.suppliedEnergy + tankHour.integratedBackup.suppliedEnergy),
+        ecsUnservedChargeDiagnostic: tankHour.integratedBackup === undefined ? machine.remainingEnergy
+          : wattHours(machine.remainingEnergy + tankHour.integratedBackup.remainingEnergy) }) });
+  };
+  return Object.freeze({ ...owner,
+    ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
+    preparedSecondary: secondary,
+    emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
+    standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
+    ambientConvention: compareAmbient ? '2025.E1.0.0:TH_D_ECS_ONLY_INDOOR_20C' as const
+      : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
+    controllerConvention: 'AMB-062:DEC-005_PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
+    idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
+    condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'
+      ? 'AMB-063:THETA_B_MOY_ECH_PLUS_CAPPED_REQUEST_OVER_6_VTOT' as const
+      : 'AMB-063:OPTION_B_DECLARED_PRODUCT_CONDENSER_UA' as const });
+}

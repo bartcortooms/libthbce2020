@@ -1,0 +1,57 @@
+# A heated floor and a separate split cooler
+
+The [synthetic example](../src/floor-cooling.ts) has two machines. An air/water heat pump heats the ground slab and charges a 200 L cylinder. A cooling-only air/air split serves the same 76 m² dwelling. Water circulates in the slab for **heating only**.
+
+## What changes when you add air conditioning?
+
+Run two copies on the same teaching climate. The second keeps the heated floor, hot water and ventilation but removes the split from both the installation and the inventory.
+
+```js
+import { compile, exampleFloorCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const cooled = exampleFloorCooling()
+const passive = exampleFloorCooling()
+delete passive.installation.cooling
+if (passive.scenario.kind === 'REFERENCE_EQUIPMENT') {
+  passive.scenario.actualEquipment.cooling = 'NONE'
+}
+
+const weather = teachingClimate(siteOf(cooled))
+for (const house of [cooled, passive]) {
+  const report = await simulate(compile(house, weather), { indicators: ['dh', 'finalEnergy', 'cep'] })
+  if (report.dh?.status === 'computed' && report.finalEnergy?.status === 'computed' && report.cep?.status === 'computed') {
+    console.log({
+      splitInstalled: report.dh.detail.coolingContext.actual.isCooled,
+      degreeHours: report.dh.value,
+      coolingKWh: report.finalEnergy.detail.annual.electricity.consumed.cooling / 1000,
+      coolingAllowanceKWhPerM2: report.cep.detail.coolingForfait.finalKwhPerM2,
+      cep: report.cep.value
+    })
+  }
+}
+```
+
+Expect the same **DH**. Th-D disables installed cooling to study summer discomfort. In Th-C the split draws electricity when called and may consume standby power. For **Cep**, the cooled dwelling uses that electricity and has no conventional cooling allowance. The uncooled dwelling may receive an allowance depending on its DH. A change in the annual heating or hot-water total can come from changed room temperatures, window operation or controls.
+
+## Two calculations to check
+
+The floor has a 35 °C design supply and a 5 K drop, so its design mean water temperature is 32.5 °C. Its assumed thermal resistance from the emitting plane towards the room is 0.25 m²·K/W. Multiply this by the compiled `model.derived.slabUe` to get its back-loss fraction. For an hour with 1,000 Wh of useful heating, the emitter requests `1000 / (1 - 0.25 * model.derived.slabUe)` Wh before pipe losses.
+
+The split has a declared **3 kW nominal** rating. Its assumed electrical input is 1,200 W at the 35 °C outdoor / 27 °C indoor pivot. With the chosen conventional performance data, the pivot EER is 0.8 × 2.7 = 2.16. This gives **2,592 W** of full-load cooling at those temperatures. The hourly model uses the performance matrix and part-load calculation. The nominal rating is a separate generator allocation input.
+
+## Scope and method
+
+These are educational assumptions. The declaration requires an independent non-ducted split, full-area coverage, an integrated heating slab, a type-1 heating circuit and a uniform seasonal network connection choice. This combination excludes ceiling fans. A reversible floor sharing one machine across all three services requires its own cooling circuit, performance and changeover model. This example cannot represent that installation.
+
+The source is the arrêté du 4 août 2021, Annexe III, except where indicated.
+
+| Question | Source and implementation |
+| --- | --- |
+| Why separate circuits? | §8.7.1 associates each single-function emitter with its own distribution. The floor keeps its hydraulic heating circuit. The split uses a fictitious lossless cooling network under §8.7.3.3.1. |
+| How is the slab treated? | Annexe IV, Table 62, note on integrated heating floors, specifies the upward surface resistance. Annexe III §8.1.3.1.5 Eq. 796 and §8.1.3.7 Eq. 811 account for back losses. |
+| Can both emitters run? | §8.1.3.3.2 selects a single equivalent emitter at each step, with heating priority when both criteria hold. The multi-mode priority rules in §8.23.3.7 apply within one generator. The independent split uses none of the heat pump's cylinder charging time. |
+| Does the tank enter cooling mode? | §8.4.3 Eqs. 840–842 assign cooling to the split. The heat pump's generation has no cooling authorisation. Under §8.17.3.5.8 the example's indoor tank ambient is 20 °C during heat-pump heating authorisation and 23 °C otherwise. |
+| How is split power calculated? | §8.17.3.7.2 Eqs. 1018–1019 specify the nominal allocation input. §§8.23.3.5.2 and 8.23.3.3.1.2 give the air/air pivot and conventional correction. §8.23.3.7.2 Eq. 1291 gives the full-load cooling power. |
+| Why do DH and Cep differ? | §13.5.3.1 disables the cooler in Th-D. §13.3.3 excludes the allowance when the group is already cooled. |
+
+The [connected simulation](../src/method/simulation/residential-thc-shared-hour.ts) retains three engineering interpretations. Physical manual opening is suppressed during effective cooling authorisation. No separate latent load is modelled on the split without local fans. The Th-D heating season uses ungated generator-entry demand including hydraulic losses. These choices and the example results have no claim to official validation.

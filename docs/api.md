@@ -1,0 +1,106 @@
+# From a declaration to an annual study
+
+The ES module entry point is `libthbce2020`. It accepts data, has no filesystem or network dependency, and can run inside a web worker. The [command-line front end](../bin/study.js) and [browser worker](../examples/studio-worker.js) use the same public functions.
+
+## Choose a starting point
+
+| Input | Prepare | Use |
+| --- | --- | --- |
+| `Shell` or `ShellDrawing` | `compile(shell, climate)` | [Compact or drawn Th-B study](shell.md) without a list of installed products |
+| `House` | `compile(house, climate)` | A compact geometry, materials and one installed system |
+| `Drawing` | `compile(drawing, climate)` | Physical levels, polygons, bays, adjacencies, junctions and products |
+| `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
+| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date |
+| `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent residential and office parts](parts.md) with one zone inventory and separate reference areas |
+| `Envelope` | `compileEnvelope(envelope)` | A separate conductance experiment |
+| `AirWaterHeatingProduct` | `prepareAirWaterHeating(product)` | [Inspect a heat pump or replay the heating share of an hour](air-water-hour.md#try-one-operating-point) |
+| `Network` | `prepare(network)` | Step one group or inspect an hour without an annual run |
+
+A [teaching house](houses.md) or [drawing](drawing.md) supplies an explicit starting point for editing. All dimensions are in metres, areas in m², U-values in W/(m²·K), linear thermal bridge coefficients in W/(m·K), temperatures in °C and moisture ratios in kg/kg unless a field documents another unit. `climateZoneFor('18')` returns the zone in the metropolitan department table. Coordinates, altitude, time zone and material properties still belong to the author.
+
+```js
+import {
+  exampleHouse, siteOf, teachingClimate, compile, declaration, compileDeclaration,
+  bioclimaticDeclaration, compileBioclimatic, simulate, explainBalance
+} from 'libthbce2020'
+
+const input = exampleHouse('electric')
+const climate = teachingClimate(siteOf(input))
+const model = compile(input, climate)
+console.log(model.id, model.derived, model.preflight)
+
+const saved = JSON.stringify(declaration(model))
+const copy = compileDeclaration(JSON.parse(saved), climate)
+const shell = compileBioclimatic(bioclimaticDeclaration(copy), climate)
+const result = await simulate(shell, { hours: [12], ledger: true })
+if (result.bbio?.status === 'computed') {
+  console.log(explainBalance(result.hours.bbio[0].groups[0]))
+  console.table(result.hours.ledger)
+}
+```
+
+The study captures the declaration. Later edits to `input`, a returned report or an exported declaration do not change the prepared study. Save the original house with its construction assumptions for design changes. Save an expanded declaration for direct inspection of the bound components and per-mode thermal starts. Recompile exported JSON with the same weather preparation. The compiled study itself carries a private runtime plan and cannot be cloned into a worker.
+
+Change geometry, equipment or climate in the **input** and recompile. For example, an indirect storage tank outside the heated volume can use the first weather hour for its start. Reusing an expanded declaration under a different weather year can retain a start or a derived coefficient from the previous study.
+
+Use `withComfortProfile(model, '2025.E1.0.0')` to prepare a separate [Th-D comparison](comfort-comparison.md). Pass `'published'` to restore the usual method. Use `comfortProfileOf(report)` to read what was used, including for a Cep-only run. `studyDesigns` accepts a single `comfortProfile` for all installed designs. A bioclimatic model has no summer installation.
+
+## Request a calculation
+
+`simulate(model, options)` returns a promise. Each run has its own temperatures, histories, service stocks and diagnostics. Annual calculation is CPU work. Use a worker to keep a browser UI responsive.
+
+| Option | Effect |
+| --- | --- |
+| `indicators` | A nonempty unique array of `bbio`, `dh`, `finalEnergy`, `cep`, `cepNr`. The usual house run requests all five. A bioclimatic study requests only Bbio by default. |
+| `hours` | Array of unique UTC indices from 0 through 8759 or `'all'`. Selected rows are returned chronologically. Omit for a small annual and monthly result. |
+| `ledger` | When true, select explicit hours too. Returns signed, source-cited Th-B heat flows. All hours can produce hundreds of thousands of lines. |
+| `heatBudget` | Accumulate a [monthly and annual Th-B budget](budget.md) by source, including element-level attributions where available. No recorded hours required. |
+| `onProgress` | Synchronous callback with `{ mode, completed, total }` at the end of each UTC month. Mode is `bbio`, `dh` or `thc`. |
+
+Selecting one hour controls **recording**. The simulation still runs the complete year including seasonal histories and startup. Index 0 is the first weather interval, index 8759 the last. Legal time drives schedules and can differ from UTC. Each interval lasts one hour. The same number of watts integrated over an interval gives watt-hours.
+
+Cep and Cep,nr reuse the same Th-D and Th-C calculations. Requesting only Cep leaves the other annual keys absent. With hours requested, completed dependencies can still supply `hours.comfort` and `hours.energy`. No thermal year runs twice to obtain both primary measures.
+
+## Follow one result
+
+- A computed measure has `value`, `unit`, `detail`, `assumptionsUsed` and, for an installation, its service signature. `explain(report, 'cep')` returns the equation, displayed operands, notes and sources. It returns `undefined` for an unavailable result.
+- `months` has 12 entries. Th-B loads are absolute kWh. DH is °C·h. Th-C totals are kWh before and after the hourly allocation of local generation. When DH is reported, `month.comfort` includes the [monthly counts, peak excess and longest overheating spell](comfort.md#find-a-spell-of-overheating) even without recorded hours. A missing measure has no monthly values.
+- `hours.bbio` contains per-group powers, balances, controls and temperatures. Use [`replayBbio(group)`](replay.md) for all recorded groups, including isolated mass and signed exterior conductances. A replay verifies just the thermal step.
+- Each group's `bays` gives the [window-level observations](bays.md) for that hour, including transmitted solar power, inward re-emission, movable shading and opening where applicable.
+- `hours.comfort` exposes the [comfort threshold and operative temperatures](comfort.md) used for DH. Use [`bays`](bays.md#follow-the-same-window-in-th-d) on each selected hour to inspect solar gains, shutter closure and opening limits together. `explainComfort(row)` shows the contribution.
+- `hours.energy` exposes [equipment operation](energy.md). The optional [`storage`](storage.md) record describes four cylinder temperatures and the hourly heat balance. The `airWater` record gives the [radiator or floor circuit and the heat pump](air-water-hour.md) where applicable. Both records have columns in `--format hourly` CSV exports. Inapplicable cells are empty. The [heating need](heating-need.md) in `heatingNeed` separates room, floor loss and emitter demand in Wh at every time scale. The annual and monthly ledgers in `finalEnergy.detail.annual` and `finalEnergy.detail.monthly` keep Wh, indexed by carrier and use.
+- `hours.energy[i].gasWaterHeater` and `hours.comfort[i].gasWaterHeater` expose the [fuel split and delayed heat](gas-water.md#follow-one-draw-into-the-room) for a dedicated gas water heater in the two years. Read these fields in the API or JSON report.
+- `cep.detail.physicalFinal` and `cep.detail.regulatoryFinal` are normalized kWh/m²/year. Compare them to identify a flat-rate cooling addition. The carrier factors live in `detail.byCarrier`.
+- `climate` names the supplied years or the synthetic generator. `assumptions` includes the caller's source declarations and assumptions. `assumptionWarnings` identifies stale input paths. [Diagnostics](runtime.md) are bounded observations of the computation.
+
+## Compare two designs
+
+```js
+import { exampleHouse, teachingClimate, siteOf, compile, simulate, compare, distancesToMaxima } from 'libthbce2020'
+
+const base = exampleHouse('electric')
+const betterWall = structuredClone(base)
+betterWall.id = 'wall-015'
+betterWall.envelope.wall.uValue = 0.15
+betterWall.envelope.wall.source = 'Insulation sensitivity study'
+
+const climate = teachingClimate(siteOf(base))
+const before = await simulate(compile(base, climate))
+const after = await simulate(compile(betterWall, climate))
+const change = compare(before, after)
+console.table(change.changes)
+console.log(change.months[0].bbio?.heatingKWh, change.notes)
+console.log(distancesToMaxima(after))
+```
+
+A delta is the variant minus the reference. A zero reference yields a null percentage. Only measures computed on both sides have deltas. The notes flag differences in declared weather provenance, site, area, calculation method or edition. Identical source IDs alone cannot prove two local CSV files are identical.
+
+`distancesToMaxima` returns a signed `headroom` and an `above` flag. Bbio and DH compare the shortest decimal of the observation to the exact fraction for the ceiling. Cep and Cep,nr use raw numeric subtraction. Use `above` for the decision, since a rounded display can hide an excess. No global rating is inferred. Read the [edition guide](editions.md) before interpreting thresholds. [Study a shortlist](choices.md) with `studyDesigns` and use `checkLimits` to distinguish a complete comparison from missing values.
+
+## Handle bad or incomplete inputs
+
+Use `tryCompile(input, climate)` for a form. Its result has either `status: 'compiled'` and `model`, or `status: 'invalid'` and an array of issues with code, path and message. `compile` throws `HouseInputError` on these input issues. Unexpected programming errors propagate. Plain-data inputs exclude accessors, cycles, sparse arrays, explicit undefined values and non-finite numbers.
+
+`model.preflight` checks the building, installation placement and weather availability. A ready mode can still fail when an engine resolves more specific input conditions. An unsupported installation can leave Th-B available. Use a bioclimatic declaration to study a building for which equipment has yet to be selected.
+
+An indicator with `status: 'unsupported'` gives `reasons` and input paths. `execution_error` reports a calculation failure with name and message. Neither has a numeric value. The command line returns 2 if a requested result was unavailable and 1 if it could not prepare or run the request.

@@ -1,0 +1,78 @@
+import { weatherFor } from './climate.js'
+import { planOf, type Study } from './study.js'
+import { indicators, measures, type Indicator, type Report, type RawIndicators } from './report.js'
+import { record, type Recording } from './recording.js'
+import { evaluateComposedResidential } from './method/authoring/residential-composed-evaluation.js'
+import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
+import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
+import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
+import type { ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
+
+export const version = '0.2.0'
+
+export interface SimulationOptions extends Recording {
+  /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */
+  readonly indicators?: readonly Indicator[]
+}
+
+const names: Record<Indicator, ResidentialIndicator> = {
+  bbio: 'BBIO', dh: 'DH', finalEnergy: 'FINAL_ENERGY', cep: 'CEP', cepNr: 'CEP_NR'
+}
+
+function selection(study: Study, input: SimulationOptions['indicators']): readonly Indicator[] {
+  if (input === undefined) return study.kind === 'house' ? indicators : ['bbio']
+  if (!Array.isArray(input) || !input.length || new Set(input).size !== input.length ||
+    [...input].some(key => !indicators.includes(key))) {
+    throw new TypeError('Select a nonempty list of unique indicators from ' + indicators.join(', ') + '.')
+  }
+  return input.slice()
+}
+
+/**
+ * Run one annual study. Cep and Cep,nr reuse the exact same Th-D and Th-C years.
+ * Mutable temperatures, service balances and recordings are local to this invocation.
+ */
+export async function simulate(study: Study, options: SimulationOptions = {}): Promise<Report> {
+  const state = planOf(study)
+  const requested = selection(study, options.indicators)
+  if ((options.ledger === true || options.heatBudget === true) && !requested.includes('bbio')) {
+    throw new RangeError('The Th-B ledger and heat budget require bbio.')
+  }
+  const { observations, finish } = record(options)
+  const { id, climate } = study
+  const { kind, location, sources } = climate
+  const metadata = { id, version, climate: { kind, location, sources } }
+  const weather = weatherFor(climate)
+
+  if (state.kind === 'house') {
+    const request = { ...state.request, requestedIndicators: requested.map(key => names[key]) }
+    const result = await evaluateComposedResidential(request, weather, { source: 'LIBRARY', packageVersion: version },
+      state.plan, observations)
+    const { scenario, actualEquipment, assumptions, assumptionWarnings, limits } = result
+    // Detach small public summaries. Device checkpoints and the full weather
+    // years stay internal and are never cloned or serialized into the report.
+    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions, assumptionWarnings, limits,
+      ...measures(result) }), ...finish(result) }
+  }
+
+  const raw: RawIndicators = {}
+  const assumptions = structuredClone(state.input.assumptions)
+  for (const key of requested) {
+    if (key !== 'bbio') {
+      const unavailable: ResidentialUnsupported = { status: 'unsupported', reasons: [{
+        code: 'MISSING_INPUT', inputPaths: ['installation'],
+        message: 'A bioclimatic study has no installed equipment.'
+      }] }
+      raw[key] = unavailable
+      continue
+    }
+    const outcome = await observations.diagnostics.run(() =>
+      evaluateResidentialBbio(() => state.prepared, weather, observations.bbio))
+    raw.bbio = outcome.status === 'computed' ? { ...outcome,
+      assumptionsUsed: residentialAssumptionsUsed(assumptions, 'BBIO', []) } : outcome
+  }
+  const limits: Report['limits'] = state.ceiling === undefined ? {}
+    : { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }
+  return { ...metadata, assumptions, assumptionWarnings: residentialAssumptionWarnings(state.input),
+    limits, ...structuredClone(measures(raw)), ...finish(raw) }
+}

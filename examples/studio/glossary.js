@@ -1,0 +1,128 @@
+// Short definitions for the words of the method. Each entry opens from any underlined term.
+import { h } from './dom.js'
+import { language, rich } from './i18n.js'
+
+export function annex(page, label) {
+  return h('span.cite', 'Annexe III, p. ' + page + (label ? ' · ' + label : ''))
+}
+
+const entries = {
+  re2020: {
+    fr: ['RE2020', 'La réglementation environnementale des bâtiments neufs en France. Pour l’énergie, elle fixe trois exigences de résultat calculées par la méthode Th-BCE 2020 : le besoin bioclimatique **Bbio**, les consommations **Cep** et **Cep,nr**, et l’inconfort d’été **DH**. Les indicateurs carbone (Ic énergie, Ic construction) relèvent de l’analyse du cycle de vie et ne sont pas traités ici.'],
+    en: ['RE2020', 'France’s environmental regulation for new buildings. For energy it sets three performance requirements computed with the Th-BCE 2020 method: the bioclimatic need **Bbio**, consumption **Cep** and **Cep,nr**, and summer discomfort **DH**. The carbon indicators (Ic énergie, Ic construction) come from life-cycle analysis and are outside this tool.']
+  },
+  thbce: {
+    fr: ['Th-BCE 2020', 'La méthode de calcul réglementaire, publiée en annexe III de l’arrêté du 4 août 2021. Elle simule le bâtiment heure par heure sur une année conventionnelle de 8 760 heures. Trois calculs s’enchaînent : **Th-B** pour les besoins, **Th-D** pour l’inconfort d’été, **Th-C** pour les consommations des équipements installés.'],
+    en: ['Th-BCE 2020', 'The regulatory calculation method, published as Annexe III of the order of 4 August 2021. It simulates the building hour by hour over a conventional year of 8,760 hours. Three calculations follow one another: **Th-B** for needs, **Th-D** for summer discomfort, **Th-C** for the consumption of the installed equipment.']
+  },
+  thb: {
+    fr: ['Th-B', 'Le calcul des besoins. Le bâtiment est simulé avec des équipements conventionnels parfaits : seuls l’enveloppe, l’orientation, l’inertie et le climat comptent. Il produit le Bbio. Une maison sans climatiseur peut donc avoir un besoin de froid.'],
+    en: ['Th-B', 'The needs calculation. The building is simulated with perfect conventional equipment: only the envelope, orientation, thermal mass and climate matter. It yields Bbio. A house without air conditioning can therefore have a cooling need.']
+  },
+  thd: {
+    fr: ['Th-D', 'Le calcul de l’inconfort d’été. Il utilise une année météo distincte, avec une séquence caniculaire, et suit la température ressentie quand la maison n’est pas climatisée. Il produit les degrés-heures DH.'],
+    en: ['Th-D', 'The summer discomfort calculation. It uses a separate weather year that includes a heat wave, and follows the felt temperature when the house is not actively cooled. It yields the degree-hours DH.']
+  },
+  thc: {
+    fr: ['Th-C', 'Le calcul des consommations. Les équipements réellement déclarés (émetteurs, générateurs, ballon, ventilation, photovoltaïque) répondent aux besoins heure par heure. Il produit l’énergie finale par usage, puis Cep et Cep,nr.'],
+    en: ['Th-C', 'The consumption calculation. The equipment actually declared (emitters, generators, tank, ventilation, PV) meets the needs hour by hour. It yields final energy per use, then Cep and Cep,nr.']
+  },
+  bbio: {
+    fr: ['Bbio · besoin bioclimatique', 'Un score en points, sans unité, qui juge la conception du bâti indépendamment des équipements : {Bbio = 2 × B_ch + 2 × B_fr + 5 × B_ecl}, avec les besoins de chauffage, de refroidissement et d’éclairage en kWh/m²/an. Plus il est bas, moins le bâtiment a besoin d’énergie. Il doit rester sous **Bbio_max**.'],
+    en: ['Bbio · bioclimatic need', 'A dimensionless score in points that judges the building design independently of its equipment: {Bbio = 2 × B_ch + 2 × B_fr + 5 × B_ecl}, with heating, cooling and lighting needs in kWh/m²/year. The lower it is, the less energy the building needs. It must stay below **Bbio_max**.']
+  },
+  bbiomax: {
+    fr: ['Bbio_max', 'Le plafond du Bbio. Il part d’une valeur de base (63 points pour une maison) corrigée par des modulations : zone climatique et altitude, combles aménagés, surface moyenne des logements, surface totale, exposition au bruit et, selon l’édition, hauteur sous plafond. La date de dépôt du permis fixe l’édition applicable.'],
+    en: ['Bbio_max', 'The Bbio ceiling. It starts from a base value (63 points for a house) adjusted by modulations: climate zone and altitude, finished attic, mean dwelling area, total area, noise exposure and, depending on the edition, ceiling height. The permit filing date selects the applicable edition.']
+  },
+  dh: {
+    fr: ['DH · degrés-heures d’inconfort', 'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Sous 350 °C·h, le confort est jugé acquis. Au-delà de 1 250 °C·h, l’exigence n’est pas respectée. Entre les deux, un forfait de refroidissement est ajouté au Cep.'],
+    en: ['DH · discomfort degree-hours', 'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. Below 350 °C·h comfort is deemed achieved. Above 1,250 °C·h the requirement fails. In between, a flat cooling allowance is added to Cep.']
+  },
+  cep: {
+    fr: ['Cep · énergie primaire', 'La consommation conventionnelle d’énergie primaire, en kWhep/m²/an, pour les usages réglementés : chauffage, refroidissement, eau chaude sanitaire, éclairage, auxiliaires de ventilation et de distribution. L’énergie achetée est multipliée par un coefficient par vecteur : 2,3 pour l’électricité, 1 pour le gaz et le bois.'],
+    en: ['Cep · primary energy', 'Conventional primary energy use, in kWhep/m²/year, for the regulated uses: heating, cooling, domestic hot water, lighting, ventilation and distribution auxiliaries. Purchased energy is multiplied by a factor per carrier: 2.3 for electricity, 1 for gas and wood.']
+  },
+  cepnr: {
+    fr: ['Cep,nr · énergie primaire non renouvelable', 'Le même calcul que le Cep, mais les énergies renouvelables comptent pour zéro : le coefficient du bois est 0, celui de l’électricité reste 2,3 et celui du gaz 1. C’est l’indicateur qui pousse à sortir des énergies fossiles.'],
+    en: ['Cep,nr · non-renewable primary energy', 'The same calculation as Cep, but renewable energy counts for zero: the factor for wood is 0, electricity stays at 2.3 and gas at 1. This is the indicator that pushes designs away from fossil fuels.']
+  },
+  final: {
+    fr: ['Énergie finale', 'L’énergie livrée au compteur : kWh d’électricité, de gaz ou de bois achetés pour les usages réglementés. L’énergie primaire ajoute ce qu’il a fallu dépenser en amont pour la produire et l’acheminer.'],
+    en: ['Final energy', 'The energy delivered at the meter: kWh of electricity, gas or wood bought for the regulated uses. Primary energy adds what was spent upstream to produce and deliver it.']
+  },
+  shab: {
+    fr: ['SHAB · surface habitable', 'La surface de référence des indicateurs en maison : la surface de plancher construite, déduction faite des murs, cloisons, escaliers et des parties de hauteur inférieure à 1,80 m. Tous les kWh/m² se rapportent à elle.'],
+    en: ['SHAB · habitable area', 'The reference area for the indicators in a house: floor area net of walls, partitions, stairs and parts lower than 1.80 m. Every kWh/m² refers to it.']
+  },
+  need: {
+    fr: ['Besoin', 'La chaleur (ou le froid) qu’il faut fournir à la pièce pour tenir la consigne, avant tout rendement d’équipement. La consommation est ce que l’équipement achète pour couvrir ce besoin, pertes comprises.'],
+    en: ['Need', 'The heat (or cooling) that must be delivered to the room to hold the setpoint, before any equipment efficiency. Consumption is what the equipment buys to cover that need, losses included.']
+  },
+  operative: {
+    fr: ['Température opérative', 'La température ressentie par un occupant : elle combine la température de l’air et celle des parois qui rayonnent vers lui. La méthode régule et juge le confort sur cette température, pas sur l’air seul.'],
+    en: ['Operative temperature', 'The temperature an occupant feels: it combines the air temperature with that of the surfaces radiating towards them. The method controls and judges comfort on this temperature, not on air alone.']
+  },
+  nodes: {
+    fr: ['Modèle à trois nœuds', 'Chaque groupe de locaux est réduit à trois températures : l’air {θ_i}, les surfaces intérieures {θ_s} et la masse {θ_m} qui porte l’inertie. Cinq conductances les relient entre elles et à l’extérieur. Seule la masse a une capacité : c’est elle qui garde la mémoire d’une heure à l’autre.'],
+    en: ['Three-node model', 'Each group of rooms is reduced to three temperatures: the air {θ_i}, the interior surfaces {θ_s} and the mass {θ_m} that carries thermal inertia. Five conductances link them to each other and to the outside. Only the mass has a capacity: it carries the memory from one hour to the next.']
+  },
+  inertia: {
+    fr: ['Inertie quotidienne', 'La capacité du bâtiment à stocker la chaleur sur un cycle de 24 h, de « très légère » (ossature, isolation intérieure) à « très lourde » (dalles et murs lourds en contact avec l’air). Elle fixe la capacité {C_m} du nœud de masse et sa surface d’échange.'],
+    en: ['Daily inertia', 'The building’s ability to store heat over a 24 h cycle, from “very light” (framed, internally insulated) to “very heavy” (heavy slabs and walls exposed to room air). It sets the capacity {C_m} of the mass node and its exchange area.']
+  },
+  u: {
+    fr: ['U · coefficient de transmission', 'Le flux de chaleur qui traverse 1 m² de paroi pour 1 K d’écart entre l’intérieur et l’extérieur, en W/(m²·K). Plus U est petit, plus la paroi isole. {U_w} désigne la fenêtre complète, vitrage et menuiserie.'],
+    en: ['U · thermal transmittance', 'The heat flow through 1 m² of an element per 1 K of difference between inside and outside, in W/(m²·K). The smaller U is, the better the element insulates. {U_w} is the whole window, glazing and frame.']
+  },
+  psi: {
+    fr: ['Pont thermique ψ', 'Une fuite de chaleur le long d’une jonction (plancher-mur, mur-toiture, angle), comptée par mètre de linéaire en W/(m·K). Dans une maison bien isolée, les ponts thermiques pèsent autant qu’une paroi entière.'],
+    en: ['Thermal bridge ψ', 'A heat leak along a junction (floor-wall, wall-roof, corner), counted per metre of length in W/(m·K). In a well-insulated house, thermal bridges weigh as much as an entire wall.']
+  },
+  sw: {
+    fr: ['Facteur solaire Sw', 'La part du rayonnement solaire reçu par une baie qui entre dans le local. La méthode en distingue trois composantes : {Sw_1} transmise directement, {Sw_2} réémise vers l’intérieur après absorption, {Sw_3} liée à une lame d’air ventilée.'],
+    en: ['Solar factor Sw', 'The share of solar radiation received by a window that enters the room. The method splits it in three: {Sw_1} transmitted directly, {Sw_2} re-emitted inwards after absorption, {Sw_3} from a ventilated air gap.']
+  },
+  q4: {
+    fr: ['Perméabilité Q4Pa-surf', 'Le débit de fuite d’air de l’enveloppe sous 4 Pa, rapporté à la surface de parois froides hors plancher bas, en m³/(h·m²). C’est la valeur mesurée par le test d’infiltrométrie. Elle alimente les infiltrations du calcul aéraulique.'],
+    en: ['Airtightness Q4Pa-surf', 'The envelope’s air leakage at 4 Pa per unit of cold envelope area excluding the lowest floor, in m³/(h·m²). It is the value measured by the blower-door test, and it feeds the infiltration part of the airflow calculation.']
+  },
+  ecs: {
+    fr: ['ECS · eau chaude sanitaire', 'L’eau chaude des robinets et des douches. Son besoin ne dépend pas de l’isolation : dans une maison performante, il peut dépasser celui du chauffage. Le ballon perd de la chaleur même robinets fermés.'],
+    en: ['DHW · domestic hot water', 'Hot water for taps and showers. Its need does not depend on insulation: in an efficient house it can exceed the heating need. The tank loses heat even with the taps closed.']
+  },
+  cop: {
+    fr: ['COP', 'Le coefficient de performance d’une pompe à chaleur : la chaleur fournie divisée par l’électricité consommée. Il baisse quand l’air extérieur est froid et quand l’eau de chauffage est chaude. La méthode le recalcule chaque heure.'],
+    en: ['COP', 'A heat pump’s coefficient of performance: heat delivered divided by electricity consumed. It drops when outdoor air is cold and when the heating water is hot. The method recomputes it every hour.']
+  },
+  zone: {
+    fr: ['Zone climatique', 'La France métropolitaine est découpée en huit zones, de H1a (nord) à H3 (pourtour méditerranéen). La zone et l’altitude choisissent les fichiers météo conventionnels et modulent les plafonds.'],
+    en: ['Climate zone', 'Metropolitan France is divided into eight zones, from H1a (north) to H3 (Mediterranean rim). The zone and altitude select the conventional weather files and modulate the ceilings.']
+  },
+  adaptive: {
+    fr: ['Confort adaptatif', 'La température limite d’inconfort n’est pas fixe : elle suit la moyenne glissante de la température extérieure, entre 26 et 28 °C. Après plusieurs jours chauds, on tolère un intérieur plus chaud.'],
+    en: ['Adaptive comfort', 'The discomfort limit is not fixed: it follows the running mean of outdoor temperature, between 26 and 28 °C. After several hot days, a warmer interior is tolerated.']
+  },
+  forfait: {
+    fr: ['Forfait de refroidissement', 'Quand une maison non climatisée dépasse 350 °C·h, la méthode suppose que ses occupants finiront par s’équiper. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle aux DH plafonnés à 1 250.'],
+    en: ['Flat cooling allowance', 'When a house without cooling exceeds 350 °C·h, the method assumes its occupants will eventually equip it. It adds a notional cooling consumption to Cep, proportional to DH capped at 1,250.']
+  },
+  teaching: {
+    fr: ['Climat d’étude', 'Les années météo réglementaires ne sont pas distribuées avec la bibliothèque. Par défaut, l’atelier utilise une année synthétique fabriquée pour l’enseignement. Les résultats servent à comprendre, pas à prédire ni à certifier.'],
+    en: ['Teaching climate', 'The regulatory weather years are not distributed with the library. By default the studio uses a synthetic year made for teaching. The results are for understanding, not for prediction or certification.']
+  },
+  pv: {
+    fr: ['Autoconsommation', 'La production photovoltaïque est répartie heure par heure entre les usages réglementés, les autres usages du logement et l’export vers le réseau. Seule la part consommée par les usages réglementés réduit le Cep.'],
+    en: ['Self-consumption', 'PV production is allocated hour by hour between the regulated uses, the dwelling’s other uses and export to the grid. Only the share consumed by regulated uses lowers Cep.']
+  },
+  utc: {
+    fr: ['Heure TU', 'Les 8 760 heures de l’année météo sont numérotées en temps universel à partir du 1er janvier minuit. Les scénarios d’occupation suivent l’heure légale, décalée d’une ou deux heures.'],
+    en: ['UTC hour', 'The 8,760 hours of the weather year are indexed in universal time from midnight on 1 January. Occupancy schedules follow legal time, shifted by one or two hours.']
+  }
+}
+
+export const termKeys = Object.keys(entries)
+export function define(key) {
+  const entry = entries[key]?.[language()]
+  return entry ? { title: entry[0], body: rich(entry[1]) } : undefined
+}

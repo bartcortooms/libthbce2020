@@ -1,0 +1,149 @@
+import type { BbioHour } from './method/simulation/bbio-hour.js'
+import type { ComfortHour } from './method/simulation/comfort-hour.js'
+import type { EnergyHour } from './method/simulation/energy-hour.js'
+import { monthOfHour, type LedgerEntry } from './method/simulation/ledger/energy-ledger.js'
+import type { Observations } from './method/authoring/residential-composed-evaluation.js'
+import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
+import { energyTotals, type EnergyTotals, type RawIndicators } from './report.js'
+import { comfortMonth, type MonthlyComfort } from './monthly-comfort.js'
+import { budgetRecorder } from './budget.js'
+
+export interface HourlyResults {
+  readonly bbio: readonly BbioHour[]
+  readonly comfort: readonly ComfortHour[]
+  readonly energy: readonly EnergyHour[]
+  readonly ledger: readonly LedgerEntry[]
+}
+
+export interface MonthlyResults {
+  /** Calendar month in the non-leap UTC weather year, January = 1. */
+  readonly month: number
+  readonly bbio?: { heatingKWh: number, coolingKWh: number, lightingKWh: number }
+  readonly dh?: number
+  /** Present with dh, even when no hourly records were requested. */
+  readonly comfort?: MonthlyComfort
+  readonly finalEnergy?: EnergyTotals
+}
+
+export interface Progress {
+  readonly mode: 'bbio' | 'dh' | 'thc'
+  readonly completed: number
+  readonly total: 8760
+}
+
+export interface Recording {
+  /** Explicit UTC indices (0…8759), returned chronologically. Omit for a monthly and annual report. */
+  readonly hours?: readonly number[] | 'all'
+  /** Include equation-cited Th-B heat flows for the selected hours. */
+  readonly ledger?: boolean
+  /** Monthly and annual Th-B ledger totals, independent of the selected observation hours. */
+  readonly heatBudget?: boolean
+  /** A synchronous observer, once per month of each year actually run. */
+  readonly onProgress?: (progress: Progress) => void
+}
+
+function hourFilter(hours: Recording['hours']) {
+  if (hours === 'all') return () => true
+  const indices = new Set<number>()
+  if (hours !== undefined) {
+    if (!Array.isArray(hours)) throw new TypeError('hours must be "all" or an array of hourly indices.')
+    for (const hour of hours) {
+      if (!Number.isInteger(hour) || hour < 0 || hour > 8759 || indices.has(hour)) {
+        throw new RangeError('hours must contain unique integers between 0 and 8759.')
+      }
+      indices.add(hour)
+    }
+  }
+  return (hour: number) => indices.has(hour)
+}
+
+export function record({ hours, ledger, heatBudget, onProgress }: Recording) {
+  const wants = hourFilter(hours)
+  const capture = hours !== undefined && hours.length > 0
+  if (ledger !== undefined && typeof ledger !== 'boolean') throw new TypeError('ledger must be a boolean.')
+  if (ledger && !capture) throw new RangeError('Select hours to include in the Th-B ledger.')
+  if (heatBudget !== undefined && typeof heatBudget !== 'boolean') throw new TypeError('heatBudget must be a boolean.')
+  const budget = heatBudget ? budgetRecorder() : undefined
+  if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
+
+  const discomfort = Array.from({ length: 12 }, comfortMonth)
+  const thermal: BbioHour[] = [], comfort: ComfortHour[] = [], energy: EnergyHour[] = [], flows: LedgerEntry[] = []
+  const counts = { bbio: 0, dh: 0, thc: 0 }
+  let observerFailure: { cause: unknown } | undefined
+  function visit(mode: Progress['mode'], hour: number) {
+    if (hour !== counts[mode]) throw new Error('Out-of-order ' + mode + ' observation at hour ' + hour)
+    counts[mode]++
+    const month = monthOfHour(hour)
+    if (onProgress && (hour === 8759 || month !== monthOfHour(hour + 1))) {
+      try {
+        onProgress({ mode, completed: hour + 1, total: 8760 })
+      } catch (cause) {
+        observerFailure = { cause }
+        throw cause
+      }
+    }
+    return month
+  }
+
+  const observations: Observations = {
+    diagnostics: new SimulationDiagnostics(),
+    bbio: {
+      observeBays: wants,
+      ...(capture || onProgress ? { onHour(row: BbioHour) {
+        visit('bbio', row.hour)
+        if (wants(row.hour)) thermal.push(row)
+      } } : {}),
+      ...(ledger || budget ? { ledger(entry: LedgerEntry) {
+        budget?.add(entry)
+        if (ledger && wants(entry.hour)) flows.push(entry)
+      } } : {})
+    },
+    dh: {
+      retainHourly: false,
+      observeBays: wants,
+      onHour(row) {
+        discomfort[visit('dh', row.hour)]!.add(row)
+        if (wants(row.hour)) comfort.push(row)
+      }
+    },
+    thc: {
+      retainHourly: false,
+      ...(capture || onProgress ? { onHour(row: EnergyHour) {
+        visit('thc', row.hour)
+        if (wants(row.hour)) energy.push(row)
+      } } : {})
+    }
+  }
+
+  function finish(results: RawIndicators) {
+    if (observerFailure) throw observerFailure.cause
+    const needs = results.bbio?.status === 'computed' ? results.bbio.value.needsOutputs.building.monthly : undefined
+    const hasDh = results.dh?.status === 'computed'
+    const final = results.finalEnergy?.status === 'computed' ? results.finalEnergy.value.monthly : undefined
+    const hasPrimary = results.cep?.status === 'computed' || results.cepNr?.status === 'computed'
+    if ((needs && (needs.length !== 12 || (observations.bbio.onHour && counts.bbio !== 8760))) || ((hasDh || hasPrimary) && counts.dh !== 8760) ||
+        ((final || hasPrimary) && observations.thc?.onHour && counts.thc !== 8760)) {
+      throw new Error('An annual calculation returned an incomplete series.')
+    }
+    if (final && (final.length !== 12 || final.some((period, index) => period.month !== index + 1))) {
+      throw new Error('Th-C reported an incomplete or unordered calendar year.')
+    }
+    const months: MonthlyResults[] = discomfort.map((month, index) => {
+      const row = needs?.[index]?.energyWh
+      return {
+        month: index + 1,
+        ...(row ? { bbio: { heatingKWh: row.heating / 1000, coolingKWh: row.cooling / 1000, lightingKWh: row.lighting / 1000 } } : {}),
+        ...(hasDh ? month.finish() : {}),
+        ...(final ? { finalEnergy: energyTotals(final[index]!) } : {})
+      }
+    })
+    // Refused or aborted years expose no apparently complete partial series.
+    const selected: HourlyResults = {
+      bbio: needs ? thermal : [], ledger: needs ? flows : [],
+      comfort: hasDh || hasPrimary ? comfort : [], energy: final || hasPrimary ? energy : []
+    }
+    return { hours: selected, months, diagnostics: observations.diagnostics.report(),
+      ...(budget && needs ? { heatBudget: budget.finish() } : {}) }
+  }
+  return { observations, finish }
+}

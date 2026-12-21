@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+import {
+  exampleHouse, exampleCollective, exampleShading, compileBioclimatic, compile, siteOf, teachingClimate, simulate
+} from 'libthbce2020'
+
+function closed(b) {
+  const net = b.gainsKWh + b.heatingKWh - b.coolingKWh - b.lossesKWh - b.storageKWh
+  expect(net).toBeCloseTo(b.residualKWh, 7)
+  expect(b.residualKWh).toBeCloseTo(0, 7)
+}
+function total(items, term) {
+  return items.reduce((sum, item) => sum + term(item), 0)
+}
+const regular = exampleHouse('electric')
+const climate = teachingClimate(siteOf(regular))
+
+describe('Th-B heat budget', () => {
+  it('integrates actual node flows and all signed paths by UTC month, keeping lighting separate', async () => {
+    const report = await simulate(compile(regular, climate), { indicators: ['bbio'], heatBudget: true, hours: 'all' })
+    const { months, annual, lines } = report.heatBudget
+    expect(report.hours.ledger.length).toBe(0)
+    expect(months.length).toBe(12)
+    closed(annual)
+    let offset = 0
+    const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    for (const [i, period] of months.entries()) {
+      const expected = report.months[i].bbio
+      expect(period.month).toBe(i + 1)
+      closed(period)
+      for (const key of ['heatingKWh', 'coolingKWh', 'lightingKWh']) expect(period[key]).toBeCloseTo(expected[key], 7)
+      const end = offset + 24 * days[i]
+      const rows = report.hours.bbio.slice(offset, end).map(hour => hour.groups[0].flows)
+      const gain = total(rows, flow => flow.solarProducedW + flow.internalProducedW)
+      const loss = total(rows, flow =>
+        flow.ventilationLossW + flow.transmissionLossW + flow.systemRadiativeBayLossW + flow.internalBayLossW)
+      expect(period.gainsKWh).toBeCloseTo(gain / 1000, 7)
+      expect(period.lossesKWh).toBeCloseTo(loss / 1000, 7)
+      expect(period.storageKWh).toBeCloseTo(total(rows, flow => flow.storageW) / 1000, 7)
+      offset = end
+    }
+    expect(offset).toBe(report.hours.bbio.length)
+    for (const key of Object.keys(annual)) expect(total(months, m => m[key])).toBeCloseTo(annual[key], 7)
+    for (const line of lines) {
+      expect(line.citation).toBeTruthy()
+      expect(line.monthlyKWh.length).toBe(12)
+      expect(total(line.monthlyKWh, v => v)).toBeCloseTo(line.annualKWh, 10)
+    }
+    expect(total(lines.filter(l => l.kind === 'loss'), l => l.annualKWh)).toBeCloseTo(annual.lossesKWh, 10)
+    expect(lines.some(l => l.component === 'glazing-reemission-credit' && l.annualKWh < 0)).toBe(true)
+    const windows = lines.filter(l => l.component === 'window')
+    expect(windows.length).toBe(4)
+    expect(new Set(windows.map(l => l.orientation)).size).toBe(4)
+    expect(windows.every(l => l.componentId && l.attribution === 'direct')).toBe(true)
+  }, 45000)
+
+  it('uses the year for the budget even when one shuttered hour is observed', async () => {
+    const report = await simulate(compile(exampleShading(), climate), {
+      indicators: ['bbio'], heatBudget: true, hours: [0], ledger: true
+    })
+    expect(report.hours.bbio.length).toBe(1)
+    expect(report.hours.ledger.length).toBeGreaterThan(0)
+    expect(report.hours.ledger.every(e => e.hour === 0)).toBe(true)
+    const { lines, annual } = report.heatBudget
+    closed(annual)
+    expect(annual.coolingKWh).toBeGreaterThan(0)
+    const aggregate = lines.find(line => line.component === 'window' && line.attribution === 'aggregate')
+    expect(aggregate.annualKWh).toBeGreaterThan(0)
+    expect(aggregate).not.toHaveProperty('componentId')
+  }, 30000)
+
+  it('reports the three actual owners and no retained hours when only the budget is requested', async () => {
+    const input = exampleCollective()
+    const result = await simulate(compileBioclimatic(input, teachingClimate(siteOf(input))), { heatBudget: true })
+    expect(result.hours.bbio.length + result.hours.ledger.length).toBe(0)
+    closed(result.heatBudget.annual)
+    const { lines } = result.heatBudget
+    for (const period of result.bbio.detail.needsOutputs.groups) {
+      const local = lines.filter(l => l.subjectId === period.groupId && l.subjectType === 'group')
+      expect(total(local.filter(l => l.kind === 'need-heating'), l => l.annualKWh))
+        .toBeCloseTo(period.annual.energyWh.heating / 1000, 7)
+    }
+    expect(new Set(lines.map(l => l.subjectId)).size).toBe(3)
+  }, 30000)
+
+  it('rejects ambiguous requests before a year is started', async () => {
+    const model = compile(regular, climate)
+    await expect(simulate(model, { heatBudget: 1 })).rejects.toThrow(/boolean/)
+    await expect(simulate(model, { heatBudget: true, indicators: ['dh'] })).rejects.toThrow(/bbio/)
+    await expect(simulate(model, { ledger: true, hours: [0], indicators: ['finalEnergy'] })).rejects.toThrow(/bbio/)
+  })
+})

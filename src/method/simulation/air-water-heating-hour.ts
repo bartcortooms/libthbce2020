@@ -1,0 +1,128 @@
+import type { calculateAirWaterHeatPumpHour } from '../core/generation/air-water-heat-pump.js';
+import type { HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
+import type { HeatingFlowControl } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import type { calculateResidentialUnderfloorHeatingDemandHour } from './residential-underfloor-heating-hour.js';
+
+type Generation = ReturnType<typeof calculateAirWaterHeatPumpHour>;
+type Demand = ReturnType<typeof calculateResidentialUnderfloorHeatingDemandHour>;
+type Execution =
+  | { readonly demand: Demand; readonly generation: Generation }
+  | { readonly heatingDemand: Demand; readonly machine: {
+    readonly heating: Generation;
+    readonly ecsRuntimeFraction: number;
+    readonly heatingAvailableFraction: number;
+  } };
+
+/** One hour of space heating before backup. Full-load and available power are per machine. */
+export interface AirWaterHeatingResult {
+  readonly outsideLimits: boolean;
+  /** Fraction remaining after authorisation and limit checks. */
+  readonly availableFraction: number;
+  /** Heating supply divided by the available heating capacity, zero at zero capacity. */
+  readonly loadingRatio: number;
+  /** Fraction of the entire hour during which the compressor operates for space heating. */
+  readonly compressorRuntimeFraction: number;
+  readonly fullLoadCop: number;
+  /** Delivered heating divided by the machine group's electricity, null with no heating output. */
+  readonly effectiveCop: number | null;
+  readonly fullLoadAbsorbedW: number;
+  readonly fullLoadSuppliedW: number;
+  readonly availableW: number;
+  /** Generator request including prior carry and distribution losses. */
+  readonly requestedWh: number;
+  readonly suppliedWh: number;
+  /** Heat pump shortfall before any separate heating backup runs. */
+  readonly remainingWh: number;
+  readonly consumedWh: number;
+  readonly compressorWh: number;
+  readonly cyclingWh: number;
+  readonly auxiliaryWh: number;
+  /** Signed upstream heat exchange under Eq. 1333, non-positive during heating. */
+  readonly sourceExchangeWh: number;
+}
+
+/** Same units and accounting for the standalone lesson and installed machine. */
+export function projectAirWaterHeating(generation: Generation): AirWaterHeatingResult {
+  return {
+    outsideLimits: generation.outsideLimits,
+    availableFraction: generation.availableFraction,
+    loadingRatio: generation.loadingRatio,
+    compressorRuntimeFraction: generation.compressorRuntimeFraction,
+    fullLoadCop: generation.fullLoadCop,
+    effectiveCop: generation.effectiveCop,
+    fullLoadAbsorbedW: generation.fullLoadAbsorbedPower,
+    fullLoadSuppliedW: generation.fullLoadSuppliedPower,
+    availableW: generation.availablePower,
+    requestedWh: generation.requestedEnergy,
+    suppliedWh: generation.suppliedEnergy,
+    remainingWh: generation.remainingEnergy,
+    consumedWh: generation.consumedEnergy,
+    compressorWh: generation.compressorEnergy,
+    cyclingWh: generation.cyclingEnergy,
+    auxiliaryWh: generation.auxiliaryEnergy,
+    sourceExchangeWh: generation.sourceExchangeEnergy,
+  };
+}
+
+/** Actual outdoor-air/water heating operation. Powers are per machine, energies for all identical machines. */
+export interface AirWaterHeatingHour extends AirWaterHeatingResult {
+  readonly mode: 'HEATING_ONLY' | 'SHARED';
+  readonly authorized: boolean;
+  readonly identicalMachines: number;
+  readonly compressor: 'ON_OFF' | 'VARIABLE';
+  /** Resolved Table 217 code for the installed emitter. */
+  readonly emitterTypology: 1 | 2 | 3;
+  readonly flowControl: HeatingFlowControl;
+  readonly requiredFlowM3PerHour: number;
+  readonly effectiveFlowM3PerHour: number;
+  readonly departureC: number;
+  readonly returnC: number;
+  readonly networkMeanC: number;
+  /** Generation temperature used for the heating performance matrices and operating limits. */
+  readonly operatingWaterC: number;
+  readonly waterTemperatureSource: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN';
+  readonly limits: { readonly selector: 'NONE' } | {
+    readonly selector: 'EITHER' | 'BOTH';
+    readonly minimumOutdoorAirC: number;
+    readonly maximumDepartureWaterC: number;
+  };
+  /** Fraction passed to the heating calculation before its authorisation and limit checks. */
+  readonly assignedFraction: number;
+  /** Only a shared machine allocates part of its hour to domestic hot water. */
+  readonly ecsRuntimeFraction?: number;
+}
+
+/** Snapshot applied equipment choices once. No performance grid or mutable control object enters the trace. */
+export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDeclaration, flowControl: HeatingFlowControl) {
+  const { identicalMachines, limits } = product;
+  const compressor = product.compressor.kind;
+  const activeLimits: AirWaterHeatingHour['limits'] = limits.selector === 'NONE' ? { selector: 'NONE' }
+    : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDepartureWaterC: limits.maximumDepartureWaterC };
+  return (hour: Execution | undefined, authorized: boolean): AirWaterHeatingHour => {
+    if (hour === undefined) throw new Error('An installed air/water heating trace requires its completed generator hour.');
+    const shared = 'machine' in hour;
+    // Keep the shared dispatcher's final energy account, including its part-hour convention.
+    const generation = shared ? hour.machine.heating : hour.generation;
+    const { network, temperature, requiredHpEmitterTypology } = shared ? hour.heatingDemand : hour.demand;
+    return {
+      mode: shared ? 'SHARED' : 'HEATING_ONLY',
+      authorized,
+      identicalMachines,
+      compressor,
+      emitterTypology: requiredHpEmitterTypology,
+      flowControl,
+      requiredFlowM3PerHour: network.requiredFlowM3PerHour,
+      effectiveFlowM3PerHour: network.effectiveFlowM3PerHour,
+      departureC: network.departureC,
+      returnC: network.returnC,
+      networkMeanC: network.generationNetworkMeanC,
+      operatingWaterC: temperature.operatingWaterC,
+      waterTemperatureSource: temperature.source,
+      limits: { ...activeLimits },
+      // §8.23.3.7.2 Eq. 1294 applies to a shared machine. A heating-only unit owns its full hour.
+      assignedFraction: shared ? hour.machine.heatingAvailableFraction : 1,
+      ...(shared ? { ecsRuntimeFraction: hour.machine.ecsRuntimeFraction } : {}),
+      ...projectAirWaterHeating(generation),
+    };
+  };
+}

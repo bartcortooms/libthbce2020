@@ -1,0 +1,242 @@
+/** REQ-060: consumption-only relaunch and own-season history for the isolated MI group. */
+import { resolveSiteExteriorBaseTemperature, type SiteExteriorBaseTemperatureDeclaration,
+  type ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
+import type { Meters } from '../utils/units.js';
+import { assertHeatingTable96Applicability } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import { scenarioTime } from '../core/calendar/conventional-calendar.js';
+import { UsageType } from '../core/building/types.js';
+import { referenceWeekOccupiedHours } from '../core/internal-gains/conventional-scenario.js';
+import { getResidentialSetpointScenario, getResidentialZoneOccupancy } from '../core/internal-gains/schedule-matrices.js';
+import { SeasonAuthorizationThB, type SeasonHourInput } from '../core/seasonal/season-authorization-thb.js';
+import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
+import { type Celsius, celsius } from '../utils/units.js';
+
+export function residentialThCScenario(iteration: number) {
+  const time = scenarioTime(iteration);
+  const selector = getResidentialSetpointScenario(time.dayOfYear, time.hourOfDay);
+  const period = selector === 1 ? 'comfort' : selector === 0 ? 'reducedShort' : 'reducedLong';
+  return { ...time, selector, occupied: getResidentialZoneOccupancy(time.dayOfYear, time.hourOfDay),
+    heating: RESIDENTIAL_SETPOINTS.heating[period], cooling: RESIDENTIAL_SETPOINTS.cooling[period] };
+}
+
+/**
+ * One completed Th-C season hour. `qReqGenFrWh` (REQ-089) is present exactly for a cooled group:
+ * the §4.6.3.2.4 magnitude of Q_req_gen_fr(h), fresh and effective, including the source-zero
+ * fictitious distribution loss; an uncooled record carries no cooling key at all.
+ */
+export type ThCCompletedSeasonHour = Omit<SeasonHourInput, 'qSysFrWh'> & { readonly qReqGenFrWh?: number };
+/** i_clim of §4.6.3.2 (A 3053), declared by the configuration that owns the season; never inferred. */
+export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
+/**
+ * @source ✅ §4.6.3.1.3: identical procedure to Bbio with fresh needs including distribution.
+ * An uncooled group (i_clim = 0) has Aut_fr,pro = 0 all year (A 3053). REQ-089: a cooled group runs
+ * the §4.6.3.2 recurrences of the Th-B sheet (Eqs82–90 with AMB-036/037/052) with MG_bfr on
+ * Q_req_gen_fr(h) (§4.6.3.2.4, A 3155). No Th-D adaptive exclusion is applied.
+ * Checkpoint replay reconstructs this small owned history once on resume, not per hour.
+ * REQ-060/105/106: callers admit an explicit uniform generation-network connection scope first.
+ * Uniform0 uses Eq842; for one group uniform1 reduces Eqs840/841 to the same own-to-effective
+ * identity. Mixed connection values are unsupported, including an ECS-only permanent owner.
+ */
+export class ResidentialThCSeason extends SeasonAuthorizationThB {
+  private readonly history: ThCCompletedSeasonHour[] = [];
+  private readonly effectiveByUtcDay: boolean[] = [];
+  private readonly effectiveCoolingByUtcDay: boolean[] = [];
+  private readonly cooling: ThCGroupCooling;
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling) {
+    super({ areaM2, nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
+      heatingSetpointC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingSetpointC: RESIDENTIAL_SETPOINTS.cooling.comfort });
+    if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
+    this.cooling = cooling;
+    if (!Array.isArray(history) || history.length !== endHour) throw new Error('Th-C season checkpoint must contain every completed hour.');
+    for (const record of history) this.append(record);
+  }
+  protected override requiresSequentialHours() { return true; }
+  /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
+  protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
+  protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
+  /** §8.4 Eqs840–842 under admitted uniform connections, evaluated at UTC daystart. */
+  effectiveForNextHour(): { utcDay: number; authorized: boolean } {
+    const iteration = this.history.length;
+    const dayIndex = Math.floor(iteration / 24);
+    const authorized = iteration % 24 === 0 ? this.getAuthorization().heatingAuthorized : this.effectiveByUtcDay[dayIndex];
+    if (typeof authorized !== 'boolean') throw new Error('Th-C effective-season daily history is incomplete.');
+    return { utcDay: dayIndex + 1, authorized };
+  }
+  /**
+   * REQ-089. ✅ §8.4.3 (A 19350): the procedure runs « à chaque début de jour de simulation »; an
+   * uniform single-group connection scope has Aut_fr,eff = Aut_fr,pro (Eqs840–842), frozen at the UTC day start
+   * exactly as the heating flag above.
+   */
+  effectiveCoolingForNextHour(): { utcDay: number; authorized: boolean } {
+    if (this.cooling !== 'COOLED') throw new Error('Th-C effective cooling season exists only for a cooled group (i_clim = 1).');
+    const iteration = this.history.length;
+    const dayIndex = Math.floor(iteration / 24);
+    const authorized = iteration % 24 === 0 ? this.getAuthorization().coolingAuthorized : this.effectiveCoolingByUtcDay[dayIndex];
+    if (typeof authorized !== 'boolean') throw new Error('Th-C effective cooling-season daily history is incomplete.');
+    return { utcDay: dayIndex + 1, authorized };
+  }
+  protected override springRestartFirstTestDay(ownStopDay: number): number | undefined {
+    // AMB-054/REQ-060: first complete legal09h-to09h window AFTER actual effective stop.
+    for (let index = ownStopDay; index < this.effectiveByUtcDay.length; index++) {
+      if (!this.effectiveByUtcDay[index]) return index + 2;
+    }
+    return undefined;
+  }
+  append(record: ThCCompletedSeasonHour) {
+    if (!record || record.iteration !== this.history.length ||
+        record.occupied !== residentialThCScenario(record.iteration).occupied) {
+      throw new Error('Th-C season history must be contiguous and use the actual residential occupation.');
+    }
+    for (const value of [record.thetaOpZeroPowerC, record.qSysChWh]) if (!Number.isFinite(value)) throw new Error('Th-C season history needs finite operands.');
+    if (record.qSysChWh < 0) throw new Error('Th-C fresh heating need cannot be negative.');
+    if (!this.effectiveForNextHour().authorized && record.qSysChWh !== 0) {
+      throw new Error('Th-C fresh heating need must be zero outside the effective heating season.');
+    }
+    let qSysFrWh = 0;
+    if (this.cooling === 'COOLED') {
+      const cooling = record.qReqGenFrWh;
+      if (typeof cooling !== 'number' || !Number.isFinite(cooling) || cooling < 0) {
+        throw new Error('Th-C cooled season history requires a finite nonnegative Q_req_gen_fr magnitude.');
+      }
+      if (!this.effectiveCoolingForNextHour().authorized && cooling !== 0) {
+        throw new Error('Th-C fresh cooling need must be zero outside the effective cooling season.');
+      }
+      qSysFrWh = cooling;
+    } else if (Object.hasOwn(record, 'qReqGenFrWh')) {
+      throw new Error('Th-C uncooled season history cannot carry a cooling need (i_clim = 0).');
+    }
+    if (record.iteration % 24 === 0) {
+      this.effectiveByUtcDay.push(this.getAuthorization().heatingAuthorized);
+      if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.getAuthorization().coolingAuthorized);
+    }
+    const { qReqGenFrWh: _cooling, ...heatingRecord } = record;
+    super.pushHour({ ...heatingRecord, qSysFrWh });
+    this.history.push({ ...record });
+  }
+  checkpoint(): readonly ThCCompletedSeasonHour[] { return this.history.map(record => ({ ...record })); }
+}
+
+export interface ThCHeatingProgramming {
+  readonly kind: 'FIXED_CLOCK' | 'CLOCK_WITH_ROOM_CONTROL' | 'OPTIMIZER';
+  readonly exteriorBaseTemperature: Celsius;
+}
+/** Source election is an input declaration; the hourly relaunch contract above remains numeric. */
+export type ThCHeatingProgrammingDeclaration = Omit<ThCHeatingProgramming, 'exteriorBaseTemperature'> & {
+  readonly exteriorBaseTemperature: SiteExteriorBaseTemperatureDeclaration;
+};
+export function resolveThCHeatingProgramming(declaration: ThCHeatingProgrammingDeclaration,
+  site?: ExteriorBaseTemperatureSite, siteAltitude?: Meters) {
+  if (!declaration) throw new Error('Th-C requires an explicit heating programming declaration.');
+  assertHeatingTable96Applicability(declaration, false);
+  const resolved = resolveSiteExteriorBaseTemperature(declaration.exteriorBaseTemperature, site, siteAltitude);
+  const programming: ThCHeatingProgramming = Object.freeze({ ...declaration, exteriorBaseTemperature: resolved.baseTemperature });
+  return { programming, provenance: resolved.provenance };
+}
+/** @source ✅ Annexe III §8.5 Table93, Eqs845–847. Initial target0°C is a control sentinel, not a room seed. */
+export function calculateThCHeatingRelaunch(input: {
+  readonly endHour: number;
+  readonly programming: ThCHeatingProgramming;
+  readonly effectiveHeatingAuthorized: boolean;
+  readonly outdoorTemperature: Celsius;
+  readonly previous: { readonly endHour: number; readonly target: Celsius };
+  readonly scenarioLookahead: readonly (-1 | 0 | 1)[];
+}) {
+  if (!input || !Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > 8760 ||
+      input.previous?.endHour !== input.endHour - 1 || !Number.isFinite(input.previous.target) ||
+      !Array.isArray(input.scenarioLookahead) || input.scenarioLookahead.length !== 7 ||
+      input.scenarioLookahead.some(value => value !== -1 && value !== 0 && value !== 1) ||
+      typeof input.effectiveHeatingAuthorized !== 'boolean') throw new Error('Th-C relaunch requires contiguous target and seven explicit scenario cells.');
+  if (!input.programming || !['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(input.programming.kind) ||
+      !Number.isFinite(input.programming.exteriorBaseTemperature) || input.programming.exteriorBaseTemperature >= 15 ||
+      !Number.isFinite(input.outdoorTemperature)) throw new Error('Th-C relaunch requires its actual programming type and exterior base below15°C.');
+  for (let offset = 0; offset < 7 && input.endHour - 1 + offset < 8760; offset++) {
+    if (input.scenarioLookahead[offset] !== residentialThCScenario(input.endHour - 1 + offset).selector) {
+      throw new Error('Th-C relaunch lookahead contradicts the legal residential scenario.');
+    }
+  }
+  const comfort = RESIDENTIAL_SETPOINTS.heating.comfort;
+  if (input.previous.target !== 0 && input.previous.target !== comfort) throw new Error('Th-C relaunch predecessor must be a printed0/comfort control target.');
+  const selector = input.scenarioLookahead[0];
+  let duration = 0;
+  let target: Celsius = celsius(0);
+  if (input.effectiveHeatingAuthorized && selector < 1) {
+    if (selector === 0) duration = input.programming.kind === 'OPTIMIZER' ? 1 : 2;
+    else switch (input.programming.kind) {
+      case 'FIXED_CLOCK': duration = 6; break;
+      case 'CLOCK_WITH_ROOM_CONTROL': duration = 4; break;
+      case 'OPTIMIZER': duration = Math.min(3, Math.max(0, Math.round(
+        3 * (input.outdoorTemperature - 15) / (input.programming.exteriorBaseTemperature - 15)))); break;
+    }
+    if (input.previous.target >= comfort) target = input.previous.target;
+    else if (duration > 0 && input.scenarioLookahead[duration] === 1 && input.scenarioLookahead[duration - 1] < 1) target = comfort;
+  }
+  return { endHour: input.endHour, target, duration, active: target === comfort };
+}
+
+/**
+ * REQ-089: Typepgrm_fr, the cooling relaunch programming of the group (§8.5.3.1, A 19484–19488:
+ * « 1 : horloge à heure fixe, 2 : horloge à heure fixe associée à un contrôle d'ambiance, 3 : pas
+ * d'horloge »). Tableau 92 gives it no conventional value; it is declared.
+ */
+export interface ThCCoolingProgramming {
+  readonly kind: 'FIXED_CLOCK' | 'CLOCK_WITH_ROOM_CONTROL' | 'NO_CLOCK';
+}
+/**
+ * @source ✅ Tableau 94 (A 19501–19509) Δt_relance for p_fr = 0 | −1: horloge 1 h | 3 h; horloge +
+ * contrôle d'ambiance 1 h | 2 h; sans horloge 0 h (fonctionnement permanent).
+ */
+export const THC_COOLING_RELAUNCH_HOURS = Object.freeze({
+  FIXED_CLOCK: Object.freeze({ short: 1, long: 3 }), CLOCK_WITH_ROOM_CONTROL: Object.freeze({ short: 1, long: 2 }),
+});
+/** @source ✅ Eq846 (A 19534): « θiifr_relance(h=0) = 100 (°C) », the out-of-relaunch sentinel. */
+export const THC_COOLING_RELAUNCH_SENTINEL_C = 100;
+
+/**
+ * REQ-089. @source ✅ Annexe III §8.5.3.3 Eq848 (A 19570–19603): θiifr_relance(h), computed only while
+ * Aut_fr,eff(j) = 1, else 100 °C. With p_fr(h) < 1: a clocked programme (Typepgrm_fr < 3) switches to
+ * θiifr_+ when p_fr(h + Δt) = 1 and p_fr(h + Δt − 1) < 1 and then holds it; « Sans horloge » holds
+ * θiifr_+ permanently (A 19603). With p_fr(h) = 1 the relaunch target is 100 °C (the comfort setpoint
+ * applies directly). The residential p_fr(h) is the same Eq30 selector as p_ch(h) in this scenario.
+ * Eq801 then takes MIN(θiifr(h); θiifr_relance(h)): θiifr_relance is not θiifr.
+ */
+export function calculateThCCoolingRelaunch(input: {
+  readonly endHour: number;
+  readonly programming: ThCCoolingProgramming;
+  readonly effectiveCoolingAuthorized: boolean;
+  readonly previous: { readonly endHour: number; readonly target: Celsius };
+  readonly scenarioLookahead: readonly (-1 | 0 | 1)[];
+}) {
+  if (!input || !Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > 8760 ||
+      input.previous?.endHour !== input.endHour - 1 || !Number.isFinite(input.previous.target) ||
+      !Array.isArray(input.scenarioLookahead) || input.scenarioLookahead.length !== 7 ||
+      input.scenarioLookahead.some(value => value !== -1 && value !== 0 && value !== 1) ||
+      typeof input.effectiveCoolingAuthorized !== 'boolean') {
+    throw new Error('Th-C cooling relaunch requires a contiguous target, explicit effective season and seven scenario cells.');
+  }
+  if (!input.programming || !['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK'].includes(input.programming.kind)) {
+    throw new Error('Th-C cooling relaunch requires its declared Typepgrm_fr (FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK).');
+  }
+  for (let offset = 0; offset < 7 && input.endHour - 1 + offset < 8760; offset++) {
+    if (input.scenarioLookahead[offset] !== residentialThCScenario(input.endHour - 1 + offset).selector) {
+      throw new Error('Th-C cooling relaunch lookahead contradicts the legal residential scenario.');
+    }
+  }
+  const comfort = RESIDENTIAL_SETPOINTS.cooling.comfort;
+  if (input.previous.target !== THC_COOLING_RELAUNCH_SENTINEL_C && input.previous.target !== comfort) {
+    throw new Error('Th-C cooling relaunch predecessor must be the printed 100 °C sentinel or the comfort setpoint.');
+  }
+  const selector = input.scenarioLookahead[0];
+  let duration = 0;
+  let target: Celsius = celsius(THC_COOLING_RELAUNCH_SENTINEL_C);
+  if (input.effectiveCoolingAuthorized && selector < 1) {
+    if (input.programming.kind === 'NO_CLOCK') target = comfort;
+    else {
+      const durations = THC_COOLING_RELAUNCH_HOURS[input.programming.kind];
+      duration = selector === 0 ? durations.short : durations.long;
+      if (input.previous.target > comfort) {
+        if (input.scenarioLookahead[duration] === 1 && input.scenarioLookahead[duration - 1] < 1) target = comfort;
+      } else target = input.previous.target;
+    }
+  }
+  return { endHour: input.endHour, target, duration, active: target < THC_COOLING_RELAUNCH_SENTINEL_C };
+}

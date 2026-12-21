@@ -1,0 +1,304 @@
+/** REQ-055 / AMB-049: one explicitly authored residential ceiling-fan type in Th-D. */
+import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
+import {
+  type Area, type Volume, type Length, type CubicMetersPerHour, type Watts,
+  type Kelvin, type KelvinDifference, type WattHours, type MetersPerSecond,
+  cubicMetersPerHour, watts, wattHours, kelvinDifference, kelvinToCelsius, metersPerSecond,
+} from '../../utils/units.js';
+
+export type DhFanProductStatus = 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
+interface DhCeilingFanCommon {
+  readonly kind: 'RESIDENTIAL_CEILING_FAN';
+  readonly fanTypeId: string;
+  readonly groupId: string;
+  readonly count: number;
+  readonly mounting: 'CEILING_FIXED';
+  readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
+  /** One actual period-eligible enclosed room, not an inferred per-device area allocation. */
+  readonly servedRoom: { readonly activity: 'DAY' | 'NIGHT' | 'DAY_NIGHT'; readonly id: string; readonly groupId: string; readonly area: Area; readonly ceilingHeight: Length };
+  readonly maxFlow: CubicMetersPerHour;
+  readonly maxPower: Watts;
+  readonly flowStatus: DhFanProductStatus;
+  readonly powerStatus: DhFanProductStatus;
+}
+export interface DhFanThresholdIncrements {
+  readonly stopDrop: KelvinDifference;
+  readonly maximumRise: KelvinDifference;
+  readonly startRise: KelvinDifference;
+}
+export type DhCeilingFanSystem = DhCeilingFanCommon & (
+  | { readonly period: 'DAY' | 'NIGHT'; readonly undividedDayNightPremises?: never }
+  | { readonly period: 'DAY_NIGHT';
+      /** §8.32.3.2.2: actual premises do not distinguish day and night spaces. */
+      readonly undividedDayNightPremises: true }
+) & (
+  | { readonly control: 'MANUAL' }
+  | { readonly control: 'THERMOSTAT'; readonly thresholds: DhFanThresholdIncrements }
+  | { readonly control: 'FULLY_AUTOMATIC'; readonly thresholds: DhFanThresholdIncrements;
+      readonly absoluteTrigger: Kelvin }
+);
+export interface DhCeilingFanGeometry {
+  readonly groupId: string;
+  readonly area: Area;
+  readonly volume: Volume;
+  readonly airConditioned: false;
+}
+export interface DhCeilingFanState {
+  readonly fanTypeId: string;
+  readonly groupId: string;
+  readonly endHour: number;
+  /** UNINITIALIZED describes missing history; it is never a physical flow. */
+  readonly setting: 'UNINITIALIZED' | 'OFF' | 'INTERMEDIATE' | 'MAX';
+}
+export interface DhCeilingFanGates {
+  readonly groupId: string;
+  readonly endHour: number;
+  readonly adaptivePeriod: boolean;
+  readonly zoneOccupied: boolean;
+  readonly legalHour: number;
+}
+export interface DhCeilingFanHourInput extends DhCeilingFanGates {
+  readonly occupiedCoolingSetpoint: Kelvin;
+  /** AMB-048: uncorrected comfort limit, never this fan's sensation credit. */
+  readonly rawComfortLimit: Kelvin;
+  readonly previousState: DhCeilingFanState;
+  readonly previousEndpoint: {
+    readonly groupId: string;
+    readonly endHour: number;
+    readonly operativeTemperature: Kelvin;
+    readonly airTemperature: Kelvin;
+    /** AMB-004 physical radiant endpoint, reconstructed by the caller. */
+    readonly radiantTemperature: Kelvin;
+  };
+}
+export interface DhCeilingFanHourResult {
+  readonly state: DhCeilingFanState;
+  readonly individualFlow: CubicMetersPerHour;
+  readonly individualPower: Watts;
+  /** Actual type ensemble totals; count is applied exactly once. */
+  readonly flow: CubicMetersPerHour;
+  readonly power: Watts;
+  readonly electricity: WattHours;
+  readonly recoveredForNextHour: Watts;
+  readonly comfortCorrection: KelvinDifference;
+  readonly speed: MetersPerSecond;
+  readonly coverage: number;
+  readonly adaptiveOffset: KelvinDifference;
+}
+
+function positive(value: number, name: string): number {
+  if (!Number.isFinite(value) || value <= 0) throw new Error(`DH ceiling fan ${name} must be finite and positive.`);
+  return value;
+}
+function nonnegative(value: number, name: string): number {
+  if (!Number.isFinite(value) || value < 0) throw new Error(`DH ceiling fan ${name} must be finite and nonnegative.`);
+  return value;
+}
+function temperature(value: Kelvin, name: string): number {
+  if (!Number.isFinite(value)) throw new Error(`DH ceiling fan ${name} requires finite Kelvin.`);
+  return kelvinToCelsius(value);
+}
+function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): number {
+  // ✅ §8.32.3.2.1: independent certification corrections for each quantity.
+  if (status === 'CERTIFIED') return 1;
+  if (status === 'JUSTIFIED') return quantity === 'power' ? 1.1 : .9;
+  if (status === 'DECLARED') return quantity === 'power' ? 1.2 : .8;
+  throw new Error(`DH ceiling fan ${quantity} requires explicit CERTIFIED, JUSTIFIED or DECLARED status.`);
+}
+
+/**
+ * @source ✅ Annexe III §8.32 Eqs1647–1667, Tables258–259;
+ * §13.5 Eq2547; §11.1 Eq2356/Table328/Eq2365 and h+1 recovery prose.
+ * AMB-049 uses explicit Th-D adaptive authorization despite generic cooling
+ * gates. AMB-050 aggregates individual contributions into the explicitly
+ * defined type ensemble despite the printed missing power-count multiplier.
+ * All captured operands are scalar snapshots; evaluation owns no mutable history.
+ */
+function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>) {
+  if (!system || system.kind !== 'RESIDENTIAL_CEILING_FAN' || !Number.isSafeInteger(system.count) || system.count < 1 ||
+      system.mounting !== 'CEILING_FIXED' ||
+      (system.usage !== 'INDIVIDUAL_HOUSE' && system.usage !== 'COLLECTIVE_HOUSING') ||
+      (system.period !== 'DAY' && system.period !== 'NIGHT' && system.period !== 'DAY_NIGHT') ||
+      typeof system.fanTypeId !== 'string' || !system.fanTypeId.trim() ||
+      typeof system.groupId !== 'string' || !system.groupId.trim() ||
+      !geometry || geometry.groupId !== system.groupId) {
+    throw new Error('DH ceiling fan requires one identified ceiling-fixed DAY, NIGHT or DAY_NIGHT type in its own residential group.');
+  }
+  // ✅ §8.32.3.2.2: one room alone does not establish eligible premises.
+  if (system.period === 'DAY_NIGHT' && system.undividedDayNightPremises !== true) {
+    throw new Error('DAY_NIGHT ceiling fan requires explicitly undivided day/night premises.');
+  }
+  if (system.period !== 'DAY_NIGHT' && 'undividedDayNightPremises' in system) {
+    throw new Error('Undivided day/night premises declaration belongs only to DAY_NIGHT fan use.');
+  }
+  const { fanTypeId, groupId, count, period } = system;
+  // ✅ §§8.32.3.2.4.1–.3: manual values are conventional; automatic ones
+  // are actual authored settings, including every intentionally zero increment.
+  const control = system.control;
+  let stopDrop: number;
+  let maximumRise: number;
+  let startRise: number;
+  let absoluteTriggerC: number | undefined;
+  if (control === 'MANUAL') {
+    if ('thresholds' in system || 'absoluteTrigger' in system) {
+      throw new Error('Manual DH fan thresholds are conventional; automatic settings are not applicable.');
+    }
+    stopDrop = 2; maximumRise = 4; startRise = 1;
+  } else if (control === 'THERMOSTAT' || control === 'FULLY_AUTOMATIC') {
+    if (!system.thresholds) throw new Error('Automatic DH fan requires all three authored threshold increments.');
+    stopDrop = nonnegative(system.thresholds.stopDrop, 'stop-drop increment');
+    maximumRise = nonnegative(system.thresholds.maximumRise, 'maximum-rise increment');
+    startRise = nonnegative(system.thresholds.startRise, 'start-rise increment');
+    if (control === 'FULLY_AUTOMATIC') {
+      // ✅ Table257: this authored Celsius trigger has its own lower bound0°C.
+      absoluteTriggerC = nonnegative(temperature(system.absoluteTrigger, 'absolute trigger'), 'absolute trigger in Celsius');
+    }
+    else if ('absoluteTrigger' in system) throw new Error('Thermostat DH fan does not use a separate absolute trigger.');
+  } else throw new Error('DH fan requires an explicit MANUAL, THERMOSTAT or FULLY_AUTOMATIC control.');
+  const area = positive(geometry.area, 'group area');
+  const volume = positive(geometry.volume, 'group volume');
+  if (!system.servedRoom || typeof system.servedRoom.id !== 'string' || !system.servedRoom.id.trim() ||
+      system.servedRoom.groupId !== groupId || system.servedRoom.activity !== period) {
+    throw new Error('DH ceiling fan requires one identified actual enclosed room in its own group with matching DAY/NIGHT/DAY_NIGHT activity.');
+  }
+  if (positive(system.servedRoom.ceilingHeight, 'served-room ceiling height') >= 3) {
+    throw new Error('DH ceiling fan requires actual served-room ceiling height strictly below 3m.');
+  }
+  const servedArea = positive(system.servedRoom.area, 'served enclosed-room area');
+  if (servedArea > area) throw new Error('DH ceiling fan served room cannot exceed its group area.');
+  // ✅ §8.32.3.2.3 / Table258: collective .54/.36 already includes its
+  // scenario partition; Agr/Vol remain group operands, with no second .9.
+  const activityRatio = period === 'DAY_NIGHT' ? 1 : system.usage === 'COLLECTIVE_HOUSING'
+    ? (period === 'DAY' ? .54 : .36) : (period === 'DAY' ? .6 : .4);
+  const coverage = positive(Math.min(15 * count / area, servedArea / area), 'derived coverage');
+  if (coverage >= activityRatio) throw new Error(`DH ceiling fan requires the printed strict ${period} coverage R < ${activityRatio}.`);
+  const correctedMaximumFlow = cubicMetersPerHour(positive(
+    positive(system.maxFlow, 'maximum flow') * statusFactor(system.flowStatus, 'flow'), 'corrected maximum flow'));
+  const correctedMaximumPower = watts(nonnegative(
+    nonnegative(system.maxPower, 'maximum power') * statusFactor(system.powerStatus, 'power'), 'corrected maximum power'));
+  const intermediateFlow = positive(.6 * correctedMaximumFlow, 'intermediate flow');
+  if (intermediateFlow >= correctedMaximumFlow) throw new Error('DH ceiling fan intermediate and maximum flows must be numerically distinguishable.');
+  const coveredVolume = positive(volume * coverage, 'covered volume');
+  const maximumTypeFlow = positive(count * correctedMaximumFlow, 'maximum ensemble flow');
+  nonnegative(count * correctedMaximumPower, 'maximum ensemble power');
+  positive(maximumTypeFlow / coveredVolume * .0032, 'maximum air speed');
+  return { fanTypeId, groupId, count, period, control, stopDrop, maximumRise, startRise,
+    absoluteTriggerC, coverage, activityRatio, correctedMaximumFlow, correctedMaximumPower,
+    intermediateFlow, coveredVolume };
+}
+
+/** @source ✅ §8.32.3.2: actual product/room operands; AMB-056 separates declaration from mode eligibility. */
+export function validateCeilingFanInstallation(system: DhCeilingFanSystem,
+  geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>): void {
+  captureCeilingFanInstallation(system, geometry);
+}
+
+/** @source ✅ §8.32.3.1; AMB-056: operation uses the explicitly effective non-cooled mode context. */
+export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeilingFanGeometry) {
+  if (!geometry || geometry.airConditioned !== false) {
+    throw new Error('DH ceiling fan operation requires an explicitly effective non-air-conditioned group.');
+  }
+  const { fanTypeId, groupId, count, period, control, stopDrop, maximumRise, startRise,
+    absoluteTriggerC, coverage, activityRatio, correctedMaximumFlow, correctedMaximumPower,
+    intermediateFlow, coveredVolume } = captureCeilingFanInstallation(system, geometry);
+  const initialState: DhCeilingFanState = Object.freeze({ fanTypeId, groupId, endHour: 0, setting: 'UNINITIALIZED' });
+
+  const sourceForcesOff = (input: DhCeilingFanGates): boolean => {
+    if (!input || input.groupId !== groupId || !Number.isSafeInteger(input.endHour) ||
+        input.endHour < 1 || input.endHour > HOURS_PER_YEAR) {
+      throw new Error('DH ceiling fan requires its own group and endHour within the actual 8760-hour year.');
+    }
+    if (typeof input.adaptivePeriod !== 'boolean' || typeof input.zoneOccupied !== 'boolean' ||
+        input.legalHour !== scenarioTime(input.endHour - 1).hourOfDay) {
+      throw new Error('DH ceiling fan requires explicit adaptive/occupancy gates and the matching conventional legal hour.');
+    }
+    // AMB-051: explicit NIGHT operating band and contextual Eq1662 selector.
+    const nightHour = input.legalHour <= 6 || input.legalHour > 22;
+    return !input.adaptivePeriod || !input.zoneOccupied ||
+      (period === 'DAY' && nightHour) || (period === 'NIGHT' && !nightHour);
+  };
+
+  const evaluate = (input: DhCeilingFanHourInput): DhCeilingFanHourResult => {
+    const forcedOff = sourceForcesOff(input);
+    const prior = input.previousState;
+    if (!prior || prior.fanTypeId !== fanTypeId || prior.groupId !== groupId || prior.endHour !== input.endHour - 1 ||
+        !['UNINITIALIZED', 'OFF', 'INTERMEDIATE', 'MAX'].includes(prior.setting)) {
+      throw new Error('DH ceiling fan requires its own consecutive actual controller predecessor.');
+    }
+    if (period === 'NIGHT' && prior.setting === 'MAX') {
+      throw new Error('DH NIGHT ceiling fan MAX predecessor is unreachable under the residential acoustic cap.');
+    }
+    if (period === 'DAY_NIGHT' && prior.setting === 'MAX' && prior.endHour >= 1) {
+      const previousLegalHour = scenarioTime(prior.endHour - 1).hourOfDay;
+      if (previousLegalHour > 22 || previousLegalHour <= 6) {
+        throw new Error('DH DAY_NIGHT ceiling fan MAX predecessor is unreachable after a night hour.');
+      }
+    }
+    if (prior.setting === 'UNINITIALIZED' && (input.endHour !== 1 || !forcedOff)) {
+      throw new Error('DH ceiling fan uninitialized history may only resolve through source-forced OFF at hour1.');
+    }
+    const endpoint = input.previousEndpoint;
+    if (!endpoint || endpoint.groupId !== groupId || endpoint.endHour !== input.endHour - 1) {
+      throw new Error('DH ceiling fan requires its own consecutive physical and operative endpoints.');
+    }
+    const operative = temperature(endpoint.operativeTemperature, 'operative predecessor');
+    const air = temperature(endpoint.airTemperature, 'physical air predecessor');
+    const radiant = temperature(endpoint.radiantTemperature, 'physical radiant predecessor');
+    const target = temperature(input.occupiedCoolingSetpoint, 'occupied normal cooling target');
+    const rawLimit = temperature(input.rawComfortLimit, 'raw comfort limit');
+    const adaptiveOffset = kelvinDifference(Math.max(0, rawLimit - target));
+    // ✅ Eqs1647–1651: fully automatic uses its absolute trigger and does
+    // NOT add adaptive offset or the occupied cooling target.
+    let start: number;
+    if (control === 'FULLY_AUTOMATIC') {
+      if (absoluteTriggerC === undefined) throw new Error('Missing prepared absolute fan trigger.');
+      start = absoluteTriggerC + startRise;
+    } else start = target + adaptiveOffset + startRise;
+    const stop = start - stopDrop;
+    const maximum = start + maximumRise;
+    if (![start, stop, maximum].every(Number.isFinite)) throw new Error('DH fan derived thresholds must be finite.');
+    let setting: 'OFF' | 'INTERMEDIATE' | 'MAX';
+    if (forcedOff || operative < stop) setting = 'OFF';
+    else if (prior.setting === 'UNINITIALIZED') throw new Error('DH ceiling fan active operation requires actual flow history.');
+    else if (operative < start) setting = prior.setting;
+    else if (operative < maximum) setting = prior.setting === 'MAX' ? 'MAX' : 'INTERMEDIATE';
+    else setting = 'MAX';
+    // ✅ §8.32.3.3.3.2: OFF gates win; then acoustic cap, then manual
+    // Q(h)=Q(h-1) at legal0..6. No cached23h setting can resurrect an OFF.
+    const nightHour = input.legalHour > 22 || input.legalHour <= 6;
+    if (!forcedOff && period !== 'DAY' && nightHour) {
+      if (setting === 'MAX') setting = 'INTERMEDIATE';
+      if (control === 'MANUAL' && input.legalHour <= 6) {
+        if (prior.setting !== 'OFF' && prior.setting !== 'INTERMEDIATE') {
+          throw new Error('Manual night hold requires an actual reachable predecessor.');
+        }
+        setting = prior.setting;
+      }
+    }
+    const individualFlow = cubicMetersPerHour(setting === 'OFF' ? 0 : setting === 'MAX' ? correctedMaximumFlow : intermediateFlow);
+    const individualPower = watts(setting === 'OFF' ? 0 : correctedMaximumPower * (setting === 'MAX' ? 1 : .6));
+    // REQ-055 / AMB-050: source Eq1657 total flow; contextual ensemble
+    // electricity/heat. Do not apply count again in the next-hour consumer.
+    const flow = cubicMetersPerHour(count * individualFlow);
+    const power = watts(count * individualPower);
+    const speed = metersPerSecond(nonnegative(flow / coveredVolume * .0032, 'selected air speed'));
+    // ✅ Eqs1657–1661 use prior physical radiant-minus-air endpoints. Preserve
+    // the signed empirical expression; it is a sensation change, not cooling.
+    const d = radiant - air;
+    const typeCorrection = speed <= .2 ? 0 :
+      1.8322 * Math.exp(.0361 * d) * Math.log(speed) + 3.0498 * Math.exp(.0368 * d);
+    // AMB-051 / Eq1661: Us=2 contributes with denominator1 in either selected
+    // activity sum, never twice. DAY/NIGHT contribute only in their own band.
+    const correction = coverage / activityRatio * typeCorrection;
+    if (!Number.isFinite(correction)) throw new Error('DH ceiling fan derived comfort correction must be finite.');
+    return Object.freeze({
+      state: Object.freeze({ fanTypeId, groupId, endHour: input.endHour, setting }), individualFlow, individualPower, flow, power,
+      electricity: wattHours(power * 1), // Source hourly step1h: W × h = Wh.
+      recoveredForNextHour: power, // Table328: recovered1, convective1; consume at h+1.
+      comfortCorrection: kelvinDifference(correction), speed, coverage, adaptiveOffset,
+    });
+  };
+  return Object.freeze({ fanTypeId, groupId, count, coverage, correctedMaximumFlow, correctedMaximumPower,
+    initialState, sourceForcesOff, evaluate });
+}
+export type PreparedDhCeilingFan = ReturnType<typeof prepareDhCeilingFan>;

@@ -1,0 +1,242 @@
+/**
+ * REQ-049: installed fixed-rate residential mouth, corrected Annexe III §6.2.
+ * A shared component, not Th-D system dispatch or an annual humidity producer.
+ */
+import { type CubicMetersPerHour, type SquareMeters, cubicMetersPerHour } from '../../utils/units.js';
+
+export interface FixedResidentialMouthInput {
+  readonly groupId: string;
+  readonly systemId: string;
+  readonly mouthId: string;
+  readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
+  readonly systemKind: 'SINGLE_FLOW' | 'DOUBLE_FLOW';
+  readonly direction: 'EXTRACT' | 'SUPPLY';
+  /** Independent authored operands. Unequal values need an admitted control law. */
+  readonly baseFlow: CubicMetersPerHour;
+  readonly peakFlow: CubicMetersPerHour;
+  readonly overrun: 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING';
+  readonly leakageClass: 'A' | 'B' | 'C' | 'DEFAULT';
+  readonly ducts:
+    | {
+        /** REQ-056 / Eq435: actual collective extraction circuit, raw peak flow. */
+        readonly kind: 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW';
+      }
+    | {
+        /** Eq432: whole dwelling circuit; no implicit sharing between mouths. */
+        readonly kind: 'CONVENTIONAL_SINGLE_MOUTH';
+        readonly dwellingShab: SquareMeters;
+        /**
+         * AMB-053: Ratfuitevc under the default-area selector. The input's
+         * declared value when the file carries one; otherwise the explicit
+         * Tableau 61 « Par défaut » MI value. Never inferred when missing.
+         */
+        readonly heatedVolumeLeakageRatio:
+          | { readonly source: 'DECLARED'; readonly value: number }
+          | { readonly source: 'TABLE61_DEFAULT' };
+      }
+    | {
+        readonly kind: 'DECLARED';
+        readonly area: SquareMeters;
+        readonly heatedVolumeLeakageFraction: number;
+        /** §6.2 footnote: MI declared area requires a reception airtightness test. */
+        readonly airtightnessTestAtReception?: 'PERFORMED';
+      };
+}
+
+export interface FixedResidentialMouthResult {
+  readonly groupId: string;
+  readonly systemId: string;
+  readonly mouthId: string;
+  readonly direction: 'EXTRACT' | 'SUPPLY';
+  readonly overrunFactor: number;
+  readonly ductAreaM2: number;
+  readonly heatedVolumeLeakageFraction: number;
+  readonly outsideHeatedVolumeDuctAreaM2: number;
+  readonly ductPressurePa: number;
+  readonly regulatedFlow: CubicMetersPerHour;
+  readonly networkLeakageFlow: CubicMetersPerHour;
+  /** Magnitude of Eq439/440: only the heated-volume leakage reaches the group. */
+  readonly groupFlow: CubicMetersPerHour;
+  /** Magnitude of Eq441/442: the fan sees the entire network leakage. */
+  readonly fanFlow: CubicMetersPerHour;
+  /** Source sign convention: extraction negative, supply positive; units m³/h. */
+  readonly signedGroupFlowM3PerHour: number;
+  readonly signedFanFlowM3PerHour: number;
+}
+
+/** @source ✅ Corrected Annexe III §6.2.3.4 Table60, m³/(s·m²) at 1Pa. */
+const NETWORK_LEAKAGE = { A: .027e-3, B: .009e-3, C: .003e-3, DEFAULT: .0675e-3 } as const;
+
+function nonnegative(value: number, name: string): number {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`Installed residential mouth requires finite nonnegative ${name}; got ${String(value)}.`);
+  }
+  return value;
+}
+
+/**
+ * @source ✅ Corrected §6.2 Eqs387–390,414–416,423–424,430–432,439–442,
+ *   AMB-053: declared Ratfuitevc on the default-area branch (Eqs439–446 and the Eq395 exterior area),
+ *   Tables59–61; DF Eqs426–429,433–434,443–450. AMB-045: this fixed-rate branch does not choose between Eq414 and
+ *   Eqs415/416: base=peak makes both give the same flow for every controller.
+ * No Bbio Cdep=1 or zero-network convention enters an installed system.
+ */
+export function calculateFixedResidentialMouth(input: FixedResidentialMouthInput): FixedResidentialMouthResult {
+  if (!input) throw new Error('Installed residential mouth input is required.');
+  const base = nonnegative(input.baseFlow, 'base flow in m³/h');
+  const peak = nonnegative(input.peakFlow, 'peak flow in m³/h');
+  if (base !== peak) {
+    throw new Error('Variable residential mouth flow remains unsupported: Eq414 versus Eqs415/416 control selection is unresolved; provide independently authored equal base/peak flows.');
+  }
+  let overrunFactor: number;
+  // ✅ Table59 branches must be selected explicitly, even for zero flow.
+  switch (input.overrun) {
+    case 'UNCERTIFIED': overrunFactor = 1.30; break;
+    case 'CERTIFIED_AUTOREGULATING': overrunFactor = 1.15; break;
+    default: throw new Error('Installed residential mouth requires an explicit supported Table59 certification branch.');
+  }
+  return calculateResidentialMouthNetwork(input, base, peak, overrunFactor);
+}
+
+/** REQ-061: actual assessed aggregate, without invented per-room allocation. */
+export interface AssessedHygroResidentialMouthInput extends Omit<FixedResidentialMouthInput, 'baseFlow' | 'peakFlow' | 'overrun' | 'systemKind' | 'direction'> {
+  readonly systemKind: 'SINGLE_FLOW';
+  readonly direction: 'EXTRACT';
+  readonly assessment: {
+    readonly id: string;
+    readonly certification: 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT';
+    readonly equivalentFlow: CubicMetersPerHour;
+    readonly peakFlow: CubicMetersPerHour;
+    /** Trace to installed kitchen/WC Qtemp + other-room hygiene flows. */
+    readonly installedCompositionReference: string;
+    /** Assessment basis for the supplied inlet topology/pressure characteristic;
+     * no additional hourly RH or equivalent-inlet mapping may be outstanding. */
+    readonly inletCharacteristicReference: string;
+    readonly peakHoursPerWeek: number;
+    /** Applicable assessment/linked-control duration rule, not Bbio's 14h. */
+    readonly durationReference: string;
+    readonly overrunFactor: number;
+  };
+}
+
+/** @source ✅ Corrected §6.2.3.1.1 hygro base, §6.2.3.2.2.2 note4, Table59/Eq423. */
+export function calculateAssessedHygroResidentialMouth(input: AssessedHygroResidentialMouthInput) {
+  if (!input || input.systemKind !== 'SINGLE_FLOW' || input.direction !== 'EXTRACT') {
+    throw new Error('Assessed hygro requires an actual single-flow extraction circuit.');
+  }
+  const assessment = input.assessment;
+  if (!assessment || assessment.certification !== 'CERTIFIED_HYGRO_COVERED_BY_ASSESSMENT') {
+    throw new Error('Assessed hygro requires an identified third-party assessment and applicable certified components.');
+  }
+  for (const key of ['id', 'installedCompositionReference', 'inletCharacteristicReference', 'durationReference'] as const) {
+    if (typeof assessment[key] !== 'string' || !assessment[key].trim()) {
+      throw new Error(`Assessed hygro requires explicit assessment ${key}.`);
+    }
+  }
+  const equivalent = nonnegative(assessment.equivalentFlow, 'assessed Qvarepspec');
+  const peak = nonnegative(assessment.peakFlow, 'assessed aggregate peak flow');
+  const duration = nonnegative(assessment.peakHoursPerWeek, 'assessed Dugd');
+  const overrun = nonnegative(assessment.overrunFactor, 'assessed Cdep');
+  if (equivalent === 0 || peak === 0 || overrun === 0) {
+    throw new Error('Assessed hygro requires positive Qvarepspec, aggregate peak and Cdep.');
+  }
+  if (duration >= 168) throw new Error('Assessed hygro supports Dugd below 168 h/week; singular or greater durations are unsupported.');
+  const base = nonnegative((168 * equivalent - duration * peak) / (168 - duration), 'derived assessed base flow');
+  if (base > peak) throw new Error('Assessed hygro derived base exceeds the assessed aggregate peak.');
+  return { ...calculateResidentialMouthNetwork(input, equivalent, peak, overrun),
+    assessment: { ...assessment, derivedBaseFlow: cubicMetersPerHour(base),
+      regulatedFlowProvenance: 'ASSESSED_ENERGY_EQUIVALENT_SECTION_6_2_NOTE_4' as const } };
+}
+
+export type AssessedHygroResidentialMouthResult = ReturnType<typeof calculateAssessedHygroResidentialMouth>;
+
+/** Shared actual duct/leakage chain; raw peak remains distinct from regulated flow. */
+function calculateResidentialMouthNetwork(
+  input: Omit<FixedResidentialMouthInput, 'baseFlow' | 'peakFlow' | 'overrun'>,
+  regulated: number, peak: number, overrunFactor: number
+): FixedResidentialMouthResult {
+  if (!input || (input.usage !== 'INDIVIDUAL_HOUSE' && input.usage !== 'COLLECTIVE_HOUSING') ||
+      (input.systemKind !== 'SINGLE_FLOW' && input.systemKind !== 'DOUBLE_FLOW')) {
+    throw new Error('Installed residential mouth requires explicit residential usage and SINGLE_FLOW or DOUBLE_FLOW scope.');
+  }
+  if (input.usage === 'COLLECTIVE_HOUSING') {
+    if (input.systemKind === 'SINGLE_FLOW' && input.direction !== 'EXTRACT') {
+      throw new Error('Collective single-flow installed mouth requires EXTRACT.');
+    }
+    // REQ-051: collective DF Eqs437/438 use active CH maxima, not SF peak.
+    // AMB-053. Declare duct area and leakage separately for each collective circuit.
+    if (input.systemKind === 'DOUBLE_FLOW' && input.ducts?.kind !== 'DECLARED') {
+      throw new Error('Collective double-flow requires DECLARED duct area and heated-volume leakage fraction on each circuit.');
+    }
+  }
+  for (const key of ['groupId', 'systemId', 'mouthId'] as const) {
+    if (typeof input[key] !== 'string' || input[key].trim().length === 0) {
+      throw new Error(`Installed residential mouth requires a nonempty ${key}.`);
+    }
+  }
+  if (input.direction !== 'EXTRACT' && input.direction !== 'SUPPLY') {
+    throw new Error('Installed residential mouth requires explicit EXTRACT or SUPPLY direction.');
+  }
+  if (!Object.hasOwn(NETWORK_LEAKAGE, input.leakageClass)) {
+    throw new Error('Installed residential mouth requires explicit Table60 leakage class A, B, C or DEFAULT.');
+  }
+  let area: number;
+  let heatedFraction: number;
+  switch (input.ducts?.kind) {
+    case 'CONVENTIONAL_SINGLE_MOUTH': {
+      if (input.usage !== 'INDIVIDUAL_HOUSE') throw new Error('MI SHAB duct-area branch cannot supply a collective circuit.');
+      const shab = nonnegative(input.ducts.dwellingShab, 'dwelling SHAB in m²');
+      if (shab === 0) throw new Error('Conventional single-mouth duct area requires positive dwelling SHAB.');
+      area = .05 * shab; // ✅ Eq432 / Table61: MI Ratsurfcond=.05.
+      // AMB-053: the declared Ratfuitevc (nomenclature input bounded 0..1) is
+      // consumed on the default-area branch; Table61's MI .25 (« Par défaut »)
+      // applies only when the file declares none, and must be selected explicitly.
+      const ratio = input.ducts.heatedVolumeLeakageRatio;
+      if (ratio?.source === 'DECLARED') {
+        if (!Number.isFinite(ratio.value) || ratio.value < 0 || ratio.value > 1) {
+          throw new Error(`Installed residential mouth declared Ratfuitevc must be finite within [0, 1]; got ${String(ratio.value)}.`);
+        }
+        heatedFraction = ratio.value;
+      } else if (ratio?.source === 'TABLE61_DEFAULT') {
+        heatedFraction = .25; // ✅ Table61: MI « Par défaut » value when none is declared.
+      } else {
+        throw new Error('Conventional single-mouth ducts require an explicit Ratfuitevc source (DECLARED value or TABLE61_DEFAULT); none is inferred.');
+      }
+      break;
+    }
+    case 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW':
+      if (input.usage !== 'COLLECTIVE_HOUSING') throw new Error('Collective raw-peak duct-area branch requires collective usage.');
+      // REQ-056: corrected Eqs387/435, Table61; peak is BEFORE Cdep/leakage.
+      area = .05 * peak;
+      // AMB-053 and REQ-056. The collective circuit uses Table 61’s heated fraction of 0.5.
+      heatedFraction = .5;
+      break;
+    case 'DECLARED':
+      if (input.usage === 'INDIVIDUAL_HOUSE' && input.ducts.airtightnessTestAtReception !== 'PERFORMED') {
+        throw new Error('Declared individual-house duct area requires an airtightness test at reception (§6.2.3.4 footnote), including zero area.');
+      }
+      area = nonnegative(input.ducts.area, 'declared duct area in m²');
+      heatedFraction = nonnegative(input.ducts.heatedVolumeLeakageFraction, 'heated-volume leakage fraction');
+      if (heatedFraction > 1) throw new Error('Heated-volume leakage fraction must not exceed 1.');
+      break;
+    default: throw new Error('Installed residential mouth requires an explicit supported duct-area branch.');
+  }
+  const exceeded = nonnegative(overrunFactor * regulated, 'Cdep-adjusted flow');
+  // ✅ Table61: mechanical single/double-flow is high pressure, MI80Pa; zero-flow
+  // exception directly below Table60. Printed exponent is .667, not 2/3.
+  const ductPressurePa = exceeded === 0 ? 0 : input.usage === 'COLLECTIVE_HOUSING' ? 160 : 80;
+  const leakage = 3600 * NETWORK_LEAKAGE[input.leakageClass] * area * Math.pow(ductPressurePa, .667);
+  const groupFlow = nonnegative(exceeded + heatedFraction * leakage, 'calculated group flow');
+  const fanFlow = nonnegative(exceeded + leakage, 'calculated fan flow');
+  const sign = input.direction === 'EXTRACT' ? -1 : 1;
+  return {
+    groupId: input.groupId, systemId: input.systemId, mouthId: input.mouthId,
+    direction: input.direction, overrunFactor, ductAreaM2: area, ductPressurePa,
+    heatedVolumeLeakageFraction: heatedFraction,
+    outsideHeatedVolumeDuctAreaM2: area * (1 - heatedFraction),
+    regulatedFlow: cubicMetersPerHour(regulated), networkLeakageFlow: cubicMetersPerHour(leakage),
+    groupFlow: cubicMetersPerHour(groupFlow), fanFlow: cubicMetersPerHour(fanFlow),
+    signedGroupFlowM3PerHour: sign * groupFlow,
+    signedFanFlowM3PerHour: sign * fanFlow,
+  };
+}

@@ -1,0 +1,341 @@
+/**
+ * REQ-080 / REQ-081 / REQ-082 / AMB-063: one exterior-air thermodynamic water heater
+ * (chauffe-eau thermodynamique, CET) generator charging its own type0 tank.
+ *
+ * ✅ Annexe III §8.23.3.2 ECS-only category: « un seul mode de fonctionnement, production
+ * ECS, est disponible pour le générateur, qui doit nécessairement être associé à un
+ * assemblage production-stockage ». Use §8.23.3.7.4 at part load and
+ * §8.23.3.7.6 at zero load. Section 8.23.3.7.5 applies to dual-service units.
+ */
+import { type Celsius, type Watts, type WattHours, type WattsPerKelvin, hours, wattHours, watts } from '../../utils/units.js';
+import type { IdleRatioInput } from './air-water-heat-pump.js';
+import type { MeasuredPerformanceStatus } from './heating-thermodynamic-matrix.js';
+import {
+  ECS_PIVOT_COLUMN, ECS_PIVOT_ROW, prepareAirWaterEcsMatrix, interpolateEcs, ecsOutsideLimits,
+  type AirWaterHeatPumpEcsInput, type AirWaterHeatPumpEcsMeasuredPivotProduct, type PreparedEcsMatrix,
+} from './air-water-ecs-matrix.js';
+
+/** ✅ Annexe III §8.23.3.6.2: « Deq est conventionnellement fixée à 0,5 minutes ». */
+/**
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.2 (A29524): Deq is conventionally0.5 minutes.
+ * A fixed cycling-irreversibility duration for the admitted ECS-only on/off generator, not an hourly time-step default.
+ */
+export const CET_DEQ_MIN = 0.5;
+/** ✅ Annexe III §8.23.3.6.2 Tableau 217: « Mode ECS | | 26 » (minutes). */
+export const CET_ECS_DFOU0_MIN = 26;
+/** ✅ Annexe III §8.23.3.6.1: « En mode chauffage ou ECS : Taux = 0,02 » (Statut_taux = 2). */
+/**
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §8.23.3.6.1 (A29511–29512): source-default Taux=0.02 in heating or ECS.
+ * Dimensionless ratio used only by explicit SOURCE_DEFAULT; IdCET I_aux=0 gives the same ratio in Eq2251.
+ */
+export const CET_ECS_DEFAULT_IDLE_RATIO = 0.02;
+/**
+ * ✅ Annexe III §9.22.3.5.1 Eq2252 (A:47425–47429; J:51714–51730 Eqs2304/2305): « Si I_aux = 1 (les auxiliaires sont
+ * pris en compte dans les résultats d'essais) T_aux^Th-BCE = 0 ». The only certified or justified Taux an IdCET
+ * unit carries; §9.22.3.5.2 pairs Statut_Taux = 0 or 1 with « voir valeur de Taux au §9.22.3.5.1 ».
+ */
+/**
+ * @source ✅ Arrêté du 4 août 2021, Annexe III §9.22.3.5.1, Eq2252 (A47425–47429): Taux^Th-BCE=0 when test auxiliaries
+ * are included (I_aux=1). Dimensionless ratio; §9.22.3.5.2 pairs this with the test-input CERTIFIED/JUSTIFIED status.
+ * REQ-081 limits this rule to the IdCET pivot. Other products use the general idle rule.
+ */
+export const IDCET_TESTED_IDLE_RATIO = 0;
+/** The two IdCET Taux pairs of §9.22.3.5.1–2, quoted in every refusal of a mismatching pair. */
+/**
+ * @source 🔧 Engineering refusal-message representation of Annexe III §9.22.3.5.1–.2 (A47413–47470):
+ * Eq2251 gives I_aux=0 → Taux0.02 / Statut_Taux2; Eq2252 gives I_aux=1 → Taux0 with certified status0 or justified status1.
+ * REQ-081 limits these dimensionless Taux values to the IdCET pivot.
+ */
+export const IDCET_IDLE_RATIO_PAIRS = 'An IdCET unit carries one of two Taux pairs (§9.22.3.5.1–2, A:47413–47470): ' +
+  '« Si I_aux = 0 … T_aux^Th-BCE = 0.02 » (Eq2251) with « Statut_Taux=2 (valeur par défaut de Th-BCE) », i.e. SOURCE_DEFAULT; ' +
+  'or « Si I_aux = 1 (les auxiliaires sont pris en compte dans les résultats d\'essais) T_aux^Th-BCE = 0 » (Eq2252) with ' +
+  '« Statut_Taux=0 » for certified or « Statut_Taux=1 » for justified test inputs (« voir valeur de Taux au §9.22.3.5.1 »), ' +
+  'i.e. CERTIFIED or JUSTIFIED with ratio 0 and the status of the IdCET pivot.';
+
+/**
+ * REQ-081: the IdCET Taux pair check (§9.22.3.5.1–2). `idle` has an admitted status; `pivotStatus` is the status
+ * of the IdCET pivot (« les sorties de calcul d'IdCET sont supposées être de même nature que les données d'entrée
+ * de ce calcul », A:47435), with the explicit pairings for certified inputs (A:47437–47454) and justified inputs
+ * (A:47455–47470; J:51734–51774). Returns the offending field and the refusal, or undefined for an admissible pair.
+ */
+export function idcetIdleRatioIssue(idle: { readonly status: string; readonly ratio?: unknown },
+  pivotStatus: MeasuredPerformanceStatus): { readonly field: 'ratio' | 'status'; readonly message: string } | undefined {
+  if (idle.status === 'SOURCE_DEFAULT') {
+    return Object.hasOwn(idle, 'ratio') ? { field: 'ratio', message: 'The SOURCE_DEFAULT Taux carries no ratio; ' +
+      `Eq2251 fixes 0,02. ${IDCET_IDLE_RATIO_PAIRS}` } : undefined;
+  }
+  if (idle.ratio !== IDCET_TESTED_IDLE_RATIO) {
+    return { field: 'ratio', message: `A ${idle.status} Taux of an IdCET unit is 0 (Eq2252); received ${String(idle.ratio)}. ` +
+      `Declare SOURCE_DEFAULT when the test reports no auxiliaries (I_aux = 0). ${IDCET_IDLE_RATIO_PAIRS}` };
+  }
+  if (idle.status !== pivotStatus) {
+    return { field: 'status', message: `The IdCET Taux status ${idle.status} differs from the pivot status ${pivotStatus}; ` +
+      `§9.22.3.5.2 gives Statut_Taux the nature of the test inputs (A:47435; certified A:47437–47454, justified ` +
+      `A:47455–47470). ${IDCET_IDLE_RATIO_PAIRS}` };
+  }
+  return undefined;
+}
+/**
+ * @source 🔧 Engineering diagnostic label for the admitted exterior-air thermodynamic water-heater family.
+ * Unitless error text; it neither provides performance nor changes the AMB-063 condenser correction or calling rule.
+ */
+const LABEL = 'Thermodynamic water heater';
+const preparedBrand: unique symbol = Symbol('prepared-thermodynamic-water-heater');
+
+/** One exterior-air CET generator; product operands are the IdCET/NF EN 16147 outputs. */
+export interface ThermodynamicWaterHeaterGenerator {
+  readonly kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER';
+  readonly generatorId: string;
+  readonly generationId: string;
+  readonly groupId: string;
+  readonly service: 'ECS';
+  /**
+   * ✅ Tableau 148 Sys_thermo_Ecs = 1 « air extérieur »; Eq1406 « La température amont
+   * est celle de l'air extérieur ». Other sources are outside this admission.
+   */
+  readonly upstreamSource: 'EXTERIOR_AIR' | 'AMBIENT_AIR' | 'EXTRACT_AIR' | 'GROUND_OR_WATER';
+  /** ✅ Eq1443: « non gainés n'ont pas de consommations d'auxiliaires amont ». Ducted units are refused. */
+  readonly ducting: 'NON_DUCTED' | 'DUCTED';
+  /** Rdim (Eq1296): a family literal, one unit per house; not taken from the IdCET test-run table (A 47141). */
+  readonly identicalMachines: 1;
+  /** Figure 126 matrix: IdCET measured pivot, elected source-default or declared pivot, or full measured grid. */
+  readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct;
+  /**
+   * Taux: certified, justified (×1,1) or the elected ECS source default 0,02 (§8.23.3.6.1, A:29491–29512). With the
+   * IdCET pivot (`ecs.performance.kind` MEASURED_PIVOT) only the §9.22.3.5.1–2 pairs are admitted: SOURCE_DEFAULT, or
+   * CERTIFIED/JUSTIFIED with ratio 0 and the pivot's status (`idcetIdleRatioIssue`).
+   */
+  readonly idleRatio: IdleRatioInput;
+  /**
+   * REQ-080 Fonc_compr, required (no conventional value in the nomenclature, A 26957):
+   * Only ON_OFF = 2 (IdCET « Fonc_compr=2 », A 47519) is supported.
+   */
+  readonly compressorControl: 'ON_OFF' | 'VARIABLE';
+  /**
+   * REQ-081 i_hivernal by meaning. The nomenclature (A 22671) and the cascade algorithm
+   * (A 23668–23669) number it differently; only « toute l'année » means the same in both.
+   */
+  readonly seasonalOperation: 'ALL_YEAR' | 'WINTER_ONLY' | 'SUMMER_ONLY';
+}
+
+export interface PreparedThermodynamicWaterHeaterGenerator extends ThermodynamicWaterHeaterGenerator {
+  readonly [preparedBrand]: true;
+  readonly matrix: PreparedEcsMatrix;
+  /** ✅ §8.23.3.6.1 Waux,0 = Taux × {Pabs(ipivot, jpivot)} of the ECS mode. */
+  readonly idlePowerPerMachine: Watts;
+  readonly correctedIdleRatio: number;
+}
+
+export interface ThermodynamicWaterHeaterHourRequest {
+  readonly generatorId: string;
+  readonly generationId: string;
+  readonly groupId: string;
+  readonly service: 'ECS';
+  readonly storageAssemblyId: string;
+  readonly endHour: number;
+  /** ✅ Eq1406 θamont(h) = θext(h), the mode's conventional dry-bulb weather. */
+  readonly outdoorAirC: Celsius;
+  /** ✅ §9.9.3.2.4 Eqs1784–1786 θb_moy_ech at the declared condenser height. */
+  readonly exchangerViewC: Celsius;
+  /** ✅ Eq1816 Q_req_sto_base, zero when the controller has not activated the base. */
+  readonly requestedEnergy: WattHours;
+  /** REQ-081: the base generator is called (programming f_p = 1 in an operating month). */
+  readonly called: boolean;
+  /** AMB-063: UAhx = 6·Vtot W/K convention, or an attributable caller condenser UA. */
+  readonly condenserTransferCoefficient: WattsPerKelvin;
+}
+
+function finite(name: string, value: number | undefined, minimum: number, maximum = Infinity): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+    throw new Error(`${LABEL} ${name} must be finite in [${minimum}, ${maximum}]; received ${value}.`);
+  }
+  return value;
+}
+
+/** REQ-080 / REQ-082: validate the admitted family and preprocess the Figure 126 matrices once. */
+export function prepareThermodynamicWaterHeaterGenerator(
+  product: ThermodynamicWaterHeaterGenerator,
+): PreparedThermodynamicWaterHeaterGenerator {
+  if (!product || product.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER' || product.service !== 'ECS') {
+    throw new Error(`${LABEL} requires an actual exterior-air ECS-only generator declaration.`);
+  }
+  for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
+    if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
+  }
+  if (product.upstreamSource !== 'EXTERIOR_AIR') {
+    throw new Error(`${LABEL} upstreamSource ${String(product.upstreamSource)} is outside this admission; only Sys_Thermo_ECS = 1 exterior air (Eq1406) is supported. Ambient-air units need the §5.4.3.2 buffer-space producer and extract-air units the Eq1292 source limit.`);
+  }
+  if (product.ducting !== 'NON_DUCTED') {
+    throw new Error(`${LABEL} ducting ${String(product.ducting)} is outside this admission; Eq1444 ducted upstream auxiliaries are not modelled.`);
+  }
+  if (product.identicalMachines !== 1) {
+    throw new Error(`${LABEL} identicalMachines (Rdim) must be exactly 1 (one unit per house, a family literal).`);
+  }
+  if (product.compressorControl === 'VARIABLE') {
+    throw new Error(`${LABEL} compressorControl VARIABLE (Fonc_compr = 1) is outside this admission; only ON_OFF (Fonc_compr = 2, the IdCET value) is supported.`);
+  }
+  if (product.compressorControl !== 'ON_OFF') {
+    throw new Error(`${LABEL} requires an explicit compressorControl (Fonc_compr) declaration; it has no conventional value.`);
+  }
+  if (product.seasonalOperation !== 'ALL_YEAR') {
+    throw new Error(`${LABEL} seasonalOperation ${String(product.seasonalOperation)} is outside this admission; a type0 tank without backup is admitted only with year-round operation.`);
+  }
+  if (!product.ecs || product.ecs.kind !== 'AIR_OUTDOOR_WATER_ECS' || product.ecs.service !== 'ECS') {
+    throw new Error(`${LABEL} requires its actual exterior-air ECS performance declaration.`);
+  }
+  const matrix = prepareAirWaterEcsMatrix(product.ecs, LABEL, { admitMeasuredPivot: true });
+  // Validate the derived COP and Pabs values before exposing the Figure 126 matrix.
+  for (const [name, values] of [
+    ['COP', matrix.cop], ['useful COP', matrix.usefulEcsCop], ['Pabs', matrix.absorbedPowerW],
+  ] as const) {
+    for (let row = 0; row < values.length; row++) {
+      for (let column = 0; column < values[row].length; column++) {
+        const value = values[row][column];
+        if (!Number.isFinite(value) || value <= 0) {
+          throw new Error(`${LABEL} prepared ECS ${name}[${row}][${column}] must be finite and positive; received ${value}.`);
+        }
+      }
+    }
+  }
+  const idle = product.idleRatio;
+  if (!idle || !['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT'].includes(idle.status)) {
+    throw new Error(`${LABEL} idleRatio requires explicit certified, justified or source-default status.`);
+  }
+  if (idle.status !== 'SOURCE_DEFAULT') finite('idleRatio.ratio', idle.ratio, 0, 1);
+  const pivot = 'performance' in product.ecs ? product.ecs.performance : undefined;
+  if (pivot?.kind === 'MEASURED_PIVOT') {
+    // ✅ §9.22.3.5.1–2 (Eqs2251/2252): the IdCET output fixes Taux from I_aux; the caller elects the status only.
+    const issue = idcetIdleRatioIssue(idle, pivot.status);
+    if (issue) throw new Error(`${LABEL} idleRatio.${issue.field}: ${issue.message}`);
+  }
+  // ✅ §8.23.3.6.1: Statut_taux 0 uncorrected, 1 « multipliée par 1,1 », 2 default 0,02 (ECS mode). Outside the IdCET
+  // pivot (source-default, declared or full measured grid) this general status rule alone governs Taux.
+  const correctedIdleRatio = idle.status === 'SOURCE_DEFAULT' ? CET_ECS_DEFAULT_IDLE_RATIO
+    : idle.ratio * (idle.status === 'JUSTIFIED' ? 1.1 : 1); // ratio checked finite in [0, 1] above.
+  finite('corrected idle ratio', correctedIdleRatio, 0, 1);
+  const pivotAbsorbedPower = matrix.absorbedPowerW[ECS_PIVOT_ROW][ECS_PIVOT_COLUMN];
+  const idlePowerPerMachine = watts(correctedIdleRatio * pivotAbsorbedPower);
+  if (!Number.isFinite(idlePowerPerMachine) || idlePowerPerMachine < 0 ||
+      (correctedIdleRatio > 0 && pivotAbsorbedPower > 0 && idlePowerPerMachine === 0)) {
+    throw new Error(`${LABEL} idle power must be finite and retain a positive Taux × pivot Pabs product; received ${idlePowerPerMachine} W.`);
+  }
+  return Object.freeze({ ...product, [preparedBrand]: true as const,
+    matrix: Object.freeze({ ...matrix,
+      cop: Object.freeze(matrix.cop.map(row => Object.freeze([...row]))),
+      absorbedPowerW: Object.freeze(matrix.absorbedPowerW.map(row => Object.freeze([...row]))),
+      usefulEcsCop: Object.freeze(matrix.usefulEcsCop.map(row => Object.freeze([...row]))),
+      cellProvenance: Object.freeze(matrix.cellProvenance.map(row => Object.freeze([...row]))),
+      limits: Object.freeze({ ...matrix.limits }) }),
+    idlePowerPerMachine, correctedIdleRatio });
+}
+
+/** ✅ §8.23.3.7.1–.2: full-load COP, Pabs and Pfou_pc_brut at one (θamont, θaval), with limits. */
+function fullLoad(product: PreparedThermodynamicWaterHeaterGenerator, airC: number, waterC: number) {
+  const cop = finite('interpolated ECS COP', interpolateEcs(product.matrix.usefulEcsCop, airC, waterC), Number.MIN_VALUE);
+  const absorbed = finite('interpolated ECS Pabs', interpolateEcs(product.matrix.absorbedPowerW, airC, waterC), Number.MIN_VALUE);
+  const outsideLimits = ecsOutsideLimits(product.matrix.limits, airC, waterC);
+  const supplied = outsideLimits ? 0 : cop * absorbed;
+  if (!outsideLimits && (!Number.isFinite(supplied) || supplied <= 0)) {
+    throw new Error(`${LABEL} unblocked full-load supplied power must be finite and positive; received ${supplied} W at air ${airC} °C / water ${waterC} °C.`);
+  }
+  return { cop, absorbed, outsideLimits, supplied };
+}
+
+/**
+ * REQ-080 / REQ-081 / AMB-063: one CET hour.
+ * 1. AMB-063 (🔧, 2012 Eqs1496–1497 carried through §9.13.2): θaval = θb_moy_ech +
+ *    min(Q_req_sto; Pmax·Rdim·1 h)/(UAhx·1 h), Pmax = Pfou_pc_brut evaluated once at
+ *    θb_moy_ech (0 when the limits already block the machine there).
+ * 2. ✅ Eq1296 Q_req_act = Q_req/Rdim; §8.23.3.7.3 limits at θaval.
+ * 3. ✅ Eqs1299–1305 (Fonc_compr = 2) with Deq = 0,5 min and Dfou0 = 26 min.
+ * 4. ✅ Eq1325 P_abs-LR = W_aux-0 at zero request or outside the limits, while called.
+ */
+export function calculateThermodynamicWaterHeaterHour(
+  product: PreparedThermodynamicWaterHeaterGenerator, request: ThermodynamicWaterHeaterHourRequest,
+) {
+  if (!product || product[preparedBrand] !== true || !request) {
+    throw new Error(`${LABEL} hour requires a prepared generator and request.`);
+  }
+  for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
+    if (request[key] !== product[key]) throw new Error(`${LABEL} hour ${key} does not match the prepared generator.`);
+  }
+  if (request.service !== 'ECS') throw new Error(`${LABEL} hour requires ECS service.`);
+  if (typeof request.storageAssemblyId !== 'string' || !request.storageAssemblyId.trim()) {
+    throw new Error(`${LABEL} hour requires its owning storageAssemblyId.`);
+  }
+  if (!Number.isSafeInteger(request.endHour) || request.endHour < 1) throw new Error(`${LABEL} endHour must be a positive safe integer.`);
+  if (typeof request.called !== 'boolean') throw new Error(`${LABEL} hour requires an explicit called flag.`);
+  const air = finite('outdoorAirC', request.outdoorAirC, -50, 100);
+  const view = finite('exchangerViewC', request.exchangerViewC, -50, 100);
+  const requested = finite('requestedEnergy', request.requestedEnergy, 0);
+  const ua = finite('condenserTransferCoefficient', request.condenserTransferCoefficient, Number.MIN_VALUE);
+  if (!request.called && requested > 0) {
+    throw new Error(`${LABEL} cannot receive a positive request in an hour where the base generator is not called.`);
+  }
+  const rdim = product.identicalMachines;
+  const oneHour = hours(1);
+  // AMB-063 step 1: exchanger first, at the tank-view temperature.
+  const atView = fullLoad(product, air, view);
+  const capacityAtView = atView.supplied;
+  const correction = Math.min(requested, capacityAtView * rdim * oneHour) / (ua * oneHour);
+  const downstreamWaterC = finite('AMB-063 θaval', view + correction, -50, 100);
+  // Full-load point and limits at the corrected θaval.
+  const atAval = fullLoad(product, air, downstreamWaterC);
+  const fullLoadSuppliedPower = atAval.supplied; // Pfou_pc after §8.23.3.7.3.
+  const requestedPerMachine = requested / rdim / oneHour; // ✅ Eq1296.
+  const suppliedPerMachine = Math.min(requestedPerMachine, fullLoadSuppliedPower); // ✅ Eq1299.
+  const loadingRatio = fullLoadSuppliedPower > 0 ? suppliedPerMachine / fullLoadSuppliedPower : 0; // ✅ Eq1300 + note.
+  if (suppliedPerMachine > 0 && (!Number.isFinite(loadingRatio) || loadingRatio <= 0)) {
+    throw new Error(`${LABEL} positive supplied heat requires a finite positive loading ratio; received ${loadingRatio}.`);
+  }
+  const idle = product.idlePowerPerMachine;
+  let compressorPerMachine = 0;
+  let cyclingPerMachine = 0;
+  let auxiliaryPerMachine = 0;
+  if (request.called && suppliedPerMachine > 0) {
+    const compressorFullLoad = atAval.absorbed - idle; // ✅ Eq1301.
+    if (compressorFullLoad <= 0) {
+      throw new Error(`${LABEL} interpolated ECS Pabs ${atAval.absorbed} W must exceed Waux0 ${idle} W during positive operation.`);
+    }
+    compressorPerMachine = compressorFullLoad * loadingRatio; // ✅ Eq1302.
+    cyclingPerMachine = compressorFullLoad * CET_DEQ_MIN * loadingRatio * (1 - loadingRatio) / CET_ECS_DFOU0_MIN; // ✅ Eq1303.
+    auxiliaryPerMachine = idle; // ✅ Eq1304.
+  } else if (request.called) {
+    auxiliaryPerMachine = idle; // ✅ Eq1325 zero request or outside limits; REQ-081 books it to ECS.
+  }
+  const absorbedPerMachine = compressorPerMachine + cyclingPerMachine + auxiliaryPerMachine;
+  const suppliedEnergy = wattHours(suppliedPerMachine * rdim * oneHour); // ✅ Eq1330.
+  const consumedEnergy = wattHours(absorbedPerMachine * rdim * oneHour); // ✅ Eq1328.
+  const remainingEnergy = wattHours(requested - suppliedEnergy); // ✅ Eq1331.
+  // ✅ Eq1334: signed upstream exchange; for exterior air it leaves the building (diagnostic only).
+  const sourceExchangeEnergy = wattHours(suppliedPerMachine > 0
+    ? Math.min(0, compressorPerMachine + cyclingPerMachine - suppliedPerMachine) * rdim * oneHour : 0);
+  for (const value of [suppliedEnergy, consumedEnergy, remainingEnergy, sourceExchangeEnergy]) {
+    if (!Number.isFinite(value)) throw new Error(`${LABEL} hourly result is non-finite.`);
+  }
+  if (suppliedEnergy > 0 && consumedEnergy <= 0) {
+    throw new Error(`${LABEL} positive supplied heat requires finite positive electricity; received ${consumedEnergy} Wh.`);
+  }
+  const effectiveCop = suppliedEnergy > 0 ? suppliedEnergy / consumedEnergy : null;
+  if (effectiveCop !== null && (!Number.isFinite(effectiveCop) || effectiveCop <= 0)) {
+    throw new Error(`${LABEL} effective COP must be finite and positive during positive operation; received ${effectiveCop}.`);
+  }
+  return Object.freeze({
+    generatorId: product.generatorId, generationId: product.generationId, groupId: product.groupId,
+    service: 'ECS' as const, storageAssemblyId: request.storageAssemblyId, endHour: request.endHour,
+    called: request.called, requestedEnergy: wattHours(requested),
+    suppliedEnergy, remainingEnergy, consumedEnergy,
+    compressorEnergy: wattHours(compressorPerMachine * rdim * oneHour),
+    cyclingEnergy: wattHours(cyclingPerMachine * rdim * oneHour),
+    auxiliaryEnergy: wattHours(auxiliaryPerMachine * rdim * oneHour),
+    idleOnly: request.called && suppliedPerMachine === 0,
+    sourceExchangeEnergy,
+    condenser: Object.freeze({ exchangerViewC: view as Celsius, capacityAtView: watts(capacityAtView),
+      correctionK: correction, downstreamWaterC: downstreamWaterC as Celsius, transferCoefficient: ua }),
+    fullLoadCop: atAval.cop, fullLoadAbsorbedPower: watts(atAval.absorbed), fullLoadSuppliedPower: watts(fullLoadSuppliedPower),
+    outsideLimits: atAval.outsideLimits, loadingRatio,
+    effectiveCop,
+    electricity: Object.freeze({ endUse: 'ECS' as const, sourceUse: 3 as const,
+      carrier: 'ELECTRICITY' as const, sourceCarrier: 50 as const, energy: consumedEnergy }),
+  });
+}

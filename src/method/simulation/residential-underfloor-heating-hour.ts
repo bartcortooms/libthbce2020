@@ -1,0 +1,133 @@
+/** REQ-066: one connected floor → hydraulic network → heating-generator hour. */
+import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
+import { type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
+  type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
+import { calculateAirWaterHeatPumpHour, type PreparedAirWaterHeatPump } from '../core/generation/air-water-heat-pump.js';
+import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
+import { type Celsius, type WattHours, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
+
+export interface ResidentialUnderfloorHeatingDemandInput {
+  readonly thermal: Omit<ThCHeatingStepInput, 'emitter'>;
+  /** REQ-066 floor or REQ-096 radiators; the circuit's loss geometry must match (`requireSharedHpHydronicPairing`). */
+  readonly emitter: DhSharedHpHydronicEmitterInput;
+  readonly hydraulic: SharedHpGroupHydraulicCircuit;
+  readonly generationControl: HydraulicHeatingGenerationControl;
+  readonly previous: { readonly groupId: string; readonly generationId: string; readonly endHour: number;
+    readonly recoveredHydraulicHeat: { readonly convective: WattHours; readonly radiative: WattHours };
+    readonly generationCarry: WattHours; readonly operatingWaterC: Celsius };
+  /** Actual glazing geometry and Eq361 factor from the same room solver inputs. */
+  readonly radiativeRecoveryRouting: { readonly glazingAreaM2: number; readonly eq361SurfaceLossFactor: number };
+  readonly outdoorAirC: Celsius;
+  readonly unheatedBufferFactor: number;
+  readonly relaunch: boolean;
+}
+
+export interface ResidentialUnderfloorHeatingHourInput extends ResidentialUnderfloorHeatingDemandInput {
+  readonly heatPump: PreparedAirWaterHeatPump;
+  /** Isolated heating operation reserves the full hour. Shared operation uses REQ-065. */
+  readonly machineTime: { readonly kind: 'DECLARED_HEATING_ONLY_TEST'; readonly heatingAvailableFraction: 1 };
+}
+
+/**
+ * ✅ Annexe III §§8.1,8.6–8.9,8.14,8.17,11.1.
+ * Source-owned heating dependency consumed by a real shared HP/ECS assembly.
+ * It has no compressor call, machine-time assumption or storage invention.
+ */
+export function calculateResidentialUnderfloorHeatingDemandHour(input: ResidentialUnderfloorHeatingDemandInput) {
+  if (!input || typeof input !== 'object') {
+    throw new Error('Underfloor heating demand input must be explicit.');
+  }
+  const { thermal, previous, hydraulic } = input;
+  if (!input.radiativeRecoveryRouting || typeof input.radiativeRecoveryRouting !== 'object') {
+    throw new Error('Hydronic group (floor or radiators) radiative recovery routing must be explicit.');
+  }
+  if (!input.generationControl || typeof input.generationControl !== 'object') {
+    throw new Error('Hydronic group (floor or radiators) generation temperature control must be explicit.');
+  }
+  if (!thermal?.baseFluxes || typeof thermal.baseFluxes !== 'object') {
+    throw new Error('Hydronic group (floor or radiators) Th-C base fluxes must be explicit.');
+  }
+  if (!thermal || !previous || !hydraulic ||
+      previous.endHour !== thermal.endHour - 1 || previous.groupId !== thermal.groupId ||
+      previous.generationId !== hydraulic.generationId || hydraulic.groupId !== thermal.groupId ||
+      typeof input.relaunch !== 'boolean') {
+    throw new Error('Hydronic group (floor or radiators) hour needs one group/generation and contiguous physical predecessor.');
+  }
+  for (const [name, value] of Object.entries({ convective: previous.recoveredHydraulicHeat?.convective,
+    radiative: previous.recoveredHydraulicHeat?.radiative, carry: previous.generationCarry })) {
+    if (!Number.isFinite(value) || value < 0) throw new Error(`Hydronic group (floor or radiators) predecessor ${name} must be nonnegative finite Wh.`);
+  }
+  const requiredHpEmitterTypology = requireSharedHpHydronicPairing(input.emitter, hydraulic);
+  const inertia = resolveThCDailyInertia(thermal.inertia);
+  const context = `Hydronic group (floor or radiators) ${thermal.groupId}, hour ${thermal.endHour}`;
+  const routing = { groupAreaRatio: 1,
+    ...deriveInternalGainRoutingGeometry(input.radiativeRecoveryRouting.glazingAreaM2,
+      inertia.Hgis, inertia.Hgmqs, context),
+    eq361SurfaceLossFactor: input.radiativeRecoveryRouting.eq361SurfaceLossFactor, context };
+  const recoveredRadiative = routeInternalRadiativeGains({ ...routing,
+    radiativeZonePower: watts(previous.recoveredHydraulicHeat.radiative) });
+  const heating = calculateThCHeatingStep({ ...thermal, emitter: input.emitter,
+    baseFluxes: { ...thermal.baseFluxes,
+      φi: watts(thermal.baseFluxes.φi + previous.recoveredHydraulicHeat.convective),
+      φs: watts(thermal.baseFluxes.φs + recoveredRadiative.surfaceRadiativePower),
+      φmq: watts(thermal.baseFluxes.φmq + recoveredRadiative.massRadiativePower) } });
+  const network = calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: thermal.groupId,
+    emitterWaterRequest: heating.emitterEnergyRequest,
+    meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air),
+    indoorAirC: kelvinToCelsius(heating.finalState.air), outdoorAirC: input.outdoorAirC,
+    unheatedBufferFactor: input.unheatedBufferFactor, relaunch: input.relaunch });
+  const derivedDistributionMaximum = deriveUnderfloorIntergroupMaximum(hydraulic);
+  if (Math.abs(input.generationControl.distributionMaximumC - derivedDistributionMaximum) > 1e-9) {
+    throw new Error('Eq901 generation distribution maximum must equal the actual group design mean water temperature.');
+  }
+  const temperature = selectHydraulicHeatingTemperature({ generationId: hydraulic.generationId,
+    endHour: thermal.endHour, control: input.generationControl, relaunch: input.relaunch,
+    freshRequest: network.generationFreshRequest, priorCarry: previous.generationCarry,
+    networkMeanC: network.generationNetworkMeanC,
+    previous: { generationId: previous.generationId, endHour: previous.endHour,
+      operatingWaterC: previous.operatingWaterC } });
+  return { groupId: thermal.groupId, generationId: hydraulic.generationId, endHour: thermal.endHour,
+    heating, network, temperature, requiredHpEmitterTypology,
+    /** §4.6.3.1.3: fresh emitter and distribution heat demand excludes prior carry and electricity. */
+    seasonFreshHeatingNeed: network.generationFreshRequest,
+    requestedHeatingIncludingCarry: wattHours(network.generationFreshRequest + previous.generationCarry),
+    distributionAuxiliaryElectricity: network.groupPumpElectricity,
+    nextHeatingStateBeforeGeneration: { groupId: thermal.groupId, generationId: hydraulic.generationId,
+      endHour: thermal.endHour, thermal: heating.finalState,
+      recoveredHydraulicHeat: network.recoveredForNextHour,
+      operatingWaterC: temperature.operatingWaterC } };
+}
+
+/**
+ * ✅ §§8.17/8.23: one heating-only hour with the full compressor time available.
+ * A shared machine receives heating and hot-water demand separately under REQ-065.
+ * no ECS request is created here. Finite capacity never clips ideal room heat.
+ */
+export function calculateResidentialUnderfloorHeatingHour(input: ResidentialUnderfloorHeatingHourInput) {
+  if (!input || typeof input !== 'object') {
+    throw new Error('Isolated underfloor HP test input must be explicit.');
+  }
+  const { thermal, hydraulic, heatPump, machineTime } = input;
+  if (!heatPump || !machineTime || heatPump.generationId !== hydraulic?.generationId ||
+      heatPump.groupId !== thermal?.groupId) {
+    throw new Error('Underfloor HP product must match the owned group and generation.');
+  }
+  if (machineTime.kind !== 'DECLARED_HEATING_ONLY_TEST' || machineTime.heatingAvailableFraction !== 1) {
+    throw new Error('Isolated underfloor HP primitive requires the explicit heating-only test declaration.');
+  }
+  const demand = calculateResidentialUnderfloorHeatingDemandHour(input);
+  if (heatPump.compressor.emitterTypology !== demand.requiredHpEmitterTypology) {
+    throw new Error('Heating HP emitter typology must match the separately declared actual floor integration/inertia.');
+  }
+  const generation = calculateAirWaterHeatPumpHour(heatPump, { generatorId: heatPump.generatorId,
+    generationId: hydraulic.generationId, groupId: thermal.groupId, service: 'HEATING',
+    endHour: thermal.endHour, requestedEnergyIncludingCarry: demand.requestedHeatingIncludingCarry,
+    outdoorAirC: input.outdoorAirC, operatingWaterC: demand.temperature.operatingWaterC,
+    availableFraction: machineTime.heatingAvailableFraction,
+    authorized: thermal.effectiveHeatingAuthorized });
+  return { ...demand, generation,
+    electricity: { heating: generation.consumedEnergy, distributionAuxiliary: demand.distributionAuxiliaryElectricity },
+    next: { ...demand.nextHeatingStateBeforeGeneration, generationCarry: generation.remainingEnergy } };
+}

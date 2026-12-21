@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.logs/
+.claude/worktrees/
+.local/
+*.csv
+*.xml
+*.pdf
+*.xlsx
+*.zip
+_site/
+__pycache__/

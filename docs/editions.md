@@ -1,0 +1,73 @@
+# Permit dates and single-house limits
+
+`compile` selects the edition from the actual filing date in `permitDepositDate`. Call `residentialEdition(date)` to preview the selection. It returns `undefined` for malformed or unsupported dates. Supply a real calendar date as `YYYY-MM-DD`. The selection applies to [compact houses](houses.md) and [drawings](drawing.md).
+
+| Filing date, inclusive | Edition | `limits.maxima.ceilingHeight` when requesting limits |
+| --- | --- | --- |
+| 1 January 2024 through 31 December 2024 | `BEFORE_RETEX_2024` | Omit |
+| 1 January 2025 through 30 April 2026 | `RETEX_2024` | Omit |
+| 1 May through 30 June 2026 | `GTM_2026` | Omit |
+| From 1 July 2026 under the implemented edition | `RIVATON_2026` | Supply a sourced value in metres |
+
+These are the filing intervals supported by the library’s residential Cep calculation. This implementation starts with the complete 2024 filing year for ordinary new single dwellings. The date describes verified coverage. Earlier filings have separate Bbio-only and DH-limit rules. A later date selects the latest edition implemented here. Check the applicable text for subsequent amendments and the actual project’s eligibility.
+
+## Try a different filing date
+
+The electric example supplies a September 2026 date and an explicit uniform ceiling height. To study a filing in May, change the date and remove the ceiling-height declaration from the limit calculation. Keep the physical height in the geometry.
+
+```js
+import { compile, declaration, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+house.permitDepositDate = '2026-05-01'
+delete house.limits.maxima.ceilingHeight
+
+const model = compile(house, teachingClimate(siteOf(house)))
+const input = declaration(model)
+console.log(input.cep.edition, input.limits.dh.usage)
+
+const { limits } = await simulate(model, { indicators: ['bbio'] })
+if (limits.maxima?.status === 'computed') {
+  const { bbio, cep, cepNr } = limits.maxima.value
+  console.log(bbio.raw, cep.raw, cepNr.raw)
+}
+if (limits.dh?.status === 'computed') {
+  console.log(limits.dh.value.row, limits.dh.value.dhMaxRaw)
+}
+```
+
+The four raw limits depend on the declarations and can be evaluated independently of the selected annual indicators. The example uses synthetic weather and assumed equipment. The limits carry no project compliance verdict.
+
+## What to declare
+
+For a single dwelling, `limits.maxima` opts into all four limits. It requires the caller to establish ordinary new metropolitan residential applicability under R172-4, the Chapter V noise classification and constraint category, and the finished attic floor area below 1.8 m. Declare zero for a house without a finished attic. The method uses the same part ID, habitable reference area (SHAB), site, filing date and equipment as the house. The expanded declaration includes `limits.dh` automatically. The compact input rejects a second, competing DH declaration.
+
+- **Ceiling height.** From July 2026, provide the habitable-area-weighted mean (`SREF_WEIGHTED_HABITABLE_MEAN`) or an explicitly uniform height over that area (`UNIFORM_HABITABLE_CEILING_HEIGHT`), with `meters` and `source`. A group height or ridge height cannot establish this value. In the 76 m² lesson, changing the uniform height from 2.5 to 2.9 m increases the July Bbio maximum by 10.08 points, Cep by 6 and Cep,nr by 4.4 kWhep/(m²·year). Changing the physical dimensions can also affect the simulated needs.
+- **Cooling and DH.** Category 2 requires installed cooling, H2d or H3, altitude strictly below 400 m, and BR2 or BR3 exposure. Where all four hold, the caller must establish the actual category. In other supported cases only category 1 is possible and the compact limits block is optional. The single-house DH maximum is 1,250 °C·h in category 1 and 1,850 °C·h in category 2. The classification retains the installed cooling even though [Th-D](comfort.md) disables cooling while evaluating discomfort.
+- **Envelope attribution.** GTM and Rivaton use the 29 April 2026 Th-Bat assembled-envelope declarations, including the selected ground-floor calculation and its inputs. Both earlier editions require numeric soil conductivity in W/(m·K). It cannot use the later route’s explicit `SOURCE_NO_SOIL_INFORMATION` selection. Ordinary declarations before May 2026 omit `cep.thermalInputRoute`. If a thermal bridge uses a calculated planar solar factor or the explicit small-junction exclusion, that field still carries the association with its actual exterior wall for the independent Cep ownership check. A result before May 2026 does not report a later-edition envelope audit.
+
+## What changed at the start of 2025?
+
+Consider a 90 m² air-conditioned house in H3 at 399 m, BR2, fully established category 2 with no finished attic. Keep the house constant. Filing it on 31 December 2024 gives raw maxima of 67 Bbio points, 67.5 Cep, 49.5 Cep,nr and 1,850 °C·h. On 1 January 2025 these are 67.9, 71.25, 52.25 and 1,850.
+
+Two changes explain the difference. See the [earlier R.172-4 tables, pp. 6–7 and 10–12](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/chapitre1a3_annexe_r172-4_avant-retex2024.pdf), [décret 2024-1258, art. 2 II 1° and 4°, art. 3](https://www.legifrance.gouv.fr/eli/decret/2024/12/30/ATDL2426650D/jo/texte) and [FAQ 212](https://rt-re-batiment.developpement-durable.gouv.fr/faq-re2020-212-le-decret-no2024-1258-du-30-a917.html).
+
+| MI input | 2024 | 2025 |
+| --- | ---: | ---: |
+| Bbio surface points up to 100 m² | 49 − 0.50 S | 49 − 0.49 S |
+| Above 100 through 150 m² | 19 − 0.20 S | 18 − 0.18 S |
+| Above 150 m² | −11 | −9 |
+| Mcgéo below 400 m in H2d | −0.15 | −0.10 |
+| Mcgéo below 400 m in H3 | −0.20 | −0.15 |
+
+S is mean habitable area per dwelling in m². Divide the points by 63 to obtain the Bbio modulation. The energy modulation uses the same denominator of 55 for the surface term in both Cep maxima. At 400 m the geography table moves to the second row in both editions. The independent cooling allowance table has overlapping printed columns at 400 and 800 m. At those exact altitudes a positive allowance remains unsupported.
+
+The established category follows [R.172-4 Chapter V](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000045292987/2024-12-12). Category 2 requires every non-transient room to qualify. A whole-house noise class alone is insufficient. The category 1 and 2 single-house DH limits remain unchanged (III.IV.1).
+
+The [ministry consolidated texts](https://rt-re-batiment.developpement-durable.gouv.fr/textes-en-version-consolidee-a617.html) split the requirements at the filing date. The ordinary residential calculation on either side of this boundary uses the same arrêté of 4 August 2021. The [August 2024 amendment](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050145618) concerns light recreational accommodation. The thermal calculation retains the [April 2022 correction to ventilation](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000045571217) and the [December 2022 amendment](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000046829490) as applicable to this scope. See also the [1 February 2023 text](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047358526).
+
+Annexe II §5.2.2, equations 127–128 and Table 11 convert imported final energy by carrier. Annexe III §13.2.3 accounts for the posts. Under §13.3.3, the cooling addition for an uncooled group is annual only. Equation 2494 caps this house's DH at 1,250, subtracts 350 with a zero floor, and multiplies by 0.011 and the climate and altitude factor. Divide by 2.3 for the final electricity equivalent. A cooled group gets no addition. An actual hydraulic pump's electricity remains in the physical imports.
+
+## Method references
+
+The [edition selection](../src/method/core/regulatory/residential-edition.ts) follows the supported windows of décrets 2024-1258 art. 3, 2026-16 art. 6 and 2026-200 art. 3. See the [single-house maxima](../src/method/core/regulatory/calculators/residential-mi-maxima-raw.ts) for Annexe R172-4 chapters I.X–XI, I.XIII, II.I–II and III.I–II, and the [DH maximum](../src/method/core/regulatory/calculators/dh-maximum-raw.ts) for chapters II.IV and III.IV.1. The [edition tests](../tests/editions.test.js) exercise the boundary dates, attribution checks and both DH categories.
