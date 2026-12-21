@@ -3,8 +3,9 @@ import { h, el } from './dom.js'
 import { L, n, rich } from './i18n.js'
 import { state, emit, setInput, setInputs, setReference, runNow, pin } from './store.js'
 import { compare } from '../../dist/index.js'
-import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText } from './model.js'
+import { declare, defaults, houses, systems, systemKeys, isDrawn, isSection, siteText, siteOfDeclaration } from './model.js'
 import { openDrawer, renderStatus } from './chrome.js'
+import { rseeField, rseeVerdict } from './rsee.js'
 
 // Named steps by default. The same controls as physical quantities are one click away, at any level.
 let fine = false
@@ -85,7 +86,8 @@ export function renderPanel() {
           area.value = await file.text()
           setInput('json', area.value)
         } })),
-      area, h('small', L('Les fichiers restent sur cet appareil. Le calcul reprend une seconde après la dernière frappe.', 'Files stay on this device. The run restarts a second after your last keystroke.'))))
+      area, h('small', L('Les fichiers restent sur cet appareil. Le calcul reprend une seconde après la dernière frappe.', 'Files stay on this device. The run restarts a second after your last keystroke.'))),
+    rseeField(area))
   } else {
     if (!shell) {
       blocks.push(h('div.field', h('label', { for: 'in-system' }, L('Équipements', 'Equipment')),
@@ -172,7 +174,7 @@ export function renderRunBits() {
   if (!el('refBox')) return
   const run = state.run, reference = state.reference
   const site = el('site')
-  if (site) try { site.textContent = L('Site : ', 'Site: ') + siteText(declare(state.inputs).site) } catch { site.textContent = '' }
+  if (site) try { site.textContent = L('Site : ', 'Site: ') + siteText(siteOfDeclaration(declare(state.inputs))) } catch { site.textContent = '' }
   const box = []
   if (reference && run && reference !== run) {
     box.push(h('h3', L('Comparaison', 'Comparison')),
@@ -181,5 +183,6 @@ export function renderRunBits() {
       h('div.row', h('button', { type: 'button', onclick: pin }, L('Comparer à partir d’ici', 'Compare from here'))))
   }
   el('refBox').replaceChildren(...box)
+  rseeVerdict(run)
   renderStatus()
 }

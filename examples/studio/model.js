@@ -55,7 +55,9 @@ export function declare(inputs) {
   const type = inputs.example
   if (type === 'custom') {
     const value = JSON.parse(inputs.json)
-    if (!value?.site || typeof value.site !== 'object')
+    // An expanded envelope study (BioclimaticDeclaration, for example an imported RSEE) keeps its site in the building.
+    const site = siteOfDeclaration(value)
+    if (!site || typeof site !== 'object')
       throw new Error(L('Fournissez une déclaration House, Drawing, Shell ou ShellDrawing avec son site.', 'Provide a House, Drawing, Shell or ShellDrawing JSON document with its site.'))
     return value
   }
@@ -147,6 +149,11 @@ export function massing(house) {
     return undefined
   }
 }
+
+/** The site of a compact declaration, or the location of an expanded envelope study. */
+export const siteOfDeclaration = house => house?.site ?? house?.building?.location
+/** True for an expanded envelope study, which has component lists in place of a drawable geometry. */
+export const isExpanded = house => Boolean(house?.building) && !house?.site
 
 export function siteText(site) {
   const zone = site.climateZone ?? site.zone

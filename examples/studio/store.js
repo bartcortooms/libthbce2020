@@ -2,7 +2,7 @@
 // The annual calculation lives in a worker. A new input supersedes a run that is still in flight.
 import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
-import { declare, defaults } from './model.js'
+import { declare, defaults, isExpanded } from './model.js'
 import { L } from './i18n.js'
 
 function recall(key, fallback, allowed) {
@@ -104,7 +104,7 @@ export async function runNow() {
   } catch (error) {
     return fail(error.message)
   }
-  const shell = isShell(house)
+  const shell = isShell(house) || isExpanded(house)
   const request = { type: 'run', run: number, house }
   try {
     if (inputs.climate === 'csv') {

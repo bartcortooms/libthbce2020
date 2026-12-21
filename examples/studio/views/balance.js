@@ -90,8 +90,8 @@ function draw() {
         limit ? h('div.lv3', h('h3', L('D’où vient le plafond', 'Where the ceiling comes from')),
           h('p.eq', h('var', { html: 'Bbio<sub>max</sub> = Bbio<sub>max,moyen</sub> × (1 + ' + limit.terms.filter(([, value]) => value !== undefined).map(([name]) => name.replace(/_(.+)/, '<sub>$1</sub>')).join(' + ') + ')' })),
           h('p.eq', h('var', n(limit.base, 0) + ' × (1 + ' + limit.terms.filter(([, value]) => value !== undefined).map(([, value]) => n(value, 4)).join(' + ') + ') = ' + n(limit.raw, 2))),
-          p(`Édition ${limit.edition ?? '–'}${limit.date ? ', permis déposé le ' + limit.date : ''}. Les modulations nulles ne changent pas le plafond de cette maison de ${n(d.referenceSurface.value, 0)} m² en zone ${run.house.site.climateZone ?? ''}.`,
-            `Edition ${limit.edition ?? '–'}${limit.date ? ', permit filed on ' + limit.date : ''}. Zero modulations leave the ceiling unchanged for this ${n(d.referenceSurface.value, 0)} m² house in zone ${run.house.site.climateZone ?? ''}.`, 'note'),
+          p(`Édition ${limit.edition ?? '–'}${limit.date ? ', permis déposé le ' + limit.date : ''}. Les modulations nulles ne changent pas le plafond de cette maison de ${n(d.referenceSurface.value, 0)} m² en zone ${(run.house.site ?? run.house.building?.location)?.climateZone ?? ''}.`,
+            `Edition ${limit.edition ?? '–'}${limit.date ? ', permit filed on ' + limit.date : ''}. Zero modulations leave the ceiling unchanged for this ${n(d.referenceSurface.value, 0)} m² house in zone ${(run.house.site ?? run.house.building?.location)?.climateZone ?? ''}.`, 'note'),
           h('p.note', L('Sources : arrêté du 4 août 2021, annexe II §5.2.1, équation 126 ; article R. 172-4 pour les plafonds.', 'Sources: order of 4 August 2021, Annexe II §5.2.1, equation 126; article R. 172-4 for the ceilings.'))) : null)))
   } else {
     sections.push(h('header.vHead', h('div', h('h1', L('De quoi le Bbio est-il fait ?', 'What is Bbio made of?')),

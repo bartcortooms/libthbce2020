@@ -497,3 +497,13 @@ input[type="range"]::-moz-range-thumb { background: var(--nuit); border: 2px sol
 .term3 small .dot { margin-right: 6px; }
 .network .drift { fill: none; stroke: rgb(255 255 255 / .7); stroke-dasharray: 7 21; animation: drift 2s linear infinite; }
 @keyframes drift { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+
+/* Import of an RE2020 study file: the report and the file's own results under the custom declaration. */
+.rseeReport { display: grid; gap: 6px; }
+.rseeReport summary { cursor: pointer; font-size: 13.5px; color: var(--sourdine); }
+.rseeReport ul { margin: 4px 0 2px; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.4; color: var(--discret); }
+#rseeVerdict { display: grid; gap: 6px; }
+#rseeVerdict:empty { display: none; }
+table.rsee { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+table.rsee th, table.rsee td { text-align: right; padding: 3px 0 3px 10px; border-bottom: 1px solid var(--trait-doux); font-weight: 400; }
+table.rsee th:first-child { text-align: left; padding-left: 0; color: var(--sourdine); }
