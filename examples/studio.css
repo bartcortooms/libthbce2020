@@ -23,8 +23,9 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .45; }
 a { color: var(--clair); }
 :focus-visible { outline: 2px solid var(--clair); outline-offset: 2px; border-radius: 4px; }
-/* An outline on a shape inside a drawing is scaled with the drawing: focus is shown on the stroke instead. */
-svg :focus-visible { outline: none; }
+/* An outline on a shape inside a drawing is drawn in the drawing's units, so Chrome's own focus ring for a
+   clicked shape (:focus, not :focus-visible) becomes a huge black ring. Drawings show focus on their strokes. */
+svg :focus, svg:focus:not(:focus-visible) { outline: none; }
 .chart .month:focus-visible .hit { fill: rgb(29 79 145 / .08); stroke: var(--clair); stroke-width: 1.5; }
 .pipeBox:focus-visible rect { stroke: var(--clair); stroke-width: 2; }
 .skip { position: absolute; left: -999px; }
@@ -119,13 +120,32 @@ h3 { font-size: 13.5px; font-weight: 650; color: var(--sourdine); }
 .houseFigure { position: relative; }
 .house3d { width: 100%; height: auto; max-height: 520px; display: block; cursor: grab; touch-action: none; }
 .house3d:active { cursor: grabbing; }
-.house3d .el { stroke: var(--nuit); stroke-width: 1.5px; stroke-linejoin: round; transition: opacity .2s; }
-.house3d .el.floor { stroke: var(--trait); stroke-dasharray: 5 4; fill-opacity: .55; }
-.house3d .el.window { stroke: var(--encre); stroke-width: 1.2px; }
-.house3d .el.level { stroke: var(--nuit); stroke-width: 1px; fill: none; opacity: .6; }
-.house3d .el.dim { opacity: .25; }
-.house3d .north { fill: none; stroke: var(--sourdine); stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; }
-.house3d .northLabel { fill: var(--sourdine); font: 600 .62px var(--ui); }
+.house3d path { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.house3d .face { fill: var(--element-colour, var(--relief)); stroke: rgb(23 32 43 / .62); stroke-width: .9px; }
+.house3d .trim { fill: #fff; stroke: rgb(23 32 43 / .62); stroke-width: .9px; }
+.house3d .unheated { fill: #fafaf8; stroke: rgb(23 32 43 / .62); stroke-width: .9px; pointer-events: none; }
+.house3d .shade { stroke: none; pointer-events: none; }
+.house3d pattern rect { fill: rgb(23 32 43 / .34); }
+.house3d .course { fill: none; stroke: rgb(23 32 43 / .32); stroke-width: .8px; pointer-events: none; }
+.house3d .tiles { stroke: rgb(23 32 43 / .13); }
+.house3d .reveal { fill: #cdd2d9; stroke: rgb(23 32 43 / .62); stroke-width: .9px; }
+.house3d .glass { stroke: none; }
+.house3d .frame { fill: none; stroke: #fff; stroke-width: 1.6px; }
+.house3d .sill { stroke-width: .7px; }
+.house3d .ring { fill: none; stroke: none; pointer-events: none; }
+.house3d .cast { fill: var(--encre); opacity: .12; pointer-events: none; }
+.house3d .contact { fill: var(--encre); opacity: .2; pointer-events: none; }
+.house3d .compass { pointer-events: none; }
+.house3d .compass ellipse { fill: none; stroke: var(--trait); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.house3d .compass .needle { fill: #fff; stroke: var(--sourdine); stroke-width: 1px; }
+.house3d .compass .tip { fill: var(--sourdine); stroke: none; }
+.house3d .compass text { fill: var(--sourdine); font-family: var(--ui); font-weight: 600; }
+.house3d .el { cursor: pointer; }
+.house3d .el path { transition: fill .2s, stroke-opacity .2s; }
+/* Other surfaces fade to a wash but stay opaque, so hidden faces never show through. */
+.house3d .el.dim .face { fill: color-mix(in srgb, var(--element-colour, var(--relief)) 28%, #fff); }
+.house3d .el.dim :is(.face, .trim, .reveal, .unheated) { stroke-opacity: .4; }
+.house3d .el.dim .reveal { fill: #eef0f3; }
 .lossList { display: grid; gap: 2px; }
 .lossRow { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(60px, 1.3fr) auto 44px; gap: 10px; align-items: center; padding: 6px 8px; margin: 0 -8px; border-radius: 4px; }
 .lossRow.on, .lossRow:hover { background: var(--relief); }
@@ -455,9 +475,6 @@ input[type="range"]::-moz-range-thumb { background: var(--nuit); border: 2px sol
 .sankey .band { opacity: .3; }
 .sankey .flow:hover .band { opacity: .55; }
 .sankey .core { fill: var(--encre); }
-.house3d .el { stroke: rgb(23 32 43 / .6); stroke-width: 1px; }
-.house3d .el.floor { stroke: var(--trait); fill-opacity: 1; }
-.house3d .el.window { fill: #dbe9fb !important; stroke-width: 1px; }
 .network .nodeT { font: 600 24px var(--ui); }
 .network .outsideT { font: 600 20px var(--ui); }
 .network .nodeName { font: 600 15px var(--ui); }
