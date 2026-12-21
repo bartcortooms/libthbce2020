@@ -118,7 +118,9 @@ h3 { font-size: 13.5px; font-weight: 650; color: var(--sourdine); }
 /* House */
 .houseGrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
 .houseFigure { position: relative; }
-.house3d { width: 100%; height: auto; max-height: 520px; display: block; cursor: grab; touch-action: none; }
+.house3d { width: 100%; height: auto; max-height: 520px; display: block; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Dragging to turn the house must not select the letter of the north dial. */
+.house3d text { pointer-events: none; }
 .house3d:active { cursor: grabbing; }
 .house3d path { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .house3d .face { fill: var(--element-colour, var(--relief)); stroke: rgb(23 32 43 / .62); stroke-width: .9px; }
