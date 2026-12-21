@@ -54,7 +54,7 @@ The report has four lists of notes, each with a stable `code`, an English `messa
 | Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
 | Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class |
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
-| Automatically managed shutters | Approximated as manual motorised. The file holds no controller thresholds |
+| Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
 | Horizon masks | Approximated: the 36 heights are taken in file order as the sectors of Annexe III Figure 10 |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
@@ -68,6 +68,24 @@ The report has four lists of notes, each with a stable `code`, an English `messa
 | Names, descriptions, parties, life-cycle data | Dropped |
 
 Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 19 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
+
+## Automatic shutters
+
+Annexe III §5.9 closes an automatically managed shutter from a matrix of closure ratios (Figure 44). The cell depends on occupancy, season, day or night, and on two comparisons: the illuminance on the bay against `Eclim_auto`, and the operative temperature of the previous hour against a high and a low limit. Tableau 33 gives these three settings no conventional value. They describe the installed controller.
+
+The engine input has optional fields for them (`Eclim_Auto`, `Temp_Op_Limh_Auto`, `Temp_Op_Limb_Auto`, and `Vvent_Lim_Auto` for the wind limit of an exterior roller blind). The importer reads them, with the clock type (`Type_Horl`, and `M_Horl_Jour` for a clock with set hours) and the presence detector of the manual override (`Detec_Pres`). The 15 real houses examined below leave the settings out. The method then cannot be followed from the file alone, and the importer does not guess:
+
+- Without settings, an automatic shutter is carried as a manual motorised one and reported under `AUTOMATIC_PROTECTION`. The Bbio is then an upper estimate.
+- Pass the settings of the installed controller to compute it as automatic. They are reported under `AUTOMATIC_SETTINGS_SUPPLIED` and listed in the declaration's assumptions.
+
+```js
+const { declaration, report } = importRsee(xml, { building: house.position,
+  automaticProtection: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 } })
+```
+
+Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
+
+Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. A year which starts between the two limits and needs the branch before the temperature has left the band stops with an error, since the method gives no starting branch.
 
 ## In the Atelier
 
@@ -108,13 +126,31 @@ Monthly heating follows the official months within 0.2 kWh/m² in the first five
 
 ### Houses from two public tender dossiers
 
-Fifteen houses of two dossiers were imported. The comparison is with the results printed in each file. All shutters of these houses are automatically managed and are imported as manual motorised ones.
+Fifteen houses of two dossiers were imported: A1 to A5 (engine 2022.E3) and B2 to B12 (engine 2025.E1), all in zone H2b. Every shutter of these houses is automatically managed, with a twilight clock and without presence detector, and neither file holds controller settings. The comparison is with the results printed in each file.
 
-| Dossier | Engine | Houses | Bbio in file | Computed | Bbio Δ | Heating Δ | Cooling in file | Computed |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| A (H2b) | 2022.E3 | 5 | 51.7 to 57.6 | 58.2 to 62.8 | +9 to +13 % | +5 to +8 % | 0.3 | 1.8 to 2.0 |
-| B (H2b) | 2025.E1 | 10 | 59.0 to 68.0 | 63.0 to 72.0 | +5 to +9 % | ±1 %, one +5 % | 0.6 to 1.1 | 2.3 to 3.3 |
+| Import | Houses | Bbio Δ | Heating Δ | Cooling in file | Computed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Default: manual motorised | A | +9 to +13 % | +5 to +8 % | 0.3 | 1.8 to 2.0 |
+| | B | +5 to +9 % | −1 to +5 % | 0.6 to 1.1 | 2.3 to 3.3 |
+| Automatic, settings supplied | A | −0.8 to −0.3 % | −2 % | 0.3 | 0.7 |
+| | B | −5.1 to −1.3 % | −7 to −2 % | 0.6 to 1.1 | 1.0 to 1.3 |
+| Same, clock type replaced by 0 | A | +2.5 to +3.1 % | +2 to +3 % | 0.3 | 0.6 to 0.7 |
+| | B | −0.5 to +1.0 %, one +3.7 % | −1 to +1 %, one +4 % | 0.6 to 1.1 | 0.9 to 1.3 |
 
-Lighting needs are equal. The loss coefficients rebuilt from the imported walls and bridges equal those printed in dossier A to two decimals, so the envelope is carried exactly. The Bbio surplus is mostly cooling: 1.5 to 2.2 kWh/m² more, counted twice in Bbio. Removing the shutters of one house more than doubles its cooling need, while removing or rotating its horizon masks changes Bbio by 0.4 points at most. The approximation of automatic shutters is therefore the likely cause: an automatic shutter closes on a sunny day when no one is home, and a manual one does not. For dossier A the older engine edition may add to the heating gap.
+The supplied settings were 20 000 lux, 26 °C and 25 °C. They come from neither the method nor the files and are not a default of this library. They were found by a search, described below, and are given here so that the figures can be reproduced:
 
-Until automatic shutter management can be imported, read the Bbio of a house with automatic shutters as an upper estimate, some 5 to 13 % above the official figure.
+```sh
+node benchmarks/rsee.js --automatic=20000,26,25 path/to/weather path/to/study.xml
+node benchmarks/rsee.js --automatic=20000,26,25 --clock=0 path/to/weather path/to/study.xml
+```
+
+What these runs establish:
+
+- **The cooling surplus of the default import is the manual approximation.** Without any shutter these houses need 4.0 to 6.5 kWh/m² of cooling, as manual shutters 1.8 to 3.3, as automatic ones 0.6 to 1.3, against 0.3 to 1.1 in the files. Automatic management closes an empty house by day in summer (75 or 100 %, Figure 44), which a manual shutter does not.
+- **The remaining cooling surplus, 0.1 to 0.4 kWh/m², is not specific to shutters.** It has the size of the spring surplus measured on the engine cases above.
+- **The settings can be recognised from a result the Bbio does not use.** Each file prints the number of occupied daylight hours with at least 300 lux of daylight indoors (Annexe III §7.1.3.5, Eq. 786). This library reproduces that count exactly on all 88 engine cases without shutters. On the 15 houses it is 7 to 58 hours off with manual shutters, 120 to 226 without shutters, and 0 to 22 with automatic ones at 20 000 lux and 26 °C. At 15 000 or 25 000 lux, or with the high limit at 25 or 27 °C, the mean gap is two to five times larger. A low limit of 24 or 25 °C gives the same count. Within that neighbourhood the computed Bbio moves by about 0.5 point at most.
+- **The night closure is unexplained.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is 2 to 7 % below the files of dossier B, and its worst month is 0.34 to 0.42 kWh/m² off for nine of the ten houses. With no day and night distinction (clock type 0) the worst month of those nine houses is 0.05 to 0.12 kWh/m² off, as it is with no shutters at all. The results of dossier B thus show no sign of the night closure. Dossier A does not confirm this: its annual heating lies halfway between the two readings, and its months fit the twilight clock slightly better (worst month 0.11 to 0.14 kWh/m² off, against 0.12 to 0.17). Whether the exporting tool, the engine edition or this reading of the clock type is the cause has not been established. The importer keeps the clock type the file declares.
+
+Lighting needs are equal in all variants. The loss coefficients rebuilt from the imported walls and bridges equal those printed in dossier A to two decimals, so the envelope is carried exactly.
+
+Read the default Bbio of a house whose automatic shutters have no settings in the file as an upper estimate, some 5 to 13 % above the official figure.
