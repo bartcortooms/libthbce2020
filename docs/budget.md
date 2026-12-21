@@ -29,7 +29,7 @@ In the electric teaching case, the thermal nodes have about 8,911 kWh of produce
 
 The 136 kWh of lighting electricity is a separate Bbio need. Its recovered heat is already included in internal gains. Adding lighting again would break conservation. These are conventional needs. The actual electric house has no air conditioner.
 
-In the report, **positive losses leave the room**. Negative ventilation loss means incoming air supplies heat. The glazing credit reduces transmission loss. The studio shows the same entries with the sign of their contribution to the room, reversing loss, cooling and storage signs for the chart.
+In the report, **positive losses leave the room**. Negative ventilation loss means incoming air supplies heat. The glazing credit reduces transmission loss. The Atelier shows the same entries with the sign of their contribution to the room, reversing loss, cooling and storage signs for the chart.
 
 ## Which elements matter?
 
