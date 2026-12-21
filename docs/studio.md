@@ -2,7 +2,7 @@
 
 Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
 
-The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose. Ask **Que changer ? · What to change?**, run an experiment, or change the house yourself in the panel. Once the house has been changed, the card gives way and the same two actions sit at the right of the view tabs.
+The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The house you first see is a typical new house in Tours: an air-to-water heat pump with a certified rating, humidity-controlled ventilation, roller shutters and median insulation. It respects its ceilings with little margin. Ask **Que changer ? · What to change?**, run an experiment, or change the house yourself in the panel. Once the house has been changed, the card gives way and the same two actions sit at the right of the view tabs.
 
 Select an indicator to inspect its calculation: Bbio opens the weighted needs, DH the overheating episodes. **Origine des résultats et limites connues · Where the results come from and known limits**, at the foot of the page, gives the weather source, the assumptions and the validation limits.
 
@@ -75,7 +75,7 @@ Change the house: the run before your first change becomes the reference. Choose
 
 **Enregistrer, rouvrir ou partager cette étude · Save, reopen or share this study**, at the foot of the panel, saves the current inputs, reference, language, reading level, view and hour. Opening the study recalculates both runs. Links saved by an earlier version still open: the former Design level opens as Method and the former comparison view as the balance.
 
-For built-in examples with synthetic weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
+For built-in examples with the bundled weather, copy a link or append the offline fragment to the studio address and reload. For custom declarations or local weather, save a JSON study. It includes any custom declaration. Reattach the corresponding weather files when reopening it.
 
 To compare climates, set the reference on a run with the first site and its local files. Update the site in the declaration and select the second site's files. Check both sources before interpreting differences. Changing a site label alone cannot supply a different weather year.
 
@@ -95,7 +95,19 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings, a
 
 ## Weather and records
 
-The site belongs to the house. The synthetic teaching years need no file. To use your own weather, switch to physical values and choose CSV files under weather: the raw Th-BC file, and for an equipped house the Th-D file as well. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
+**Place.** Choose one of the eight climate zones under **Lieu · Place**. The house is then declared at that zone's reference weather station (Trappes, Nancy, Mâcon, Rennes, Tours, Agen, Carpentras, Marignane) and runs on its year. Ceilings follow the zone.
+
+**Today's weather** is an open typical year per station, built by ISO 15927-4 from Météo-France hourly records 2000–2018. The summer-comfort year is the same year with the 2003 heatwave recorded at that station. The conventional RE2020 files may not be redistributed, so they are not bundled; a Bbio computed with the open years differs from one computed with them by about 4 % on average.
+
+**Future climates.** **Climat · Climate** offers France at +2 °C (around 2030), +2.7 °C (around 2050) and +4 °C (around 2100), the levels of the French reference warming trajectory for adaptation (TRACC), close to the IPCC intermediate scenario SSP2-4.5. The hourly years are the prospective files published by ADEME, Météo-France, CSTB and DHUP. Read them with three cautions:
+
+- They come from a single climate model, and steps between levels are uneven. Some heatwave years contain temperatures that are hard to believe (54.8 °C at Rennes at +4 °C). Hours above 50 °C or 25 g/kg are computed at those limits, which are the method's; the panel says how many.
+- Today's year and the future years come from different sources and methods, so part of the step from "today" to +2 °C is a difference of method.
+- The ceilings shown stay today's. A future climate shows how sensitive a house is. It is never a compliance result.
+
+Sources, licences and how each file was converted are in [examples/weather](../examples/weather/README.md).
+
+**Your own files.** To use your own weather, switch to physical values and choose CSV files under weather: the raw Th-BC file, and for an equipped house the Th-D file as well. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
 The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. The Method level adds the UTC hour and the row number. The year carpet keeps its rows in UTC.
 

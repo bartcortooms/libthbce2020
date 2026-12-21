@@ -6,9 +6,9 @@ Understand how the French RE2020 regulation judges a house. The Atelier calculat
 
 **[Open the Atelier online](https://bartcortooms.github.io/libthbce2020/)**. It runs in your browser, in French or English, with nothing to install and no account. Your inputs and weather files stay on your device.
 
-[![The Atelier: a house that exceeds its three RE2020 ceilings, with where it loses its heat](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
+[![The Atelier: a house judged against its three RE2020 ceilings, with where it loses its heat](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
 
-This is an independent study tool. It is unofficial, has [known differences](docs/validation.md) from the regulatory engine and cannot certify a project. The example houses and their weather are invented.
+This is an independent study tool. It is unofficial, has [known differences](docs/validation.md) from the regulatory engine and cannot certify a project. The example house is a typical new house, not a real one, and its weather is an open typical year per climate zone rather than the regulatory file.
 
 ## What you can do with it
 

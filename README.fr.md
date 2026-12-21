@@ -6,9 +6,9 @@ Comprendre comment la RE2020 juge une maison. L’Atelier calcule une maison heu
 
 **[Ouvrir l’Atelier en ligne](https://bartcortooms.github.io/libthbce2020/)**. Il fonctionne dans le navigateur, en français ou en anglais, sans installation ni compte. Vos saisies et vos fichiers météo restent sur votre appareil.
 
-[![L’Atelier : une maison qui dépasse ses trois plafonds RE2020, et par où elle perd sa chaleur](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
+[![L’Atelier : une maison jugée sur ses trois plafonds RE2020, et par où elle perd sa chaleur](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
 
-C’est un outil d’étude indépendant. Il n’est pas officiel, présente des [écarts connus](docs/validation.md) avec le moteur réglementaire et ne peut pas attester la conformité d’un projet. Les maisons d’exemple et leur météo sont inventées.
+C’est un outil d’étude indépendant. Il n’est pas officiel, présente des [écarts connus](docs/validation.md) avec le moteur réglementaire et ne peut pas attester la conformité d’un projet. La maison d’exemple est une maison neuve courante, pas une maison réelle, et sa météo est une année type ouverte par zone climatique, pas le fichier réglementaire.
 
 ## Ce que vous pouvez en faire
 
