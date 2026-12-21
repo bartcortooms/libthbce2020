@@ -34,11 +34,13 @@ const nearMasks = '<Masque_Horizontal><Index>1</Index><Dhm>0.5</Dhm><Dhp>0.2</Dh
   '<Masque_Vert_Gauche><Index>2</Index><Dvg>0.3</Dvg><Dpg>0.1</Dpg><lp_b>3</lp_b></Masque_Vert_Gauche>' +
   '<Masque_Vert_Droite><Index>3</Index><Dvd>0.3</Dvd><Dpd>0.1</Dpd><lp_b>3</lp_b></Masque_Vert_Droite>'
 
-function building(index, { usage = 1, dwellings = 1, zones = 1 } = {}) {
+// `exact` gives a house in which nothing is approximated or left out with an effect on the Th-B
+// results: a horizon of one height, manual shutters, no Venetian blind and no bay to the garage.
+function building(index, { usage = 1, dwellings = 1, zones = 1, exact = false } = {}) {
   const group = `<Groupe>${leaves({ Index: 1, Name: 'MARKER-group', SU: 0, SHAB: 100, V: 250, Def_Httf: 0, Httf: 1.5, Delta_trav_surv: 1,
     Is_Hall: 0, Categorie_CE: 1, Is_Climatise: 0, Exp_BR_Groupe: 1, S_combles: 0, Qv_occ_BBIO: 120, Qv_inocc_BBIO: 0 })}` +
     '<Paroi_opaque_Collection>' +
-      opaque(1, 0, 90, 20, 1, 0.2, 0.004, 0, farMask({ 17: 10, 18: 20, 19: 10 })) + opaque(2, 90, 90, 22, 1, 0.2, 0.004) +
+      opaque(1, 0, 90, 20, 1, 0.2, 0.004, 0, farMask(exact ? Array(36).fill(10) : { 17: 10, 18: 20, 19: 10 })) + opaque(2, 90, 90, 22, 1, 0.2, 0.004) +
       opaque(3, 180, 90, 25, 1, 0.2, 0.004) + opaque(4, 325, 90, 15, 1, 0.2, 0.004) + opaque(5, 270, 90, 10, 1, 0.3, 0, 7) +
       opaque(6, 0, 0, 100, 2, 0.15, 0.003) + opaque(7, 0, 180, 100, 3, 0.18, 0) +
     '</Paroi_opaque_Collection><Lineaire_Collection>' +
@@ -47,8 +49,8 @@ function building(index, { usage = 1, dwellings = 1, zones = 1 } = {}) {
     `<Inertie>${leaves({ Index: 1, Type_Inertie_Quotidienne: 0, Amq_surf: 2.5, Cmq_surf: 165, Type_Inertie_Sequentielle: 3 })}</Inertie>` +
     `<Permeabilite>${leaves({ Index: 1, Valeur_Saisie_Defaut_Q4PaSurf: 1, Q4PaSurf: 0.6, id_echantillonnage_permea: 1 })}</Permeabilite>` +
     '<Baie_Collection>' +
-      bay(1, 0, 90, 6, 2, {}, nearMasks) + bay(2, 90, 90, 3, 1) + bay(3, 0, 45, 1, 0) + bay(4, 180, 90, 2, 8) +
-      bay(5, 270, 90, 2, 0, { Id_Et: 7 }) + bay(6, 270, 90, 1, 5, { Prot_Ext: 0, Baie_ouvrable: 0, Exp_BR: 2 }) +
+      bay(1, 0, 90, 6, 2, {}, nearMasks) + bay(2, 90, 90, 3, exact ? 3 : 1) + bay(3, 0, 45, 1, 0) + bay(4, 180, 90, 2, exact ? 0 : 8) +
+      bay(5, 270, 90, 2, 0, { Id_Et: exact ? 0 : 7 }) + bay(6, 270, 90, 1, 5, { Prot_Ext: 0, Baie_ouvrable: 0, Exp_BR: 2 }) +
     '</Baie_Collection></Groupe>'
   const zone = `<Zone>${leaves({ Index: 1, Name: 'MARKER-zone', Usage: usage, Nocc: 4, NB_logement: dwellings, Hauteur: 0.3,
     Hauteur_Zone: 2.6, Is_Traversant: 1 })}<Groupe_Collection>${group}</Groupe_Collection>` +
@@ -73,7 +75,8 @@ function output(index) {
 
 /**
  * A study file. `buildings` lists the option records of the buildings to include. The default is one
- * importable house; `{ usage: 2 }` gives collective housing.
+ * importable house; `{ usage: 2 }` gives collective housing and `{ exact: true }` a house which the
+ * importer carries without any approximation that can change a result.
  */
 export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', department = 69, altitude = 0, results = true, dialect = false } = {}) {
   const input = `<Entree_Projet>${leaves({ Index: 1, Name: 'MARKER-project', Description: 'MARKER description', Date: '01/01/2000', Version: version })}` +

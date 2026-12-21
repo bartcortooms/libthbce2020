@@ -1,0 +1,360 @@
+// Accounting for an imported study file: which elements of the thermal input were read, which
+// are known and deliberately not used, and which the importer does not recognise.
+//
+// Nothing here lists what the importer reads. The importer reads through a Ledger, which records
+// every element it hands out, so "read" is what the import of this file actually touched. What
+// was not touched is looked up in `inventory`, the fields known to be of no use to the Th-B
+// calculation of a house, each under a note code with a stated effect. A name found in neither
+// place is reported as unrecognised. A field the importer starts or stops reading therefore
+// moves by itself, and a field nobody has examined can only end up in the unrecognised list.
+import type { XmlNode } from './rsee-xml.js'
+
+export type RseeNeed = 'heating' | 'cooling' | 'lighting'
+/**
+ * Whether a report line can change a Th-B result (Bbio and the heating, cooling and lighting needs).
+ * `none`: it cannot. `direction-known`: it can, and `direction` says which need and which way.
+ * `direction-unknown`: it can, and the sign of the change is not established.
+ */
+export type RseeEffect = 'none' | 'direction-known' | 'direction-unknown'
+/** How this calculation's need stands against the one of the engine which wrote the file. */
+export type RseeDirection = Partial<Record<RseeNeed, 'higher' | 'lower'>>
+
+interface Classified { readonly effect: RseeEffect, readonly direction?: RseeDirection }
+const none: Classified = { effect: 'none' }
+const unknown: Classified = { effect: 'direction-unknown' }
+const known = (direction: RseeDirection): Classified => ({ effect: 'direction-known', direction })
+
+// The effect of every report line on the Th-B results, by code. Section, table, figure and equation
+// numbers are those of Annexe III. A code missing here does not compile.
+export const effects = {
+  // Read and carried as written.
+  SITE: none, GROUP: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none,
+  NEAR_MASKS: none, BRIDGES: none,
+  // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
+  // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
+  ALTITUDE_CLASS: none,
+  // The 36 heights are equal: their order cannot matter.
+  FAR_MASKS_UNIFORM: none,
+  // Figure 10 numbers the sectors around the surface normal. The file does not say where its list starts.
+  FAR_MASKS: unknown,
+  // Eqs. 291–292 use the vegetated solar factor during the vegetation period. Its sign against the ordinary one is the file's.
+  GREEN_SURFACE: unknown,
+  // The sun, daylight and opening of such a bay in the buffer-space model are not carried.
+  BUFFER_BAY: unknown,
+  // Figure 44 closes an automatic shutter on winter nights and, in an empty house, on summer days.
+  // A manual one (Figure 35) does neither: more heat is lost at night and more sun enters in summer.
+  AUTOMATIC_PROTECTION: known({ heating: 'higher', cooling: 'higher' }),
+  // Tableau 33 gives the settings no conventional value: those of the file's engine are not known.
+  AUTOMATIC_SETTINGS_SUPPLIED: unknown,
+  AUTOMATIC_MATRIX: unknown,
+  // §5.13: an automatic opening follows its own parameters, not the occupants' rule of Figure 62.
+  AUTOMATIC_OPENING: unknown,
+  // Tableau 22 fixes a single-family house as through-ventilated in winter, whatever the file says.
+  WINTER_TRAVERSANCE: none,
+  // A common height offset of one zone with one group.
+  ZONE_BASE_HEIGHT: none,
+  // §5.21.3: sequential and annual inertia are not taken into account in Th-B.
+  LONG_INERTIA: none,
+  // A mask removed lets more sun reach the surface.
+  DECIDUOUS_MASK: known({ heating: 'lower', cooling: 'higher' }),
+  FAR_VERTICAL_MASK: known({ heating: 'lower', cooling: 'higher' }),
+  OPAQUE_NEAR_MASK: known({ heating: 'lower', cooling: 'higher' }),
+  // §5.18.3: a thermal bridge without geometry has neither mask nor buffer space. A surface facing an
+  // unheated space which is not sunlit receives no sun.
+  SUNLESS_MASK: none,
+  // A blind, a second protection or slats removed: more sun and daylight, and another night U-value.
+  VENETIAN_BLIND: unknown, UNKNOWN_PROTECTION: unknown, SECOND_PROTECTION: unknown, SLAT_MATRICES: unknown,
+  // §6.1.3 and §8.1.3.1.1: Bbio uses a conventional ventilation system and a conventional emitter.
+  EQUIPMENT: none,
+  // The lighting records describe non-residential rooms. A dwelling has the conventional lighting.
+  ARTIFICIAL_LIGHTING: none,
+  // The ceiling is a limit, not a result of the Th-B calculation.
+  BBIO_CEILING: none,
+  IDENTITY: none, LIFE_CYCLE: none,
+  // §8.5.1: restart programming applies to a consumption calculation only. The rest is energy accounting.
+  CEP_ONLY: none,
+  RUN_OPTIONS: none,
+  // Tableau 43 (summer cross-ventilation of a house), §6.1.3 (constant hygiene airflow), and fields
+  // which only say where an operand came from.
+  NOT_AN_OPERAND: none,
+  UNUSED_VALUES: none,
+  NEUTRAL_VALUES: none,
+  // §5.6 computes the air passing through inlets with the leaks. §6.1 replaces the ventilation system
+  // for Bbio and does not say whether the inlets stay.
+  AIR_INLETS: unknown,
+  // Eq. 801 shifts the cooling setpoint where ceiling fans exist.
+  CEILING_FANS: unknown,
+  // §5.6.3.3.3 replaces the entered permeability by a default, or raises it by 0.3 m³/(h·m²) while works
+  // remain. Neither is carried: no file examined asks for them.
+  PERMEABILITY_FLAGS: unknown,
+  // §5.13.3.2.4, Tableau 44: a default ratio by type of opening. Whether the ratio written beside it is the operand is not established.
+  OPENING_RATIO_DEFAULT: unknown,
+  // Tableau 35 lists the variable. No rule using it is carried.
+  PASSING_ROOM_BAY: unknown,
+  // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
+  COORDINATES: none,
+  // Eq. 365 and Eq. 834 leave the first hour unspecified: the two calculations may start apart.
+  INITIAL_STATE: unknown
+} as const satisfies Record<string, Classified>
+
+export type RseeCode = keyof typeof effects
+
+/** One line of the import report. `count` is the number of file elements concerned. */
+export interface RseeNote {
+  readonly code: string
+  readonly count?: number
+  readonly message: string
+  /** Whether this line can change a Th-B result. */
+  readonly effect: RseeEffect
+  /** For `direction-known`: this calculation's need against that of the file's engine. */
+  readonly direction?: RseeDirection
+  /** The fields concerned, as `Parent/Name`, when the line was established by the accounting. */
+  readonly fields?: readonly string[]
+}
+
+/** Content of the thermal input which the importer does not know. Never silently skipped. */
+export interface RseeUnrecognised {
+  /** `value`: a value outside the ones known for a field which is read or checked. */
+  readonly kind: 'element' | 'attribute' | 'value'
+  /** `Parent/Name`, `Parent/Name/@attribute` or `Parent/Name=value`. */
+  readonly name: string
+  readonly count: number
+}
+
+export interface RseeCoverage {
+  /** Elements of the thermal input the importer read for this building. */
+  readonly read: number
+  /** Elements known and deliberately not used. A whole unused record counts once. */
+  readonly unused: number
+  /** Elements, attributes and values which are not recognised. */
+  readonly unrecognised: number
+}
+
+export class Notes {
+  private readonly lines = new Map<RseeCode, { count: number, counted: boolean, message: string, fields: Set<string> }>()
+  add(code: RseeCode, message: string, count?: number, field?: string) {
+    let line = this.lines.get(code)
+    if (line) line.count += count ?? 0
+    else this.lines.set(code, line = { count: count ?? 0, counted: count !== undefined, message, fields: new Set() })
+    if (field) line.fields.add(field)
+  }
+
+  has(code: RseeCode) { return this.lines.has(code) }
+
+  list(): RseeNote[] {
+    return [...this.lines].map(([code, { count, counted, message, fields }]) => ({ code, ...(counted ? { count } : {}), message,
+      ...effects[code], ...(fields.size ? { fields: [...fields].sort() } : {}) }))
+  }
+}
+
+interface Unused {
+  readonly code: RseeCode
+  /** The whole record is left out, whatever it holds. An empty one is not reported. */
+  readonly subtree?: true
+  /** The values with which nothing is lost. Another value is flagged or reported as unrecognised. */
+  readonly neutral?: readonly string[]
+  readonly flagged?: Readonly<Record<string, RseeCode>>
+}
+
+const unused = (code: RseeCode, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code }])
+const records = (code: RseeCode, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code, subtree: true }])
+const neutral = (name: string, values: string, flagged?: Record<string, RseeCode>): [string, Unused][] =>
+  [[name, { code: 'NEUTRAL_VALUES', neutral: values.split(' '), ...(flagged ? { flagged } : {}) }]]
+
+// Known and deliberately not used, as `Parent/Name`. `*` stands for any parent and `Projet` for the
+// root of the thermal input. A field the importer reads on some elements only (the closed U-value
+// of a bay without shutter) is listed for the elements on which it is not read.
+const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
+  ...unused('IDENTITY', '*/Name */Description */Index Projet/Comment Projet/Date Projet/SousVersion'),
+  ...records('EQUIPMENT', `Projet/Generation_Collection Projet/Distribution_Intergroupe_Chaud_Collection Projet/Distribution_Intergroupe_ECS_Collection
+    Projet/Distribution_Intergroupe_Evacuation_EG_Collection Projet/Distribution_Intergroupe_Froid_Collection Projet/Distribution_Intergroupe_Mixte_Collection
+    Projet/PCAD_Collection Projet/PV_install_Collection Projet/Parking_Collection Batiment/Ascenseur_Collection Batiment/Escalator_Collection
+    Batiment/PV_install_Collection Zone/Ventilation_Mecanique_Collection Zone/Puits_Climatique_Collection Zone/Puits_Hydraulique_Collection
+    Groupe/Emetteur_Collection Groupe/Emetteur_ECS_Collection Groupe/Bouche_Conduit_Collection Groupe/Emission_Rafraichissement_Direct_Collection
+    Groupe/Ventilation_Naturelle_Hybride_Collection Groupe/Aeration_Collection`),
+  ...records('ARTIFICIAL_LIGHTING', 'Groupe/Eclairage_Collection'),
+  ...unused('ARTIFICIAL_LIGHTING', 'Zone/is_Rat_l Zone/Rat_l'),
+  ...records('AIR_INLETS', 'Groupe/Entree_Air_Collection'),
+  ...records('CEILING_FANS', 'Groupe/Brasseur_Air_Collection'),
+  ...unused('CEP_ONLY', `Projet/PEF_bois Projet/PEF_rdch Projet/Statut_PEF_Projet Simu/Avec_Clim_Fictive Batiment/Is_Reseau_Classe Batiment/RatENR_rdch
+    Batiment/Type_Reseau Zone/HSP_moy Groupe/Bois_Energie Groupe/Contenu_CO2_Reseau_Ch Groupe/Contenu_CO2_Reseau_Fr Groupe/Is_Reseau_Ch
+    Groupe/Is_Reseau_Fr Groupe/Type_Pgrm_Ch Groupe/Type_Pgrm_Fr`),
+  ...unused('RUN_OPTIONS', 'Simu/Mode Simu/Write_Csv'),
+  ...unused('BBIO_CEILING', 'Simu/Date_depot_PC Groupe/S_combles'),
+  ...unused('NOT_AN_OPERAND', `Simu/Zone_Ete_Int_Lit Zone/Nocc Groupe/SU Groupe/Def_Httf Groupe/Delta_trav_surv Groupe/Exp_BR_Groupe Groupe/Qv_inocc_BBIO
+    Baie/Type_Ouvrant`),
+  ...unused('LONG_INERTIA', `Inertie/Type_Inertie_Sequentielle Inertie/Type_Inertie_Annuelle Inertie/Ams_surf Inertie/Cms_surf Inertie/Ama_surf Inertie/Cma_surf`),
+  ...unused('UNUSED_VALUES', `Inertie/Amq_surf Inertie/Cmq_surf Paroi_Opaque/T_Simul_Deb_V Paroi_Opaque/T_Simul_Fin_V Paroi_Opaque/Sfc_Vk Paroi_Opaque/Sfe_Vk
+    Masque_Lointain_Azimutal/Debut_Vegetation Masque_Lointain_Azimutal/Fin_Vegetation
+    Baie/Uap_Vert Baie/Uap_Horiz Baie/Sw1_ap Baie/Sw2_ap Baie/Sw3_ap Baie/Tli_ap Baie/Tlid_ap Baie/Prot_Ext Baie/Type_Horl Baie/M_Horl_Jour Baie/Detec_Pres
+    Baie/Eclim_Auto Baie/Temp_Op_Limh_Auto Baie/Temp_Op_Limb_Auto Baie/Vvent_Lim_Auto Baie/M_Rprot1_Auto Baie/M_Rprot1_Auto_SV
+    Baie/Valeur_Declaree_Defaut_Ouverture_Baie_Auto Baie/Param_OuvBaie_Ete Baie/Param_OuvBaie_Hiver Baie/Param_OuvBaie_MiSaison`),
+  ...neutral('Simu/Option_Sensibilite', '0'),
+  ...neutral('Groupe/Is_Hall', '0'), ...neutral('Groupe/Categorie_CE', '1'), ...neutral('Groupe/Is_Surelevation_Clim', '0'),
+  // The daylight model carried is the one of an ordinary room: Type_baie 2 in a classic volume.
+  ...neutral('Baie/Type_Baie', '2'), ...neutral('Baie/Type_volume', '1'),
+  ...neutral('Baie/Loc_Occ_Pass', '0', { 1: 'PASSING_ROOM_BAY' }),
+  // An entered permeability with no works outstanding, and an entered opening ratio.
+  ...neutral('Permeabilite/Valeur_Saisie_Defaut_Q4PaSurf', '1', { 0: 'PERMEABILITY_FLAGS' }),
+  ...neutral('Permeabilite/id_travaux_supplementaires', '0', { 1: 'PERMEABILITY_FLAGS' }),
+  ...neutral('Permeabilite/id_echantillonnage_permea', '1', { 0: 'PERMEABILITY_FLAGS' }),
+  ...neutral('Baie/Valeur_Saisie_Defaut_Rouvmax', '1', { 0: 'OPENING_RATIO_DEFAULT' })
+])
+
+// What the accounting says of each code it can raise by itself, and in which list of the report.
+const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', string]>> = {
+  IDENTITY: ['dropped', 'Names, descriptions, comments, dates and record numbers. Elements are numbered in file order.'],
+  EQUIPMENT: ['dropped', 'All installed equipment: heat generators, distribution, emitters, hot water, ventilation units and ducts, photovoltaics, lifts, car parks. Bbio is computed with the conventional ventilation and emitter of the method (Annexe III §6.1.3, §8.1.3.1.1). Cep, Cep,nr and DH cannot be computed from an import.'],
+  ARTIFICIAL_LIGHTING: ['dropped', 'The lighting records: Th-B uses the conventional lighting of a dwelling.'],
+  AIR_INLETS: ['dropped', 'Air inlets. The method computes the air they pass with the leaks of the envelope (Annexe III §5.6) and does not say whether they remain in the Bbio calculation, whose ventilation system is conventional (§6.1). They are not carried.'],
+  CEILING_FANS: ['dropped', 'Ceiling fans, which shift the cooling setpoint (Annexe III Eq. 801). They are not carried.'],
+  CEP_ONLY: ['dropped', 'Fields of the consumption calculation: energy factors and networks, restart programming (Annexe III §8.5.1: consumption only), fictitious cooling, ceiling height of the emitters.'],
+  RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
+  BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],
+  NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), airflow when unoccupied (§6.1.3: constant), occupant count, useful area, noise class of the group (each bay has its own), summer zone, the way the opening height was chosen and the type of opening of a bay.'],
+  LONG_INERTIA: ['dropped', 'Sequential and annual inertia: not taken into account in Th-B (Annexe III §5.21.3).'],
+  UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
+  NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],
+  PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as a default value, or as measured before works which remain to be done. The method then replaces the entered value by a default or raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). Neither is applied: Q4Pa-surf is carried as entered.'],
+  OPENING_RATIO_DEFAULT: ['approximated', 'Bays whose opening ratio is marked as a default by type of opening (Annexe III Tableau 44). The ratio written in the file is carried. Whether the file\'s engine uses it or the table is not established.'],
+  PASSING_ROOM_BAY: ['approximated', 'Bays marked for their position relative to rooms of passing occupancy (Loc_Occ_Pass 1). Annexe III Tableau 35 lists this variable. No rule using it is carried.']
+}
+
+/** Hands out the elements of the thermal input and remembers which ones were asked for. */
+export class Ledger {
+  private readonly read = new Set<XmlNode>()
+  private readonly whole = new Set<XmlNode>()
+  private readonly values = new Map<string, number>()
+
+  child(node: XmlNode, name: string): XmlNode | undefined {
+    const found = node.children.find(item => item.name === name)
+    if (found) this.read.add(found)
+    return found
+  }
+
+  children(node: XmlNode | undefined, name: string): XmlNode[] {
+    const found = node ? node.children.filter(item => item.name === name) : []
+    for (const item of found) this.read.add(item)
+    return found
+  }
+
+  /** Trimmed text of a direct child, or undefined when the element is absent. */
+  text(node: XmlNode, name: string): string | undefined {
+    return this.child(node, name)?.text.trim()
+  }
+
+  touch(node: XmlNode) { this.read.add(node) }
+
+  /** The record is dealt with as a whole by a line of the report: its fields are not examined one by one. */
+  cover(node: XmlNode | undefined) { if (node) this.whole.add(node) }
+
+  /** A value outside the ones known for a field. Only a short number or code is quoted: free text never leaves the file. */
+  unknownValue(parent: XmlNode, name: string, value: string) {
+    const key = parent.name + '/' + name + '=' + (/^[-+.,\w]{1,12}$/.test(value) ? value : '…')
+    this.values.set(key, (this.values.get(key) ?? 0) + 1)
+  }
+
+  /**
+   * Account for every element and attribute below `root`, leaving out the records in `outside`
+   * (the other buildings of the file). Lines are added to the report lists.
+   */
+  audit(root: XmlNode, outside: ReadonlySet<XmlNode>, lists: { approximated: Notes, dropped: Notes }): { unrecognised: RseeUnrecognised[], coverage: RseeCoverage } {
+    const elements = new Map<string, number>(), attributes = new Map<string, number>()
+    const count = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1)
+    const parentName = (node: XmlNode) => node === root ? 'Projet' : node.name
+    let read = 0, known = 0
+    const note = (code: RseeCode, field: string) => {
+      const line = accounted[code]
+      // A code without wording of its own is raised by the importer, which words it from the element.
+      if (line) lists[line[0]].add(code, line[1], 1, field)
+    }
+    const walk = (node: XmlNode, parent: XmlNode | undefined) => {
+      if (outside.has(node)) return
+      for (const name of Object.keys(node.attributes)) {
+        // A namespace declaration is not data.
+        if (name !== 'xmlns' && !name.startsWith('xmlns:')) count(attributes, (parent ? parentName(parent) + '/' : '') + parentName(node) + '/@' + name)
+      }
+      if (this.whole.has(node)) { read++; return }
+      if (this.read.has(node) || !parent) {
+        read++
+        for (const item of node.children) walk(item, node)
+        return
+      }
+      const field = parentName(parent) + '/' + node.name
+      const entry = inventory.get(field) ?? inventory.get('*/' + node.name)
+      const general = inventory.has(field) ? field : '*/' + node.name
+      if (!entry) return void count(elements, field)
+      if (entry.subtree) {
+        known++
+        if (node.children.length || node.text.trim()) note(entry.code, general)
+        return
+      }
+      // A field known as a plain value which holds records is not the field that is known.
+      if (node.children.length) return void count(elements, field)
+      const value = node.text.trim()
+      const flagged = entry.flagged?.[value]
+      if (flagged) { known++; note(flagged, general) }
+      else if (entry.neutral && !entry.neutral.includes(value)) this.unknownValue(parent, node.name, value)
+      else { known++; note(entry.code, general) }
+    }
+    walk(root, undefined)
+    const list = (kind: RseeUnrecognised['kind'], map: Map<string, number>) =>
+      [...map].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, count]) => ({ kind, name, count }))
+    const unrecognised = [...list('element', elements), ...list('attribute', attributes), ...list('value', this.values)]
+    return { unrecognised, coverage: { read, unused: known, unrecognised: unrecognised.reduce((sum, item) => sum + item.count, 0) } }
+  }
+}
+
+/** One thing in the file which is not computed as the file's engine computes it. */
+export interface RseeDifference {
+  readonly code: string
+  readonly count?: number
+  readonly message: string
+  readonly effect: Exclude<RseeEffect, 'none'>
+  readonly direction?: RseeDirection
+  /** For unrecognised content (`UNRECOGNISED_ELEMENT`, `_ATTRIBUTE`, `_VALUE`): its name in `unrecognised`. */
+  readonly name?: string
+}
+
+/** What a comparison of this calculation with the results printed in the file can mean. */
+export interface RseeVerdict {
+  /**
+   * True when every input of the file which enters the Th-B calculation was read and is computed as
+   * the method says: a difference from the file's results is then a difference between the two
+   * calculations. False when `differences` lists what makes a difference expected.
+   */
+  readonly complete: boolean
+  readonly differences: readonly RseeDifference[]
+  /** Values the file does not hold and this calculation assumes, when they can change a result. */
+  readonly assumed: readonly RseeDifference[]
+  /** The comparison only holds for a run with the conventional Th-BC year of this zone and altitude. */
+  readonly weather: { readonly climateZone: string, readonly altitudeM: number }
+  /** The statement in English. */
+  readonly message: string
+}
+
+const moves = (note: RseeNote): RseeDifference[] => note.effect === 'none' ? [] : [{ code: note.code,
+  ...(note.count === undefined ? {} : { count: note.count }), message: note.message, effect: note.effect,
+  ...(note.direction ? { direction: note.direction } : {}) }]
+
+const unrecognisedText: Record<RseeUnrecognised['kind'], (name: string) => string> = {
+  element: name => 'Element ' + name + ', which the importer does not know. It is not read.',
+  attribute: name => 'Attribute ' + name + ', which the importer does not know. It is not read.',
+  value: name => 'Value ' + name + ', which is not one the importer knows for this field.'
+}
+
+/** The statement which the report supports about a comparison with the file's own results. */
+export function verdict(report: { approximated: readonly RseeNote[], dropped: readonly RseeNote[], defaults: readonly RseeNote[],
+  unrecognised: readonly RseeUnrecognised[] }, weather: RseeVerdict['weather']): RseeVerdict {
+  const differences = [...report.approximated.flatMap(moves), ...report.dropped.flatMap(moves),
+    ...report.unrecognised.map((item): RseeDifference => ({ code: 'UNRECOGNISED_' + item.kind.toUpperCase(), count: item.count,
+      message: unrecognisedText[item.kind](item.name), effect: 'direction-unknown', name: item.name }))]
+  const assumed = report.defaults.flatMap(moves)
+  const year = 'the conventional Th-BC year of zone ' + weather.climateZone + ' at ' + weather.altitudeM + ' m'
+  const message = differences.length
+    ? differences.length + (differences.length > 1 ? ' things in this file are' : ' thing in this file is') +
+      ' not computed as the file\'s engine computes ' + (differences.length > 1 ? 'them' : 'it') + ', so a difference from its results is expected, also with ' + year + '.'
+    : 'Every input of this file which enters the Th-B calculation was read. With ' + year +
+      ', a difference from the file\'s results is a difference between the two calculations.'
+  return { complete: differences.length === 0, differences, assumed, weather, message }
+}

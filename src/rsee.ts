@@ -3,8 +3,15 @@
 // a life-cycle part. This importer turns the envelope of ONE single-family house of such a file
 // into a BioclimaticDeclaration, and says what it mapped, approximated, dropped and assumed.
 // It never copies a name, an address or any free text of the file.
+//
+// Every element of the thermal input is asked for through a Ledger (rsee-account.ts), which
+// remembers what was read. What the import of a file did not read is then either known and
+// unused, with a reason, or reported as unrecognised. Do not reach into a node's children here.
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
-import { child, childrenOf, parseXml, sliceElement, textOf, type XmlNode } from './rsee-xml.js'
+import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
+import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
+
+export type { RseeCoverage, RseeDifference, RseeDirection, RseeEffect, RseeNeed, RseeNote, RseeUnrecognised, RseeVerdict } from './rsee-account.js'
 
 export type RseeRefusal = 'NOT_A_STUDY' | 'UNSUPPORTED_VERSION' | 'CHOOSE_A_BUILDING' | 'NOT_A_HOUSE' | 'SEVERAL_ZONES' |
   'SEVERAL_GROUPS' | 'SEVERAL_DWELLINGS' | 'UNSUPPORTED_ELEMENT' | 'INVALID_FILE'
@@ -41,13 +48,6 @@ export interface RseeInventory {
   readonly buildings: readonly RseeBuilding[]
 }
 
-/** One line of the import report. `count` is the number of file elements concerned. */
-export interface RseeNote {
-  readonly code: string
-  readonly count?: number
-  readonly message: string
-}
-
 /** What the exporting tool itself computed for the same building, as displayed in the file. */
 export interface RseeFileResults {
   readonly referenceSurfaceM2?: number
@@ -77,6 +77,15 @@ export interface RseeImportReport {
   readonly dropped: readonly RseeNote[]
   /** Values the declaration needs and the file does not hold. */
   readonly defaults: readonly RseeNote[]
+  /**
+   * Elements, attributes and enumerated values of this building's thermal input which the importer
+   * does not know, by name and count. Empty when everything was either read or known and unused.
+   */
+  readonly unrecognised: readonly RseeUnrecognised[]
+  /** How the elements of the thermal input divide between read, known and unused, and unrecognised. */
+  readonly coverage: RseeCoverage
+  /** What a comparison with the file's own results can mean, derived from the lists above. */
+  readonly verdict: RseeVerdict
   readonly fileResults?: RseeFileResults
 }
 
@@ -131,18 +140,34 @@ function refuse(code: RseeRefusal, message: string): never {
   throw new RseeImportError(code, message)
 }
 
-function number(node: XmlNode, name: string, where: string): number {
-  const raw = textOf(node, name)
+function numberOf(ledger: Ledger, node: XmlNode, name: string, where: string): number {
+  const raw = ledger.text(node, name)
   const value = raw === undefined || raw === '' ? NaN : Number(raw.replace(',', '.'))
   if (!Number.isFinite(value)) refuse('INVALID_FILE', where + '/' + name + ' is ' + (raw === undefined ? 'missing' : 'not a number') + '.')
   return value
 }
 
-function optional(node: XmlNode, name: string): number | undefined {
-  const raw = textOf(node, name)
+function optionalOf(ledger: Ledger, node: XmlNode, name: string): number | undefined {
+  const raw = ledger.text(node, name)
   if (raw === undefined || raw === '') return undefined
   const value = Number(raw.replace(',', '.'))
   return Number.isFinite(value) ? value : undefined
+}
+
+/**
+ * An enumerated field: its value when it is one of `allowed`. Any other value is reported as
+ * unrecognised and not interpreted. With `where`, a missing field refuses the file.
+ */
+function choiceOf(ledger: Ledger, node: XmlNode, name: string, allowed: readonly number[], where?: string): number | undefined {
+  const raw = ledger.text(node, name)
+  if (raw === undefined || raw === '') {
+    if (where !== undefined) refuse('INVALID_FILE', where + '/' + name + ' is missing.')
+    return undefined
+  }
+  const value = Number(raw.replace(',', '.'))
+  if (allowed.includes(value)) return value
+  ledger.unknownValue(node, name, raw)
+  return undefined
 }
 
 interface Source {
@@ -153,7 +178,7 @@ interface Source {
   readonly results?: XmlNode
 }
 
-function read(xml: string): Source {
+function read(xml: string, ledger: Ledger): Source {
   if (typeof xml !== 'string') throw new TypeError('Supply the text of the XML file.')
   // An RSEE wraps the engine input in RSET/Entree_Projet. A bare engine input has the root Projet.
   const text = sliceElement(xml, 'Entree_Projet') ?? sliceElement(xml, 'Projet')
@@ -164,13 +189,13 @@ function read(xml: string): Source {
   } catch (error) {
     refuse('INVALID_FILE', error instanceof Error ? error.message : String(error))
   }
-  const version = textOf(input, 'Version') ?? ''
+  const version = ledger.text(input, 'Version') ?? ''
   if (!/^20\d\d\.E\d/.test(version)) {
     refuse('UNSUPPORTED_VERSION', 'The thermal input has version "' + version +
       '". Only RE2020 engine inputs (20xx.Ex…) are read. An RT2012 study uses another method.')
   }
-  const simulation = child(input, 'Simu')
-  const buildings = childrenOf(child(input, 'Batiment_Collection'), 'Batiment')
+  const simulation = ledger.child(input, 'Simu')
+  const buildings = ledger.children(ledger.child(input, 'Batiment_Collection'), 'Batiment')
   if (!simulation || !buildings.length) refuse('INVALID_FILE', 'The thermal input has no Simu record or no building.')
   const from = xml.indexOf('<Sortie_Projet')
   const output = from < 0 ? undefined : sliceElement(xml, 'Sortie_Batiment_B_Collection', from)
@@ -181,8 +206,8 @@ function read(xml: string): Source {
   return { input, simulation, buildings, version, ...(results ? { results } : {}) }
 }
 
-function department(simulation: XmlNode): string {
-  const raw = (textOf(simulation, 'Departement') ?? '').toUpperCase()
+function department(ledger: Ledger, simulation: XmlNode): string {
+  const raw = (ledger.text(simulation, 'Departement') ?? '').toUpperCase()
   const code = /^\d$/.test(raw) ? '0' + raw : raw
   try { climateZoneFor(code) } catch {
     refuse('UNSUPPORTED_ELEMENT', 'Department "' + raw + '" is not a metropolitan department of Chapter IV.')
@@ -190,15 +215,15 @@ function department(simulation: XmlNode): string {
   return code
 }
 
-const zonesOf = (building: XmlNode) => childrenOf(child(building, 'Zone_Collection'), 'Zone')
-const groupsOf = (zone: XmlNode) => childrenOf(child(zone, 'Groupe_Collection'), 'Groupe')
+const zonesOf = (ledger: Ledger, building: XmlNode) => ledger.children(ledger.child(building, 'Zone_Collection'), 'Zone')
+const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledger.child(zone, 'Groupe_Collection'), 'Groupe')
 
-function describe(building: XmlNode, position: number): RseeBuilding {
-  const zones = zonesOf(building)
-  const groups = zones.flatMap(groupsOf)
-  const usages = zones.map(zone => optional(zone, 'Usage') ?? NaN)
-  const dwellings = zones.reduce((sum, zone) => sum + (optional(zone, 'NB_logement') ?? 0), 0)
-  const shabM2 = groups.reduce((sum, group) => sum + (optional(group, 'SHAB') ?? 0), 0)
+function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuilding {
+  const zones = zonesOf(ledger, building)
+  const groups = zones.flatMap(zone => groupsOf(ledger, zone))
+  const usages = zones.map(zone => optionalOf(ledger, zone, 'Usage') ?? NaN)
+  const dwellings = zones.reduce((sum, zone) => sum + (optionalOf(ledger, zone, 'NB_logement') ?? 0), 0)
+  const shabM2 = groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SHAB') ?? 0), 0)
   const label = 'Building ' + (position + 1)
   const refusal: RseeBuilding['refusal'] =
     usages.some(usage => usage !== 1) ? { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
@@ -214,17 +239,26 @@ function describe(building: XmlNode, position: number): RseeBuilding {
 
 /** List the buildings of a study file and say which ones can be imported. */
 export function inspectRsee(xml: string): RseeInventory {
-  const source = read(xml)
-  return { engineVersion: source.version, department: department(source.simulation), hasResults: source.results !== undefined,
-    buildings: source.buildings.map(describe) }
+  const ledger = new Ledger()
+  const source = read(xml, ledger)
+  return { engineVersion: source.version, department: department(ledger, source.simulation), hasResults: source.results !== undefined,
+    buildings: source.buildings.map((building, position) => describe(ledger, building, position)) }
+}
+
+// The engine's results are outside the accounting: they are read plainly.
+function plain(node: XmlNode, name: string): number | undefined {
+  const raw = outputText(node, name)
+  if (raw === undefined || raw === '') return undefined
+  const value = Number(raw.replace(',', '.'))
+  return Number.isFinite(value) ? value : undefined
 }
 
 function monthly(node: XmlNode, name: string): number[] | undefined {
-  const series = child(node, name)
+  const series = outputChild(node, name)
   if (!series) return undefined
   const values: number[] = []
-  for (const item of childrenOf(series, 'Sortie_Mensuelle')) {
-    const month = optional(item, 'Mois'), value = optional(item, 'Valeur')
+  for (const item of outputChildren(series, 'Sortie_Mensuelle')) {
+    const month = plain(item, 'Mois'), value = plain(item, 'Valeur')
     if (month === undefined || value === undefined || !Number.isInteger(month) || month < 1 || month > 12) return undefined
     values[month - 1] = value
   }
@@ -236,24 +270,23 @@ function defined<T extends object>(value: T): T {
 }
 
 function results(node: XmlNode): RseeFileResults {
-  const zone = childrenOf(child(node, 'Sortie_Zone_B_Collection'), 'Sortie_Zone_B')[0]
+  const zone = outputChildren(outputChild(node, 'Sortie_Zone_B_Collection'), 'Sortie_Zone_B')[0]
   const months = defined({ heatingKWhM2: monthly(node, 'O_B_Ch_mois'), coolingKWhM2: monthly(node, 'O_B_Fr_mois'),
     lightingKWhM2: monthly(node, 'O_B_Ecl_mois'), bbio: monthly(node, 'O_Bbio_pts_mois') })
-  const losses = zone ? defined({ opaque: optional(zone, 'H_Th_op'), bays: optional(zone, 'Hg_es_hiver'),
-    bridges: optional(zone, 'H_Th_PT'), ventilation: optional(zone, 'H_Vent_Hiver'), infiltration: optional(zone, 'H_V_Def_Hiver') }) : {}
+  const losses = zone ? defined({ opaque: plain(zone, 'H_Th_op'), bays: plain(zone, 'Hg_es_hiver'),
+    bridges: plain(zone, 'H_Th_PT'), ventilation: plain(zone, 'H_Vent_Hiver'), infiltration: plain(zone, 'H_V_Def_Hiver') }) : {}
   return defined({
-    referenceSurfaceM2: optional(node, 'O_SREF'), bbio: optional(node, 'O_Bbio_pts_annuel'), bbioMax: optional(node, 'O_Bbio_Max'),
-    heatingKWhM2: optional(node, 'O_B_Ch_annuel'), coolingKWhM2: optional(node, 'O_B_Fr_annuel'),
-    lightingKWhM2: optional(node, 'O_B_Ecl_annuel'),
+    referenceSurfaceM2: plain(node, 'O_SREF'), bbio: plain(node, 'O_Bbio_pts_annuel'), bbioMax: plain(node, 'O_Bbio_Max'),
+    heatingKWhM2: plain(node, 'O_B_Ch_annuel'), coolingKWhM2: plain(node, 'O_B_Fr_annuel'),
+    lightingKWhM2: plain(node, 'O_B_Ecl_annuel'),
     monthly: Object.keys(months).length ? months : undefined, lossesWK: Object.keys(losses).length ? losses : undefined
   })
 }
 
 /** The output record of a building: by its Index when that is unambiguous, else by position. */
-function resultsOf(collection: XmlNode | undefined, building: XmlNode, position: number): RseeFileResults | undefined {
-  const all = childrenOf(collection, 'Sortie_Batiment_B')
-  const index = textOf(building, 'Index')
-  const matches = all.filter(item => textOf(item, 'Index') === index)
+function resultsOf(collection: XmlNode | undefined, index: string | undefined, position: number): RseeFileResults | undefined {
+  const all = outputChildren(collection, 'Sortie_Batiment_B')
+  const matches = all.filter(item => outputText(item, 'Index') === index)
   const node = matches.length === 1 ? matches[0] : all[position]
   return node ? results(node) : undefined
 }
@@ -262,22 +295,12 @@ function resultsOf(collection: XmlNode | undefined, building: XmlNode, position:
 export function rseeResults(xml: string, building = 0): RseeFileResults | undefined {
   if (typeof xml !== 'string') throw new TypeError('Supply the text of the XML file.')
   const output = sliceElement(xml, 'Sortie_Batiment_B_Collection', Math.max(0, xml.indexOf('<Sortie_Projet')))
-  const node = output === undefined ? undefined : childrenOf(parseXml(output).children[0], 'Sortie_Batiment_B')[building]
+  const node = output === undefined ? undefined : outputChildren(parseXml(output).children[0], 'Sortie_Batiment_B')[building]
   return node ? results(node) : undefined
 }
 
-class Notes {
-  private readonly lines = new Map<string, { count: number, counted: boolean, message: string }>()
-  add(code: string, message: string, count?: number) {
-    const line = this.lines.get(code)
-    if (line) line.count += count ?? 0
-    else this.lines.set(code, { count: count ?? 0, counted: count !== undefined, message })
-  }
-
-  list(): RseeNote[] {
-    return [...this.lines].map(([code, { count, counted, message }]) => counted ? { code, count, message } : { code, message })
-  }
-}
+// The seven matrices of fixed or sun-tracking slats of a bay.
+const slatMatrices = ['M_suntracking_Sw_BC', 'M_suntracking_Sw_E', 'M_suntracking_Tl_BCE', 'M_fixe_Sw_BC', 'M_fixe_Sw_E', 'M_fixe_Tl_BC', 'M_fixe_Tl_E']
 
 /** Tableau 33 bounds: an illuminance and a wind speed from zero, and a high limit not below the low one. */
 function controller(eclimAutoLux: number | undefined, tophLimHighC: number | undefined, tophLimLowC: number | undefined,
@@ -319,8 +342,11 @@ function inclinedU(vertical: number, horizontal: number, beta: number): number {
  * file or the chosen building is outside what can be carried faithfully.
  */
 export function importRsee(xml: string, options: RseeImportOptions = {}): RseeImport {
-  const source = read(xml)
-  const all = source.buildings.map(describe)
+  const ledger = new Ledger()
+  const source = read(xml, ledger)
+  // The other buildings are described with a ledger of their own: they are outside this import.
+  const others = new Ledger()
+  const all = source.buildings.map((building, i) => describe(others, building, i))
   let position = options.building
   if (position === undefined) {
     if (all.length > 1) {
@@ -339,14 +365,21 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     throw new RangeError('automaticProtection needs an illuminance of 0 lux or more, two finite temperature limits with the high one not below the low one and, when given, a wind speed of 0 m/s or more.')
   }
   const node = source.buildings[position]!
-  const zone = zonesOf(node)[0]!
-  const group = groupsOf(zone)[0]!
+  describe(ledger, node, position)
+  const zone = zonesOf(ledger, node)[0]!
+  const group = groupsOf(ledger, zone)[0]!
+  const number = (item: XmlNode, name: string, where: string) => numberOf(ledger, item, name, where)
+  const optional = (item: XmlNode, name: string) => optionalOf(ledger, item, name)
+  const choice = (item: XmlNode, name: string, allowed: readonly number[], where?: string) => choiceOf(ledger, item, name, allowed, where)
+  const child = (item: XmlNode, name: string) => ledger.child(item, name)
+  const childrenOf = (item: XmlNode | undefined, name: string) => ledger.children(item, name)
+  const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
   const id = options.id ?? 'rsee-building-' + (position + 1)
   const groupId = id + '-group', zoneId = id + '-zone'
   const G = 'Groupe'
 
   // Site. The file gives a department and an altitude class, nothing else.
-  const departmentCode = department(source.simulation)
+  const departmentCode = department(ledger, source.simulation)
   const climateZone = climateZoneFor(departmentCode)
   const altitudeClass = number(source.simulation, 'Altitude', 'Simu')
   const altitude = altitudes[altitudeClass]
@@ -371,19 +404,24 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     refuse('UNSUPPORTED_ELEMENT', 'Inertie/Type_Inertie_Quotidienne ' + inertiaClass + ' is outside 0…5.')
   }
   const inertia = child(group, 'Inertie')!
-  const q4 = number(child(group, 'Permeabilite') ?? group, 'Q4PaSurf', 'Permeabilite')
+  const permeability = child(group, 'Permeabilite') ?? group
+  const enteredQ4 = number(permeability, 'Q4PaSurf', 'Permeabilite')
+  const q4 = enteredQ4
   const hygieneFlow = number(group, 'Qv_occ_BBIO', G)
   const httf = number(group, 'Httf', G)
   const zoneHeight = number(zone, 'Hauteur_Zone', 'Zone')
   const zoneBase = optional(zone, 'Hauteur') ?? 0
   if (zoneBase + zoneHeight >= 15) refuse('UNSUPPORTED_ELEMENT', 'The zone reaches 15 m or more. Only the lowest pressure band is imported.')
-  const cooled = optional(group, 'Is_Climatise') === 1
+  const cooled = choice(group, 'Is_Climatise', [0, 1]) === 1
+  // Tableau 22 fixes a single-family house as through-ventilated in winter.
+  if (choice(zone, 'Is_Traversant', [0, 1]) === 0) {
+    approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
+  }
   mapped.add('GROUP', 'Habitable area ' + shab + ' m², volume ' + volume + ' m³, daily inertia ' +
-    (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + q4 +
+    (inertiaClass === 0 ? 'entered as Amq/Cmq' : 'class ' + inertiaClass) + ', airtightness Q4Pa-surf ' + Number(q4.toFixed(4)) +
     ' m³/(h·m²), conventional hygiene airflow ' + hygieneFlow + ' m³/h, opening height ' + httf + ' m, zone height ' + zoneHeight + ' m.')
   if (zoneBase !== 0) dropped.add('ZONE_BASE_HEIGHT', 'Height of the zone above ground (Zone/Hauteur ' + zoneBase +
     ' m): a common offset with no effect on a single group.')
-  dropped.add('LONG_INERTIA', 'Sequential and annual inertia: the Th-B calculation here reads the daily class only.')
 
   // Unheated spaces: a static reduction factor b on the surfaces which face them.
   const buffers = new Map<number, number>()
@@ -391,7 +429,12 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   for (const item of childrenOf(bufferCollection, 'Espace_Tampon_Non_Solarise')) {
     buffers.set(number(item, 'Index', 'Espace_Tampon_Non_Solarise'), number(item, 'b_et_ns', 'Espace_Tampon_Non_Solarise'))
   }
-  const solarised = new Set(childrenOf(bufferCollection, 'Espace_Tampon_Solarise').map(item => optional(item, 'Index')))
+  // A sunlit buffer space refuses the file when a surface faces it. One which no surface faces has no role.
+  const solarised = new Set(childrenOf(bufferCollection, 'Espace_Tampon_Solarise').map(item => {
+    const index = optional(item, 'Index')
+    ledger.cover(item)
+    return index
+  }))
   function bufferOf(item: XmlNode, where: string): { id: number, b: number } | undefined {
     const index = number(item, 'Id_Et', where)
     if (index === 0) return undefined
@@ -403,24 +446,45 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     return { id: index, b }
   }
 
-  function farMasks(item: XmlNode, what: string): AzimuthalMask[] {
+  /**
+   * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
+   * faces an unheated space, or it is a thermal bridge without geometry, Annexe III §5.18.3): its
+   * masks have no role. `bay` is true for a bay, whose overhang and fins the caller reads.
+   */
+  function farMasks(item: XmlNode, what: string, sunlit = true, bay = false): AzimuthalMask[] {
     const result: AzimuthalMask[] = []
     const collection = child(item, 'Masque_Collection')
+    if (!sunlit) {
+      if (collection?.children.length) dropped.add('SUNLESS_MASK', 'Masks attached to a surface which receives no sun in the method: it faces an unheated space, or it is a thermal bridge without orientation (Annexe III §5.18.3).', collection.children.length)
+      ledger.cover(collection)
+      return result
+    }
+    let uniform = 0
     for (const mask of childrenOf(collection, 'Masque_Lointain_Azimutal')) {
       const horizon = (textOf(mask, 'Gamma') ?? '').split(/\s+/).filter(Boolean).map(Number)
       if (horizon.length !== 36 || horizon.some(angle => !Number.isFinite(angle) || angle < 0 || angle > 90)) {
         refuse('INVALID_FILE', 'A horizon mask on a ' + what + ' does not hold 36 heights between 0° and 90°.')
       }
-      if (optional(mask, 'Vegetation') !== 0) {
-        dropped.add('DECIDUOUS_MASK', 'Horizon masks made of deciduous vegetation: the season fields are not read. More sun reaches these surfaces.', 1)
+      const leafy = choice(mask, 'Vegetation', [0, 1], 'Masque_Lointain_Azimutal')
+      // A season of leaves is not carried. Nor is a mask whose kind is not recognised, which is reported by its value.
+      if (leafy !== 0) {
+        if (leafy === 1) dropped.add('DECIDUOUS_MASK', 'Horizon masks made of deciduous vegetation: the season fields are not read. More sun reaches these surfaces.', 1)
         continue
       }
       if (horizon.every(angle => angle === 0)) continue
+      if (horizon.every(angle => angle === horizon[0])) uniform++
       result.push({ kind: 'permanent', horizon })
     }
-    if (result.length) approximated.add('FAR_MASKS', 'Horizon masks: the 36 heights are taken in file order as the method\'s sectors 1 to 36 around the surface normal (Annexe III Figure 10). The file does not state the order.', result.length)
-    const vertical = childrenOf(collection, 'Masque_Lointain_Vertical').length
-    if (vertical) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical)
+    if (uniform) mapped.add('FAR_MASKS_UNIFORM', 'Horizon masks of one height all round.', uniform)
+    if (result.length > uniform) approximated.add('FAR_MASKS', 'Horizon masks: the 36 heights are taken in file order as the method\'s sectors 1 to 36 around the surface normal (Annexe III Figure 10). The file does not state the order.', result.length - uniform)
+    const vertical = childrenOf(collection, 'Masque_Lointain_Vertical')
+    for (const mask of vertical) ledger.cover(mask)
+    if (vertical.length) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical.length)
+    if (!bay) {
+      const near = ['Masque_Horizontal', 'Masque_Vert_Gauche', 'Masque_Vert_Droite'].flatMap(name => childrenOf(collection, name))
+      for (const mask of near) ledger.cover(mask)
+      if (near.length) dropped.add('OPAQUE_NEAR_MASK', 'Overhangs and side fins attached to a wall, a roof or a thermal bridge. More sun reaches these surfaces.', near.length)
+    }
     return result
   }
 
@@ -433,17 +497,19 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     const where = 'Paroi_Opaque[' + (i + 1) + ']'
     const beta = number(item, 'Beta', where), kind = number(item, 'Type_Paroi_Inclk', where)
     const buffer = bufferOf(item, where)
-    if (optional(item, 'Is_Vegetalise') === 1) {
-      approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs: carried with their ordinary solar factor all year.', 1)
+    if (choice(item, 'Is_Vegetalise', [0, 1]) === 1) {
+      approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs: carried with their ordinary solar factor all year. The method uses another solar factor during the vegetation period (Annexe III Eqs. 291–292).', 1)
     }
+    const sfC = number(item, 'Sf_ck', where), sfE = number(item, 'Sf_ek', where)
+    const masks = farMasks(item, 'wall, roof or floor', !buffer)
     let boundary
     if (buffer) {
       buffered++
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
         bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 }
     } else {
-      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: farMasks(item, 'wall, roof or floor'), nearMasks: [], factorSource: 'DECLARED',
-        bTherm: 1, bSolar: 1, bVoute: 1, sfC: number(item, 'Sf_ck', where), sfE: number(item, 'Sf_ek', where) }
+      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [], factorSource: 'DECLARED',
+        bTherm: 1, bSolar: 1, bVoute: 1, sfC, sfE }
     }
     const common = { id: id + '-opaque-' + (i + 1), name: 'Opaque surface ' + (i + 1), groupId, area: number(item, 'Ak', where),
       uValue: number(item, 'Uk', where), orientation: orientation(number(item, 'Alpha', where)), declaredEffectiveBoundary: boundary }
@@ -462,14 +528,16 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
     const read = (name: string) => number(item, name, where)
-    const beta = read('Beta'), area = read('Ab')
+    const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')
     const uBare = inclinedU(read('Usp_Vert'), read('Usp_Horiz'), beta)
     const buffer = bufferOf(item, where)
     if (buffer) {
       approximated.add('BUFFER_BAY', 'Bays facing an unheated space: carried as a loss surface U × A × b without sun, daylight, shutter or opening.', 1)
+      // Everything else this bay holds is left out by that line.
+      ledger.cover(item)
       envelope.walls.push({ id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1) + ' to an unheated space', groupId, area, uValue: uBare,
-        orientation: orientation(read('Alpha')), inclination: beta === 0 ? 90 : beta,
+        orientation: orientation(alpha), inclination: beta === 0 ? 90 : beta,
         declaredEffectiveBoundary: { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
           bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 } } as never)
       return
@@ -496,16 +564,16 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 
     // Mobile protection. Choix_PM_GPM: 0 none, 1–3 shutter, 4–6 roller blind, 7–9 Venetian blind;
     // within each family automatic, manual, manual motorised (Annexe III §5.9.2, §5.9.3.2.5).
-    const choice = read('Choix_PM_GPM')
+    const protectionKind = read('Choix_PM_GPM')
     const airClass = read('Typo_Permea_PM')
     let protection = {}
     let suppliedSettings = false
-    if (choice >= 7 && choice <= 9) {
+    if (protectionKind >= 7 && protectionKind <= 9) {
       dropped.add('VENETIAN_BLIND', 'Venetian blinds: their slat optics are not in the file. These bays are carried without protection.', 1)
-    } else if (choice >= 1 && choice <= 6 && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
-      const family = choice <= 3 ? 'volet' : 'store_enroulable'
-      const mode = (choice - 1) % 3
-      const exterior = read('Prot_Ext') === 1
+    } else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
+      const family = protectionKind <= 3 ? 'volet' : 'store_enroulable'
+      const mode = (protectionKind - 1) % 3
+      const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
       // Automatic management (§5.9.3.4.1.1, §5.9.3.4.2.1) needs the clock, the presence detector of the
       // manual override and the controller settings of Tableau 33. The engine input has optional
       // fields for the settings; when a file leaves them out, only the caller can supply them.
@@ -513,7 +581,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       if (mode === 0) {
         const own = controller(optional(item, 'Eclim_Auto'), optional(item, 'Temp_Op_Limh_Auto'), optional(item, 'Temp_Op_Limb_Auto'), optional(item, 'Vvent_Lim_Auto'))
         const settings = own ?? supplied
-        const clock = optional(item, 'Type_Horl'), detector = optional(item, 'Detec_Pres')
+        const clock = choice(item, 'Type_Horl', [0, 1, 2]), detector = choice(item, 'Detec_Pres', [0, 1])
         const schedule = clock === 2 ? daySchedule(textOf(item, 'M_Horl_Jour')) : undefined
         const wind = family === 'store_enroulable' && exterior ? settings?.vventlimAutoMs : undefined
         const complete = settings !== undefined && (clock === 0 || clock === 1 || schedule !== undefined) && (detector === 0 || detector === 1) &&
@@ -543,28 +611,32 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
         protectedAssembledSolarFactors: { c: { sw1: read('Sw1_ap'), sw2: read('Sw2_ap'), sw3: read('Sw3_ap') } },
         protectedLightTransmission: { global: read('Tli_ap'), diffuse: read('Tlid_ap') }
       }
-    } else if (choice !== 0) {
+    } else if (protectionKind !== 0) {
+      // The value which is not recognised is named in the report as well.
+      if (protectionKind >= 1 && protectionKind <= 6) ledger.unknownValue(item, 'Typo_Permea_PM', String(airClass))
+      else ledger.unknownValue(item, 'Choix_PM_GPM', String(protectionKind))
       dropped.add('UNKNOWN_PROTECTION', 'Mobile protections with an unrecognised type or air-passage class. These bays are carried without protection.', 1)
     }
-    if (optional(item, 'PM2')) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
-    if (/[1-9]/.test((textOf(item, 'M_suntracking_Sw_BC') ?? '') + (textOf(item, 'M_fixe_Sw_BC') ?? ''))) {
+    if (choice(item, 'PM2', [0, 1]) === 1) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
+    if (slatMatrices.some(name => /[1-9]/.test(textOf(item, name) ?? ''))) {
       dropped.add('SLAT_MATRICES', 'Angle-dependent solar and light matrices of fixed or sun-tracking slats.', 1)
     }
-    const openable = read('Baie_ouvrable') === 1
-    if (optional(item, 'Has_Gestion_Auto_Ouverture') === 1) {
+    const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1
+    const openShare = read('Rouv_Max')
+    if (choice(item, 'Has_Gestion_Auto_Ouverture', [0, 1]) === 1) {
       approximated.add('AUTOMATIC_OPENING', 'Automatically opened bays: carried as bays opened by the occupants.', 1)
     }
     const exposure = read('Exp_BR')
     if (![1, 2, 3].includes(exposure)) refuse('INVALID_FILE', where + '/Exp_BR ' + exposure + ' is not a noise class 1, 2 or 3.')
     envelope.windows.push({
       id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1), groupId, area, uValue: uBare,
-      orientation: beta === 0 ? 'H' : orientation(read('Alpha')), inclination: beta,
+      orientation: beta === 0 ? 'H' : orientation(alpha), inclination: beta,
       assembledSolarFactors: { c: { sw1: read('Sw1_sp_c'), sw2: read('Sw2_sp_c'), sw3: read('Sw3_sp_c') },
         e: { sw1: read('Sw1_sp_e'), sw2: read('Sw2_sp_e'), sw3: read('Sw3_sp_e') } },
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },
       revealNearMask: { kind: 'none' },
-      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: farMasks(item, 'bay'), nearMasks, bSolar: 1 },
-      aouvMaxFraction: openable ? read('Rouv_Max') : 0, noiseZone: 'BR' + exposure, type: 'window', ...protection
+      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: farMasks(item, 'bay', true, true), nearMasks, bSolar: 1 },
+      aouvMaxFraction: openable ? openShare : 0, noiseZone: 'BR' + exposure, type: 'window', ...protection
     } as never)
   })
   mapped.add('BAYS', 'Bays with their area, orientation, tilt, U-value (Annexe III Eq. 207 between 30° and 60°), winter and summer solar factors, light transmission, openable share and noise class.', windows)
@@ -579,16 +651,16 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
     const read = (name: string) => number(item, name, where)
     const buffer = bufferOf(item, where)
     // The flag reads the other way round: 0 is a bridge with its own orientation, 1 one without geometry.
-    const detailed = read('Is_Detail_Calcul') === 0
+    const detailed = choice(item, 'Is_Detail_Calcul', [0, 1], where) === 0
     const sfC = read('Sf_cl'), sfE = read('Sf_el')
     const geometry = { annexAzimuth: alphaOf(read('Alpha')), inclination: read('Beta') }
     const common = { id: id + '-bridge-' + (i + 1), name: 'Thermal bridge ' + (i + 1), groupIds: [groupId], psiValue: read('Psil'), length: read('Ll') }
+    const masks = farMasks(item, 'thermal bridge', !buffer && detailed)
     if (buffer) {
       envelope.linearThermalBridges.push({ ...common, type: 'buffer', bFactor: buffer.b, ratioPsiBoundary: { kind: 'OTHER_UNHEATED_SPACE', b: buffer.b },
         radiation: { mode: 'DETAILED', ...geometry, masks: 'NONE', sfC: 0, sfE: 0,
           exposure: { kind: 'NON_SOLAR_BUFFER', bufferId: id + '-buffer-' + buffer.id, bEtNs: buffer.b } } } as never)
     } else if (detailed) {
-      const masks = farMasks(item, 'thermal bridge')
       envelope.linearThermalBridges.push({ ...common, type: 'detailed-exterior', bFactor: 1, ratioPsiBoundary: { kind: 'EXTERIOR' },
         radiation: { mode: 'DETAILED', ...geometry, masks: masks.length ? { kind: 'AZIMUTHAL', azimuthalMasks: masks } : 'NONE',
           exposure: { kind: 'EXTERIOR' }, sfC, sfE } } as never)
@@ -600,15 +672,8 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
   })
   mapped.add('BRIDGES', 'Linear thermal bridges with their length, ψ, solar factors and, when given, orientation and tilt.', bridges.length)
 
-  const equipment = ['Generation_Collection', 'PV_install_Collection'].some(name => (child(source.input, name)?.children.length ?? 0) > 0) ||
-    ['Emetteur_Collection', 'Emetteur_ECS_Collection', 'Bouche_Conduit_Collection'].some(name => (child(group, name)?.children.length ?? 0) > 0) ||
-    (child(zone, 'Ventilation_Mecanique_Collection')?.children.length ?? 0) > 0
-  if (equipment) dropped.add('EQUIPMENT', 'All installed equipment: heat generators, emitters, hot water, ventilation units and ducts, photovoltaics. Only the Th-B needs (Bbio) can be computed, not Cep, Cep,nr or DH.')
-  dropped.add('ARTIFICIAL_LIGHTING', 'The lighting records: Th-B uses the conventional dwelling lighting.')
-  dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed: the thermal input holds no permit date. The file\'s own Bbio_max is shown when present.')
-  dropped.add('UNREAD_FIELDS', 'Fields with no role in this Th-B calculation: summer cross-ventilation flag, group noise class, occupancy counts, air inlets, bay opening schedules.')
-  dropped.add('IDENTITY', 'Names, descriptions, parties and addresses. Elements are numbered in file order.')
-  dropped.add('LIFE_CYCLE', 'The life-cycle (carbon) part of the study.')
+  dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
+  dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
 
   const initial = options.initial ?? initialDefault
   if (!options.initial) {
@@ -625,7 +690,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       provenance: { source: origin, sourceField: 'Groupe/SHAB' } },
     zones: [{
       id: zoneId, name: 'Dwelling', usage: 1, isHeated: true, isCooled: cooled, effectiveQ4PaSurf: q4,
-      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand: 'BELOW_15_M', winterTraversant: optional(zone, 'Is_Traversant') !== 0 },
+      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand: 'BELOW_15_M', winterTraversant: true },
       dwellingInfo: { numberOfDwellings: 1, averageDwellingArea: shab },
       groups: [{
         id: groupId, name: 'Heated dwelling', zoneId, area: shab, volume, inertiaClass,
@@ -647,7 +712,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       { inputPath: 'building.location', basis: 'CALLER_ASSUMPTION',
         source: options.site ? 'Coordinates supplied to the importer' : 'Importer default: conventional station of the climate zone',
         description: 'Latitude, longitude and time zone are not in the study file. Altitude is the correction height of the file\'s altitude class.' },
-      ...(approximated.list().some(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED') ? [{ inputPath: 'building.envelope.windows', basis: 'CALLER_ASSUMPTION',
+      ...(approximated.has('AUTOMATIC_SETTINGS_SUPPLIED') ? [{ inputPath: 'building.envelope.windows', basis: 'CALLER_ASSUMPTION',
         source: 'Controller settings supplied to the importer',
         description: 'Illuminance and temperature limits of automatically managed protections. The study file does not hold them and the method gives them no conventional value.' }] : []),
       { inputPath: 'bbio.initialization.fixed.mass', basis: 'CALLER_ASSUMPTION',
@@ -659,8 +724,10 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
       initialHumidity: [{ groupId, endHour: 0, humidity: initial.humidityKgPerKg }] }
   } as unknown as BioclimaticDeclaration
 
-  const fileResults = resultsOf(source.results, node, position)
-  return { declaration, report: { engineVersion: source.version, building: { position, of: all.length },
-    mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(),
-    ...(fileResults ? { fileResults } : {}) } }
+  const fileResults = resultsOf(source.results, textOf(node, 'Index'), position)
+  // Everything of this building's thermal input which the import above did not ask for.
+  const { unrecognised, coverage } = ledger.audit(source.input, new Set(source.buildings.filter(item => item !== node)), { approximated, dropped })
+  const lists = { mapped: mapped.list(), approximated: approximated.list(), dropped: dropped.list(), defaults: defaults.list(), unrecognised }
+  return { declaration, report: { engineVersion: source.version, building: { position, of: all.length }, ...lists, coverage,
+    verdict: verdict(lists, { climateZone, altitudeM: altitude }), ...(fileResults ? { fileResults } : {}) } }
 }

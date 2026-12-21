@@ -107,7 +107,7 @@ describe('reading an RE2020 study file', () => {
 
     expect(codes(report.mapped)).toMatchObject({ OPAQUE: 7, BUFFER_SURFACES: 1, BAYS: 5, PROTECTIONS: 3, NEAR_MASKS: 3, BRIDGES: 3 })
     expect(codes(report.approximated)).toEqual({ ALTITUDE_CLASS: true, FAR_MASKS: 1, AUTOMATIC_PROTECTION: 1, BUFFER_BAY: 1 })
-    expect(codes(report.dropped)).toMatchObject({ VENETIAN_BLIND: 1, EQUIPMENT: true, BBIO_CEILING: true, IDENTITY: true })
+    expect(codes(report.dropped)).toMatchObject({ VENETIAN_BLIND: 1, EQUIPMENT: 3, BBIO_CEILING: true, LIFE_CYCLE: true, LONG_INERTIA: 1, SUNLESS_MASK: 1 })
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
 
@@ -191,6 +191,131 @@ describe('reading an RE2020 study file', () => {
     expect(xml.match(/MARKER/g).length).toBeGreaterThan(20)
     expect(JSON.stringify(importRsee(xml))).not.toContain('MARKER')
     expect(JSON.stringify(inspectRsee(xml))).not.toContain('MARKER')
+  })
+
+  it('accounts for every element of the building\'s thermal input', () => {
+    const { report } = importRsee(syntheticRsee())
+    // Nothing in the fixture is unknown: each element was read, or is known and unused with a reason.
+    expect(report.unrecognised).toEqual([])
+    expect(report.coverage.unrecognised).toBe(0)
+    expect(report.coverage.read).toBeGreaterThan(300)
+    expect(report.coverage.unused).toBeGreaterThan(100)
+    // The lines the accounting raised name the fields they stand for.
+    const dropped = Object.fromEntries(report.dropped.map(note => [note.code, note]))
+    expect(dropped.EQUIPMENT.fields).toEqual(['Groupe/Emetteur_Collection', 'Projet/Generation_Collection', 'Zone/Ventilation_Mecanique_Collection'])
+    expect(dropped.IDENTITY.fields).toEqual(['*/Description', '*/Index', '*/Name', 'Projet/Date'])
+    expect(dropped.NOT_AN_OPERAND.fields).toContain('Groupe/Delta_trav_surv')
+    expect(dropped.UNUSED_VALUES.fields).toContain('Baie/Uap_Vert')
+    expect(dropped.BBIO_CEILING.fields).toEqual(['Groupe/S_combles'])
+    // A second building of the file is outside the account of the first.
+    const two = syntheticRsee({ buildings: [{}, { usage: 2 }] }).replace('<Usage>2</Usage>', '<Usage>2</Usage><Inconnu>1</Inconnu>')
+    expect(importRsee(two, { building: 0 }).report.unrecognised).toEqual([])
+  })
+
+  it('reports an element, an attribute or an enumerated value it does not know, by name and count', () => {
+    const unrecognised = xml => importRsee(xml).report.unrecognised
+    // An element nobody has examined, as a field and as a record with fields of its own.
+    const element = syntheticRsee().replace('<SHAB>100</SHAB>', '<SHAB>100</SHAB><Nouveau_Champ>3</Nouveau_Champ>')
+      .replaceAll('<Sf_ck>', '<Reglage><Index>1</Index><Valeur>2</Valeur></Reglage><Sf_ck>')
+    expect(unrecognised(element)).toEqual([{ kind: 'element', name: 'Groupe/Nouveau_Champ', count: 1 },
+      { kind: 'element', name: 'Paroi_Opaque/Reglage', count: 7 }])
+    // A field which is known holds a record: that is not the field which is known.
+    expect(unrecognised(syntheticRsee().replace('<Nocc>4</Nocc>', '<Nocc><Adultes>2</Adultes></Nocc>')))
+      .toEqual([{ kind: 'element', name: 'Zone/Nocc', count: 1 }])
+    // A second copy of a field which is read once.
+    expect(unrecognised(syntheticRsee().replace('<V>250</V>', '<V>250</V><V>300</V>'))).toEqual([{ kind: 'element', name: 'Groupe/V', count: 1 }])
+
+    // The thermal input carries its data in elements. An attribute is reported, a namespace declaration is not.
+    const attribute = syntheticRsee().replace('<Uk>0.15</Uk>', '<Uk unite="W/(m2.K)">0.15</Uk>').replace('<Simu>', '<Simu xmlns:x="urn:x" x:mode=\'3\'>')
+    expect(unrecognised(attribute)).toEqual([{ kind: 'attribute', name: 'Paroi_Opaque/Uk/@unite', count: 1 },
+      { kind: 'attribute', name: 'Projet/Simu/@x:mode', count: 1 }])
+    expect(importRsee(attribute).declaration).toEqual(importRsee(syntheticRsee()).declaration)
+
+    // A value outside the ones known, in a field which is read and in one which is only checked.
+    const value = syntheticRsee().replaceAll('<Type_Horl>0</Type_Horl>', '<Type_Horl>7</Type_Horl>')
+      .replace('<Is_Detail_Calcul>1</Is_Detail_Calcul>', '<Is_Detail_Calcul>2</Is_Detail_Calcul>')
+      .replaceAll('<Type_Baie>2</Type_Baie>', '<Type_Baie>0</Type_Baie>').replace('<Choix_PM_GPM>5</Choix_PM_GPM>', '<Choix_PM_GPM>12</Choix_PM_GPM>')
+      .replace('<Is_Hall>0</Is_Hall>', '<Is_Hall>MARKER hall</Is_Hall>')
+    const { report } = importRsee(value)
+    // Type_Horl is read on the automatic shutter only; Type_Baie on every bay but the one to the garage.
+    expect(report.unrecognised).toEqual([{ kind: 'value', name: 'Baie/Choix_PM_GPM=12', count: 1 }, { kind: 'value', name: 'Baie/Type_Baie=0', count: 5 },
+      { kind: 'value', name: 'Baie/Type_Horl=7', count: 1 }, { kind: 'value', name: 'Groupe/Is_Hall=…', count: 1 },
+      { kind: 'value', name: 'Lineaire/Is_Detail_Calcul=2', count: 1 }])
+    expect(report.coverage.unrecognised).toBe(9)
+    expect(codes(report.dropped)).toMatchObject({ UNKNOWN_PROTECTION: 1 })
+    expect(JSON.stringify(report)).not.toContain('MARKER')
+    // Each of them makes a difference from the file's results expected, of unknown direction.
+    expect(report.verdict.differences.filter(item => item.code === 'UNRECOGNISED_VALUE')).toHaveLength(5)
+    expect(report.verdict.differences.find(item => item.code === 'UNRECOGNISED_VALUE')).toMatchObject({ count: 1, effect: 'direction-unknown', name: 'Baie/Choix_PM_GPM=12' })
+    expect(importRsee(element).report.verdict.differences.map(item => item.code)).toContain('UNRECOGNISED_ELEMENT')
+    expect(importRsee(attribute).report.verdict.differences.map(item => item.code)).toContain('UNRECOGNISED_ATTRIBUTE')
+    // Where carrying on would mean guessing, the file is refused.
+    expect(refusal(syntheticRsee().replace('<Vegetation>0</Vegetation>', ''))).toBe('INVALID_FILE')
+    expect(refusal(syntheticRsee().replace('<Exp_BR>1</Exp_BR>', '<Exp_BR>4</Exp_BR>'))).toBe('INVALID_FILE')
+    expect(refusal(syntheticRsee().replace('<Type_Paroi_Inclk>2</Type_Paroi_Inclk>', '<Type_Paroi_Inclk>4</Type_Paroi_Inclk>'))).toBe('UNSUPPORTED_ELEMENT')
+  })
+
+  it('says of every line whether it can change a Th-B result, and which way', () => {
+    const { report } = importRsee(syntheticRsee())
+    const all = [...report.mapped, ...report.approximated, ...report.dropped, ...report.defaults]
+    for (const note of all) {
+      expect(['none', 'direction-known', 'direction-unknown']).toContain(note.effect)
+      expect(note.direction !== undefined).toBe(note.effect === 'direction-known')
+    }
+    const line = Object.fromEntries(all.map(note => [note.code, note]))
+    expect(report.mapped.every(note => note.effect === 'none')).toBe(true)
+    // A manual shutter is neither closed on winter nights nor on the summer days of an empty house.
+    expect(line.AUTOMATIC_PROTECTION).toMatchObject({ effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
+    expect(line.FAR_MASKS.effect).toBe('direction-unknown')
+    expect(line.VENETIAN_BLIND.effect).toBe('direction-unknown')
+    for (const code of ['ALTITUDE_CLASS', 'LONG_INERTIA', 'EQUIPMENT', 'IDENTITY', 'NOT_AN_OPERAND', 'SUNLESS_MASK', 'COORDINATES']) expect(line[code].effect).toBe('none')
+    expect(line.INITIAL_STATE.effect).toBe('direction-unknown')
+
+    // A mask left out lets more sun in: less heating, more cooling.
+    const leafy = importRsee(syntheticRsee().replace('<Vegetation>0</Vegetation>', '<Vegetation>1</Vegetation>')).report
+    expect(leafy.dropped.find(note => note.code === 'DECIDUOUS_MASK')).toMatchObject({ count: 1, effect: 'direction-known',
+      direction: { heating: 'lower', cooling: 'higher' } })
+    // Fields which are only checked: away from the value that changes nothing, they are a line of their own.
+    const flags = importRsee(syntheticRsee().replace('<Valeur_Saisie_Defaut_Q4PaSurf>1<', '<Valeur_Saisie_Defaut_Q4PaSurf>0<')
+      .replace('<Loc_Occ_Pass>0<', '<Loc_Occ_Pass>1<').replaceAll('<Valeur_Saisie_Defaut_Rouvmax>1<', '<Valeur_Saisie_Defaut_Rouvmax>0<')
+      .replace('</Emetteur_Collection>', '</Emetteur_Collection><Entree_Air_Collection><Entree_Air><Module>30</Module></Entree_Air></Entree_Air_Collection>')).report
+    expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 5 })
+    expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'direction-unknown', fields: ['Groupe/Entree_Air_Collection'] })
+    expect(flags.unrecognised).toEqual([])
+    // Annexe III Tableau 22: a house is through-ventilated in winter whatever the file says.
+    const closed = importRsee(syntheticRsee().replace('<Is_Traversant>1</Is_Traversant>', '<Is_Traversant>0</Is_Traversant>'))
+    expect(closed.declaration.building.zones[0].infiltrationGeometry.winterTraversant).toBe(true)
+    expect(closed.report.approximated.find(note => note.code === 'WINTER_TRAVERSANCE').effect).toBe('none')
+  })
+
+  it('derives one statement about the comparison with the file\'s own results', () => {
+    // Everything which enters the calculation was read: a gap is a difference between the two calculations.
+    const exact = importRsee(syntheticRsee({ buildings: [{ exact: true }], department: 6, altitude: 1 })).report
+    expect(exact.verdict).toMatchObject({ complete: true, differences: [], weather: { climateZone: 'H3', altitudeM: 500 } })
+    expect(exact.verdict.message).toBe('Every input of this file which enters the Th-B calculation was read. With the conventional Th-BC year of zone H3 at 500 m, ' +
+      'a difference from the file\'s results is a difference between the two calculations.')
+    expect(exact.mapped.find(note => note.code === 'FAR_MASKS_UNIFORM')).toMatchObject({ count: 1, effect: 'none' })
+    // The starting state is not in a file: it is an assumption of this calculation, named apart.
+    expect(exact.verdict.assumed.map(item => item.code)).toEqual(['INITIAL_STATE'])
+
+    // Otherwise the lines which can change a result are listed, with their direction when it is known.
+    const { verdict } = importRsee(syntheticRsee()).report
+    expect(verdict.complete).toBe(false)
+    expect(verdict.differences.map(item => item.code)).toEqual(['FAR_MASKS', 'AUTOMATIC_PROTECTION', 'BUFFER_BAY', 'VENETIAN_BLIND'])
+    expect(verdict.differences[1]).toMatchObject({ count: 1, effect: 'direction-known', direction: { heating: 'higher', cooling: 'higher' } })
+    expect(verdict.message).toBe('4 things in this file are not computed as the file\'s engine computes them, so a difference from its results is expected, ' +
+      'also with the conventional Th-BC year of zone H1c at 100 m.')
+
+    // Automatic shutters: manual without settings, of unknown direction with settings which are not the file's, exact with the file's own.
+    const settings = { eclimAutoLux: 15000, tophLimHighC: 25, tophLimLowC: 23 }
+    const automatic = syntheticRsee({ buildings: [{ exact: true }] }).replace('<Choix_PM_GPM>3</Choix_PM_GPM>', '<Choix_PM_GPM>1</Choix_PM_GPM>')
+    expect(importRsee(automatic).report.verdict.differences.map(item => item.code)).toEqual(['AUTOMATIC_PROTECTION'])
+    expect(importRsee(automatic).report.verdict.message).toContain('1 thing in this file is not computed as the file\'s engine computes it')
+    const supplied = importRsee(automatic, { automaticProtection: settings }).report.verdict
+    expect(supplied.differences).toMatchObject([{ code: 'AUTOMATIC_SETTINGS_SUPPLIED', effect: 'direction-unknown' }])
+    const held = automatic.replace('<Choix_PM_GPM>1</Choix_PM_GPM>',
+      '<Choix_PM_GPM>1</Choix_PM_GPM><Eclim_Auto>30000</Eclim_Auto><Temp_Op_Limh_Auto>26</Temp_Op_Limh_Auto><Temp_Op_Limb_Auto>24</Temp_Op_Limb_Auto>')
+    expect(importRsee(held).report.verdict.complete).toBe(true)
   })
 
   it('gives a plain declaration which the annual Th-B calculation accepts', async () => {

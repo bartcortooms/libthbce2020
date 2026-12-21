@@ -58,9 +58,12 @@ async function compare(label, xml, building, official) {
   if (result.bbio?.status !== 'computed') return console.log(`\n### ${label}\n\nNot computed: ${result.bbio?.status}`)
   const { annualEnergy, referenceSurface } = result.bbio.detail, area = referenceSurface.value
   console.log(`\n### ${label}\n\n${site.zone}, ${number(area, 0)} m², engine ${report.engineVersion}, conventional Th-BC weather.`)
-  const counted = [...report.approximated, ...report.dropped].filter(note => note.count).map(note => `${note.code} × ${note.count}`)
-  if (flags.clock !== undefined) counted.push('clock type replaced by ' + flags.clock)
-  if (counted.length) console.log('Approximated or dropped: ' + counted.join(', ') + '.')
+  // What the import report says of this comparison: the lines which can change a Th-B result.
+  const way = item => item.direction ? ' (' + Object.entries(item.direction).map(([need, sign]) => need + ' ' + sign).join(', ') + ' here)' : ' (direction unknown)'
+  const expected = report.verdict.differences.map(item => item.code + (item.count ? ' × ' + item.count : '') + way(item))
+  if (flags.clock !== undefined) expected.push('clock type replaced by ' + flags.clock)
+  console.log(expected.length ? 'A difference is expected: ' + expected.join(', ') + '.' : 'Every input which enters the Th-B calculation was read.')
+  if (report.unrecognised.length) console.log('Not recognised: ' + report.unrecognised.map(item => `${item.name} × ${item.count}`).join(', ') + '.')
   console.log('\n| Indicator | Official | Computed | Difference | Relative |\n| --- | ---: | ---: | ---: | ---: |')
   console.log(row('Bbio (points)', file?.bbio, result.bbio.value))
   console.log(row('Heating need (kWh/m²)', file?.heatingKWhM2, annualEnergy.heating / 1000 / area))
