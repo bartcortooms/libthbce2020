@@ -278,6 +278,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .check input { accent-color: var(--clair); width: 15px; height: 15px; }
 
 /* Year carpet */
+/* Which map: every readable choice in sight, grouped. */
+.carpetPick { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 12px; }
+.carpetPick .chips { justify-content: flex-start; gap: 5px; }
+.carpetPick .chips small { margin-right: 4px; }
+.carpetPick .chip { padding: 4px 11px; font-size: 13.5px; }
 .carpetBar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
 .carpetBar select { width: auto; max-width: 340px; font-weight: 600; }
 .carpetBar .ramp { margin: 0 0 0 auto; min-width: 280px; }
