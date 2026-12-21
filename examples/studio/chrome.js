@@ -201,8 +201,6 @@ export function openDrawer(mode, key) {
       h('dl', termKeys.map(term => { const entry = define(term); return [h('dt', entry.title), h('dd', entry.body)] }))]
   } else {
     body = [head(L('Expériences', 'Experiments')),
-      h('p.lede', L('Une question, votre prédiction, puis le calcul : chaque expérience change une seule chose et mesure l’écart.',
-        'A question, your prediction, then the calculation: each experiment changes one thing and measures the difference.')),
       h('ol.pickList', lessons().map(lesson => h('li', h('button', { type: 'button', onclick: () => openDrawer('predict', lesson.id) },
         h('strong', lesson.title), h('span', lesson.question)))))]
   }
@@ -345,7 +343,7 @@ export function renderNotice() {
 }
 
 export function renderLegal() {
-  el('legal').replaceChildren(h('p', rich(L('Outil d’étude indépendant. Les maisons d’exemple et le [[teaching|climat d’étude]] sont inventés. Les résultats servent à comprendre la méthode et ne peuvent pas attester d’une conformité RE2020. ',
-    'Independent study tool. The example houses and the [[teaching|teaching climate]] are invented. Results are for understanding the method and cannot certify RE2020 compliance. ')),
+  el('legal').replaceChildren(h('p', rich(L('Outil d’étude indépendant. Les maisons et le [[teaching|climat d’étude]] sont inventés : aucun résultat n’atteste d’une conformité RE2020. ',
+    'Independent study tool. The houses and the [[teaching|teaching climate]] are invented: no result certifies RE2020 compliance. ')),
   h('button.link', { type: 'button', onclick: () => openDrawer('evidence') }, L('Origine des résultats et limites connues', 'Where the results come from and known limits'))))
 }

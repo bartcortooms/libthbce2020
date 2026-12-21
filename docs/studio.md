@@ -2,7 +2,7 @@
 
 Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
 
-The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose, and the opening card says why. Ask **Que changer ? · What to change?**, run an experiment, or change the house yourself in the panel. Once the house has been changed, the card gives way and the same two actions sit at the right of the view tabs.
+The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. The teaching house exceeds the RE2020 ceilings on purpose. Ask **Que changer ? · What to change?**, run an experiment, or change the house yourself in the panel. Once the house has been changed, the card gives way and the same two actions sit at the right of the view tabs.
 
 Select an indicator to inspect its calculation: Bbio opens the weighted needs, DH the overheating episodes. **Origine des résultats et limites connues · Where the results come from and known limits**, at the foot of the page, gives the weather source, the assumptions and the validation limits.
 
@@ -12,7 +12,7 @@ The house is recalculated in a web worker a moment after each change. There is n
 
 | Area | What it holds |
 | --- | --- |
-| Headline | The verdict in one sentence, such as "This house exceeds 2 of its 3 ceilings", with the two ways to act on it: **Que changer ? · What to change?** and **Faire une expérience · Run an experiment**. On the untouched teaching house it also says what is judged and why this house fails. |
+| Headline | The verdict in one sentence, such as "This house exceeds 2 of its 3 ceilings", with the two ways to act on it: **Que changer ? · What to change?** and **Faire une expérience · Run an experiment**. |
 | Indicators | Bbio, DH and Cep, each with a plain name, its regulatory acronym, its unit and its ceiling. The Method level adds Cep,nr and the annual final energy. Each bar carries a tick at the regulatory maximum and says how far the result sits above or below it. Once the tiles scroll away, one compact line keeps the figures in sight. After a change, a dot marks the earlier value and the difference is printed. |
 | Tabs | Under "Comprendre ces chiffres · Understand these figures": the house, the balance, summer, energy and the year, each printed with the question it answers. The Method level adds the hour. |
 | Right panel | The house: example, equipment, insulation and construction, shape and windows. On a phone it opens from **Modifier la maison · Change the house**. |

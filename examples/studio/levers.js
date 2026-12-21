@@ -106,8 +106,8 @@ export function leversContent(close, tryChange) {
     const maxima = distancesToMaxima(run.report)
     const available = shown.filter(key => run.report[key]?.status === 'computed')
     const target = available.includes(search.target) ? search.target : worst(run.report, shown)
-    const intro = h('p.lede', L('Chaque piste change une seule chose sur la maison actuelle et recalcule l’année entière. Rien n’est supposé : les écarts sont mesurés.',
-      'Each option changes one thing on the current house and reruns the whole year. Nothing is assumed: the differences are measured.'))
+    const intro = h('p.lede', L('Chaque piste change une seule chose sur la maison actuelle et recalcule l’année entière.',
+      'Each option changes one thing on the current house and reruns the whole year.'))
     // Opening the question is asking it: the search starts as soon as the house itself is computed.
     if (search.status === 'idle') start()
     if (search.status === 'idle') return box.replaceChildren(intro, h('p.hint', { role: 'status' }, L('Le calcul de la maison se termine…', 'The house is still being calculated…')))

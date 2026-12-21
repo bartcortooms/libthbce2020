@@ -19,11 +19,11 @@ function slider(key, label, { min, max, step, unit = '', digits = 2, term, show,
     oninput: event => {
       const next = event.target.valueAsNumber
       output.textContent = show ? show(next) : n(next, digits) + (unit ? ' ' + unit : '')
-      if (real) actual.textContent = L('Valeur calculée : ', 'Value used: ') + real(next)
+      if (real) actual.textContent = real(next)
       row.dataset.changed = String(next !== defaults[key])
       setInput(key, next)
     } })
-  const actual = real ? h('small.real', L('Valeur calculée : ', 'Value used: ') + real(value)) : null
+  const actual = real ? h('small.real', real(value)) : null
   const row = h('div.control', { 'data-changed': String(value !== defaults[key]) },
     h('label', { for: 'in-' + key }, term ? h('button.term', { type: 'button', 'data-term': term }, label) : label),
     output, range, actual, hint ? h('small', { id: 'hint-' + key }, hint) : null)
@@ -39,7 +39,7 @@ function choice(key, label, options, real) {
     h('div.segment', { role: 'group', 'aria-label': label }, options.map(([step, name]) =>
       h('button', { type: 'button', title: real(step), 'aria-pressed': String(Math.abs(step - value) < 1e-9), onclick: () => { setInput(key, step); renderPanel() } }, name)),
     known ? null : h('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, L('sur mesure', 'custom'))),
-    h('small.real', L('Valeur calculée : ', 'Value used: ') + real(value)))
+    h('small.real', real(value)))
 }
 
 export function renderPanel() {
@@ -93,7 +93,7 @@ export function renderPanel() {
           systemKeys.map(key => h('option', { value: key, selected: key === inputs.system }, catalogue[key][0]))),
         h('small', drawn ? L('Les maisons dessinées gardent les panneaux électriques.', 'Drawn houses keep the electric panels.') : catalogue[inputs.system][1]),
         // A package stands for a whole declaration: say where every declared value can be read.
-        h('small.real', L('Valeurs calculées : ', 'Values used: '), h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('exporter la déclaration complète', 'export the full declaration')))))
+        h('small.real', h('button.link', { type: 'button', onclick: () => openDrawer('studies') }, L('Voir toutes les valeurs déclarées', 'See every declared value')))))
     } else {
       blocks.push(h('div.field', h('label', { for: 'in-filing' }, L('Date de dépôt du permis · facultatif', 'Permit filing date · optional')),
         h('input', { id: 'in-filing', type: 'date', min: '2022-01-01', value: inputs.filing, onchange: event => setInput('filing', event.target.value) }),
