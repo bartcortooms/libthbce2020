@@ -1,6 +1,11 @@
 // Compare imported RE2020 study files with the results the official engine wrote for them.
 //
-//   node benchmarks/rsee.js <weather directory> <study or case>...
+//   node benchmarks/rsee.js [--automatic=<lux>,<high °C>,<low °C>] [--clock=<0|1>] <weather directory> <study or case>...
+//
+// --automatic supplies the controller settings of automatically managed shutters to files which
+// do not hold them (see docs/rsee.md). --clock replaces the clock type the file gives these
+// shutters, to measure what the day and night distinction changes. Both are experiments: neither
+// value comes from the method or from a study.
 //
 // Each study is a full RSEE export (input and results in one file) or a directory holding an engine
 // input `input.xml` and its results `output.xml` or `dossier/output.xml`. The weather directory
@@ -11,7 +16,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { compileBioclimatic, importRsee, inspectRsee, loadClimate, rseeResults, simulate, siteOf } from '../dist/index.js'
 
-const [weather, ...studies] = process.argv.slice(2)
+const flags = Object.fromEntries(process.argv.slice(2).filter(item => item.startsWith('--')).map(item => item.slice(2).split('=')))
+const [weather, ...studies] = process.argv.slice(2).filter(item => !item.startsWith('--'))
+const [eclimAutoLux, tophLimHighC, tophLimLowC] = (flags.automatic ?? '').split(',').map(Number)
+const options = flags.automatic ? { automaticProtection: { eclimAutoLux, tophLimHighC, tophLimLowC } } : {}
 if (!weather || !studies.length || !existsSync(weather)) {
   console.log('Skipped: give a directory of conventional weather files and at least one study file or case directory.')
   process.exit(0)
@@ -37,11 +45,12 @@ function row(name, official, computed) {
 async function compare(label, xml, building, official) {
   let study
   try {
-    study = importRsee(xml, { building })
+    study = importRsee(xml, { building, ...options })
   } catch (error) {
     return console.log(`\n### ${label}\n\nRefused: ${error.code ?? error.message}`)
   }
   const { declaration, report } = study, site = siteOf(declaration)
+  if (flags.clock !== undefined) for (const bay of declaration.building.envelope.windows) if (bay.gpmControl === 'auto') bay.gpmClockType = Number(flags.clock)
   const file = official ?? report.fileResults
   const weatherYear = await climate(site)
   if (!weatherYear) return console.log(`\n### ${label}\n\nSkipped: no ${site.zone}_Th-BC.csv in the weather directory.`)
@@ -50,6 +59,7 @@ async function compare(label, xml, building, official) {
   const { annualEnergy, referenceSurface } = result.bbio.detail, area = referenceSurface.value
   console.log(`\n### ${label}\n\n${site.zone}, ${number(area, 0)} m², engine ${report.engineVersion}, conventional Th-BC weather.`)
   const counted = [...report.approximated, ...report.dropped].filter(note => note.count).map(note => `${note.code} × ${note.count}`)
+  if (flags.clock !== undefined) counted.push('clock type replaced by ' + flags.clock)
   if (counted.length) console.log('Approximated or dropped: ' + counted.join(', ') + '.')
   console.log('\n| Indicator | Official | Computed | Difference | Relative |\n| --- | ---: | ---: | ---: | ---: |')
   console.log(row('Bbio (points)', file?.bbio, result.bbio.value))
