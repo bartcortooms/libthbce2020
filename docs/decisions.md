@@ -2,7 +2,7 @@
 
 The energy method is in **[Annexe III, Partie I · Méthode de calcul Énergie](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf)**. The ministry's consolidated PDF used here has 1,854 pages. Its opening legend identifies changes through 19 March 2026. The [ministry index](https://rt-re-batiment.developpement-durable.gouv.fr/textes-en-version-consolidee-a617.html) lists the consolidated documents. [Légifrance](https://www.legifrance.gouv.fr/eli/arrete/2021/8/4/LOGL2107359A/jo/texte) publishes the order of 4 August 2021, NOR LOGL2107359A.
 
-The table uses **PDF page numbers** in the ministry file. Search by equation if a viewer opens the first page. The filing date controls the applicable [requirements and maxima](editions.md). A newer PDF alone does not determine the limits for a particular project.
+The table uses **PDF page numbers** in the ministry file. Search by equation if a viewer opens the first page. The filing date controls the applicable [requirements and maxima](editions.md). A newer PDF alone does not determine the limits for a particular project. [Sources](sources.md) lists every official text the library relies on, with its edition and address.
 
 | Question | Open the method | Reproduce it |
 | --- | --- | --- |
@@ -58,6 +58,6 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | DIV-011 | With one heat pump, electricity consumed during heating restart remains in the total. See AMB-081 for the distinction from a backup cascade. |
 | DIV-012 | The season test in Eq. 61 uses half the occupied hot excess on the applicable branch. Experiments suggest the reference tool uses the full excess. |
 
-The [validation notes](validation.md) describe known differences and the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
+The [validation notes](validation.md#known-differences-from-the-regulatory-engine) say where each of these lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 
 For reproducible page references, the SHA-256 of the linked ministry PDF checked on 21 December 2026 is `13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5`.

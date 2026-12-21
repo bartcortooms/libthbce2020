@@ -1,6 +1,6 @@
 # How the library interprets the envelope and hourly heat balance
 
-The AMB keys identify printed rules, engineering interpretations and input limits you may encounter when inspecting a calculation. References are to Annexe III of the arrêté du 4 août 2021 unless another source is named.
+The AMB keys identify printed rules, engineering interpretations and input limits you may encounter when inspecting a calculation. References are to Annexe III of the arrêté du 4 août 2021 unless another source is named. [Sources](sources.md) says which edition of each text is meant and where to read it.
 
 ## Temperatures, radiation and heating power
 
@@ -10,6 +10,7 @@ For an hourly [heat balance](method.md), `Amq` is the equivalent daily mass exch
 | --- | --- |
 | AMB-004 | The surface node is a mathematical aid (§5.21.1). Equations 369–371 recover radiant temperature as `air + (1 + 2.5/6.6) × (surface − air)`, which can lie outside the air-to-surface interval, then average air and radiant temperatures to obtain operative temperature. |
 | AMB-013 | The annual balance uses assembled U-values directly (equations 210 and 295) and preserves the sign of the [effective mass conductance](replay.md) in equation 339. Equal opaque-plus-bridge and surface-to-mass conductances make the equation singular, so the calculation stops. |
+| — | Equation 367 gives the surface node the glazing term `Hges × θes`, but the forcing of the mass in equation 366 omits it. `RCNetwork3Node.stepDetailed` in [rc-network.ts](../src/method/core/thermal-model/rc-network.ts) solves the three node balances together, with the glazing term in the surface balance. The [hand calculation](method.md#reading-equations-365368-together) shows the same reading. No official answer settles it. |
 | AMB-040 | Internal radiation reaches the mass, lightweight partitions and glazing in proportion to their areas, with the equation 361 deduction applied only to glazing (§5.21.3.9–11). For both trial and actual system radiation, the library interprets equation 372 as a [net split](response.md) with mass share `Amq / Atparois`, glazing loss `Hges / (9.1 × Atparois)` and the signed remainder reaching the surface. |
 | AMB-010 | The [heating and cooling response](response.md) uses the prescribed 10 W/m² trials (§5.21.3.14). Solving equation 365 directly for the temperature change avoids losing a small response when subtracting nearly equal absolute temperatures. |
 | AMB-015 | A response below 0.001 K can still define a valid power demand (§8.1.3.4–5, equations 807–809). The solver requires a finite, strictly positive sensed response and slope, and rejects singular balances or unrepresentable power. |
@@ -19,7 +20,7 @@ For an hourly [heat balance](method.md), `Amq` is the equivalent daily mass exch
 | Key | What carries across hours |
 | --- | --- |
 | AMB-034 | Equation 365 needs the preceding **end** mass temperature, so [Bbio](bbio.md) requires an explicit initial value. The 18 °C in equation 353 initializes a separate 24-hour moving average and leaves the first mass endpoint unspecified. |
-| AMB-039 | Equation 835 passes each group's final humidity ratio to the next hour but leaves the first value unspecified (§8.3.1). Residential Th-B and Th-C use declared initial ratios in kg of water per kg of dry air, while Th-D uses distinct numerical starting guesses to solve for a stationary first hour, an engineering choice. |
+| AMB-039 | Equation 834 passes each group's final humidity ratio to the next hour but leaves the first value unspecified (§8.3.3.3). Residential Th-B and Th-C use declared initial ratios in kg of water per kg of dry air, while Th-D uses distinct numerical starting guesses to solve for a stationary first hour, an engineering choice. |
 | AMB-008 | Ordinary residential cooling uses 26 °C in the normal state and 30 °C in both reduced states (§2.1.1.3, equation 30). The library confines the conflicting 28 °C reference to its geocooling context (§8.31.3). |
 | AMB-036 | For cooling-season start, the printed cold-indicator factor in §4.5.3.3, equations 60–61, counts half the occupied excess above the cooling setpoint at zero system power and zero when unoccupied. Comparisons suggest that the official calculation counts the full excess, which can shift the start date. |
 | AMB-037 | At the 09:00 legal-time decision, each four-week discomfort sum or mean need uses the previous 672 hourly steps, ending just before the decision. This follows Table 8 and the window definition in §4.6.3 despite conflicting indices in the printed shift equations, including across clock changes. |

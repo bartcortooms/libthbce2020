@@ -50,7 +50,7 @@ For a single dwelling, `limits.maxima` opts into all four limits. It requires th
 
 Consider a 90 m² air-conditioned house in H3 at 399 m, BR2, fully established category 2 with no finished attic. Keep the house constant. Filing it on 31 December 2024 gives raw maxima of 67 Bbio points, 67.5 Cep, 49.5 Cep,nr and 1,850 °C·h. On 1 January 2025 these are 67.9, 71.25, 52.25 and 1,850.
 
-Two changes explain the difference. See the [earlier R.172-4 tables, pp. 6–7 and 10–12](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/chapitre1a3_annexe_r172-4_avant-retex2024.pdf), [décret 2024-1258, art. 2 II 1° and 4°, art. 3](https://www.legifrance.gouv.fr/eli/decret/2024/12/30/ATDL2426650D/jo/texte) and [FAQ 212](https://rt-re-batiment.developpement-durable.gouv.fr/faq-re2020-212-le-decret-no2024-1258-du-30-a917.html).
+Two changes explain the difference. See the [earlier R.172-4 tables, pp. 6–7 and 10–12](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/chapitre1a3_annexe_r172-4_avant-retex2024.pdf), [décret 2024-1258, art. 2 II 1° and 4°, art. 3](https://www.legifrance.gouv.fr/eli/decret/2024/12/30/ATDL2426650D/jo/texte) and FAQ RE2020 212, whose ministry address no longer answered on 21 December 2026.
 
 | MI input | 2024 | 2025 |
 | --- | ---: | ---: |
@@ -66,7 +66,7 @@ The established category follows [R.172-4 Chapter V](https://www.legifrance.gouv
 
 The [ministry consolidated texts](https://rt-re-batiment.developpement-durable.gouv.fr/textes-en-version-consolidee-a617.html) split the requirements at the filing date. The ordinary residential calculation on either side of this boundary uses the same arrêté of 4 August 2021. The [August 2024 amendment](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050145618) concerns light recreational accommodation. The thermal calculation retains the [April 2022 correction to ventilation](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000045571217) and the [December 2022 amendment](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000046829490) as applicable to this scope. See also the [1 February 2023 text](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047358526).
 
-Annexe II §5.2.2, equations 127–128 and Table 11 convert imported final energy by carrier. Annexe III §13.2.3 accounts for the posts. Under §13.3.3, the cooling addition for an uncooled group is annual only. Equation 2494 caps this house's DH at 1,250, subtracts 350 with a zero floor, and multiplies by 0.011 and the climate and altitude factor. Divide by 2.3 for the final electricity equivalent. A cooled group gets no addition. An actual hydraulic pump's electricity remains in the physical imports.
+Annexe II §5.2.2, equations 127–128 and Table 11 convert imported final energy by carrier. Annexe III §13.2.3 accounts for the posts. Under §13.3.3, the cooling addition for an uncooled group is annual only. Equation 2493 caps this house's DH at 1,250, subtracts 350 with a zero floor, and multiplies by 0.011 and the climate and altitude factor. Divide by 2.3 for the final electricity equivalent. Equation 2494 adds the result to the annual total. A cooled group gets no addition. An actual hydraulic pump's electricity remains in the physical imports.
 
 ## Method references
 
