@@ -92,6 +92,8 @@ export function changesBetween(before, after) {
   const followed = before.glass !== after.glass && after.protectedU === withGlass(before, after.glass).protectedU
   for (const key of Object.keys(names)) {
     if (key === 'protectedU' && followed) continue
+    // An example replaced by a declaration is one change, and is taken back as one.
+    if (key === 'json' && before.example !== after.example) continue
     if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
     const from = reading(key, before), to = reading(key, after)
     const words = Boolean(from.name && to.name)

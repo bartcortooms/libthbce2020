@@ -7,7 +7,7 @@ import { sectionIds, goTo } from './sections.js'
 
 const format = 'atelier-thbce/1'
 export const maxBytes = 2 * 1024 * 1024
-export const prefix = '#study='
+const prefix = '#study='
 const maxLink = 4096
 const ranges = {
   width: [6, 16, 0.5], bay: [1, 16, 0.5], wall: [0.08, 0.6, 0.01], roof: [0.06, 0.5, 0.01],

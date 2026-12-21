@@ -5,7 +5,7 @@ import { opened, goTo } from './sections.js'
 import { indicators, figure } from './indicators.js'
 
 /** A bar that ends at the value. The tick is the ceiling, the ring the value before the reader's changes. */
-export function gauge({ value, maximum, before, above, low }) {
+function gauge({ value, maximum, before, above, low }) {
   const top = Math.max(value, maximum ?? 0, before ?? 0) * 1.12 || 1
   const at = amount => clamp(100 * amount / top, 0, 100) + '%'
   return h('div.gauge', { 'aria-hidden': 'true', 'data-tone': maximum === undefined ? 'plain' : above ? 'over' : 'good' },

@@ -185,7 +185,7 @@ export function chapter() {
     stacks.length ? fold('energy-months', L('Les achats, mois par mois', 'Purchases, month by month'), '', () => [monthBars({ stacks, reference: was && computed(was.report.finalEnergy) ? was.report.months.map(month => month.finalEnergy.importedKWh) : undefined, unit: 'kWh', label: L('Énergie achetée par usage et par mois', 'Purchased energy per use and month') }),
       legend(stacks.map(stack => [stack.colour, stack.label]))]) : null,
     fold('cep-trace', L('Refaire le calcul', 'Work the figures out again'), L('Cep, Cep,nr et énergie finale', 'Cep, Cep,nr and final energy'), () => [['cep', 'Cep'], ['cepNr', 'Cep,nr'], ['finalEnergy', L('Énergie finale', 'Final energy')]].filter(([key]) => computed(report[key])).flatMap(([key, name]) => [h('h4', name), traceContent(key)])),
-    h('p.next', jump('compare', L('Ce qui ferait baisser le Cep', 'What would lower Cep')))],
+    state.inputs.example === 'custom' ? null : h('p.next', jump('compare', L('Ce qui ferait baisser le Cep', 'What would lower Cep')))],
   [item && factor ? note(L('Énergie primaire ?', 'Primary energy?'), L(`Elle ajoute ce qu’il a fallu dépenser pour produire et acheminer l’énergie : 1 kWh d’électricité acheté compte pour ${n(factor, 1)}.`, `It adds what was spent to produce and deliver the energy: 1 kWh of electricity bought counts as ${n(factor, 1)}.`)) : null,
     note(L('Ce n’est pas votre facture', 'This is not your bill'), L('Seuls comptent le chauffage, l’eau chaude, l’éclairage, le refroidissement et les auxiliaires. L’électroménager et le reste n’y sont pas.', 'Only heating, hot water, lighting, cooling and auxiliaries count. Appliances and the rest are not in it.'))])
 }

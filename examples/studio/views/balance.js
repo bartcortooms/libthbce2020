@@ -115,7 +115,7 @@ export function chapter() {
     report.months?.[0]?.bbio ? fold('bbio-months', L('Mois par mois, et le bilan de chaleur complet', 'Month by month, and the full heat balance'), '', () => monthly(run, was)) : null,
     limit ? fold('bbio-ceiling', L('D’où vient le plafond', 'Where the ceiling comes from'), n(limit.raw, 1) + ' points', () => ceiling(run, limit)) : null,
     fold('bbio-trace', L('Refaire le calcul du Bbio', 'Work the Bbio out again'), L('les opérandes et les références', 'the operands and the references'), () => traceContent('bbio')),
-    h('p.next', jump('compare', L('Ce qui ferait baisser le Bbio', 'What would lower Bbio')))],
+    state.inputs.example === 'custom' ? null : h('p.next', jump('compare', L('Ce qui ferait baisser le Bbio', 'What would lower Bbio')))],
   [note(L('Pourquoi des points ?', 'Why points?'), L('Le chauffage et le froid comptent double, l’éclairage cinq fois. Le Bbio n’est donc pas une énergie mais une note : 1 kWh/m² de chauffage en moins rapporte 2 points.', 'Heating and cooling count double, lighting five times. So Bbio is a score, not an energy: 1 kWh/m² less heating earns 2 points.')),
     note(L('Du froid sans climatiseur ?', 'Cooling without an air conditioner?'), L('Oui : le calcul [[thb|Th-B]] suppose des équipements conventionnels, les mêmes pour toutes les maisons. Il mesure ce que le bâti demande, pas ce que vous installez.', 'Yes: the [[thb|Th-B]] calculation assumes conventional equipment, the same for every house. It measures what the building asks for, not what you install.'))])
 }

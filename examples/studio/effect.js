@@ -22,7 +22,7 @@ export function lossBars(run, before, months = periods()[0][2]) {
 }
 
 /** The three figures of a run beside those of another. */
-export const trio = (before, after) => {
+const trio = (before, after) => {
   const meta = indicators()
   return h('div.trio', shownKeys(after).map(key => {
     const both = pair(before, after, key), item = figure(after, key), { name, short, digits } = meta[key]

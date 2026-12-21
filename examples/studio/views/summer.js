@@ -205,7 +205,7 @@ export function chapter() {
       h('dt', L('Au moins 2 °C au-dessus', 'At least 2 °C above')), h('dd', n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0) + ' h'))]) : null,
     forfait?.finalKwhPerM2 > 0 ? fold('summer-allowance', L('Ce que l’inconfort ajoute à l’énergie', 'What discomfort adds to the energy'), n(forfait.finalKwhPerM2 * report.cep.detail.byCarrier.electricity.factor, 1) + ' kWhep/m²', () => allowance(report.cep)) : null,
     fold('dh-trace', L('Refaire le calcul du DH', 'Work the DH out again'), L('les opérandes et les références', 'the operands and the references'), () => traceContent('dh')),
-    h('p.next', jump('compare', L('Ce qui ferait baisser le DH', 'What would lower DH')))],
+    state.inputs.example === 'custom' ? null : h('p.next', jump('compare', L('Ce qui ferait baisser le DH', 'What would lower DH')))],
   [note(L('« Mon étude dit DH 900, c’est grave ? »', '“My study says DH 900, is that bad?”'), L('Sous 350, l’été est jugé confortable. Au-dessus du plafond, la maison n’est pas admise. Entre les deux, elle l’est, mais il y fera chaud pendant une canicule.', 'Under 350, summer counts as comfortable. Above the ceiling, the house is not allowed. In between it is, but it will be hot during a heatwave.')),
     note(L('Température ressentie', 'Felt temperature'), L('La [[operative|température opérative]] combine l’air et les parois. Des murs chauds se sentent même quand l’air est supportable.', 'The [[operative|operative temperature]] combines the air and the surfaces. Warm walls are felt even when the air is bearable.'))])
 }

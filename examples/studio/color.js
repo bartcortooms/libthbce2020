@@ -31,4 +31,3 @@ export const uses = {
   heating: '#f47230', cooling: '#257de0', ecs: '#ee7fac', lighting: '#f2a600',
   ventilationAuxiliary: '#00b894', distributionAuxiliary: '#6a4ce2', occupantMobility: '#6a4ce2'
 }
-export const ink = { gain: '#f47230', loss: '#257de0', reference: '#6b7684', good: '#17703a', over: '#b3261e' }

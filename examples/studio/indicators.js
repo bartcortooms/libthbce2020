@@ -16,8 +16,6 @@ export const indicators = () => ({
   finalEnergy: { name: L('Énergie achetée', 'Energy bought'), short: L('énergie finale', 'final energy'), term: 'final', unit: L('kWh/an', 'kWh/yr'), digits: 0, chapter: 'energy' }
 })
 
-/** Name with its regulatory acronym, for a sentence or a list. */
-export const fullName = item => item.name + ' (' + item.short + ')'
 
 /** The figures a run is read on. A shell has no equipment, so it only has the first. */
 export const shownKeys = run => run?.shell ? ['bbio'] : ['bbio', 'dh', 'cep']

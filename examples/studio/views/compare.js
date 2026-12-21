@@ -68,7 +68,7 @@ function levers(redraw) {
     return h('td.n', { 'data-by': String(key === by), 'data-name': meta[key].short }, move(both.delta, meta[key].digits),
       both.before.above !== both.after.above ? h('small', { 'data-tone': both.after.above ? 'over' : 'good' }, both.after.above ? L('dépasse le plafond', 'goes above the ceiling') : L('passe sous le plafond', 'comes under the ceiling')) : null)
   }
-  return h('div', h('p.small', { role: 'status' }, done < rows.length ? L(`Calcul en cours : ${done} changements sur ${rows.length}.`, `Calculating: ${done} changes of ${rows.length}.`) : L('Une année entière recalculée pour chaque ligne, un seul changement à la fois.', 'A whole year calculated again for each line, one change at a time.')),
+  return h('div', h('p.small', { role: 'status' }, done < rows.length ? L(`Calcul en cours : ${done} changement${done > 1 ? 's' : ''} sur ${rows.length}.`, `Calculating: ${done} changes of ${rows.length}.`) : L('Une année entière recalculée pour chaque ligne, un seul changement à la fois.', 'A whole year calculated again for each line, one change at a time.')),
     h('table.levers', h('thead', h('tr', { 'data-sort': L('Classer selon', 'Rank by') }, h('th', L('Changer une chose', 'Change one thing')), keys.map(key => h('th.n', { 'aria-sort': key === by ? 'ascending' : undefined }, h('button', { type: 'button', 'aria-pressed': String(key === by), 'data-focus': 'sort-' + key, title: L('Classer selon ', 'Rank by ') + meta[key].name, onclick: () => { sorted = key; redraw() } }, meta[key].short, h('small', meta[key].unit)))), h('th'))),
       h('tbody', rows.map((item, index) => {
         const kept = state.versions.some(other => same(other, item.inputs)), full = state.versions.length >= maxVersions
@@ -108,7 +108,10 @@ function sideBySide() {
   })))
   // Only the lines in which at least one version differs: the rest of the house is the same.
   const all = columns.map(column => new Map(lines(column.inputs).flatMap(group => group[1]).map(line => [line.id, line])))
-  const ids = [...new Set(all.flatMap(map => [...map.keys()]))].filter(id => all.some(map => { const a = all[0].get(id), b = map.get(id); return a?.word !== b?.word || a?.value !== b?.value }))
+  // A declaration has no such lines of its own, so beside one only the lines it shares are compared.
+  const own = columns.map(column => column.inputs.example === 'custom')
+  const ids = [...new Set(all.flatMap(map => [...map.keys()]))].filter(id => all.every((map, i) => map.has(id) || !own[i])
+    && all.some((map, i) => { const a = all[0].get(id), b = map.get(id); return a?.word !== b?.word || own[i] === own[0] && a?.value !== b?.value }))
   const settings = ids.map(id => h('tr.setting', h('th', { scope: 'row' }, all.find(map => map.has(id)).get(id).label), columns.map((column, index) => {
     const line = all[index].get(id), first = all[0].get(id)
     return index && line && first && line.word === first.word && line.value === first.value ? cell(column, h('span.equal', { 'aria-label': L('comme la maison de départ', 'like the starting house') }, '=')) : cell(column, line ? [h('strong', line.word), line.long ? null : h('small', line.value)] : '–')
