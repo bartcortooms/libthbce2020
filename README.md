@@ -6,7 +6,7 @@ Understand how the French RE2020 regulation judges a house. The Atelier calculat
 
 **[Open the Atelier online](https://bartcortooms.github.io/libthbce2020/)**. It runs in your browser, in French or English, with nothing to install and no account. Your inputs and weather files stay on your device.
 
-[![The Atelier showing the heat network of a house for one winter hour](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
+[![The Atelier: a house that exceeds its three RE2020 ceilings, with where it loses its heat](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
 
 This is an independent study tool. It is unofficial, has [known differences](docs/validation.md) from the regulatory engine and cannot certify a project. The example houses and their weather are invented.
 
@@ -16,26 +16,26 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 | --- | --- |
 | See where a house loses its heat | **La maison**: the house coloured by heat loss, with walls, roof, floor, windows, air and thermal bridges ranked |
 | Know why Bbio is above its ceiling | **Le bilan**: the three needs, their weights, the ceiling and the heat balance behind them |
-| Test a design idea | Move a slider: more insulation, a larger south window, heavier construction, better airtightness. The indicators update in a moment |
-| Compare two options | Pin a result as the reference, then compare both runs side by side. Select an indicator to inspect its calculation |
+| Test a design idea | Choose more insulation, a larger south window, heavier construction or better airtightness. The three figures update in a moment, with the difference from before |
+| Find what would help most | **Que changer ?** tests about ten single changes on your house and ranks them by measured effect |
+| See how a figure is calculated | Select Bbio, DH or Cep to follow it down to the formula, its terms and the legal reference |
 | Check your intuition | Predict what happens when you double the south window area, then run it |
-| Show a result to someone | Share the experiment with a link |
-| Find the hours that matter | **L’année**: all 8,760 hours in one picture, then jump to the coldest, hottest or most expensive one |
+| Show a result to someone | Save the study or share it with a link |
+| Find the hours that matter | **L’année**: all 8,760 hours in one picture |
 | Understand summer discomfort | **L’été**: which hours count towards DH, by how much, and what that adds to Cep |
 | Compare heating systems | **L’énergie**: electric panels, heat pumps, gas, wood and PV on the same house, from useful heat to primary energy |
-| Study the method itself | **L’heure**: the three thermal nodes, the equations with the numbers of the hour, and page references to Annexe III |
+| Study the method itself | **L’heure**, at the Method level: the three thermal nodes, the equations with the numbers of the hour, and page references to Annexe III |
 
-Not sure where to start? **Expériences** offers nine short guided experiments, such as “Shutters: better in summer, not free in winter”.
+Not sure where to start? **Expériences** offers thirteen short guided experiments, such as “Shutters: better in summer, not free in winter”.
 
 ## Who it is for
 
-The Atelier has three reading levels, and you can switch at any time.
+The Atelier has two reading levels, and you can switch at any time.
 
 | Level | For | You see |
 | --- | --- | --- |
-| **Découvrir** | Architects, clients and students meeting RE2020 | Pictures, plain sentences and the headline numbers |
-| **Concevoir** | Designers comparing options | Breakdowns per element, month and use |
-| **Méthode** | Thermal engineers studying Th-BCE 2020 | Equations, conductances, residuals and raw hourly records |
+| **Essentiel** | Architects, clients and students meeting RE2020 | Pictures, plain sentences and the three figures. Each named choice shows the value the calculation uses, such as the U-value behind "high insulation" |
+| **Méthode** | Designers and thermal engineers studying Th-BCE 2020 | Breakdowns per element, the hour view, equations, conductances, residuals and raw hourly records |
 
 The [Atelier guide](docs/studio.md) describes each view, the experiments, your own house as JSON and your own weather files.
 
