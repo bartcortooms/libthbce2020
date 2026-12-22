@@ -15,7 +15,7 @@ export function isDhComparisonProfile(value: unknown): value is DhComparisonProf
 
 type ComparisonScope =
   | { readonly profile: '2025.E1.0.0:opaque'; readonly scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY';
-      readonly divergence: 'DIV-008' }
+      readonly divergence: 'OPAQUE_SOLAR_FACTOR' }
   | { readonly profile: '2025.E1.0.0:solar'; readonly scope: 'OPAQUE_AND_SIMPLIFIED_BRIDGE_SOLAR' }
   | { readonly profile: '2025.E1.0.0'; readonly scope: 'SOLAR_MECHANICAL_AIR_CET' };
 
@@ -29,7 +29,7 @@ export function unsupportedComparisonSurface(building: Building): string | undef
   for (const surface of [...building.envelope.walls, ...building.envelope.roofs, ...building.envelope.floors]) {
     if (surface.declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
         ('opaqueSolar' in surface && surface.opaqueSolar?.exposure === 'EXTERIOR' && surface.opaqueSolar.factorSource === 'VEGETATED')) {
-      return `DIV-008 compatibility has no evidence for VEGETATED opaque surface '${surface.id}'.`;
+      return `The opaque solar comparison has no evidence for VEGETATED opaque surface '${surface.id}'.`;
     }
   }
 }
@@ -54,7 +54,7 @@ export function resolveDhCalculationBasis(
   const evidence = { kind: 'OFFICIAL_ENGINE_COMPATIBILITY', evidenceEngineVersion: '2025.E1.0.0',
     wholeResultParity: false } as const;
   switch (profile) {
-    case '2025.E1.0.0:opaque': return { ...evidence, profile, scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY', divergence: 'DIV-008' };
+    case '2025.E1.0.0:opaque': return { ...evidence, profile, scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY', divergence: 'OPAQUE_SOLAR_FACTOR' };
     case '2025.E1.0.0:solar': return { ...evidence, profile, scope: 'OPAQUE_AND_SIMPLIFIED_BRIDGE_SOLAR' };
     case '2025.E1.0.0': return { ...evidence, profile, scope: 'SOLAR_MECHANICAL_AIR_CET' };
   }
@@ -68,9 +68,9 @@ export function calculateDhOpaqueSolarGainForBasis(
   if (basis.kind === 'PUBLISHED_METHOD') return published;
   // Check again at evaluation: a caller may have changed a surface after construction.
   if (input.solar.factorSource === 'VEGETATED') {
-    throw new Error(`${input.context}: DIV-008 compatibility has no VEGETATED evidence.`);
+    throw new Error(`${input.context}: The opaque solar comparison has no VEGETATED evidence.`);
   }
-  // DIV-008 uses the c-factor, including COLOR_CLASS Formula259.
+  // The comparison uses the c-factor, including COLOR_CLASS Formula259.
   // The opaque term changes independently of the bridge rule. Keep sky and U unchanged.
   return calculateOpaqueSurfaceSolarGain(input);
 }

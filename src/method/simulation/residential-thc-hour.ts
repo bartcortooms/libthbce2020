@@ -868,7 +868,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
         state.directJouleTank.tank.endHour !== state.endHour ||
         state.carry?.ecs?.remainingEnergy !== state.directJouleTank.unservedDrawCarry ||
         (state.endHour === 0 && !sameInstalled(state.directJouleTank, expected))) {
-      throw new Error('Th-C direct-Joule storage requires its owned DEC-005 conventional tank predecessor at hour0.');
+      throw new Error('Th-C direct-Joule storage requires its owned AMB-062 conventional tank predecessor at hour0.');
     }
     const recovery = state.directJouleTank.tankRecoveredForNextHour;
     if (state.endHour === 0 && (state.recoveredWaterHeat.convective !== recovery.convective ||
@@ -1728,7 +1728,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
           ecs: { consecutiveHours: successor.undersizedHours.ecs, shortThresholdExceeded: successor.undersizedHours.ecs > 6,
             longThresholdExceeded: successor.undersizedHours.ecs > 72 } },
         nextState: state,
-        bayOpeningConvention: 'engineering:DEC-006:temperature-only-memory-carry' as const };
+        bayOpeningConvention: 'engineering:AMB-055:temperature-only-memory-carry' as const };
     },
   };
 }

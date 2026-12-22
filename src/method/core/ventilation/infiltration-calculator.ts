@@ -78,7 +78,7 @@ const GRAVITY_M_PER_S2 = 9.81;
  * verticale supérieure à 80° quel que soit l'usage considéré ».
  * « L'écrantage de la zone est fixée conventionnellement à "normal"
  * (idécrantage = 1) », i.e. the 'average' row is the Bbio row.
- * DIV-009. The conventional roof column applies regardless of the actual roof slope.
+ * The conventional roof column applies regardless of the actual roof slope.
  * @source ✅ Annexe III §5.6.3.1.3 Tableau 23
  */
 export const TABLE_23_PRESSURE_COEFFICIENTS_H_MOY_BELOW_15_M = {
@@ -422,7 +422,7 @@ export function distributeGroupDefectCoefficients(
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
  * δ_permea_verticale = 1 ». i_hebergement = 1 for usages 1 and 2 (§4.1.3.2
- * Tableau 4), so housing is δ = 0 at every h_zone, including heights ≥ 3 m (DIV-006).
+ * Tableau 4), so housing is δ = 0 at every h_zone, including heights ≥ 3 m.
  */
 export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number): 0 | 1 {
   const isHebergement =

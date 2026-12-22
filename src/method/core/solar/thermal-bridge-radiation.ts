@@ -76,7 +76,7 @@ export interface ThermalBridgeRadiationGains {
 }
 
 /** Measured Th-D diagnostic only. The published method uses Eq. 298. */
-type DhSimplifiedBridgeDiagnostic = 'DIV-004:2025.E1.0.0';
+type DhSimplifiedBridgeDiagnostic = 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0';
 
 /** @source ✅ Annexe III §5.19.2 Table 50: exterior total exchange h_e. */
 const BRIDGE_EXTERNAL_EXCHANGE = wattsPerSquareMeterKelvin(25);
@@ -299,9 +299,9 @@ function calculateBridgeRadiationForCondition(
       surfaceFactor = radiation.sfE;
     }
   }
-  // DIV-004 changes shortwave reception only, after validating the active
+  // The comparison changes shortwave reception only, after validating the active
   // factor (including declared Sf-e during adaptive comfort).
-  const horizontalDiagnostic = simplifiedBridgeDiagnostic === 'DIV-004:2025.E1.0.0'
+  const horizontalDiagnostic = simplifiedBridgeDiagnostic === 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0'
     && radiation.mode === 'SIMPLIFIED';
   const solarSurfaces = horizontalDiagnostic
     ? [{ length: bridge.length, azimuth: 0, tilt: 0 }]
@@ -371,7 +371,7 @@ export function calculateThermalBridgeRadiationByGroup(
 
 /**
  * REQ-032: Eqs.302/303 select e inside the genuine adaptive period, c outside.
- * The optional non-normative DIV-004 diagnostic uses Sf-c and full-length
+ * The optional non-normative comparison uses Sf-c and full-length
  * global horizontal irradiance for simplified bridges in both periods.
  */
 export function calculateDhThermalBridgeRadiationByGroup(
@@ -385,8 +385,8 @@ export function calculateDhThermalBridgeRadiationByGroup(
   simplifiedBridgeDiagnostic?: DhSimplifiedBridgeDiagnostic
 ): Map<string, ThermalBridgeRadiationGains> {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('Bridge radiation requires an explicit DH adaptive-comfort flag.');
-  if (simplifiedBridgeDiagnostic !== undefined && simplifiedBridgeDiagnostic !== 'DIV-004:2025.E1.0.0') {
-    throw new Error('Unsupported Th-D simplified bridge diagnostic. Expected DIV-004:2025.E1.0.0.');
+  if (simplifiedBridgeDiagnostic !== undefined && simplifiedBridgeDiagnostic !== 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0') {
+    throw new Error('Unsupported Th-D simplified bridge diagnostic. Expected SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0.');
   }
   for (const bridge of bridges) {
     if (bridge.radiation?.mode === 'DETAILED' && bridge.radiation.exposure?.kind === 'NON_SOLAR_BUFFER') {
