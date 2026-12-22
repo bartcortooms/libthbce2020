@@ -5,6 +5,7 @@ import { createWorker } from '../studio-worker-factory.js'
 import { declare, defaults, isExpanded, siteOfDeclaration } from './model.js'
 import { L } from './i18n.js'
 import { openYears } from './weather.js'
+import { withGlass } from './glazing.js'
 
 function recall(key, fallback, allowed) {
   try {
@@ -168,7 +169,8 @@ function byHand() {
 export function setInput(key, value) {
   if (state.inputs[key] === value) return
   byHand()
-  state.inputs[key] = value
+  if (key === 'glass') Object.assign(state.inputs, withGlass(state.inputs, value))
+  else state.inputs[key] = value
   emit('inputs', key)
   schedule(key === 'json' ? 900 : 280)
 }

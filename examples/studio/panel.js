@@ -23,6 +23,8 @@ function slider(key, label, { min, max, step, unit = '', digits = 2, term, show,
       if (real) actual.textContent = real(next)
       row.dataset.changed = String(next !== defaults[key])
       setInput(key, next)
+      // New glazing also changes the window with its shutter closed.
+      if (key === 'glass') document.getElementById('in-protectedU')?.closest('.control').replaceWith(shutterClosed())
     } })
   const actual = real ? h('small.real', real(value)) : null
   const row = h('div.control', { 'data-changed': String(value !== defaults[key]) },
@@ -30,6 +32,9 @@ function slider(key, label, { min, max, step, unit = '', digits = 2, term, show,
     output, range, actual, hint ? h('small', { id: 'hint-' + key }, hint) : null)
   return row
 }
+
+const shutterClosed = () => slider('protectedU', L('Uw volet fermé', 'Uw with shutter closed'), { min: 0.6, max: 3, step: 0.02, unit: 'W/(m²·K)',
+  hint: state.inputs.protectedU > state.inputs.glass ? L('Supérieur au U nu : fermer le volet augmentera les pertes.', 'Above the bare U: closing the shutter will raise losses.') : undefined })
 
 /** A few named steps in place of a physical quantity. The value the calculation uses is printed under the choice. */
 function choice(key, label, options, real) {
@@ -164,8 +169,7 @@ export function renderPanel() {
         slider('roof', type === 'attic' ? L('U du plafond', 'Ceiling U') : L('U de la toiture', 'Roof U'), { min: 0.06, max: 0.5, step: 0.01, unit: 'W/(m²·K)' }),
         slider('glass', L('Uw des fenêtres', 'Window Uw'), { min: 0.7, max: 3, step: 0.05, unit: 'W/(m²·K)' }))
       if (type === 'rectangle' && shutterSystems.includes(inputs.system))
-        blocks.push(slider('protectedU', L('Uw volet fermé', 'Uw with shutter closed'), { min: 0.6, max: 3, step: 0.02, unit: 'W/(m²·K)',
-          hint: inputs.protectedU > inputs.glass ? L('Supérieur au U nu : fermer le volet augmentera les pertes.', 'Above the bare U: closing the shutter will raise losses.') : undefined }))
+        blocks.push(shutterClosed())
       blocks.push(
         slider('q4', L('Perméabilité à l’air', 'Air permeability'), { min: 0.1, max: 1.7, step: 0.05, unit: 'm³/(h·m²)', term: 'q4' }),
         slider('inertia', inertiaClass, { min: 1, max: 5, step: 1, term: 'inertia', show: value => value + ' / 5 · ' + inertiaNames()[value - 1] }),

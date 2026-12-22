@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { declare, defaults } from '../examples/studio/model.js'
+import { closedBehind, withGlass } from '../examples/studio/glazing.js'
+import { changesBetween } from '../examples/studio/changes.js'
 import { lessons } from '../examples/studio/lessons.js'
 import { readStudy, snapshot } from '../examples/studio/studies.js'
 import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.js'
@@ -82,5 +84,19 @@ describe('Atelier study files and links', () => {
       expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(pair.inputs)))
       expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(lesson.base)))
     }
+  })
+
+  it('moves the closed-shutter value with the glazing and undoes both together', () => {
+    expect(closedBehind(defaults, 0.9)).toBe(0.8)
+    const dragged = { ...defaults }
+    for (let glass = 1.2; glass > 0.89; glass -= 0.05) Object.assign(dragged, withGlass(dragged, Math.round(glass * 20) / 20))
+    expect(dragged).toMatchObject({ glass: 0.9, protectedU: 0.8 })
+    const [change, ...others] = changesBetween(defaults, dragged)
+    expect(others).toEqual([])
+    expect({ ...dragged, ...change.back }).toEqual(defaults)
+    // A study saved before the two moved together goes back to exactly what it held.
+    const saved = { ...defaults, glass: 0.9 }
+    expect({ ...saved, ...changesBetween(defaults, saved)[0].back }).toEqual(defaults)
+    expect(changesBetween(defaults, { ...dragged, protectedU: 0.7 }).map(item => item.key)).toEqual(['glass', 'protectedU'])
   })
 })
