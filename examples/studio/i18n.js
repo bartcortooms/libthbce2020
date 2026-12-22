@@ -21,23 +21,31 @@ const french = text => typeof text === 'string' ? text.replace(/ ([?!;:»])/g, '
 export const L = (fr, en) => lang === 'fr' ? french(fr) : en
 
 const formats = new Map()
-function format(digits, sign) {
-  const key = lang + digits + sign
+function format(digits, sign, least = 0) {
+  const key = [lang, digits, sign, least].join()
   if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB',
-    { maximumFractionDigits: digits, minimumFractionDigits: 0, signDisplay: sign ? 'exceptZero' : 'auto' }))
+    { maximumFractionDigits: digits, minimumFractionDigits: least, signDisplay: sign ? 'exceptZero' : 'auto' }))
   return formats.get(key)
 }
+// The minus sign, as wide as the +, in place of the hyphen of the browser.
+const write = (value, digits, sign, least) => format(digits, sign, least).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).replace('-', '−')
 /** Rounded for reading. Exports keep the unrounded values. */
 export function n(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, false).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return write(value, digits, false)
 }
 export function signed(value, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
-  return format(digits, true).format(Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value)
+  return write(value, digits, true)
 }
+/** With every decimal written, so that the figures of a column line up. `sign` writes the + as well. */
+export function fixed(value, digits = 2, sign = false) {
+  if (value === undefined || value === null || Number.isNaN(value)) return '–'
+  return write(value, digits, sign, digits)
+}
+export const percent = (value, digits = 0, sign = false) => write(value, digits, sign) + L(' %', '%')
 /** A residual in scientific notation, with the decimal mark of the language. */
-export const sci = (value, digits = 1) => lang === 'fr' ? value.toExponential(digits).replace('.', ',') : value.toExponential(digits)
+export const sci = (value, digits = 1) => lang === 'fr' ? value.toExponential(digits).replace('.', ',').replaceAll('-', '−') : value.toExponential(digits).replaceAll('-', '−')
 /** Three significant figures or so, for powers and energies of very different sizes. */
 export function auto(value) {
   const size = Math.abs(value)

@@ -388,40 +388,78 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .fileNote, .imported { margin-bottom: 10px; }
 .imported .second { margin-top: 8px; }
 
-/* The numbers under the picture */
-#numbers { padding: 22px 22px 0 0; }
-#numbers > h2 { font: 620 19px var(--text); margin-bottom: 10px; }
-.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px 34px; }
-.blocks .wide { grid-column: 1 / -1; }
-.blocks h3 { font-size: 14px; margin-bottom: 5px; }
-.eq { border-left: 2px solid var(--edge); padding-left: 11px; margin: 7px 0; }
-.eq p { font-size: 13.5px; } .eq small { color: var(--faint); }
-.source { font-size: 12.5px; color: var(--faint); }
-.blocks dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; }
-.blocks dt { color: var(--soft); } .blocks dd { font-weight: 600; text-align: right; }
-.blocks dl + p, .blocks .scroll + p { margin-top: 6px; font-size: 13.5px; color: var(--soft); }
-.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); align-items: start; gap: 0 34px; }
-.ledger details { border-top: 1px solid var(--rule); padding: 5px 0; font-size: 13.5px; }
+/* The numbers under the picture: the same white sheet, one account that adds up to the figure and one beside it */
+#numbers { background: var(--paper); border: 1px solid var(--edge); border-width: 0 0 1px 1px; padding: 18px 22px 12px 20px; }
+#numbers > h2 { font: 620 20px/1.2 var(--text); }
+#numbers h3 { font-size: 14.5px; font-weight: 650; margin-bottom: 4px; }
+.lead { color: var(--soft); max-width: 780px; }
+#numbers > .lead { margin: 3px 0 14px; }
+.lead strong { color: var(--ink); }
+.accounts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px 46px; align-items: start; }
+.accounts.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+.accounts.one { grid-template-columns: minmax(0, 700px); }
+.stack { display: grid; gap: 16px; }
+.accounts p { font-size: 13.5px; color: var(--soft); }
+.account { font-size: 14px; }
+.account caption { font-size: 14.5px; font-weight: 650; color: var(--ink); padding-bottom: 4px; }
+.account th, .account td { padding: 6px 0 6px 12px; vertical-align: baseline; }
+.account tr > :first-child { padding-left: 0; }
+.account thead th { padding-top: 0; vertical-align: bottom; line-height: 1.25; }
+.account tbody th { font-weight: 500; }
+.account small { display: block; font-size: 12.5px; font-weight: 400; color: var(--faint); line-height: 1.35; }
+.account td { white-space: nowrap; }
+.account .op { color: var(--soft); }
+.account thead th.op { color: var(--faint); }
+.account .res { font-weight: 600; }
+.account tr > :has(> .sw) { padding-left: 18px; } .account .sw { margin-left: -18px; }
+.opS { display: none; font-size: 13px; font-weight: 400; color: var(--soft); }
+.folded .opS { display: block; }
+.account .total > * { border-top: 1.5px solid var(--ink); font-weight: 650; }
+.account .total .res { font-size: 17px; }
+.account .total .op { font-weight: 400; }
+.account .quiet > * { border-top: 0; padding-top: 0; color: var(--faint); font-size: 13px; font-weight: 400; }
+.account .verdict > * { font-weight: 650; color: var(--good); }
+.account .verdict.bad > * { color: var(--over); }
+.account .under { color: var(--good); }
+.account.narrow { max-width: 560px; }
+.unit { font-size: .82em; font-weight: 400; color: var(--soft); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+.accounts .src, .src { font-size: 12px; color: var(--faint); margin-top: 6px; }
+.checks { margin-top: 18px; border-top: 1px solid var(--rule); }
 summary { cursor: pointer; }
-.ledger summary b { float: right; }
-.ledger li { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--soft); padding-left: 14px; }
-.fold { border-top: 1px solid var(--rule); padding: 7px 0; margin-top: 8px; font-size: 13.5px; }
-.fold > summary { color: var(--accent); font-weight: 500; }
-.fold pre { max-height: 420px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); padding: 10px; }
+.checks > details + details { border-top: 1px solid var(--hair); }
+.checks summary { list-style: none; display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
+.checks summary::-webkit-details-marker { display: none; }
+.checks summary::before { content: "▸"; color: var(--accent); width: 10px; flex: none; }
+.checks details[open] > summary::before { content: "▾"; }
+.checks summary b { font-weight: 600; color: var(--accent); }
+.checks summary:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.checks summary span { color: var(--faint); font-size: 13px; }
+.body { padding: 2px 0 14px 20px; }
+.body > p { max-width: 760px; font-size: 13.5px; color: var(--soft); margin: 4px 0; }
+.body pre { max-height: 420px; overflow: auto; background: var(--raised); border: 1px solid var(--rule); padding: 10px; }
+.monthly th, .monthly td { font-size: 12.5px; padding: 4px 0 4px 8px; white-space: nowrap; }
+.monthly td:nth-child(2) { font-weight: 600; }
+.account.monthly .total .res, .account.monthly .total > * { font-size: 12.5px; }
+.monthly tr > :first-child { position: sticky; left: 0; background: var(--paper); padding-right: 6px; }
+.monthly button { font-weight: 500; }
+.monthly button::before { content: "▸"; color: var(--accent); display: inline-block; width: 14px; }
+.monthly button[aria-expanded="true"]::before { content: "▾"; }
+.monthly .alone { padding-left: 14px; }
+.account.monthly .part > * { border-top: 0; padding-top: 0; color: var(--faint); font-weight: 400; }
+.account.monthly .part > :first-child { padding-left: 24px; }
+.account .zero { color: var(--mark); }
+.eq { border-left: 2px solid var(--edge); padding-left: 11px; margin: 9px 0; }
+.eq p { font-size: 13.5px; } .eq small { color: var(--faint); }
 .replay { max-width: 620px; }
-.tank { list-style: none; margin: 0 0 8px; padding: 0; width: 150px; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+.replay p { font-size: 13.5px; color: var(--soft); margin-top: 6px; }
+.tankRow { display: flex; flex-wrap: wrap; gap: 12px 30px; } .tankRow > div { flex: 1 1 260px; max-width: 460px; }
+.tank { list-style: none; margin: 0; padding: 0; width: 150px; align-self: start; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
 .tank li { display: flex; justify-content: space-between; padding: 6px 12px; font-weight: 600; }
-.runtime { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--track); margin-bottom: 5px; }
-.traceRow { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
-.traceRow span { color: var(--soft); } .traceRow b { text-align: right; font-weight: 600; }
-.traceNote { font-size: 12.5px; color: var(--faint); margin: 6px 0; }
-.traceFold { border-top: 1px solid var(--hair); padding: 5px 0; font-size: 13.5px; }
-.traceFold > summary { display: flex; justify-content: space-between; gap: 14px; }
-.traceFold > summary::before { content: "▸"; color: var(--faint); margin-right: -6px; }
-.traceFold[open] > summary::before { content: "▾"; }
-.traceFold > summary span { flex: 1; }
-.traceBody { padding: 4px 0 8px 16px; }
-.traceBody pre, .traceBody code { white-space: pre-wrap; }
+.runtime { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--track); }
+.adds { margin-top: 8px; font-size: 13.5px; color: var(--soft); }
+.adds strong { color: var(--ink); }
+.toNumbers { white-space: nowrap; font-size: 13px; }
 
 /* What opens over the page */
 dialog { border: 0; border-radius: 9px; padding: 0 28px 24px; width: min(680px, calc(100vw - 24px)); max-height: min(820px, calc(100dvh - 24px)); box-shadow: 0 12px 50px rgb(23 32 43 / .35); color: inherit; }
@@ -502,7 +540,9 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .bandActions { margin-left: 0; flex-wrap: wrap; } .canvas { height: 66px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; }
   .months { margin-left: 27px; font-size: 11px; } .months > div, .months > button { padding: 1px 0; text-align: center; overflow: visible; } .months b { display: block; margin: 0; line-height: 1.2; } .months span { letter-spacing: -.4px; } .months small { top: 15px; font-size: 10px; }
   .rank { margin-top: 48px; } .rankHome em { bottom: 21px; } .rankRow { grid-template-columns: 1fr; height: 56px; align-content: center; } .rankTrack { height: 26px; } .rankAxis, .beyondZone { left: 0; } .reach { top: 10px; } .dot { top: 6px; }
-  #numbers { padding: 18px 14px 0; } .blocks { grid-template-columns: minmax(0, 1fr); } .eq { overflow-x: auto; }
+  #numbers { border-width: 0 0 1px; padding: 18px 14px 14px; } .accounts, .accounts.even, .accounts.one { grid-template-columns: minmax(0, 1fr); } .eq { overflow-x: auto; }
+  .checks summary { display: grid; grid-template-columns: 10px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }
+  .toNumbers { padding-block: 4px; }
   #foot { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 6px; font-size: 13.5px; position: fixed; inset: auto 0 0; height: 56px; background: var(--paper); border-top: 1px solid var(--edge); padding: 7px 10px; z-index: 20; }
   #foot button { text-align: center; font-weight: 600; border-radius: 5px; background: var(--paper); color: var(--accent); box-shadow: inset 0 0 0 1px var(--edge); }
   #foot button:nth-child(2) { background: var(--accent); color: var(--paper); }
@@ -511,6 +551,10 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; } #aside .trial { border: 0; min-height: 100%; }
   .setting { padding: 8px; } .option { padding-top: 11px; padding-bottom: 11px; } .option::before { top: 14px; }
   dialog { padding: 0 16px 18px; }
+}
+@media (max-width: 700px) {
+  /* The operation leaves its column and stands under the name of its row. */
+  .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .account.monthly th, .account.monthly td { padding-left: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 1180px) {

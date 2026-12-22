@@ -92,26 +92,41 @@ describe('The page keeps still', () => {
     await close()
   })
 
-  it('an opened row moves nothing in the other columns, nor the settings', { timeout: 120000 }, async () => {
-    const { page, close } = await visit([1440, 900])
-    const moved = await page.evaluate(async () => {
-      const rows = [...document.querySelectorAll('.ledger summary')], out = []
-      const places = () => rows.map(row => row.getBoundingClientRect()).map(({ left, top }) => [Math.round(left), Math.round(top + scrollY)])
-      for (const [i, row] of rows.entries()) {
-        const before = places()
-        row.click()
-        await new Promise(done => requestAnimationFrame(done))
-        places().forEach(([left, top], k) => { if (left !== before[k][0] || top !== before[k][1] && (left !== before[i][0] || k <= i)) out.push([i, k]) })
-        row.click()
-        await new Promise(done => requestAnimationFrame(done))
-      }
-      return out
-    })
-    expect(moved).toEqual([])
+  it('a row opened under the picture moves nothing above it and stays open elsewhere', { timeout: 120000 }, async () => {
+    const { page, close } = await visit([1440, 900]), open = () => page.locator('#numbers details').evaluateAll(nodes => nodes.map(node => node.open))
+    const places = () => page.evaluate(() => [...document.querySelectorAll('#numbers h2, #numbers .accounts tr, #year')].map(node => Math.round(node.getBoundingClientRect().top + scrollY)))
+    const before = await places()
+    await page.locator('#numbers summary').first().click()
+    await page.locator('#numbers .monthly button').first().click()
+    expect(await places()).toEqual(before)
+    // Another figure, an hour, another language and back: what was opened is still open.
+    await page.locator('#tab-cep').click()
+    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+    await page.getByRole('button', { name: 'EN', exact: true }).click()
+    await page.locator('#tab-bbio').click()
+    await page.locator('#numbers summary').first().click()
+    await page.getByRole('button', { name: 'Forward one hour' }).click()
+    expect((await open())[0]).toBe(true)
+    await page.getByRole('button', { name: 'The year', exact: true }).click()
+    expect(await open()).toEqual([true])
+    expect(await page.locator('#numbers .monthly button[aria-expanded="true"]').count()).toBe(1)
     const house = await top(page, '.house h2')
     await page.locator('.others summary').click()
     expect(await top(page, '.house h2')).toBe(house)
     await close()
+  })
+
+  it('the way from every picture to its calculation', { timeout: 120000 }, async () => {
+    for (const size of [widths[0], widths[3]]) {
+      const { page, close } = await visit(size)
+      for (const figure of ['bbio', 'dh', 'cep']) for (const zoom of zooms.fr) {
+        await page.locator('#tab-' + figure).click()
+        await page.getByRole('button', { name: zoom, exact: true }).click()
+        await page.locator('.toNumbers').click()
+        expect(await page.locator('#numbers h2').evaluate(node => { const { top } = node.getBoundingClientRect(); return top >= 0 && top < innerHeight }), figure + ', ' + zoom).toBe(true)
+      }
+      await close()
+    }
   })
 
   it('on a phone the house stays in sight while a setting is chosen', { timeout: 120000 }, async () => {

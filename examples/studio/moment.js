@@ -16,7 +16,10 @@ export function network(run, hour, narrow) {
   const exchange = { air: v('airOutside') * (out - t.air), surface: v('surfaceOutside') * (out - t.surface), mass: v('massOutside') * (out - t.mass) }
   const up = { air: v('airSurface') * (t.surface - t.air), surface: v('surfaceMass') * (t.mass - t.surface) }
   const enter = { air: v('intoAir'), surface: v('intoSurface'), mass: v('intoMass') }
-  const biggest = Math.max(400, ...[...Object.values(exchange), ...Object.values(up), ...Object.values(enter)].map(Math.abs))
+  // Supply air that is not at the outside temperature is no gain of the house: it comes in from outside, on an arrow of its own.
+  const supply = enter.air - v('sunAir') - v('peopleAir') - v('systemAir')
+  enter.air -= supply
+  const biggest = Math.max(400, ...[...Object.values(exchange), ...Object.values(up), ...Object.values(enter), supply].map(Math.abs))
   function arrow(x1, y1, x2, y2, watts, colour) {
     if (Math.abs(watts) < 1) return s('g')
     const [ax, ay, bx, by] = watts >= 0 ? [x1, y1, x2, y2] : [x2, y2, x1, y1], w = 1.5 + 21 * Math.abs(watts) / biggest
@@ -29,19 +32,23 @@ export function network(run, hour, narrow) {
   const through = { air: L('air renouvelé', 'air renewal'), surface: L('fenêtres', 'windows'), mass: narrow ? L('parois', 'fabric') : L('murs, toit, sol', 'walls, roof, floor') }
   const names = { air: L('Air', 'Air'), surface: L('Surfaces', 'Surfaces'), mass: L('Masse', 'Mass') }
   const cools = v('cooling') > v('heating'), system = cools ? [L('refroidissement', 'cooling'), palette.cooling] : [L('chauffage', 'heating'), palette.heating]
+  // The glass re-emits part of its sun to the surfaces; the fabric takes sun and gives heat to the sky.
+  const envelope = [L('vitres, parois', 'glass, fabric'), palette['flow-opaque']]
   for (const [key, suffix] of [['air', 'Air'], ['surface', 'Surface'], ['mass', 'Mass']]) {
     const y = ys[key], q = exchange[key], tone = temperature(t[key])
     svg.append(arrow(at.box[0] + at.box[1] + 2, y, nx - at.r - 3, y, q, towardsHouse(q)), text(at.label, y - 17, n(Math.abs(q), 0) + ' W', 'word', 'middle'), text(at.label, y + 26, through[key], 'val', 'middle'),
       arrow(at.from, y, nx + at.r + 3, y, enter[key], towardsHouse(enter[key])))
-    const parts = [[L('soleil', 'sun'), v('sun' + suffix), palette.sun], [L('occupants', 'people'), v('people' + suffix), palette.people], [system[0], v('system' + suffix), system[1]]].filter(([, watts]) => Math.abs(watts) >= 1)
+    const parts = [[L('soleil', 'sun'), v('sun' + suffix), palette.sun], [L('occupants', 'people'), v('people' + suffix), palette.people], [system[0], v('system' + suffix), system[1]], ...key === 'air' ? [] : [[envelope[0], enter[key] - v('sun' + suffix) - v('people' + suffix) - v('system' + suffix), envelope[1]]]].filter(([, watts]) => Math.abs(watts) >= 1)
     parts.forEach(([label, watts, colour], i) => { const yy = y - (parts.length - 1) * 9 + i * 18; svg.append(s('rect', { x: at.list, y: yy - 6, width: 11, height: 11, rx: 2, fill: colour }), text(at.list + (narrow ? 14 : 18), yy + 4, (narrow ? '' : label + ' ') + signed(watts, 0) + ' W', 'val')) })
     svg.append(s('circle.node', { cx: nx, cy: y, r: at.r, fill: css(tone) }), s('text.big', { x: nx, y: y + 8, 'text-anchor': 'middle', fill: inkOn(tone) }, n(t[key], 1) + '°'), narrow ? text(nx + 24, y - 30, names[key], 'word') : text(nx - 46, y - 26, names[key], 'word', 'end'))
   }
+  if (Math.abs(supply) >= 1) svg.append(arrow(at.box[0] + at.box[1] + 2, ys.air + 52, nx - at.r * 0.82 - 3, ys.air + at.r * 0.62 + 6, supply, towardsHouse(supply)),
+    text(at.label, ys.air + 69, n(Math.abs(supply), 0) + ' W', 'word', 'middle'), text(at.label, ys.air + 82, narrow ? L('air entrant', 'supply air') : supply > 0 ? L('air entrant, plus chaud', 'supply air, warmer') : L('air entrant, plus froid', 'supply air, colder'), 'val', 'middle'))
   const beside = nx + (narrow ? 14 : 24), lift = narrow ? -3 : 5, store = v('store')
   svg.append(arrow(nx, ys.surface - 38, nx, ys.air + 38, up.air, palette.mark), text(beside, (ys.air + ys.surface) / 2 + lift, n(Math.abs(up.air), 0) + ' W', 'val'),
     arrow(nx, ys.mass - 38, nx, ys.surface + 38, up.surface, palette.mark), text(beside, (ys.surface + ys.mass) / 2 + lift, n(Math.abs(up.surface), 0) + ' W', 'val'),
     text(nx, narrow ? 402 : 398, (store >= 0 ? L('La masse met de côté ', 'The mass stores ') : L('La masse rend ', 'The mass gives back ')) + n(Math.abs(store), 0) + ' W', 'word', 'middle'))
-  if (narrow) [[L('soleil', 'sun'), palette.sun], [L('occupants', 'people'), palette.people], system].forEach(([label, colour], i) => svg.append(s('rect', { x: 70 + i * 88, y: 422, width: 11, height: 11, rx: 2, fill: colour }), text(85 + i * 88, 432, label, 'val')))
+  if (narrow) [[L('soleil', 'sun'), palette.sun], [L('occupants', 'people'), palette.people], system, envelope].forEach(([label, colour], i) => svg.append(s('rect', { x: 6 + i * 86, y: 422, width: 11, height: 11, rx: 2, fill: colour }), text(21 + i * 86, 432, label, 'val')))
   return svg
 }
 

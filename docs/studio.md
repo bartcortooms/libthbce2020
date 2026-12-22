@@ -15,7 +15,7 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | Picture | The chosen figure over the year, over three days or during one hour: **De plus en plus près · Closer and closer**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
 | Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
-| Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the formula with its operands, the ceiling, each line of the balance, the conversion tables and, for one hour, the equations, the equipment and the full record. |
+| Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
 
@@ -27,13 +27,25 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 | | The year | Three days | One hour |
 | --- | --- | --- | --- |
-| **Bbio** | The [heat budget](budget.md) as flows through the drawn house, coloured by heat lost per square metre. Choose the year, summer, winter or a month. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange |
+| **Bbio** | The [heat budget](budget.md) as flows through the drawn house, coloured by heat lost per square metre. Choose the year, summer, winter or a month. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange. Supply air that is not at the outside temperature has an arrow of its own |
 | **DH** | The warm season day by day, with the limit and what each day adds | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
 | **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with what is carried over to the next |
 
 Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. It jumps to the end when the device asks for reduced motion.
 
 Drag the drawing to turn it. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan: its flows are drawn without a house.
+
+## The calculation behind the picture
+
+**Voir le calcul · See the calculation** under each picture leads to it. Every view has one account that adds up to the figure, with the names and colours of the picture, and a second one beside it.
+
+| | The account | Beside it |
+| --- | --- | --- |
+| **Bbio** | Each need in kWh, per square metre, times its weight | Where the ceiling comes from and what is left under it. For one hour, the heat received and given by each of the three temperatures: every column comes to zero |
+| **DH** | The hours too hot times their mean excess, by month or by day, with a link to the worst hour | The ceiling, and what DH adds to Cep. For one hour, where the comfort limit comes from |
+| **Cep** | Each purchase per square metre, times the factor of its energy. The summer allowance has a row of its own because nothing is bought for it | The ceilings of Cep and Cep,nr side by side. For one hour, what the heating was asked for, supplied and carried over |
+
+A part of the year (a season, three days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
 
 ## What matters most
 

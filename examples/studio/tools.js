@@ -7,6 +7,8 @@ export const legal = hour => { const at = (hour + legalOffset(hour) + 8760) % 87
 export const rowOf = (day, clock) => { const raw = day * 24 + clock; return Math.max(0, Math.min(8759, raw - legalOffset(raw - 1))) }
 export const monthOfDay = day => { let month = 0; while (month < 11 && day * 24 >= monthStart(month + 1)) month++; return month }
 export const daysOf = month => [monthStart(month) / 24, (month === 11 ? 8760 : monthStart(month + 1)) / 24]
+/** Three days around an hour: the first day, and its first row. */
+export const windowOf = hour => { const first = Math.max(0, Math.min(362, legal(hour)[0] - 1)); return [first, rowOf(first, 0)] }
 
 export const sum = (series, from = 0, to = 8760) => { let total = 0; if (series) for (let i = from; i < to; i++) total += series[i]; return total }
 /** Row of the largest value, or undefined when nothing is positive. */

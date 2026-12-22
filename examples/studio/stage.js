@@ -7,6 +7,7 @@ import { state, on, go, change, shown, reference, stale, backToShown } from './s
 import { periods, tally } from './budget.js'
 import { choices } from './options.js'
 import { byUse, uses } from './curves.js'
+import { bbioAccount, cepAccount } from './accounts.js'
 import { figuresOf, digits, names, computed } from './figures.js'
 import { annual, hourly, useNames } from './energy.js'
 import { flowPicture } from './flow.js'
@@ -17,7 +18,7 @@ import { band, layersOf, byMonth, reading, gradient } from './band.js'
 import { ranking } from './rank.js'
 import { whyNodes } from './reasons.js'
 import { palette, heat } from './color.js'
-import { animate, daysOf, legal, monthOfDay, rowOf, sum, top } from './tools.js'
+import { animate, daysOf, legal, monthOfDay, rowOf, sum, top, windowOf } from './tools.js'
 
 export const phone = () => matchMedia('(max-width: 1180px)').matches
 /** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
@@ -61,8 +62,6 @@ export function jumps(run, fig = state.fig) {
   return out.length ? out : [[L('Un jour d’hiver', 'A winter day'), rowOf(20, 8)]]
 }
 on('hour', () => { const run = state.run; if (run) state.hour = jumps(run)[0][1] })
-/** Three days around an hour: the first day, and its first row. */
-const windowOf = hour => { const first = Math.max(0, Math.min(362, legal(hour)[0] - 1)); return [first, rowOf(first, 0)] }
 
 export const available = (run, fig) => fig === 'bbio' ? Boolean(run.curves.need) : fig === 'dh' ? Boolean(run.curves.summer) && computed(run.report.dh) : Boolean(run.curves.energy) && computed(run.report.cep)
 
@@ -225,13 +224,22 @@ function total(run, before) {
   const fits = ([size, , name, calc]) => size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
-  return h('section.sum', h('p', rich(sentence(run, fig))), h('div.sumBar', { class: was !== undefined ? 'withBefore' : '', role: 'img', 'aria-label': names()[fig].short + ' ' + n(value, d) + ' = ' + parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') + known.filter(([x]) => x !== 350 || fig !== 'dh').map(([, label]) => ', ' + label).join('') },
+  return h('section.sum', h('p', rich(sentence(run, fig)), ' ', toNumbers()), h('div.sumBar', { class: was !== undefined ? 'withBefore' : '', role: 'img', 'aria-label': names()[fig].short + ' ' + n(value, d) + ' = ' + parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') + known.filter(([x]) => x !== 350 || fig !== 'dh').map(([, label]) => ', ' + label).join('') },
     known.map(([x, label], i) => h('span.ceiling', { class: (x < value ? 'inside ' : '') + (i % 2 ? 'high' : ''), style: { left: at(x) } }, h('em', label))),
     h('div#sum-parts.sumParts', { style: { width: at(value) } }, parts.map(part => { const [size, colour, name, calc] = part; return h('i', { style: { flex: size + ' 0 0', background: palette[colour] }, 'data-tone': colour, 'data-size': size, title: name + ' · ' + calc }, fits(part) ? h('span', name + ' ', h('b', calc)) : null) })),
     h('strong#sum-total', { style: { left: at(near) } }, '= ' + n(value, d)),
     was !== undefined ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d))) : null),
   // A part too thin for its name is named under the bar.
   parts.every(fits) ? null : h('ul.keys.sumKeys', parts.filter(part => !fits(part)).map(([, colour, name, calc]) => h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc)))))
+}
+
+/** What the days or the hour on screen add to the figure of the year, and the way to the account of it. */
+const toNumbers = () => h('button.link.toNumbers', { type: 'button', onclick: () => el('numbers').scrollIntoView({ block: 'start' }) }, L('Voir le calcul ↓', 'See the calculation ↓'))
+function adds(run) {
+  const { fig, near, hour } = state, from = near === 1 ? windowOf(hour)[1] : hour, span = { from, to: Math.min(8760, from + (near === 1 ? 72 : 1)) }, { value } = run.report[fig]
+  const [who, verb] = near === 1 ? [L('Ces trois jours', 'These three days'), L('ajoutent', 'add')] : [L('Cette heure', 'This hour'), L('ajoute', 'adds')]
+  const more = { bbio: () => { const { total } = bbioAccount(run, span); return `**${n(total, near === 1 ? 2 : total < 0.01 ? 4 : 3)} ${Math.abs(total) >= 2 ? 'points' : 'point'}**` }, dh: () => `**${n(sum(run.curves.summer.excess, span.from, span.to), 2)} °C·h**`, cep: () => `**${n(cepAccount(run, span).total, near === 1 ? 2 : 4)} kWhep/m²**` }[fig]()
+  return h('p.adds', rich(L(`${who} ${verb} ${more} aux ${n(value, digits[fig])} du ${names()[fig].short} de l’année.`, `${who} ${verb} ${more} to the year’s ${names()[fig].short} of ${n(value, digits[fig])}.`)), ' ', toNumbers())
 }
 
 // ---- The year adding up
@@ -329,7 +337,7 @@ export function renderStage() {
   }
   // What a difference also includes is said under the picture it is read in.
   const notes = other ? caveats(other, run) : []
-  fill(root, parts, notes.length ? h('p.caveat', notes.join(' ')) : null)
+  fill(root, parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
   steady(root)
   year(run, other)
 }
