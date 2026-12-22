@@ -14,30 +14,24 @@ C’est un outil d’étude indépendant. Il n’est pas officiel, présente des
 
 | Vous voulez | Dans l’Atelier |
 | --- | --- |
-| Voir par où une maison perd sa chaleur | **La maison** : la maison colorée selon ses pertes, avec murs, toiture, plancher, fenêtres, air et ponts thermiques classés |
-| Savoir pourquoi le Bbio dépasse son plafond | **Le bilan** : les trois besoins, leurs poids, le plafond et le bilan de chaleur qui les explique |
-| Tester une idée de conception | Choisissez plus d’isolant, une baie sud plus grande, une construction plus lourde ou une meilleure étanchéité. Les trois chiffres suivent aussitôt, avec l’écart par rapport à avant |
-| Trouver ce qui aiderait le plus | **Que changer ?** essaie une dizaine de changements isolés sur votre maison et les classe selon l’effet mesuré |
-| Voir comment un chiffre est calculé | Sélectionnez le Bbio, les DH ou le Cep pour le suivre jusqu’à la formule, ses termes et la référence légale |
-| Vérifier votre intuition | Prédisez ce qui se passe quand on double la baie sud, puis lancez le calcul |
-| Montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
-| Trouver les heures qui comptent | **L’année** : les 8 760 heures en une image |
-| Comprendre l’inconfort d’été | **L’été** : quelles heures comptent dans les DH, pour combien, et ce que cela ajoute au Cep |
-| Comparer des systèmes de chauffage | **L’énergie** : panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de la chaleur utile à l’énergie primaire |
-| Étudier la méthode elle-même | **L’heure**, au niveau Méthode : les trois nœuds thermiques, les équations avec les nombres de l’heure et les renvois aux pages de l’annexe III |
+| Voir d’où vient la chaleur d’une maison et par où elle part | **Besoin du bâti** : la chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
+| Comprendre l’inconfort d’été | **Inconfort d’été** : quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
+| Comparer des systèmes de chauffage | **Énergie primaire** : panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
+| Regarder de plus près | Le même chiffre sur l’année, sur trois jours et pendant une heure, avec les 8 760 heures toujours sous les yeux |
+| Voir un chiffre se construire | **Voir l’année s’additionner** additionne les heures jusqu’au chiffre et à son plafond |
+| Tester une idée de conception | Changez un réglage. Les chiffres et les images suivent, avec l’écart par rapport à avant. Chaque changement s’annule |
+| Trouver ce qui compte le plus | **Ce qui compte le plus** change chaque réglage à son tour, calcule chaque année et les classe selon leur effet |
+| Vérifier votre intuition | Prédisez ce qui se passe quand la baie sud double, puis lancez le calcul |
+| Voir comment un chiffre est calculé | Sous l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
+| Garder ou montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
 
-Vous ne savez pas par où commencer ? **Expériences** propose treize courtes expériences guidées, par exemple « Des volets : mieux l’été, pas gratuit l’hiver ».
+Vous ne savez pas par où commencer ? Treize courtes expériences demandent une prédiction, calculent l’année et expliquent le résultat, par exemple « Des volets : mieux l’été, pas gratuit l’hiver ».
 
 ## À qui il s’adresse
 
-L’Atelier propose deux niveaux de lecture, que l’on peut changer à tout moment.
+À toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : celle qui construit ou achète une maison, l’étudiant, l’architecte. La page part d’images et de phrases simples. Chaque choix affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée ». Le thermicien trouve sous chaque image les équations, les conductances, les résidus et les enregistrements horaires bruts.
 
-| Niveau | Pour | Vous voyez |
-| --- | --- | --- |
-| **Essentiel** | Architectes, maîtres d’ouvrage et étudiants qui abordent la RE2020 | Des images, des phrases simples et les trois chiffres. Chaque choix nommé affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée » |
-| **Méthode** | Concepteurs et thermiciens qui étudient Th-BCE 2020 | Le détail par élément, la vue de l’heure, les équations, les conductances, les résidus et les enregistrements horaires bruts |
-
-Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit chaque vue, les expériences, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
+Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images, les expériences, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
 
 ## Ce qu’il couvre
 

@@ -151,13 +151,13 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 ## In the Atelier
 
-At the method level, choose **JSON personnalisé · Custom JSON** in the house list, then pick the XML file under **Ouvrir une étude RE2020 · Open an RE2020 study**. The file is read in the browser and is not uploaded. The page lists the buildings, imports the chosen house and shows the report. Once the run ends it shows the file's Bbio and needs next to the computed ones.
+Open **Fichiers · Files** in the header and choose the XML file, or drop it there. The file is read in the browser and is not uploaded. The page imports the first importable house, lets you choose another building of the file, and shows the report. Once the run ends it shows the file's Bbio and needs next to the computed ones. The same figures stay beside the picture, with a link back to the report.
 
 Under that table the page gives the verdict as one statement. With the Atelier's built-in weather it says that the two columns are not comparable and which Th-BC file to load. With the conventional year loaded it says either that a difference is a difference between the two calculations, or how many things are computed differently, and lists them with their direction. Each line of the report carries its effect, and unrecognised content is listed first.
 
 When the house has automatic shutters and the file holds no controller settings, the page asks for the illuminance threshold and the two temperature limits and imports again with them. The fields start empty and nothing is applied until the visitor asks. The page offers 20 000 lux, 26 °C and 25 °C as a suggestion to accept: values found by matching a daylight figure printed in real files, which come from neither the method nor the files and are not a regulatory value. The verdict then lists the supplied settings in place of the manual approximation. An exterior roller blind stays approximated until its wind limit is given too.
 
-The house view shows losses by element but no drawing, since the file holds no geometry. Lessons, levers and experiments that reshape a compact house do not apply to an imported one.
+The Bbio picture shows the flows of the imported house without a drawing, since the file holds no geometry. Its fabric cannot be set or ranked in the page. An experiment runs on its own house and keeps the imported one aside.
 
 ## Agreement with the official engine
 
