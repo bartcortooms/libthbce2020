@@ -2,7 +2,7 @@
 // `reseau` follows the network of examples/studio/views/hour.js, with plainer names.
 import { s } from '../../../examples/studio/dom.js'
 import { L, n, signed } from '../../../examples/studio/i18n.js'
-import { temperature, css, inkOn } from '../../../examples/studio/color.js'
+import { temperature, css, inkOn } from './couleurs.js'
 import { linear, ticks } from '../../../examples/studio/charts.js'
 import { teintes, text } from './outils.js'
 
@@ -26,7 +26,7 @@ export function reseau(house, hour, narrow) {
     return s('g', s('path', { d: `M${ax} ${ay}L${tx} ${ty}`, stroke: colour, 'stroke-width': w, fill: 'none' }), s('path', { fill: colour, d: `M${bx} ${by}L${tx - uy * half} ${ty + ux * half}L${tx + uy * half} ${ty - ux * half}Z` }))
   }
   svg.append(s('path.coque', { d: `M${nx - at.shell} 408V62L${nx} 14 ${nx + at.shell} 62V408Z` }))
-  const cold = '#7fb1e6', warm = '#ee9a6c', skin = temperature(out)
+  const cold = '#93afc9', warm = '#d9a88a', skin = temperature(out)
   svg.append(s('rect.dehors', { x: at.box[0], y: 48, width: at.box[1], height: 332, rx: 6, fill: css(skin) }), s('text.grosT', { x: at.box[0] + at.box[1] / 2, y: 220, 'text-anchor': 'middle', fill: inkOn(skin) }, n(out, 1) + '°'), text(at.box[0] + at.box[1] / 2, 38, L('Dehors', 'Outside'), 'mot', 'middle'))
   const what = { air: L('air renouvelé', 'air renewal'), surface: L('fenêtres', 'windows'), mass: narrow ? L('parois', 'fabric') : L('murs, toit, sol', 'walls, roof, floor') }
   const names = { air: L('Air', 'Air'), surface: L('Surfaces', 'Surfaces'), mass: L('Masse', 'Mass') }
@@ -37,14 +37,14 @@ export function reseau(house, hour, narrow) {
     svg.append(link(at.box[0] + at.box[1] + 2, y, nx - at.r - 3, y, q, q >= 0 ? warm : cold), text(at.label, y - 17, n(Math.abs(q), 0) + ' W', 'mot', 'middle'), text(at.label, y + 26, what[key], 'val', 'middle'))
     svg.append(link(at.from, y, nx + at.r + 3, y, enter[key], enter[key] >= 0 ? warm : cold))
     const [sun, internal] = split[key].map(name => v(name)), rest = enter[key] - sun - internal
-    const parts = [[L('soleil', 'sun'), sun, teintes.soleil], [L('occupants', 'people'), internal, '#b78fb0'], [system || rest >= 0 ? L('chauffage', 'heating') : L('refroidissement', 'cooling'), rest, rest >= 0 ? teintes.chauffage : teintes.froid]]
+    const parts = [[L('soleil', 'sun'), sun, teintes.soleil], [L('occupants', 'people'), internal, '#ab98a7'], [system || rest >= 0 ? L('chauffage', 'heating') : L('refroidissement', 'cooling'), rest, rest >= 0 ? teintes.chauffage : teintes.froid]]
     parts.filter(([, watts]) => Math.abs(watts) >= 1).forEach(([label, watts, colour], i, list) => { const yy = y - (list.length - 1) * 9 + i * 18; svg.append(s('rect', { x: at.list, y: yy - 6, width: 11, height: 11, rx: 2, fill: colour }), text(at.list + (narrow ? 14 : 18), yy + 4, (narrow ? '' : label + ' ') + signed(watts, 0) + ' W', 'val')) })
     svg.append(s('circle.noeud', { cx: nx, cy: y, r: at.r, fill: css(tone) }), s('text.grosT', { x: nx, y: y + 8, 'text-anchor': 'middle', fill: inkOn(tone) }, n(t[key], 1) + '°'), narrow ? text(nx + 24, y - 30, names[key], 'mot') : text(nx - 46, y - 26, names[key], 'mot', 'end'))
   }
   svg.append(link(nx, ys.surface - 38, nx, ys.air + 38, up.a, teintes.gris), text(nx + (narrow ? 14 : 24), (ys.air + ys.surface) / 2 + (narrow ? -3 : 5), n(Math.abs(up.a), 0) + ' W', 'val'), link(nx, ys.mass - 38, nx, ys.surface + 38, up.b, teintes.gris), text(nx + (narrow ? 14 : 24), (ys.surface + ys.mass) / 2 + (narrow ? -3 : 5), n(Math.abs(up.b), 0) + ' W', 'val'))
   const store = v('bStore')
   svg.append(text(nx, narrow ? 402 : 398, (store >= 0 ? L('La masse met de côté ', 'The mass stores ') : L('La masse rend ', 'The mass gives back ')) + n(Math.abs(store), 0) + ' W', 'mot', 'middle'))
-  if (narrow) [[L('soleil', 'sun'), teintes.soleil], [L('occupants', 'people'), '#b78fb0'], system || v('bCool') === 0 ? [L('chauffage', 'heating'), teintes.chauffage] : [L('refroidissement', 'cooling'), teintes.froid]].forEach(([label, colour], i) => svg.append(s('rect', { x: 90 + i * 90 - (i === 0 ? 20 : 30), y: 422, width: 11, height: 11, rx: 2, fill: colour }), text(90 + i * 90 - (i === 0 ? 5 : 15), 432, label, 'val')))
+  if (narrow) [[L('soleil', 'sun'), teintes.soleil], [L('occupants', 'people'), '#ab98a7'], system || v('bCool') === 0 ? [L('chauffage', 'heating'), teintes.chauffage] : [L('refroidissement', 'cooling'), teintes.froid]].forEach(([label, colour], i) => svg.append(s('rect', { x: 90 + i * 90 - (i === 0 ? 20 : 30), y: 422, width: 11, height: 11, rx: 2, fill: colour }), text(90 + i * 90 - (i === 0 ? 5 : 15), 432, label, 'val')))
   return svg
 }
 

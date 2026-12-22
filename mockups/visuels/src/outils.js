@@ -1,7 +1,7 @@
 import { s } from '../../../examples/studio/dom.js'
 import { legalOffset, monthStart } from '../../../examples/studio/i18n.js'
 
-export const teintes = { chauffage: '#d9482f', froid: '#257de0', soleil: '#f2a600', chaud: '#f47230', ressentie: '#b8450f', eau: '#e0659a', lumiere: '#f2a600', air: '#00a383', aux: '#6a4ce2', encre: '#17202b', gris: '#8a94a3' }
+export const teintes = { chauffage: '#bd604b', froid: '#4b7fb8', soleil: '#d6ab4c', chaud: '#d0854f', ressentie: '#9c5238', eau: '#9f6a9d', lumiere: '#d6ab4c', air: '#35997e', aux: '#75699a', encre: '#17202b', gris: '#8a94a3' }
 /** Legal day (0–364) and hour (0–23) of a row of the weather year, and back. */
 export const legal = hour => { const at = (hour + legalOffset(hour) + 8760) % 8760; return [Math.floor(at / 24), at % 24] }
 export const rowOf = (day, clock) => { const raw = day * 24 + clock; return Math.max(0, Math.min(8759, raw - legalOffset(raw - 1))) }

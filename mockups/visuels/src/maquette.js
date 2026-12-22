@@ -162,7 +162,7 @@ function stage() {
       list = [[L('Le plus de chauffage', 'Most heating'), notable('bbio', item)], [L('Le plus de froid', 'Most cooling'), s.bCool.indexOf(Math.max(...s.bCool))]]
       chart = pistes({ W, from, count: 72, hour, onPick: open, narrow: H, lanes: [
         { title: L('Dans la maison', 'In the house'), unit: '°C', height: H ? 130 : 142, lines: [{ name: L('seule', 'on its own'), v: v('bFree'), colour: teintes.gris, dash: true }, { name: L('tenue', 'held'), v: v('bOp'), was: w('bOp'), colour: teintes.ressentie, width: 2.6 }],
-          fill: { a: r => s.bFree[r], b: r => s.bOp[r], when: r => s.bHeat[r] > 0 || s.bCool[r] > 0, colour: r => s.bHeat[r] > 0 ? '#f3b7a8' : '#b8d4f5' } },
+          fill: { a: r => s.bFree[r], b: r => s.bOp[r], when: r => s.bHeat[r] > 0 || s.bCool[r] > 0, colour: r => s.bHeat[r] > 0 ? '#e6c6bc' : '#cbdae8' } },
         { title: L('Besoin', 'Need'), unit: 'W', digits: 0, height: H ? 64 : 66, zero: true, stacks: [{ name: L('chauffage', 'heating'), v: v('bHeat'), colour: teintes.chauffage }, { name: L('froid', 'cooling'), v: v('bCool'), colour: teintes.froid }], wasTotal: b && (r => b.bHeat[r] + b.bCool[r]) },
         { title: L('Dehors', 'Outside'), unit: '°C', height: H ? 40 : 40, lines: [{ tip: L('Dehors', 'Outside'), v: v('bOut'), colour: teintes.froid }] },
         { title: L('Soleil entré par les fenêtres', 'Sun through the windows'), unit: 'W', digits: 0, height: H ? 36 : 36, zero: true, stacks: [{ tip: L('Soleil', 'Sun'), v: r => Math.max(0, s.bSun[r]), colour: teintes.soleil }], wasTotal: b && (r => Math.max(0, b.bSun[r])) }] })
@@ -172,10 +172,10 @@ function stage() {
       lead = L(`Du ${range}. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées, quand le logement est supposé vide.`, `${range}. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: the dwelling is assumed empty.`)
       list = [[L('L’heure la plus chaude', 'The hottest hour'), notable('dh', base)]]
       chart = pistes({ W, from, count: 72, hour, onPick: open, narrow: H, off: r => s.dCount[r] !== 3, lanes: [
-        { title: L('Température', 'Temperature'), unit: '°C', off: true, height: H ? 170 : 196, lines: [{ name: L('dehors', 'outside'), v: v('dOut'), colour: teintes.froid, width: 1.4 }, { name: L('masse', 'mass'), v: v('dMass'), colour: '#7b5ea7', width: 1.6 }, { name: L('limite', 'limit'), v: v('dLim'), colour: teintes.encre, dash: true }, { name: L('ressentie', 'felt'), v: v('dOp'), was: w('dOp'), colour: teintes.ressentie, width: 2.8 }],
-          fill: { a: r => s.dOp[r], b: r => s.dLim[r], when: r => s.dEx[r] > 0, colour: '#f9a877' }, note: r => s.dEx[r] > 0 ? '+' + n(s.dEx[r], 1) + ' °C·h' : s.dCount[r] === 3 ? '' : L('Heure non comptée', 'Hour not counted') },
+        { title: L('Température', 'Temperature'), unit: '°C', off: true, height: H ? 170 : 196, lines: [{ name: L('dehors', 'outside'), v: v('dOut'), colour: teintes.froid, width: 1.4 }, { name: L('masse', 'mass'), v: v('dMass'), colour: '#7d7297', width: 1.6 }, { name: L('limite', 'limit'), v: v('dLim'), colour: teintes.encre, dash: true }, { name: L('ressentie', 'felt'), v: v('dOp'), was: w('dOp'), colour: teintes.ressentie, width: 2.8 }],
+          fill: { a: r => s.dOp[r], b: r => s.dLim[r], when: r => s.dEx[r] > 0, colour: '#e6c0a5' }, note: r => s.dEx[r] > 0 ? '+' + n(s.dEx[r], 1) + ' °C·h' : s.dCount[r] === 3 ? '' : L('Heure non comptée', 'Hour not counted') },
         { title: L('Soleil entré par les fenêtres', 'Sun through the windows'), unit: 'W', digits: 0, height: 42, zero: true, stacks: [{ tip: L('Soleil', 'Sun'), v: v('dSun'), colour: teintes.soleil }], wasTotal: w('dSun') },
-        { title: L('Fenêtres ouvertes', 'Open windows'), unit: 'm²', height: 42, zero: true, stacks: [{ tip: L('Ouverture', 'Opening'), v: v('dOpen'), colour: '#6aabf1' }], wasTotal: w('dOpen') }] })
+        { title: L('Fenêtres ouvertes', 'Open windows'), unit: 'm²', height: 42, zero: true, stacks: [{ tip: L('Ouverture', 'Opening'), v: v('dOpen'), colour: '#8fadc9' }], wasTotal: w('dOpen') }] })
     } else {
       const uses = [['eHeat', L('chauffage', 'heating'), teintes.chaud], ['eWater', L('eau chaude', 'hot water'), teintes.eau], ['eLight', L('éclairage', 'lighting'), teintes.lumiere], ['eVent', L('ventilation', 'ventilation'), teintes.air]]
       const all = r => s.eHeat[r] + s.eWater[r] + s.eLight[r] + s.eVent[r] + s.eDist[r], bought = Array.from({ length: 72 }, (_, i) => all(from + i)).reduce((x, y) => x + y, 0) / 1000, pump = item.inputs.system === 'typical'
@@ -186,7 +186,7 @@ function stage() {
       chart = pistes({ W, from, count: 72, hour, onPick: open, narrow: H, lanes: [
         { title: L('Acheté', 'Bought'), unit: 'Wh', digits: 0, height: H ? 150 : 170, zero: true, stacks: uses.map(([key, name, colour]) => ({ name, v: v(key), colour })), wasTotal: b && (r => b.eHeat[r] + b.eWater[r] + b.eLight[r] + b.eVent[r] + b.eDist[r]) },
         { title: L('Dehors', 'Outside'), unit: '°C', height: 48, lines: [{ tip: L('Dehors', 'Outside'), v: v('eOut'), colour: teintes.froid }] },
-        ...pump ? [{ title: L('Chaleur donnée par kWh acheté (COP)', 'Heat given per kWh bought (COP)'), unit: '', height: 48, zero: true, stacks: [{ tip: 'COP', v: v('eCop'), colour: '#8db7e2' }] }] : []] })
+        ...pump ? [{ title: L('Chaleur donnée par kWh acheté (COP)', 'Heat given per kWh bought (COP)'), unit: '', height: 48, zero: true, stacks: [{ tip: 'COP', v: v('eCop'), colour: '#9db6cc' }] }] : []] })
     }
     fill(root, stageHead(title, lead, h('div.sOutils', distance(), jumps(list))), h('div.cadreImage', chart.svg))
     return
@@ -208,8 +208,8 @@ function stage() {
     list = [[L('L’heure la plus chaude', 'The hottest hour'), notable('dh', base)]]
     left = thermometre(item, hour, narrow, before)
     right = pistes({ W: wide, from: day, count: 24, hour, onPick: choose, narrow: true, off: r => s.dCount[r] !== 3, lanes: [
-      { title: L('Ce jour-là', 'That day'), unit: '°C', off: true, height: 150, lines: [{ name: L('dehors', 'outside'), v: v('dOut'), colour: teintes.froid, width: 1.4 }, { name: L('limite', 'limit'), v: v('dLim'), colour: teintes.encre, dash: true }, { name: L('ressentie', 'felt'), v: v('dOp'), was: w('dOp'), colour: teintes.ressentie, width: 2.8 }], fill: { a: r => s.dOp[r], b: r => s.dLim[r], when: r => s.dEx[r] > 0, colour: '#f9a877' } },
-      { title: L('Fenêtres ouvertes', 'Open windows'), unit: 'm²', height: 56, zero: true, stacks: [{ tip: L('Ouverture', 'Opening'), v: v('dOpen'), colour: '#6aabf1' }] }] })
+      { title: L('Ce jour-là', 'That day'), unit: '°C', off: true, height: 150, lines: [{ name: L('dehors', 'outside'), v: v('dOut'), colour: teintes.froid, width: 1.4 }, { name: L('limite', 'limit'), v: v('dLim'), colour: teintes.encre, dash: true }, { name: L('ressentie', 'felt'), v: v('dOp'), was: w('dOp'), colour: teintes.ressentie, width: 2.8 }], fill: { a: r => s.dOp[r], b: r => s.dLim[r], when: r => s.dEx[r] > 0, colour: '#e6c0a5' } },
+      { title: L('Fenêtres ouvertes', 'Open windows'), unit: 'm²', height: 56, zero: true, stacks: [{ tip: L('Ouverture', 'Opening'), v: v('dOpen'), colour: '#8fadc9' }] }] })
   } else {
     const f = horaire(item, hour), pump = item.inputs.system === 'typical', eaten = f.heat + f.ecs + f.light + f.vent
     title = at; lead = L(`Il fait ${n(s.eOut[hour], 1)} °C dehors. La maison achète **${n(eaten, 0)} Wh** pendant cette heure.`, `It is ${n(s.eOut[hour], 1)} °C outside. The house buys **${n(eaten, 0)} Wh** during this hour.`) + (pump && f.heat > 0 && s.eCop[hour] > 0 ? L(` Pour le chauffage, la pompe à chaleur rend ${n(s.eCop[hour], 1)} kWh par kWh acheté.`, ` For heating, the heat pump returns ${n(s.eCop[hour], 1)} kWh per kWh bought.`) : '')
@@ -232,12 +232,12 @@ function total(item) {
     formula = L('Bbio, en points : chaque kWh/m² de chauffage ou de froid compte double, l’éclairage cinq fois', 'Bbio, in points: each kWh/m² of heating or cooling counts double, lighting five times')
   } else if (state.fig === 'dh') {
     const by = parMois('dh', item), best = by.indexOf(Math.max(...by)), rest = value - by[best]
-    parts = [[by[best], teintes.chaud, monthNames()[best], n(by[best], 0)], [rest, '#f9b48c', L('autres mois', 'other months'), n(rest, 0)]]
+    parts = [[by[best], teintes.chaud, monthNames()[best], n(by[best], 0)], [rest, '#e3c3ab', L('autres mois', 'other months'), n(rest, 0)]]
     formula = L('DH, en °C·h : un degré de trop pendant une heure compte 1', 'DH, in °C·h: one degree too many for one hour counts 1')
     marks = [[item.energy.low, L('confort ', 'comfort ') + n(item.energy.low, 0)], ...marks]
   } else {
     const post = item.energy.posts
-    parts = [[post.heating, teintes.chaud, L('chauffage', 'heating'), n(post.heating, 1)], [post.ecs, teintes.eau, L('eau chaude', 'hot water'), n(post.ecs, 1)], [post.lighting, teintes.lumiere, L('éclairage', 'lighting'), n(post.lighting, 1)], [post.ventilationAuxiliary + post.distributionAuxiliary, teintes.air, L('ventilation', 'fans'), n(post.ventilationAuxiliary + post.distributionAuxiliary, 1)], [post.cooling, '#8db7e2', L('forfait d’été', 'summer allowance'), n(post.cooling, 1)]].filter(part => part[0] > 0.05)
+    parts = [[post.heating, teintes.chaud, L('chauffage', 'heating'), n(post.heating, 1)], [post.ecs, teintes.eau, L('eau chaude', 'hot water'), n(post.ecs, 1)], [post.lighting, teintes.lumiere, L('éclairage', 'lighting'), n(post.lighting, 1)], [post.ventilationAuxiliary + post.distributionAuxiliary, teintes.air, L('ventilation', 'fans'), n(post.ventilationAuxiliary + post.distributionAuxiliary, 1)], [post.cooling, '#9db6cc', L('forfait d’été', 'summer allowance'), n(post.cooling, 1)]].filter(part => part[0] > 0.05)
     formula = L(`Cep : ${n(item.figures.final, 0)} kWh achetés ÷ ${n(item.area, 0)} m² × ${n(item.energy.factor, 1)}${item.energy.allowance ? `, plus un [[forfait|forfait]] de ${n(post.cooling, 1)} parce que le DH dépasse ${n(item.energy.low, 0)}` : ''}`, `Cep: ${n(item.figures.final, 0)} kWh bought ÷ ${n(item.area, 0)} m² × ${n(item.energy.factor, 1)}${item.energy.allowance ? `, plus an [[forfait|allowance]] of ${n(post.cooling, 1)} because DH exceeds ${n(item.energy.low, 0)}` : ''}`)
     marks = [[item.limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(item.limits.cepNr, 1)], [limit, L('Cep ', 'Cep ') + n(limit, 1)]]
   }

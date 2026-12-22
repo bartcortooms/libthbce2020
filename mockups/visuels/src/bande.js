@@ -2,7 +2,7 @@
 // the picture sits in the year, and a click goes there.
 import { h, tooltip } from './dom.js'
 import { L, n, signed, stamp, months, monthStart } from '../../../examples/studio/i18n.js'
-import { heat, cold, css } from '../../../examples/studio/color.js'
+import { heat, cold, css } from './couleurs.js'
 import { legal, rowOf, teintes } from './outils.js'
 
 const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16))
@@ -29,7 +29,7 @@ const kinds = {
     tip: (s, i) => L('Achète ', 'Buys ') + n(kinds.cep.read(s, i), 0) + ' Wh' }
 }
 const ramp = colour => 'linear-gradient(90deg,' + [0, 0.25, 0.5, 0.75, 1].map(t => css(colour(t))).join(',') + ')'
-const less = hex('#0f7b52'), more = hex('#9c1f6b')
+const less = hex('#4f8573'), more = hex('#8b5674')
 export const read = (figure, s, i) => kinds[figure].read(s, i)
 
 export function peakOf(figure, house, floor = 0) { let max = 1; for (let i = 0; i < 8760; i++) max = Math.max(max, kinds[figure].read(house.s, i)); return Math.max(max, floor) }
@@ -73,7 +73,7 @@ export function bande({ figure, house, before, max, delta, span, spot, onPick, o
   canvas.addEventListener('click', event => onPick(at(event)))
   canvas.addEventListener('keydown', event => { const step = { ArrowLeft: -24, ArrowRight: 24, ArrowUp: -1, ArrowDown: 1 }[event.key]; if (step) { event.preventDefault(); onPick((spot ?? 4000) + step) } })
   const totals = parMois(figure, house), was = before && parMois(figure, before)
-  const key = delta ? h('ul.cles', h('li', h('i', { style: { background: '#0f7b52' } }), L('moins qu’avant', 'less than before')), h('li', h('i', { style: { background: '#9c1f6b' } }), L('plus qu’avant', 'more than before')), h('li', L('jusqu’à ', 'up to ') + n(gap, figure === 'dh' ? 1 : 0) + ' ' + kind.unit)) : cles(figure, max)
+  const key = delta ? h('ul.cles', h('li', h('i', { style: { background: '#4f8573' } }), L('moins qu’avant', 'less than before')), h('li', h('i', { style: { background: '#8b5674' } }), L('plus qu’avant', 'more than before')), h('li', L('jusqu’à ', 'up to ') + n(gap, figure === 'dh' ? 1 : 0) + ' ' + kind.unit)) : cles(figure, max)
   const node = h('section.bande', h('div.bTete', h('h2', kind.title()), key, h('div.bActions', actions)),
     h('div.bCorps', h('div.heures', ['0 h', '6 h', '12 h', '18 h'].map((label, i) => h('span', { style: { top: 25 * i + '%' } }, L(label, label.replace(' h', ':00'))))), h('div.toile', canvas, veil, head, frame, dot)),
     h('div.mois', months().map((name, m) => {

@@ -32,17 +32,17 @@ export function energie({ narrow, f, scaleWith = [], pump, before, unit = 'kWh' 
   const cAir = start, wAir = (airHeat + airWater) * k, cGrid = cAir + wAir + (wAir > 1 ? gap : 0), wPump = (f.heat + f.ecs) * k
   const machine = cAir + (wAir > 1 ? gap / 2 : 0), inside = (f.heat + f.ecs + airHeat + airWater) * k
   const t = 9
-  band(A.a + t, cAir, A.m0, machine, wAir, '#c9def4', [L('Chaleur prise à l’air extérieur', 'Heat taken from the outside air'), airHeat + airWater])
+  band(A.a + t, cAir, A.m0, machine, wAir, '#dae5ee', [L('Chaleur prise à l’air extérieur', 'Heat taken from the outside air'), airHeat + airWater])
   band(A.a + t, cGrid, A.m0, machine + wAir, f.heat * k, teintes.chaud, [L('Électricité pour le chauffage', 'Electricity for heating'), f.heat])
   band(A.a + t, cGrid + f.heat * k, A.m0, machine + wAir + f.heat * k, f.ecs * k, teintes.eau, [L('Électricité pour l’eau chaude', 'Electricity for hot water'), f.ecs])
-  if (wAir > 0.5) block(A.a, cAir, t, wAir, '#8db7e2')
+  if (wAir > 0.5) block(A.a, cAir, t, wAir, '#9db6cc')
   block(A.a, cGrid, t, grid * k, teintes.encre)
   // Right: useful heat, then what is lost, then light and fans.
   // Over a year the difference between heat made and heat used is a loss. Within one hour it is not: the tank fills,
   // and heat the pump could not give is carried to the next hours. So an hour only shows where the heat is sent.
   const pipes = f.hourly ? 0 : Math.max(0, f.given - f.useful), lost = f.hourly ? 0 : Math.max(0, f.charge - f.water)
-  const outs = [['heat', f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chauffage des pièces', 'Heating the rooms'), f.hourly ? L('Chauffage', 'Heating') : L('Pièces', 'Rooms'), f.hourly ? f.given : f.useful, '#f7a67c'], ['pipes', L('perdu dans les tuyaux', 'lost in the pipes'), '', pipes, '#eceef1'],
-    ['water', f.hourly ? L('Mis dans le ballon', 'Put into the tank') : L('Eau chaude aux robinets', 'Hot water at the taps'), f.hourly ? L('Ballon', 'Tank') : L('Robinets', 'Taps'), f.hourly ? f.charge : f.water, '#efa3c4'], ['lost', L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'), L('Pertes', 'Losses'), lost, '#dfe3e8'],
+  const outs = [['heat', f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chauffage des pièces', 'Heating the rooms'), f.hourly ? L('Chauffage', 'Heating') : L('Pièces', 'Rooms'), f.hourly ? f.given : f.useful, '#e0b89c'], ['pipes', L('perdu dans les tuyaux', 'lost in the pipes'), '', pipes, '#eceef1'],
+    ['water', f.hourly ? L('Mis dans le ballon', 'Put into the tank') : L('Eau chaude aux robinets', 'Hot water at the taps'), f.hourly ? L('Ballon', 'Tank') : L('Robinets', 'Taps'), f.hourly ? f.charge : f.water, '#cdb3cc'], ['lost', L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'), L('Pertes', 'Losses'), lost, '#dfe3e8'],
     ['light', L('Éclairage', 'Lighting'), L('Lumière', 'Light'), f.light, teintes.lumiere], ['vent', L('Ventilation et pompes', 'Fans and pumps'), L('Ventil.', 'Fans'), f.vent, teintes.air]].filter(item => item[3] * k > (narrow ? 1 : 0.4) || ['light', 'vent'].includes(item[0]) && item[3] > 0)
   const list = outs.map(item => ({ item, w: item[3] * k, room: narrow ? Math.max(52, item[3] * k + 6) : Math.max(item[0] === 'pipes' ? 20 : 37, item[3] * k + 7), at: 0 }))
   const used = list.reduce((acc, item) => acc + item.room, 0)

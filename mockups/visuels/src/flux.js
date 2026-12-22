@@ -4,11 +4,11 @@ import { h, s, tooltip } from '../../../examples/studio/dom.js'
 import { L, n, signed } from '../../../examples/studio/i18n.js'
 import { tally, over } from '../../../examples/studio/budget.js'
 import { drawHouse, measure } from '../../../examples/studio/house3d.js'
-import { heat, css } from '../../../examples/studio/color.js'
+import { heat, css } from './couleurs.js'
 import { animate, ease, spread, teintes, text } from './outils.js'
 
 const order = { left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'], right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'storage', 'cooling'] }
-const pale = { sun: '#f8d27a', opaque: '#fbe3ad', internal: '#e3cfdf', storage: '#d5dae1', heating: teintes.chauffage, cooling: teintes.froid }
+const pale = { sun: '#ecd9a6', opaque: '#f3e8cc', internal: '#ddd5dc', storage: '#dadee3', heating: teintes.chauffage, cooling: teintes.froid }
 const names = (short, open) => ({
   sun: L('Soleil par les fenêtres', 'Sun through the windows'), opaque: L('Soleil sur murs et toit', 'Sun on walls and roof'), internal: L('Occupants et appareils', 'People and appliances'),
   heating: L('Chauffage nécessaire', 'Heating needed'), cooling: L('Froid nécessaire', 'Cooling needed'), storage: L('Masse de la maison', 'Mass of the house'),
@@ -88,7 +88,7 @@ export function flux({ narrow, onPick }) {
       spread(list, 2, across - 2)
       for (const item of list) {
         const strong = item.id === 'heating' || item.id === 'cooling'
-        const colour = pale[item.id] ?? '#bcd3ea'
+        const colour = pale[item.id] ?? '#cbd8e4'
         const c0 = item.at - item.size / 2, c1 = item.inner, w = item.size
         const [a, b] = left ? [from, mid] : [mid, to], [y0, y1] = left ? [c0, c1] : [c1, c0], m = left ? a + (b - a) * 0.5 : a + (b - a) * 0.62
         const end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`
