@@ -8,6 +8,7 @@ import { state, on, emit } from './store.js'
 import { declare, systems } from './model.js'
 import { openYears } from './weather.js'
 import { indicators, fullName, shownKeys } from './indicators.js'
+import { closedBehind } from './glazing.js'
 
 const keys = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
 
@@ -19,7 +20,7 @@ export function candidates(inputs) {
   const lower = (value, floor) => Math.max(floor, Math.round(value * 65) / 100)
   if (inputs.wall > 0.1) { const to = lower(inputs.wall, 0.08); add('wall', L('Mieux isoler les murs', 'Insulate the walls more'), 'U ' + n(inputs.wall, 2) + ' → ' + n(to, 2) + ' W/(m²·K)', { wall: to }) }
   if (inputs.roof > 0.08) { const to = lower(inputs.roof, 0.06); add('roof', L('Mieux isoler la toiture', 'Insulate the roof more'), 'U ' + n(inputs.roof, 2) + ' → ' + n(to, 2) + ' W/(m²·K)', { roof: to }) }
-  if (inputs.glass > 0.95) add('glass', L('Passer au triple vitrage', 'Switch to triple glazing'), 'Uw ' + n(inputs.glass, 2) + ' → ' + n(0.9, 1) + ' W/(m²·K)', { glass: 0.9 })
+  if (inputs.glass > 0.95) add('glass', L('Passer au triple vitrage', 'Switch to triple glazing'), 'Uw ' + n(inputs.glass, 2) + ' → ' + n(0.9, 1) + ' W/(m²·K)', { glass: 0.9, protectedU: closedBehind(inputs, 0.9) })
   if (inputs.q4 > 0.3) add('q4', L('Soigner l’étanchéité à l’air', 'Make the envelope more airtight'), 'Q4Pa-surf ' + n(inputs.q4, 2) + ' → ' + n(0.3, 1) + ' m³/(h·m²)', { q4: 0.3 })
   if (inputs.inertia < 5) add('inertia', L('Construire plus lourd', 'Build heavier'), L('classe d’inertie ', 'inertia class ') + inputs.inertia + ' → ' + Math.min(5, inputs.inertia + 2), { inertia: Math.min(5, inputs.inertia + 2) })
   if (inputs.bay > 3) add('bay', L('Réduire la grande baie', 'Make the large window smaller'), L('baie sud ', 'south window ') + n(inputs.bay, 1) + ' → ' + n(inputs.bay / 2, 1) + ' m²', { bay: Math.max(1, Math.round(inputs.bay) / 2) })

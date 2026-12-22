@@ -1,5 +1,6 @@
 // The house in words: which house the verdict is about, and what the reader has changed since the starting house.
 // A plain word always travels with the value the calculation uses.
+import { closedBehind } from './glazing.js'
 import { L, n } from './i18n.js'
 import { houses, systems } from './model.js'
 import { cityOf } from './weather.js'
@@ -75,16 +76,22 @@ function relevant(key, inputs) {
 export function changesBetween(before, after) {
   const names = labels()
   const out = []
+  // New glazing brings its closed-shutter value along: one change, unless that value was also set by hand.
+  const follows = before.glass !== after.glass && Math.abs(closedBehind(before, after.glass) - after.protectedU) < 1e-9
   for (const key of Object.keys(names)) {
+    if (key === 'protectedU' && follows) continue
     if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
     const from = reading(key, before), to = reading(key, after)
     const words = Boolean(from.name && to.name)
     const figures = [from.symbol, from.number, '→', to.number, to.unit].filter(Boolean).join(' ')
+    const closed = key === 'glass' && follows && before.protectedU !== after.protectedU && relevant('protectedU', after) &&
+      L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
     const back = key === 'example'
       // Another house brings its own equipment and window: going back restores them together.
       ? { example: before.example, system: before.system, bay: before.bay, json: before.json }
-      : { [key]: before[key] }
-    out.push({ key, label: names[key], back, text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures, detail: words ? figures : undefined })
+      : key === 'glass' ? { glass: before.glass, protectedU: follows || after.protectedU === before.protectedU ? before.protectedU : closedBehind(after, before.glass) }
+        : { [key]: before[key] }
+    out.push({ key, label: names[key], back, text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures, detail: [words && figures, closed].filter(Boolean).join(', ') || undefined })
   }
   return out
 }
