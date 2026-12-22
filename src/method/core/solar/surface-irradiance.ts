@@ -71,7 +71,8 @@ export function calculateWeatherSurfaceIrradiance(
     );
   }
 
-  const direct = directNormal * calculateWeatherIncidenceCosine(solarAngles, surface);
+  // The cosine is within [0, 1], so an hour without sun has no direct part whatever its angle.
+  const direct = directNormal === 0 ? 0 : directNormal * calculateWeatherIncidenceCosine(solarAngles, surface);
   const diffuse = (diffuseHorizontal * (1 + Math.cos(surface.tilt))) / 2;
   // Eq. (11): global horizontal input for the reflected limb uses the same
   // weather Gamma as Eq. (7), with no coordinate/time recomputation.
