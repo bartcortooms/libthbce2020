@@ -171,7 +171,7 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
     return watts(nonnegative(election.status === 'MEASURED' ? election.value : sourceValue, 'boiler.preparedPower'));
   }
   /**
-   * 🔧 DIV-010. The printed Th-BCE 2020 Eq. 1075, 1000·c5·Pn^c6·Pn, gives
+   * 🔧 DIV-010. The printed Th-BCE 2020 Eq. 1074, 1000·c5·Pn^c6·Pn, gives
    * about 25.6 kW of standby loss at 22 kW. This model therefore uses
    * Th-BCE 2012 §10.18.3 Eq. 1188 as an engineering convention.
    * Qp0 = Pn × (E + F × log10 Pn) / 100, with both powers in kW.
