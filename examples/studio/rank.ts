@@ -2,7 +2,8 @@
 // Each point is the house on screen with one setting changed and its whole year calculated again.
 import { h, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { state, go, change, draw, emit, request } from './store.ts'
+import { state, go, change, draw, emit } from './store.ts'
+import { request } from './worker.ts'
 import { phone, touch } from './screen.ts'
 import { ranked, choices, titles, signature } from './options.ts'
 import { defaults, families } from './model.ts'

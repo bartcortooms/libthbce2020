@@ -1,0 +1,199 @@
+// The annual calculation, away from the page: it lives in a worker, which holds the hourly records of one house at a
+// time, the last one it calculated. What becomes of a result on screen is decided in store.ts.
+import { isShell } from '../../dist/index.js'
+import { createWorker } from '../studio-worker-factory.ts'
+import { declare, isExpanded, siteOfDeclaration } from './model.ts'
+import { figuresOf } from './figures.ts'
+import { remember } from './results.ts'
+import { L } from './i18n.ts'
+import { openYears } from './weather.ts'
+import type { Answer, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
+import type { DesignInput, Progress } from '../../dist/index.js'
+
+/** What the page is told of a calculation, besides its result. */
+interface Listener {
+  progress: (share: number, phase: string) => void
+  failed: (message: string) => void
+  /** A file has to be chosen first: the sentence that says which. */
+  missing: (words: string) => void
+  /** The records of a day have come. */
+  day: () => void
+  /** The records of an earlier house can be asked for again. */
+  ready: () => void
+}
+let tell: Listener
+export const listen = (listener: Listener) => {
+  tell = listener
+}
+
+/** The run that the worker is busy with. A silent one only brings back the records of `target`. */
+type Job = AskedJob | { silent: true; target: Run }
+interface AskedJob extends Omit<Run, 'report' | 'curves'> {
+  silent?: undefined
+  target?: undefined
+  part: Part | undefined
+  then: (run: Run) => void
+}
+/** One of several years of a change: [the first, from 0, how many]. */
+export type Part = [done: number, total: number]
+let worker: Worker | undefined,
+  number = 0,
+  held: Run | undefined,
+  job: Job | undefined
+const days = new Map<number, HourRecord[]>(),
+  pending = new Set<number>()
+// The last few houses stay in memory, so going back to one of them is immediate.
+const recent: { name: string; run: Run }[] = []
+const nameOf = (inputs: Inputs) => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
+export const recall = (inputs: Inputs) => {
+  const name = nameOf(inputs)
+  return name && recent.find(item => item.name === name)?.run
+}
+
+function stop() {
+  worker?.terminate()
+  worker = undefined
+  held = undefined
+  days.clear()
+  pending.clear()
+}
+function fail(message: string) {
+  stop()
+  job = undefined
+  tell.failed(message)
+}
+const stages: Record<Progress['mode'], [name: string, rank: number]> = {
+  bbio: ['Th-B', 0],
+  dh: ['Th-D', 1],
+  thc: ['Th-C', 2]
+}
+function engine(): Worker {
+  if (worker) return worker
+  worker = createWorker()
+  worker.onerror = error => fail(error.message)
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+    if (data.run !== number) return
+    if (data.type === 'error') return fail(data.message)
+    if (data.type === 'progress' && !job?.silent) {
+      const [phase, rank] = stages[data.mode],
+        [done, total] = (job as AskedJob).part ?? [0, 1]
+      tell.progress(
+        (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total,
+        phase
+      )
+    }
+    if (data.type === 'result') {
+      // Only a run that was asked for brings a result.
+      const { silent, then, target, ...made } = job as AskedJob
+      job = undefined
+      if (silent) held = target
+      else {
+        held = { ...made, shell: data.shell, report: data.report, curves: data.curves }
+        const name = nameOf(held.inputs)
+        if (name) {
+          recent.unshift({ name, run: held })
+          recent.length = Math.min(recent.length, 6)
+        }
+        remember(held.inputs, figuresOf(held.report), held.files)
+      }
+      days.clear()
+      pending.clear()
+      if (silent) return tell.ready()
+      then(held!)
+    }
+    if (data.type === 'day') {
+      pending.delete(data.day)
+      days.set(data.day, data.rows)
+      tell.day()
+    }
+  }
+  return worker
+}
+
+/** Stops the year being calculated. */
+export function halt() {
+  number++
+  if (job) {
+    job = undefined
+    stop()
+  }
+}
+
+const climateFile = async (file: File) => ({
+  csv: await file.text(),
+  id: file.name,
+  source: 'Local CSV · ' + file.name
+})
+/** The request for one annual run, or a sentence that says which file is missing. */
+export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
+  const house = declare(inputs),
+    shell = isShell(house as DesignInput) || isExpanded(house)
+  if (inputs.climate === 'csv') {
+    if (!files.bc || (!shell && !files.d))
+      return {
+        missing: shell
+          ? L(
+              'Choisissez le fichier météo Th-BC de votre zone pour lancer le calcul.',
+              'Choose the Th-BC weather file of your zone to run the calculation.'
+            )
+          : L(
+              'Choisissez les fichiers météo Th-BC et Th-D de votre zone pour lancer le calcul.',
+              'Choose both the Th-BC and Th-D weather files of your zone to run the calculation.'
+            )
+      }
+    const thBC = await climateFile(files.bc)
+    return {
+      house,
+      shell,
+      weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) }
+    }
+  }
+  const site = siteOfDeclaration(house),
+    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future)
+  return {
+    house,
+    shell,
+    weather: shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD }
+  }
+}
+
+/** Calculates a year. `then` gets it, unless another calculation was asked for in the meantime. */
+export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: Run) => void, part?: Part) {
+  halt()
+  const mine = number
+  try {
+    const { house, shell, weather, missing } = await request(inputs, files)
+    if (mine !== number) return
+    if (missing) return tell.missing(missing)
+    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, part, then }
+    held = undefined
+    days.clear()
+    pending.clear()
+    engine().postMessage({ type: 'run', run: mine, house, ...weather })
+  } catch (error) {
+    if (mine === number) fail((error as Error).message)
+  }
+}
+
+// ---- The full record of one hour, fetched by day
+export const recordAt = (run: Run | undefined, hour: number) =>
+  held && held === run ? days.get(Math.floor(hour / 24))?.[hour % 24] : undefined
+export function fetchDay(run: Run, day: number) {
+  if (job) return
+  if (held !== run) return hold(run)
+  if (days.has(day) || pending.has(day)) return
+  pending.add(day)
+  engine().postMessage({ type: 'day', day, run: number })
+}
+/** Another house was calculated since: this one runs again, unseen, for the sake of its records. */
+async function hold(run: Run) {
+  const mine = ++number
+  try {
+    const { house, weather } = await request(run.inputs, run.files)
+    if (mine !== number) return
+    job = { silent: true, target: run }
+    engine().postMessage({ type: 'run', run: mine, house, ...weather })
+  } catch (error) {
+    if (mine === number) fail((error as Error).message)
+  }
+}

@@ -1,33 +1,24 @@
 // One place for the state of the page: the house, its calculated year, the house it is compared with, and what is
-// on screen. The annual calculation lives in a worker. Everything on screen is drawn from here after each change.
-import { isShell } from '../../dist/index.js'
-import { createWorker } from '../studio-worker-factory.ts'
-import { declare, defaults, isExpanded, siteOfDeclaration } from './model.ts'
+// on screen. The year itself is calculated in worker.ts. Everything on screen is drawn from here after each change.
+import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
-import { figuresOf } from './figures.ts'
-import { remember } from './results.ts'
-import { L } from './i18n.ts'
-import { openYears } from './weather.ts'
 import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
+import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
+import type { Part } from './worker.ts'
 import type {
-  Answer,
   AskedQuestion,
   Guess,
-  HourRecord,
   Inputs,
   Kept,
   Pair,
   Patch,
-  Request,
   Run,
   Setting,
-  Site,
   State,
   View,
   WeatherFiles
 } from './types.ts'
-import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
 export const opening: Readonly<View> = Object.freeze({
@@ -79,167 +70,42 @@ export const reference = () =>
   state.before && state.run && state.before !== state.run && state.side !== 'before' ? state.before : undefined
 export const changes = () => (state.before ? changesBetween(state.before.inputs, state.inputs) : [])
 
-// ---- The worker. It holds the hourly records of one house at a time, the last one it calculated.
-/** The run that the worker is busy with. A silent one only brings back the records of `target`. */
-type Job = AskedJob | { silent: true; target: Run }
-interface AskedJob extends Omit<Run, 'report' | 'curves'> {
-  silent?: undefined
-  target?: undefined
-  part: Part | undefined
-  then: (run: Run) => void
-}
-/** One of several years of a change: [the first, from 0, how many]. */
-type Part = [done: number, total: number]
-let worker: Worker | undefined,
-  number = 0,
-  held: Run | undefined,
-  job: Job | undefined,
-  waiting = false
-const days = new Map<number, HourRecord[]>(),
-  pending = new Set<number>()
-// The last few houses stay in memory, so going back to one of them is immediate.
-const recent: { name: string; run: Run }[] = []
-const nameOf = (inputs: Inputs) => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
-const recall = (inputs: Inputs) => {
-  const name = nameOf(inputs)
-  return name && recent.find(item => item.name === name)?.run
-}
-
-function stop() {
-  worker?.terminate()
-  worker = undefined
-  held = undefined
-  days.clear()
-  pending.clear()
-}
-function fail(message: string) {
-  stop()
-  state.busy = false
-  state.error = plain(message, state.inputs.climate === 'csv')
-  job = undefined
-  if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'ask' }
-  draw()
-}
-const stages: Record<Progress['mode'], [name: string, rank: number]> = {
-  bbio: ['Th-B', 0],
-  dh: ['Th-D', 1],
-  thc: ['Th-C', 2]
-}
-function engine(): Worker {
-  if (worker) return worker
-  worker = createWorker()
-  worker.onerror = error => fail(error.message)
-  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-    if (data.run !== number) return
-    if (data.type === 'error') return fail(data.message)
-    if (data.type === 'progress' && !job?.silent) {
-      const [phase, rank] = stages[data.mode],
-        [done, total] = (job as AskedJob).part ?? [0, 1]
-      state.progress =
-        (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total
-      state.phase = phase
-      emit('progress')
-    }
-    if (data.type === 'result') {
-      // Only a run that was asked for brings a result.
-      const { silent, then, target, ...made } = job as AskedJob
-      job = undefined
-      if (silent) held = target
-      else {
-        held = { ...made, shell: data.shell, report: data.report, curves: data.curves }
-        const name = nameOf(held.inputs)
-        if (name) {
-          recent.unshift({ name, run: held })
-          recent.length = Math.min(recent.length, 6)
-        }
-        remember(held.inputs, figuresOf(held.report), held.files)
-      }
-      days.clear()
-      pending.clear()
-      if (silent) {
-        needDay()
-        return emit('day')
-      }
-      then(held!)
-    }
-    if (data.type === 'day') {
-      pending.delete(data.day)
-      days.set(data.day, data.rows)
-      emit('day')
-    }
+// ---- The year of the house on screen
+/** Something was changed while the very first year was being calculated. */
+let waiting = false
+listen({
+  progress(share, phase) {
+    Object.assign(state, { progress: share, phase })
+    emit('progress')
+  },
+  failed(message) {
+    state.busy = false
+    state.error = plain(message, state.inputs.climate === 'csv')
+    if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'ask' }
+    draw()
+  },
+  missing(words) {
+    state.busy = false
+    state.notice = words
+    draw()
+  },
+  day: () => emit('day'),
+  ready() {
+    needDay()
+    emit('day')
   }
-  return worker
-}
-
-const climateFile = async (file: File) => ({
-  csv: await file.text(),
-  id: file.name,
-  source: 'Local CSV · ' + file.name
 })
-/** The request for one annual run, or a sentence that says which file is missing. */
-export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
-  const house = declare(inputs),
-    shell = isShell(house as DesignInput) || isExpanded(house)
-  if (inputs.climate === 'csv') {
-    if (!files.bc || (!shell && !files.d))
-      return {
-        missing: shell
-          ? L(
-              'Choisissez le fichier météo Th-BC de votre zone pour lancer le calcul.',
-              'Choose the Th-BC weather file of your zone to run the calculation.'
-            )
-          : L(
-              'Choisissez les fichiers météo Th-BC et Th-D de votre zone pour lancer le calcul.',
-              'Choose both the Th-BC and Th-D weather files of your zone to run the calculation.'
-            )
-      }
-    const thBC = await climateFile(files.bc)
-    return {
-      house,
-      shell,
-      weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) }
-    }
-  }
-  const site = siteOfDeclaration(house),
-    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future)
-  return {
-    house,
-    shell,
-    weather: shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD }
-  }
-}
-
-async function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
-  const files = state.files,
-    mine = ++number
-  const known = recall(inputs)
-  if (job) {
-    job = undefined
-    stop()
-  }
+function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
+  halt()
   state.error = state.notice = ''
+  const known = recall(inputs)
   if (known) {
     state.busy = false
     return then(known)
   }
   Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, phase: '' })
   draw()
-  try {
-    const { house, shell, weather, missing } = await request(inputs, files)
-    if (mine !== number) return
-    if (missing) {
-      state.busy = false
-      state.notice = missing
-      return draw()
-    }
-    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, part, then }
-    held = undefined
-    days.clear()
-    pending.clear()
-    engine().postMessage({ type: 'run', run: mine, house, ...weather })
-  } catch (error) {
-    if (mine === number) fail((error as Error).message)
-  }
+  return compute(inputs, state.files, then, part)
 }
 
 function land(run: Run) {
@@ -247,7 +113,6 @@ function land(run: Run) {
   state.run = run
   if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'done' }
   if (waiting) {
-    // Something was changed while the very first year was being calculated.
     waiting = false
     state.before = run
     return launch()
@@ -272,15 +137,6 @@ function settle() {
   draw()
 }
 const launch = () => calculate(state.inputs, land)
-/** Stops the year being calculated. */
-function halt() {
-  number++
-  if (job) {
-    job = undefined
-    stop()
-  }
-}
-
 // ---- A question: one change to the house on screen, a guess, then the year
 const snapshot = (): Kept => {
   const { inputs, files, run, before, aside } = state
@@ -456,28 +312,10 @@ export function go(patch: Partial<View>) {
 
 // ---- The full record of one hour, fetched by day when something on screen asks for it.
 let wanted = false
-export const observation = (hour = state.hour) =>
-  held && held === shown() ? days.get(Math.floor(hour! / 24))?.[hour! % 24] : undefined
+export const observation = (hour = state.hour) => recordAt(shown(), hour!)
 function needDay() {
   const run = shown()
-  if (!wanted || state.hour === undefined || !run || state.busy || job) return
-  const day = Math.floor(state.hour / 24)
-  if (held !== run) return hold(run)
-  if (days.has(day) || pending.has(day)) return
-  pending.add(day)
-  engine().postMessage({ type: 'day', day, run: number })
-}
-/** Another house was calculated since: this one runs again, unseen, for the sake of its records. */
-async function hold(run: Run) {
-  const mine = ++number
-  try {
-    const { house, weather } = await request(run.inputs, run.files)
-    if (mine !== number) return
-    job = { silent: true, target: run }
-    engine().postMessage({ type: 'run', run: mine, house, ...weather })
-  } catch (error) {
-    if (mine === number) fail((error as Error).message)
-  }
+  if (wanted && state.hour !== undefined && run && !state.busy) fetchDay(run, Math.floor(state.hour / 24))
 }
 /** Whether the open details need the full record of the hour. */
 export function wantRecord(value: boolean) {
