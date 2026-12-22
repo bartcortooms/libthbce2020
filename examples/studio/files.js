@@ -8,6 +8,9 @@ import { exportNotes, openStudy, writeStudy } from './rsee.js'
 import { plain } from './messages.js'
 import { readStudy, readLink, linkOf, snapshot, shareable, maxBytes } from './studies.js'
 
+/** Where the page is published, for a link made from a copy on disk. */
+const online = 'https://bartcortooms.github.io/libthbce2020/'
+
 function restore(name, study, files = {}) {
   setLanguage(study.language)
   Object.assign(state, {
@@ -280,7 +283,7 @@ export function filesSheet() {
       )
     )
   )
-  // A file address holds a private local path: opened from disk, the page copies only the part after it.
+  // A file address holds a private local path: opened from disk, the page links to its online version instead.
   const local = location.protocol === 'file:',
     linkable = shareable(state.inputs) && (!state.before || shareable(state.before.inputs))
   const link = h('textarea', {
@@ -290,7 +293,7 @@ export function filesSheet() {
     'aria-label': L('Lien de partage', 'Study link')
   })
   const share = attempt(async () => {
-    link.value = (local ? '' : location.origin + location.pathname) + linkOf()
+    link.value = (local ? online : location.origin + location.pathname) + linkOf()
     link.hidden = false
     try {
       await navigator.clipboard.writeText(link.value)
@@ -301,8 +304,8 @@ export function filesSheet() {
     say(
       local
         ? L(
-            'Copié. Ajoutez ce texte à la fin de l’adresse de l’atelier, puis rechargez la page.',
-            'Copied. Append this text to the address of the studio, then reload the page.'
+            'Lien copié. Il ouvre la version en ligne de l’Atelier.',
+            'Link copied. It opens the online version of the Atelier.'
           )
         : L('Lien copié.', 'Link copied.')
     )
@@ -483,4 +486,25 @@ export function jsonSheet() {
       h('button.primary', { type: 'button', onclick: use }, L('Calculer cette maison', 'Calculate this house'))
     ]
   }
+}
+
+/** A file dropped anywhere on the page opens as one dropped in the sheet. Uncaught, the browser would replace the page. */
+export function catchDrops() {
+  const holdsFiles = event => event.dataTransfer?.types.includes('Files')
+  document.addEventListener('dragover', event => {
+    if (holdsFiles(event)) event.preventDefault()
+  })
+  document.addEventListener('drop', event => {
+    if (event.defaultPrevented || !holdsFiles(event)) return
+    event.preventDefault()
+    const { files } = event.dataTransfer
+    go({ sheet: 'files' })
+    // The sheet is drawn with the rest of the page, after this event.
+    setTimeout(() => {
+      const input = document.getElementById('open-file')
+      if (!input) return
+      input.files = files
+      input.dispatchEvent(new Event('change'))
+    })
+  })
 }

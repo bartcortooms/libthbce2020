@@ -14,7 +14,7 @@ import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/w
 import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.js'
-import { writeStudy } from '../examples/studio/rsee.js'
+import { statement, writeStudy } from '../examples/studio/rsee.js'
 import { heaviest, byFamily, rows } from '../examples/studio/rank.js'
 import { remember } from '../examples/studio/results.js'
 import { annual } from '../examples/studio/energy.js'
@@ -399,6 +399,23 @@ describe('Atelier palette', () => {
     expect(found).toEqual([])
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'), named = [...css.matchAll(/var\(--([\w-]+)\)/g)].map(match => match[1]).filter(name => !['ui', 'text', 'element-colour'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
+  })
+})
+
+describe('What an opened study can be compared for', () => {
+  it('never says that the visitor’s own weather file is the conventional year', () => {
+    const words = (complete, own) => ['fr', 'en'].map(code => {
+      vi.stubGlobal('document', { documentElement: {} })
+      try { setLanguage(code); return statement({ verdict: { complete, differences: complete ? [] : [{}, {}], weather: { climateZone: 'H1c' } } }, own) } finally { setLanguage('fr'); vi.unstubAllGlobals() }
+    })
+    for (const complete of [true, false]) {
+      const [fr, en] = words(complete, 'mine.csv')
+      expect(fr).toContain('votre fichier mine.csv. Si c’est bien l’année conventionnelle de la zone H1c')
+      expect(en).toContain('your file mine.csv. If it is the conventional year of zone H1c')
+      const [sans, without] = words(complete)
+      expect(sans).toContain('ne sont pas comparables')
+      expect(without).toContain('are not comparable')
+    }
   })
 })
 

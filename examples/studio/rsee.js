@@ -234,44 +234,54 @@ function reportBox() {
   ]
 }
 
-/** One statement of what the two columns can be compared for, weather included. */
-function statement(report, conventional) {
+/**
+ * One statement of what the two columns can be compared for, weather included. Nothing in a weather file says which
+ * zone or year it is, so with the visitor's own file (`own`, its name) the statement stays conditional.
+ */
+export function statement(report, own) {
   const { verdict } = report,
     count = verdict.differences.length,
     zone = verdict.weather.climateZone
-  const weather = L(
-    `Les deux colonnes ne sont pas comparables : ce calcul n’utilise pas l’année météo conventionnelle de la zone ${zone}, avec laquelle le fichier a été calculé. Chargez le fichier Th-BC de cette zone pour comparer. `,
-    `The two columns are not comparable: this run does not use the conventional weather year of zone ${zone}, with which the file was computed. Load the Th-BC file of that zone to compare. `
-  )
-  if (verdict.complete) {
-    return conventional
+  const read = verdict.complete
+    ? L(
+        'Toutes les données de ce fichier qui entrent dans le calcul Th-B ont été lues. ',
+        'Every input of this file which enters the Th-B calculation was read. '
+      )
+    : ''
+  const weather = own
+    ? L(
+        `Ici, la météo est votre fichier ${own}. Si c’est bien l’année conventionnelle de la zone ${zone}, `,
+        `Here the weather is your file ${own}. If it is the conventional year of zone ${zone}, `
+      )
+    : L(
+        `Les deux colonnes ne sont pas comparables : ce calcul n’utilise pas l’année météo conventionnelle de la zone ${zone}, avec laquelle une étude RE2020 est calculée. Chargez le fichier Th-BC de cette zone pour comparer. Avec elle, `,
+        `The two columns are not comparable: this run does not use the conventional weather year of zone ${zone}, with which an RE2020 study is computed. Load the Th-BC file of that zone to compare. With it, `
+      )
+  if (verdict.complete)
+    return (
+      read +
+      weather +
+      L(
+        'un écart avec les résultats du fichier est un écart entre les deux calculs.',
+        'a difference from the file’s results is a difference between the two calculations.'
+      )
+    )
+  return (
+    weather +
+    L(
+      'un écart avec les résultats du fichier reste attendu. ',
+      'a difference from the file’s results is still expected. '
+    ) +
+    (count > 1
       ? L(
-          'Toutes les données de ce fichier qui entrent dans le calcul Th-B ont été lues, et ce calcul utilise l’année météo conventionnelle : un écart avec les résultats du fichier est un écart entre les deux calculs.',
-          'Every input of this file which enters the Th-B calculation was read, and this run uses the conventional weather year: a difference from the file’s results is a difference between the two calculations.'
-        )
-      : weather +
-          L(
-            'Toutes les données du fichier qui entrent dans le calcul Th-B ont été lues : avec cette année, un écart serait un écart entre les deux calculs.',
-            'Every input of the file which enters the Th-B calculation was read: with that year, a difference would be a difference between the two calculations.'
-          )
-  }
-  const things =
-    count > 1
-      ? L(
-          `${count} éléments de ce fichier ne sont pas calculés comme le fait le moteur du fichier`,
-          `${count} things in this file are not computed as the file’s engine computes them`
+          `${count} éléments de ce fichier ne sont pas calculés comme le fait le moteur du fichier :`,
+          `${count} things in this file are not computed as the file’s engine computes them:`
         )
       : L(
-          'Un élément de ce fichier n’est pas calculé comme le fait le moteur du fichier',
-          'One thing in this file is not computed as the file’s engine computes it'
-        )
-  return conventional
-    ? L(
-        `Un écart avec les résultats du fichier est attendu, même avec l’année météo conventionnelle que ce calcul utilise. ${things} :`,
-        `A difference from the file’s results is expected, even with the conventional weather year this run uses. ${things}:`
-      )
-    : weather +
-        L(`Même avec elle, un écart est attendu. ${things} :`, `Even with it, a difference is expected. ${things}:`)
+          'Un élément de ce fichier n’est pas calculé comme le fait le moteur du fichier :',
+          'One thing in this file is not computed as the file’s engine computes it:'
+        ))
+  )
 }
 
 const difference = (item, report, building) => {
@@ -288,6 +298,9 @@ const difference = (item, report, building) => {
 
 /** Whether the house on screen is still the one read from the file. */
 const isStudy = inputs => Boolean(study) && inputs.example === 'custom' && inputs.json === study.json
+
+/** What the study itself says of its Bbio, while its house is on screen. */
+export const ofStudy = inputs => (isStudy(inputs) ? (study.last.report.fileResults ?? {}) : undefined)
 
 /** "The file says X, this calculation gives Y", once the imported house has been calculated. */
 function comparison() {
@@ -350,7 +363,8 @@ function comparison() {
         )
   ]
 }
-const conventional = () => state.inputs.climate === 'csv'
+/** The name of the visitor's own weather file, when that is what the house on screen is calculated with. */
+const ownWeather = () => (state.inputs.climate === 'csv' ? (state.files.bc?.name ?? 'Th-BC') : undefined)
 
 // Found by matching a daylight figure printed in real files: see docs/rsee.md. Never applied unasked.
 const suggestion = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
@@ -529,11 +543,14 @@ export function importedBox() {
     'div.imported',
     h('h3', L('Le fichier et ce calcul', 'The file and this calculation')),
     comparison(),
-    study.last.report.fileResults && !(conventional() && study.last.report.verdict.complete)
+    study.last.report.fileResults
       ? h(
           'p.note',
-          conventional()
-            ? L('Un écart est attendu.', 'A difference is expected.')
+          ownWeather()
+            ? L(
+                `Comparables seulement si votre fichier météo est l’année conventionnelle de la zone ${study.last.report.verdict.weather.climateZone}.`,
+                `Comparable only if your weather file is the conventional year of zone ${study.last.report.verdict.weather.climateZone}.`
+              )
             : L(
                 'Pas comparables : l’année météo n’est pas la même.',
                 'Not comparable: the weather year is not the same.'
@@ -603,7 +620,7 @@ export function studySheet() {
         status,
         h('h3', L('Le fichier et ce calcul', 'The file and this calculation')),
         figures,
-        report.fileResults ? h('p.rseeStatement', statement(report, conventional())) : null,
+        report.fileResults ? h('p.rseeStatement', statement(report, ownWeather())) : null,
         report.fileResults && verdict.differences.length
           ? h(
               'ul.rseeDifferences',
