@@ -3,7 +3,7 @@ import { distancesToMaxima } from '../../dist/index.js'
 import { L } from './i18n.js'
 
 export const mains = ['bbio', 'dh', 'cep']
-export const allFigures = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
+const allFigures = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
 export const digits = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
 
 export const names = () => {

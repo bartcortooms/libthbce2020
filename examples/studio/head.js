@@ -75,12 +75,12 @@ function miniature() {
 export function renderTabs() {
   const item = current(), run = shown(), before = reference() && figuresOf(reference().report), meta = names(), order = [...mains, 'what']
   const tab = (key, ...inside) => h('button#tab-' + key + '.tab', { type: 'button', role: 'tab', class: key === 'what' ? 'what' : '', 'aria-selected': String(state.fig === key), 'aria-controls': 'stage', tabindex: state.fig === key ? 0 : -1,
-    onclick: () => { go(key === 'what' ? { fig: key, rank: state.fig === 'what' ? state.rank : state.fig } : { fig: key }); if (matchMedia('(max-width: 760px)').matches) el('tabs').scrollIntoView({ block: 'start' }) },
+    onclick: () => { go(key === 'what' ? { fig: key, rank: state.fig === 'what' ? state.rank : state.fig } : { fig: key }); if (matchMedia('(max-width: 1180px)').matches) el('tabs').scrollIntoView({ block: 'start' }) },
     onkeydown: event => { const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (!by) return; event.preventDefault(); const next = order[(order.indexOf(key) + by + order.length) % order.length]; el('tab-' + next).click(); el('tab-' + next).focus() } }, inside)
   fill(el('tabs'), mains.map(key => {
     const { name, short, unit } = meta[key], value = item?.values[key], delta = before && value !== undefined && before.values[key] !== undefined ? visible(key, value - before.values[key]) : 0
     const label = h('span.tabName', name, h('small', short))
     if (value === undefined) return tab(key, label, h('span.standing', item || run ? L('Pas calculé pour cette maison', 'Not calculated for this house') : '…'))
-    return tab(key, label, h('span.tabValue', h('b#value-' + key, n(value, digits[key])), delta ? h('em', { title: L('écart avec la maison de départ, en ', 'change from the starting house, in ') + unit }, signed(delta, digits[key])) : null), gauge(key, item, before), standing(key, item))
+    return tab(key, label, h('span.tabValue', h('b#value-' + key, n(value, digits[key])), delta ? h('em', { title: L('écart avec la maison de départ, en ', 'change from the starting house, in ') + unit }, signed(delta, Math.abs(delta) >= 100 ? 0 : digits[key])) : null), gauge(key, item, before), standing(key, item))
   }), tab('what', h('span.tabName', L('Ce qui compte le plus', 'What matters most')), miniature()))
 }

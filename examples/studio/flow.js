@@ -11,7 +11,7 @@ import { animate, ease, spread, text } from './tools.js'
 
 const order = { left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'], right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'sun', 'internal', 'storage', 'cooling'] }
 const tones = { sun: 'flow-sun', opaque: 'flow-opaque', internal: 'flow-people', storage: 'flow-mass', heating: 'heating', cooling: 'cooling' }
-export const pathNames = (short, open) => ({
+const pathNames = (short, open) => ({
   sun: L('Soleil par les fenêtres', 'Sun through the windows'), opaque: L('Soleil sur murs et toit', 'Sun on walls and roof'), internal: L('Occupants et appareils', 'People and appliances'),
   heating: L('Chauffage nécessaire', 'Heating needed'), cooling: L('Froid nécessaire', 'Cooling needed'), storage: L('Masse de la maison', 'Mass of the house'),
   air: open ? L('Air et fenêtres ouvertes', 'Air and open windows') : L('Air renouvelé', 'Air renewal'), walls: L('Murs', 'Walls'), roof: L('Toit ou plafond', 'Roof or ceiling'), floor: L('Sol', 'Floor'),

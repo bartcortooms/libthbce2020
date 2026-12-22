@@ -43,7 +43,7 @@ function experiment() {
     const view = { ...target, jump: undefined }
     return h('section.trial.done', h('h2', test.title),
       h('div.answer', h('div.rule', { 'aria-hidden': 'true' }, h('i.value', { class: max !== undefined && value > max ? 'over' : max === undefined ? 'plain' : '', style: { width: at(value) } }), max === undefined ? null : h('i.limit', { style: { left: at(max) } }), h('span.start', { style: { left: at(from) } }), guess === undefined ? null : h('span.guess', { style: { left: at(guess) } })),
-        h('p', guess === undefined ? '' : [h('span.yours', L('Vous aviez dit ', 'You said ')), h('b', n(guess, d)), '. '], meta.short[0].toUpperCase() + meta.short.slice(1) + L(' calculé : ', ' calculated: '), h('b', n(value, d) + ' ' + meta.unit), L(', au lieu de ', ', instead of ') + n(from, d) + '.')),
+        h('p', guess === undefined ? '' : [h('span.yours', L('Vous aviez dit ', 'You said ')), h('b', n(guess, d)), '. '], meta.short[0].toUpperCase() + meta.short.slice(1) + (metric === 'finalEnergy' ? L(' calculée : ', ' calculated: ') : L(' calculé : ', ' calculated: ')), h('b', n(value, d) + ' ' + meta.unit), n(from, d) === n(value, d) ? L(', comme avant.', ', as before.') : L(', au lieu de ', ', instead of ') + n(from, d) + '.')),
       h('p.why', explain(test, before, run)),
       there ? null : h('button.primary', { type: 'button', onclick: () => { go({ side: 'after', layer: '', sheet: '', ...view, hour: jump === undefined ? undefined : jumps(before, view.fig).at(jump === 'last' ? -1 : 0)[1] }) } }, test.look[0]),
       h('button.link.block', { type: 'button', onclick: takeBack }, state.aside ? L('Revenir à ma maison', 'Back to my house') : L('Revenir à la maison d’exemple', 'Back to the example house')), all)
@@ -62,15 +62,14 @@ function experiment() {
 // ---- The house: every setting with its value, then one setting with its choices
 function row(key, names, inputs) {
   const [words, value] = wordsFor(key, inputs), was = reference()?.inputs ?? state.before?.inputs, changed = was && JSON.stringify(wordsFor(key, was)) !== JSON.stringify([words, value])
-  return h('button.setting', { type: 'button', 'data-key': 'set-' + key, class: changed ? 'changed' : '', onclick: () => go({ panel: key }) }, h('span', shorts()[key] ?? names[key]), h('b', words), h('small', key === 'system' ? '' : value))
+  return h('button.setting', { type: 'button', 'data-key': 'set-' + key, class: changed ? 'changed' : '', onclick: () => go({ panel: key }) }, h('span', shorts()[key] ?? names[key]), h('b', words), h('small', key === 'system' ? '' : key === 'future' ? value.split(', ')[0] : value))
 }
 function house() {
   const { inputs } = state, names = titles(inputs), custom = inputs.example === 'custom'
   return h('section.house', h('h2', L('La maison', 'The house')), h('p', custom ? L('Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.', 'This house comes from a declaration: its values are changed in the text.') : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')),
     custom ? [importedBox(), h('button.second', { type: 'button', onclick: () => go({ sheet: 'json' }) }, L('Voir et modifier la déclaration', 'See and edit the declaration'))] : null,
     inputs.climate === 'csv' ? h('p.fileNote', L('Météo : vos fichiers. ', 'Weather: your files. '), h('button.link', { type: 'button', onclick: () => change({ climate: 'open' }) }, L('Reprendre la météo fournie', 'Use the bundled weather again'))) : null,
-    groups(inputs).map(([title, list]) => h('div', h('h3', title), list.map(key => row(key, names, inputs)))),
-    custom ? row('example', names, inputs) : null)
+    groups(inputs).map(([title, list]) => h('div', h('h3', title), list.map(key => row(key, names, inputs)))))
 }
 function panel(key) {
   const { inputs, files } = state, name = titles(inputs)[key], list = choices(key, inputs), shown = ['example', 'filing'].includes(key) ? [] : mains

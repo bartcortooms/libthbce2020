@@ -52,7 +52,7 @@ export const monthNames = () => lang === 'fr'
 
 const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 export const monthStart = month => monthDays.slice(0, month).reduce((a, b) => a + b, 0) * 24
-export function monthOf(hour) {
+function monthOf(hour) {
   let month = 0
   while (month < 11 && hour >= monthStart(month + 1)) month++
   return month
@@ -103,7 +103,7 @@ export function rich(text) {
 export const p = (fr, en, cls) => h('p' + (cls ? '.' + cls : ''), rich(L(fr, en)))
 
 /** a_b becomes a subscript and a^b a superscript. Input is always authored text, never user data. */
-export function math(text) {
+function math(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/_\(([^)]+)\)|_([A-Za-z0-9,]+)/g, (_, a, b) => '<sub>' + (a ?? b) + '</sub>')
     .replace(/\^\(([^)]+)\)|\^([A-Za-z0-9−-]+)/g, (_, a, b) => '<sup>' + (a ?? b) + '</sup>')

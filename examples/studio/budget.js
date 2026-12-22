@@ -37,7 +37,7 @@ export function tally(budget, months) {
 }
 
 /** A readable name for a declared part. Identifiers of the declaration never reach the page as such. */
-export function partName(id) {
+function partName(id) {
   const words = { south: L('sud', 'south'), east: L('est', 'east'), north: L('nord', 'north'), west: L('ouest', 'west'),
     'return-north': L('retour nord', 'north return'), 'return-east': L('retour est', 'east return'),
     slab: L('dalle sur terre-plein', 'ground slab'), floor: L('plancher bas', 'ground floor'), 'flat-roof': L('toit terrasse', 'flat roof'),

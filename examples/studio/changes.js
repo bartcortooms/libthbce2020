@@ -111,7 +111,8 @@ export function caveats(reference, run) {
     else if (/^Reference surfaces/.test(note)) out.push(L('Les surfaces de référence diffèrent : comparez aussi les kWh totaux, pas seulement les valeurs par m².', 'Reference floor areas differ: compare total kWh too, not only values per m².'))
     else if (profiles) out.push(L(`Les profils DH diffèrent (${profiles[1]} et ${profiles[2]}), ce qui peut aussi changer l’énergie primaire.`, `DH profiles differ (${profiles[1]} and ${profiles[2]}), which can also change primary energy.`))
     else if (/^Primary energy editions/.test(note)) out.push(L('Les coefficients d’énergie primaire ne sont pas de la même édition.', 'The primary energy factors are not from the same edition.'))
-    else if (!/^(Weather|Th-|Sites)/.test(note)) out.push(note)
+    // A figure that one of the two runs lacks says so in its own tab.
+    else if (!/^(Weather|Th-|Sites)|was not computed in both runs/.test(note)) out.push(note)
   }
   return out
 }

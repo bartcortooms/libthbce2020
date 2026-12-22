@@ -71,13 +71,13 @@ function again(name, study) {
 function weatherForm() {
   const files = { ...state.files }
   let both = true, place = ''
-  try { both = needsBoth(state.inputs); place = siteText(siteOfDeclaration(declare(state.inputs))) } catch { /* the page already says why this house is not calculated */ }
+  try { both = needsBoth(state.inputs); const site = siteOfDeclaration(declare(state.inputs)); if (site?.zone) place = siteText(site) } catch { /* the page already says why this house is not calculated */ }
   const button = h('button.primary', { type: 'submit', disabled: true }, L('Calculer avec ces fichiers', 'Calculate with these files'))
   const ready = () => { button.disabled = !files.bc || both && !files.d }
   const pick = (key, label) => h('div', picker(label, file => { files[key] = file; ready() }), files[key] ? h('small', files[key].name) : null)
   ready()
   return h('form.weatherForm', { onsubmit: event => { event.preventDefault(); go({ sheet: '' }); useFiles(files) } },
-    h('p', L('Deux années de 8 760 heures, en .csv, pour le lieu de cette maison : ', 'Two years of 8,760 hours, as .csv, for the place of this house: ') + place + '. ' + L('Ces fichiers restent sur votre appareil.', 'These files stay on your device.')),
+    h('p', L('Deux années de 8 760 heures, en .csv, pour le lieu de cette maison', 'Two years of 8,760 hours, as .csv, for the place of this house') + (place && L(' : ', ': ') + place) + '. ' + L('Ces fichiers restent sur votre appareil.', 'These files stay on your device.')),
     pick('bc', L('Année Th-BC : besoins et consommations', 'Th-BC year: needs and consumption')), both ? pick('d', L('Année Th-D : confort d’été', 'Th-D year: summer comfort')) : null, button)
 }
 
@@ -112,8 +112,13 @@ export function filesSheet() {
     say(local ? L('Copié. Ajoutez ce texte à la fin de l’adresse de l’atelier, puis rechargez la page.', 'Copied. Append this text to the address of the studio, then reload the page.') : L('Lien copié.', 'Link copied.'))
   })
   const row = (title, note, label, act, off) => h('li', h('div', h('b', title), h('small', note)), h('button.second', { type: 'button', disabled: off, 'aria-label': label + ' · ' + title, onclick: act }, label))
-  const run = shown(), record = state.near === 2 ? observation() : undefined, save = L('Enregistrer', 'Save'), done = Boolean(run) && !state.busy
-  return { body: [h('h3', L('Ouvrir', 'Open')), zone, status, more,
+  // The full record of an hour can still be on its way when the sheet opens.
+  const record = () => state.near === 2 ? observation() : undefined, hourName = L('L’heure choisie', 'The selected hour')
+  const run = shown(), save = L('Enregistrer', 'Save'), done = Boolean(run) && !state.busy
+  const hourLine = () => row(hourName, record() ? '.json' : state.near === 2 ? L('en préparation…', 'being prepared…') : L('ouvrez d’abord une image à « Une heure »', 'first open a picture at “One hour”'), save, saved(() => download('utc-hour-' + state.hour, { study: run.report.id, climate: run.report.climate, ...record() })), !record())
+  let hourRow = hourLine()
+  const update = () => { const next = hourLine(); hourRow.replaceWith(next); hourRow = next }
+  const body = [h('h3', L('Ouvrir', 'Open')), zone, status, more,
     h('ul.actions', row(L('Vos fichiers météo', 'Your weather files'), state.inputs.climate === 'csv' ? L('en service', 'in use') : L('à la place de la météo fournie', 'in place of the bundled weather'), L('Choisir', 'Choose'), showWeather),
       row(L('La déclaration de cette maison', 'The declaration of this house'), L('tout ce que le calcul sait d’elle, en texte modifiable', 'everything the calculation knows about it, as editable text'), L('Lire', 'Read'), () => go({ sheet: 'json' }))),
     h('h3', L('Garder et partager', 'Keep and share')),
@@ -123,7 +128,8 @@ export function filesSheet() {
     h('ul.actions', row(L('Le rapport annuel', 'The annual report'), L('tous les résultats, non arrondis (.json)', 'every result, unrounded (.json)'), save, saved(() => download('annual-study', { house: run.house, report: run.report,
       ...(state.before && state.before !== run ? { reference: { house: state.before.house, report: state.before.report }, changes: compare(state.before.report, run.report) } : {}) })), !done),
     row(L('La déclaration', 'The declaration'), '.json', save, saved(() => download('house', declare(state.inputs)))),
-    row(L('L’heure choisie', 'The selected hour'), record ? '.json' : L('ouvrez d’abord une image à « Une heure »', 'first open a picture at “One hour”'), save, saved(() => download('utc-hour-' + state.hour, { study: run.report.id, climate: run.report.climate, ...record })), !record))] }
+    hourRow)]
+  return { body, update }
 }
 
 /** The declaration of the house on screen, as text that can be changed. */

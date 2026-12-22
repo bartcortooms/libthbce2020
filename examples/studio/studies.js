@@ -9,7 +9,7 @@ const figures = ['bbio', 'dh', 'cep', 'what']
 // The views of the first format, as the figure and the distance that show the same thing now.
 const oldViews = { balance: ['bbio', 0], house: ['bbio', 0], year: ['bbio', 0], compare: ['bbio', 0], hour: ['bbio', 2], summer: ['dh', 0], energy: ['cep', 0] }
 export const maxBytes = 2 * 1024 * 1024
-export const prefix = '#study='
+const prefix = '#study='
 const ranges = {
   width: [6, 16, 0.5], bay: [1, 16, 0.5], wall: [0.08, 0.6, 0.01], roof: [0.06, 0.5, 0.01],
   glass: [0.7, 3, 0.05], protectedU: [0.6, 3, 0.02], open: [0, 100, 5], side: [0, 100, 5], turn: [0, 270, 90],
