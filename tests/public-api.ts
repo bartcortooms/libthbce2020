@@ -5,7 +5,7 @@ import {
   exampleHouse, exampleFloorCooling, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
-  checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour,
+  checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
   distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
@@ -62,6 +62,7 @@ export async function inspect() {
   const gasC: GasWaterHeaterHour | undefined = report.hours.energy[0]?.gasWaterHeater
   const gasD: GasWaterHeaterHour | undefined = report.hours.comfort[0]?.gasWaterHeater
   const storage: StorageHour | undefined = report.hours.energy[0]?.storage
+  const comfortLine: ComfortLedgerEntry | undefined = report.hours.comfortLedger?.[0]
   const next = await simulate(compileBioclimatic(shell, site))
   const delta: number | undefined = compare(report, next).changes.bbio?.delta
   const distance: number | undefined = distancesToMaxima(report).cep?.headroom
@@ -87,7 +88,7 @@ export async function inspect() {
   const building = exampleBbioParts()
   const annual = await simulate(compileBioclimatic(collective, teachingClimate(siteOf(collective))))
   const parts = await simulateBbioParts(building, teachingClimate(siteOf(building.parts[0]!.declaration)))
-  return { delta, distance, annual, parts, bay, comfortBay, budget, storage, airWater, gasC, gasD, peak }
+  return { delta, distance, annual, parts, bay, comfortBay, comfortLine, budget, storage, airWater, gasC, gasD, peak }
 }
 
 export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResults, lines: RseeNote[] } | string {

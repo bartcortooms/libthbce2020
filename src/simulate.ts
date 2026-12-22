@@ -35,10 +35,11 @@ function selection(study: Study, input: SimulationOptions['indicators']): readon
 export async function simulate(study: Study, options: SimulationOptions = {}): Promise<Report> {
   const state = planOf(study)
   const requested = selection(study, options.indicators)
-  if ((options.ledger === true || options.heatBudget === true) && !requested.includes('bbio')) {
-    throw new RangeError('The Th-B ledger and heat budget require bbio.')
+  if (options.ledger === true && !requested.includes('bbio') && !requested.includes('dh')) {
+    throw new RangeError('The ledger requires bbio or dh.')
   }
-  const { observations, finish } = record(options)
+  if (options.heatBudget === true && !requested.includes('bbio')) throw new RangeError('The heat budget requires bbio.')
+  const { observations, finish } = record(options, requested)
   const { id, climate } = study
   const { kind, location, sources } = climate
   const metadata = { id, version, climate: { kind, location, sources } }

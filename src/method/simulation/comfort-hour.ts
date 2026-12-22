@@ -14,6 +14,7 @@ import { kelvinToCelsius, type Kelvin } from '../utils/units.js';
 import type { PreparedDhControlHour } from './dh-hourly-controls.js';
 import type { BbioBayHour } from './bbio-hour.js';
 import type { SolarGainResult } from './module-integrator.js';
+import type { ComfortLedgerRecording } from './ledger/comfort-ledger.js';
 
 export interface ComfortRecording {
   /** Retain the detailed internal result graph and DH operands for reference work. */
@@ -22,6 +23,8 @@ export interface ComfortRecording {
   readonly observeBays?: (hour: number) => boolean;
   /** Called synchronously once per completed hour. Startup trials never reach this hook. */
   readonly onHour?: (row: ComfortHour) => void;
+  /** Signed heat flows of the selected hours. Startup trials never reach this hook. */
+  readonly ledger?: ComfortLedgerRecording;
 }
 
 export interface ComfortTemperatures {

@@ -1,10 +1,11 @@
 import type { BbioHour } from './method/simulation/bbio-hour.js'
 import type { ComfortHour } from './method/simulation/comfort-hour.js'
+import type { ComfortLedgerEntry } from './method/simulation/ledger/comfort-ledger.js'
 import type { EnergyHour } from './method/simulation/energy-hour.js'
 import { monthOfHour, type LedgerEntry } from './method/simulation/ledger/energy-ledger.js'
 import type { Observations } from './method/authoring/residential-composed-evaluation.js'
 import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
-import { energyTotals, type EnergyTotals, type RawIndicators } from './report.js'
+import { energyTotals, type EnergyTotals, type Indicator, type RawIndicators } from './report.js'
 import { comfortMonth, type MonthlyComfort } from './monthly-comfort.js'
 import { budgetRecorder } from './budget.js'
 
@@ -12,7 +13,10 @@ export interface HourlyResults {
   readonly bbio: readonly BbioHour[]
   readonly comfort: readonly ComfortHour[]
   readonly energy: readonly EnergyHour[]
+  /** Th-B only. */
   readonly ledger: readonly LedgerEntry[]
+  /** The Th-D account of the same hours. Present when a ledger is requested along with dh. */
+  readonly comfortLedger?: readonly ComfortLedgerEntry[]
 }
 
 export interface MonthlyResults {
@@ -34,7 +38,7 @@ export interface Progress {
 export interface Recording {
   /** Explicit UTC indices (0…8759), returned chronologically. Omit for a monthly and annual report. */
   readonly hours?: readonly number[] | 'all'
-  /** Include equation-cited Th-B heat flows for the selected hours. */
+  /** Include equation-cited heat flows for the selected hours: Th-B with bbio, Th-D with dh. */
   readonly ledger?: boolean
   /** Monthly and annual Th-B ledger totals, independent of the selected observation hours. */
   readonly heatBudget?: boolean
@@ -57,17 +61,18 @@ function hourFilter(hours: Recording['hours']) {
   return (hour: number) => indices.has(hour)
 }
 
-export function record({ hours, ledger, heatBudget, onProgress }: Recording) {
+export function record({ hours, ledger, heatBudget, onProgress }: Recording, requested: readonly Indicator[]) {
   const wants = hourFilter(hours)
   const capture = hours !== undefined && hours.length > 0
   if (ledger !== undefined && typeof ledger !== 'boolean') throw new TypeError('ledger must be a boolean.')
-  if (ledger && !capture) throw new RangeError('Select hours to include in the Th-B ledger.')
+  if (ledger && !capture) throw new RangeError('Select hours to include in the ledger.')
   if (heatBudget !== undefined && typeof heatBudget !== 'boolean') throw new TypeError('heatBudget must be a boolean.')
   const budget = heatBudget ? budgetRecorder() : undefined
   if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
 
   const discomfort = Array.from({ length: 12 }, comfortMonth)
   const thermal: BbioHour[] = [], comfort: ComfortHour[] = [], energy: EnergyHour[] = [], flows: LedgerEntry[] = []
+  const comfortFlows: ComfortLedgerEntry[] | undefined = ledger && requested.includes('dh') ? [] : undefined
   const counts = { bbio: 0, dh: 0, thc: 0 }
   let observerFailure: { cause: unknown } | undefined
   function visit(mode: Progress['mode'], hour: number) {
@@ -104,7 +109,8 @@ export function record({ hours, ledger, heatBudget, onProgress }: Recording) {
       onHour(row) {
         discomfort[visit('dh', row.hour)]!.add(row)
         if (wants(row.hour)) comfort.push(row)
-      }
+      },
+      ...(comfortFlows ? { ledger: { selects: wants, emit(entry: ComfortLedgerEntry) { comfortFlows.push(entry) } } } : {})
     },
     thc: {
       retainHourly: false,
@@ -140,7 +146,8 @@ export function record({ hours, ledger, heatBudget, onProgress }: Recording) {
     // Refused or aborted years expose no apparently complete partial series.
     const selected: HourlyResults = {
       bbio: needs ? thermal : [], ledger: needs ? flows : [],
-      comfort: hasDh || hasPrimary ? comfort : [], energy: final || hasPrimary ? energy : []
+      comfort: hasDh || hasPrimary ? comfort : [], energy: final || hasPrimary ? energy : [],
+      ...(comfortFlows ? { comfortLedger: hasDh ? comfortFlows : [] } : {})
     }
     return { hours: selected, months, diagnostics: observations.diagnostics.report(),
       ...(budget && needs ? { heatBudget: budget.finish() } : {}) }
