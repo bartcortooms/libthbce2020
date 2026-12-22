@@ -4,7 +4,7 @@ import { h, download } from './dom.js'
 import { L, setLanguage } from './i18n.js'
 import { state, open, change, go, emit, useFiles, observation, shown } from './store.js'
 import { declare, defaults, isExpanded, siteOfDeclaration, siteText } from './model.js'
-import { openStudy } from './rsee.js'
+import { exportNotes, openStudy, writeStudy } from './rsee.js'
 import { plain } from './messages.js'
 import { readStudy, readLink, linkOf, snapshot, shareable, maxBytes } from './studies.js'
 
@@ -116,6 +116,9 @@ export function filesSheet() {
   const record = () => state.near === 2 ? observation() : undefined, hourName = L('L’heure choisie', 'The selected hour')
   const run = shown(), save = L('Enregistrer', 'Save'), done = Boolean(run) && !state.busy
   const hourLine = () => row(hourName, record() ? '.json' : state.near === 2 ? L('en préparation…', 'being prepared…') : L('ouvrez d’abord une image à « Une heure »', 'first open a picture at “One hour”'), save, saved(() => download('utc-hour-' + state.hour, { study: run.report.id, climate: run.report.climate, ...record() })), !record())
+  // The note stands under its own row, away from the status line at the top of the sheet.
+  const told = h('div.exportNotes', { role: 'status' })
+  const study = () => { try { const { xml, report } = writeStudy(declare(state.inputs)); download('atelier-rsee.xml', xml, 'application/xml'); told.replaceChildren(...exportNotes(report)) } catch (error) { told.replaceChildren(h('p.bad', error.message)) } }
   let hourRow = hourLine()
   const update = () => { const next = hourLine(); hourRow.replaceWith(next); hourRow = next }
   const body = [h('h3', L('Ouvrir', 'Open')), zone, status, more,
@@ -128,7 +131,8 @@ export function filesSheet() {
     h('ul.actions', row(L('Le rapport annuel', 'The annual report'), L('tous les résultats, non arrondis (.json)', 'every result, unrounded (.json)'), save, saved(() => download('annual-study', { house: run.house, report: run.report,
       ...(state.before && state.before !== run ? { reference: { house: state.before.house, report: state.before.report }, changes: compare(state.before.report, run.report) } : {}) })), !done),
     row(L('La déclaration', 'The declaration'), '.json', save, saved(() => download('house', declare(state.inputs)))),
-    hourRow)]
+    hourRow,
+    row(L('L’enveloppe en RSEE', 'The envelope as an RSEE'), L('le format des logiciels RE2020 (.xml), pour le Bbio ; sans équipements ni résultats', 'the format of RE2020 tools (.xml), for Bbio; no equipment, no results'), save, study)), told]
   return { body, update }
 }
 
