@@ -8,8 +8,10 @@ export function ticks(low, high, count = 4) {
   const power = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 2.5, 5, 10].map(k => k * power).find(k => k >= raw)
   const out = []
-  for (let value = Math.ceil(low / step) * step; value <= high + step * 1e-9; value += step) out.push(Math.abs(value) < step * 1e-9 ? 0 : value)
+  for (let value = Math.ceil(low / step) * step; value <= high + step * 1e-9; value += step)
+    out.push(Math.abs(value) < step * 1e-9 ? 0 : value)
   return out
 }
 
-export const linePath = (values, x, y) => values.map((value, index) => (index ? 'L' : 'M') + x(index).toFixed(1) + ' ' + y(value).toFixed(1)).join('')
+export const linePath = (values, x, y) =>
+  values.map((value, index) => (index ? 'L' : 'M') + x(index).toFixed(1) + ' ' + y(value).toFixed(1)).join('')

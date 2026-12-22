@@ -1,4 +1,13 @@
-import { compile as compileDesign, compileBioclimatic, explainBalance, explainComfort, loadClimate, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import {
+  compile as compileDesign,
+  compileBioclimatic,
+  explainBalance,
+  explainComfort,
+  loadClimate,
+  simulate,
+  siteOf,
+  teachingClimate
+} from '../dist/index.js'
 import { curvesOf } from './studio/curves.js'
 import { figuresOf } from './studio/figures.js'
 
@@ -6,11 +15,18 @@ import { figuresOf } from './studio/figures.js'
 let hours
 
 // An expanded envelope study (for example an imported RSEE) has a building in place of a compact site.
-const compile = (house, climate) => house?.building && !house.site ? compileBioclimatic(house, climate) : compileDesign(house, climate)
+const compile = (house, climate) =>
+  house?.building && !house.site ? compileBioclimatic(house, climate) : compileDesign(house, climate)
 
 function observe(hour) {
-  const bbio = hours.bbio[hour], comfort = hours.comfort[hour], energy = hours.energy[hour]
-  return { hour, bbio, comfort, energy,
+  const bbio = hours.bbio[hour],
+    comfort = hours.comfort[hour],
+    energy = hours.energy[hour]
+  return {
+    hour,
+    bbio,
+    comfort,
+    energy,
     ...(bbio ? { balance: explainBalance(bbio.groups[0]) } : {}),
     ...(comfort ? { discomfort: explainComfort(comfort) } : {})
   }
@@ -38,7 +54,11 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'probe') {
       // An annual run of a candidate change: figures and ceilings only, no hourly records.
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
-      self.postMessage({ type: 'probe', token: data.token, figures: figuresOf(await simulate(compile(data.house, climate), {})) })
+      self.postMessage({
+        type: 'probe',
+        token: data.token,
+        figures: figuresOf(await simulate(compile(data.house, climate), {}))
+      })
       return
     }
     if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
@@ -46,14 +66,24 @@ self.onmessage = async ({ data }) => {
     const climate = await climateFor(siteOf(house), thBC, thD)
     const study = compile(house, climate)
     const { hours: rows, ...report } = await simulate(study, {
-      hours: 'all', heatBudget: true,
-      onProgress(progress) { self.postMessage({ type: 'progress', run: data.run, ...progress }) }
+      hours: 'all',
+      heatBudget: true,
+      onProgress(progress) {
+        self.postMessage({ type: 'progress', run: data.run, ...progress })
+      }
     })
     hours = rows
     const curves = curvesOf(rows)
-    self.postMessage({ type: 'result', run: data.run, shell: study.kind === 'bioclimatic', report, curves },
-    Object.values(curves).flatMap(mode => Object.values(mode).map(values => values.buffer)))
+    self.postMessage(
+      { type: 'result', run: data.run, shell: study.kind === 'bioclimatic', report, curves },
+      Object.values(curves).flatMap(mode => Object.values(mode).map(values => values.buffer))
+    )
   } catch (error) {
-    self.postMessage({ type: 'error', run: data.run, token: data.token, message: error instanceof Error ? error.message : String(error) })
+    self.postMessage({
+      type: 'error',
+      run: data.run,
+      token: data.token,
+      message: error instanceof Error ? error.message : String(error)
+    })
   }
 }

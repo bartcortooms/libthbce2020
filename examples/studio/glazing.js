@@ -9,12 +9,14 @@ export function closedBehind(window, next) {
   const from = behind(defaults, window.glass) === window.protectedU ? defaults : window
   return behind(from, next)
 }
-const behind = ({ glass, protectedU }, next) => next === glass ? protectedU : round(1 / (1 / next + Math.max(0, 1 / protectedU - 1 / glass)))
+const behind = ({ glass, protectedU }, next) =>
+  next === glass ? protectedU : round(1 / (1 / next + Math.max(0, 1 / protectedU - 1 / glass)))
 
 let start
 /** The same, for a slider that passes through many values: each step counts from where the drag began, so rounding does not add up. */
 export function withGlass(inputs, next) {
-  if (!start || start.at !== inputs.glass || start.closed !== inputs.protectedU) start = { from: { glass: inputs.glass, protectedU: inputs.protectedU } }
+  if (!start || start.at !== inputs.glass || start.closed !== inputs.protectedU)
+    start = { from: { glass: inputs.glass, protectedU: inputs.protectedU } }
   start.at = next
   start.closed = closedBehind(start.from, next)
   return { glass: next, protectedU: start.closed }
