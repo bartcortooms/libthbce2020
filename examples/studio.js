@@ -3,7 +3,7 @@ import { el, h } from './studio/dom.js'
 import { L, language, setLanguage } from './studio/i18n.js'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.js'
 import { embed } from './studio/results.js'
-import { restoreFromLink } from './studio/files.js'
+import { catchDrops, restoreFromLink } from './studio/files.js'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.js'
 import { renderStage, renderBusy } from './studio/stage.js'
 import { renderSide } from './studio/side.js'
@@ -73,6 +73,7 @@ addEventListener('resize', () => {
 })
 matchMedia('(max-width: 1180px)').addEventListener('change', draw)
 addEventListener('hashchange', restoreFromLink)
+catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. */
 const closeDetails = except =>
   document

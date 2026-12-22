@@ -27,6 +27,7 @@ import { climateShort } from './climates.js'
 import { cityOf } from './weather.js'
 import { houses } from './model.js'
 import { askedHere } from './asking.js'
+import { ofStudy } from './rsee.js'
 
 const link = (text, act, title) => h('button.link', { type: 'button', onclick: act, title }, text)
 export function renderTop() {
@@ -93,10 +94,19 @@ function title(item) {
     who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  if (!judged.length)
-    return L('Cette maison n’a pas de plafond à respecter ici', 'This house has no ceiling to respect here')
-  const inputs = (shown() ?? state).inputs,
-    future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
+  const inputs = (shown() ?? state).inputs
+  if (!judged.length) {
+    const file = ofStudy(inputs)
+    if (file?.bbio !== undefined)
+      return file.bbioMax === undefined
+        ? L(`Dans l’étude, le Bbio est de ${n(file.bbio, 1)}`, `In the study, Bbio is ${n(file.bbio, 1)}`)
+        : L(
+            `Dans l’étude, le Bbio est de ${n(file.bbio, 1)} pour un plafond de ${n(file.bbioMax, 1)}`,
+            `In the study, Bbio is ${n(file.bbio, 1)} for a ceiling of ${n(file.bbioMax, 1)}`
+          )
+    return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
+  }
+  const future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
   const words =
     over.length > 2
       ? all

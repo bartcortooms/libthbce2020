@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
+import { syntheticRsee } from '../tests/rsee-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
 const widths = [
@@ -206,6 +207,41 @@ describe('The page keeps still', () => {
 })
 
 describe('The files', () => {
+  it(
+    'a study dropped on the picture opens, and the headline says what the study says',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[3])
+      const cancelled = await page.evaluate(text => {
+        const data = new DataTransfer()
+        data.items.add(new File([text], 'etude.xml', { type: 'text/xml' }))
+        return ['dragover', 'drop'].map(
+          type =>
+            !document
+              .querySelector('#image')
+              .dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+        )
+      }, syntheticRsee())
+      expect(cancelled).toEqual([true, true])
+      await page.locator('.rsee').waitFor()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toMatch(
+        /^Dans l’étude, le Bbio est de [\d,]+ pour un plafond de [\d,]+$/
+      )
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+  it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[3])
+    expect(page.url()).toMatch(/^file:/)
+    await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
+    await page.getByRole('button', { name: /lien/i }).first().click()
+    const link = await page.locator('textarea[aria-label="Lien de partage"]').inputValue()
+    expect(link).toMatch(/^https:\/\/[^#]+\/#.{20,}$/)
+    expect(link).not.toContain('file:')
+    await close()
+  })
   for (const size of [widths[0], widths[3]])
     it(
       `${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`,
