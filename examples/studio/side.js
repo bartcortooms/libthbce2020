@@ -26,11 +26,22 @@ const known = inputs => figuresFor(inputs)
 /** The scale of a prediction: it reaches well past both the house and its ceiling, and never hints at the answer. */
 function reach(from, limit) { const top = Math.max(from, limit ?? 0) * 1.45, size = 10 ** Math.floor(Math.log10(top)) / 2; return Math.ceil(top / size) * size }
 
+let collapsed = false
+try { collapsed = localStorage.getItem('studio.collapse') === 'yes' } catch { /* optional */ }
 function experiment() {
   const { trial } = state, fig = state.fig === 'what' ? state.rank : state.fig
   const list = experiments(), test = trial ? testOf(trial.id) : list.find(item => item.fig === fig)
   const all = h('details.others', h('summary', L(`Les ${list.length} expériences`, `The ${list.length} experiments`)), mains.map(key => [h('h3', names()[key].name), h('ul', list.filter(item => item.fig === key).map(item => h('li', h('button.link', { type: 'button', disabled: trial?.id === item.id, onclick: () => begin(item) }, item.title))))]))
-  if (!trial) return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Prédire, puis calculer', 'Predict, then calculate')), all)
+  if (!trial) {
+    const toggle = h('button.kind', { type: 'button', 'aria-expanded': String(!collapsed), onclick: () => {
+      collapsed = !collapsed
+      try { localStorage.setItem('studio.collapse', collapsed ? 'yes' : 'no') } catch { /* optional */ }
+      renderSide()
+      document.querySelector('#aside button.kind')?.focus({ preventScroll: true })
+    } }, L('Une expérience', 'An experiment'), collapsed ? ' ＋' : ' −')
+    return h('section.trial', phone() ? null : toggle, collapsed && !phone() ? null : [
+      h('h2', test.title), h('p', test.ask), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Prédire, puis calculer', 'Predict, then calculate')), all])
+  }
   const { metric } = test, meta = names()[metric], d = digits[metric], start = known(test.base), from = start?.values[metric], limit = start?.limits[metric]
   if (from === undefined) return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask), h('p', L('La maison de départ se calcule…', 'The starting house is being calculated…')), all)
   const top = reach(from, limit), at = x => 100 * Math.min(1, x / top) + '%'

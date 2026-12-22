@@ -17,6 +17,10 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the formula with its operands, the ceiling, each line of the balance, the conversion tables and, for one hour, the equations, the equipment and the full record. |
 
+Open **Marge minimale · Least headroom** to see distances to the ceilings, ordered by percentage of each ceiling. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house.
+
+Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year. On desktop you can collapse the experiment and the page remembers this choice.
+
 Dotted terms open a short definition in place. **Glossaire · Glossary** in the header lists all of them.
 
 ## The pictures
@@ -46,7 +50,7 @@ Each setting lists its choices with the physical value the calculation uses, suc
 - **Shape and windows**: the type of house, its width, the large south window, how far windows open and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement.
 - **Equipment**: seventeen packages. A difference between two packages combines every difference between them.
 
-The first change keeps the previous house as the one to compare with. The changes stand under the headline, each with a ✕ that takes it back. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. The band can show them hour by hour.
+The first change keeps the previous house as the one to compare with. The changes stand under the headline, each with a ✕ that takes it back. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Détail des écarts annuels · Annual differences** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Drawn houses keep the electric panels. **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
 

@@ -8,14 +8,14 @@ import { changesBetween } from '../examples/studio/changes.js'
 import { experiments, explain } from '../examples/studio/experiments.js'
 import { choices, ranked, signature } from '../examples/studio/options.js'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.js'
-import { state } from '../examples/studio/store.js'
+import { go, state } from '../examples/studio/store.js'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.js'
 import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
 import { figuresOf } from '../examples/studio/figures.js'
 import { annual } from '../examples/studio/energy.js'
 import { balance } from '../examples/studio/flow.js'
-import { partsOf } from '../examples/studio/stage.js'
+import { jumps, partsOf } from '../examples/studio/stage.js'
 import { byMonth, reading } from '../examples/studio/band.js'
 import { palette } from '../examples/studio/color.js'
 import { setLanguage } from '../examples/studio/i18n.js'
@@ -28,6 +28,27 @@ const session = {
 const without = (value, ...keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))
 /** A study as the first format wrote it. */
 const old = (data, view = 'compare') => ({ ...without(data, 'figure', 'near'), format: 'atelier-thbce/1', view, hour: 4936, level: 2 })
+
+describe('Inspecting the same event across pictures', () => {
+  it('keeps the hour and zoom while clearing figure-specific layers', () => {
+    const saved = { ...state }
+    try {
+      Object.assign(state, { fig: 'bbio', near: 2, hour: 4936, layer: 'sun' })
+      for (const fig of ['dh', 'cep', 'bbio']) {
+        go({ fig })
+        expect(state).toMatchObject({ fig, near: 2, hour: 4936, layer: '' })
+      }
+    } finally { Object.assign(state, saved) }
+  })
+
+  it('distinguishes the largest hourly excess from the largest daily total', () => {
+    const excess = new Float32Array(8760)
+    excess[3700] = 5
+    excess[3900] = 4
+    excess[3901] = 3
+    expect(jumps({ curves: { summer: { excess } } }, 'dh').map(item => item[1])).toEqual([3700, 3900])
+  })
+})
 
 describe('Atelier study files and links', () => {
   it('restores a comparison from controls without sharing the editor buffer or weather', () => {

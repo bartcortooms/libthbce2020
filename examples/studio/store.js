@@ -228,10 +228,10 @@ export function replace(inputs, from, { files = {}, fromFiles = files } = {}) {
   return calculate({ ...defaults, ...from }, run => { state.before = run; state.files = files; calculate(state.inputs, land, [1, 2]) }, [0, 2])
 }
 
-/** Moves to another picture. Another figure starts from its whole year. */
+/** Moves to another picture. Keep the same time and zoom across the three calculations, even through the ranking. */
 export function go(patch) {
   const other = patch.fig && patch.fig !== state.fig
-  Object.assign(state, other ? { near: 0, hour: undefined, period: 'year', layer: '' } : {}, patch)
+  Object.assign(state, other ? { period: 'year', layer: '' } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
   needDay()
   draw()

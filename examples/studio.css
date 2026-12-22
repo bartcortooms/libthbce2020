@@ -71,7 +71,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #page { display: grid; grid-template-columns: minmax(0, 1fr) 286px; }
 main { min-width: 0; padding: 0 0 40px 22px; }
 #verdict { padding: 10px 22px 8px 0; min-height: 46px; }
-.verdictLine { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; }
+.verdictLine { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .verdictLine h1 { font: 620 21px/1.2 var(--text); }
 .verdictLine p { font-size: 12.5px; color: var(--soft); }
 .changes, .asideLine { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 7px; font-size: 13px; }
@@ -112,6 +112,15 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .mini { display: block; position: relative; height: 26px; margin: 5px 0 3px; }
 .mini i { position: absolute; height: 3px; min-width: 3px; border-radius: 2px; background: var(--accent); }
 .mini i:nth-child(2) { top: 5px; } .mini i:nth-child(3) { top: 10px; } .mini i:nth-child(4) { top: 15px; } .mini i:nth-child(5) { top: 20px; }
+.margins, .differences { font-size: 13px; color: var(--accent); }
+.margins[open] { flex-basis: 100%; }
+.readings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--soft); padding: 5px 0; }
+.differences { margin-top: 5px; }
+.turnHint { position: absolute; right: 0; bottom: 0; color: var(--accent); font-size: 12px; }
+[data-narrow="true"] .turnHint { display: block; position: static; text-align: center; }
+.bandActions { flex-wrap: wrap; }
+.bandActions .chip { font-size: 12px; padding-inline: 8px; }
+
 
 /* The stage */
 #stage { position: relative; background: var(--paper); border: 1px solid var(--edge); border-right: 0; padding: 12px 22px 10px 20px; }
@@ -126,8 +135,8 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"] .tab > :not(.tabName) { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
-.stageHead p { color: var(--soft); max-width: 780px; margin-top: 3px; line-height: 1.4; }
-.stageHead strong { color: var(--ink); }
+.stageHead p, .flowLead { color: var(--soft); max-width: 780px; margin-top: 3px; line-height: 1.4; }
+.stageHead strong, .flowLead strong { color: var(--ink); }
 .tools { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex: none; }
 .distance { display: flex; align-items: center; gap: 10px; }
 .distance > span { font-size: 12.5px; color: var(--faint); }
@@ -228,7 +237,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 #year { border-top: 1px solid var(--rule); margin: 10px -22px 0 -20px; padding: 8px 22px 0 20px; }
 .bandHead { display: flex; align-items: center; gap: 4px 16px; margin-bottom: 5px; min-height: 27px; flex-wrap: wrap; }
 .bandHead h2 { font-size: 13.5px; font-weight: 650; }
-.bandActions { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.bandActions { margin-left: auto; display: flex; gap: 7px; align-items: center; }
 .keys { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 12px; color: var(--soft); }
 .keys li { display: flex; align-items: center; gap: 5px; }
 .keys i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
@@ -436,12 +445,12 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #page { display: block; } main { padding: 0 0 20px; }
   #verdict { padding: 8px 12px 6px; min-height: 0; } .verdictLine h1 { font-size: 18px; } .verdictLine p { font-size: 12px; line-height: 1.35; margin-top: 2px; }
   #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0 4px; }
-  .tab { display: block; padding: 7px 8px 6px; } .tab.what { display: none; }
-  .tabName { font-size: 12px; line-height: 1.2; display: block; } .tabName small { display: none; }
-  .tabValue b { font-size: 19px; } .tabValue em { font-size: 12px; margin-left: 4px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: none; } .gauge { margin: 5px 0; }
+  .tab { display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; } .tab.what { display: none; }
+  .tabName { font-size: 12px; line-height: 1.2; display: block; } .tabName small { display: block; margin: 0; font-size: 11px; }
+  .tabValue b { font-size: 19px; } .tabValue em { font-size: 12px; margin-left: 4px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: inline; font-size: 11px; } .gauge { margin: 5px 0; }
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
   #busy { padding: 8px 14px 10px; } #busy.still { margin: -10px -14px 10px; }
-  .stageHead h2 { font-size: 18px; } .stageHead p { font-size: 13.5px; } .distance > span { display: none; } .tools { gap: 6px; }
+  .stageHead h2 { font-size: 18px; } .stageHead p, .flowLead { font-size: 13.5px; } .distance > span { display: none; } .tools { gap: 6px; }
   .seg button { padding: 6px 9px; font-size: 13px; } .jumps { flex-wrap: wrap; } .round { width: 32px; height: 32px; } .chip { padding: 5px 11px; border-radius: 16px; }
   [data-narrow="true"] .frame.two { display: block; } [data-narrow="true"] .frame > .flow, [data-narrow="true"] .frame.two > svg { max-width: 480px; margin-inline: auto; } [data-narrow="true"] .scale { position: static; margin: 2px 0 6px; }
   .flow .word { font-size: 11.5px; } .flow .val, .flow .change { font-size: 11.5px; } .flow.energy .word { font-size: 12px; }
@@ -451,6 +460,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #year { display: contents; }
   .bandHead { border-top: 1px solid var(--rule); margin: 8px -14px 5px; padding: 8px 14px 0; }
   .strip { position: sticky; bottom: 56px; z-index: 5; background: var(--paper); margin: 0 -14px; padding: 5px 14px 2px; border-top: 1px solid var(--rule); }
+  #stage:has(.flowLead) .strip { position: static; }
   .bandActions { margin-left: 0; flex-wrap: wrap; } .canvas { height: 66px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; }
   .months { margin-left: 27px; font-size: 11px; } .months > div, .months > button { padding: 1px 0; text-align: center; overflow: visible; } .months b { display: block; margin: 0; line-height: 1.2; } .months span { letter-spacing: -.4px; } .months small { top: 15px; font-size: 10px; }
   .rank { margin-top: 48px; } .rankHome em { bottom: 21px; } .rankRow { grid-template-columns: 1fr; height: 56px; align-content: center; } .rankTrack { height: 26px; } .rankAxis, .beyondZone { left: 0; } .reach { top: 10px; } .dot { top: 6px; }
