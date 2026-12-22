@@ -14,7 +14,7 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | Figures | Bbio, DH and Cep are the tabs that open the pictures. Each shows its value, unit and ceiling. The Cep tab also says when the house stays under Cep but exceeds the ceiling of Cep,nr. The fourth tab is **Ce qui compte le plus · What matters most**. |
 | Picture | The chosen figure over the year, over three days or during one hour: **De plus en plus près · Closer and closer**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
-| Beside the picture | An experiment, then the settings of the house. On a phone they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
+| Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the formula with its operands, the ceiling, each line of the balance, the conversion tables and, for one hour, the equations, the equipment and the full record. |
 
 Dotted terms open a short definition in place. **Glossaire · Glossary** in the header lists all of them.
