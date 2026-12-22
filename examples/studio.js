@@ -36,12 +36,12 @@ on('language', () => {
   draw()
 })
 on('progress', renderBusy)
-on('day', () => safely('numbers', renderNumbers))
+on('day', () => { safely('numbers', renderNumbers); safely('sheet', renderSheet) })
 on('figures', () => { safely('tabs', renderTabs); safely('aside', renderSide); if (state.fig === 'what') safely('image', renderStage) })
 
 let width = el('stage').clientWidth
-addEventListener('resize', () => { const now = el('stage').clientWidth; if ((now < 660) !== (width < 660) || state.fig === 'what') draw(); width = now })
-matchMedia('(max-width: 760px)').addEventListener('change', draw)
+addEventListener('resize', () => { const now = el('stage').clientWidth; if (now !== width && (now < 880 || width < 880 || state.fig === 'what')) draw(); width = now })
+matchMedia('(max-width: 1180px)').addEventListener('change', draw)
 addEventListener('hashchange', restoreFromLink)
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && ['trial', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' }) })
 

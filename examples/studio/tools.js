@@ -32,7 +32,6 @@ export function animate(duration, step, done) {
   return () => cancelAnimationFrame(frame)
 }
 export const ease = t => 1 - (1 - t) ** 3
-export const behaviour = () => quiet() ? 'auto' : 'smooth'
 
 export const text = (x, y, content, cls, anchor = 'start') => s('text' + (cls ? '.' + cls.split(' ').join('.') : ''), { x, y, 'text-anchor': anchor }, content)
 

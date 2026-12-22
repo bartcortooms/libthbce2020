@@ -44,7 +44,7 @@ export const systems = () => ({
   logs: [L('Poêle à bûches + panneaux', 'Log stove + electric panels'), L('Un poêle à chargement manuel assiste les panneaux. Ballon électrique.', 'A manually fired stove helps the electric panels. An electric cylinder serves the taps.')],
   pellet: [L('Poêle à granulés', 'Pellet stove'), L('Poêle à granulés avec panneaux d’appoint et ballon électrique.', 'Pellet stove with supplementary panels and an electric tank.')]
 })
-export const shutterSystems = ['shutters', 'typical']
+const shutterSystems = ['shutters', 'typical']
 export const systemKeys = Object.keys(systems()).filter(key => exampleSystems.includes(key) || key in extra)
 
 const drawings = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }

@@ -18,9 +18,11 @@ import { whyNodes } from './reasons.js'
 import { palette, heat } from './color.js'
 import { animate, daysOf, legal, monthOfDay, rowOf, sum, top } from './tools.js'
 
-export const phone = () => matchMedia('(max-width: 760px)').matches
+export const phone = () => matchMedia('(max-width: 1180px)').matches
 /** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
-const isNarrow = () => el('stage').clientWidth < 660
+const isNarrow = () => el('stage').clientWidth < 880
+// A chart over time takes the width there is, so its words keep their size. The other upright pictures have one size.
+const breadth = narrow => narrow ? Math.max(330, Math.min(840, el('stage').clientWidth - 28)) : 1100
 
 // ---- Where to look first
 function coldest(run) {
@@ -70,7 +72,7 @@ function yearOfNeed(run, before, narrow) {
   const values = Object.fromEntries(tally(run.report.heatBudget, picked).map(path => [path.id, path.value]))
   const when = single ? L('En ' + monthNames()[state.period], 'In ' + monthNames()[state.period]) : { year: L('En un an', 'In a year'), winter: L('D’octobre à avril', 'From October to April'), summer: L('De juin à septembre', 'From June to September') }[state.period]
   const free = ['sun', 'opaque', 'internal'].reduce((acc, id) => acc + Math.max(0, values[id]), 0), hot = values.heating, cool = -values.cooling
-  const parts = [hot >= 1 && L(`ajouter **${kwh(hot)}** de chauffage`, `add **${kwh(hot)}** of heating`), cool >= 1 && L(`retirer **${kwh(cool)}** de chaleur en trop`, `remove **${kwh(cool)}** of excess heat`)].filter(Boolean)
+  const parts = [hot >= 1 && L(`ajouter **${kwh(hot)}** de chauffage`, `add **${kwh(hot)}** of heating`), cool >= 1 && L(`retirer **${kwh(cool)}** de chaleur`, `remove **${kwh(cool)}** of heat`)].filter(Boolean)
   const lead = L(`${when}, soleil et occupants apportent ${kwh(free)}. Pour rester entre les deux [[setpoint|consignes]], ${parts.length ? 'il faut ' + parts.join(' et ') : 'il n’y a rien à ajouter ni à retirer'}. Le Bbio compte ce [[need|besoin]].`,
     `${when}, sun and occupants bring in ${kwh(free)}. To stay between the two [[setpoint|setpoints]], ${parts.length ? 'you have to ' + parts.join(' and ') : 'there is nothing to add or remove'}. Bbio counts this [[need|need]].`)
   const names = { year: L('12 mois', '12 months'), winter: L('Hiver', 'Winter'), summer: L('Été', 'Summer') }
@@ -117,7 +119,7 @@ function threeDays(run, before, narrow, W) {
     return [head(L('La chaleur en trop, heure par heure', 'The excess heat, hour by hour'), L(`${range}. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`, `${range}. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`), [distance(), steps(run)]),
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))]
   }
-  const f = annual(run), bought = span(s.energy.bought), ofPump = f.given > 1.05 * f.used.heating
+  const f = annual(run), bought = span(s.energy.bought), ofPump = f.given > 1.05 * f.used.heating && span(s.energy.given) > 0.1
   return [head(L('Quand la maison achète', 'When the house buys'), L(`${range} : **${n(bought, 1)} kWh** achetés.`, `${range}: **${n(bought, 1)} kWh** bought.`) + (ofPump ? L(' Pour chauffer, une pompe à chaleur donne plus qu’elle ne consomme : ce rapport ([[cop|COP]]) change avec le temps qu’il fait.', ' To heat, a heat pump gives more than it uses: this ratio ([[cop|COP]]) changes with the weather.') : '') + (s.energy.produced ? L(' Quand le soleil suffit, elle n’achète rien.', ' When the sun is enough, it buys nothing.') : ''), [distance(), steps(run)]),
     h('div.frame', chart(energyLanes(run, before, narrow, ofPump)))]
 }
@@ -148,7 +150,7 @@ function energyLanes(run, before, narrow, ofPump) {
 // ---- One hour: its picture, and its day beside it
 function oneHour(run, before, narrow) {
   const { hour } = state, s = run.curves, title = stamp(hour, true).replace(' · ', ', '), tools = [distance(), steps(run)]
-  const day = lanes => lanesChart({ W: narrow ? 358 : 400, from: rowOf(legal(hour)[0], 0), count: 24, hour, narrow: true, lanes, off: state.fig === 'dh' ? r => !s.summer.counted[r] : undefined, onPick: at => go({ hour: at }) })
+  const day = lanes => lanesChart({ W: narrow ? Math.min(480, breadth(true)) : 400, from: rowOf(legal(hour)[0], 0), count: 24, hour, narrow: true, lanes, off: state.fig === 'dh' ? r => !s.summer.counted[r] : undefined, onPick: at => go({ hour: at }) })
   if (state.fig === 'bbio') {
     const { need } = s, hot = need.heating[hour], cool = need.cooling[hour]
     const words = hot > 0 ? L(`Pour tenir ${n(need.heatTo[hour], 0)} °C, il faut **${n(hot, 0)} W** de chauffage.`, `Holding ${n(need.heatTo[hour], 0)} °C takes **${n(hot, 0)} W** of heating.`) : cool > 0 ? L(`Pour rester à ${n(need.coolTo[hour], 0)} °C, il faut retirer **${n(cool, 0)} W**.`, `Staying at ${n(need.coolTo[hour], 0)} °C means removing **${n(cool, 0)} W**.`) : L('**Aucun besoin** à cette heure.', '**No need** at this hour.')
@@ -280,6 +282,7 @@ export function renderStage() {
   stopReplay?.()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
+  el('image').dataset.narrow = isNarrow()
   if (state.fig === 'what') { picture = undefined; fill(root, ranking(isNarrow())); return year() }
   if (!run) {
     fill(root, h('div.absent.first', h('h2', state.error ? L('La première année n’a pas pu être calculée', 'The first year could not be calculated') : L('L’année se calcule', 'The year is being calculated')), h('p', state.error || waitingWords()), state.error ? null : h('progress', { max: 1, value: state.progress })))
@@ -287,7 +290,7 @@ export function renderStage() {
   }
   if (!available(run, state.fig)) { picture = undefined; fill(root, absent(run)); return year(run) }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]
-  const narrow = isNarrow(), W = narrow ? 358 : 1100, other = before && available(before, state.fig) ? before : undefined
+  const narrow = isNarrow(), W = breadth(narrow), other = before && available(before, state.fig) ? before : undefined
   if (state.fig !== 'bbio' || state.near) picture = undefined
   const parts = state.near === 2 ? oneHour(run, other, narrow) : state.near === 1 ? threeDays(run, other, narrow, W) : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run, other, narrow, W)
   fill(root, parts)

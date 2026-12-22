@@ -13,7 +13,7 @@ const ignoreTouch = act => event => { if (event.pointerType !== 'touch') act(eve
  * v and was are functions of the row of the year. `tip` names a line or a stack in the tooltip only.
  */
 export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }) {
-  const left = narrow ? 40 : 46, right = 8, titleRoom = narrow ? 30 : 21, gap = 10
+  const left = narrow ? 40 : 46, right = 8, titleRoom = narrow ? 34 : 21, gap = 10
   const H = lanes.reduce((acc, lane) => acc + lane.height + titleRoom + gap, 0) + 18
   const band = (W - left - right) / count, x = i => left + band * (i + 0.5), rows = Array.from({ length: count }, (_, i) => from + i)
   const all = lane => [...lane.lines ?? [], ...lane.stacks ?? []]

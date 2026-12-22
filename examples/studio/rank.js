@@ -14,7 +14,7 @@ export function coverage(inputs = state.run?.inputs ?? state.inputs, files = sta
   return { total: all.length, missing: all.filter(item => !figuresFor(item, files)).length }
 }
 export const calculate = (name, inputs, files) => runSeries(name, variants(name === 'all' ? ranked(inputs) : [name], inputs), files, request, () => emit('figures'))
-export const stopSeries = () => { cancelSeries(); draw() }
+const stopSeries = () => { cancelSeries(); draw() }
 
 /** One line per setting. The scale is the share of the ceiling, or of the house itself where there is no ceiling. */
 export function rows(fig, inputs, files, home) {
@@ -27,7 +27,7 @@ export function rows(fig, inputs, files, home) {
     return { key, dots, low: Math.min(...shares), high: Math.max(...shares) }
   }).filter(row => row.dots.length > 1).sort((a, b) => (b.high - b.low) - (a.high - a.low))
 }
-const progress = () => h('div.series', { role: 'status' }, h('progress', { max: series.total, value: series.done }), h('span', L(`${series.done} années calculées sur ${series.total}`, `${series.done} of ${series.total} years calculated`)), h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop')))
+const progress = () => h('div.series', { role: 'status' }, h('progress', { max: series.total, value: series.done }), h('span', L(`${series.done} sur ${series.total} années calculées`, `${series.done} of ${series.total} years calculated`)), h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop')))
 export { progress as seriesProgress }
 
 export function ranking(narrow) {
@@ -46,12 +46,12 @@ export function ranking(narrow) {
   const highest = Math.max(homeShare, ...moving.map(row => row.high)), lowest = Math.min(homeShare, ...moving.map(row => row.low)), room = highest - lowest
   const top = highest + room * 0.05, low = lowest - room * (narrow ? 0.04 : 0.13), at = share => 100 * (share - low) / (top - low) + '%', inView = share => share > low && share < top
   // Where there is room for it: on a phone the two names stand on two lines, each on the side that holds it.
-  const side = (share, right) => (narrow ? (share - low) / (top - low) < 0.5 : right) ? 'right' : ''
+  const side = (share, right) => ((share - low) / (top - low) < (narrow ? 0.5 : 0.85) && (narrow || right)) ? 'right' : ''
   const name = titles(inputs)
   return [head, ask,
     h('ul.keys.rankKeys', [['ring', L('la maison affichée', 'the house on screen')], ['less', L('moins, donc mieux', 'lower, so better')], ['more', L('plus, donc moins bien', 'higher, so worse')], ...ceiling && 1 < top ? [['beyond', L('au-dessus du plafond', 'above the ceiling')]] : []].map(([cls, label]) => h('li', h('i.' + cls), label))),
     h('div.rank', ceiling && 1 < top ? h('div.beyondZone', h('i', { style: { left: at(Math.max(1, low)) } })) : null,
-      h('div.rankAxis', ceiling && inView(1) ? h('span.rankCeiling', { class: side(1, homeShare < 1), style: { left: at(1) } }, h('em', L('plafond', 'ceiling'))) : null, h('span.rankHome', { class: side(homeShare, homeShare >= 1 || !inView(1)), style: { left: at(homeShare) } }, h('em', L('cette maison ', 'this house ') + n(home.values[shown], digits[shown])))),
+      h('div.rankAxis', ceiling && inView(1) ? h('span.rankCeiling', { class: side(1, homeShare < 1), style: { left: at(1) } }, h('em', L('plafond', 'ceiling'))) : null, h('span.rankHome', { class: [side(homeShare, homeShare >= 1 || !inView(1)), Math.abs(homeShare - 1) / (top - low) < 0.17 ? 'raised' : ''].join(' '), style: { left: at(homeShare) } }, h('em', L('cette maison ', 'this house ') + n(home.values[shown], digits[shown])))),
       moving.map(row => h('div.rankRow', h('button.rankName', { type: 'button', onclick: () => go({ panel: row.key, sheet: narrow ? 'house' : '' }) }, name[row.key]),
         h('div.rankTrack', h('i.reach', { style: { left: at(row.low), width: 100 * (row.high - row.low) / (top - low) + '%' } }), h('i.homeLine', { style: { left: at(homeShare) } }), ceiling && inView(1) ? h('i.limitLine', { style: { left: at(1) } }) : null,
           row.dots.map(dot => {

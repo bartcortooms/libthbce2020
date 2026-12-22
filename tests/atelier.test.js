@@ -177,7 +177,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(total(partsOf(run, 'cep').map(([size]) => size))).toBeCloseTo(values.cep, 1)
     const f = annual(run)
     expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
-    expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.detail.annual.importedWh === undefined ? f.bought / 1000 : run.report.finalEnergy.detail.annual.importedWh / 1000, 0)
+    expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.value, 3)
     // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air.
     expect(f.sources.grid + f.sources.sun + f.sources.gas + f.sources.wood).toBeCloseTo(total(Object.values(f.used)), 3)
     expect(f.air + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
