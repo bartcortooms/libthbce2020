@@ -1,7 +1,8 @@
 // The top of the page: what the house achieves, what the visitor changed, and the three figures that open the pictures.
 import { h, el, fill } from './dom.js'
-import { L, n, signed, language, setLanguage } from './i18n.js'
+import { L, n, signed, fixed, language, setLanguage } from './i18n.js'
 import { state, go, change, undoAll, fromHere, takeBack, giveBack, shown, reference, changes, draw, emit } from './store.js'
+import { phone } from './phone.js'
 import { figuresOf, mains, names, digits, visible, tightest } from './figures.js'
 import { figuresFor } from './results.js'
 import { rows } from './rank.js'
@@ -25,13 +26,19 @@ export function renderTop() {
 const current = () => { const run = shown(); return run ? figuresOf(run.report) : figuresFor(state.inputs, state.files) }
 const listed = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
+/** True once the year on screen is that of the page's own all-electric house, and no longer the visitor's. */
+function onGuest() {
+  const { asked, aside, run } = state, own = asked?.guest ? asked.origin : aside?.guest ? aside : undefined
+  return Boolean(own && run && run !== own.run)
+}
 function title(item) {
   if (!item) return state.error ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated') : L('Calcul de la première année…', 'Calculating the first year…')
   const meta = names(), judged = [...mains, 'cepNr'].filter(key => item.limits[key] !== undefined), over = judged.filter(key => item.over[key]).map(key => meta[key].short)
+  const guest = onGuest(), who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'), all = over.length === judged.length, count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   if (!judged.length) return L('Cette maison n’a pas de plafond à respecter ici', 'This house has no ceiling to respect here')
   const inputs = (shown() ?? state).inputs, future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
-  const words = over.length ? L(`cette maison dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`, `this house exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`)
-    : judged.length === 1 ? L('cette maison passe sous son plafond de ', 'this house stays under its ceiling for ') + meta[judged[0]].short : L('cette maison passe sous ses plafonds thermiques', 'this house stays under its thermal ceilings')
+  const words = over.length > 2 ? all ? L(`${who} dépasse ses ${count[over.length - 2]} plafonds`, `${who} exceeds its ${count[over.length - 2]} ceilings`) : L(`${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`, `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`) : over.length ? L(`${who} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`, `${who} exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`)
+    : judged.length === 1 ? who + L(' passe sous son plafond de ', ' stays under its ceiling for ') + meta[judged[0]].short : who + L(' passe sous ses plafonds thermiques', ' stays under its thermal ceilings')
   return future ? L(`Avec le ${future}, ${words}`, `With the ${future}, ${words}`) : words[0].toUpperCase() + words.slice(1)
 }
 function about() {
@@ -48,9 +55,9 @@ function margins(run) {
   const [key, first] = entries[0]
   const amount = (value, precision) => value && Math.abs(value) < 0.5 * 10 ** -precision ? '< ' + n(10 ** -precision, precision) : n(Math.abs(value), precision)
   const label = first.above ? L('Dépassement', 'Excess') : entries.length > 1 ? L('Marge minimale', 'Least headroom') : L('Marge', 'Headroom')
-  return { label: [label + ' · ' + meta[key].short + ' ', h('b', amount(first.headroom, 2) + ' ' + meta[key].unit), ' (' + amount(100 * first.headroom / first.maximum, 1) + L(' %', '%'), first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')), ')'], lines: entries.map(([id, item]) => h('span', h('b', meta[id].short), ' ',
+  return { label: [label + ' · ' + meta[key].short + ' ', h('b', amount(first.headroom, key === 'dh' ? 0 : 2) + ' ' + meta[key].unit), ' (' + amount(100 * first.headroom / first.maximum, 1) + L(' %', '%'), first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')), ')'], lines: entries.map(([id, item]) => h('span', h('b', meta[id].short), ' ',
       item.above ? L('dépassement ', 'over by ') : L('marge ', 'headroom '),
-      amount(item.headroom, 3) + ' ' + meta[id].unit + ' (' + amount(100 * item.headroom / item.maximum, 2) + ' %)')) }
+      amount(item.headroom, id === 'dh' ? 0 : 2) + ' ' + meta[id].unit + ' (' + amount(100 * item.headroom / item.maximum, 1) + L(' %)', '%)'))) }
 }
 
 function differences(before, after) {
@@ -81,7 +88,6 @@ function details(before, run) {
     h('div.readings', moved, moved && room ? h('b.lead', L('Marge sous chaque plafond', 'Headroom under each ceiling')) : null, room?.lines))
 }
 const origin = () => [L('Outil non officiel, sans valeur d’attestation. ', 'Unofficial tool, certifies nothing. '), link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))]
-const phone = () => matchMedia('(max-width: 1180px)').matches
 
 /** What the visitor changed. One change is named on the line. Several open from their number, so the picture stays in its place. */
 function changed(list) {
@@ -94,7 +100,7 @@ export function renderVerdict() {
   const switcher = comparing ? h('div.seg.small', { role: 'group', 'aria-label': L('Maison montrée', 'House shown') }, [['before', L('Avant', 'Before')], ['after', L('Après', 'After')]].map(([side, label]) =>
     h('button', { type: 'button', 'aria-pressed': String((state.side === 'before') === (side === 'before')), onclick: () => go({ side }) }, label))) : null
   // The question itself says which house it is on. This line does so wherever the question is not in sight.
-  const other = aside && !(asked?.guest && askedHere()) ? h('div.asideLine', h('span', guest ? h('b', L('Maison tout électrique', 'All-electric house')) : [L('Ouvert : ', 'Open: '), h('b', aside.name)], L(' · votre maison est gardée de côté', ' · your own house is kept aside')),
+  const other = aside && !(asked?.guest && askedHere()) ? h('div.asideLine', h('span', guest ? L('Votre maison est gardée de côté', 'Your own house is kept aside') : [L('Ouvert : ', 'Open: '), h('b', aside.name), L(' · votre maison est gardée de côté', ' · your own house is kept aside')]),
     link(L('Revenir à ma maison', 'Back to my house'), asked?.guest ? giveBack : takeBack)) : null
   const mine = list.length ? h('div.changes', changed(list), switcher, comparing && !state.busy && !asked ? link(L('Repartir d’ici', 'Start from here'), fromHere, L('Les prochains écarts se mesureront depuis cette maison.', 'The next differences will be measured from this house.')) : null) : asked?.guest ? switcher : null
   fill(el('verdict'), state.warning ? h('p.warning', state.warning, ' ', link(L('Fermer', 'Close'), () => { state.warning = ''; draw() })) : null,
@@ -114,7 +120,7 @@ function standing(key, item) {
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key, apart = second && Math.abs(value - item.values[key]) >= 0.05
   return h('span.standing', { class: over ? 'over' : '' }, h('b', over ? L('Dépasse ', 'Exceeds ') : L('Sous ', 'Under ')),
-    second ? L('le Cep,nr max de ', 'the Cep,nr limit of ') + n(limit, 1) : L('le plafond de ', 'the ceiling of ') + n(limit, digits[key]), apart ? L(` avec ${n(value, 1)}`, ` with ${n(value, 1)}`) : '', h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit))
+    second ? L('le plafond Cep,nr de ', 'the Cep,nr ceiling of ') + n(limit, 1) : L('le plafond de ', 'the ceiling of ') + n(limit, digits[key]), apart ? L(` avec ${n(value, 1)}`, ` with ${n(value, 1)}`) : '', h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit))
 }
 /** The fourth tab carries a small version of its own picture: the reach of the settings on Bbio. */
 function miniature() {
@@ -133,6 +139,6 @@ export function renderTabs() {
     const { name, ask, short, unit } = meta[key], value = item?.values[key], delta = before && value !== undefined && before.values[key] !== undefined ? visible(key, value - before.values[key]) : 0
     const label = h('span.tabName', { title: name }, ask, ' ', h('small', short))
     if (value === undefined) return tab(key, label, h('span.standing', item || run ? L('Pas calculé pour cette maison', 'Not calculated for this house') : '…'))
-    return tab(key, label, h('span.tabValue', h('b#value-' + key, n(value, digits[key])), delta ? h('em', { title: L('écart avec la maison de départ, en ', 'change from the starting house, in ') + unit }, signed(delta, Math.abs(delta) >= 100 ? 0 : digits[key])) : null), gauge(key, item, before), standing(key, item))
+    return tab(key, label, h('span.tabValue', h('b#value-' + key, fixed(value, digits[key])), delta ? h('em', { title: L('écart avec la maison de départ, en ', 'change from the starting house, in ') + unit }, fixed(delta, Math.abs(delta) >= 100 ? 0 : digits[key], true)) : null), gauge(key, item, before), standing(key, item))
   }), tab('what', h('span.tabName', L('Ce qui compte le plus', 'What matters most')), miniature()))
 }

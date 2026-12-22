@@ -23,10 +23,10 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off })
   for (const lane of lanes) {
     const top = y0 + titleRoom, low = top + lane.height, { lines = [], stacks = [] } = lane
     // The title of a lane carries its key, so no separate legend is needed.
-    const title = s('text.laneTitle', { x: left, y: y0 + 13 }, s('tspan.t', lane.title))
+    const title = s('text.laneTitle', { x: left, y: y0 + (narrow ? 11 : 13) }, s('tspan.t', lane.title), lane.unit ? s('tspan.keyName', ' ' + lane.unit) : null)
     const keys = [...lines, ...stacks].filter(item => item.name).map(item => ({ ...item, block: stacks.includes(item) }))
     if ((lane.wasTotal || lines.some(line => line.was)) && keys.length) keys.push({ name: L('avant', 'before'), colour: palette.mark })
-    const second = narrow && keys.length ? s('text.laneTitle', { x: left, y: y0 + 26 }) : title
+    const second = narrow && keys.length ? s('text.laneTitle', { x: left, y: y0 + 27 }) : title
     keys.forEach((item, i) => second.append(s('tspan.key', { fill: item.colour, dx: narrow ? i ? 7 : 0 : 12 }, item.dash ? '┅ ' : item.block ? '■ ' : '━ '), s('tspan.keyName', item.name)))
     svg.append(title)
     if (second !== title) svg.append(second)

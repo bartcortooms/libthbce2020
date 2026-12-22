@@ -106,7 +106,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
     const words = pathNames(narrow, open()), full = pathNames(false, open()), sides = { left: [], right: [] }
     for (const side of ['left', 'right']) for (const id of order[side]) {
       const value = Math.max(0, side === 'left' ? values[id] ?? 0 : -(values[id] ?? 0))
-      if (value > scale.total * 0.004) sides[side].push({ id, value, size: value * scale.k, room: narrow ? 0 : Math.max(34, value * scale.k + 6) })
+      if (value > scale.total * 0.004) sides[side].push({ id, value, size: value * scale.k, room: narrow ? 0 : Math.max(38, value * scale.k + 6) })
     }
     bands.replaceChildren()
     labels.replaceChildren()

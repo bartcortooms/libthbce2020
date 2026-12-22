@@ -12,7 +12,7 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | --- | --- |
 | Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. It keeps to one line on a computer, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
 | Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most. The fourth tab is **Ce qui compte le plus · What matters most**. |
-| Picture | The chosen figure over the year, over three days or during one hour: **De plus en plus près · Closer and closer**. |
+| Picture | The chosen figure over the year, over three days or during one hour: **Durée affichée · Time shown**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
 | Over the picture | **Et si… ? · What if…?**: questions about the house on screen. See [below](#what-if). |
 | Beside the picture | The settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
@@ -21,6 +21,8 @@ One large picture leads. The house is recalculated in a web worker after each ch
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
 
 Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year. On desktop you can collapse the experiment and the page remembers this choice.
+
+The three figures keep the same hour when you move between them. DH counts a part of the year only: from a day outside it, the page goes to the peak of discomfort, says so, and returns to your day with the other figures.
 
 Dotted terms open a short definition in place. **Glossaire · Glossary** in the header lists all of them.
 
@@ -50,7 +52,7 @@ A part of the year (a season, three days, one hour) is followed by the figure of
 
 ## What matters most
 
-Every setting is drawn as a line on one figure, the longest first. Each dot is the house on screen with that setting alone changed and its whole year calculated again. Green is lower than the house on screen, plum is higher, and the hatched area is above the ceiling. Select a dot to apply it.
+Every setting is drawn as a line on one figure, the longest first. Each dot is the house on screen with that setting alone changed and its whole year calculated again. Green is lower than the house on screen, plum is higher, and the hatched area is above the ceiling. Select a dot to apply it. On a phone or a touch screen, a line opens its choices by name with their figures, and only a choice changes the house.
 
 Bbio, DH and Cep do not depend on the same choices. The three buttons above the ranking name the setting that weighs most on each figure, and open its ranking.
 

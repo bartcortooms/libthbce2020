@@ -9,9 +9,9 @@ export const digits = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
 export const names = () => {
   const primary = L('kWhep/m²·an', 'kWhep/m²·yr')
   return {
-    bbio: { name: L('Besoin du bâti', 'Need of the fabric'), ask: L('Bâti économe ?', 'Frugal building?'), topic: L('Bâti', 'Building'), on: L('le besoin du bâti', 'the need of the building'), short: 'Bbio', unit: 'points', term: 'bbio' },
+    bbio: { name: L('Besoin du bâti', 'Need of the fabric'), ask: L('Bâti économe ?', 'Efficient building?'), topic: L('Bâti', 'Building'), on: L('le besoin du bâti', 'the need of the building'), short: 'Bbio', unit: 'points', term: 'bbio' },
     dh: { name: L('Inconfort d’été', 'Summer discomfort'), ask: L('Trop chaud l’été ?', 'Too hot in summer?'), topic: L('Été', 'Summer'), on: L('l’inconfort d’été', 'summer discomfort'), short: 'DH', unit: '°C·h', term: 'dh' },
-    cep: { name: L('Énergie primaire', 'Primary energy'), ask: L('Peu d’énergie ?', 'Little energy?'), topic: L('Énergie', 'Energy'), on: L('la consommation d’énergie', 'energy use'), short: 'Cep', unit: primary, term: 'cep' },
+    cep: { name: L('Énergie primaire', 'Primary energy'), ask: L('Peu d’énergie ?', 'Low energy use?'), topic: L('Énergie', 'Energy'), on: L('la consommation d’énergie', 'energy use'), short: 'Cep', unit: primary, term: 'cep' },
     cepNr: { name: L('Énergie primaire non renouvelable', 'Non-renewable primary energy'), short: 'Cep,nr', unit: primary, term: 'cepnr' },
     finalEnergy: { name: L('Énergie achetée', 'Energy bought'), short: L('énergie achetée', 'energy bought'), unit: L('kWh/an', 'kWh/yr'), term: 'final' }
   }

@@ -5,7 +5,7 @@ const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16))
 
 export const palette = {
   // Paper and ink
-  ink: '#17202b', soft: '#4a5563', faint: '#5f6a78', paper: '#ffffff', ground: '#eef1f5', raised: '#f5f7f9', tab: '#e2e7ed',
+  ink: '#17202b', soft: '#4a5563', faint: '#586371', paper: '#ffffff', ground: '#eef1f5', raised: '#f5f7f9', tab: '#e2e7ed',
   hair: '#e6e9ee', rule: '#d3d8df', edge: '#b9c2cd', mark: '#8a94a3',
   // What can be pressed. The visitor's own prediction takes the same blue: its shape and its label tell it apart.
   accent: '#34557f', 'accent-dark': '#284466', 'accent-off': '#aab6c6', tint: '#edf1f6', track: '#dfe4ea', 'track-fill': '#b4bfcc',
@@ -50,5 +50,6 @@ export const towards = name => { const end = hex(palette[name]); return t => bla
 export const blank = hex('#f6f7f9'), uncounted = hex('#e8ebef')
 
 export const css = ([r, g, b]) => 'rgb(' + Math.round(r) + ' ' + Math.round(g) + ' ' + Math.round(b) + ')'
-/** Dark or light ink that stays legible on a ramp colour. */
-export const inkOn = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b > 135 ? palette.ink : palette.paper
+const luminance = rgb => rgb.map(value => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }).reduce((acc, value, i) => acc + value * [0.2126, 0.7152, 0.0722][i], 0)
+/** Dark or light ink, whichever has the higher contrast on a ramp colour. */
+export const inkOn = rgb => { const on = luminance(rgb), dark = luminance(hex(palette.ink)); return (on + 0.05) / (dark + 0.05) > 1.05 / (on + 0.05) ? palette.ink : palette.paper }

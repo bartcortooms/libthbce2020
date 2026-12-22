@@ -4,7 +4,8 @@ import { L, n, rich } from './i18n.js'
 import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, reference, stale } from './store.js'
 import { mains, names, digits } from './figures.js'
 import { question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.js'
-import { phone, jumps } from './stage.js'
+import { phone } from './phone.js'
+import { jumps } from './stage.js'
 
 const whatIf = () => L('Et si', 'What if')
 /** The visitor's own house: the one on screen, or the one a question has set aside. */

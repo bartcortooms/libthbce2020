@@ -297,7 +297,7 @@ function scene(massing, azimuth, uid) {
     s('ellipse', { cx: centre[0], cy: centre[1], rx: r, ry: r * sinE }),
     s('path.needle', { d: path([at(1, 0), at(0, 0.22), at(-0.55, 0), at(0, -0.22)]) }),
     s('path.tip', { d: path([at(1, 0), at(0, 0.22), at(0, -0.22)]) }),
-    s('text', { x: at(1.55, 0)[0], y: at(1.55, 0)[1] + 4 * unit, 'text-anchor': 'middle', 'font-size': 12 * unit }, 'N')))
+    s('text', { x: at(1.55, 0)[0], y: at(1.55, 0)[1] + 4 * unit, 'text-anchor': 'middle', style: { 'font-size': 12 * unit + 'px' } }, 'N')))
 
   const defs = s('defs',
     s('pattern', { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 2.8 * unit, height: 10 * unit },
