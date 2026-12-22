@@ -1,0 +1,260 @@
+// The settings of the house as choices: plain words, the value the calculation uses, and what each choice changes.
+import { L, n } from './i18n.ts'
+import { defaults, houses, systems, systemKeys, isDrawn, isSection } from './model.ts'
+import { steps, inertiaNames, relevant, kitName } from './changes.ts'
+import { climateNames } from './climates.ts'
+import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
+import { closedBehind } from './glazing.ts'
+
+const U = ' W/(m²·K)'
+export const titles = inputs => ({
+  zone: L('Lieu', 'Place'),
+  future: L('Climat', 'Climate'),
+  example: L('Type de maison', 'Type of house'),
+  system: L('Chauffage et eau chaude', 'Heating and hot water'),
+  wall: L('Isolation des murs', 'Wall insulation'),
+  roof:
+    inputs?.example === 'attic'
+      ? L('Isolation du plafond', 'Ceiling insulation')
+      : L('Isolation du toit', 'Roof insulation'),
+  glass: L('Vitrage', 'Glazing'),
+  bay:
+    inputs && isDrawn(inputs.example)
+      ? L('Baie du séjour', 'Living-room window')
+      : L('Grande baie au sud', 'Large south window'),
+  open: L('Ouverture des fenêtres', 'How the windows open'),
+  q4: L('Étanchéité à l’air', 'Airtightness'),
+  inertia: L('Poids de la construction', 'Weight of the construction'),
+  width: L('Largeur de la maison', 'Width of the house'),
+  turn: L('Rotation du plan', 'Rotation of the plan'),
+  filing: L('Date du permis', 'Permit date')
+})
+/** Beside the house, the heading of the group says what a word is about, so it can be shorter. */
+export const shorts = () => ({
+  open: L('Ouverture', 'Opening'),
+  width: L('Largeur', 'Width'),
+  system: L('Chauffage', 'Heating'),
+  example: L('Type', 'Type'),
+  turn: L('Rotation', 'Rotation')
+})
+export const groups = inputs =>
+  [
+    [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
+    [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia']],
+    [L('Forme et fenêtres', 'Shape and windows'), ['example', 'width', 'turn', 'bay', 'open']],
+    [L('Équipements', 'Equipment'), ['system']]
+  ]
+    .map(([title, keys]) => [
+      title,
+      keys.filter(key => relevant(key, inputs) && !(inputs.climate === 'csv' && key === 'future'))
+    ])
+    .filter(([, keys]) => keys.length)
+
+/** The settings that "what matters most" compares. Another type of house brings its own equipment, so it is not one change. */
+export const ranked = inputs =>
+  groups(inputs)
+    .flatMap(([, keys]) => keys)
+    .filter(key => !['example', 'filing'].includes(key) && choices(key, inputs).length > 1)
+
+/** The exact values a setting accepts, as [input, min, max, step, unit, digits, label]. */
+export function exacts(key, inputs) {
+  const bay = isSection(inputs.example) ? 10 : 16
+  switch (key) {
+    case 'wall':
+      return [['wall', 0.08, 0.6, 0.01, 'W/(m²·K)', 2, L('U des murs', 'Wall U')]]
+    case 'roof':
+      return [
+        [
+          'roof',
+          0.06,
+          0.5,
+          0.01,
+          'W/(m²·K)',
+          2,
+          inputs.example === 'attic' ? L('U du plafond', 'Ceiling U') : L('U du toit', 'Roof U')
+        ]
+      ]
+    case 'glass':
+      return [
+        ['glass', 0.7, 3, 0.05, 'W/(m²·K)', 2, L('Uw de la fenêtre', 'Window Uw')],
+        ...(relevant('protectedU', inputs)
+          ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')]]
+          : [])
+      ]
+    case 'q4':
+      return [['q4', 0.1, 1.7, 0.05, 'm³/(h·m²)', 2, 'Q4Pa-surf']]
+    case 'width':
+      return [['width', 6, 16, 0.5, 'm', 1, L('Largeur', 'Width')]]
+    case 'bay':
+      return [['bay', 1, bay, 0.5, 'm²', 1, L('Surface de la baie', 'Area of the window')]]
+    case 'open':
+      return relevant('side', inputs)
+        ? [
+            ['open', 0, 100, 5, '%', 0, L('Grande baie', 'Large window')],
+            ['side', 0, 100, 5, '%', 0, L('Autres fenêtres', 'Other windows')]
+          ]
+        : [['open', 0, 100, 5, '%', 0, L('Part ouvrable', 'Openable share')]]
+    default:
+      return []
+  }
+}
+
+const opening = (open, side) =>
+  ({
+    '20-20': L('entrebâillées', 'tilted'),
+    '40-40': L('coulissantes', 'sliding'),
+    '40-80': L('coulissante, battantes', 'sliding, casements'),
+    '80-80': L('battantes', 'casements')
+  })[open + '-' + side]
+
+/** One setting of a house in words, and the value behind them. */
+export function wordsFor(key, inputs) {
+  const value = inputs[key],
+    named = steps()[key]?.find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
+  switch (key) {
+    case 'wall':
+    case 'roof':
+      return [named, 'U = ' + n(value, 2) + U]
+    case 'glass':
+      return [
+        named,
+        'Uw = ' +
+          n(value, 2) +
+          U +
+          (relevant('protectedU', inputs) ? L(', volet fermé ', ', shutter closed ') + n(inputs.protectedU, 2) : '')
+      ]
+    case 'q4':
+      return [named, 'Q4Pa-surf = ' + n(value, 2) + ' m³/(h·m²)']
+    case 'inertia':
+      return [
+        inertiaNames()[value - 1],
+        L('classe d’inertie quotidienne ', 'daily inertia class ') + value + L(' sur 5', ' of 5')
+      ]
+    case 'bay':
+      return [
+        n(value, 1) + ' m²',
+        isDrawn(inputs.example)
+          ? L('les autres fenêtres ne changent pas', 'the other windows do not change')
+          : L('autres fenêtres inchangées, 9,5 m²', 'other windows unchanged, 9.5 m²')
+      ]
+    case 'width':
+      return [n(value, 1) + ' × ' + n(80 / value, 1) + ' m', L('surface intérieure de 80 m²', '80 m² interior area')]
+    case 'open':
+      return relevant('side', inputs)
+        ? [
+            opening(value, inputs.side) ?? L('sur mesure', 'custom'),
+            L(
+              `surface libre : baie ${n(value, 0)} %, autres ${n(inputs.side, 0)} %`,
+              `free area: large window ${n(value, 0)}%, others ${n(inputs.side, 0)}%`
+            )
+          ]
+        : [
+            opening(value, value) ?? L('sur mesure', 'custom'),
+            L(`surface libre : ${n(value, 0)} % de la fenêtre`, `free area: ${n(value, 0)}% of the window`)
+          ]
+    case 'zone':
+      return [cityOf(value), L('zone ', 'zone ') + value + ' · ' + stationOf(value).altitude + ' m']
+    case 'future': {
+      const [name, when] = climateNames()[value].split(' · '),
+        figures = figuresOf(inputs.zone, value)
+      return [
+        name,
+        when +
+          (figures && inputs.example !== 'custom'
+            ? L(
+                `, moyenne ${n(figures.meanC, 1)} °C, pointe ${n(figures.heatwaveMaxC, 1)} °C`,
+                `, mean ${n(figures.meanC, 1)} °C, peak ${n(figures.heatwaveMaxC, 1)} °C`
+              )
+            : '')
+      ]
+    }
+    case 'turn':
+      return [
+        value ? value + '°' : L('sans rotation', 'not turned'),
+        value ? L('dans le sens horaire', 'clockwise') : L('le séjour regarde le sud', 'the living room faces south')
+      ]
+    case 'example': {
+      const [, name, note] = houses().find(([id]) => id === value)
+      return [name, note]
+    }
+    case 'system':
+      return value === 'typical'
+        ? [
+            kitName(value),
+            L('COP 4,5 à 7/35 °C, volets, ventilation hygro B', 'COP 4.5 at 7/35 °C, shutters, hygro B ventilation')
+          ]
+        : systems()[value]
+    case 'filing':
+      return [value || L('sans date', 'no date'), L('fixe l’édition du plafond', 'sets the edition of the ceiling')]
+  }
+}
+
+/** The inputs that turn a house into another type of house, with equipment that type accepts. */
+function toExample(id, inputs) {
+  const from = inputs.example
+  return {
+    example: id,
+    bay: defaults.bay,
+    ...(isDrawn(id) ? { system: 'electric' } : isDrawn(from) || from === 'custom' ? { system: defaults.system } : {})
+  }
+}
+const patches = {
+  zone: () => zones.map(zone => ({ zone })),
+  future: () => climates.map(future => ({ future })),
+  system: () => systemKeys.map(system => ({ system })),
+  wall: () => steps().wall.map(([wall]) => ({ wall })),
+  roof: () => steps().roof.map(([roof]) => ({ roof })),
+  q4: () => steps().q4.map(([q4]) => ({ q4 })),
+  glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
+  inertia: () => [1, 2, 3, 4, 5].map(inertia => ({ inertia })),
+  bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= 10 || !isSection(inputs.example)).map(bay => ({ bay })),
+  width: () => [7, 10, 13, 16].map(width => ({ width })),
+  open: inputs =>
+    relevant('side', inputs)
+      ? [
+          [20, 20],
+          [40, 40],
+          [40, 80],
+          [80, 80]
+        ].map(([open, side]) => ({ open, side }))
+      : [20, 40, 80].map(open => ({ open })),
+  turn: () => [0, 90, 180, 270].map(turn => ({ turn })),
+  example: inputs =>
+    houses()
+      .filter(([id]) => id !== 'custom')
+      .map(([id]) => toExample(id, inputs))
+}
+/** Every choice of a setting for this house. A value set by hand joins the list, so what is in use is always shown. */
+export function choices(key, inputs) {
+  if (!patches[key]) return []
+  const list = patches[key](inputs).map(patch => {
+    const after = { ...inputs, ...patch },
+      now =
+        key === 'example'
+          ? patch.example === inputs.example
+          : Object.keys(patch).every(name => patch[name] === inputs[name] || name === 'protectedU')
+    return {
+      id: Object.values(patch)
+        .slice(0, key === 'open' ? 2 : 1)
+        .join('-'),
+      patch: now ? {} : patch,
+      now,
+      words: wordsFor(key, after)
+    }
+  })
+  if (!list.some(item => item.now) && key !== 'example')
+    list.unshift({ id: 'now', patch: {}, now: true, own: true, words: wordsFor(key, inputs) })
+  return list
+}
+
+const all = Object.keys(defaults).filter(key => key !== 'json')
+const fileName = file => (file ? [file.name, file.size, file.lastModified].join('/') : '')
+/** A name for a house and its weather: what sets it apart from the example. Two houses with one name are one house. */
+export function signature(inputs, files = {}) {
+  const own = all
+    .filter(key => (key === 'example' || relevant(key, inputs)) && inputs[key] !== defaults[key])
+    .map(key => key + '=' + inputs[key])
+  if (inputs.example === 'custom') own.push(inputs.json)
+  if (inputs.climate === 'csv') own.push(fileName(files.bc), fileName(files.d))
+  return own.join(' ') || 'example'
+}

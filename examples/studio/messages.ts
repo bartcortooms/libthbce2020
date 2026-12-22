@@ -1,0 +1,23 @@
+// The library explains a refusal in English, for the people who call it. The page says first, in the reader's
+// language, what went wrong and what to do, and keeps the library's own words as the detail.
+import { L } from './i18n.ts'
+
+const detail = message => ' ' + L('Détail du calcul, en anglais : ', 'Detail: ') + message
+export function plain(message, ownWeather) {
+  if (/openings must leave/i.test(message))
+    return L(
+      'Une fenêtre est plus grande que le mur qui la porte. Réduisez sa surface ou changez la largeur de la maison.',
+      'A window is larger than the wall it stands in. Reduce its area or change the width of the house.'
+    )
+  if (ownWeather)
+    return (
+      L(
+        'Ces fichiers météo ne conviennent pas à cette maison, ou ne se lisent pas. Vérifiez leur zone et leur format.',
+        'These weather files do not suit this house, or cannot be read. Check their zone and format.'
+      ) + detail(message)
+    )
+  return (
+    L('Le calcul refuse une valeur de cette maison.', 'The calculation refuses a value of this house.') +
+    detail(message)
+  )
+}

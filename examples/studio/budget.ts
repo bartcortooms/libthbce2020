@@ -1,0 +1,129 @@
+// Reading the Th-B heat budget: signed lines grouped into the paths a designer recognises.
+import { L } from './i18n.ts'
+
+/** The names of the paths, the same in the picture and in the account under it. `short` is for a phone. */
+export const pathNames = (short, open = true) => ({
+  sun: L('Soleil par les fenêtres', 'Sun through the windows'),
+  opaque: L('Soleil sur murs et toit', 'Sun on walls and roof'),
+  internal: L('Occupants et appareils', 'People and appliances'),
+  heating: L('Chauffage nécessaire', 'Heating needed'),
+  cooling: L('Froid nécessaire', 'Cooling needed'),
+  storage: L('Masse de la maison', 'Mass of the house'),
+  air: open ? L('Air et fenêtres ouvertes', 'Air and open windows') : L('Air renouvelé', 'Air renewal'),
+  walls: L('Murs', 'Walls'),
+  roof: L('Toit ou plafond', 'Roof or ceiling'),
+  floor: L('Sol', 'Floor'),
+  windows: L('Fenêtres', 'Windows'),
+  bridges: L('Jonctions (ponts thermiques)', 'Junctions (thermal bridges)'),
+  ...(short
+    ? {
+        sun: L('Soleil', 'Sun'),
+        opaque: L('Sur murs', 'On walls'),
+        internal: L('Occupants', 'People'),
+        heating: L('Chauffage', 'Heating'),
+        cooling: L('Froid', 'Cooling'),
+        air: L('Air', 'Air'),
+        roof: L('Toit', 'Roof'),
+        storage: L('Masse', 'Mass'),
+        bridges: L('Jonctions', 'Joints')
+      }
+    : {})
+})
+
+/** sign +1 supplies heat to the rooms, −1 removes it. Loss and storage lines are stored positive. */
+const paths = [
+  ['sun', 1, 'solar-gain-air', 'solar-gain-surface', 'solar-gain-mass', 'glazing-reemission-credit'],
+  ['opaque', 1, 'solar-gain-opaque'],
+  ['internal', 1, 'internal-gain-convective', 'internal-gain-radiative-surface', 'internal-gain-radiative-mass'],
+  ['heating', 1, 'heating-system'],
+  ['roof', -1, 'roof'],
+  ['air', -1, 'ventilation'],
+  // The radiation lost through the windows is counted with them.
+  ['windows', -1, 'window', 'vr-box', 'internal-gain-radiative-bay-loss', 'system-radiative-bay-loss'],
+  ['walls', -1, 'wall'],
+  ['bridges', -1, 'thermal-bridge'],
+  ['floor', -1, 'floor'],
+  ['cooling', -1, 'cooling-system'],
+  ['storage', -1, 'mass-storage']
+]
+
+export const periods = () => [
+  ['winter', L('Saison de chauffe', 'Heating season'), [0, 1, 2, 3, 9, 10, 11]],
+  ['summer', L('Été', 'Summer'), [5, 6, 7, 8]],
+  ['year', L('Année', 'Year'), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]
+]
+
+// The inward re-emission of glazing is recorded as a negative loss. It is solar heat, so it is read with the sun.
+const weight = line => (line.component === 'glazing-reemission-credit' ? -1 : 1)
+export const over = (line, months) => weight(line) * months.reduce((sum, month) => sum + line.monthlyKWh[month], 0)
+
+/** Signed kWh per path over a set of months, with the contributing lines. */
+export function tally(budget, months) {
+  return paths.map(([id, sign, ...components]) => {
+    const lines = budget.lines.filter(line => components.includes(line.component))
+    return { id, sign, lines, value: sign * lines.reduce((sum, line) => sum + over(line, months), 0) }
+  })
+}
+
+/** A readable name for a declared part. Identifiers of the declaration never reach the page as such. */
+function partName(id) {
+  const words = {
+    south: L('sud', 'south'),
+    east: L('est', 'east'),
+    north: L('nord', 'north'),
+    west: L('ouest', 'west'),
+    'return-north': L('retour nord', 'north return'),
+    'return-east': L('retour est', 'east return'),
+    slab: L('dalle sur terre-plein', 'ground slab'),
+    floor: L('plancher bas', 'ground floor'),
+    'flat-roof': L('toit terrasse', 'flat roof'),
+    roof: L('toiture', 'roof'),
+    ceiling: L('plafond', 'ceiling'),
+    ventilation: L('ventilation', 'ventilation'),
+    infiltration: L('infiltrations', 'air leaks'),
+    wall: L('mur', 'wall'),
+    window: L('toutes les baies ensemble', 'all windows together'),
+    'vr-box': L('coffres de volets', 'shutter boxes'),
+    gable: L('pignon', 'gable'),
+    tiles: L('toiture en tuiles', 'tiled roof'),
+    masonry: L('maçonnerie', 'masonry')
+  }
+  const tail = id.replace(/^.*?-part-/, '').replace(/^wall-/, '')
+  return tail
+    .split(':')
+    .map(part => {
+      const bridge = /^bridge-(\d+)$/.exec(part)
+      if (bridge) return L('pont thermique ', 'thermal bridge ') + bridge[1]
+      return words[part] ?? part.replace(/-/g, ' ')
+    })
+    .join(' · ')
+}
+
+export function lineName(line) {
+  const facing = () =>
+    typeof line.orientation === 'number'
+      ? Math.round(line.orientation) + '°'
+      : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') }[
+          line.orientation
+        ] ?? line.orientation)
+  if (line.bayIndex !== undefined)
+    return L('Fenêtre ', 'Window ') + (line.bayIndex + 1) + (line.orientation !== undefined ? ' · ' + facing() : '')
+  if (line.componentId) return partName(line.componentId)
+  return {
+    'glazing-reemission-credit': L('Réémission des vitrages vers l’intérieur', 'Glazing re-emission inwards'),
+    'solar-gain-air': L('vers l’air', 'to the air'),
+    'solar-gain-surface': L('vers les surfaces', 'to the surfaces'),
+    'solar-gain-mass': L('vers la masse', 'to the mass'),
+    'internal-gain-convective': L('part convective, vers l’air', 'convective share, to the air'),
+    'internal-gain-radiative-surface': L('part radiative, vers les surfaces', 'radiative share, to the surfaces'),
+    'internal-gain-radiative-mass': L('part radiative, vers la masse', 'radiative share, to the mass'),
+    'internal-gain-radiative-bay-loss': L(
+      'chaleur des occupants perdue par les vitres',
+      'heat of the people lost through the glass'
+    ),
+    'system-radiative-bay-loss': L(
+      'chauffage ou froid perdu par les vitres',
+      'heating or cooling lost through the glass'
+    )
+  }[line.component]
+}
