@@ -173,7 +173,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .asked { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 26px; align-content: start; min-height: 126px; margin: -12px -22px 0 -20px; padding: 8px 22px 8px 20px; background: var(--tint); border-bottom: 1px solid var(--rule); }
 /* The question keeps its title in sight while the year is calculated: the strip over it is reduced to its progress. */
 #stage:has(.asked) #busy:not(.still) { padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; } #stage:has(.asked) #busy:not(.still) > :not(progress) { display: none; }
-.whatIf { position: relative; z-index: 1; } div:has(> .whatIf) + .frame { margin-top: -10px; }
+.whatIf { position: relative; z-index: 1; } div:has(> .whatIf) + .frame { margin-top: -10px; } div:has(> .whatIf) + .frame:has(> .season) { margin-top: 8px; }
 .asked + .stageHead { margin-top: 12px; }
 .asked h2 { font: 620 20px/1.25 var(--text); align-self: center; } .asked h2:focus { outline: none; }
 .asked h2 small { font: 400 14px var(--ui); color: var(--soft); margin-left: 8px; white-space: nowrap; }

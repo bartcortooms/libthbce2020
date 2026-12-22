@@ -160,6 +160,17 @@ describe('The files', () => {
 })
 
 describe('What if', () => {
+  it('the questions cover no word of the picture under them', { timeout: 60000 }, async () => {
+    for (const size of [widths[2], widths[3]]) {
+      const { page, close } = await visit(size)
+      for (const fig of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + fig).click()
+        const [row, word] = await page.evaluate(() => [Math.max(...[...document.querySelectorAll('.whatIf .q')].map(q => q.getBoundingClientRect().bottom)), Math.min(...[...document.querySelectorAll('#image .frame text')].map(text => text.getBoundingClientRect()).filter(({ height }) => height).map(({ top }) => top))])
+        expect(word, size[0] + ' ' + fig).toBeGreaterThanOrEqual(row)
+      }
+      await close()
+    }
+  })
   const values = page => page.locator('.tabValue b').allInnerTexts()
   for (const size of [widths[0], widths[2], widths[3]]) it(`${size[0]} px: asks, answers and gives the house back, with the picture in its place`, { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(size), phone = size[0] < 1181
