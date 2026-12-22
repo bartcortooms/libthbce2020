@@ -54,6 +54,12 @@ describe('Inspecting the same event across pictures', () => {
     excess[3901] = 3
     expect(jumps({ curves: { summer: { excess } } }, 'dh').map(item => item[1])).toEqual([3700, 3900])
   })
+
+  // A link to such a picture without an hour left the page on "The year is being calculated".
+  it('opens a day even for a figure the house does not have', () => {
+    const shell = { curves: { need: { heating: new Float32Array(8760), cooling: new Float32Array(8760) } } }
+    for (const fig of ['dh', 'cep']) expect(jumps(shell, fig)).toEqual([['Un jour d’hiver', expect.any(Number)]])
+  })
 })
 
 describe('The two ceilings of Cep', () => {

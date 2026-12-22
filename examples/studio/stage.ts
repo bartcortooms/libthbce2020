@@ -71,17 +71,17 @@ function peakOnDay(series: Series, peak: Series, cold = false) {
 /** The hours worth opening for a figure, the first one by default: [label, hour]. */
 type Jump = [label: string, hour: number]
 export function jumps(run: Run, fig = state.fig): Jump[] {
-  // The curves of the figure asked for are there wherever it can be drawn: see `available`.
-  const { need, summer, energy } = run.curves as Required<Curves>,
+  // A link can ask for a figure that its house does not have, such as DH for an envelope without equipment.
+  const { need, summer, energy } = run.curves,
     out: Jump[] = []
   const add = (label: string, hour: number | undefined) => {
     if (hour !== undefined) out.push([label, hour])
   }
-  if (fig === 'bbio') {
+  if (fig === 'bbio' && need) {
     add(L('Pic de chauffage', 'Peak heating'), top(need.heating))
     add(L('Pic de froid', 'Peak cooling'), top(need.cooling))
   }
-  if (fig === 'dh') {
+  if (fig === 'dh' && summer) {
     const hour = top(summer.excess)
     if (hour === undefined) add(L('L’heure la plus chaude', 'The hottest hour'), top(summer.felt))
     else {
@@ -90,7 +90,7 @@ export function jumps(run: Run, fig = state.fig): Jump[] {
       if (day !== hour) add(L('Jour le plus inconfortable', 'Most uncomfortable day'), day)
     }
   }
-  if (fig === 'cep') {
+  if (fig === 'cep' && energy) {
     add(L('Le jour le plus froid', 'The coldest day'), peakOnDay(energy.out, energy.bought, true))
     if (energy.produced) add(L('Le plus de soleil', 'Most sun'), top(energy.produced))
     else add(L('Un jour d’été', 'A summer day'), rowOf(200, 8))
