@@ -119,6 +119,10 @@ const entries = {
     fr: ['Autoconsommation', 'La production photovoltaïque est répartie heure par heure entre les usages réglementés, les autres usages du logement et l’export vers le réseau. Seule la part consommée par les usages réglementés réduit le Cep.'],
     en: ['Self-consumption', 'PV production is allocated hour by hour between the regulated uses, the dwelling’s other uses and export to the grid. Only the share consumed by regulated uses lowers Cep.']
   },
+  setpoint: {
+    fr: ['Consigne', 'La température à laquelle le calcul tient la maison. Pour le Bbio, le chauffage la ramène à 19 °C en hiver quand le logement est occupé, plus bas la nuit et pendant les absences, et le froid l’empêche de dépasser une limite en été.'],
+    en: ['Setpoint', 'The temperature at which the calculation holds the house. For Bbio, heating brings it back to 19 °C in winter when the dwelling is occupied, lower at night and during absences, and cooling keeps it from exceeding a limit in summer.']
+  },
   utc: {
     fr: ['Heure TU', 'Les 8 760 heures de l’année météo sont numérotées en temps universel à partir du 1er janvier minuit. Les scénarios d’occupation suivent l’heure légale, décalée d’une ou deux heures.'],
     en: ['UTC hour', 'The 8,760 hours of the weather year are indexed in universal time from midnight on 1 January. Occupancy schedules follow legal time, shifted by one or two hours.']

@@ -1,0 +1,83 @@
+// What the pictures read from a run: one number per hour and per quantity. The full records of the 8,760 hours take
+// some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
+import { L } from './i18n.js'
+
+const curve = (rows, read) => Float32Array.from(rows, read)
+const sum = record => { let total = 0; for (const key in record) total += record[key]; return total }
+
+/** The uses of energy, in the order in which they are drawn. Pumps go with the fans. */
+export const uses = ['heating', 'water', 'cooling', 'light', 'fans']
+const posts = { heating: ['heating'], water: ['ecs'], cooling: ['cooling'], light: ['lighting'], fans: ['ventilationAuxiliary', 'distributionAuxiliary', 'occupantMobility'] }
+export const byUse = (record, use) => posts[use].reduce((total, post) => total + (record?.[post] ?? 0), 0)
+
+export function curvesOf({ bbio, comfort, energy }) {
+  const out = {}
+  if (bbio.length) {
+    const g = row => row.groups[0], b = read => curve(bbio, row => read(g(row)))
+    out.need = {
+      out: curve(bbio, row => row.outdoorC), held: b(r => r.mean.operativeC), alone: b(r => r.freeOperativeC),
+      air: b(r => r.mean.airC), surface: b(r => r.mean.surfaceC), mass: b(r => r.mean.massC), massBefore: b(r => r.previousMassC),
+      heating: b(r => r.heatingW), cooling: b(r => r.coolingW), light: b(r => r.lightingW),
+      sun: b(r => r.flows.solarInjectedW), people: b(r => r.flows.internalInjectedW),
+      fabric: b(r => r.flows.transmissionLossW), renewal: b(r => r.flows.ventilationLossW), store: b(r => r.flows.storageW),
+      airOutside: b(r => r.model.airOutsideWK), surfaceOutside: b(r => r.model.surfaceOutsideWK), massOutside: b(r => r.model.massOutsideWK),
+      airSurface: b(r => r.model.airSurfaceWK), surfaceMass: b(r => r.model.surfaceMassWK), capacity: b(r => r.model.capacityJK),
+      sunAir: b(r => r.flows.solarAirW), sunSurface: b(r => r.flows.solarSurfaceW), sunMass: b(r => r.flows.solarMassW),
+      peopleAir: b(r => r.flows.internalAirW), peopleSurface: b(r => r.flows.internalSurfaceW), peopleMass: b(r => r.flows.internalMassW),
+      systemAir: b(r => r.flows.systemAirW), systemSurface: b(r => r.flows.systemSurfaceW), systemMass: b(r => r.flows.systemMassW),
+      intoAir: b(r => r.inputs.airW), intoSurface: b(r => r.inputs.surfaceW), intoMass: b(r => r.inputs.massW),
+      heatTo: b(r => r.heatingSetpointC), coolTo: b(r => r.coolingSetpointC),
+      heatOn: b(r => r.heatingAuthorized ? 1 : 0), coolOn: b(r => r.coolingAuthorized ? 1 : 0)
+    }
+  }
+  if (comfort.length) out.summer = {
+    out: curve(comfort, r => r.outdoorC), felt: curve(comfort, r => r.operativeC), limit: curve(comfort, r => r.correctedComfortC), rawLimit: curve(comfort, r => r.rawComfortC),
+    excess: curve(comfort, r => r.degreeHours), counted: curve(comfort, r => r.occupied && r.adaptiveComfortPeriod ? 1 : 0),
+    opening: curve(comfort, r => r.openingAreaM2 ?? 0), flow: curve(comfort, r => r.openingFlowM3PerHour ?? 0), sun: curve(comfort, r => r.solar?.fs1W ?? 0),
+    air: curve(comfort, r => r.end.airC), walls: curve(comfort, r => r.end.radiantC), mass: curve(comfort, r => r.end.massC), rolling: curve(comfort, r => r.rollingOutdoorC)
+  }
+  if (energy.length) {
+    const [first] = energy, e = read => curve(energy, read)
+    const flows = { out: e(r => r.outdoorC), inside: e(r => r.end.operativeC),
+      carried: e(r => r.services.heating.requestedWh - r.services.heating.freshWh), owed: e(r => r.services.heating.remainingWh),
+      useful: e(r => r.usefulHeatingWh), given: e(r => r.services.heating.suppliedWh), drawn: e(r => r.ecsWaterWh),
+      waterGiven: e(r => r.storage ? r.storage.suppliedChargeWh : r.services.ecs.suppliedWh) }
+    for (const use of uses) {
+      flows['grid.' + use] = e(r => byUse(r.importedWh, use))
+      flows['sun.' + use] = e(r => byUse(r.electricityWh, use) - byUse(r.importedWh, use))
+      if (first.gasWh) flows['gas.' + use] = e(r => byUse(r.gasWh, use))
+      if (first.woodWh) flows['wood.' + use] = e(r => byUse(r.woodWh, use))
+    }
+    // A carrier or a use that this house never has leaves no empty curve behind.
+    for (const [name, values] of Object.entries(flows)) if (/\./.test(name) && !values.some(value => Math.abs(value) > 1e-6)) delete flows[name]
+    if (first.storage) flows.tank = e(r => r.storage.zoneTemperaturesC[3])
+    if (first.photovoltaic) Object.assign(flows, { produced: e(r => r.photovoltaic.productionWh), exported: e(r => r.photovoltaic.exportedWh) })
+    flows.bought = e(r => sum(r.importedWh) + sum(r.gasWh) + sum(r.woodWh))
+    out.energy = flows
+  }
+  return out
+}
+
+/** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */
+export const series = () => ({
+  bbio: [
+    ['need.out', L('Température dehors', 'Outside temperature'), '°C', 'temp', L('Une colonne par jour : la nuit en haut et en bas, l’après-midi au milieu.', 'One column per day: night at the top and bottom, afternoon in the middle.')],
+    ['need.alone', L('La maison seule', 'The house on its own'), '°C', 'temp', L('La température qu’elle prendrait à chaque heure sans chauffage ni froid. L’écart avec la consigne est le besoin.', 'The temperature it would take at each hour with no heating or cooling. The gap to the setpoint is the need.')],
+    ['need.mass', L('Température de la masse', 'Temperature of the mass'), '°C', 'temp', L('Lente et lissée : c’est elle que le calcul transmet d’une heure à la suivante.', 'Slow and smooth: this is what the calculation carries from one hour to the next.')],
+    ['need.sun', L('Soleil par les fenêtres', 'Sun through the windows'), 'W', 'heat', L('Étroit en hiver, large en été.', 'Narrow in winter, wide in summer.')],
+    ['need.people', L('Occupants et appareils', 'People and appliances'), 'W', 'heat', L('Le scénario conventionnel d’occupation, semaine après semaine.', 'The conventional occupancy, week after week.')],
+    ['need.fabric', L('Pertes par les parois', 'Losses through the fabric'), 'W', 'signed', L('Positif : la chaleur sort. Négatif : elle entre.', 'Positive: heat leaves. Negative: it comes in.')],
+    ['need.renewal', L('Pertes par l’air', 'Losses with the air'), 'W', 'signed', L('Positif : l’air emporte de la chaleur, y compris par les fenêtres ouvertes. Négatif : il en apporte.', 'Positive: the air carries heat away, open windows included. Negative: it brings heat in.')],
+    ['need.store', L('Stockage dans la masse', 'Storage in the mass'), 'W', 'signed', L('Positif : la masse se charge. Négatif : elle rend sa chaleur.', 'Positive: the mass charges. Negative: it gives its heat back.')]],
+  dh: [
+    ['summer.out', L('Température dehors', 'Outside temperature'), '°C', 'temp', L('L’année météo du DH, qui n’est pas celle du Bbio.', 'The weather year of DH, which is not that of Bbio.')],
+    ['summer.felt', L('Température ressentie', 'Felt temperature'), '°C', 'temp', L('Sans climatisation, la température de la maison monte librement l’été.', 'With no air conditioning, the temperature of the house rises freely in summer.')],
+    ['summer.opening', L('Fenêtres ouvertes', 'Open windows'), 'm²', 'cold', L('La surface libre que les occupants conventionnels ouvrent.', 'The free area that the conventional occupants open.')],
+    ['summer.sun', L('Soleil par les fenêtres', 'Sun through the windows'), 'W', 'heat', L('Après les volets et les masques.', 'After shutters and masks.')]],
+  cep: [
+    ['energy.useful', L('Chaleur utile aux pièces', 'Useful heat to the rooms'), 'Wh', 'heat', L('Ce que les pièces demandent, avec les équipements installés.', 'What the rooms ask for, with the installed equipment.')],
+    ['energy.drawn', L('Eau chaude puisée', 'Hot water drawn'), 'Wh', 'heat', L('Les mêmes heures tous les jours : des bandes horizontales.', 'The same hours every day: horizontal bands.')],
+    ['energy.tank', L('Température haute du ballon', 'Temperature at the top of the tank'), '°C', 'heat', L('Celle de l’eau qui part vers les robinets.', 'That of the water leaving for the taps.')],
+    ['energy.produced', L('Soleil transformé en électricité', 'Sun turned into electricity'), 'Wh', 'heat', L('La production des panneaux photovoltaïques.', 'The output of the photovoltaic panels.')],
+    ['energy.exported', L('Électricité envoyée au réseau', 'Electricity sent to the grid'), 'Wh', 'heat', L('Ce que la maison ne sait pas utiliser sur le moment.', 'What the house cannot use at that moment.')]]
+})

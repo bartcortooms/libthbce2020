@@ -1,81 +1,53 @@
-// Entry point of the Atelier. One house, three verdicts, and views that explain them on the same run.
+// Entry point of the Atelier: one large picture, the figure it leads to, the year under it, the house beside it.
 import { el, h } from './studio/dom.js'
-import { L, language, setLanguage, setPreciseTime } from './studio/i18n.js'
-import { state, on, runNow } from './studio/store.js'
-import { restoreFromLink } from './studio/studies.js'
-import { renderWelcome, renderHeader, renderClimate, renderTabs, renderGauges, renderNotice, renderLegal, renderStatus, refreshDrawer } from './studio/chrome.js'
-import { renderPanel, renderRunBits } from './studio/panel.js'
-import * as house from './studio/views/house.js'
-import * as year from './studio/views/year.js'
-import * as balance from './studio/views/balance.js'
-import * as hour from './studio/views/hour.js'
-import * as summer from './studio/views/summer.js'
-import * as energy from './studio/views/energy.js'
+import { L, language, setLanguage } from './studio/i18n.js'
+import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.js'
+import { embed } from './studio/results.js'
+import { restoreFromLink } from './studio/files.js'
+import { renderTop, renderVerdict, renderTabs } from './studio/head.js'
+import { renderStage, renderBusy } from './studio/stage.js'
+import { renderSide } from './studio/side.js'
+import { renderNumbers } from './studio/numbers.js'
+import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.js'
 
-const views = { house, year, balance, hour, summer, energy }
-
-function renderView() {
-  const root = el('view')
-  if (!state.run) {
-    root.replaceChildren(h('div.loading', h('h1', L('Première année en cours de calcul…', 'Running the first year…')),
-      h('p', L('8 760 heures, trois calculs. Quelques secondes.', '8,760 hours, three calculations. A few seconds.'))))
-    return
-  }
-  if (state.run.shell && (state.view === 'summer' || state.view === 'energy')) state.view = 'balance'
-  root.dataset.view = state.view
-  try {
-    views[state.view].render(root)
-  } catch (error) {
+/** One part that cannot be drawn says so and leaves the others standing. */
+function safely(id, act) {
+  try { act() } catch (error) {
     console.error(error)
-    root.replaceChildren(h('div.loading', h('h1', L('Cette vue n’a pas pu s’afficher', 'This view could not be drawn')), h('p', String(error.message ?? error))))
+    el(id).replaceChildren(h('p.bad', L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + error.message))
   }
 }
-
+const parts = [['verdict', renderVerdict], ['tabs', renderTabs], ['busy', renderBusy], ['image', renderStage], ['aside', renderSide], ['numbers', renderNumbers], ['sheet', renderSheet]]
+let drawn
 function everything() {
-  document.title = 'Atelier Th-BCE · libthbce2020'
-  renderHeader()
-  renderGauges()
-  renderWelcome()
-  renderTabs()
-  renderNotice()
-  renderPanel()
-  renderView()
-  renderLegal()
-  renderStatus()
-  refreshDrawer()
+  // The full records of the hours are only worth fetching for the numbers of one hour.
+  wantRecord(state.near === 2 && state.fig !== 'what')
+  closeTerm()
+  for (const [id, act] of parts) safely(id, act)
 }
+/** Several changes of one gesture are drawn together. */
+on('draw', () => { drawn ??= queueMicrotask(() => { drawn = undefined; everything() }) ?? true })
+on('language', () => {
+  document.title = 'Atelier Th-BCE · libthbce2020'
+  el('skip').textContent = L('Aller à l’image', 'Go to the picture')
+  el('tabs').setAttribute('aria-label', L('Les trois résultats', 'The three results'))
+  el('foot').setAttribute('aria-label', L('Expérience et réglages', 'Experiment and settings'))
+  renderTop()
+  draw()
+})
+on('progress', renderBusy)
+on('day', () => safely('numbers', renderNumbers))
+on('figures', () => { safely('tabs', renderTabs); safely('aside', renderSide); if (state.fig === 'what') safely('image', renderStage) })
 
-on('language', everything)
-on('level', () => {
-  setPreciseTime(state.level === 3)
-  everything()
-})
-on('view', () => {
-  renderTabs()
-  renderView()
-  renderWelcome()
-  el('stage').scrollTop = 0
-  if (matchMedia('(max-width: 860px)').matches) el('tabs').scrollIntoView({ block: 'nearest' })
-})
-on('run', () => {
-  renderClimate()
-  renderGauges()
-  renderWelcome()
-  renderTabs()
-  renderRunBits()
-  renderView()
-  refreshDrawer(true)
-})
-on('progress', renderStatus)
-on('error', renderStatus)
-on('reference', () => { renderGauges(); renderWelcome(); renderRunBits(); if (state.run) renderView() })
-on('hour', () => { if (state.run) views[state.view].hour?.() })
-on('day', () => { if (state.run) views[state.view].hour?.() })
-// A bulk change (an experiment, a reset) arrives without a key: the controls must show it.
-on('inputs', key => { renderNotice(); renderWelcome(); if (key === undefined) renderPanel() })
+let width = el('stage').clientWidth
+addEventListener('resize', () => { const now = el('stage').clientWidth; if ((now < 660) !== (width < 660) || state.fig === 'what') draw(); width = now })
+matchMedia('(max-width: 760px)').addEventListener('change', draw)
+addEventListener('hashchange', restoreFromLink)
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && ['trial', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' }) })
 
-document.body.dataset.level = state.level
-setPreciseTime(state.level === 3)
+embed()
+bindSheet()
+bindTerms()
 setLanguage(language())
-everything()
 if (!restoreFromLink()) runNow()
+emit('language')

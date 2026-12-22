@@ -20,7 +20,6 @@ export const inertiaNames = () => [L('très légère', 'very light'), L('légèr
 
 const stepName = (key, value) => steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1]
 const climateWord = key => climateNames()[key].split(' · ')[0]
-const lower = text => text[0].toLowerCase() + text.slice(1)
 
 /** One setting in words and in the calculation's value. `name` is absent when no named step matches. */
 function reading(key, inputs) {
@@ -37,7 +36,7 @@ function reading(key, inputs) {
     case 'open': case 'side': return { number: n(value, 0), unit: '%' }
     case 'turn': return { number: value + '°', unit: '' }
     case 'example': return { number: houses().find(([id]) => id === value)?.[1] ?? value, unit: '' }
-    case 'system': return { number: systems()[value]?.[0] ?? value, unit: '' }
+    case 'system': return { number: kitName(value), unit: '' }
     case 'zone': return { number: cityOf(value) ?? value, unit: '' }
     case 'future': return { number: climateWord(value), unit: '' }
     case 'climate': return { number: value === 'csv' ? L('vos fichiers', 'your files') : L('années fournies', 'bundled years'), unit: '' }
@@ -45,6 +44,9 @@ function reading(key, inputs) {
     default: return { number: L('modifiée', 'edited'), unit: '' }
   }
 }
+
+/** The opening package is named after the house it equips, which says nothing about its equipment. */
+export const kitName = system => system === 'typical' ? L('Pompe à chaleur air/eau certifiée', 'Certified air-to-water heat pump') : systems()[system]?.[0] ?? system
 
 const labels = () => ({
   example: L('Maison', 'House'), system: L('Équipements', 'Equipment'), zone: L('Lieu', 'Place'), future: L('Climat', 'Climate'),
@@ -54,10 +56,10 @@ const labels = () => ({
   climate: L('Météo', 'Weather'), json: L('Déclaration JSON', 'JSON declaration')
 })
 
-// Which settings a given house actually uses: a change to one it ignores is not a change to the house.
-function relevant(key, inputs) {
+/** Which settings a given house actually uses: a change to one it ignores is not a change to the house. */
+export function relevant(key, inputs) {
   const type = inputs.example
-  if (type === 'custom') return ['example', 'json', 'climate'].includes(key)
+  if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
   if (key === 'side') return ['rectangle', 'shell'].includes(type)
   if (key === 'system') return type === 'rectangle'
@@ -94,20 +96,6 @@ export function changesBetween(before, after) {
     out.push({ key, label: names[key], back, text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures, detail: [words && figures, closed].filter(Boolean).join(', ') || undefined })
   }
   return out
-}
-
-// The opening package is named after the house it equips, which says nothing in a sentence about that house.
-const kitWords = () => ({ typical: L('pompe à chaleur air/eau, ventilation hygroréglable, volets roulants', 'air-to-water heat pump, humidity-controlled ventilation, roller shutters') })
-
-/** The house the verdict is about, in one sentence built from the settings. */
-export function houseSentence(inputs, shell) {
-  if (inputs.example === 'custom') return L('votre déclaration JSON ou votre étude importée.', 'your JSON declaration or imported study.')
-  const [, name, note] = houses().find(([id]) => id === inputs.example)
-  const climate = inputs.climate === 'csv' ? L('vos fichiers météo', 'your weather files')
-    : inputs.future === 'now' ? L('climat d’aujourd’hui', 'today’s climate') : L('climat de la ', 'climate of ') + climateWord(inputs.future)
-  const kit = shell ? L('sans équipement', 'no equipment') : kitWords()[inputs.system] ?? lower(systems()[inputs.system][0])
-  return L(`${lower(name)}, ${note}, à ${cityOf(inputs.zone)}, ${climate}. ${kit[0].toUpperCase() + kit.slice(1)}.`,
-    `${lower(name)}, ${note}, in ${cityOf(inputs.zone)}, ${climate}. ${kit[0].toUpperCase() + kit.slice(1)}.`)
 }
 
 /** What else differs between the two runs and is not one of the settings above, so a difference is not misread. */

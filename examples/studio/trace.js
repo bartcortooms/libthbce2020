@@ -2,7 +2,8 @@
 import { explain } from '../../dist/index.js'
 import { h } from './dom.js'
 import { L, n, signed, monthNames, stamp, sci } from './i18n.js'
-import { state, peak, selectHour, setView, play } from './store.js'
+import { go, shown } from './store.js'
+import { top } from './tools.js'
 import { tally, lineName, over } from './budget.js'
 
 const perArea = () => L('kWh/m²·an', 'kWh/m²·yr')
@@ -12,22 +13,10 @@ const note = text => h('p.traceNote', text)
 const fold = (label, value, ...body) => h('details.traceFold',
   h('summary', h('span', label), h('b', value)), h('div.traceBody', body))
 
-function jump(close, view, text, hour) {
-  return h('button.traceJump', { type: 'button', onclick: () => {
-    close()
-    if (hour !== undefined) {
-      if (state.playing) play(false)
-      selectHour(hour)
-    }
-    setView(view)
-  } }, h('span', text), h('span', { 'aria-hidden': 'true' }, '→'))
-}
-
-function peakLink(close, mode, series, view) {
-  const hour = peak(mode, series)
-  // The hour view belongs to the method level.
-  return hour === undefined || (view === 'hour' && state.level === 1) ? null : jump(close, view,
-    L('Voir la pointe du ', 'Inspect peak on ') + stamp(hour), hour)
+const jump = (text, view) => h('button.link', { type: 'button', onclick: () => { go({ layer: '', ...view }); document.getElementById('stage').scrollIntoView() } }, text)
+function peakLink(fig, mode, series) {
+  const hour = top(shown().curves[mode]?.[series])
+  return hour === undefined ? null : jump(L('Voir la pointe du ', 'See the peak of ') + stamp(hour), { fig, near: 2, hour })
 }
 
 // explain() supplies the rounded operands and result in en-GB. Only localise
@@ -69,7 +58,7 @@ function heatBudget(budget) {
   return fold(L('Bilan de chaleur', 'Heat balance'), 'kWh', select, content)
 }
 
-function bbio(report, close) {
+function bbio(report) {
   const { referenceSurface: area, annualEnergy, components, weightedComponents } = report.bbio.detail
   // Annexe II §5.2.1, Eq. 126. Use the actual weighted score even for zero demand.
   const parts = [
@@ -85,7 +74,7 @@ function bbio(report, close) {
       row(L('Besoin annuel', 'Annual need'), n(energy, 3) + ' kWh'),
       row('÷ ' + n(area.value, 3) + ' m²', n(need, 4) + ' ' + perArea()),
       row('× ' + factor, n(points, 4) + ' points'),
-      peakLink(close, 'bbio', key, 'hour'))
+      peakLink('bbio', 'need', key === 'lighting' ? 'light' : key))
   })
   const largest = parts.reduce((a, b) => weightedComponents[b[0]] > weightedComponents[a[0]] ? b : a)
   sections[parts.indexOf(largest)].open = true
@@ -94,12 +83,11 @@ function bbio(report, close) {
       'Th-B uses conventional equipment. A home without air conditioning can still have a cooling need.')),
     row(L('Surface de référence', 'Reference area') + ' · ' + area.basis, n(area.value, 3) + ' m²'),
     h('div.traceGroup', sections),
-    report.heatBudget ? heatBudget(report.heatBudget) : null,
-    jump(close, 'balance', L('Voir les trois besoins mois par mois', 'Compare monthly needs'))
+    report.heatBudget ? heatBudget(report.heatBudget) : null
   ]
 }
 
-function discomfort(report, close) {
+function discomfort(report) {
   const d = report.dh.detail
   const names = monthNames()
   return [
@@ -111,23 +99,22 @@ function discomfort(report, close) {
     h('div.traceGroup', report.months.map(month => {
       const label = names[month.month - 1]
       const value = n(month.dh, 2) + ' °C·h'
-      const top = month.comfort?.peak
-      if (!top) return row(label, value)
+      const worst = month.comfort?.peak
+      if (!worst) return row(label, value)
       const spell = month.comfort.longestEpisode
       return fold(label, value,
         note(L('Plus grand dépassement horaire', 'Largest hourly excess')),
-        h('div.traceMath', '(' + n(top.operativeC, 3) + ' − ' + n(top.correctedComfortC, 3) + ') °C × 1 h ≈ ' +
-          n(top.excessK, 3) + ' °C·h'),
-        jump(close, 'summer', stamp(top.hour), top.hour),
+        h('div.traceMath', '(' + n(worst.operativeC, 3) + ' − ' + n(worst.correctedComfortC, 3) + ') °C × 1 h ≈ ' +
+          n(worst.excessK, 3) + ' °C·h'),
+        jump(stamp(worst.hour), { fig: 'dh', near: 2, hour: worst.hour }),
         spell ? [note(L('Plus longue séquence du mois', 'Longest uninterrupted spell this month')),
           row((spell.lastHour - spell.firstHour + 1) + ' h', n(spell.degreeHours, 2) + ' °C·h'),
-          jump(close, 'summer', stamp(spell.firstHour) + ' → ' + stamp(spell.lastHour), spell.firstHour)] : null)
-    })),
-    jump(close, 'summer', L('Explorer le confort d’été', 'Explore summer comfort'))
+          jump(stamp(spell.firstHour) + ' → ' + stamp(spell.lastHour), { fig: 'dh', near: 1, hour: spell.firstHour })] : null)
+    }))
   ]
 }
 
-function energy(report, key, close) {
+function energy(report, key) {
   const d = report[key].detail
   const names = { electricity: L('Réseau électrique', 'Grid electricity'), naturalGas: L('Gaz naturel', 'Natural gas'), wood: L('Bois', 'Wood') }
   const uses = { heating: L('Chauffage', 'Heating'), cooling: L('Refroidissement', 'Cooling'),
@@ -160,14 +147,12 @@ function energy(report, key, close) {
         row(L('Forfait de froid inclus dans l’électricité', 'Cooling allowance included in electricity'), n(d.coolingForfait.finalKwhPerM2, 4) + ' ' + perArea())
     ],
     h('div.traceGroup', sections),
-    physical ? peakLink(close, 'energy', 'imports', 'energy') : null,
-    jump(close, 'energy', L('Explorer les consommations', 'Explore energy use'))
+    physical ? peakLink('cep', 'energy', 'bought') : null
   ]
 }
 
-/** The drawer supplies its own heading and close button. */
-export function traceContent(key, close) {
-  const report = state.run?.report
+/** One figure of a run from its result back to its operands. The place that shows it supplies the heading. */
+export function traceContent(report, key) {
   const explanation = report && explain(report, key)
   if (!explanation) return [note(L('Cet indicateur est indisponible pour cette étude.', 'This indicator is unavailable for this study.'))]
   const formula = {
@@ -182,7 +167,7 @@ export function traceContent(key, close) {
   return [h('div.trace',
     h('div.traceEquation', h('span', mode), h('var', formula[key]), h('div.traceMath', substitution(explanation.substitution))),
     basis?.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' ? note(L('Profil de comparaison Th-D · ', 'Th-D comparison profile · ') + basis.profile) : null,
-    key === 'bbio' ? bbio(report, close) : key === 'dh' ? discomfort(report, close) : energy(report, key, close),
+    key === 'bbio' ? bbio(report) : key === 'dh' ? discomfort(report) : energy(report, key),
     h('div.traceSources', h('b', L('Références de calcul', 'Method references')),
       explanation.sources.map(source => h('div', L(source.replaceAll(' and ', ' et ').replace('equation', 'équation').replace('table ', 'tableau '), source)))),
     note(L('Les valeurs affichées sont arrondies. Le calcul conserve toute la précision.', 'Displayed values are rounded. The calculation uses full precision.')))]
