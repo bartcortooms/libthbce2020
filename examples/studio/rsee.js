@@ -158,7 +158,10 @@ function effectOf(item) {
       'Can change the Th-B results, in a direction which is not established.'
     )
   return (
-    L('Change les résultats Th-B. Dans ce calcul : ', 'Changes the Th-B results. In this run: ') +
+    L(
+      'Change les résultats Th-B. Effet attendu, à lui seul : ',
+      'Changes the Th-B results. Expected effect on its own: '
+    ) +
     Object.entries(item.direction)
       .map(([need, sign]) => needs[need]() + ' ' + signs[sign]())
       .join(', ') +
