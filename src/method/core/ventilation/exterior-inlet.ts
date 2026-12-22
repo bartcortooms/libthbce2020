@@ -113,6 +113,11 @@ export function interpolateExteriorInletEndpoints(low: number, high: number, low
  */
 export function calculateExteriorInletFlow(input: ExteriorAirInlets, deltaPressurePa: number): number {
   validateExteriorAirInlets(input);
+  return evaluateExteriorInletFlow(input, deltaPressurePa);
+}
+
+/** The same law for inlets that `validateExteriorAirInlets` has accepted: a pressure search evaluates it many times. */
+export function evaluateExteriorInletFlow(input: ExteriorAirInlets, deltaPressurePa: number): number {
   if (!Number.isFinite(deltaPressurePa)) throw new Error('Exterior inlet pressure must be finite Pa.');
   if (input.kind === 'fixed-exterior') {
     return calculateFixedExteriorInletFlow(input.module, input.reverseFlowFactor, deltaPressurePa);
