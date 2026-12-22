@@ -18,7 +18,7 @@ These checks establish internal consistency and protect known examples against u
 
 ## Public tenders
 
-The [case list](../tests/tenders.json) identifies 27 public procurement studies by anonymous ID. These are the only external test cases in this repository. Ordinary unit tests and teaching examples use constructed inputs. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
+The [case list](../tests/tenders.json) identifies 27 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
 
 - Three studies have PDF reports only. Review their displayed results manually and record missing declarations before attempting a simulation.
 - The other 24 have 33 distinct RE2020 XML files with 114 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
@@ -33,7 +33,9 @@ python3 tests/tenders.py rset-e
 python3 tests/tenders.py
 ```
 
-A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. **No tender case has a verified end-to-end comparison in this library yet.**
+A missing file fails this explicit check. Running `npm run check` alone requires no tender documents. Passing the local check establishes internal consistency of the records only. It does not compare this library with the studies.
+
+That comparison exists for Bbio only. [Fifteen houses from two dossiers](rsee.md#houses-from-two-public-tender-dossiers) were imported and computed. By default their Bbio is 9 to 13 % above the file, because the files hold no settings for the automatic shutters. With settings found by a search it is within 1.3 %. **No tender case has a comparison of Cep or DH in this library yet**, since the import carries no equipment.
 
 For a numerical comparison, map the declarations independently of their outputs. Preserve the study edition, site, group boundaries and installation. Use the matching conventional years. Report missing inputs and unsupported systems explicitly. Compare the same groups and periods, keeping case identities and raw results private.
 
@@ -64,7 +66,7 @@ These rows come from comparisons on a limited set of cases. They are not a compl
 
 ## Summer comfort
 
-Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) help isolate the effect of opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. They can improve one design and worsen another. The tender checks do not yet establish whether these differences recur in real projects.
+Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) help isolate the effect of opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. They can improve one design and worsen another. The tender comparison covers Bbio only, so it does not show whether these differences recur in real projects.
 
 The workbook itself can also matter. In H1c the conventional Th-D outdoor temperature is 1.095 K lower than Th-BC outside the heatwave interval. Keep the original values and apply the documented [site correction](climate.md) once.
 
