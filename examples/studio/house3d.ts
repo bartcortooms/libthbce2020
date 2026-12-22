@@ -1,6 +1,7 @@
 // The house on the picture: drag to turn it around its vertical axis, point at a part, choose it.
 import { s } from './dom.ts'
 import { scene } from './house-scene.ts'
+import { still } from './screen.ts'
 import type { Massing } from './model.ts'
 
 /** How a part looks at this moment. */
@@ -67,7 +68,7 @@ export function drawHouse(massing: Massing, { azimuth, paint, onHover, onSelect,
   function turnTo(next: number) {
     target = next
     cancelAnimationFrame(frame)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return rotate(next)
+    if (still()) return rotate(next)
     const from = azimuth,
       start = performance.now()
     const step = (now: number) => {

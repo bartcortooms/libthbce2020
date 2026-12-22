@@ -3,6 +3,7 @@ import { el, h } from './studio/dom.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { embed } from './studio/results.ts'
+import { onPhoneChange, phone, reflows } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/files.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
@@ -71,19 +72,17 @@ on('figures', () => {
 let width = el('stage').clientWidth
 addEventListener('resize', () => {
   const now = el('stage').clientWidth
-  if (now !== width && (now < 880 || width < 880 || state.fig === 'what')) draw()
+  if (reflows(width, now) || (now !== width && state.fig === 'what')) draw()
   width = now
 })
-matchMedia('(max-width: 1180px)').addEventListener('change', draw)
+onPhoneChange(draw)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. */
 const closeDetails = (except?: EventTarget | null) =>
-  document
-    .querySelectorAll(matchMedia('(min-width: 1181px)').matches ? '#verdict .pop[open], .moreAsks[open]' : '#none')
-    .forEach(node => {
-      if (!node.contains(except as Node)) (node as HTMLDetailsElement).open = false
-    })
+  document.querySelectorAll(phone() ? '#none' : '#verdict .pop[open], .moreAsks[open]').forEach(node => {
+    if (!node.contains(except as Node)) (node as HTMLDetailsElement).open = false
+  })
 document.addEventListener('pointerdown', event => closeDetails(event.target))
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeDetails()

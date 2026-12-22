@@ -8,7 +8,7 @@ import { figuresFor, series } from './results.ts'
 import { calculate, seriesProgress } from './rank.ts'
 import { questionList } from './asking.ts'
 import { importedBox } from './rsee.ts'
-import { phone } from './phone.ts'
+import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
 import type { Figure, Figures, Inputs } from './types.ts'
 

@@ -3,7 +3,7 @@
 import { h, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, change, draw, emit, request } from './store.ts'
-import { phone } from './phone.ts'
+import { phone, touch } from './screen.ts'
 import { ranked, choices, titles, signature } from './options.ts'
 import { defaults, families } from './model.ts'
 import { figuresFor, runSeries, cancelSeries, series } from './results.ts'
@@ -129,7 +129,7 @@ function chart(
   { fig, home, inputs, narrow }: { fig: Figure; home: Figures; inputs: Inputs; narrow: boolean }
 ) {
   // A finger cannot tell one dot from the next, so there the line opens its choices by name, and nothing changes yet.
-  const byName = narrow || matchMedia('(hover: none)').matches
+  const byName = narrow || touch()
   const meta = names()[fig],
     d = digits[fig],
     name = titles(inputs),

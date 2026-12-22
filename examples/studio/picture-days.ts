@@ -1,0 +1,97 @@
+// A figure seen as three days, hour by hour.
+import { h } from './dom.ts'
+import { dayLabel, L, n } from './i18n.ts'
+import { go, state } from './store.ts'
+import { annual } from './energy.ts'
+import { standIn } from './jumps.ts'
+import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
+import { lanesChart } from './lanes.ts'
+import { distance, head, steps } from './picture-words.ts'
+import { sum, windowOf } from './tools.ts'
+import type { Lane } from './lanes.ts'
+import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
+
+export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
+  // Only the curves of the figure on screen are read, and `available` has seen them.
+  const { hour } = state as { hour: number },
+    [first, from] = windowOf(hour),
+    s = run.curves as Required<Curves>,
+    b = before?.curves as Required<Curves> | undefined,
+    range = L(`Du ${dayLabel(first)} au ${dayLabel(first + 2)}`, `${dayLabel(first)} to ${dayLabel(first + 2)}`)
+  const chart = (lanes: Lane[]) =>
+    lanesChart({
+      W,
+      from,
+      count: 72,
+      hour,
+      narrow,
+      lanes,
+      off: s.summer && state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
+      onPick: at => go({ near: 2, hour: at })
+    })
+  const span = (series: Series, size = 1000) => sum(series, from, Math.min(8760, from + 72)) / size
+  if (state.fig === 'bbio') {
+    const { need } = s,
+      hot = span(need.heating),
+      cool = span(need.cooling)
+    const title =
+      hot < 0.05 && cool < 0.05
+        ? L('Trois jours sans besoin', 'Three days without a need')
+        : hot >= cool
+          ? L('Le chauffage comble ce qui manque', 'Heating fills what is missing')
+          : L('Le froid retire ce qui est de trop', 'Cooling removes the excess')
+    const amounts = [
+      hot >= 0.05 && L(`**${n(hot, 1)} kWh** de chauffage`, `**${n(hot, 1)} kWh** of heating`),
+      cool >= 0.05 && L(`**${n(cool, 1)} kWh** de froid`, `**${n(cool, 1)} kWh** of cooling`)
+    ]
+      .filter(Boolean)
+      .join(L(' et ', ' and '))
+    return [
+      head(
+        title,
+        L(
+          `${range}. En pointillé, la température que la maison prendrait seule à chaque heure. L’écart avec la température tenue est le besoin : ${amounts || 'aucun ici'}.`,
+          `${range}. Dashed: the temperature the house would take on its own at each hour. The gap to the temperature held is the need: ${amounts || 'none here'}.`
+        ),
+        [distance(), steps(run)]
+      ),
+      h('div.frame', chart(needLanes(need, b?.need, narrow, true)))
+    ]
+  }
+  if (state.fig === 'dh') {
+    const add = span(s.summer.excess, 1),
+      was = b && span(b.summer.excess, 1)
+    return [
+      head(
+        L('La chaleur en trop, heure par heure', 'The excess heat, hour by hour'),
+        standIn() +
+          L(
+            `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
+            `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
+          ),
+        [distance(), steps(run)]
+      ),
+      h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))
+    ]
+  }
+  const f = annual(run as EnergyRun),
+    bought = span(s.energy.bought),
+    ofPump = f.given > 1.05 * f.used.heating && span(s.energy.given) > 0.1
+  return [
+    head(
+      L('Quand la maison achète', 'When the house buys'),
+      L(`${range} : **${n(bought, 1)} kWh** achetés.`, `${range}: **${n(bought, 1)} kWh** bought.`) +
+        (ofPump
+          ? L(
+              ' Pour chauffer, une pompe à chaleur donne plus qu’elle ne consomme : ce rapport ([[cop|COP]]) change avec le temps qu’il fait.',
+              ' To heat, a heat pump gives more than it uses: this ratio ([[cop|COP]]) changes with the weather.'
+            )
+          : '') +
+        (s.energy.produced
+          ? L(' Quand le soleil suffit, elle n’achète rien.', ' When the sun is enough, it buys nothing.')
+          : ''),
+      [distance(), steps(run)]
+    ),
+    h('div.frame', chart(energyLanes(run as EnergyRun, before as EnergyRun | undefined, narrow, ofPump)))
+  ]
+}

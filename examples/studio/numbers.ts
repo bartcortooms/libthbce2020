@@ -3,7 +3,7 @@
 import { h, el, fill } from './dom.ts'
 import { L } from './i18n.ts'
 import { state, shown, reference, observation } from './store.ts'
-import { available } from './stage.ts'
+import { available } from './figures.ts'
 import { yearOfNeed, threeDaysOfNeed, hourOfNeed } from './numbers-need.ts'
 import { yearOfHeat, threeDaysOfHeat, hourOfHeat } from './numbers-heat.ts'
 import { yearOfEnergy, threeDaysOfEnergy, hourOfEnergy } from './numbers-energy.ts'

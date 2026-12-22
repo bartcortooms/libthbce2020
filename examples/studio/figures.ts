@@ -1,7 +1,7 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
 import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { L } from './i18n.ts'
-import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest } from './types.ts'
+import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, Run, RunOf } from './types.ts'
 
 export const mains: Figure[] = ['bbio', 'dh', 'cep']
 const allFigures: AnyFigure[] = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
@@ -58,6 +58,14 @@ export const computed = <Item extends { readonly status: string }>(
   measure: Item | undefined
 ): measure is Extract<Item, { status: 'computed' }> => measure?.status === 'computed'
 
+/** Whether a year can show a figure: it was calculated, and its curves are there. */
+export const available = <Fig extends Figure>(run: Run, fig: Fig): run is RunOf[Fig] =>
+  fig === 'bbio'
+    ? Boolean(run.curves.need)
+    : fig === 'dh'
+      ? Boolean(run.curves.summer) && computed(run.report.dh)
+      : Boolean(run.curves.energy) && computed(run.report.cep)
+
 /** Values and ceilings of a report, unrounded. A figure or a ceiling that does not exist is left out. */
 export function figuresOf(report: AnnualReport): Figures {
   const values: Figures['values'] = {},
@@ -72,6 +80,13 @@ export function figuresOf(report: AnnualReport): Figures {
     }
   return { values, limits, over }
 }
+/** Which ceilings judge a house, and which of them it is above. */
+export function verdict(item: Figures) {
+  const judged = ([...mains, 'cepNr'] as const).filter(key => item.limits[key] !== undefined)
+  return { judged, over: judged.filter(key => item.over[key]) }
+}
+/** Cep and Cep,nr are one value unless wood is bought. Only then can both ceilings stand on one scale. */
+export const asOne = ({ values }: Figures) => values.cepNr !== undefined && Math.abs(values.cepNr - values.cep!) < 0.05
 /**
  * The ceiling that decides for a figure: { key, value, limit, over, share }. Cep has two, its own and that of its
  * non-renewable part Cep,nr. The one the house comes closest to, or exceeds the most, is the one to show.
@@ -91,7 +106,7 @@ export function tightest(item: Figures, key: Judged): Nearest {
 /** The same ceiling where it is drawn on the scale of the figure itself: Cep,nr only stands there when both values are one. */
 export function ceilingOn(item: Figures, key: Judged): Nearest {
   const nearest = tightest(item, key)
-  return nearest.key === key || Math.abs(nearest.value! - item.values[key]!) < 0.05
+  return nearest.key === key || asOne(item)
     ? nearest
     : { key, value: item.values[key], limit: item.limits[key], over: Boolean(item.over[key]) }
 }

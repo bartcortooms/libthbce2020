@@ -1,6 +1,7 @@
 // Time, motion and lettering shared by the pictures.
 import { s, type Child } from './dom.ts'
 import { legalOffset, monthStart } from './i18n.ts'
+import { still } from './screen.ts'
 import type { Series } from './types.ts'
 
 /** Legal day (0–364) and hour (0–23) of a row of the weather year, and back. The rows count in UTC, people do not. */
@@ -40,11 +41,10 @@ export function top(series: Series | undefined) {
   return best < 0 ? undefined : best
 }
 
-const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Runs step(0…1) over a duration, or goes straight to the end when the reader asked for less motion. */
 export function animate(duration: number, step: (share: number) => void, done?: () => void) {
   let frame: number
-  if (quiet()) {
+  if (still()) {
     step(1)
     done?.()
     return () => {}

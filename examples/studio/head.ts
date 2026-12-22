@@ -15,8 +15,8 @@ import {
   draw,
   emit
 } from './store.ts'
-import { phone } from './phone.ts'
-import { figuresOf, mains, names, digits, visible, tightest } from './figures.ts'
+import { phone } from './screen.ts'
+import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { rows } from './rank.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
@@ -93,8 +93,8 @@ function title(item: Figures | undefined) {
       ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
       : L('Calcul de la première année…', 'Calculating the first year…')
   const meta = names(),
-    judged = ([...mains, 'cepNr'] as const).filter(key => item.limits[key] !== undefined),
-    over = judged.filter(key => item.over[key]).map(key => meta[key].short)
+    { judged, over: above } = verdict(item),
+    over = above.map(key => meta[key].short)
   const guest = onGuest(),
     who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
     all = over.length === judged.length,
@@ -399,7 +399,7 @@ function standing(key: Figure, item: Figures) {
     )
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
-    apart = second && Math.abs(value - item.values[key]!) >= 0.05
+    apart = second && !asOne(item)
   return h(
     'span.standing',
     { class: over ? 'over' : '' },
@@ -465,7 +465,7 @@ export function renderTabs() {
         tabindex: state.fig === key ? 0 : -1,
         onclick: () => {
           go(key === 'what' ? { fig: key, rank: state.fig === 'what' ? state.rank : state.fig } : { fig: key })
-          if (matchMedia('(max-width: 1180px)').matches) el('tabs').scrollIntoView({ block: 'start' })
+          if (phone()) el('tabs').scrollIntoView({ block: 'start' })
         },
         onkeydown: event => {
           const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key as 'ArrowLeft']
