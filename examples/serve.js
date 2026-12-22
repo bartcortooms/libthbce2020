@@ -4,7 +4,11 @@ import { readFile } from 'node:fs/promises'
 
 const studio = await readFile(new URL('../dist/studio.html', import.meta.url))
 const lab = await readFile(new URL('../dist/lab.html', import.meta.url))
-const routes = new Map([['/', studio], ['/studio.html', studio], ['/lab.html', lab]])
+const routes = new Map([
+  ['/', studio],
+  ['/studio.html', studio],
+  ['/lab.html', lab]
+])
 const host = '127.0.0.1'
 const server = createServer((request, response) => {
   const page = routes.get(request.url.split('?', 1)[0])

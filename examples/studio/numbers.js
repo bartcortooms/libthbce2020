@@ -8,12 +8,23 @@ import { yearOfNeed, threeDaysOfNeed, hourOfNeed } from './numbers-need.js'
 import { yearOfHeat, threeDaysOfHeat, hourOfHeat } from './numbers-heat.js'
 import { yearOfEnergy, threeDaysOfEnergy, hourOfEnergy } from './numbers-energy.js'
 
-const views = { bbio: [yearOfNeed, threeDaysOfNeed, hourOfNeed], dh: [yearOfHeat, threeDaysOfHeat, hourOfHeat], cep: [yearOfEnergy, threeDaysOfEnergy, hourOfEnergy] }
+const views = {
+  bbio: [yearOfNeed, threeDaysOfNeed, hourOfNeed],
+  dh: [yearOfHeat, threeDaysOfHeat, hourOfHeat],
+  cep: [yearOfEnergy, threeDaysOfEnergy, hourOfEnergy]
+}
 
 export function renderNumbers() {
-  const root = el('numbers'), run = shown(), { fig, near, hour } = state
+  const root = el('numbers'),
+    run = shown(),
+    { fig, near, hour } = state
   root.hidden = fig === 'what' || !run || !available(run, fig)
   if (root.hidden) return root.replaceChildren()
-  const other = reference(), before = other && available(other, fig) ? other : undefined
-  fill(root, h('h2', L('Le calcul derrière l’image', 'The calculation behind the picture')), views[fig][near](run, before, hour, near === 2 ? observation() : undefined))
+  const other = reference(),
+    before = other && available(other, fig) ? other : undefined
+  fill(
+    root,
+    h('h2', L('Le calcul derrière l’image', 'The calculation behind the picture')),
+    views[fig][near](run, before, hour, near === 2 ? observation() : undefined)
+  )
 }

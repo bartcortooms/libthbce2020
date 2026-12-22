@@ -9,5 +9,8 @@ export const climateNames = () => ({
   '4c': L('France à +4 °C · vers 2100', 'France at +4 °C · around 2100')
 })
 export const climateShort = () => ({
-  now: '', '2c': L('climat à +2 °C', '+2 °C climate'), '27c': L('climat à +2,7 °C', '+2.7 °C climate'), '4c': L('climat à +4 °C', '+4 °C climate')
+  now: '',
+  '2c': L('climat à +2 °C', '+2 °C climate'),
+  '27c': L('climat à +2,7 °C', '+2.7 °C climate'),
+  '4c': L('climat à +4 °C', '+4 °C climate')
 })

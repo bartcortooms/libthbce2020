@@ -14,7 +14,8 @@ export function embed() {
 
 /** Several houses calculated one after the other, beside the house on screen. One such series runs at a time. */
 export const series = { busy: false, done: 0, total: 0, name: '', error: '' }
-let worker, token = 0
+let worker,
+  token = 0
 export function cancelSeries() {
   token++
   worker?.terminate()
@@ -24,7 +25,12 @@ export function cancelSeries() {
 /** `request` turns a house into what the worker takes. `changed` is called after every run. */
 export async function runSeries(name, houses, files, request, changed) {
   cancelSeries()
-  const mine = token, missing = [...new Map(houses.filter(inputs => !figuresFor(inputs, files)).map(inputs => [signature(inputs, files), inputs])).values()]
+  const mine = token,
+    missing = [
+      ...new Map(
+        houses.filter(inputs => !figuresFor(inputs, files)).map(inputs => [signature(inputs, files), inputs])
+      ).values()
+    ]
   Object.assign(series, { busy: missing.length > 0, done: 0, total: missing.length, name, error: '' })
   if (!missing.length) return
   changed()
@@ -36,7 +42,8 @@ export async function runSeries(name, houses, files, request, changed) {
       if (absent) throw new Error(absent)
       const figures = await new Promise((resolve, reject) => {
         worker.onerror = error => reject(new Error(error.message))
-        worker.onmessage = ({ data }) => data.type === 'error' ? reject(new Error(data.message)) : resolve(data.figures)
+        worker.onmessage = ({ data }) =>
+          data.type === 'error' ? reject(new Error(data.message)) : resolve(data.figures)
         worker.postMessage({ type: 'probe', token: mine, house, ...weather })
       })
       remember(inputs, figures, files)

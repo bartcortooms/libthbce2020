@@ -9,11 +9,19 @@ const add = (rows, read) => rows.reduce((total, row) => total + (read(row) ?? 0)
 /** The need and its weight in Bbio (Annexe II §5.2.1, Eq. 126). `span` is { months } or { from, to }, none for the year. */
 export const weights = { heating: 2, cooling: 2, lighting: 5 }
 export function bbioAccount(run, span) {
-  const { detail, value } = run.report.bbio, area = detail.referenceSurface.value, { need } = run.curves
-  const energy = id => !span ? detail.annualEnergy[id] / 1000
-    : span.months ? add(span.months, month => run.report.months[month].bbio[id + 'KWh'])
-      : sum(need[id === 'lighting' ? 'light' : id], span.from, span.to) / 1000
-  const rows = Object.entries(weights).map(([id, weight]) => { const kwh = energy(id); return { id, kwh, perM2: kwh / area, weight, points: weight * kwh / area } })
+  const { detail, value } = run.report.bbio,
+    area = detail.referenceSurface.value,
+    { need } = run.curves
+  const energy = id =>
+    !span
+      ? detail.annualEnergy[id] / 1000
+      : span.months
+        ? add(span.months, month => run.report.months[month].bbio[id + 'KWh'])
+        : sum(need[id === 'lighting' ? 'light' : id], span.from, span.to) / 1000
+  const rows = Object.entries(weights).map(([id, weight]) => {
+    const kwh = energy(id)
+    return { id, kwh, perM2: kwh / area, weight, points: (weight * kwh) / area }
+  })
   return { area, rows, total: add(rows, row => row.points), year: value }
 }
 
@@ -23,27 +31,66 @@ const curveOf = { electricity: 'grid', naturalGas: 'gas', wood: 'wood' }
  * allowance for summer discomfort is kept apart: the method adds it to electricity, but nothing is bought for it.
  */
 export function cepAccount(run, span) {
-  const { cep, cepNr } = run.report, { detail } = cep, area = detail.referenceSurface.value, { energy } = run.curves, rows = []
+  const { cep, cepNr } = run.report,
+    { detail } = cep,
+    area = detail.referenceSurface.value,
+    { energy } = run.curves,
+    rows = []
   const nrFactor = carrier => cepNr?.detail?.byCarrier[carrier]?.factor
-  for (const use of uses) for (const [carrier, { factor }] of Object.entries(detail.byCarrier)) {
-    const kwh = span ? sum(energy[curveOf[carrier] + '.' + use], span.from, span.to) / 1000 : byUse(detail.physicalFinal.byCarrier[carrier]?.importedByPost, use) * area
-    if (kwh > 1e-6) rows.push({ id: use + ' ' + carrier, use, carrier, kwh, perM2: kwh / area, factor, points: factor * kwh / area, nr: (nrFactor(carrier) ?? 0) * kwh / area })
-  }
-  const final = detail.coolingForfait?.finalKwhPerM2 ?? 0, factor = detail.byCarrier.electricity?.factor
-  if (!span && final > 0) rows.push({ id: 'allowance', use: 'allowance', perM2: final, factor, points: factor * final, nr: (nrFactor('electricity') ?? 0) * final })
-  return { area, rows, kwh: add(rows, row => row.kwh), total: add(rows, row => row.points), nr: add(rows, row => row.nr), year: cep.value, yearNr: cepNr?.value,
+  for (const use of uses)
+    for (const [carrier, { factor }] of Object.entries(detail.byCarrier)) {
+      const kwh = span
+        ? sum(energy[curveOf[carrier] + '.' + use], span.from, span.to) / 1000
+        : byUse(detail.physicalFinal.byCarrier[carrier]?.importedByPost, use) * area
+      if (kwh > 1e-6)
+        rows.push({
+          id: use + ' ' + carrier,
+          use,
+          carrier,
+          kwh,
+          perM2: kwh / area,
+          factor,
+          points: (factor * kwh) / area,
+          nr: ((nrFactor(carrier) ?? 0) * kwh) / area
+        })
+    }
+  const final = detail.coolingForfait?.finalKwhPerM2 ?? 0,
+    factor = detail.byCarrier.electricity?.factor
+  if (!span && final > 0)
+    rows.push({
+      id: 'allowance',
+      use: 'allowance',
+      perM2: final,
+      factor,
+      points: factor * final,
+      nr: (nrFactor('electricity') ?? 0) * final
+    })
+  return {
+    area,
+    rows,
+    kwh: add(rows, row => row.kwh),
+    total: add(rows, row => row.points),
+    nr: add(rows, row => row.nr),
+    year: cep.value,
+    yearNr: cepNr?.value,
     carriers: new Set(rows.map(row => row.carrier).filter(Boolean)).size,
     // Wood weighs in Cep and not in Cep,nr. Without it both are one sum.
     apart: rows.some(row => Math.abs(row.points - row.nr) > 1e-9),
-    sun: span && energy.produced ? uses.reduce((total, use) => total + sum(energy['sun.' + use], span.from, span.to), 0) / 1000 : 0 }
+    sun:
+      span && energy.produced
+        ? uses.reduce((total, use) => total + sum(energy['sun.' + use], span.from, span.to), 0) / 1000
+        : 0
+  }
 }
 
 /** The hours too hot and their degrees, by legal month or by legal day: [{ id, hours, degreeHours, worst }]. */
 export function dhAccount(run, days) {
-  const { excess } = run.curves.summer, rows = new Map((days ?? []).map(day => [day, { id: day, hours: 0, degreeHours: 0 }]))
+  const { excess } = run.curves.summer,
+    rows = new Map((days ?? []).map(day => [day, { id: day, hours: 0, degreeHours: 0 }]))
   for (let hour = 0; hour < 8760; hour++) {
-    const day = legal(hour)[0], id = days ? day : monthOfDay(day)
-    if (!(excess[hour] > 0) || days && !rows.has(id)) continue
+    const day = legal(hour)[0],
+      id = days ? day : monthOfDay(day)
+    if (!(excess[hour] > 0) || (days && !rows.has(id))) continue
     const row = rows.get(id) ?? { id, hours: 0, degreeHours: 0 }
     row.hours++
     row.degreeHours += excess[hour]
@@ -51,7 +98,12 @@ export function dhAccount(run, days) {
     rows.set(id, row)
   }
   const list = [...rows.values()]
-  return { rows: list, hours: add(list, row => row.hours), total: days ? add(list, row => row.degreeHours) : run.report.dh.value, year: run.report.dh.value }
+  return {
+    rows: list,
+    hours: add(list, row => row.hours),
+    total: days ? add(list, row => row.degreeHours) : run.report.dh.value,
+    year: run.report.dh.value
+  }
 }
 
 /**
@@ -59,15 +111,31 @@ export function dhAccount(run, days) {
  * temperatures are those that bring every column to zero (Annexe III, Eqs. 362–370).
  */
 export function nodeAccount(run, hour) {
-  const v = key => run.curves.need[key][hour], out = v('out'), t = { air: v('air'), surface: v('surface'), mass: v('mass') }
-  const parts = kind => [v(kind + 'Air'), v(kind + 'Surface'), v(kind + 'Mass')], sun = parts('sun'), people = parts('people'), system = parts('system')
-  const upper = v('airSurface') * (t.air - t.surface), lower = v('surfaceMass') * (t.surface - t.mass)
+  const v = key => run.curves.need[key][hour],
+    out = v('out'),
+    t = { air: v('air'), surface: v('surface'), mass: v('mass') }
+  const parts = kind => [v(kind + 'Air'), v(kind + 'Surface'), v(kind + 'Mass')],
+    sun = parts('sun'),
+    people = parts('people'),
+    system = parts('system')
+  const upper = v('airSurface') * (t.air - t.surface),
+    lower = v('surfaceMass') * (t.surface - t.mass)
   const rows = {
-    sun, people, system,
-    outside: [v('airOutside') * (out - t.air), v('surfaceOutside') * (out - t.surface), v('massOutside') * (out - t.mass)],
+    sun,
+    people,
+    system,
+    outside: [
+      v('airOutside') * (out - t.air),
+      v('surfaceOutside') * (out - t.surface),
+      v('massOutside') * (out - t.mass)
+    ],
     // Air that enters at another temperature than outside, heat re-emitted by the glass, sky and sun on the fabric.
-    corrections: [v('intoAir'), v('intoSurface'), v('intoMass')].map((into, i) => into - sun[i] - people[i] - system[i]),
-    upper: [-upper, upper, 0], lower: [0, -lower, lower], store: [0, 0, -v('store')]
+    corrections: [v('intoAir'), v('intoSurface'), v('intoMass')].map(
+      (into, i) => into - sun[i] - people[i] - system[i]
+    ),
+    upper: [-upper, upper, 0],
+    lower: [0, -lower, lower],
+    store: [0, 0, -v('store')]
   }
   return { t, out, rows, sums: [0, 1, 2].map(i => add(Object.values(rows), row => row[i])) }
 }
@@ -75,9 +143,18 @@ export function nodeAccount(run, hour) {
 const known = { geographic: 'geo', noise: 'bruit' }
 /** The ceiling of a figure: { base, value, parts: [{ id, share }], area }. Undefined when the declaration does not establish it. */
 export function ceilingOf(report, key) {
-  const maxima = computed(report.limits?.maxima) ? report.limits.maxima.value : undefined, shell = computed(report.limits?.bbio) ? report.limits.bbio.value : undefined
-  const [base, value, shares, area] = maxima?.[key] ? [maxima[key].base, maxima[key].raw, maxima[key].coefficients, maxima.dwelling.meanHabitableArea]
-    : key === 'bbio' && shell?.details ? [shell.details.baseValue, shell.value, shell.coefficients, shell.details.surfaceMoyLgt] : []
+  const maxima = computed(report.limits?.maxima) ? report.limits.maxima.value : undefined,
+    shell = computed(report.limits?.bbio) ? report.limits.bbio.value : undefined
+  const [base, value, shares, area] = maxima?.[key]
+    ? [maxima[key].base, maxima[key].raw, maxima[key].coefficients, maxima.dwelling.meanHabitableArea]
+    : key === 'bbio' && shell?.details
+      ? [shell.details.baseValue, shell.value, shell.coefficients, shell.details.surfaceMoyLgt]
+      : []
   if (base === undefined || !shares) return
-  return { base, value, area, parts: Object.entries(shares).map(([id, share]) => ({ id: known[id] ?? id, share: share ?? 0 })) }
+  return {
+    base,
+    value,
+    area,
+    parts: Object.entries(shares).map(([id, share]) => ({ id: known[id] ?? id, share: share ?? 0 }))
+  }
 }

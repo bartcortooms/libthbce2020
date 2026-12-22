@@ -6,18 +6,30 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
-const widths = [[390, 844], [1024, 768], [1280, 800], [1440, 900]], desktop = widths.filter(([width]) => width > 1180)
+const widths = [
+    [390, 844],
+    [1024, 768],
+    [1280, 800],
+    [1440, 900]
+  ],
+  desktop = widths.filter(([width]) => width > 1180)
 const zooms = { fr: ['L’année', 'Trois jours', 'Une heure'], en: ['The year', 'Three days', 'One hour'] }
 let browser
-beforeAll(async () => { browser = await chromium.launch() })
+beforeAll(async () => {
+  browser = await chromium.launch()
+})
 afterAll(() => browser?.close())
 
 /** Opens the page as a first visit and hands over what went wrong in it. */
 async function visit([width, height], language = 'fr') {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), page = await context.newPage(), errors = []
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }),
+    page = await context.newPage(),
+    errors = []
   page.setDefaultTimeout(10000)
   page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
   await page.goto(address)
   await calculated(page)
   if (language === 'en') await page.getByRole('button', { name: 'EN', exact: true }).click()
@@ -25,10 +37,18 @@ async function visit([width, height], language = 'fr') {
 }
 /** Waits until the picture on screen is that of the settings beside it. */
 async function calculated(page) {
-  await page.waitForFunction(() => document.body.dataset.stale === 'false' && !document.querySelector('.absent.first'), null, { timeout: 60000 })
+  await page.waitForFunction(
+    () => document.body.dataset.stale === 'false' && !document.querySelector('.absent.first'),
+    null,
+    { timeout: 60000 }
+  )
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
 }
-const top = (page, selector) => page.locator(selector).first().evaluate(node => node.getBoundingClientRect().top + scrollY)
+const top = (page, selector) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate(node => node.getBoundingClientRect().top + scrollY)
 async function choose(page, setting, choice) {
   await page.locator(`[data-key="set-${setting}"]`).click()
   await page.getByRole('radio').nth(choice).click()
@@ -36,8 +56,14 @@ async function choose(page, setting, choice) {
 }
 /** Things no state of the page may show. */
 async function sound(page, where) {
-  const { text, across, room, cut } = await page.evaluate(() => ({ text: document.body.innerText, across: document.documentElement.scrollWidth, room: document.documentElement.clientWidth,
-    cut: [...document.querySelectorAll('.seg')].filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.innerText) }))
+  const { text, across, room, cut } = await page.evaluate(() => ({
+    text: document.body.innerText,
+    across: document.documentElement.scrollWidth,
+    room: document.documentElement.clientWidth,
+    cut: [...document.querySelectorAll('.seg')]
+      .filter(node => node.scrollWidth > node.clientWidth + 1)
+      .map(node => node.innerText)
+  }))
   expect(cut, where + ': buttons cut off').toEqual([])
   expect(text, where).not.toMatch(/\b(undefined|NaN|null|nullnull|\[object)\b/)
   expect(text, where).not.toMatch(/n’a pas pu s’afficher|could not be drawn/)
@@ -45,86 +71,118 @@ async function sound(page, where) {
 }
 
 describe('The page draws everything', () => {
-  for (const size of widths) for (const language of ['fr', 'en']) it(`${size[0]} px, ${language}`, { timeout: 120000 }, async () => {
-    const { page, errors, close } = await visit(size, language)
-    for (const figure of ['bbio', 'dh', 'cep']) {
-      await page.locator('#tab-' + figure).click()
-      for (const zoom of zooms[language]) {
-        await page.getByRole('button', { name: zoom, exact: true }).click()
-        await sound(page, [figure, zoom].join(', '))
-      }
-    }
-    if (size[0] > 1180) await page.locator('#tab-what').click()
-    else await page.locator('#foot button').nth(2).click()
-    expect(await page.locator('.rankRow').count()).toBeGreaterThan(5)
-    await sound(page, 'what matters most')
-    expect(errors).toEqual([])
-    await close()
-  })
+  for (const size of widths)
+    for (const language of ['fr', 'en'])
+      it(`${size[0]} px, ${language}`, { timeout: 120000 }, async () => {
+        const { page, errors, close } = await visit(size, language)
+        for (const figure of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + figure).click()
+          for (const zoom of zooms[language]) {
+            await page.getByRole('button', { name: zoom, exact: true }).click()
+            await sound(page, [figure, zoom].join(', '))
+          }
+        }
+        if (size[0] > 1180) await page.locator('#tab-what').click()
+        else await page.locator('#foot button').nth(2).click()
+        expect(await page.locator('.rankRow').count()).toBeGreaterThan(5)
+        await sound(page, 'what matters most')
+        expect(errors).toEqual([])
+        await close()
+      })
 })
 
 describe('The page keeps still', () => {
-  for (const size of desktop) it(`${size[0]} px: a change leaves the picture in its place, under a headline of one line`, { timeout: 120000 }, async () => {
-    const { page, close } = await visit(size), before = await top(page, '#image .frame')
-    // The weakest walls exceed two ceilings, which makes the longest headline.
-    await choose(page, 'wall', 0)
-    expect(Math.abs(await top(page, '#image .frame') - before)).toBeLessThanOrEqual(4)
-    await page.locator('button.back').click()
-    await choose(page, 'roof', 0)
-    expect(Math.abs(await top(page, '#image .frame') - before)).toBeLessThanOrEqual(4)
-    expect(await page.locator('#verdict').evaluate(node => node.offsetHeight)).toBeLessThanOrEqual(52)
-    expect(await page.locator('.tab .standing').evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth).map(node => node.textContent))).toEqual([])
-    await close()
-  })
+  for (const size of desktop)
+    it(
+      `${size[0]} px: a change leaves the picture in its place, under a headline of one line`,
+      { timeout: 120000 },
+      async () => {
+        const { page, close } = await visit(size),
+          before = await top(page, '#image .frame')
+        // The weakest walls exceed two ceilings, which makes the longest headline.
+        await choose(page, 'wall', 0)
+        expect(Math.abs((await top(page, '#image .frame')) - before)).toBeLessThanOrEqual(4)
+        await page.locator('button.back').click()
+        await choose(page, 'roof', 0)
+        expect(Math.abs((await top(page, '#image .frame')) - before)).toBeLessThanOrEqual(4)
+        expect(await page.locator('#verdict').evaluate(node => node.offsetHeight)).toBeLessThanOrEqual(52)
+        expect(
+          await page
+            .locator('.tab .standing')
+            .evaluateAll(nodes =>
+              nodes.filter(node => node.scrollWidth > node.clientWidth).map(node => node.textContent)
+            )
+        ).toEqual([])
+        await close()
+      }
+    )
 
   it('the year stays where it is at every zoom, on every figure, under every series', { timeout: 120000 }, async () => {
-    const { page, close } = await visit([1440, 900]), before = await top(page, '.canvas')
+    const { page, close } = await visit([1440, 900]),
+      before = await top(page, '.canvas')
     for (const figure of ['bbio', 'dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
       for (const zoom of zooms.fr) {
         await page.getByRole('button', { name: zoom, exact: true }).click()
-        expect(Math.abs(await top(page, '.canvas') - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
+        expect(Math.abs((await top(page, '.canvas')) - before), figure + ', ' + zoom).toBeLessThanOrEqual(2)
       }
       const under = await top(page, '#numbers')
       await page.locator('.layers button').nth(1).click()
-      expect(Math.abs(await top(page, '#numbers') - under), figure + ', another series').toBeLessThanOrEqual(2)
+      expect(Math.abs((await top(page, '#numbers')) - under), figure + ', another series').toBeLessThanOrEqual(2)
     }
     await close()
   })
 
-  it('a row opened under the picture moves nothing above it and stays open elsewhere', { timeout: 120000 }, async () => {
-    const { page, close } = await visit([1440, 900]), open = () => page.locator('#numbers details').evaluateAll(nodes => nodes.map(node => node.open))
-    const places = () => page.evaluate(() => [...document.querySelectorAll('#numbers h2, #numbers .accounts tr, #year')].map(node => Math.round(node.getBoundingClientRect().top + scrollY)))
-    const before = await places()
-    await page.locator('#numbers summary').first().click()
-    await page.locator('#numbers .monthly button').first().click()
-    expect(await places()).toEqual(before)
-    // Another figure, an hour, another language and back: what was opened is still open.
-    await page.locator('#tab-cep').click()
-    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
-    await page.getByRole('button', { name: 'EN', exact: true }).click()
-    await page.locator('#tab-bbio').click()
-    await page.locator('#numbers summary').first().click()
-    await page.getByRole('button', { name: 'Forward one hour' }).click()
-    expect((await open())[0]).toBe(true)
-    await page.getByRole('button', { name: 'The year', exact: true }).click()
-    expect(await open()).toEqual([true])
-    expect(await page.locator('#numbers .monthly button[aria-expanded="true"]').count()).toBe(1)
-    const house = await top(page, '#image .frame')
-    await page.locator('.moreAsks summary').click()
-    expect(await top(page, '#image .frame')).toBe(house)
-    await close()
-  })
+  it(
+    'a row opened under the picture moves nothing above it and stays open elsewhere',
+    { timeout: 120000 },
+    async () => {
+      const { page, close } = await visit([1440, 900]),
+        open = () => page.locator('#numbers details').evaluateAll(nodes => nodes.map(node => node.open))
+      const places = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('#numbers h2, #numbers .accounts tr, #year')].map(node =>
+            Math.round(node.getBoundingClientRect().top + scrollY)
+          )
+        )
+      const before = await places()
+      await page.locator('#numbers summary').first().click()
+      await page.locator('#numbers .monthly button').first().click()
+      expect(await places()).toEqual(before)
+      // Another figure, an hour, another language and back: what was opened is still open.
+      await page.locator('#tab-cep').click()
+      await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+      await page.getByRole('button', { name: 'EN', exact: true }).click()
+      await page.locator('#tab-bbio').click()
+      await page.locator('#numbers summary').first().click()
+      await page.getByRole('button', { name: 'Forward one hour' }).click()
+      expect((await open())[0]).toBe(true)
+      await page.getByRole('button', { name: 'The year', exact: true }).click()
+      expect(await open()).toEqual([true])
+      expect(await page.locator('#numbers .monthly button[aria-expanded="true"]').count()).toBe(1)
+      const house = await top(page, '#image .frame')
+      await page.locator('.moreAsks summary').click()
+      expect(await top(page, '#image .frame')).toBe(house)
+      await close()
+    }
+  )
 
   it('the way from every picture to its calculation', { timeout: 120000 }, async () => {
     for (const size of [widths[0], widths[3]]) {
       const { page, close } = await visit(size)
-      for (const figure of ['bbio', 'dh', 'cep']) for (const zoom of zooms.fr) {
-        await page.locator('#tab-' + figure).click()
-        await page.getByRole('button', { name: zoom, exact: true }).click()
-        await page.locator('.toNumbers').click()
-        expect(await page.locator('#numbers h2').evaluate(node => { const { top } = node.getBoundingClientRect(); return top >= 0 && top < innerHeight }), figure + ', ' + zoom).toBe(true)
-      }
+      for (const figure of ['bbio', 'dh', 'cep'])
+        for (const zoom of zooms.fr) {
+          await page.locator('#tab-' + figure).click()
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await page.locator('.toNumbers').click()
+          expect(
+            await page.locator('#numbers h2').evaluate(node => {
+              const { top } = node.getBoundingClientRect()
+              return top >= 0 && top < innerHeight
+            }),
+            figure + ', ' + zoom
+          ).toBe(true)
+        }
       await close()
     }
   })
@@ -133,7 +191,14 @@ describe('The page keeps still', () => {
     const { page, close } = await visit([390, 844])
     await page.locator('#foot button').nth(1).click()
     await choose(page, 'wall', 3)
-    const { bottom, sheet, start } = await page.evaluate(() => { const picture = document.querySelector('#image .frame > svg').getBoundingClientRect(); return { start: picture.top, bottom: picture.bottom, sheet: document.querySelector('#aside').getBoundingClientRect().top } })
+    const { bottom, sheet, start } = await page.evaluate(() => {
+      const picture = document.querySelector('#image .frame > svg').getBoundingClientRect()
+      return {
+        start: picture.top,
+        bottom: picture.bottom,
+        sheet: document.querySelector('#aside').getBoundingClientRect().top
+      }
+    })
     expect(start).toBeGreaterThanOrEqual(0)
     expect(bottom).toBeLessThanOrEqual(sheet)
     await close()
@@ -141,72 +206,106 @@ describe('The page keeps still', () => {
 })
 
 describe('The files', () => {
-  for (const size of [widths[0], widths[3]]) it(`${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`, { timeout: 120000 }, async () => {
-    const { page, errors, close } = await visit(size)
-    const bbio = await page.locator('#value-bbio').innerText()
-    await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
-    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /RSEE/ }).click()])
-    expect(file.suggestedFilename()).toBe('atelier-rsee.xml')
-    // Opened again, the file gives the same house: the page reads what it writes.
-    expect(await page.locator('.exportNotes li').count()).toBeGreaterThan(6)
-    await sound(page, 'files')
-    await page.locator('#open-file').setInputFiles(await file.path().then(async path => ({ name: 'atelier-rsee.xml', mimeType: 'text/xml', buffer: await readFile(path) })))
-    await page.waitForFunction(() => document.querySelector('.standing')?.innerText === 'Sans plafond ici' && document.body.dataset.stale === 'false', null, { timeout: 60000 })
-    expect(await page.locator('#value-bbio').innerText()).toBe(bbio)
-    await sound(page, 'the study opened again')
-    expect(errors).toEqual([])
-    await close()
-  })
+  for (const size of [widths[0], widths[3]])
+    it(
+      `${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size)
+        const bbio = await page.locator('#value-bbio').innerText()
+        await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
+        const [file] = await Promise.all([
+          page.waitForEvent('download'),
+          page.getByRole('button', { name: /RSEE/ }).click()
+        ])
+        expect(file.suggestedFilename()).toBe('atelier-rsee.xml')
+        // Opened again, the file gives the same house: the page reads what it writes.
+        expect(await page.locator('.exportNotes li').count()).toBeGreaterThan(6)
+        await sound(page, 'files')
+        await page
+          .locator('#open-file')
+          .setInputFiles(
+            await file
+              .path()
+              .then(async path => ({ name: 'atelier-rsee.xml', mimeType: 'text/xml', buffer: await readFile(path) }))
+          )
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.standing')?.innerText === 'Sans plafond ici' &&
+            document.body.dataset.stale === 'false',
+          null,
+          { timeout: 60000 }
+        )
+        expect(await page.locator('#value-bbio').innerText()).toBe(bbio)
+        await sound(page, 'the study opened again')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('Nothing changes or misleads unannounced', () => {
-  it('on a phone a line of the ranking opens its choices by name, and only a choice changes the house', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit(widths[0])
-    await page.locator('#foot button').nth(2).click()
-    const figures = () => page.locator('.tabValue b').allInnerTexts(), own = await figures()
-    await page.locator('[data-key="line-zone"] .rankTrack').click({ position: { x: 30, y: 13 } })
-    await page.locator('.choose').waitFor()
-    await calculated(page)
-    expect(await figures()).toEqual(own)
-    expect(await page.locator('.choose .option').count()).toBeGreaterThan(5)
-    expect(await page.locator('.choose .cell').first().innerText()).toMatch(/\d/)
-    await page.getByRole('radio').nth(0).click()
-    await calculated(page)
-    expect(await figures()).not.toEqual(own)
-    expect(errors).toEqual([])
-    await close()
-  })
-  it('a question on another house names that house in the headline, once its year is on screen', { timeout: 60000 }, async () => {
-    for (const size of [widths[2], widths[3]]) {
-      const { page, close } = await visit(size)
-      await page.locator('.moreAsks summary').click()
-      await page.locator('[data-key="ask-pv"]').click()
+  it(
+    'on a phone a line of the ranking opens its choices by name, and only a choice changes the house',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[0])
+      await page.locator('#foot button').nth(2).click()
+      const figures = () => page.locator('.tabValue b').allInnerTexts(),
+        own = await figures()
+      await page.locator('[data-key="line-zone"] .rankTrack').click({ position: { x: 30, y: 13 } })
+      await page.locator('.choose').waitFor()
       await calculated(page)
-      const place = await top(page, '#image .frame')
-      expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
-      await page.locator('[data-key="guess-1"]').click()
-      await page.locator('.asked.done').waitFor({ timeout: 30000 })
+      expect(await figures()).toEqual(own)
+      expect(await page.locator('.choose .option').count()).toBeGreaterThan(5)
+      expect(await page.locator('.choose .cell').first().innerText()).toMatch(/\d/)
+      await page.getByRole('radio').nth(0).click()
       await calculated(page)
-      expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
-      expect(Math.abs(await top(page, '#image .frame') - place)).toBeLessThanOrEqual(14)
-      await page.getByRole('button', { name: 'Revenir à ma maison' }).first().click()
-      await calculated(page)
-      expect(await page.locator('h1').innerText()).toContain('Cette maison')
+      expect(await figures()).not.toEqual(own)
+      expect(errors).toEqual([])
       await close()
     }
-  })
-  it('a winter day gives way to one that DH counts, and comes back with the other pictures', { timeout: 60000 }, async () => {
-    const { page, close } = await visit(widths[3]), title = () => page.locator('.stageHead h2').innerText()
-    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
-    const winter = await title()
-    expect(winter).toMatch(/décembre|janvier|février/)
-    await page.locator('#tab-dh').click()
-    expect(await title()).toMatch(/juin|juillet|août|septembre/)
-    expect(await page.locator('.stageHead p').innerText()).toContain('Le DH ne compte pas le ' + winter.split(',')[0])
-    await page.locator('#tab-cep').click()
-    expect(await title()).toBe(winter)
-    await close()
-  })
+  )
+  it(
+    'a question on another house names that house in the headline, once its year is on screen',
+    { timeout: 60000 },
+    async () => {
+      for (const size of [widths[2], widths[3]]) {
+        const { page, close } = await visit(size)
+        await page.locator('.moreAsks summary').click()
+        await page.locator('[data-key="ask-pv"]').click()
+        await calculated(page)
+        const place = await top(page, '#image .frame')
+        expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+        await page.locator('[data-key="guess-1"]').click()
+        await page.locator('.asked.done').waitFor({ timeout: 30000 })
+        await calculated(page)
+        expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+        expect(Math.abs((await top(page, '#image .frame')) - place)).toBeLessThanOrEqual(14)
+        await page.getByRole('button', { name: 'Revenir à ma maison' }).first().click()
+        await calculated(page)
+        expect(await page.locator('h1').innerText()).toContain('Cette maison')
+        await close()
+      }
+    }
+  )
+  it(
+    'a winter day gives way to one that DH counts, and comes back with the other pictures',
+    { timeout: 60000 },
+    async () => {
+      const { page, close } = await visit(widths[3]),
+        title = () => page.locator('.stageHead h2').innerText()
+      await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+      const winter = await title()
+      expect(winter).toMatch(/décembre|janvier|février/)
+      await page.locator('#tab-dh').click()
+      expect(await title()).toMatch(/juin|juillet|août|septembre/)
+      expect(await page.locator('.stageHead p').innerText()).toContain('Le DH ne compte pas le ' + winter.split(',')[0])
+      await page.locator('#tab-cep').click()
+      expect(await title()).toBe(winter)
+      await close()
+    }
+  )
 })
 
 describe('At the edges', () => {
@@ -222,8 +321,13 @@ describe('At the edges', () => {
       await page.getByRole('radio').nth(2).click()
       await calculated(page)
       expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
-      const parts = await page.evaluate(() => [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')].map(part => part.getBoundingClientRect()).map(({ left, right }) => [left, right]))
-      for (let i = 1; i < parts.length; i++) expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
+      const parts = await page.evaluate(() =>
+        [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')]
+          .map(part => part.getBoundingClientRect())
+          .map(({ left, right }) => [left, right])
+      )
+      for (let i = 1; i < parts.length; i++)
+        expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
       await close()
     }
   })
@@ -235,50 +339,65 @@ describe('What if', () => {
       const { page, close } = await visit(size)
       for (const fig of ['bbio', 'dh', 'cep']) {
         await page.locator('#tab-' + fig).click()
-        const [row, word] = await page.evaluate(() => [Math.max(...[...document.querySelectorAll('.whatIf .q')].map(q => q.getBoundingClientRect().bottom)), Math.min(...[...document.querySelectorAll('#image .frame text')].map(text => text.getBoundingClientRect()).filter(({ height }) => height).map(({ top }) => top))])
+        const [row, word] = await page.evaluate(() => [
+          Math.max(...[...document.querySelectorAll('.whatIf .q')].map(q => q.getBoundingClientRect().bottom)),
+          Math.min(
+            ...[...document.querySelectorAll('#image .frame text')]
+              .map(text => text.getBoundingClientRect())
+              .filter(({ height }) => height)
+              .map(({ top }) => top)
+          )
+        ])
         expect(word, size[0] + ' ' + fig).toBeGreaterThanOrEqual(row)
       }
       await close()
     }
   })
   const values = page => page.locator('.tabValue b').allInnerTexts()
-  for (const size of [widths[0], widths[2], widths[3]]) it(`${size[0]} px: asks, answers and gives the house back, with the picture in its place`, { timeout: 120000 }, async () => {
-    const { page, errors, close } = await visit(size), phone = size[0] < 1181
-    await pickSetting(page, phone, 'inertia', 4)
-    const own = await values(page), frame = () => top(page, '#image .frame')
-    const pick = async id => {
-      if (phone) await page.locator('#foot button').first().click()
-      else await page.locator('.moreAsks summary').click()
-      await page.locator(`[data-key="ask-${id}"]`).click()
-      await page.locator('#asked').waitFor()
-    }
-    await pick('glazing')
-    const asked = await frame()
-    await sound(page, 'asked')
-    await page.locator('[data-key="guess1"]').click()
-    if (!phone) expect(Math.abs(await frame() - asked)).toBeLessThanOrEqual(1)
-    await page.locator('.asked.done').waitFor({ timeout: 60000 })
-    await calculated(page)
-    expect(await page.locator('.asked').innerText()).toContain('le chauffage en moins l’emporte')
-    if (!phone) expect(Math.abs(await frame() - asked)).toBeLessThanOrEqual(14)
-    await sound(page, 'answered')
-    await page.getByRole('button', { name: 'Reprendre la maison d’avant' }).click()
-    await calculated(page)
-    expect(await values(page)).toEqual(own)
-    // A question on another house, a setting changed there, and the visitor's own house is still waiting.
-    await pick('pv')
-    await calculated(page)
-    await page.locator('[data-key="guess-1"]').click()
-    await page.locator('.asked.done').waitFor({ timeout: 60000 })
-    await calculated(page)
-    await sound(page, 'answered on another house')
-    await pickSetting(page, phone, 'wall', 2)
-    await page.locator('.asideLine .link').click()
-    await calculated(page)
-    expect(await values(page)).toEqual(own)
-    expect(errors).toEqual([])
-    await close()
-  })
+  for (const size of [widths[0], widths[2], widths[3]])
+    it(
+      `${size[0]} px: asks, answers and gives the house back, with the picture in its place`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          phone = size[0] < 1181
+        await pickSetting(page, phone, 'inertia', 4)
+        const own = await values(page),
+          frame = () => top(page, '#image .frame')
+        const pick = async id => {
+          if (phone) await page.locator('#foot button').first().click()
+          else await page.locator('.moreAsks summary').click()
+          await page.locator(`[data-key="ask-${id}"]`).click()
+          await page.locator('#asked').waitFor()
+        }
+        await pick('glazing')
+        const asked = await frame()
+        await sound(page, 'asked')
+        await page.locator('[data-key="guess1"]').click()
+        if (!phone) expect(Math.abs((await frame()) - asked)).toBeLessThanOrEqual(1)
+        await page.locator('.asked.done').waitFor({ timeout: 60000 })
+        await calculated(page)
+        expect(await page.locator('.asked').innerText()).toContain('le chauffage en moins l’emporte')
+        if (!phone) expect(Math.abs((await frame()) - asked)).toBeLessThanOrEqual(14)
+        await sound(page, 'answered')
+        await page.getByRole('button', { name: 'Reprendre la maison d’avant' }).click()
+        await calculated(page)
+        expect(await values(page)).toEqual(own)
+        // A question on another house, a setting changed there, and the visitor's own house is still waiting.
+        await pick('pv')
+        await calculated(page)
+        await page.locator('[data-key="guess-1"]').click()
+        await page.locator('.asked.done').waitFor({ timeout: 60000 })
+        await calculated(page)
+        await sound(page, 'answered on another house')
+        await pickSetting(page, phone, 'wall', 2)
+        await page.locator('.asideLine .link').click()
+        await calculated(page)
+        expect(await values(page)).toEqual(own)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 /** A setting chosen beside the picture, or in the sheet of a phone. */
 async function pickSetting(page, phone, setting, choice) {
@@ -289,31 +408,42 @@ async function pickSetting(page, phone, setting, choice) {
 }
 
 describe('The ranking', () => {
-  it('names what weighs most on each figure before one is chosen, and the first line says the same', { timeout: 120000 }, async () => {
-    const { page, close } = await visit([1440, 900])
-    await page.locator('#tab-what').click()
-    const answers = await page.locator('.answers b').allInnerTexts()
-    expect(answers).toHaveLength(3)
-    for (const [index, answer] of answers.entries()) {
-      await page.locator('.answers button').nth(index).click()
-      const first = await page.locator('.rankName').first().innerText()
-      // For Cep the equipment is drawn by energy, under a heading that names it.
-      expect(await page.locator('.rankPart').count() ? await page.locator('.rankPart').first().innerText() : first).toContain(answer)
+  it(
+    'names what weighs most on each figure before one is chosen, and the first line says the same',
+    { timeout: 120000 },
+    async () => {
+      const { page, close } = await visit([1440, 900])
+      await page.locator('#tab-what').click()
+      const answers = await page.locator('.answers b').allInnerTexts()
+      expect(answers).toHaveLength(3)
+      for (const [index, answer] of answers.entries()) {
+        await page.locator('.answers button').nth(index).click()
+        const first = await page.locator('.rankName').first().innerText()
+        // For Cep the equipment is drawn by energy, under a heading that names it.
+        expect(
+          (await page.locator('.rankPart').count()) ? await page.locator('.rankPart').first().innerText() : first
+        ).toContain(answer)
+      }
+      await close()
     }
-    await close()
-  })
+  )
 
   it('completes itself for a changed house without taking the slider from the hand', { timeout: 120000 }, async () => {
     const { page, close } = await visit([1440, 900])
     await choose(page, 'wall', 3)
     await page.locator('#tab-what').click()
-    const progress = page.locator('.askSeries progress'), done = () => progress.evaluate(node => node.value)
+    const progress = page.locator('.askSeries progress'),
+      done = () => progress.evaluate(node => node.value)
     await progress.waitFor()
-    const slider = page.locator('#exact-wall'), box = await slider.boundingBox()
+    const slider = page.locator('#exact-wall'),
+      box = await slider.boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
-    const held = await slider.elementHandle(), from = await done()
-    await page.waitForFunction(start => document.querySelector('.askSeries progress')?.value > start, from, { timeout: 60000 })
+    const held = await slider.elementHandle(),
+      from = await done()
+    await page.waitForFunction(start => document.querySelector('.askSeries progress')?.value > start, from, {
+      timeout: 60000
+    })
     expect(await held.evaluate(node => node.isConnected)).toBe(true)
     await close()
   })

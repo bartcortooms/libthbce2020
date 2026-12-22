@@ -4,9 +4,14 @@
 // legend's colour. x runs east, y north and z up, in metres. Drag to turn the house around its vertical axis.
 import { s } from './dom.js'
 
-const elevation = 30 * Math.PI / 180, sinE = Math.sin(elevation), cosE = Math.cos(elevation)
-const PLINTH = 0.4, PLINTH_DEPTH = 0.3 // ground slab: margin beyond the walls and visible thickness
-const EAVES = 0.4, VERGE = 0.3, SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
+const elevation = (30 * Math.PI) / 180,
+  sinE = Math.sin(elevation),
+  cosE = Math.cos(elevation)
+const PLINTH = 0.4,
+  PLINTH_DEPTH = 0.3 // ground slab: margin beyond the walls and visible thickness
+const EAVES = 0.4,
+  VERGE = 0.3,
+  SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
 const REVEAL = 0.2 // window set back from the wall face
 const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the front left
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
@@ -15,7 +20,8 @@ let instances = 0
 function polygonArea(points) {
   let area = 0
   for (let i = 0; i < points.length; i++) {
-    const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length]
+    const [x1, y1] = points[i],
+      [x2, y2] = points[(i + 1) % points.length]
     area += x1 * y2 - x2 * y1
   }
   return area / 2
@@ -28,7 +34,7 @@ export function measure(massing) {
     const [a, b] = footprint[(i + 1) % footprint.length]
     const length = Math.hypot(a - x, b - y)
     const alongRidge = ridge !== undefined && (ridgeAxis === 'x' ? Math.abs(b - y) < 1e-9 : Math.abs(a - x) < 1e-9)
-    const gable = ridge !== undefined && !alongRidge && !massing.attic ? length * (ridge - height) / 2 : 0
+    const gable = ridge !== undefined && !alongRidge && !massing.attic ? (length * (ridge - height)) / 2 : 0
     const glazed = windows.filter(bay => bay.edge === i).reduce((sum, bay) => sum + bay.areaM2, 0)
     return length * height + gable - glazed
   })
@@ -41,19 +47,27 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
 /** Outward unit normal of edge a→b for a polygon of the given orientation (1 counter-clockwise). */
 function normal(a, b, orient) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy) || 1
-  return [orient * dy / length, -orient * dx / length]
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    length = Math.hypot(dx, dy) || 1
+  return [(orient * dy) / length, (-orient * dx) / length]
 }
 
 /** Grow a polygon by a distance with mitred corners. */
 function offset(points, distance, orient) {
   return points.map((p, i) => {
-    const prev = points[(i + points.length - 1) % points.length], next = points[(i + 1) % points.length]
-    const n1 = normal(prev, p, orient), n2 = normal(p, next, orient)
-    let mx = n1[0] + n2[0], my = n1[1] + n2[1]
+    const prev = points[(i + points.length - 1) % points.length],
+      next = points[(i + 1) % points.length]
+    const n1 = normal(prev, p, orient),
+      n2 = normal(p, next, orient)
+    let mx = n1[0] + n2[0],
+      my = n1[1] + n2[1]
     const length = Math.hypot(mx, my)
     if (length < 1e-9) [mx, my] = n1
-    else { mx /= length; my /= length }
+    else {
+      mx /= length
+      my /= length
+    }
     const scale = Math.min(3, 1 / Math.max(1e-3, mx * n1[0] + my * n1[1]))
     return [p[0] + mx * distance * scale, p[1] + my * distance * scale]
   })
@@ -62,23 +76,28 @@ function offset(points, distance, orient) {
 /** Vertical faces seen from above are drawn far to near: where their spans overlap on screen, the one
  * nearer the viewer at that abscissa is in front. A topological order holds for every concave plan. */
 function order(items) {
-  const depthAt = ([a, b], x) => Math.abs(b[0] - a[0]) < 1e-9 ? Math.min(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+  const depthAt = ([a, b], x) =>
+    Math.abs(b[0] - a[0]) < 1e-9 ? Math.min(a[1], b[1]) : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
   const before = items.map(() => new Set())
-  items.forEach((p, i) => items.forEach((q, j) => {
-    if (j <= i) return
-    const lo = Math.max(Math.min(p.seg[0][0], p.seg[1][0]), Math.min(q.seg[0][0], q.seg[1][0]))
-    const hi = Math.min(Math.max(p.seg[0][0], p.seg[1][0]), Math.max(q.seg[0][0], q.seg[1][0]))
-    if (hi - lo < 1e-6) return
-    const dp = depthAt(p.seg, (lo + hi) / 2), dq = depthAt(q.seg, (lo + hi) / 2)
-    if (Math.abs(dp - dq) < 1e-6) return
-    if (dp < dq) before[i].add(j)
-    else before[j].add(i)
-  }))
-  const done = new Set(), result = []
+  items.forEach((p, i) =>
+    items.forEach((q, j) => {
+      if (j <= i) return
+      const lo = Math.max(Math.min(p.seg[0][0], p.seg[1][0]), Math.min(q.seg[0][0], q.seg[1][0]))
+      const hi = Math.min(Math.max(p.seg[0][0], p.seg[1][0]), Math.max(q.seg[0][0], q.seg[1][0]))
+      if (hi - lo < 1e-6) return
+      const dp = depthAt(p.seg, (lo + hi) / 2),
+        dq = depthAt(q.seg, (lo + hi) / 2)
+      if (Math.abs(dp - dq) < 1e-6) return
+      if (dp < dq) before[i].add(j)
+      else before[j].add(i)
+    })
+  )
+  const done = new Set(),
+    result = []
   while (result.length < items.length) {
     const open = items.map((_, i) => i).filter(i => !done.has(i))
     const ready = open.filter(i => [...before[i]].every(j => done.has(j)))
-    const pick = (ready.length ? ready : open).reduce((a, b) => items[b].depth > items[a].depth ? b : a)
+    const pick = (ready.length ? ready : open).reduce((a, b) => (items[b].depth > items[a].depth ? b : a))
     done.add(pick)
     result.push(items[pick])
   }
@@ -91,10 +110,16 @@ const line = points => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixe
 function scene(massing, azimuth, uid) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const orient = polygonArea(footprint) >= 0 ? 1 : -1
-  const xs = footprint.map(p => p[0]), ys = footprint.map(p => p[1])
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2
-  const plan = -(massing.rotation ?? 0) * Math.PI / 180, turn = azimuth * Math.PI / 180
+  const xs = footprint.map(p => p[0]),
+    ys = footprint.map(p => p[1])
+  const x0 = Math.min(...xs),
+    x1 = Math.max(...xs),
+    y0 = Math.min(...ys),
+    y1 = Math.max(...ys)
+  const cx = (x0 + x1) / 2,
+    cy = (y0 + y1) / 2
+  const plan = (-(massing.rotation ?? 0) * Math.PI) / 180,
+    turn = (azimuth * Math.PI) / 180
   const spin = ([x, y], angle) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]
   // Plan about its centre, then the whole site to the viewing azimuth. Larger view y is farther away.
   const toView = ([x, y]) => spin(spin([x - cx, y - cy], plan), turn)
@@ -104,7 +129,8 @@ function scene(massing, azimuth, uid) {
   const shadeOf = n => clamp((0.45 - (n[0] * LIGHT[0] + n[1] * LIGHT[1])) / 0.85, 0, 1)
   const ground = -PLINTH_DEPTH
 
-  const groups = [], layers = []
+  const groups = [],
+    layers = []
   const group = (id, kind) => {
     const node = s('g', { class: 'el ' + kind, 'data-id': id })
     node.parts = []
@@ -116,18 +142,31 @@ function scene(massing, azimuth, uid) {
     node.parts.push(points)
   }
   const shade = (node, points, amount) => {
-    if (amount > 0.04) node.append(s('path.shade', { d: path(points), fill: `url(#${uid}-hatch)`, opacity: amount.toFixed(2) }))
+    if (amount > 0.04)
+      node.append(s('path.shade', { d: path(points), fill: `url(#${uid}-hatch)`, opacity: amount.toFixed(2) }))
   }
   const ring = node => node.append(s('path.ring', { d: node.parts.map(path).join('') }))
 
   // Vertical faces of an extruded polygon between two heights, keyed for sorting.
-  const sides = (points, zLow, zHigh) => points.map((a, i) => {
-    const b = points[(i + 1) % points.length]
-    const n = viewNormal(normal(a, b, orient))
-    const va = toView(a), vb = toView(b)
-    return { a, b, i, n, seg: [va, vb], depth: (va[1] + vb[1]) / 2, facing: n[1] < -1e-9,
-      points: [P(a, zLow), P(b, zLow), P(b, zHigh), P(a, zHigh)] }
-  }).filter(side => side.facing)
+  const sides = (points, zLow, zHigh) =>
+    points
+      .map((a, i) => {
+        const b = points[(i + 1) % points.length]
+        const n = viewNormal(normal(a, b, orient))
+        const va = toView(a),
+          vb = toView(b)
+        return {
+          a,
+          b,
+          i,
+          n,
+          seg: [va, vb],
+          depth: (va[1] + vb[1]) / 2,
+          facing: n[1] < -1e-9,
+          points: [P(a, zLow), P(b, zLow), P(b, zHigh), P(a, zHigh)]
+        }
+      })
+      .filter(side => side.facing)
 
   // Roof outline in plan with the height of each corner, used for the extent and the cast shadow.
   let roofCorners
@@ -137,12 +176,20 @@ function scene(massing, azimuth, uid) {
   const roofTop = height + SLAB
   const halfSpan = across ? (y1 - y0) / 2 : (x1 - x0) / 2
   const rise = gabled ? ridge - height : 0
-  const eavesZ = height - EAVES * rise / (halfSpan || 1)
-  const uv = (u, w) => across ? [u, w] : [w, u]
-  const [u0, u1] = across ? [x0, x1] : [y0, y1], [w0, w1] = across ? [y0, y1] : [x0, x1], wm = (w0 + w1) / 2
+  const eavesZ = height - (EAVES * rise) / (halfSpan || 1)
+  const uv = (u, w) => (across ? [u, w] : [w, u])
+  const [u0, u1] = across ? [x0, x1] : [y0, y1],
+    [w0, w1] = across ? [y0, y1] : [x0, x1],
+    wm = (w0 + w1) / 2
   if (gabled) {
-    roofCorners = [[uv(u0 - VERGE, w0 - EAVES), eavesZ], [uv(u1 + VERGE, w0 - EAVES), eavesZ], [uv(u1 + VERGE, wm), ridge],
-      [uv(u1 + VERGE, w1 + EAVES), eavesZ], [uv(u0 - VERGE, w1 + EAVES), eavesZ], [uv(u0 - VERGE, wm), ridge]]
+    roofCorners = [
+      [uv(u0 - VERGE, w0 - EAVES), eavesZ],
+      [uv(u1 + VERGE, w0 - EAVES), eavesZ],
+      [uv(u1 + VERGE, wm), ridge],
+      [uv(u1 + VERGE, w1 + EAVES), eavesZ],
+      [uv(u0 - VERGE, w1 + EAVES), eavesZ],
+      [uv(u0 - VERGE, wm), ridge]
+    ]
   } else roofCorners = flatRoof.map(p => [p, height])
 
   // A frame that does not change with the azimuth, so the house turns in place.
@@ -150,23 +197,37 @@ function scene(massing, azimuth, uid) {
   const radius = Math.max(...[...plinth, ...roofCorners.map(c => c[0])].map(p => Math.hypot(p[0] - cx, p[1] - cy)))
   const top = gabled ? ridge + SLAB : roofTop
   const reach = Math.max(radius, radius + CAST[0] * (top - ground) * 0.75)
-  const minX = -reach - 0.3, maxX = reach + 0.3
-  const minY = -(top * cosE + radius * sinE) - 0.5, maxY = -ground * cosE + radius * sinE + 0.5
+  const minX = -reach - 0.3,
+    maxX = reach + 0.3
+  const minY = -(top * cosE + radius * sinE) - 0.5,
+    maxY = -ground * cosE + radius * sinE + 0.5
   const width = maxX - minX
   const unit = width / 470 // about one screen pixel at the drawing's usual width
 
   // Shadows on the ground: one cast to the back right, one soft contact shadow under the plinth.
-  const castPoint = (p, z) => { const [x, y] = toView(p); return screen([x + CAST[0] * (z - ground), y + CAST[1] * (z - ground)], ground) }
+  const castPoint = (p, z) => {
+    const [x, y] = toView(p)
+    return screen([x + CAST[0] * (z - ground), y + CAST[1] * (z - ground)], ground)
+  }
   const cast = s('g.cast', { filter: `url(#${uid}-soft)` })
   footprint.forEach((a, i) => {
     const b = footprint[(i + 1) % footprint.length]
-    cast.append(s('path', { d: path([castPoint(a, ground), castPoint(b, ground), castPoint(b, height), castPoint(a, height)]) }))
+    cast.append(
+      s('path', { d: path([castPoint(a, ground), castPoint(b, ground), castPoint(b, height), castPoint(a, height)]) })
+    )
   })
   if (gabled) {
     const [e0, e1, r1, f1, f0, r0] = roofCorners
-    for (const slope of [[e0, e1, r1, r0], [f0, f1, r1, r0]]) cast.append(s('path', { d: path(slope.map(([p, z]) => castPoint(p, z + SLAB))) }))
+    for (const slope of [
+      [e0, e1, r1, r0],
+      [f0, f1, r1, r0]
+    ])
+      cast.append(s('path', { d: path(slope.map(([p, z]) => castPoint(p, z + SLAB))) }))
   } else cast.append(s('path', { d: path(flatRoof.map(p => castPoint(p, roofTop))) }))
-  const contact = s('path.contact', { d: path(offset(footprint, PLINTH + 0.12, orient).map(p => P(p, ground))), filter: `url(#${uid}-blur)` })
+  const contact = s('path.contact', {
+    d: path(offset(footprint, PLINTH + 0.12, orient).map(p => P(p, ground))),
+    filter: `url(#${uid}-blur)`
+  })
   layers.push(cast, contact)
 
   // Ground floor: the plinth's visible sides, then its top.
@@ -175,7 +236,10 @@ function scene(massing, azimuth, uid) {
     face(floor, side.points)
     shade(floor, side.points, shadeOf(side.n))
   }
-  face(floor, plinth.map(p => P(p, 0)))
+  face(
+    floor,
+    plinth.map(p => P(p, 0))
+  )
   ring(floor)
   layers.push(floor)
 
@@ -185,16 +249,21 @@ function scene(massing, azimuth, uid) {
     const { a, b, i, n } = side
     const wall = group('wall:' + i, 'wall')
     const peak = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge] : undefined
-    const outline = [P(a, 0), P(b, 0), P(b, height), ...peak && !massing.attic ? [P(...peak)] : [], P(a, height)]
+    const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !massing.attic ? [P(...peak)] : []), P(a, height)]
     face(wall, outline)
     // Above an unheated attic the gable is not a loss surface. It stays neutral and is not selectable.
     const attic = peak && massing.attic ? [P(a, height), P(b, height), P(...peak)] : undefined
     if (attic) wall.append(s('path.unheated', { d: path(attic) }))
     const amount = shadeOf(n)
-    shade(wall, [...outline.slice(0, 3), ...attic ? [attic[2]] : [], outline.at(-1)], amount)
+    shade(wall, [...outline.slice(0, 3), ...(attic ? [attic[2]] : []), outline.at(-1)], amount)
     // The shadow of the eaves along the top of the wall.
     if (amount < 0.6) {
-      const edge = peak ? [[a, height], peak, [b, height]] : [[a, height], [b, height]]
+      const edge = peak
+        ? [[a, height], peak, [b, height]]
+        : [
+            [a, height],
+            [b, height]
+          ]
       const band = [...edge.map(([p, z]) => P(p, z)), ...edge.reverse().map(([p, z]) => P(p, z - 0.5))]
       shade(wall, band, 0.85 - amount)
     }
@@ -206,10 +275,13 @@ function scene(massing, azimuth, uid) {
     const out = normal(a, b, orient)
     const inset = p => [p[0] - out[0] * REVEAL, p[1] - out[1] * REVEAL]
     for (const bay of windows.filter(item => item.edge === i)) {
-      const p0 = lerp(a, b, bay.start / length), p1 = lerp(a, b, (bay.start + bay.width) / length)
-      const zLow = bay.sill, zHigh = bay.sill + bay.height
+      const p0 = lerp(a, b, bay.start / length),
+        p1 = lerp(a, b, (bay.start + bay.width) / length)
+      const zLow = bay.sill,
+        zHigh = bay.sill + bay.height
       const opening = [P(p0, zLow), P(p1, zLow), P(p1, zHigh), P(p0, zHigh)]
-      const g0 = inset(p0), g1 = inset(p1)
+      const g0 = inset(p0),
+        g1 = inset(p1)
       const pane = [P(g0, zLow), P(g1, zLow), P(g1, zHigh), P(g0, zHigh)]
       const node = group('window:' + bay.index, 'window')
       const clip = `${uid}-bay-${bay.index}`
@@ -221,12 +293,19 @@ function scene(massing, azimuth, uid) {
         const p = lerp(g0, g1, (k + 1) / leaves)
         return line([P(p, zLow), P(p, zHigh)])
       })
-      node.append(s('g', { 'clip-path': `url(#${clip})` }, s('path.face.glass', { d: path(pane) }),
-        s('path.frame', { d: path(pane) + bars.join('') })))
+      node.append(
+        s(
+          'g',
+          { 'clip-path': `url(#${clip})` },
+          s('path.face.glass', { d: path(pane) }),
+          s('path.frame', { d: path(pane) + bars.join('') })
+        )
+      )
       node.parts.push(opening)
       if (bay.sill > 0.3) {
         const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
-        const s0 = [p0[0] - dir[0] * 0.06, p0[1] - dir[1] * 0.06], s1 = [p1[0] + dir[0] * 0.06, p1[1] + dir[1] * 0.06]
+        const s0 = [p0[0] - dir[0] * 0.06, p0[1] - dir[1] * 0.06],
+          s1 = [p1[0] + dir[0] * 0.06, p1[1] + dir[1] * 0.06]
         const lip = p => [p[0] + out[0] * 0.06, p[1] + out[1] * 0.06]
         node.append(s('path.trim.sill', { d: path([P(s0, zLow), P(s1, zLow), P(lip(s1), zLow), P(lip(s0), zLow)]) }))
       }
@@ -251,27 +330,36 @@ function scene(massing, azimuth, uid) {
     layers.push(roof)
   } else {
     const pitch = Math.atan2(rise, halfSpan)
-    const slopes = [[w0 - EAVES, -1], [w1 + EAVES, 1]].map(([we, sign], index) => {
-      const outward = viewNormal(across ? [0, sign] : [sign, 0])
-      const corner = (u, w, z) => [uv(u, w), z]
-      const eaves = [corner(u0 - VERGE, we, eavesZ), corner(u1 + VERGE, we, eavesZ)]
-      const crest = [corner(u1 + VERGE, wm, ridge), corner(u0 - VERGE, wm, ridge)]
-      const lift = ([p, z]) => P(p, z + SLAB), drop = ([p, z]) => P(p, z)
-      const surface = [...eaves, ...crest].map(lift)
-      // Seen when the slope's normal points towards the viewer, who looks down at the elevation angle.
-      const visible = Math.cos(pitch) * sinE - outward[1] * Math.sin(pitch) * cosE > 0
-      const edges = []
-      if (outward[1] < 0) edges.push([drop(eaves[0]), drop(eaves[1]), lift(eaves[1]), lift(eaves[0])])
-      const end = viewNormal(across ? [1, 0] : [0, 1])
-      for (const [sign, e, c] of [[1, eaves[1], crest[0]], [-1, eaves[0], crest[1]]])
-        if (sign * end[1] < 0) edges.push([drop(e), drop(c), lift(c), lift(e)])
-      // Faint courses of tiles, parallel to the eaves.
-      const courses = Array.from({ length: Math.floor((EAVES + halfSpan) / 0.42) }, (_, k) => {
-        const t = (k + 1) * 0.42 / (EAVES + halfSpan)
-        return line([lerp(surface[0], surface[3], t), lerp(surface[1], surface[2], t)])
-      }).join('')
-      return { index, surface, edges, visible, courses, depth: toView(eaves[0][0])[1] + toView(eaves[1][0])[1] }
-    }).sort((p, q) => q.depth - p.depth)
+    const slopes = [
+      [w0 - EAVES, -1],
+      [w1 + EAVES, 1]
+    ]
+      .map(([we, sign], index) => {
+        const outward = viewNormal(across ? [0, sign] : [sign, 0])
+        const corner = (u, w, z) => [uv(u, w), z]
+        const eaves = [corner(u0 - VERGE, we, eavesZ), corner(u1 + VERGE, we, eavesZ)]
+        const crest = [corner(u1 + VERGE, wm, ridge), corner(u0 - VERGE, wm, ridge)]
+        const lift = ([p, z]) => P(p, z + SLAB),
+          drop = ([p, z]) => P(p, z)
+        const surface = [...eaves, ...crest].map(lift)
+        // Seen when the slope's normal points towards the viewer, who looks down at the elevation angle.
+        const visible = Math.cos(pitch) * sinE - outward[1] * Math.sin(pitch) * cosE > 0
+        const edges = []
+        if (outward[1] < 0) edges.push([drop(eaves[0]), drop(eaves[1]), lift(eaves[1]), lift(eaves[0])])
+        const end = viewNormal(across ? [1, 0] : [0, 1])
+        for (const [sign, e, c] of [
+          [1, eaves[1], crest[0]],
+          [-1, eaves[0], crest[1]]
+        ])
+          if (sign * end[1] < 0) edges.push([drop(e), drop(c), lift(c), lift(e)])
+        // Faint courses of tiles, parallel to the eaves.
+        const courses = Array.from({ length: Math.floor((EAVES + halfSpan) / 0.42) }, (_, k) => {
+          const t = ((k + 1) * 0.42) / (EAVES + halfSpan)
+          return line([lerp(surface[0], surface[3], t), lerp(surface[1], surface[2], t)])
+        }).join('')
+        return { index, surface, edges, visible, courses, depth: toView(eaves[0][0])[1] + toView(eaves[1][0])[1] }
+      })
+      .sort((p, q) => q.depth - p.depth)
     for (const slope of slopes) {
       const roof = group('roof:' + slope.index, 'roof')
       for (const points of slope.edges) {
@@ -291,23 +379,55 @@ function scene(massing, azimuth, uid) {
   const r = 19 * unit
   const centre = [minX + r + 14 * unit, maxY - r * sinE - 12 * unit]
   const north = spin([0, 1], turn)
-  const at = (along, side) => [centre[0] + (north[0] * along + north[1] * side) * r,
-    centre[1] - (north[1] * along - north[0] * side) * r * sinE]
-  layers.push(s('g.compass', { 'aria-hidden': 'true' },
-    s('ellipse', { cx: centre[0], cy: centre[1], rx: r, ry: r * sinE }),
-    s('path.needle', { d: path([at(1, 0), at(0, 0.22), at(-0.55, 0), at(0, -0.22)]) }),
-    s('path.tip', { d: path([at(1, 0), at(0, 0.22), at(0, -0.22)]) }),
-    s('text', { x: at(1.55, 0)[0], y: at(1.55, 0)[1] + 4 * unit, 'text-anchor': 'middle', style: { 'font-size': 12 * unit + 'px' } }, 'N')))
+  const at = (along, side) => [
+    centre[0] + (north[0] * along + north[1] * side) * r,
+    centre[1] - (north[1] * along - north[0] * side) * r * sinE
+  ]
+  layers.push(
+    s(
+      'g.compass',
+      { 'aria-hidden': 'true' },
+      s('ellipse', { cx: centre[0], cy: centre[1], rx: r, ry: r * sinE }),
+      s('path.needle', { d: path([at(1, 0), at(0, 0.22), at(-0.55, 0), at(0, -0.22)]) }),
+      s('path.tip', { d: path([at(1, 0), at(0, 0.22), at(0, -0.22)]) }),
+      s(
+        'text',
+        {
+          x: at(1.55, 0)[0],
+          y: at(1.55, 0)[1] + 4 * unit,
+          'text-anchor': 'middle',
+          style: { 'font-size': 12 * unit + 'px' }
+        },
+        'N'
+      )
+    )
+  )
 
-  const defs = s('defs',
-    s('pattern', { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 2.8 * unit, height: 10 * unit },
-      s('rect', { x: 0, y: 0, width: 0.75 * unit, height: 10 * unit })),
-    s('filter', { id: `${uid}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, s('feGaussianBlur', { stdDeviation: 0.09 })),
-    s('filter', { id: `${uid}-blur`, x: '-20%', y: '-20%', width: '140%', height: '140%' }, s('feGaussianBlur', { stdDeviation: 0.16 })))
+  const defs = s(
+    'defs',
+    s(
+      'pattern',
+      { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 2.8 * unit, height: 10 * unit },
+      s('rect', { x: 0, y: 0, width: 0.75 * unit, height: 10 * unit })
+    ),
+    s(
+      'filter',
+      { id: `${uid}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' },
+      s('feGaussianBlur', { stdDeviation: 0.09 })
+    ),
+    s(
+      'filter',
+      { id: `${uid}-blur`, x: '-20%', y: '-20%', width: '140%', height: '140%' },
+      s('feGaussianBlur', { stdDeviation: 0.16 })
+    )
+  )
   // A slope turned away from the viewer leaves nothing to select.
   const drawn = layers.filter(node => !node.parts || node.parts.length)
-  return { viewBox: [minX, minY, width, maxY - minY].map(v => v.toFixed(3)).join(' '), nodes: [defs, ...drawn],
-    groups: groups.filter(node => node.parts.length) }
+  return {
+    viewBox: [minX, minY, width, maxY - minY].map(v => v.toFixed(3)).join(' '),
+    nodes: [defs, ...drawn],
+    groups: groups.filter(node => node.parts.length)
+  }
 }
 
 /** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
@@ -315,7 +435,9 @@ function scene(massing, azimuth, uid) {
 export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, label }) {
   const uid = 'h3d' + ++instances
   const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
-  let drag, frame, target = azimuth
+  let drag,
+    frame,
+    target = azimuth
   const repaint = () => {
     for (const node of svg.querySelectorAll('.el')) {
       const style = paint(node.dataset.id)
@@ -335,12 +457,16 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
       const id = node.dataset.id
       node.setAttribute('role', 'button')
       node.setAttribute('tabindex', '0')
-      const hover = event => { if (!drag && event.pointerType !== 'touch') onHover(id, event) }
+      const hover = event => {
+        if (!drag && event.pointerType !== 'touch') onHover(id, event)
+      }
       node.addEventListener('pointerenter', hover)
       node.addEventListener('pointermove', hover)
       node.addEventListener('pointerleave', event => onHover(undefined, event))
       // Assistive technology may dispatch a click without a preceding pointer.
-      node.addEventListener('click', event => { if (event.detail === 0) onSelect(id) })
+      node.addEventListener('click', event => {
+        if (event.detail === 0) onSelect(id)
+      })
     }
     svg.replaceChildren(...nodes)
     repaint()
@@ -351,7 +477,8 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
     target = next
     cancelAnimationFrame(frame)
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return rotate(next)
-    const from = azimuth, start = performance.now()
+    const from = azimuth,
+      start = performance.now()
     const step = now => {
       const t = Math.min(1, (now - start) / 420)
       rotate(from + (next - from) * (1 - (1 - t) ** 3))
@@ -362,7 +489,13 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
   svg.addEventListener('pointerdown', event => {
     if (drag || event.button !== 0 || !event.isPrimary) return
     cancelAnimationFrame(frame)
-    drag = { x: event.clientX, y: event.clientY, azimuth, id: event.target.closest?.('[data-id]')?.dataset.id, pointer: event.pointerId }
+    drag = {
+      x: event.clientX,
+      y: event.clientY,
+      azimuth,
+      id: event.target.closest?.('[data-id]')?.dataset.id,
+      pointer: event.pointerId
+    }
     svg.setPointerCapture(event.pointerId)
     onHover(undefined, event)
   })
@@ -390,13 +523,18 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
     }
   })
   rotate(azimuth)
-  return { svg, repaint, rotateBy: degrees => turnTo(target + degrees),
+  return {
+    svg,
+    repaint,
+    rotateBy: degrees => turnTo(target + degrees),
     reveal(edge) {
-      const points = massing.footprint, a = points[edge], b = points[(edge + 1) % points.length]
-      const direction = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI
+      const points = massing.footprint,
+        a = points[edge],
+        b = points[(edge + 1) % points.length]
+      const direction = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
       // The shortest way round to the face, so a click in the list never spins the house.
       const goal = (massing.rotation ?? 0) - direction - 20
-      turnTo(azimuth + ((goal - azimuth) % 360 + 540) % 360 - 180)
+      turnTo(azimuth + ((((goal - azimuth) % 360) + 540) % 360) - 180)
     }
   }
 }
