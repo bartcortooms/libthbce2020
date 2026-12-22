@@ -101,7 +101,7 @@ const french = {
   COORDINATES: ({ location }) =>
     `Pas de coordonnées dans le fichier. Utilisé ${n(location.latitude, 2)}°, ${n(location.longitude, 2)}° (la station de la zone ${location.climateZone}) et UTC+1. Elles ne servent qu’à placer le soleil d’un climat d’étude.`,
   INITIAL_STATE: () =>
-    'Pas d’état initial dans le fichier. La masse thermique part de 19 °C et l’air intérieur de 6 g d’eau par kg, à la fin de l’heure zéro.'
+    'Pas d’état initial dans le fichier. La masse thermique part de 18 °C et l’air intérieur de 6 g d’eau par kg, à la fin de l’heure zéro.'
 }
 
 const refusals = {

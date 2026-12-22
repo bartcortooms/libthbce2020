@@ -46,7 +46,7 @@ These rounded values use the synthetic teaching climate, invented product data a
 
 | Annual result | Heated gable | Unheated attic |
 | --- | ---: | ---: |
-| Bbio in points | 114.11 | 103.57 |
+| Bbio in points | 114.20 | 103.66 |
 | DH in °C·h | 1,849.9 | 1,736.7 |
 | Imported final energy in kWh | 5,768.4 | 5,405.3 |
 | Cep in kWh of primary energy per m² | 184.47 | 173.48 |

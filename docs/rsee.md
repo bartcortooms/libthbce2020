@@ -72,7 +72,7 @@ The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaul
 | Bbio_max | Not recomputed. The file's value is reported |
 | Names, descriptions, comments, dates, parties, life-cycle data | Dropped |
 
-Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 19 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
+Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 18 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
 
 ## What the report guarantees
 

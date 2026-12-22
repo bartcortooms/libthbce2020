@@ -87,7 +87,7 @@ export function exampleShell(): Shell {
   return {
     id, site, geometry, inertia: { daily: inertia.daily }, noiseZone, windExposure, openingStackHeight, q4PaSurf, envelope,
     isCooled: false,
-    bbioInitial: { massC: 19, humidityKgPerKg: 0.006, source: lesson('initial mass at 19 °C and air at 6 g/kg') },
+    bbioInitial: { massC: 18, humidityKgPerKg: 0.006, source: lesson('initial mass at 18 °C and air at 6 g/kg') },
     wetRooms: { ...wetRoomCounts(), source: lesson('one bathroom and one separate WC') }
   }
 }
@@ -112,7 +112,7 @@ function startup(): Pick<Electric['initial'], 'hourZeroConvention' | 'bayOpening
       { airC: 15, resolutionC: 15, massC: 15, humidityKgPerKg: 0.006 },
       { airC: 25, resolutionC: 25, massC: 25, humidityKgPerKg: 0.006 }
     ],
-    bbioMassC: 19,
+    bbioMassC: 18,
     heatingScenarioTail: { selectors: [0, 0, 0, 0, 0, 1], source: lesson('six declared lookahead slots after year end') }
   }
 }

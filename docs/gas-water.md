@@ -33,7 +33,7 @@ for (const house of houses) {
 console.table(rows)
 ```
 
-The synthetic year gives these results. Both houses score **109.20 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
+The synthetic year gives these results. Both houses score **109.29 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
 
 | House | Hot-water gas (kWh) | Total gas (kWh) | Total electricity (kWh) | Final energy (kWh) | Cep and Cep,nr (kWhep/m²) |
 | --- | ---: | ---: | ---: | ---: | ---: |
