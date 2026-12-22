@@ -59,9 +59,6 @@ export function monthOf(hour) {
 }
 // The method counts UTC rows. People read legal time: UTC+1 in winter, UTC+2 in summer (Annexe III §4.1.3.1).
 export const legalOffset = hour => hour >= 1896 && hour <= 7031 ? 2 : 1
-let precise = false
-/** At the method level a timestamp also carries the UTC hour and the row of the weather year. */
-export function setPreciseTime(value) { precise = value }
 export function stamp(hour, long = false) {
   const legal = (hour + legalOffset(hour)) % 8760
   const month = monthOf(legal)
@@ -69,8 +66,7 @@ export function stamp(hour, long = false) {
   const names = long ? monthNames() : months()
   const date = lang === 'fr' ? (day === 1 ? '1er' : day) + ' ' + names[month] : day + ' ' + names[month]
   const clock = lang === 'fr' ? (legal % 24) + ' h' : String(legal % 24).padStart(2, '0') + ':00'
-  const utc = precise && long ? (lang === 'fr' ? ' (' + String(hour % 24).padStart(2, '0') + ' h TU, ligne ' + hour + ')' : ' (' + String(hour % 24).padStart(2, '0') + ':00 UTC, row ' + hour + ')') : ''
-  return date + ' · ' + clock + utc
+  return date + ' · ' + clock
 }
 export function dayLabel(day) {
   const hour = day * 24
@@ -90,7 +86,13 @@ export function rich(text) {
   for (const match of text.matchAll(pattern)) {
     out.append(text.slice(last, match.index))
     if (match[1] !== undefined) out.append(h('strong', match[1]))
-    else if (match[2] !== undefined) out.append(h('button.term', { type: 'button', 'data-term': match[2] }, match[3]))
+    else if (match[2] !== undefined) {
+      // The punctuation after a term stays on its line.
+      const after = /^[.,;)]+/.exec(text.slice(match.index + match[0].length))?.[0] ?? '', term = h('button.term', { type: 'button', 'data-term': match[2] }, match[3])
+      out.append(after ? h('span.nowrap', term, after) : term)
+      last = match.index + match[0].length + after.length
+      continue
+    }
     else if (match[4] !== undefined) out.append(h('var', { html: math(match[4]) }))
     else out.append(h('em', match[5]))
     last = match.index + match[0].length

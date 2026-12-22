@@ -1,40 +1,28 @@
-// One place for the study state: inputs, the current and pinned runs, and the selected hour.
-// The annual calculation lives in a worker. A new input supersedes a run that is still in flight.
+// One place for the state of the page: the house, its calculated year, the house it is compared with, and what is
+// on screen. The annual calculation lives in a worker. Everything on screen is drawn from here after each change.
 import { isShell } from '../../dist/index.js'
 import { createWorker } from '../studio-worker-factory.js'
 import { declare, defaults, isExpanded, siteOfDeclaration } from './model.js'
+import { changesBetween } from './changes.js'
+import { figuresOf } from './figures.js'
+import { remember } from './results.js'
 import { L } from './i18n.js'
 import { openYears } from './weather.js'
 import { withGlass } from './glazing.js'
+import { plain } from './messages.js'
 
-function recall(key, fallback, allowed) {
-  try {
-    const value = JSON.parse(localStorage.getItem('studio.' + key))
-    return allowed.includes(value) ? value : fallback
-  } catch { return fallback }
-}
-function remember(key, value) {
-  try { localStorage.setItem('studio.' + key, JSON.stringify(value)) } catch { /* optional */ }
-}
-
-export const views = ['house', 'balance', 'summer', 'energy', 'year', 'hour']
-// Study files and links written before the comparison view was removed still open.
-export const savedViews = [...views, 'compare']
+/** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
+export const opening = Object.freeze({ fig: 'bbio', near: 0, side: 'after', period: 'year', hour: undefined, delta: false, layer: '', rank: 'bbio', panel: '', sheet: '' })
 export const state = {
-  // Two reading levels: 1 for the essentials, 3 for the method. Older studies may carry 2.
-  level: recall('level', 1, [1, 2, 3]) === 1 ? 1 : 3,
-  view: 'house',
-  inputs: { ...defaults },
-  files: {},
-  run: undefined,
-  reference: undefined,
-  hour: 14 * 24 + 7,
-  busy: false,
-  progress: 0,
-  phase: '',
-  error: '',
-  playing: false,
-  lesson: undefined
+  ...opening,
+  inputs: { ...defaults }, files: {},
+  /** The calculated year on screen, and the one it is compared with. Both carry { inputs, house, report, curves }. */
+  run: undefined, before: undefined,
+  busy: false, progress: 0, phase: '', error: '', notice: '',
+  /** An experiment in progress: { id, stage: 'ask' | 'run' | 'done', guess, touched }. */
+  trial: undefined,
+  /** The visitor's own house while an experiment or an opened file is on screen, so that nothing replaces it silently. */
+  aside: undefined
 }
 
 const listeners = new Map()
@@ -42,204 +30,243 @@ export function on(event, listener) {
   if (!listeners.has(event)) listeners.set(event, new Set())
   listeners.get(event).add(listener)
 }
-export function emit(event, detail) {
-  for (const listener of listeners.get(event) ?? []) listener(detail)
+export function emit(event, detail) { for (const listener of listeners.get(event) ?? []) listener(detail) }
+export const draw = () => emit('draw')
+
+/** The house whose picture is shown, and the one it is compared with. */
+export const shown = () => state.side === 'before' && state.before ? state.before : state.run
+export const reference = () => state.before && state.run && state.before !== state.run && state.side !== 'before' ? state.before : undefined
+export const changes = () => state.before ? changesBetween(state.before.inputs, state.inputs) : []
+
+// ---- The worker. It holds the hourly records of one house at a time, the last one it calculated.
+let worker, number = 0, held, job, waiting = false
+const days = new Map(), pending = new Set()
+// The last few houses stay in memory, so going back to one of them is immediate.
+const recent = []
+const nameOf = inputs => inputs.climate === 'csv' ? undefined : JSON.stringify(inputs)
+const recall = inputs => { const name = nameOf(inputs); return name && recent.find(item => item.name === name)?.run }
+
+function stop() {
+  worker?.terminate()
+  worker = undefined
+  held = undefined
+  days.clear()
+  pending.clear()
 }
-
-let worker, runNumber = 0, timer
-const days = new Map()
-const pending = new Set()
-
+function fail(message) {
+  stop()
+  state.busy = false
+  state.error = plain(message, state.inputs.climate === 'csv')
+  job = undefined
+  if (state.trial?.stage === 'run') state.trial = { ...state.trial, stage: 'ask' }
+  draw()
+}
+const stages = { bbio: ['Th-B', 0], dh: ['Th-D', 1], thc: ['Th-C', 2] }
 function engine() {
   if (worker) return worker
   worker = createWorker()
   worker.onerror = error => fail(error.message)
   worker.onmessage = ({ data }) => {
-    if (data.run !== runNumber) return
+    if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
-    if (data.type === 'progress') {
-      const order = { bbio: 0, dh: 1, thc: 2 }
-      const stages = state.pendingShell ? 1 : 3
-      state.progress = Math.min(1, (order[data.mode] + data.completed / data.total) / stages)
-      state.phase = { bbio: 'Th-B', dh: 'Th-D', thc: 'Th-C' }[data.mode]
+    if (data.type === 'progress' && !job?.silent) {
+      const [phase, rank] = stages[data.mode], [done, total] = job.part ?? [0, 1]
+      state.progress = (done + Math.min(1, (rank + data.completed / data.total) / (job.shell ? 1 : 3))) / total
+      state.phase = phase
       emit('progress')
     }
     if (data.type === 'result') {
-      state.busy = false
-      state.error = ''
-      state.run = { ...data, ...state.pendingRun }
+      const { silent, then, target, ...made } = job
+      job = undefined
+      if (silent) held = target
+      else {
+        held = { ...made, shell: data.shell, report: data.report, curves: data.curves }
+        const name = nameOf(held.inputs)
+        if (name) { recent.unshift({ name, run: held }); recent.length = Math.min(recent.length, 6) }
+        remember(held.inputs, figuresOf(held.report), held.files)
+      }
       days.clear()
       pending.clear()
-      emit('run')
-      selectHour(state.hour)
+      if (silent) { needDay(); return emit('day') }
+      then(held)
     }
     if (data.type === 'day') {
       pending.delete(data.day)
       days.set(data.day, data.rows)
-      emit('day', data.day)
+      emit('day')
     }
   }
   return worker
 }
 
-function fail(message) {
+const climateFile = async file => ({ csv: await file.text(), id: file.name, source: 'Local CSV · ' + file.name })
+/** The request for one annual run, or a sentence that says which file is missing. */
+export async function request(inputs, files) {
+  const house = declare(inputs), shell = isShell(house) || isExpanded(house)
+  if (inputs.climate === 'csv') {
+    if (!files.bc || !shell && !files.d) return { missing: shell
+      ? L('Choisissez le fichier météo Th-BC de votre zone pour lancer le calcul.', 'Choose the Th-BC weather file of your zone to run the calculation.')
+      : L('Choisissez les fichiers météo Th-BC et Th-D de votre zone pour lancer le calcul.', 'Choose both the Th-BC and Th-D weather files of your zone to run the calculation.') }
+    const thBC = await climateFile(files.bc)
+    return { house, shell, weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d) } }
+  }
+  const site = siteOfDeclaration(house), years = await openYears(site.climateZone ?? site.zone, inputs.future)
+  return { house, shell, weather: shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD } }
+}
+
+async function calculate(inputs, then, part) {
+  const files = state.files, mine = ++number
+  const known = recall(inputs)
+  if (job) { job = undefined; stop() }
+  state.error = state.notice = ''
+  if (known) { state.busy = false; return then(known) }
+  Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, phase: '' })
+  draw()
+  try {
+    const { house, shell, weather, missing } = await request(inputs, files)
+    if (mine !== number) return
+    if (missing) { state.busy = false; state.notice = missing; return draw() }
+    job = { inputs: { ...inputs }, files, house, shell, part, then }
+    held = undefined
+    days.clear()
+    pending.clear()
+    engine().postMessage({ type: 'run', run: mine, house, ...weather })
+  } catch (error) {
+    if (mine === number) fail(error.message)
+  }
+}
+
+function land(run) {
   state.busy = false
-  state.error = message
-  worker?.terminate()
-  worker = undefined
-  emit('progress')
-  emit('error')
-}
-
-async function climateFile(file) {
-  return { csv: await file.text(), id: file.name, source: 'Local CSV · ' + file.name }
-}
-
-export async function runNow() {
-  clearTimeout(timer)
-  const number = ++runNumber
-  const inputs = { ...state.inputs }
-  const { bc, d } = state.files
-  let house
-  try {
-    house = declare(inputs)
-  } catch (error) {
-    return fail(error.message)
+  state.run = run
+  if (state.trial?.stage === 'run') state.trial = { ...state.trial, stage: 'done' }
+  if (waiting) { // Something was changed while the very first year was being calculated.
+    waiting = false
+    state.before = run
+    return launch()
   }
-  const shell = isShell(house) || isExpanded(house)
-  const request = { type: 'run', run: number, house }
-  try {
-    if (inputs.climate === 'csv') {
-      if (!bc || (!shell && !d)) {
-        state.busy = false
-        state.error = ''
-        state.notice = shell
-          ? L('Choisissez le fichier Th-BC de votre zone pour lancer le calcul.', 'Choose the Th-BC file for your zone to run the calculation.')
-          : L('Choisissez les fichiers Th-BC et Th-D de votre zone pour lancer le calcul.', 'Choose both the Th-BC and Th-D files for your zone to run the calculation.')
-        emit('progress')
-        return emit('error')
-      }
-      state.notice = undefined
-      request.thBC = await climateFile(bc)
-      if (number !== runNumber) return
-      if (shell) request.thBC.bbioOnly = true
-      else request.thD = await climateFile(d)
-    } else {
-      const site = siteOfDeclaration(house)
-      const years = await openYears(site.climateZone ?? site.zone, inputs.future)
-      if (number !== runNumber) return
-      request.thBC = shell ? { ...years.thBC, bbioOnly: true } : years.thBC
-      if (!shell) request.thD = years.thD
-    }
-  } catch (error) {
-    if (number === runNumber) fail(error.message)
-    return
-  }
-  if (number !== runNumber) return
-  // A run in flight cannot be interrupted, so replace its worker. Hour data of the shown run
-  // then waits for the new result, which arrives within a few seconds.
-  if (state.busy) {
-    worker?.terminate()
-    worker = undefined
-  }
-  state.busy = true
-  state.progress = 0
-  state.phase = ''
-  state.error = ''
-  state.pendingShell = shell
-  state.pendingRun = { house, inputs, number }
-  emit('progress')
-  engine().postMessage(request)
+  if (state.before && !state.trial && state.before.files === run.files && !changesBetween(state.before.inputs, run.inputs).length) state.before = undefined
+  if (!state.before) { state.side = 'after'; state.delta = false }
+  settle()
 }
-
-export function schedule(delay = 280) {
-  clearTimeout(timer)
-  timer = setTimeout(runNow, delay)
+/** Things on screen that the new house does not have give way. */
+function settle() {
+  if (state.near && state.hour === undefined) emit('hour')
+  needDay()
+  draw()
 }
+const launch = () => calculate(state.inputs, land)
+export const runNow = launch
 
-// A change made by hand keeps the house as it was as the reference, so every figure can say
-// what the change did. During an experiment it marks the experiment's house as altered.
 function byHand() {
-  state.notice = undefined
-  const lesson = state.lesson
-  if (lesson) Object.assign(lesson, { stage: 'done', touched: true })
-  else if (!state.reference && state.run) setReference(state.run)
+  if (state.trial) state.trial = { ...state.trial, stage: 'done', touched: true }
+  state.side = 'after'
+  if (state.run) state.before ??= state.run
+  else waiting = state.busy
 }
-
-export function setInput(key, value) {
-  if (state.inputs[key] === value) return
+/** A change made by the visitor. The house as it was stays as the one to compare with. */
+export function change(patch) {
+  const next = { ...state.inputs, ...patch }
+  if (patch.glass !== undefined && patch.protectedU === undefined) Object.assign(next, withGlass(state.inputs, patch.glass))
+  if (Object.keys(next).every(key => next[key] === state.inputs[key])) return
   byHand()
-  if (key === 'glass') Object.assign(state.inputs, withGlass(state.inputs, value))
-  else state.inputs[key] = value
-  emit('inputs', key)
-  schedule(key === 'json' ? 900 : 280)
+  state.inputs = next
+  if (waiting) return draw()
+  draw()
+  launch()
 }
-/** `immediate` marks a change made by the page itself: an experiment, a reset, a reopened study. */
-export function setInputs(values, immediate = false) {
-  if (!immediate) byHand()
-  Object.assign(state.inputs, values)
-  emit('inputs')
-  if (immediate) runNow()
-  else schedule()
+/** The visitor's own weather files, for the house on screen. */
+export function useFiles(files) {
+  byHand()
+  state.files = files
+  state.inputs = { ...state.inputs, climate: 'csv' }
+  draw()
+  if (!waiting) launch()
+}
+/** Back to the house of the start: every change undone together. */
+export function undoAll() {
+  if (!state.before) return
+  number++
+  if (job) { job = undefined; stop() }
+  const { before } = state
+  Object.assign(state, { inputs: { ...before.inputs }, files: before.files, run: before, before: undefined, busy: false, error: '', notice: '', side: 'after', delta: false })
+  settle()
+}
+/** The present house becomes the one the next changes are compared with. */
+export function fromHere() { Object.assign(state, { before: undefined, side: 'after', delta: false }); draw() }
+
+/** Keeps the visitor's house so that it can come back from an experiment or an opened file. */
+export function keepAside(name) {
+  if (state.trial) return
+  const { inputs, files, run, before, aside } = state
+  const own = before || Object.keys(defaults).some(key => inputs[key] !== defaults[key])
+  if (own) state.aside = { name, inputs, files, run: stale() ? undefined : run, before, aside }
+}
+/** A house that comes from outside takes the screen: the visitor's own one waits beside it. */
+export function open(name, inputs, from, files) {
+  keepAside(name)
+  if (state.aside) state.aside.name = name
+  state.trial = undefined
+  return replace(inputs, from, files)
+}
+export function takeBack() {
+  const { aside } = state
+  Object.assign(state, { trial: undefined, aside: aside?.aside, side: 'after', delta: false, error: '', notice: '' })
+  if (!aside) { state.before = undefined; state.files = {}; return replace({ ...defaults }) }
+  Object.assign(state, { inputs: aside.inputs, files: aside.files, before: aside.before })
+  if (!aside.run) return launch()
+  number++
+  if (job) { job = undefined; stop() }
+  Object.assign(state, { run: aside.run, busy: false })
+  settle()
+}
+/** A house put on screen by the page: an experiment, a reopened study, a reset. `from` is compared with it. */
+export function replace(inputs, from, { files = {}, fromFiles = files } = {}) {
+  waiting = false
+  Object.assign(state, { inputs: { ...defaults, ...inputs }, before: undefined, side: 'after', delta: false, files: from ? fromFiles : files })
+  if (!from) return launch()
+  return calculate({ ...defaults, ...from }, run => { state.before = run; state.files = files; calculate(state.inputs, land, [1, 2]) }, [0, 2])
 }
 
-export function setLevel(level) {
-  state.level = level === 1 ? 1 : 3
-  remember('level', state.level)
-  document.body.dataset.level = state.level
-  if (state.level === 1 && state.view === 'hour') state.view = 'house'
-  emit('level')
-}
-export function setView(view) {
-  if (view === 'compare') view = 'balance'
-  if (!views.includes(view)) return
-  state.view = view
-  emit('view')
+/** Moves to another picture. Another figure starts from its whole year. */
+export function go(patch) {
+  const other = patch.fig && patch.fig !== state.fig
+  Object.assign(state, other ? { near: 0, hour: undefined, period: 'year', layer: '' } : {}, patch)
+  if (state.near && state.hour === undefined && state.run) emit('hour')
+  needDay()
+  draw()
 }
 
-export function setReference(run) {
-  state.reference = run
-  emit('reference')
-}
-export function pin() { setReference(state.run) }
-
-/** The full observation for the selected hour, once its day has arrived from the worker. */
-export function observation(hour = state.hour) {
-  return days.get(Math.floor(hour / 24))?.[hour % 24]
-}
-export const dayRows = day => days.get(day)
-
-function fetchDay(day) {
-  if (day < 0 || day > 364 || days.has(day) || pending.has(day) || !state.run || state.busy || state.error || state.run.number !== runNumber) return
+// ---- The full record of one hour, fetched by day when something on screen asks for it.
+let wanted = false
+export const observation = (hour = state.hour) => held && held === shown() ? days.get(Math.floor(hour / 24))?.[hour % 24] : undefined
+function needDay() {
+  const run = shown()
+  if (!wanted || state.hour === undefined || !run || state.busy || job) return
+  const day = Math.floor(state.hour / 24)
+  if (held !== run) return hold(run)
+  if (days.has(day) || pending.has(day)) return
   pending.add(day)
-  engine().postMessage({ type: 'day', day, run: runNumber })
+  engine().postMessage({ type: 'day', day, run: number })
 }
-
-export function selectHour(hour) {
-  hour = Math.min(8759, Math.max(0, Math.round(hour)))
-  state.hour = hour
-  const day = Math.floor(hour / 24)
-  fetchDay(day)
-  emit('hour')
+/** Another house was calculated since: this one runs again, unseen, for the sake of its records. */
+async function hold(run) {
+  const mine = ++number
+  try {
+    const { house, weather } = await request(run.inputs, run.files)
+    if (mine !== number) return
+    job = { silent: true, target: run }
+    engine().postMessage({ type: 'run', run: mine, house, ...weather })
+  } catch (error) { if (mine === number) fail(error.message) }
 }
-
-let ticker
-export function play(value) {
-  state.playing = value
-  clearInterval(ticker)
-  if (value) ticker = setInterval(() => {
-    if (state.busy) return
-    selectHour(state.hour >= 8759 ? 0 : state.hour + 1)
-    fetchDay(Math.floor(state.hour / 24) + 1)
-  }, 520)
-  emit('playing')
+/** Whether the open details need the full record of the hour. */
+export function wantRecord(value) { wanted = value; if (value) needDay() }
+/** After a failed change: back to the house that is still on screen. */
+export function backToShown() {
+  const { run } = state
+  if (!run) return
+  Object.assign(state, { inputs: { ...run.inputs }, files: run.files, error: '', notice: '', busy: false })
+  land(run)
 }
-
-/** First positive annual maximum of a recorded curve. */
-export function peak(mode, key, run = state.run) {
-  const series = run?.curves[mode]?.[key]
-  if (!series) return undefined
-  let best = -1
-  for (let hour = 0; hour < series.length; hour++) if (series[hour] > 0 && (best < 0 || series[hour] > series[best])) best = hour
-  return best < 0 ? undefined : best
-}
+/** True while the picture does not belong to the settings beside it. */
+export const stale = () => Boolean(state.run && (state.busy || state.error || state.notice))

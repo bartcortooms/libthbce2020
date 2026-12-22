@@ -4,7 +4,8 @@ const svgNamespace = 'http://www.w3.org/2000/svg'
 function assign(element, attrs, children, svg) {
   for (const [key, value] of Object.entries(attrs ?? {})) {
     if (value === undefined || value === null || value === false) continue
-    if (key === 'class') element.setAttribute('class', value)
+    // A class attribute adds to the classes in the tag: h('button.row', { class: chosen ? 'on' : '' }).
+    if (key === 'class') { if (value) element.setAttribute('class', [element.getAttribute('class'), value].filter(Boolean).join(' ')) }
     else if (key === 'style' && typeof value === 'object') {
       for (const [name, item] of Object.entries(value)) element.style.setProperty(name, item)
     } else if (key === 'html') element.innerHTML = value
@@ -45,14 +46,13 @@ export function s(spec, attrs, ...children) {
 }
 
 export const el = id => document.getElementById(id)
-/** True on a phone-width screen. Drawings are then laid out narrower so that their lettering stays readable. */
-export const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 
-export function download(name, value) {
+/** Hands a file to the reader: an object as JSON, or text of the given type. */
+export function download(name, value, type = 'application/json') {
   const link = document.createElement('a')
-  link.download = name + '.json'
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }))
+  link.download = type === 'application/json' ? name + '.json' : name
+  link.href = URL.createObjectURL(new Blob([typeof value === 'string' ? value : JSON.stringify(value, null, 2)], { type }))
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
@@ -79,5 +79,13 @@ export function tooltip(event, content) {
   tip.style.top = Math.max(8, y) + 'px'
 }
 
-/** Replace the children of a node, skipping absent ones. */
-export const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter(kid => kid !== null && kid !== undefined && kid !== false))
+const focusKey = node => node.id || node.dataset?.key || (node.dataset?.id ? 'part ' + node.dataset.id : node.localName + ' ' + (node.getAttribute('aria-label') ?? node.textContent))
+/**
+ * Replace the children of a node, skipping absent ones. A keyboard user keeps their place: the control that had the
+ * focus is found again in the new content by its id, its key or its words.
+ */
+export function fill(node, ...kids) {
+  const active = document.activeElement, held = active !== node && node.contains(active) ? focusKey(active) : undefined
+  node.replaceChildren(...kids.flat(Infinity).filter(kid => kid !== null && kid !== undefined && kid !== false))
+  if (held !== undefined) [...node.querySelectorAll('button, input, select, summary, a, textarea, [tabindex]')].find(item => focusKey(item) === held)?.focus({ preventScroll: true })
+}

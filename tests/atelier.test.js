@@ -1,17 +1,33 @@
-import { describe, expect, it } from 'vitest'
-import { declare, defaults } from '../examples/studio/model.js'
+import { readFileSync, readdirSync } from 'node:fs'
+import { URL } from 'node:url'
+import { describe, expect, it, vi } from 'vitest'
+import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { declare, defaults, siteOfDeclaration, systemKeys } from '../examples/studio/model.js'
 import { closedBehind, withGlass } from '../examples/studio/glazing.js'
 import { changesBetween } from '../examples/studio/changes.js'
-import { lessons } from '../examples/studio/lessons.js'
-import { readStudy, snapshot } from '../examples/studio/studies.js'
-import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.js'
+import { experiments, explain } from '../examples/studio/experiments.js'
+import { choices, ranked, signature } from '../examples/studio/options.js'
+import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.js'
+import { state } from '../examples/studio/store.js'
+import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.js'
 import { withSun } from '../examples/weather/sun.js'
+import { curvesOf } from '../examples/studio/curves.js'
+import { figuresOf } from '../examples/studio/figures.js'
+import { annual } from '../examples/studio/energy.js'
+import { balance } from '../examples/studio/flow.js'
+import { partsOf } from '../examples/studio/stage.js'
+import { byMonth, reading } from '../examples/studio/band.js'
+import { palette } from '../examples/studio/color.js'
+import { setLanguage } from '../examples/studio/i18n.js'
 
 const baseline = { ...defaults, json: 'private draft left in editor' }
 const session = {
-  inputs: { ...baseline, bay: 12 }, reference: { inputs: baseline },
-  level: 2, view: 'compare', hour: 4936
+  inputs: { ...baseline, bay: 12 }, before: { inputs: baseline },
+  fig: 'dh', near: 1, hour: 4936
 }
+const without = (value, ...keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))
+/** A study as the first format wrote it. */
+const old = (data, view = 'compare') => ({ ...without(data, 'figure', 'near'), format: 'atelier-thbce/1', view, hour: 4936, level: 2 })
 
 describe('Atelier study files and links', () => {
   it('restores a comparison from controls without sharing the editor buffer or weather', () => {
@@ -23,9 +39,26 @@ describe('Atelier study files and links', () => {
     expect(study.current.bay).toBe(12)
     expect(study.reference.bay).toBe(defaults.bay)
     expect(study.current.json).toBe('')
-    expect(study.view).toBe('compare')
-    expect(study.hour).toBe(4936)
-    expect(study.level).toBe(2)
+    expect(study).toMatchObject({ figure: 'dh', near: 1, hour: 4936 })
+  })
+
+  it('writes a link it can read, and refuses a broken one', () => {
+    state.inputs = { ...defaults, zone: 'H3' }
+    expect(readLink(linkOf()).current.zone).toBe('H3')
+    state.inputs = { ...defaults }
+    expect(readLink('#stage')).toBeUndefined()
+    expect(() => readLink('#study=%7B')).toThrow()
+  })
+
+  it('still opens files and links of the first format, with their values', () => {
+    const data = snapshot(true, session)
+    for (const [view, figure, near] of [['compare', 'bbio', 0], ['house', 'bbio', 0], ['hour', 'bbio', 2], ['summer', 'dh', 0], ['energy', 'cep', 0]]) {
+      const study = readLink('#study=' + encodeURIComponent(JSON.stringify(old(data, view))))
+      expect(study).toMatchObject({ figure, near, hour: near ? 4936 : null })
+      expect(study.current).toEqual({ ...defaults, bay: 12 })
+      expect(study.reference).toEqual({ ...defaults })
+    }
+    expect(() => readStudy(old(data, 'unknown'), true)).toThrow()
   })
 
   it('allows private inputs only in files, on either side of the comparison', () => {
@@ -33,7 +66,7 @@ describe('Atelier study files and links', () => {
       { ...baseline, climate: 'csv' },
       { ...baseline, example: 'custom', json: JSON.stringify(declare(defaults)) }
     ]) {
-      for (const variation of [{ inputs: input }, { reference: { inputs: input } }]) {
+      for (const variation of [{ inputs: input }, { before: { inputs: input } }]) {
         const privateStudy = { ...session, ...variation }
         expect(() => snapshot(true, privateStudy)).toThrow()
         const file = snapshot(false, privateStudy)
@@ -44,15 +77,34 @@ describe('Atelier study files and links', () => {
   })
 
   it('reopens a study saved before the regional weather, at Tours under today’s climate', () => {
-    const data = snapshot(true, session)
-    const { zone, future, ...old } = data.current
-    expect([zone, future]).toEqual(['H2b', 'now'])
-    const study = readStudy({ ...data, current: { ...old, climate: 'synthetic' } }, true)
+    const data = old(snapshot(true, session))
+    expect([data.current.zone, data.current.future]).toEqual(['H2b', 'now'])
+    const study = readStudy({ ...data, current: { ...without(data.current, 'zone', 'future'), climate: 'synthetic' } }, true)
     expect(study.current).toMatchObject({ climate: 'open', zone: 'H2b', future: 'now' })
     expect(() => readStudy({ ...data, current: { ...data.current, zone: 'H9' } }, true)).toThrow()
     expect(() => readStudy({ ...data, current: { ...data.current, future: '6c' } }, true)).toThrow()
   })
 
+  it('refuses invalid time, unknown settings and out-of-range controls', () => {
+    const data = snapshot(true, session)
+    for (const invalid of [{ hour: 8760 }, { figure: 'unknown' }, { near: 3 }, { language: 'de' }, { format: 'atelier-thbce/3' },
+      { current: { ...data.current, open: 105 } }, { reference: { ...data.reference, extra: true } }]) {
+      expect(() => readStudy({ ...data, ...invalid }, true)).toThrow()
+    }
+  })
+
+  it('can reopen every experiment with its original pair of declarations', () => {
+    expect(experiments()).toHaveLength(13)
+    for (const { base, change, fig } of experiments()) {
+      const pair = { ...session, inputs: { ...base, ...change }, before: { inputs: base }, fig }
+      const restored = readStudy(snapshot(true, pair), true)
+      expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(pair.inputs)))
+      expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(base)))
+    }
+  })
+})
+
+describe('Atelier houses and weather', () => {
   it('declares the house at the reference station of each zone', () => {
     for (const zone of zones) {
       const site = declare({ ...defaults, zone }).site
@@ -69,23 +121,6 @@ describe('Atelier study files and links', () => {
     expect(sunny[1].split(',')).toHaveLength(4)
   })
 
-  it('refuses invalid time, unknown settings and out-of-range controls', () => {
-    const data = snapshot(true, session)
-    for (const invalid of [{ hour: 8760 }, { view: 'unknown' },
-      { current: { ...data.current, open: 105 } }, { reference: { ...data.reference, extra: true } }]) {
-      expect(() => readStudy({ ...data, ...invalid }, true)).toThrow()
-    }
-  })
-
-  it('can reopen every experiment with its original pair of declarations', () => {
-    for (const lesson of lessons()) {
-      const pair = { ...session, inputs: { ...lesson.base, ...lesson.change }, reference: { inputs: lesson.base }, view: lesson.view }
-      const restored = readStudy(snapshot(true, pair), true)
-      expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(pair.inputs)))
-      expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(lesson.base)))
-    }
-  })
-
   it('moves the closed-shutter value with the glazing and undoes both together', () => {
     expect(closedBehind(defaults, 0.9)).toBe(0.8)
     const dragged = { ...defaults }
@@ -98,5 +133,82 @@ describe('Atelier study files and links', () => {
     const saved = { ...defaults, glass: 0.9 }
     expect({ ...saved, ...changesBetween(defaults, saved)[0].back }).toEqual(defaults)
     expect(changesBetween(defaults, { ...dragged, protectedU: 0.7 }).map(item => item.key)).toEqual(['glass', 'protectedU'])
+  })
+
+  it('offers only houses the calculation accepts, and names each of them apart', () => {
+    for (const example of ['rectangle', 'drawing', 'pitched', 'attic', 'shell']) for (const system of ['drawing', 'pitched', 'attic'].includes(example) ? ['electric'] : systemKeys) {
+      const inputs = { ...defaults, example, system }
+      for (const key of [...ranked(inputs), 'example']) {
+        const list = choices(key, inputs).map(item => ({ ...inputs, ...item.patch }))
+        for (const house of list) expect(() => declare(house)).not.toThrow()
+        // Figures are kept under this name: two houses that share it would show each other's results.
+        if (key !== 'example') expect(new Set(list.map(house => signature(house))).size).toBe(new Set(list.map(house => JSON.stringify([declare(house), house.future]))).size)
+      }
+    }
+  })
+})
+
+// The page unpacks its weather from the document: the tests give it the same files.
+async function yearOf(patch) {
+  const inputs = { ...defaults, ...patch }, key = inputs.zone + '.' + inputs.future, name = inputs.zone + (inputs.future === 'now' ? '' : '.' + inputs.future)
+  const text = file => readFileSync(new URL('../examples/weather/' + file + '.csv.gz', import.meta.url)).toString('base64')
+  vi.stubGlobal('document', { getElementById: () => ({ textContent: JSON.stringify({ [key]: { year: text(name), summer: text(name + '.summer') } }) }) })
+  const house = declare(inputs), years = await openYears(siteOfDeclaration(house).climateZone, inputs.future), shell = inputs.example === 'shell'
+  vi.unstubAllGlobals()
+  const climate = await loadClimate({ location: siteOf(house), ...shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD } })
+  const { hours, ...report } = await simulate(compile(house, climate), { hours: 'all', heatBudget: true })
+  return { inputs, house, report, curves: curvesOf(hours), shell }
+}
+const total = list => list.reduce((acc, value) => acc + value, 0), everyMonth = Array.from({ length: 12 }, (_, i) => i)
+
+describe('Atelier pictures add up to the figure beside them', () => {
+  for (const [name, patch] of Object.entries({
+    'the example house': {}, 'gas heating and hot water': { system: 'gas-water' }, 'solar panels': { system: 'floor-pv' }, 'logs': { system: 'logs' },
+    'active cooling at Marseille, +4 °C': { system: 'floor-cooling', zone: 'H3', future: '4c' }, 'an attic house': { example: 'attic', system: 'electric' }, 'a shell': { example: 'shell' }
+  })) it(name, { timeout: 60000 }, async () => {
+    const run = await yearOf(patch), { values } = figuresOf(run.report)
+    const flows = Object.values(balance(run, everyMonth))
+    expect(Math.abs(total(flows))).toBeLessThan(1e-3 * total(flows.map(Math.abs)))
+    expect(total(partsOf(run, 'bbio').map(([size]) => size))).toBeCloseTo(values.bbio, 6)
+    expect(total(byMonth(reading('bbio', '', run)))).toBeCloseTo(balance(run, everyMonth).heating - balance(run, everyMonth).cooling, 0)
+    if (run.shell) return expect([values.dh, values.cep]).toEqual([undefined, undefined])
+    expect(total(byMonth(reading('dh', '', run)))).toBeCloseTo(values.dh, 1)
+    expect(total(partsOf(run, 'dh').map(([size]) => size))).toBeCloseTo(values.dh, 6)
+    expect(total(partsOf(run, 'cep').map(([size]) => size))).toBeCloseTo(values.cep, 1)
+    const f = annual(run)
+    expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
+    expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.detail.annual.importedWh === undefined ? f.bought / 1000 : run.report.finalEnergy.detail.annual.importedWh / 1000, 0)
+    // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air.
+    expect(f.sources.grid + f.sources.sun + f.sources.gas + f.sources.wood).toBeCloseTo(total(Object.values(f.used)), 3)
+    expect(f.air + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
+    expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
+  })
+
+  it('explains an experiment from its two years, with figures and in both languages', { timeout: 120000 }, async () => {
+    for (const test of experiments().filter(item => ['glazing', 'inertia', 'pump'].includes(item.id))) {
+      const a = await yearOf(test.base), b = await yearOf({ ...test.base, ...test.change })
+      expect(test.holds(a, b)).toBe(true)
+      for (const language of ['en', 'fr']) {
+        vi.stubGlobal('document', { documentElement: {} })
+        setLanguage(language)
+        expect(explain(test, a, b)).toMatch(/\d/)
+      }
+      vi.unstubAllGlobals()
+      // The same pair the wrong way round must not be explained by the cause of the right one.
+      expect(explain(test, b, a)).not.toBe(explain(test, a, b))
+      expect(explain(test, a, a)).not.toMatch(/undefined|NaN/)
+    }
+  })
+})
+
+describe('Atelier palette', () => {
+  it('is defined in one place', () => {
+    const folder = new URL('../examples/studio/', import.meta.url), found = []
+    for (const file of [...readdirSync(folder).filter(name => name.endsWith('.js') && name !== 'color.js'), '../studio.js', '../studio.css', '../studio.html']) {
+      for (const [colour] of readFileSync(new URL(file, folder), 'utf8').matchAll(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b(?=[;'" ])/gi)) found.push(file + ' ' + colour)
+    }
+    expect(found).toEqual([])
+    const css = readFileSync(new URL('../studio.css', folder), 'utf8'), named = [...css.matchAll(/var\(--([\w-]+)\)/g)].map(match => match[1]).filter(name => !['ui', 'text', 'element-colour'].includes(name))
+    expect(named.filter(name => !(name in palette))).toEqual([])
   })
 })

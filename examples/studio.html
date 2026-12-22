@@ -8,25 +8,24 @@
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.js"></script>
 </head>
-<body data-level="1">
-  <a class="skip" href="#view">Aller au contenu</a>
+<body>
+  <a class="skip" id="skip" href="#stage">Aller à l’image</a>
   <header id="top"></header>
-  <div id="app">
-    <main id="stage" tabindex="-1">
-      <div id="pulse" aria-hidden="true"><i></i></div>
-      <div id="mini"></div>
-      <div id="welcome"></div>
-      <section id="gauges" aria-live="polite"></section>
-      <nav id="tabs" aria-label="Vues"></nav>
-      <p id="alert" role="alert"></p>
-      <div id="notice"></div>
-      <div id="view"></div>
-      <footer id="legal"></footer>
+  <div id="page">
+    <main>
+      <div id="verdict" aria-live="polite"></div>
+      <div id="tabs" role="tablist"></div>
+      <section id="stage" role="tabpanel" tabindex="-1">
+        <div id="busy" role="status" hidden></div>
+        <div id="image"></div>
+        <div id="year"></div>
+      </section>
+      <section id="numbers"></section>
     </main>
-    <aside id="panel"></aside>
+    <aside id="aside"></aside>
   </div>
-  <button id="edit" type="button" class="primary"></button>
-  <div id="drawer" hidden></div>
+  <nav id="foot"></nav>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <noscript>Cet atelier a besoin de JavaScript. Il fonctionne hors ligne, sans envoyer vos données.</noscript>
 </body>
 </html>

@@ -1,0 +1,101 @@
+// From the meter to the rooms and the taps: what is bought, what the air adds, what is lost on the way.
+import { h, s, tooltip } from './dom.js'
+import { L, n } from './i18n.js'
+import { palette } from './color.js'
+import { carriers, useNames, maker } from './energy.js'
+import { spread, text } from './tools.js'
+
+const inks = { heating: 'use-heating', water: 'use-water', cooling: 'use-cooling', light: 'use-light', fans: 'use-fans' }
+const direct = ['cooling', 'light', 'fans']
+const sourceNames = narrow => ({ air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'), grid: narrow ? L('Réseau', 'Grid') : L('Électricité achetée', 'Electricity bought'), sun: narrow ? L('Panneaux', 'Panels') : L('Panneaux solaires', 'Solar panels'), gas: narrow ? L('Gaz', 'Gas') : L('Gaz acheté', 'Gas bought'), wood: narrow ? L('Bois', 'Wood') : L('Bois acheté', 'Wood bought') })
+
+/**
+ * `flows` comes from annual() or hourly(). `others` share its scale, `before` is compared with it.
+ * The left column adds up to the right one: what is lost has its own band.
+ */
+export function energyPicture({ run, flows: f, others = [], before, narrow }) {
+  const W = narrow ? 358 : 1100, H = narrow ? 374 : 340, unit = f.hourly ? 'Wh' : 'kWh', u = f.hourly ? 1 : 1000, show = value => n(value / u, 0) + ' ' + unit
+  const surplus = x => x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0
+  const size = x => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
+  const across = narrow ? W : H, k = (narrow ? 172 : 218) / Math.max(f.hourly ? 200 : 1, ...[f, ...others].map(size)), svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img' })
+  const pt = (a, c) => narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1)
+  const A = narrow ? { a: 58, m0: 172, m1: 216, b: 330 } : { a: 214, m0: 462, m1: 652, b: 862 }, t = 9
+  const stream = (a0, c0, a1, c1, w, colour, name, value) => {
+    if (w < 0.2) return
+    const m = (a0 + a1) / 2, node = s('path.thread', { fill: palette[colour], d: `M${pt(a0, c0)}C${pt(m, c0)} ${pt(m, c1)} ${pt(a1, c1)}L${pt(a1, c1 + w)}C${pt(m, c1 + w)} ${pt(m, c0 + w)} ${pt(a0, c0 + w)}Z` })
+    node.addEventListener('pointermove', event => tooltip(event, h('div', h('b', name), h('div', show(value)))))
+    node.addEventListener('pointerleave', event => tooltip(event))
+    svg.append(node)
+  }
+  const block = (a, c, w, colour) => svg.append(s('rect', { ...narrow ? { x: c, y: a, width: Math.max(1, w), height: t } : { x: a, y: c, width: t, height: Math.max(1, w) }, fill: palette[colour], rx: 2 }))
+
+  // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
+  const names = sourceNames(narrow), fed = useNames(), sources = []
+  if (f.air >= u / 2) sources.push({ id: 'air', value: f.air, parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air')]] })
+  for (const carrier of ['gas', 'wood', 'sun', 'grid']) {
+    const from = f.from[carrier], extra = carrier === 'sun' ? surplus(f) : 0, value = f.sources[carrier] + extra
+    if (value * k < 0.2 && carrier !== 'grid') continue
+    sources.push({ id: carrier, value, parts: [...['heating', 'water'].map(use => ['machine', from[use], inks[use], names[carrier] + ' · ' + fed[use].toLowerCase()]), ...direct.map(use => [use, from[use], inks[use], names[carrier] + ' · ' + fed[use].toLowerCase()]), ['away', extra, 'flow-sun', L('Électricité des panneaux non comptée dans le Cep', 'Electricity of the panels not counted in Cep')]].filter(part => part[1] > 0) })
+  }
+  const gap = narrow ? 12 : sources.length > 3 ? 14 : 26, wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
+  let c = Math.max(narrow ? 14 : 20, (across - wLeft) / 2 - (narrow ? 0 : 20))
+  for (const item of sources) { item.c = c; c += item.value * k + gap }
+
+  // Right: useful heat and what is lost, then light, fans and active cooling.
+  // Within one hour the tank and the pipes may keep heat for later, so an hour only shows where the heat is sent.
+  const rooms = f.given - f.pipes, taps = f.water - f.tank
+  const outs = [['rooms', f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chaleur dans les pièces', 'Heat in the rooms'), L('Pièces', 'Rooms'), rooms, 'made-heating'],
+    ['pipes', L('perdus en route', 'lost on the way'), '', f.pipes, 'made-pipes'],
+    ['taps', f.hourly ? L('Envoyé à l’eau chaude', 'Sent to the hot water') : L('Eau chaude aux robinets', 'Hot water at the taps'), f.hourly ? L('Eau', 'Water') : L('Robinets', 'Taps'), taps, 'made-water'],
+    ['tank', L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'), L('Pertes', 'Losses'), f.tank, 'made-lost'],
+    ['spent', L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit'), f.spent, 'void'],
+    ...direct.map(use => [use, use === 'cooling' ? L('Climatisation', 'Air conditioning') : fed[use], { cooling: L('Clim', 'AC'), light: L('Lumière', 'Light'), fans: L('Ventil.', 'Fans') }[use], f.used[use], inks[use]]),
+    ['away', L('Autres appareils et réseau', 'Other appliances and grid'), L('Ailleurs', 'Away'), surplus(f), 'flow-sun']
+  ].filter(([, , , value]) => value * k > (narrow ? 1 : 0.35)).map(([id, name, short, value, colour]) => ({ id, name, short, value, colour, w: value * k, room: narrow ? Math.max(short.length * 6.3 + 8, value * k + 6) : Math.max(id === 'pipes' ? 20 : 35, value * k + 7), at: 0 }))
+  let place = Math.max(4, (across - outs.reduce((acc, item) => acc + item.room, 0)) / 2)
+  for (const item of outs) { item.at = place + item.room / 2; place += item.room }
+  spread(outs, 2, across - 2)
+
+  // The machine sits on the flows it joins, level with what feeds it.
+  const into = sources.flatMap(item => item.parts.filter(part => part[0] === 'machine').map(part => part[1])).reduce((a, b) => a + b, 0), off = into * k < 0.6
+  const inside = into * k, thick = Math.max(narrow ? 128 : 66, inside + 16), first = sources.find(item => item.parts.some(part => part[0] === 'machine'))
+  const machineAt = Math.max(1, Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
+  let enter = machineAt + (thick - inside) / 2
+  const leave = Object.fromEntries(outs.map(item => [item.id, item.at - item.w / 2]))
+  for (const item of sources) {
+    let from = item.c
+    for (const [goal, value, colour, name] of item.parts) {
+      const w = value * k
+      if (goal === 'machine') { stream(A.a + t, from, A.m0, enter, w, colour, name, value); enter += w }
+      else if (leave[goal] !== undefined) { stream(A.a + t, from, A.b, leave[goal], w, colour, name, value); leave[goal] += w }
+      from += w
+    }
+    block(A.a, item.c, item.value * k, { air: 'from-air', grid: 'from-grid', sun: 'from-sun', gas: 'from-gas', wood: 'from-wood' }[item.id])
+  }
+  let exit = machineAt + (thick - inside) / 2
+  for (const item of outs) if (!direct.includes(item.id) && item.id !== 'away') { stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value); exit += item.w }
+  svg.append(s('rect.machine', narrow ? { x: machineAt, y: A.m0, width: thick, height: A.m1 - A.m0, rx: 6 } : { x: A.m0, y: machineAt, width: A.m1 - A.m0, height: thick, rx: 6 }))
+  const mx = narrow ? machineAt + thick / 2 : (A.m0 + A.m1) / 2, my = narrow ? (A.m0 + A.m1) / 2 : machineAt + thick / 2
+  const made = f.given + f.water, eaten = f.used.heating + f.used.water, ratio = !off && eaten > 0 && made > 0 ? n(made / eaten, made / eaten < 1.05 ? 2 : 1) : undefined
+  svg.append(text(mx, my + (ratio ? narrow ? -4 : -10 : 5), maker(run), 'word machineName', 'middle'))
+  if (off) svg.append(text(mx, my + 19, L('à l’arrêt', 'off'), 'val', 'middle'))
+  else if (ratio) svg.append(...narrow ? [text(mx, my + 13, L(`1 kWh → ${ratio} de chaleur`, `1 kWh → ${ratio} of heat`), 'val', 'middle')] : [text(mx, my + 9, L('1 kWh consommé donne', '1 kWh used gives'), 'val', 'middle'), text(mx, my + 25, L(`${ratio} kWh de chaleur`, `${ratio} kWh of heat`), 'val', 'middle')])
+
+  // Names on both sides, kept apart.
+  const word = (x, y, name, value, change, anchor, faint) => svg.append(s('g.name' + (faint ? '.faint' : ''), text(x, y, name, 'word', anchor), s('text.val', { x, y: y + (narrow ? 15 : 16), 'text-anchor': anchor }, value, change ? s('tspan.change', { dx: narrow ? 4 : 7 }, change) : '')))
+  const changed = (value, was) => before && was !== undefined && Math.abs(value - was) / u >= 0.5 ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0) : ''
+  const wasOf = id => id === 'air' ? before?.air : id === 'sun' ? before && before.sources.sun + surplus(before) : before?.sources[id]
+  const tags = sources.map(item => ({ item, at: item.c + item.value * k / 2, room: narrow ? 92 : 36 }))
+  spread(tags, 2, across - 2)
+  for (const { item, at } of tags) word(narrow ? at : A.a - 12, narrow ? 24 : at - 2, names[item.id], show(item.value), changed(item.value, wasOf(item.id)), narrow ? 'middle' : 'end')
+  const wasOut = before && { rooms: before.given - before.pipes, pipes: before.pipes, taps: before.water - before.tank, tank: before.tank, spent: before.spent, cooling: before.used.cooling, light: before.used.light, fans: before.used.fans, away: surplus(before) }
+  for (const item of outs) {
+    if (narrow) { if (item.id !== 'pipes') word(Math.min(W - 24, Math.max(24, item.at)), A.b + 18, item.short, n(item.value / u, 0), '', 'middle') }
+    else if (item.id === 'pipes') svg.append(text(A.b + 14, item.at + 4, show(item.value) + ' ' + item.name, 'val'))
+    else word(A.b + 14, item.at - 2, item.name, show(item.value), changed(item.value, wasOut?.[item.id]), 'start', ['tank', 'spent', 'away'].includes(item.id))
+  }
+  svg.setAttribute('aria-label', L('Ce qui entre : ', 'What comes in: ') + sources.map(item => names[item.id] + ' ' + show(item.value)).join(', ') + L('. Ce qui en sort : ', '. What comes out: ') + outs.map(item => item.name + ' ' + show(item.value)).join(', ') + '.')
+  // The picture in numbers, for the checks that compare it with the figure beside it.
+  svg.dataset.in = String(sources.reduce((acc, item) => acc + item.value, 0)); svg.dataset.out = String(rooms + f.pipes + taps + f.tank + f.spent + f.used.cooling + f.used.light + f.used.fans + (f.pv ? surplus(f) : 0))
+  return svg
+}

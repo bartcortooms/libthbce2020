@@ -1,34 +1,54 @@
-// Colour does one job per ramp. Magnitudes climb from the white page to a dark tone of one hue,
-// and signed quantities use two arms around a neutral grey that recedes into the page.
+// Every colour of the Atelier, once. `build.js` writes them into the stylesheet as variables, so a chart and the
+// page around it cannot drift apart. The tones are quiet on purpose: a picture is read, it does not shout.
+// The data hues were checked for colour-vision separation, and a hue never stands without its label.
 const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16))
+
+export const palette = {
+  // Paper and ink
+  ink: '#17202b', soft: '#4a5563', faint: '#5f6a78', paper: '#ffffff', ground: '#eef1f5', raised: '#f5f7f9', tab: '#e2e7ed',
+  hair: '#e6e9ee', rule: '#d3d8df', edge: '#b9c2cd', mark: '#8a94a3',
+  // What can be pressed. The visitor's own prediction takes the same blue: its shape and its label tell it apart.
+  accent: '#34557f', 'accent-dark': '#284466', 'accent-off': '#aab6c6', tint: '#edf1f6', track: '#dfe4ea', 'track-fill': '#b4bfcc',
+  // Against a ceiling
+  good: '#3b7156', over: '#a5483c',
+  // From one house to another: every figure is better when it is lower
+  less: '#4f8573', more: '#8b5674',
+  // Needs of the fabric
+  heating: '#bd604b', cooling: '#4b7fb8', sun: '#d6ab4c', people: '#ab98a7', felt: '#9c5238', 'felt-dark': '#84402a', mass: '#7d7297',
+  'heating-pale': '#e6c6bc', 'cooling-pale': '#cbdae8', excess: '#d0854f', 'excess-pale': '#e6c0a5',
+  // What comes in and what leaves by itself
+  'flow-sun': '#ecd9a6', 'flow-opaque': '#f3e8cc', 'flow-people': '#ddd5dc', 'flow-mass': '#dadee3', 'flow-loss': '#cbd8e4',
+  // Uses of energy, and where it comes from
+  'use-heating': '#d0854f', 'use-water': '#9f6a9d', 'use-light': '#d6ab4c', 'use-fans': '#35997e', 'use-cooling': '#4b7fb8',
+  'made-heating': '#e0b89c', 'made-water': '#cdb3cc', 'made-lost': '#dfe3e8', 'made-pipes': '#eceef1',
+  'from-air': '#9db6cc', 'from-air-pale': '#dae5ee', 'from-grid': '#17202b', 'from-sun': '#c9a24a', 'from-gas': '#6f7f95', 'from-wood': '#8d7355', opening: '#8fadc9',
+  // The house in section, and arrows of heat
+  shell: '#fafbfc', 'shell-edge': '#aeb8c4', 'arrow-cold': '#93afc9', 'arrow-warm': '#d9a88a', void: '#e9ecf0', reveal: '#cdd2d9'
+}
+export const cssVariables = () => ':root{' + Object.entries(palette).map(([name, value]) => '--' + name + ':' + value).join(';') + '}'
 
 function ramp(stops) {
   const colours = stops.map(hex)
   return t => {
     const x = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0)) * (colours.length - 1)
     const i = Math.min(colours.length - 2, Math.floor(x))
-    const f = x - i
-    const a = colours[i], b = colours[i + 1]
-    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
+    return colours[i].map((value, k) => value + (colours[i + 1][k] - value) * (x - i))
   }
 }
-
-export const heat = ramp(['#fdf4e9', '#fbd9b0', '#f8b877', '#f1904a', '#dd6827', '#b9471a', '#8a2e12', '#5c1d0c'])
-export const cold = ramp(['#f1f6fd', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'])
-const warmArm = ramp(['#f0f0f0', '#f5cdbd', '#ea9577', '#d5583c', '#a52a1e'])
-const coolArm = ramp(['#f0f0f0', '#bfd9f7', '#7fb4f0', '#2f7fdd', '#12498f'])
-/** t in [-1, 1]. Zero is the neutral midpoint. */
+/** Magnitudes climb from the white page to a dark tone of one hue. */
+export const heat = ramp(['#faf6f0', '#f2e2cf', '#e6c8a9', '#d6a681', '#c18462', '#a3634a', '#7c4634', '#523024'])
+export const cold = ramp(['#f4f7fa', '#dce6ef', '#bacddf', '#95b1cc', '#7295b8', '#55789f', '#3e5d81', '#2a425f'])
+const warmArm = ramp(['#f0f0f0', '#ecd6cc', '#d9a892', '#bb6f57', '#8a4030'])
+const coolArm = ramp(['#f0f0f0', '#cddceb', '#9dbbd8', '#5d89b5', '#335a86'])
+/** Signed quantities: t in [-1, 1], zero recedes into the page. */
 export const diverging = t => t >= 0 ? warmArm(t) : coolArm(-t)
 /** Temperature on one continuous scale, cold blue through neutral to hot. */
 export const temperature = (celsius, low = -5, high = 35) => diverging(2 * (celsius - low) / (high - low) - 1)
+/** From the blank cell to one colour of the palette. */
+export const towards = name => { const end = hex(palette[name]); return t => blank.map((value, i) => value + (end[i] - value) * Math.min(1, Math.max(0, t))) }
+/** Cells of the year in which nothing happens, and cells that cannot count. */
+export const blank = hex('#f6f7f9'), uncounted = hex('#e8ebef')
 
 export const css = ([r, g, b]) => 'rgb(' + Math.round(r) + ' ' + Math.round(g) + ' ' + Math.round(b) + ')'
 /** Dark or light ink that stays legible on a ramp colour. */
-export const inkOn = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? '#17202b' : '#ffffff'
-
-// Categorical hues, validated for colour-vision separation on the white surface in this order.
-export const uses = {
-  heating: '#f47230', cooling: '#257de0', ecs: '#ee7fac', lighting: '#f2a600',
-  ventilationAuxiliary: '#00b894', distributionAuxiliary: '#6a4ce2', occupantMobility: '#6a4ce2'
-}
-export const ink = { gain: '#f47230', loss: '#257de0', reference: '#6b7684', good: '#17703a', over: '#b3261e' }
+export const inkOn = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b > 135 ? palette.ink : palette.paper
