@@ -37,12 +37,17 @@ on('language', () => {
 })
 on('progress', renderBusy)
 on('day', () => { safely('numbers', renderNumbers); safely('sheet', renderSheet) })
-on('figures', () => { safely('tabs', renderTabs); safely('aside', renderSide); if (state.fig === 'what') safely('image', renderStage) })
+// A slider being dragged is left alone: the next drawing brings the figures beside it up to date.
+on('figures', () => { safely('tabs', renderTabs); if (!el('aside').querySelector('input:active')) safely('aside', renderSide); if (state.fig === 'what') safely('image', renderStage) })
 
 let width = el('stage').clientWidth
 addEventListener('resize', () => { const now = el('stage').clientWidth; if (now !== width && (now < 880 || width < 880 || state.fig === 'what')) draw(); width = now })
 matchMedia('(max-width: 1180px)').addEventListener('change', draw)
 addEventListener('hashchange', restoreFromLink)
+/** What lies open over the page closes on a click elsewhere or with Escape. */
+const closeDetails = except => document.querySelectorAll(matchMedia('(min-width: 1181px)').matches ? '#verdict .pop[open], #aside .others[open]' : '#none').forEach(node => { if (!node.contains(except)) node.open = false })
+document.addEventListener('pointerdown', event => closeDetails(event.target))
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDetails() })
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && ['trial', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' }) })
 
 embed()

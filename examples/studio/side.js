@@ -3,7 +3,7 @@ import { h, el, fill } from './dom.js'
 import { L, n } from './i18n.js'
 import { state, go, change, replace, keepAside, takeBack, reference } from './store.js'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.js'
-import { figuresOf, mains, names, digits } from './figures.js'
+import { figuresOf, mains, names, digits, tightest, ceilingOn } from './figures.js'
 import { figuresFor, series } from './results.js'
 import { calculate, seriesProgress } from './rank.js'
 import { experiments, explain, moved } from './experiments.js'
@@ -31,29 +31,29 @@ try { collapsed = localStorage.getItem('studio.collapse') === 'yes' } catch { /*
 function experiment() {
   const { trial } = state, fig = state.fig === 'what' ? state.rank : state.fig
   const list = experiments(), test = trial ? testOf(trial.id) : list.find(item => item.fig === fig)
-  const all = h('details.others', h('summary', L(`Les ${list.length} expériences`, `The ${list.length} experiments`)), mains.map(key => [h('h3', names()[key].name), h('ul', list.filter(item => item.fig === key).map(item => h('li', h('button.link', { type: 'button', disabled: trial?.id === item.id, onclick: () => begin(item) }, item.title))))]))
+  const all = h('details.others', h('summary', L(`Les ${list.length} expériences`, `The ${list.length} experiments`)), h('div', mains.map(key => [h('h3', names()[key].short + ' · ' + names()[key].name), h('ul', list.filter(item => item.fig === key).map(item => h('li', h('button.link', { type: 'button', disabled: trial?.id === item.id, onclick: () => begin(item) }, item.title))))])))
   if (!trial) {
     const toggle = h('button.kind', { type: 'button', 'aria-expanded': String(!collapsed), onclick: () => {
       collapsed = !collapsed
       try { localStorage.setItem('studio.collapse', collapsed ? 'yes' : 'no') } catch { /* optional */ }
       renderSide()
       document.querySelector('#aside button.kind')?.focus({ preventScroll: true })
-    } }, L('Une expérience', 'An experiment'), collapsed ? ' ＋' : ' −')
+    } }, h('i', { 'aria-hidden': 'true' }, collapsed ? '▸ ' : '▾ '), L('Une expérience', 'An experiment'))
     return h('section.trial', phone() ? null : toggle, collapsed && !phone() ? null : [
       h('h2', test.title), h('p', test.ask), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Prédire, puis calculer', 'Predict, then calculate')), all])
   }
-  const { metric } = test, meta = names()[metric], d = digits[metric], start = known(test.base), from = start?.values[metric], limit = start?.limits[metric]
+  const { metric } = test, meta = names()[metric], d = digits[metric], start = known(test.base), from = start?.values[metric], bound = start && ceilingOn(start, metric), limit = bound?.limit
   if (from === undefined) return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask), h('p', L('La maison de départ se calcule…', 'The starting house is being calculated…')), all)
   const top = reach(from, limit), at = x => 100 * Math.min(1, x / top) + '%'
   if (trial.stage === 'done') {
-    const { run, before } = state, guess = trial.guess, value = run.report[metric]?.value, max = figuresOf(run.report).limits[metric], jump = test.look[1].jump
+    const { run, before } = state, guess = trial.guess, value = run.report[metric]?.value, { limit: max, over } = ceilingOn(figuresOf(run.report), metric), jump = test.look[1].jump
     // The scale of the question, unless the answer went past it.
     const wide = Math.max(top, value * 1.06), at = x => 100 * x / wide + '%'
     if (trial.touched || !before) return h('section.trial', h('h2', test.title), h('p', L('Vous avez changé la maison depuis : ce n’est plus le résultat de l’expérience. ', 'You have changed the house since: this is no longer the result of the experiment. '), state.busy || !before ? '' : moved(before, run)), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Refaire l’expérience', 'Run the experiment again')), all)
     const target = { near: 0, delta: false, ...test.look[1] }, there = state.fig === target.fig && state.near === target.near && state.delta === target.delta && (!target.period || state.period === target.period)
     const view = { ...target, jump: undefined }
     return h('section.trial.done', h('h2', test.title),
-      h('div.answer', h('div.rule', { 'aria-hidden': 'true' }, h('i.value', { class: max !== undefined && value > max ? 'over' : max === undefined ? 'plain' : '', style: { width: at(value) } }), max === undefined ? null : h('i.limit', { style: { left: at(max) } }), h('span.start', { style: { left: at(from) } }), guess === undefined ? null : h('span.guess', { style: { left: at(guess) } })),
+      h('div.answer', h('div.rule', { 'aria-hidden': 'true' }, h('i.value', { class: over ? 'over' : max === undefined ? 'plain' : '', style: { width: at(value) } }), max === undefined ? null : h('i.limit', { style: { left: at(max) } }), h('span.start', { style: { left: at(from) } }), guess === undefined ? null : h('span.guess', { style: { left: at(guess) } })),
         h('p', guess === undefined ? '' : [h('span.yours', L('Vous aviez dit ', 'You said ')), h('b', n(guess, d)), '. '], meta.short[0].toUpperCase() + meta.short.slice(1) + (metric === 'finalEnergy' ? L(' calculée : ', ' calculated: ') : L(' calculé : ', ' calculated: ')), h('b', n(value, d) + ' ' + meta.unit), n(from, d) === n(value, d) ? L(', comme avant.', ', as before.') : L(', au lieu de ', ', instead of ') + n(from, d) + '.')),
       h('p.why', explain(test, before, run)),
       there ? null : h('button.primary', { type: 'button', onclick: () => { go({ side: 'after', layer: '', sheet: '', ...view, hour: jump === undefined ? undefined : jumps(before, view.fig).at(jump === 'last' ? -1 : 0)[1] }) } }, test.look[0]),
@@ -66,7 +66,7 @@ function experiment() {
   return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask),
     h('div.bet', h('label', { for: 'prediction' }, metric === 'finalEnergy' ? L('Combien achètera-t-elle ? Faites glisser.', 'How much will it buy? Drag.') : L(`Où sera le ${meta.short} ? Faites glisser.`, `Where will ${meta.short} land? Drag.`)), output,
       h('div.rule.empty', h('i.value', { style: { width: at(from) } }), limit === undefined ? null : h('i.limit', { style: { left: at(limit) } }), range),
-      h('div.landmarks', h('span', { class: from / top < 0.4 ? 'l' : '', style: { left: at(from) } }, L('aujourd’hui ', 'now ') + n(from, d)), limit === undefined ? null : h('span.l', { class: Math.abs(limit - from) / top < 0.45 && from < limit || limit / top > 0.6 ? 'below' : '', style: { left: at(limit) } }, L('plafond ', 'ceiling ') + n(limit, d)))),
+      h('div.landmarks', h('span', { class: from / top < 0.4 ? 'l' : '', style: { left: at(from) } }, L('aujourd’hui ', 'now ') + n(from, d)), limit === undefined ? null : h('span.l', { class: Math.abs(limit - from) / top < 0.45 && from < limit || limit / top > 0.6 ? 'below' : '', style: { left: at(limit) } }, bound.key === metric ? L('plafond ', 'ceiling ') : L('Cep,nr max ', 'Cep,nr limit '), n(limit, d)))),
     run, h('button.link.block', { type: 'button', disabled: state.busy, onclick: () => compute(test) }, L('Je ne sais pas, montrez-moi', 'I don’t know, show me')), all)
 }
 
@@ -86,7 +86,7 @@ function panel(key) {
   const { inputs, files } = state, name = titles(inputs)[key], list = choices(key, inputs), shown = ['example', 'filing'].includes(key) ? [] : mains
   const figures = list.map(item => figuresFor({ ...inputs, ...item.patch }, files)), missing = figures.filter(item => !item).length, fig = state.fig === 'what' ? state.rank : state.fig
   const known = shown.length > 0 && figures.some(Boolean), running = series.busy && series.name === key
-  const cell = (item, k) => { const value = item?.values[k]; return h('span.cell', { class: (item?.over[k] ? 'over ' : '') + (k === fig ? 'on' : ''), title: item?.over[k] ? L('au-dessus du plafond', 'above the ceiling') : '' }, value === undefined ? '–' : n(value, digits[k])) }
+  const cell = (item, k) => { const value = item?.values[k]; return h('span.cell', { class: (item && tightest(item, k).over ? 'over ' : '') + (k === fig ? 'on' : ''), title: !item || !tightest(item, k).over ? '' : tightest(item, k).key === 'cepNr' ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling') : L('au-dessus du plafond', 'above the ceiling') }, value === undefined ? '–' : n(value, digits[k])) }
   const exact = exacts(key, inputs)
   return h('section.house.choose', h('button.back', { type: 'button', onclick: () => go({ panel: '' }) }, '‹ ' + L('La maison', 'The house')), h('h2', name),
     key === 'example' ? h('p', L('Une autre maison apporte ses équipements : ses chiffres ne se comparent pas à un seul réglage près.', 'Another house brings its own equipment: its figures do not differ by one setting only.')) : null,
@@ -97,14 +97,14 @@ function panel(key) {
     list.length ? h('div', { role: 'radiogroup', 'aria-label': name }, list.map((item, i) => { const [words, value] = item.words, data = figures[i]
       return h('button.option', { type: 'button', role: 'radio', 'data-key': key + item.id, class: known ? '' : 'bare', 'aria-checked': String(item.now), 'aria-label': [words, value, ...known && data ? shown.filter(k => data.values[k] !== undefined).map(k => names()[k].short + ' ' + n(data.values[k], digits[k])) : []].join(', '), onclick: () => { if (!item.now) change(item.patch) } },
         h('span.optionWords', h('b', words), h('small', value)), known ? shown.map(k => cell(data, k)) : null) })) : null,
-    known && figures.some(item => shown.some(k => item?.over[k])) ? h('small.foot', h('span.over', L('En rouge', 'In red')), L(' : au-dessus du plafond.', ': above the ceiling.')) : null,
+    known && figures.some(item => item && shown.some(k => tightest(item, k).over)) ? h('small.foot', h('span.over', L('En rouge', 'In red')), L(' : au-dessus du plafond', ': above the ceiling'), figures.some(item => item?.over.cepNr) ? L(' (pour le Cep, le sien ou celui du Cep,nr).', ' (for Cep, its own or that of Cep,nr).') : '.') : null,
     shown.length && missing ? running ? seriesProgress() : h('button.second.wide', { type: 'button', disabled: state.busy, onclick: () => calculate(key, inputs, files) }, L(`Calculer l’effet de chaque choix (${missing} calcul${missing > 1 ? 's' : ''})`, `Calculate the effect of each choice (${missing} calculation${missing > 1 ? 's' : ''})`)) : null,
     exact.length ? h('div.exact', h('h3', L('Valeur exacte', 'Exact value')), exact.map(([field, min, max, step, unit, places, label]) => { const id = 'exact-' + field, output = h('output', { for: id }, n(inputs[field], places) + ' ' + unit)
       return h('div', h('label', { for: id }, label), output, h('input', { id, type: 'range', min, max, step, value: inputs[field], oninput: event => { output.textContent = n(event.target.valueAsNumber, places) + ' ' + unit }, onchange: event => change({ [field]: event.target.valueAsNumber }) })) })) : null,
     key === 'filing' ? h('div.exact', h('label', { for: 'exact-filing' }, L('Dépôt du permis', 'Permit filed on')), h('input#exact-filing', { type: 'date', min: '2022-01-01', value: inputs.filing, onchange: event => { const { value } = event.target; if (value === '' || value >= '2022-01-01') change({ filing: value }) } }), inputs.filing ? h('button.link', { type: 'button', onclick: () => change({ filing: '' }) }, L('Retirer la date', 'Remove the date')) : null) : null)
 }
 
-let last = ''
+let last = '', lastOpen = '', cameFrom = 0, listAt = 0
 export function renderSide() {
   const small = phone(), sheet = ['trial', 'house'].includes(state.sheet) ? state.sheet : '', open = small ? sheet : '', root = el('aside')
   document.body.dataset.sheet = open
@@ -116,8 +116,14 @@ export function renderSide() {
     open === 'house' || state.panel && !small ? null : experiment(), open === 'trial' ? null : state.panel ? panel(state.panel) : house())
   const others = root.querySelector('details.others')
   if (others && wasOpen) others.open = true
-  root.scrollTop = last === open + state.panel ? at : 0
+  // A setting opens at its top, and the list comes back where it was left.
+  if (!last && state.panel) listAt = at
+  root.scrollTop = last === open + state.panel ? at : last && !state.panel && !open ? listAt : 0
   if (open && open !== last.slice(0, open.length)) requestAnimationFrame(() => (root.querySelector('.close') ?? root).focus({ preventScroll: true }))
+  // The house stays in sight above the settings, and the page comes back to where it was.
+  if (open && !lastOpen) { cameFrom = scrollY; requestAnimationFrame(() => open === 'house' ? scrollTo(0, 0) : el('tabs').scrollIntoView({ block: 'start' })) }
+  if (!open && lastOpen && small) requestAnimationFrame(() => scrollTo(0, cameFrom))
+  lastOpen = open
   last = open + state.panel
   const bar = (text, act) => h('button', { type: 'button', onclick: act }, text)
   fill(el('foot'), bar(L('Une expérience', 'An experiment'), () => go({ sheet: 'trial', panel: '' })), bar(L('Changer la maison', 'Change the house'), () => go({ sheet: 'house' })),

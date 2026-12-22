@@ -18,7 +18,7 @@ export const state = {
   inputs: { ...defaults }, files: {},
   /** The calculated year on screen, and the one it is compared with. Both carry { inputs, house, report, curves }. */
   run: undefined, before: undefined,
-  busy: false, progress: 0, phase: '', error: '', notice: '',
+  busy: false, progress: 0, phase: '', error: '', notice: '', warning: '',
   /** An experiment in progress: { id, stage: 'ask' | 'run' | 'done', guess, touched }. */
   trial: undefined,
   /** The visitor's own house while an experiment or an opened file is on screen, so that nothing replaces it silently. */

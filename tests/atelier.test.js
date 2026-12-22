@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
-import { declare, defaults, siteOfDeclaration, systemKeys } from '../examples/studio/model.js'
+import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.js'
 import { closedBehind, withGlass } from '../examples/studio/glazing.js'
 import { changesBetween } from '../examples/studio/changes.js'
 import { experiments, explain } from '../examples/studio/experiments.js'
@@ -12,7 +12,9 @@ import { go, state } from '../examples/studio/store.js'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.js'
 import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
-import { figuresOf } from '../examples/studio/figures.js'
+import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.js'
+import { byFamily, rows } from '../examples/studio/rank.js'
+import { remember } from '../examples/studio/results.js'
 import { annual } from '../examples/studio/energy.js'
 import { balance } from '../examples/studio/flow.js'
 import { jumps, partsOf } from '../examples/studio/stage.js'
@@ -47,6 +49,40 @@ describe('Inspecting the same event across pictures', () => {
     excess[3900] = 4
     excess[3901] = 3
     expect(jumps({ curves: { summer: { excess } } }, 'dh').map(item => item[1])).toEqual([3700, 3900])
+  })
+})
+
+describe('The two ceilings of Cep', () => {
+  const figures = (cep, cepNr, cepMax = 85.5, nrMax = 62.7) => ({ values: { cep, cepNr }, limits: { cep: cepMax, cepNr: nrMax }, over: { cep: cep > cepMax, cepNr: cepNr > nrMax } })
+
+  it('shows the one the house is closest to, or exceeds', () => {
+    expect(tightest(figures(59.9, 59.9), 'cep')).toMatchObject({ key: 'cepNr', limit: 62.7, over: false })
+    expect(tightest(figures(65, 65), 'cep')).toMatchObject({ key: 'cepNr', over: true })
+    // Wood counts in Cep and not in Cep,nr.
+    expect(tightest(figures(84, 20), 'cep')).toMatchObject({ key: 'cep', limit: 85.5, over: false })
+    expect(tightest({ values: { dh: 842 }, limits: { dh: 1250 }, over: { dh: false } }, 'dh')).toMatchObject({ key: 'dh', limit: 1250 })
+    expect(tightest({ values: { bbio: 70 }, limits: {}, over: {} }, 'bbio')).toMatchObject({ limit: undefined, over: false, share: undefined })
+  })
+
+  it('does not draw the Cep,nr ceiling on the scale of a different Cep', () => {
+    expect(ceilingOn(figures(65, 65), 'cep')).toMatchObject({ limit: 62.7, over: true })
+    expect(ceilingOn(figures(70, 61), 'cep')).toMatchObject({ key: 'cep', limit: 85.5, over: false })
+  })
+
+  it('marks a choice above Cep,nr in the ranking although it stays under Cep', () => {
+    const files = { bc: { name: 'ranking test', size: 1, lastModified: 1 } }, inputs = { ...defaults, climate: 'csv' }, home = figures(59.9, 59.9)
+    remember(inputs, home, files)
+    for (const item of choices('wall', inputs).filter(item => !item.now)) remember({ ...inputs, ...item.patch }, item.patch.wall === 0.36 ? figures(65, 65) : figures(57, 57), files)
+    const { dots, high } = rows('cep', inputs, files, home).find(row => row.key === 'wall')
+    expect(dots.filter(dot => dot.over).map(dot => dot.patch.wall)).toEqual([0.36])
+    expect(high).toBeGreaterThan(1)
+  })
+
+  it('places every equipment package in one family, with the house on screen among them', () => {
+    expect(families().flatMap(([, , members]) => members).sort()).toEqual([...systemKeys].sort())
+    const dots = choices('system', defaults).map(item => ({ ...item, share: 1 }))
+    const drawn = byFamily({ dots }, defaults).flatMap(family => family.dots)
+    expect(drawn.map(dot => dot.id).sort()).toEqual(dots.map(dot => dot.id).sort())
   })
 })
 

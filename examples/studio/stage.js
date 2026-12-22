@@ -1,5 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
+import { caveats } from './changes.js'
 import { h, el, fill, tooltip } from './dom.js'
 import { L, n, rich, stamp, monthNames, dayLabel } from './i18n.js'
 import { state, on, go, change, shown, reference, stale, backToShown } from './store.js'
@@ -224,7 +225,7 @@ function total(run, before) {
   const fits = ([size, , name, calc]) => size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
-  return h('section.sum', h('p', rich(sentence(run, fig))), h('div.sumBar', { class: was !== undefined ? 'withBefore' : '', role: 'img', 'aria-label': names()[fig].short + ' ' + n(value, d) + ' = ' + parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') + (limits[fig] === undefined ? '' : L(', plafond ', ', ceiling ') + n(limits[fig], d)) },
+  return h('section.sum', h('p', rich(sentence(run, fig))), h('div.sumBar', { class: was !== undefined ? 'withBefore' : '', role: 'img', 'aria-label': names()[fig].short + ' ' + n(value, d) + ' = ' + parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') + known.filter(([x]) => x !== 350 || fig !== 'dh').map(([, label]) => ', ' + label).join('') },
     known.map(([x, label], i) => h('span.ceiling', { class: (x < value ? 'inside ' : '') + (i % 2 ? 'high' : ''), style: { left: at(x) } }, h('em', label))),
     h('div#sum-parts.sumParts', { style: { width: at(value) } }, parts.map(part => { const [size, colour, name, calc] = part; return h('i', { style: { flex: size + ' 0 0', background: palette[colour] }, 'data-tone': colour, 'data-size': size, title: name + ' · ' + calc }, fits(part) ? h('span', name + ' ', h('b', calc)) : null) })),
     h('strong#sum-total', { style: { left: at(near) } }, '= ' + n(value, d)),
@@ -277,7 +278,7 @@ function year(run, before) {
   let strip
   const actions = [near === 0 ? jumps(run).map(([label, at]) => h('button.chip', {
     type: 'button', title: stamp(at), onclick: () => { go({ near: 1, hour: at }); el('image').scrollIntoView({ block: 'nearest' }) }
-  }, label)) : null, before ? segment(L('Ce que montre la bande', 'What the band shows'), [[L('Cette maison', 'This house'), !state.delta, () => go({ delta: false })], [L('Écart avec avant', 'Change from before'), state.delta, () => go({ delta: true })]], '.small') : null,
+  }, label)) : null, before ? segment(L('Ce que montre la bande', 'What the band shows'), [[L('Cette maison', 'This house'), !state.delta, () => go({ delta: false })], [L('Écart', 'Change'), state.delta, () => go({ delta: true })]], '.small') : null,
     near === 0 ? h('button#replay.play', { type: 'button', onclick: () => replay(strip) }, h('i', '▶'), L('Voir l’année s’additionner', 'Watch the year add up')) : null]
   const chips = h('div.layers', { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') }, h('span', L('Sur la même année : ', 'Over the same year: ')),
     [['', names()[fig].short], ...layers].map(([key, name]) => h('button.chip', { type: 'button', 'aria-pressed': String(state.layer === key), onclick: () => go({ layer: key }) }, name)))
@@ -293,13 +294,24 @@ function absent(run) {
 }
 const waitingWords = () => state.notice || L('8 760 heures, trois calculs : le premier demande quelques secondes.', '8,760 hours, three calculations: the first one takes a few seconds.')
 
+// The year under the picture stays where it is when the picture gives way to a shorter one.
+let tallest = 0, tallestAt = 0
+function steady(root) {
+  const width = root.clientWidth, narrow = isNarrow()
+  if (width !== tallestAt || narrow) { tallest = 0; tallestAt = width }
+  root.style.minHeight = ''
+  if (narrow || state.fig === 'what') return
+  tallest = Math.max(tallest, root.offsetHeight)
+  root.style.minHeight = tallest + 'px'
+}
+
 export function renderStage() {
   const root = el('image'), run = shown(), before = reference()
   stopReplay?.()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   el('image').dataset.narrow = isNarrow()
-  if (state.fig === 'what') { picture = undefined; fill(root, ranking(isNarrow())); return year() }
+  if (state.fig === 'what') { picture = undefined; fill(root, ranking(isNarrow())); steady(root); return year() }
   if (!run) {
     fill(root, h('div.absent.first', h('h2', state.error ? L('La première année n’a pas pu être calculée', 'The first year could not be calculated') : L('L’année se calcule', 'The year is being calculated')), h('p', state.error || waitingWords()), state.error ? null : h('progress', { max: 1, value: state.progress })))
     return year()
@@ -315,7 +327,10 @@ export function renderStage() {
     lead.className = 'flowLead'
     parts.splice(2, 0, lead)
   }
-  fill(root, parts)
+  // What a difference also includes is said under the picture it is read in.
+  const notes = other ? caveats(other, run) : []
+  fill(root, parts, notes.length ? h('p.caveat', notes.join(' ')) : null)
+  steady(root)
   year(run, other)
 }
 

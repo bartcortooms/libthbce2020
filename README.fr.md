@@ -14,9 +14,9 @@ C’est un outil d’étude indépendant. Il n’est pas officiel, présente des
 
 | Vous voulez | Dans l’Atelier |
 | --- | --- |
-| Voir d’où vient la chaleur d’une maison et par où elle part | **Besoin du bâti** : la chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
-| Comprendre l’inconfort d’été | **Inconfort d’été** : quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
-| Comparer des systèmes de chauffage | **Énergie primaire** : panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
+| Voir d’où vient la chaleur d’une maison et par où elle part | **Bbio · Bâti économe ?** la chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
+| Comprendre l’inconfort d’été | **DH · Trop chaud l’été ?** quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
+| Comparer des systèmes de chauffage | **Cep · Peu d’énergie ?** panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
 | Regarder de plus près | Le même chiffre sur l’année, sur trois jours et pendant une heure, avec les 8 760 heures toujours sous les yeux |
 | Voir un chiffre se construire | **Voir l’année s’additionner** additionne les heures jusqu’au chiffre et à son plafond |
 | Tester une idée de conception | Changez un réglage. Les chiffres et les images suivent, avec l’écart par rapport à avant. Chaque changement s’annule |

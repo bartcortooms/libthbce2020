@@ -1,0 +1,43 @@
+# Working on libthbce2020 and the Atelier
+
+Read this first. It says what the project is for, so that a change can be judged against it. The details live in the documents it links to.
+
+## What we are building
+
+1. **A correct, independent implementation of Th-BCE 2020.** That is the ambition, and we are not there yet. The published method (Annexe III and the texts in [sources](docs/sources.md)) is the reference. Where we differ, or do not know, we say so in [validation](docs/validation.md) and [decisions](docs/decisions.md).
+2. **A way to understand it.** The [Atelier](docs/studio.md) (`examples/studio`) is first of all a teaching tool: it shows how the regulation judges a house and where each figure comes from. Its pictures are its most valuable part and lead the page.
+3. **Something easy to build on.** The library in `src/` has no runtime dependencies and runs in Node.js and in a browser. Others should be able to read it, check it, reuse it and extend it.
+
+It is not a certified engine. Nothing it shows may be read as proof of compliance, and lifecycle carbon and the preparation of a regulatory filing are out of scope.
+
+## Who it is for
+
+Mainly people building or buying a house in France who are curious and not engineers. Then students and juniors in the building trades. Thermal engineers are fewer, but they judge whether it is credible. Developers use the library. [PERSONAS.md](usability/PERSONAS.md) describes them: read it before changing anything a visitor sees, and say in the pull request which person and job the change serves.
+
+## What to hold on to
+
+- **Trust comes before convenience.** A wrong or unexplained figure costs more than a missing feature. Never tune a calculation to match an expected result. Never hide a known difference.
+- **Everything can be verified.** Any figure can be followed to its formula, operands, legal reference and hourly values. A plain word such as “high insulation” shows the value the calculation uses. An RSEE study can be [opened](docs/rsee.md) and set beside the results of the tool that wrote it. RSEE export does not exist yet; it fits this aim.
+- **In layers, so it does not overwhelm.** The picture and a plain sentence come first, for someone who has never heard of a U-value. Formulas and raw numbers are one step away, under the picture or behind a click. When both cannot fit, move the detail, do not delete it.
+- **The words are true for every house the page can show.** A sentence that states a result or a cause is written from the calculated values. Otherwise it says less.
+- **French first, then English**, in the same change.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/` | The library. `src/method/` follows the method; the rest is the public interface ([API](docs/api.md)) |
+| `examples/studio/`, `examples/studio.css` | The Atelier: plain JavaScript, no framework, built into one offline HTML file by `examples/build.js` |
+| `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
+| `docs/` | Worked guides, interpretations, sources and known differences |
+| `layout/` | Browser checks of the built page |
+| `usability/` | Personas and [Kibitzer](https://kibitzer.dev) studies with simulated visitors |
+
+## Making a change
+
+- `npm run studio` builds and serves the page. `npm run check` runs lint and every test, and is slow. After `npm run lab`, `npm run check:page` opens the built page in Chromium (`npx playwright install chromium-headless-shell` once).
+- **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
+- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It does not see whether it is good. Colours are defined only in `examples/studio/color.js`.
+- **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.
+- Do not commit the regulatory weather files, real studies or anything else we may not redistribute.
+- `main` is published to GitHub Pages. Work through a pull request.
