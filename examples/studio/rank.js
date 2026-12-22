@@ -40,6 +40,11 @@ export function rows(fig, inputs, files, home) {
     return { key, dots, low: Math.min(...shares), high: Math.max(...shares) }
   }).filter(row => row.dots.length > 1).sort((a, b) => (b.high - b.low) - (a.high - a.low))
 }
+/** The setting that weighs most on a figure, which is the first line of its ranking. */
+export function heaviest(fig, inputs, files, home) {
+  const [first] = home.values[fig] === undefined ? [] : rows(fig, inputs, files, home)
+  return first && first.high - first.low > 0.001 ? first.key : undefined
+}
 const progress = () => h('div.series', { role: 'status' }, h('progress', { max: series.total, value: series.done }), h('span', L(`${series.done} sur ${series.total} calculs`, `${series.done} of ${series.total} calculations`)), h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop')))
 export { progress as seriesProgress }
 
@@ -80,8 +85,11 @@ export function ranking(narrow) {
   if (!run) return [h('div.absent', h('h2', L('Ce qui compte le plus', 'What matters most')), h('p', L('Le classement s’affiche dès que la première année est calculée.', 'The ranking appears as soon as the first year is calculated.')))]
   const { inputs, files } = run, own = figuresOf(run.report), figures = mains.filter(key => own.values[key] !== undefined), fig = figures.includes(state.rank) ? state.rank : figures[0], { short } = meta[fig]
   const { missing, total } = coverage(inputs, files), now = { inputs, files, home: own }
-  const tools = figures.length > 1 ? h('div.distance', h('span', L('Classer selon', 'Rank by')), h('div.seg', { role: 'group', 'aria-label': L('Classer selon', 'Rank by') }, figures.map(key => h('button', { type: 'button', 'aria-pressed': String(fig === key), onclick: () => go({ rank: key }) }, meta[key].topic, ' ', h('small', meta[key].short))))) : null
-  const head = h('header.stageHead', h('div', h('h2', L(`Ce qui pèse sur ${meta[fig].on} (${short})`, `What weighs on ${meta[fig].on} (${short})`)), h('p', L('Un point est la maison affichée avec un seul réglage changé, l’année entière recalculée. Plus une ligne est longue, plus ce choix pèse. À gauche, c’est mieux.', 'A dot is the house on screen with a single setting changed and the whole year calculated again. The longer a line, the more that choice weighs. Left is better.'))), tools)
+  // Each figure has another answer, so all of them stand here before one ranking is read.
+  const answer = key => { const top = missing ? undefined : heaviest(key, inputs, files, own); return top ? titles(inputs)[top] : missing ? L('calcul en cours', 'being calculated') : '–' }
+  const tools = figures.length > 1 && total > 1 ? h('section.weighs', h('h2', L('Ce qui pèse le plus', 'What weighs most')), h('div.answers', { role: 'group', 'aria-label': L('Ce qui pèse le plus, par chiffre', 'What weighs most, by figure') }, figures.map(key => h('button', { type: 'button', 'data-key': 'rank-' + key, 'aria-pressed': String(fig === key), onclick: () => go({ rank: key }) },
+    h('span', L('sur ', 'on ') + meta[key].on, ' ', h('small', meta[key].short)), h('b', answer(key)))))) : null
+  const head = h('header.stageHead', h('div', h('h2', L(`Ce qui pèse sur ${meta[fig].on} (${short})`, `What weighs on ${meta[fig].on} (${short})`)), h('p', L('Un point est la maison affichée avec un seul réglage changé, l’année entière recalculée. Plus une ligne est longue, plus ce choix pèse. À gauche, c’est mieux.', 'A dot is the house on screen with a single setting changed and the whole year calculated again. The longer a line, the more that choice weighs. Left is better.'))))
   if (total < 2) return [head, h('p.note', L('Cette maison vient d’un fichier : ses parois, ses fenêtres et ses équipements ne se règlent pas ici, il n’y a donc rien à classer.', 'This house comes from a file: its fabric, windows and equipment cannot be set here, so there is nothing to rank.'))]
   if (missing) complete(inputs, files)
   else whole = now
@@ -91,12 +99,12 @@ export function ranking(narrow) {
   const list = rows(fig, from.inputs, from.files, from.home), flat = row => row.high - row.low <= 0.001, moving = list.filter(row => !flat(row)), still = list.filter(flat)
   const ask = !missing ? null : h('div.askSeries', h('p', kept ? L('Le classement de cette maison se prépare. Ci-dessous, celui d’une maison précédente.', 'The ranking of this house is on its way. Below is that of an earlier house.') : L('Le classement de cette maison se prépare.', 'The ranking of this house is on its way.')),
     series.busy && series.name === 'all' ? progress() : stopped === signature(inputs, files) ? h('button.primary', { type: 'button', onclick: () => start(inputs, files) }, L(`Reprendre les ${missing} calculs`, `Resume the ${missing} calculations`)) : null)
-  if (!moving.length) return [head, ask]
+  if (!moving.length) return [tools, head, ask]
   const options = { fig, home: from.home, inputs: from.inputs, narrow }, ceiling = tightest(from.home, fig).limit !== undefined
   const system = moving.find(row => row.key === 'system'), others = moving.filter(row => row !== system), split = fig === 'cep' && system && others.length > 0
   const parts = !split ? [chart(moving, options)] : [[L('Chauffage et eau chaude, par énergie', 'Heating and hot water, by energy'), byFamily(system, from.inputs)], [L('Les autres réglages, sur une échelle agrandie', 'The other settings, on a magnified scale'), others]]
     .sort(([, a], [, b]) => Math.max(...b.map(row => row.high)) - Math.max(...a.map(row => row.high))).map(([title, part]) => [h('h3.rankPart', title), chart(part, options)])
-  return [head, ask,
+  return [tools, head, ask,
     h('div', { class: kept ? 'rankKept' : '', inert: Boolean(kept) },
       h('ul.keys.rankKeys', [['ring', kept ? L('cette maison précédente', 'that earlier house') : L('la maison affichée', 'the house on screen')], ['less', L('mieux', 'better')], ['more', L('moins bien', 'worse')], ...ceiling && moving.some(row => row.high > 1) ? [['beyond', L('au-dessus du plafond', 'above the ceiling')]] : []].map(([cls, label]) => h('li', h('i.' + cls), label))),
       parts,

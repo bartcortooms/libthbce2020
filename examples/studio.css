@@ -286,6 +286,13 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .series { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; width: 100%; margin: 8px 0; }
 .askSeries { min-height: 58px; } .askSeries .series { flex: 1 1 320px; width: auto; margin: 0; }
 .series progress { flex: 1; min-width: 120px; }
+.weighs h2 { font: 620 20px/1.2 var(--text); margin-bottom: 8px; }
+@media (min-width: 1181px) and (max-width: 1400px) { .ofCeiling { display: none; } }
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.answers button { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; text-align: left; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); }
+.answers button:hover { background: var(--raised); }
+.answers button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.answers span { font-size: 12.5px; color: var(--soft); } .answers b { font-weight: 620; }
 .rankKeys { margin-top: 12px; font-size: 12.5px; }
 .rankKeys i { width: 12px; height: 12px; border-radius: 50%; }
 .rankKeys .ring { border: 3px solid var(--accent); }
@@ -539,6 +546,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #stage:has(.flowLead) .strip { position: static; }
   .bandActions { margin-left: 0; flex-wrap: wrap; } .canvas { height: 66px; } .bandBody { grid-template-columns: 27px minmax(0, 1fr); } .clock { font-size: 10.5px; }
   .months { margin-left: 27px; font-size: 11px; } .months > div, .months > button { padding: 1px 0; text-align: center; overflow: visible; } .months b { display: block; margin: 0; line-height: 1.2; } .months span { letter-spacing: -.4px; } .months small { top: 15px; font-size: 10px; }
+  .answers { grid-template-columns: 1fr; gap: 6px; } .answers button { padding: 6px 10px; }
   .rank { margin-top: 48px; } .rankHome em { bottom: 21px; } .rankRow { grid-template-columns: 1fr; height: 56px; align-content: center; } .rankTrack { height: 26px; } .rankAxis, .beyondZone { left: 0; } .reach { top: 10px; } .dot { top: 6px; }
   #numbers { border-width: 0 0 1px; padding: 18px 14px 14px; } .accounts, .accounts.even, .accounts.one { grid-template-columns: minmax(0, 1fr); } .eq { overflow-x: auto; }
   .checks summary { display: grid; grid-template-columns: 10px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }

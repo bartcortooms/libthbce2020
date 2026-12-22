@@ -160,6 +160,20 @@ describe('The files', () => {
 })
 
 describe('The ranking', () => {
+  it('names what weighs most on each figure before one is chosen, and the first line says the same', { timeout: 120000 }, async () => {
+    const { page, close } = await visit([1440, 900])
+    await page.locator('#tab-what').click()
+    const answers = await page.locator('.answers b').allInnerTexts()
+    expect(answers).toHaveLength(3)
+    for (const [index, answer] of answers.entries()) {
+      await page.locator('.answers button').nth(index).click()
+      const first = await page.locator('.rankName').first().innerText()
+      // For Cep the equipment is drawn by energy, under a heading that names it.
+      expect(await page.locator('.rankPart').count() ? await page.locator('.rankPart').first().innerText() : first).toContain(answer)
+    }
+    await close()
+  })
+
   it('completes itself for a changed house without taking the slider from the hand', { timeout: 120000 }, async () => {
     const { page, close } = await visit([1440, 900])
     await choose(page, 'wall', 3)

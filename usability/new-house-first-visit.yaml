@@ -20,6 +20,9 @@ hypotheses:
   - id: ranking-found
     statement: "“Ce qui compte le plus” is found and read correctly."
     evidence: The answer names heating equipment for energy.
+  - id: calculation-found
+    statement: "“Le calcul derrière l’image” lets a visitor follow a figure from what is bought to the result."
+    evidence: The answer names the use that counts most and the factor of electricity.
 
 base_url: https://bartcortooms.github.io/libthbce2020
 locale: fr
@@ -68,6 +71,17 @@ tasks:
     success:
       dom: { selector: "#image .rank" }
     answer: { required: true, matches: "chauff|pompe|[ée]quipement|eau chaude" }
+  - id: follow-a-figure
+    title: Follow the energy figure to its source
+    prompt: >
+      La page donne un chiffre d’énergie, le Cep. Quel usage de la maison y compte le plus, et par quel calcul
+      passe-t-on des kWh achetés pour cet usage à sa part du Cep ?
+    start_path: /
+    max_duration_s: 300
+    hypotheses: [calculation-found]
+    success:
+      dom: { selector: "#numbers .account" }
+    answer: { required: true, matches: "(?=[\\s\\S]*eau chaude)(?=[\\s\\S]*2[,.]3)" }
 
 personas:
   - id: future-owner

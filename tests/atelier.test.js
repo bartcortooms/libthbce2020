@@ -14,7 +14,7 @@ import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.js'
 import { writeStudy } from '../examples/studio/rsee.js'
-import { byFamily, rows } from '../examples/studio/rank.js'
+import { heaviest, byFamily, rows } from '../examples/studio/rank.js'
 import { remember } from '../examples/studio/results.js'
 import { annual } from '../examples/studio/energy.js'
 import { balance } from '../examples/studio/flow.js'
@@ -79,6 +79,9 @@ describe('The two ceilings of Cep', () => {
     const { dots, high } = rows('cep', inputs, files, home).find(row => row.key === 'wall')
     expect(dots.filter(dot => dot.over).map(dot => dot.patch.wall)).toEqual([0.36])
     expect(high).toBeGreaterThan(1)
+    // The answer above the ranking is its first line, and there is none where nothing moves the figure.
+    expect(heaviest('cep', inputs, files, home)).toBe('wall')
+    expect(heaviest('dh', inputs, files, home)).toBeUndefined()
   })
 
   it('places every equipment package in one family, with the house on screen among them', () => {
