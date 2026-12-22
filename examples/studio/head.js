@@ -5,6 +5,9 @@ import { state, go, change, undoAll, fromHere, takeBack, shown, reference, chang
 import { figuresOf, mains, names, digits, visible } from './figures.js'
 import { figuresFor } from './results.js'
 import { rows } from './rank.js'
+import { distancesToMaxima } from '../../dist/index.js'
+import { balance } from './flow.js'
+import { periods } from './budget.js'
 import { ranked, choices } from './options.js'
 import { caveats } from './changes.js'
 import { climateShort } from './climates.js'
@@ -29,24 +32,63 @@ function title(item) {
   if (!judged.length) return L('Cette maison n’a pas de plafond à respecter ici', 'This house has no ceiling to respect here')
   const inputs = (shown() ?? state).inputs, future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
   const words = over.length ? L(`cette maison dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`, `this house exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`)
-    : judged.length === 1 ? L('cette maison passe sous son plafond de ', 'this house stays under its ceiling for ') + meta[judged[0]].short : L('cette maison passe sous ses plafonds thermiques', 'this house stays under its thermal ceilings')
+    : judged.length === 1 ? L('cette maison passe sous son plafond de ', 'this house stays under its ceiling for ') + meta[judged[0]].short : L('plafonds thermiques respectés', 'thermal ceilings met')
   return future ? L(`Avec le ${future}, ${words}`, `With the ${future}, ${words}`) : words[0].toUpperCase() + words.slice(1)
 }
 function about() {
   const { inputs } = shown() ?? state, house = houses().find(([id]) => id === inputs.example)[1]
   return inputs.example === 'custom' ? L('Votre déclaration', 'Your declaration') : house + L(' à ', ' in ') + cityOf(inputs.zone)
 }
+// Compare shares of the ceilings because the four quantities have different units.
+function margins(run) {
+  if (!run) return
+  const meta = names(), entries = Object.entries(distancesToMaxima(run.report))
+    .filter(([, item]) => item?.maximum > 0)
+    .sort(([, a], [, b]) => a.headroom / a.maximum - b.headroom / b.maximum)
+  if (!entries.length) return
+  const [key, first] = entries[0]
+  const amount = (value, precision) => value && Math.abs(value) < 0.5 * 10 ** -precision ? '< ' + n(10 ** -precision, precision) : n(Math.abs(value), precision)
+  const label = first.above ? L('Dépassement', 'Excess') : entries.length > 1 ? L('Marge minimale', 'Least headroom') : L('Marge', 'Headroom')
+  return h('details.margins', { open: el('verdict').querySelector('.margins')?.open },
+    h('summary', label + ' · ' + meta[key].short + ' ', h('b', amount(first.headroom, 2) + ' ' + meta[key].unit)),
+    h('div.readings', entries.map(([id, item]) => h('span', h('b', meta[id].short), ' ',
+      item.above ? L('dépassement ', 'over by ') : L('marge ', 'headroom '),
+      amount(item.headroom, 3) + ' ' + meta[id].unit + ' (' + amount(100 * item.headroom / item.maximum, 2) + ' %)'))))
+}
+
+function differences(before, after) {
+  const a = before.report.bbio.detail?.components, b = after.report.bbio.detail?.components
+  if (!a || !b || !before.report.heatBudget || !after.report.heatBudget) return
+  const months = periods().find(([key]) => key === 'year')[2]
+  const old = balance(before, months), now = balance(after, months)
+  const heating = b.heatingNeeds - a.heatingNeeds
+  const dh = figuresOf(after.report).values.dh - figuresOf(before.report).values.dh
+  const summary = []
+  if (Math.abs(heating) >= 0.05) summary.push(heating > 0 ? L('Plus de chauffage nécessaire', 'More heating needed') : L('Moins de chauffage nécessaire', 'Less heating needed'))
+  if (visible('dh', dh)) summary.push(dh > 0 ? L('plus d’inconfort en été', 'more summer discomfort') : L('moins d’inconfort en été', 'less summer discomfort'))
+  const line = (name, value, unit = ' kWh/m²') => h('span', name + ' ', h('b', signed(value, 2) + unit))
+  const losses = paths => paths.reduce((total, key) => total + old[key] - now[key], 0)
+  return h('details.differences', { open: el('verdict').querySelector('.differences')?.open },
+    h('summary', summary.join(' · '), summary.length ? ' · ' : '', L('Détail des écarts annuels', 'Annual differences')),
+    h('div.readings', line(L('Chauffage', 'Heating'), heating), line(L('Froid', 'Cooling'), b.coolingNeeds - a.coolingNeeds),
+      line(L('Éclairage', 'Lighting'), b.lightingNeeds - a.lightingNeeds),
+      line(L('Soleil par les baies', 'Sun through windows'), now.sun - old.sun, ' kWh'),
+      line(L('Pertes par transmission', 'Transmission losses'), losses(['walls', 'roof', 'floor', 'windows', 'bridges']), ' kWh'),
+      h('button.link', { type: 'button', onclick: () => go({ fig: 'bbio', near: 0, period: 'year' }) }, L('Voir le bilan', 'See heat balance'))))
+}
+
 export function renderVerdict() {
   const list = state.trial ? [] : changes(), before = state.before, comparing = before && state.run && before !== state.run
   const switcher = comparing ? h('div.seg', { role: 'group', 'aria-label': L('Maison montrée', 'House shown') }, [['before', L('Avant', 'Before')], ['after', L('Après', 'After')]].map(([side, label]) =>
     h('button', { type: 'button', 'aria-pressed': String((state.side === 'before') === (side === 'before')), onclick: () => go({ side }) }, label))) : null
   const notes = comparing ? caveats(before, state.run) : []
   const test = state.trial && experiments().find(item => item.id === state.trial.id)
-  fill(el('verdict'), state.warning ? h('p.warning', state.warning, ' ', link(L('Fermer', 'Close'), () => { state.warning = ''; draw() })) : null, h('div.verdictLine', h('h1', title(current())), h('p', about() + '. ', L('Outil non officiel, sans valeur d’attestation. ', 'Unofficial tool, certifies nothing. '), link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' })))),
+  fill(el('verdict'), state.warning ? h('p.warning', state.warning, ' ', link(L('Fermer', 'Close'), () => { state.warning = ''; draw() })) : null, h('div.verdictLine', h('h1', title(current())), margins(shown()), h('p', about() + '. ', L('Outil non officiel, sans valeur d’attestation. ', 'Unofficial tool, certifies nothing. '), link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' })))),
     test || state.aside ? h('div.asideLine', h('span', test ? [h('b', L('Expérience', 'Experiment')), L(' sur ', ' on ') + houseOf(test) + '.'] : [L('Ouvert : ', 'Open: '), h('b', state.aside.name), '.'], state.aside ? L(' Votre maison est gardée de côté.', ' Your own house is kept aside.') : ''),
       link(state.aside ? L('Revenir à ma maison', 'Back to my house') : L('Revenir à la maison d’exemple', 'Back to the example house'), takeBack), test && state.trial.stage === 'done' ? link(L('Garder celle-ci', 'Keep this one'), () => { state.trial = state.aside = undefined; draw() }) : null, test ? switcher : null) : null,
     list.length ? h('div.changes', h('ul', { 'aria-label': L('Vos changements', 'Your changes') }, list.map(item => h('li', { title: item.detail ?? '' }, h('b', item.label), ' ', item.text, h('button', { type: 'button', 'aria-label': L('Annuler : ', 'Undo: ') + item.label, title: L('Annuler ce changement', 'Undo this change'), onclick: () => change(item.back) }, '✕')))),
       switcher, list.length > 1 ? link(L('Tout annuler', 'Undo all'), undoAll) : null, comparing && !state.busy ? link(L('Repartir d’ici', 'Start from here'), fromHere, L('Les prochains écarts se mesureront depuis cette maison.', 'The next differences will be measured from this house.')) : null) : null,
+    reference() && !test && !state.busy ? differences(before, state.run) : null,
     notes.length ? h('p.caveat', notes.join(' ')) : null)
 }
 

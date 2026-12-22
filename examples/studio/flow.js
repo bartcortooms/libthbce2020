@@ -96,7 +96,10 @@ export function flowPicture({ narrow, onPick, canPick }) {
         if (!id) { light(); return tooltip(event) }
         const part = partOf(id), source = sourceOf(dens, id), value = dens[source]
         light(part)
-        tooltip(event, h('div', h('b', pathNames()[part]), value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
+        const area = plan.parts[source]?.area, key = settings[part]
+        const u = ['wall', 'glass', 'roof'].includes(key) && canPick(key) ? run.inputs[key] : undefined
+        tooltip(event, h('div', h('b', pathNames()[part]),
+          area ? h('div', n(area, 2) + ' m²', u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)') : null, value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
           source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null, canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null))
       },
       onSelect: id => pick(partOf(id)), onTurn: next => { azimuth = next } })
@@ -158,7 +161,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
   const blend = (a, b, t) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(id => [id, (a[id] ?? 0) + ((b[id] ?? 0) - (a[id] ?? 0)) * t]))
   const incoming = values => Object.values(values).reduce((acc, value) => acc + Math.max(0, value), 0)
 
-  return { svg,
+  return { svg, hasPlan: () => Boolean(plan),
     /** Shows a house over some months. `reference` is the starting house, `others` share its scale. */
     show(next, nextMonths, reference, others = []) {
       const sameMonths = String(months) === String(nextMonths), oldPlan = plan && JSON.stringify(plan.shape), known = Boolean(run)
