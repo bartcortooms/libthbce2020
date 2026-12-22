@@ -134,7 +134,8 @@ const stations: Record<string, readonly [string, number, number]> = {
 }
 // Annexe III §3.1.3.4: the three altitude classes and the height each one corrects to.
 const altitudes = [100, 500, 900] as const
-const initialDefault = { massC: 19, humidityKgPerKg: 0.006 }
+/** The same first temperature of the mass as every example of this library: AMB-034. */
+const initialDefault = { massC: 18, humidityKgPerKg: 0.006 }
 
 function refuse(code: RseeRefusal, message: string): never {
   throw new RseeImportError(code, message)
