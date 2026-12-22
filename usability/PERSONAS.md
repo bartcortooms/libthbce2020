@@ -9,6 +9,17 @@ Lines marked *Owner* quote or summarise feedback the project owner gave while us
 visitor contradicts it. The page is French first, English second; French text addresses the
 reader with « vous ».
 
+## What the page is for
+
+*Owner.* "Primarily an educative tool." The page exists to make people understand how the RE2020
+calculation judges a house. The pictures are "the most valuable part of the application": each one
+shows where a figure comes from, over the year, over three days and during one hour, and adds up to
+the figure beside it. Everything else (settings, comparison, files, traces) serves that. When a
+choice sets a tool for doing studies against a page that teaches, the page that teaches wins.
+
+A picture teaches only when it is true. A sentence that states a result or a cause is written from
+the calculated values and must hold for every house the page can show. Otherwise it says less.
+
 ## The people
 
 ### 1. The person building or buying a new house (main user)
@@ -79,6 +90,10 @@ not "gimmicky". His standing rules, in his words or close to them:
 - Options must be discoverable; a control must look like what it does and show its state; a
   drawing or a figure must say what it shows.
 - Animation only where it is useful.
+- Colours stay quiet: strong ones are "a bit too in your face". They have one definition,
+  `examples/studio/color.js`.
+- Visitors are invited to predict, then calculate, then see why. Their own house is never
+  replaced without a word.
 
 ## What they share
 
@@ -99,4 +114,5 @@ not "gimmicky". His standing rules, in his words or close to them:
 5. « Quelle valeur physique y a-t-il derrière ce choix ? » for any control (3)
 6. « Je veux garder ou envoyer ce que je viens de faire. » (1, 2, 3)
 7. « Je reviens en arrière : j’ai cassé quelque chose. » (1)
-8. All of the above on a phone, in French and in English.
+8. « Montre-moi pourquoi. » for any change of a figure: which flow, which days, which hour. (1, 2)
+9. All of the above on a phone, in French and in English.
