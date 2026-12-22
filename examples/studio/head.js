@@ -29,7 +29,7 @@ function title(item) {
   if (!judged.length) return L('Cette maison n’a pas de plafond à respecter ici', 'This house has no ceiling to respect here')
   const inputs = (shown() ?? state).inputs, future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
   const words = over.length ? L(`cette maison dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`, `this house exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`)
-    : judged.length === 1 ? L('cette maison passe sous son plafond', 'this house stays under its ceiling') : L('cette maison passe sous tous ses plafonds', 'this house stays under all its ceilings')
+    : judged.length === 1 ? L('cette maison passe sous son plafond de ', 'this house stays under its ceiling for ') + meta[judged[0]].short : L('cette maison passe sous ses plafonds thermiques', 'this house stays under its thermal ceilings')
   return future ? L(`Avec le ${future}, ${words}`, `With the ${future}, ${words}`) : words[0].toUpperCase() + words.slice(1)
 }
 function about() {

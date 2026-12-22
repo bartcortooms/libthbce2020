@@ -123,6 +123,7 @@ describe('Atelier houses and weather', () => {
 
   it('moves the closed-shutter value with the glazing and undoes both together', () => {
     expect(closedBehind(defaults, 0.9)).toBe(0.8)
+    for (const glass of [0.7, 0.9, 1.35, 1.8, 3]) expect(closedBehind({ glass, protectedU: closedBehind(defaults, glass) }, defaults.glass)).toBe(defaults.protectedU)
     const dragged = { ...defaults }
     for (let glass = 1.2; glass > 0.89; glass -= 0.05) Object.assign(dragged, withGlass(dragged, Math.round(glass * 20) / 20))
     expect(dragged).toMatchObject({ glass: 0.9, protectedU: 0.8 })
