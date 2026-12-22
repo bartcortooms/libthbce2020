@@ -166,7 +166,7 @@ export function comfortLedgerHour(input: ComfortLedgerHour): ComfortLedgerEntry[
 
   // Eq. 342 carries Fs2 + Ftvc on the window path. These are this hour's terms, shutters included.
   for (const bay of bays) {
-    const element = { componentId: bay.bayId, bayIndex: bay.bayIndex, 
+    const element = { componentId: bay.bayId, bayIndex: bay.bayIndex,
       orientation: orientationKey(input.envelope.windows[bay.bayIndex].orientation) };
     line('loss', 'window', bay.transmissionWK * surfaceDeltaK, 'Annexe III Eqs. 210–211, Eq. 341 Hges', 'direct', element);
     line('gain', 'window-absorbed-solar', bay.fs2W, 'Annexe III Eq. 220 Fs2, Eqs. 342–343', 'direct', element);
