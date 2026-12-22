@@ -83,7 +83,7 @@ Predict a figure, let the page calculate the year, then see why. The explanation
 - **Open**: one button takes an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)), a study saved here, a `House`, `Drawing`, `Shell` or `ShellDrawing` as JSON, or weather files. If you had changed the house, it is kept aside.
 - **The declaration**: everything the calculation knows about the house, with the source of each value, as text you can edit. The compiler checks it and reports the first problem.
 - **Keep and share**: a study file, or a link for the built-in houses with the bundled weather. Both hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. When the page is opened from disk, append the copied fragment to its address. Studies and links saved by earlier versions still open with their values.
-- **Export**: the annual report with the comparison, the declaration and the record of the selected hour, unrounded.
+- **Export**: the annual report with the comparison, the declaration and the record of the selected hour, unrounded. **L’enveloppe en RSEE · The envelope as an RSEE** writes the house in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results, and lists what the file leaves out.
 
 Weather files are not saved with a study. The page asks for them again when it is reopened.
 

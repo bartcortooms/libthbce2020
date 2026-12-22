@@ -13,6 +13,7 @@ import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/w
 import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.js'
+import { writeStudy } from '../examples/studio/rsee.js'
 import { byFamily, rows } from '../examples/studio/rank.js'
 import { remember } from '../examples/studio/results.js'
 import { annual } from '../examples/studio/energy.js'
@@ -268,5 +269,18 @@ describe('Atelier palette', () => {
     expect(found).toEqual([])
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'), named = [...css.matchAll(/var\(--([\w-]+)\)/g)].map(match => match[1]).filter(name => !['ui', 'text', 'element-colour'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
+  })
+})
+
+describe('Writing the house on screen as an RSEE', () => {
+  it('can write every type of house, every equipment package and every other choice of the page', { timeout: 60000 }, () => {
+    const types = choices('example', baseline).map(item => ({ ...baseline, ...item.patch }))
+    const houses = types.flatMap(type => [type, ...ranked(type).flatMap(key => choices(key, type).filter(item => !item.now).map(item => ({ ...type, ...item.patch })))])
+    expect(houses.length).toBeGreaterThan(100)
+    for (const inputs of houses) {
+      const { xml, report } = writeStudy(declare(inputs))
+      expect(xml).toContain('<Entree_Projet>')
+      expect(report.omitted.some(line => line.code === 'EQUIPMENT')).toBe(true)
+    }
   })
 })

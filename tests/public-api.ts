@@ -9,7 +9,7 @@ import {
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
   distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
-  , importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote
+  , importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote
 } from 'libthbce2020'
 
 export async function inspectComfort(study: Study, profile: ComfortProfile) {
@@ -102,6 +102,16 @@ export function openStudy(xml: string): { study: RseeImport, file?: RseeFileResu
     return { study, ...(file ? { file } : {}), lines: [...study.report.approximated, ...study.report.dropped] }
   } catch (error) {
     if (error instanceof RseeImportError) return error.code
+    throw error
+  }
+}
+
+export function writeStudy(input: BioclimaticDeclaration): { xml: string, left: readonly RseeExportNote[] } | string {
+  try {
+    const { xml, report }: RseeExport = exportRsee(input)
+    return { xml, left: report.omitted }
+  } catch (error) {
+    if (error instanceof RseeExportError) return error.path
     throw error
   }
 }

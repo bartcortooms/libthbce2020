@@ -1,5 +1,6 @@
 // What the unit tests cannot see: that the built page draws, in both languages and at four widths, and keeps still.
 // Run with `npm run check:page` after `npm run lab`. No picture is compared, so a new colour or wording breaks nothing.
+import { readFile } from 'node:fs/promises'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
@@ -120,6 +121,25 @@ describe('The page keeps still', () => {
     const { bottom, sheet, start } = await page.evaluate(() => { const picture = document.querySelector('#image .frame > svg').getBoundingClientRect(); return { start: picture.top, bottom: picture.bottom, sheet: document.querySelector('#aside').getBoundingClientRect().top } })
     expect(start).toBeGreaterThanOrEqual(0)
     expect(bottom).toBeLessThanOrEqual(sheet)
+    await close()
+  })
+})
+
+describe('The files', () => {
+  for (const size of [widths[0], widths[3]]) it(`${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`, { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(size)
+    const bbio = await page.locator('#value-bbio').innerText()
+    await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /RSEE/ }).click()])
+    expect(file.suggestedFilename()).toBe('atelier-rsee.xml')
+    // Opened again, the file gives the same house: the page reads what it writes.
+    expect(await page.locator('.exportNotes li').count()).toBeGreaterThan(6)
+    await sound(page, 'files')
+    await page.locator('#open-file').setInputFiles(await file.path().then(async path => ({ name: 'atelier-rsee.xml', mimeType: 'text/xml', buffer: await readFile(path) })))
+    await page.waitForFunction(() => document.querySelector('.standing')?.innerText === 'Sans plafond ici' && document.body.dataset.stale === 'false', null, { timeout: 60000 })
+    expect(await page.locator('#value-bbio').innerText()).toBe(bbio)
+    await sound(page, 'the study opened again')
+    expect(errors).toEqual([])
     await close()
   })
 })

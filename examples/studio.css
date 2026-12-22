@@ -439,7 +439,9 @@ dialog p, dialog li { color: var(--soft); margin-top: 4px; }
 .drop li b { display: inline-block; width: 46px; color: var(--ink); }
 .actions li { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid var(--hair); padding: 8px 0; margin: 0; }
 .actions b { color: var(--ink); font-weight: 600; } .actions small { display: block; color: var(--faint); }
-.status:empty { display: none; }
+.status:empty, .exportNotes:empty { display: none; }
+.exportNotes { border-left: 3px solid var(--accent); background: var(--tint); padding: 10px 14px; margin-top: 8px; font-size: 13.5px; }
+.exportNotes h4 { margin: 9px 0 2px; font-size: 13.5px; } .exportNotes ul { margin: 0; padding-left: 18px; }
 p.status { margin: 10px 0 0; font-weight: 500; color: var(--ink); } dialog p.bad { color: var(--over); }
 .weatherForm { display: grid; gap: 12px; justify-items: start; }
 .weatherForm label, .rsee label { display: grid; gap: 4px; font-size: 13.5px; }

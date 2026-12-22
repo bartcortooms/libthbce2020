@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes an envelope-only declaration, and the import report says what was kept.
-import { importRsee, inspectRsee } from '../../dist/index.js'
+import { bioclimaticDeclaration, compile, exportRsee, importRsee, inspectRsee, RseeExportError, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './dom.js'
 import { L, n } from './i18n.js'
 import { state, go, replace } from './store.js'
@@ -99,8 +99,8 @@ function reportBox() {
     h('summary', title + ' · ' + notes.length), h('ul', notes.map(note => line(sentence(note, declaration.building), note)))) : null
   const { read, unused, unrecognised } = report.coverage
   return [
-    h('small', L(`Bâtiment ${report.building.position + 1} sur ${report.building.of}, moteur ${report.engineVersion}. Enveloppe seule : `,
-      `Building ${report.building.position + 1} of ${report.building.of}, engine ${report.engineVersion}. Envelope only: `) +
+    h('small', L(`Bâtiment ${report.building.position + 1} sur ${report.building.of}, format du moteur ${report.engineVersion}. Enveloppe seule : `,
+      `Building ${report.building.position + 1} of ${report.building.of}, engine format ${report.engineVersion}. Envelope only: `) +
       L('les équipements ne sont pas importés.', 'installed equipment is not imported.')),
     h('small', L(`Chaque élément de l’entrée thermique de ce bâtiment est compté : ${n(read, 0)} lus, ${n(unused, 0)} connus et laissés de côté pour une raison donnée ci-dessous, ${n(unrecognised, 0)} non reconnus.`,
       `Every element of this building’s thermal input is counted: ${n(read, 0)} read, ${n(unused, 0)} known and left out for a reason given below, ${n(unrecognised, 0)} not recognised.`)),
@@ -266,4 +266,34 @@ export function studySheet() {
   const update = () => figures.replaceChildren(...[comparison()].flat().filter(Boolean))
   show()
   return { body: [root], update }
+}
+
+// French wording of the export report, by code. The English comes from the library.
+const exported = {
+  ALTITUDE_CLASS: 'L’altitude : le fichier ne tient qu’une classe (jusqu’à 400 m, jusqu’à 800 m, au-delà).',
+  COLOUR_CLASS: 'Les teintes des murs et du toit : écrites par les facteurs solaires que le calcul en tire (annexe IV, formules 259-260).',
+  GROUND_FLOOR: 'Le plancher sur terre-plein : écrit par son U équivalent, sans soleil, comme dans les études.',
+  EQUIPMENT: 'Tous les équipements. Le Bbio ne les utilise pas. Le Cep, le Cep,nr et le DH ne peuvent pas se calculer depuis ce fichier.',
+  RESULTS: 'Les résultats. Dans une étude, ce sont ceux du moteur officiel, et cet outil n’est pas ce moteur.',
+  ADMINISTRATION: 'Les parties, l’adresse, la date de permis et l’analyse de cycle de vie. Ce fichier n’est pas un dépôt réglementaire.',
+  COORDINATES: 'La latitude et la longitude, qui n’ont pas de champ dans le fichier. Elles ne placent que le soleil de la météo fournie.',
+  INITIAL_STATE: 'L’état de départ de l’année, qui n’a pas de champ dans le fichier. Il peut changer un peu le résultat.',
+  SHAPE: 'Les noms, le plan et les positions. Le fichier est un inventaire de parois et ne se dessine pas.'
+}
+
+/** The envelope of a house as the text of a study file, and the report of what that file holds. */
+export function writeStudy(house) {
+  // An expanded envelope needs no weather: the place alone is checked.
+  const declaration = house.building && !house.site ? house : bioclimaticDeclaration(compile(house, teachingClimate(siteOf(house))))
+  try { return exportRsee(declaration) } catch (error) {
+    if (!(error instanceof RseeExportError)) throw error
+    throw new Error(L('Cette maison ne peut pas être écrite en RSEE. ', 'This house cannot be written as an RSEE. ') + error.message, { cause: error })
+  }
+}
+
+/** What the saved file holds in another form, and what it leaves out. */
+export const exportNotes = ({ approximated, omitted }) => {
+  const list = lines => h('ul', lines.map(line => h('li', L(exported[line.code] ?? line.message, line.message))))
+  return [h('p', L('Ce fichier contient l’enveloppe : parois, fenêtres, ponts thermiques, étanchéité et inertie. Vous pouvez le rouvrir ici. Aucun autre logiciel n’a encore été essayé.', 'This file holds the envelope: surfaces, windows, thermal bridges, airtightness and inertia. You can open it here again. No other software has been tried yet.')),
+    h('h4', L('Écrit autrement', 'Written in another form')), list(approximated), h('h4', L('Absent du fichier', 'Not in the file')), list(omitted)]
 }
