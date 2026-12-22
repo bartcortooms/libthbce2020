@@ -69,8 +69,7 @@ function miniature() {
   const whole = ranked(inputs).every(key => choices(key, inputs).every(item => figuresFor({ ...inputs, ...item.patch }, files)))
   if (!whole || list.length < 2) return [h('span.standing', ranked(inputs).length ? L('Chaque réglage de cette maison, classé par son effet', 'Every setting of this house, ranked by its effect') : L('Rien à régler sur cette maison', 'Nothing to set on this house'))]
   const top = Math.max(...list.map(row => row.high)), low = Math.min(...list.map(row => row.low))
-  const runs = ranked(inputs).reduce((acc, key) => acc + choices(key, inputs).length - 1, 1)
-  return [h('span.mini', { 'aria-hidden': 'true' }, list.map(row => h('i', { style: { left: 100 * (row.low - low) / (top - low) + '%', width: 100 * (row.high - row.low) / (top - low) + '%' } }))), h('span.standing', L(`${runs} années calculées, classées`, `${runs} years calculated, ranked`))]
+  return [h('span.mini', { 'aria-hidden': 'true' }, list.map(row => h('i', { style: { left: 100 * (row.low - low) / (top - low) + '%', width: 100 * (row.high - row.low) / (top - low) + '%' } })))]
 }
 export function renderTabs() {
   const item = current(), run = shown(), before = reference() && figuresOf(reference().report), meta = names(), order = [...mains, 'what']
