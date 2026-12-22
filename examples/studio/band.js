@@ -36,11 +36,11 @@ export function reading(fig, layer, run) {
   }
   if (fig === 'bbio') return { read: i => need.heating[i] + need.cooling[i], unit: 'W', digits: 0, per: 1000, total: 'kWh',
     cell: (v, i, max) => need.heating[i] > 0 ? heat(0.12 + 0.75 * curve(v / max)) : v > 0 ? cold(0.12 + 0.75 * curve(v / max)) : blank,
-    key: max => [[gradient(t => heat(0.12 + 0.75 * t)), L('chauffage', 'heating')], [gradient(t => cold(0.12 + 0.75 * t)), L('froid', 'cooling')], [null, L('plus foncé : plus de puissance, jusqu’à ', 'darker: more power, up to ') + n(max, 0) + ' W']],
+    key: max => [[gradient(t => heat(0.12 + 0.75 * t)), L('chauffage', 'heating')], [gradient(t => cold(0.12 + 0.75 * t)), L('froid', 'cooling')], [null, L('plus foncé : jusqu’à ', 'darker: up to ') + n(max, 0) + ' W']],
     tip: i => need.heating[i] > 0 ? L('Chauffage ', 'Heating ') + n(need.heating[i], 0) + ' W' : need.cooling[i] > 0 ? L('Froid ', 'Cooling ') + n(need.cooling[i], 0) + ' W' : L('Aucun besoin', 'No need') }
   if (fig === 'dh') return { read: i => summer.excess[i], unit: '°C·h', digits: 1, per: 1, total: '°C·h',
     cell: (v, i, max) => v > 0 ? heat(0.25 + 0.7 * v / max) : summer.counted[i] ? blank : uncounted,
-    key: max => [[gradient(t => heat(0.25 + 0.7 * t)), L('heures trop chaudes, jusqu’à ', 'hours too hot, up to ') + n(max, 1) + ' °C ' + L('de trop', 'too much')], [css(uncounted), L('heures non comptées : logement vide, ou hors saison', 'hours not counted: empty dwelling, or out of season')]],
+    key: max => [[gradient(t => heat(0.25 + 0.7 * t)), L('heures trop chaudes, jusqu’à ', 'hours too hot, up to ') + n(max, 1) + ' °C ' + L('de trop', 'too much')], [css(uncounted), L('non comptées : logement vide, hors saison', 'not counted: empty dwelling, out of season')]],
     tip: i => summer.excess[i] > 0 ? '+' + n(summer.excess[i], 1) + ' °C·h' : summer.counted[i] ? L('Sous la limite', 'Below the limit') : L('Heure non comptée', 'Hour not counted') }
   return { read: i => energy.bought[i], unit: 'Wh', digits: 0, per: 1000, total: 'kWh', cell: (v, i, max) => v > 0.5 ? inkRamp(curve(v / max)) : blank,
     key: max => [[gradient(inkRamp), L('énergie achetée, jusqu’à ', 'energy bought, up to ') + n(max, 0) + L(' Wh dans l’heure', ' Wh in the hour')], ...energy.produced ? plain : []],
@@ -96,7 +96,7 @@ export function band(root, { fig, layer, run, before, delta, span, spot, onPick,
       const box = { style: { flex: (m === 11 ? 8760 : monthStart(m + 1)) - monthStart(m) } }
       return onMonth ? h('button', { type: 'button', ...box, 'aria-pressed': String(month === m), title: L('Voir ce mois sur la maison', 'See this month on the house'), onclick: () => onMonth(m) }, inside) : h('div', box, inside)
     }), item.total ? h('small', item.total) : null)),
-    item.note ? h('p.bandNote', item.note) : null, layers)
+    layers, h('p.bandNote', item.note ?? ''))
   return { sweep(day) { veil.hidden = head.hidden = day === undefined; if (day !== undefined) veil.style.left = head.style.left = left(day) } }
 }
 /** Everything else that can be laid over the same year: the uses that buy energy, then the series behind the figure. */

@@ -10,14 +10,14 @@ One large picture leads. The house is recalculated in a web worker after each ch
 
 | Area | What it holds |
 | --- | --- |
-| Headline | Whether this house stays under its ceilings, then its type and place, and a link to **Origine et limites · Origin and limits**: the weather source, the known differences, the assumptions and the versions. |
-| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each shows its value, unit and ceiling. The Cep tab also says when the house stays under Cep but exceeds the ceiling of Cep,nr. The fourth tab is **Ce qui compte le plus · What matters most**. |
+| Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. It keeps to one line on a computer, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
+| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most. The fourth tab is **Ce qui compte le plus · What matters most**. |
 | Picture | The chosen figure over the year, over three days or during one hour: **De plus en plus près · Closer and closer**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
 | Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the formula with its operands, the ceiling, each line of the balance, the conversion tables and, for one hour, the equations, the equipment and the full record. |
 
-Open **Marge minimale · Least headroom** to see distances to the ceilings, ordered by percentage of each ceiling. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house.
+Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
 
 Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year. On desktop you can collapse the experiment and the page remembers this choice.
 
@@ -39,7 +39,9 @@ Drag the drawing to turn it. Select a wall, window or roof to open its setting. 
 
 Every setting is drawn as a line on one figure, the longest first. Each dot is the house on screen with that setting alone changed and its whole year calculated again. Green is lower than the house on screen, plum is higher, and the hatched area is above the ceiling. Select a dot to apply it.
 
-The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the page asks first, shows the progress and can be stopped. It never shows the results of one house for another.
+The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. Until it is complete, the last complete ranking stays in its place, faded and named as that of an earlier house.
+
+For Cep, the equipment packages reach much further than the other settings. They are drawn by energy on a scale of their own, and each dot is placed by the tighter of the two ceilings.
 
 ## Change the house
 
@@ -50,7 +52,7 @@ Each setting lists its choices with the physical value the calculation uses, suc
 - **Shape and windows**: the type of house, its width, the large south window, how far windows open and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement.
 - **Equipment**: seventeen packages. A difference between two packages combines every difference between them.
 
-The first change keeps the previous house as the one to compare with. The changes stand under the headline, each with a ✕ that takes it back. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Détail des écarts annuels · Annual differences** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
+The first change keeps the previous house as the one to compare with. The change stands beside the headline with a ✕ that takes it back; several open from their number. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Écarts et marges · Changes and headroom** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Drawn houses keep the electric panels. **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
 

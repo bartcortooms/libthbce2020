@@ -10,3 +10,4 @@ dist/
 *.zip
 _site/
 __pycache__/
+kibitzer-runs/

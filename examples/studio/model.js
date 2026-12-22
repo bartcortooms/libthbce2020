@@ -44,6 +44,13 @@ export const systems = () => ({
   logs: [L('Poêle à bûches + panneaux', 'Log stove + electric panels'), L('Un poêle à chargement manuel assiste les panneaux. Ballon électrique.', 'A manually fired stove helps the electric panels. An electric cylinder serves the taps.')],
   pellet: [L('Poêle à granulés', 'Pellet stove'), L('Poêle à granulés avec panneaux d’appoint et ballon électrique.', 'Pellet stove with supplementary panels and an electric tank.')]
 })
+/** The packages by the energy that heats the rooms or the water, for the ranking: [id, name, packages]. */
+export const families = () => [
+  ['pump', L('Pompe à chaleur', 'Heat pump'), ['typical', 'air-air', 'air-water', 'variable-flow', 'floor-cooling', 'floor-cet', 'floor-pv']],
+  ['electric', L('Tout électrique', 'All electric'), ['hygro', 'electric', 'electric-pv', 'double-flow', 'shutters']],
+  ['gas', L('Gaz', 'Gas'), ['gas', 'combi', 'gas-water']],
+  ['wood', L('Bois', 'Wood'), ['logs', 'pellet']]
+]
 const shutterSystems = ['shutters', 'typical']
 export const systemKeys = Object.keys(systems()).filter(key => exampleSystems.includes(key) || key in extra)
 

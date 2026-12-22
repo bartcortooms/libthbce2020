@@ -13,6 +13,12 @@ import { annex } from './glossary.js'
 import { traceContent } from './trace.js'
 import { available } from './stage.js'
 
+/** Rows in three columns of their own: opening one moves only the rows under it, never those of another column. */
+function ledger(rows) {
+  const each = Math.ceil(rows.length / 3)
+  return h('div.ledger', [0, 1, 2].map(column => h('div', rows.slice(column * each, (column + 1) * each))))
+}
+
 const everyMonth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const block = (title, ...body) => h('div', h('h3', title), body)
 const wide = (title, ...body) => h('div.wide', h('h3', title), body)
@@ -29,7 +35,7 @@ function need(run) {
   return [block(L('Le chiffre', 'The figure'), equation('Bbio = 2 × B<sub>ch</sub> + 2 × B<sub>fr</sub> + 5 × B<sub>écl</sub>', `2 × ${n(a.heatingNeeds, 4)} + 2 × ${n(a.coolingNeeds, 4)} + 5 × ${n(a.lightingNeeds, 4)} = ${two(values.bbio)}`), source(L('Arrêté du 4 août 2021, annexe II §5.2.1, éq. 126', 'Order of 4 August 2021, Annexe II §5.2.1, Eq. 126')), trace(report, 'bbio')),
     block(L('Son plafond', 'Its ceiling'), limits.bbio !== undefined && base !== undefined && coefficients ? [equation(`Bbio<sub>max</sub> = ${n(base, 0)} × (1 + ΣM)`, `${n(base, 0)} × (1 + ${n(Object.values(coefficients).reduce((x, y) => x + (y ?? 0), 0), 4)}) = ${two(limits.bbio)}`), source(L('Modulations de lieu, surface, combles, bruit et hauteur. Article R. 172-4', 'Modulations for place, area, attic, noise and height. Article R. 172-4'))]
       : p('Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.', 'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.')),
-    wide(L('Chaque ligne du bilan de l’année', 'Every line of the year’s balance'), h('div.ledger', tally(report.heatBudget, everyMonth).filter(path => Math.abs(path.value) > 0.5).map(path => h('details', h('summary', path.label, h('b', signed(path.value, 0) + ' kWh')), h('ul', path.lines.map(line => { const name = lineName(line); return h('li', name === line.component ? path.label : name, h('b', signed(path.sign * over(line, everyMonth), 0))) })))))),
+    wide(L('Chaque ligne du bilan de l’année', 'Every line of the year’s balance'), ledger(tally(report.heatBudget, everyMonth).filter(path => Math.abs(path.value) > 0.5).map(path => h('details', h('summary', path.label, h('b', signed(path.value, 0) + ' kWh')), h('ul', path.lines.map(line => { const name = lineName(line); return h('li', name === line.component ? path.label : name, h('b', signed(path.sign * over(line, everyMonth), 0))) })))))),
     block(L('Pourquoi un besoin de froid sans climatiseur ?', 'Why a cooling need without an air conditioner?'), p('Le Bbio juge le bâti avec un chauffage, un froid et une ventilation conventionnels, les mêmes pour toutes les maisons. Vos équipements comptent dans le Cep.', 'Bbio judges the fabric with conventional heating, cooling and ventilation, the same for every house. Your equipment counts in Cep.'))]
 }
 

@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://kibitzer.dev/schema/study.schema.json
+# Personas and jobs: see PERSONAS.md. Run against a local build:
+#   npm run lab && npm run studio
+#   kibitzer simulate usability/new-house-first-visit.yaml --base-url <the address it prints>
+kibitzer: 1
+id: new-house-first-visit
+title: Understand and improve a house on a first visit
+project: atelier-thbce
+goal: >
+  Learn whether a first-time visitor understands what the three figures judge,
+  can change one thing about the house and can say what it did.
+
+hypotheses:
+  - id: verdict-understood
+    statement: The headline and the three questions say whether the house passes, and on what, without the glossary.
+    evidence: The answer names the verdict and the tightest ceiling.
+  - id: change-found
+    statement: Visitors find the settings and connect a change with the figure and the picture it moves.
+    evidence: Few steps before the first change; the answer gives the direction of the change.
+  - id: ranking-found
+    statement: "“Ce qui compte le plus” is found and read correctly."
+    evidence: The answer names heating equipment for energy.
+
+base_url: https://bartcortooms.github.io/libthbce2020
+locale: fr
+
+tasks:
+  - id: verdict
+    title: Does this house pass
+    prompt: >
+      Vous allez faire construire et on vous parle de Bbio, de DH et de Cep. Cette page montre une maison
+      d’exemple. Dites si cette maison respecte les limites, et sur lequel des trois chiffres elle a le moins de marge.
+    start_path: /
+    max_duration_s: 240
+    hypotheses: [verdict-understood]
+    success:
+      dom: { selector: "#value-bbio", text_matches: "\\d" }
+    answer: { required: true, matches: "bbio|b[âa]ti" }
+  - id: cooler-summer
+    title: Make the house less hot in summer
+    prompt: >
+      Vous craignez que la maison soit trop chaude l’été. Changez quelque chose dans la maison pour que ce soit
+      mieux, puis dites ce que vous avez changé et de combien le chiffre de l’été a bougé.
+    start_path: /
+    max_duration_s: 360
+    hypotheses: [change-found]
+    success:
+      dom: { selector: "#value-dh", text_matches: "^\\s*(\\d{1,2}|[1-7]\\d{2}|8[0-3]\\d)\\s*$" }
+    answer: { required: true }
+  - id: other-place
+    title: The same house in Marseille
+    prompt: >
+      Et si cette même maison était à Marseille ? Trouvez ce que cela change et dites si elle respecterait encore les limites.
+    start_path: /
+    max_duration_s: 360
+    hypotheses: [change-found, verdict-understood]
+    success:
+      dom: { selector: "#verdict", text_matches: "Marseille" }
+    answer: { required: true }
+  - id: what-weighs-on-energy
+    title: What matters most for energy
+    prompt: >
+      Parmi tout ce qu’on peut choisir pour cette maison, qu’est-ce qui pèse le plus sur sa consommation d’énergie ?
+      Répondez avec ce que montre la page.
+    start_path: /
+    max_duration_s: 300
+    hypotheses: [ranking-found]
+    success:
+      dom: { selector: "#image .rank" }
+    answer: { required: true, matches: "chauff|pompe|[ée]quipement|eau chaude" }
+
+personas:
+  - id: future-owner
+    name: Future owner
+    description: >
+      Has just signed for a new house in France and received a study with three figures on it. Not an engineer.
+      Knows what insulation, double glazing and a heat pump are, not U-values or primary energy. Has ten minutes and one worry.
+    traits: { tech_literacy: medium, patience: low, domain_knowledge: none, reading: skims }
+    devices: [phone, desktop]
+    share: 0.7
+  - id: trade-student
+    name: Building trades student
+    description: >
+      Studies energy advice. Has heard the words Bbio, DH and Cep, has not read the method. Curious, wants to
+      see how one cause leads to one effect.
+    traits: { tech_literacy: high, patience: high, domain_knowledge: some, reading: reads }
+    devices: [desktop]
+    share: 0.3
+
+budget: { max_total: 5, currency: EUR, llm_max_usd: 2 }
+simulate: { max_steps: 22, runs_per_persona: 1 }
