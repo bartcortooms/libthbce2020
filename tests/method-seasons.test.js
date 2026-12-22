@@ -1,0 +1,106 @@
+// Start and stop of the heating and cooling seasons in Th-B, on invented hourly sequences.
+// The rules come from Annexe III §§4.5–4.6 (consolidated edition, pp. 75–94), not from src/. Each expected day is worked out
+// beside its sequence from table 8: 40 °C·h to start, a mean of 2 Wh/m² to stop, one restart. Setpoints are 19 and 26 °C.
+import { describe, expect, it } from 'vitest'
+import { SeasonAuthorizationThB } from '../dist/method/core/seasonal/season-authorization-thb.js'
+
+const HOURS = 8760
+/** Day of the year of an iteration, on the UTC clock of the weather. */
+const day = iteration => Math.floor(iteration / 24) + 1
+const comfortable = () => 21
+const none = () => 0
+
+/** Run a year. Temperature is the operative temperature without heating or cooling, needs are in Wh/m². */
+function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100 }) {
+  const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168 })
+  const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({
+    iteration, occupied: occupied(iteration), thetaOpZeroPowerC: temperature(iteration), qSysChWh: heating(iteration) * area, qSysFrWh: cooling(iteration) * area
+  }).seasonType)
+  return { ...seasons.getSeasonDates(), types }
+}
+
+describe('heating season (§4.6.3, eqs. 76 to 81)', () => {
+  it('is always on to day 56 and off from day 183 to day 252, whatever the needs', () => {
+    expect(year({ temperature: () => 9, heating: () => 30 })).toMatchObject({ heatingEndDay: 183, heatingStartDay: 253 })
+    expect(year({}).heatingEndDay).toBe(57)
+  })
+
+  it('stops when the mean need of four weeks is 2 Wh/m² or less (eq. 78)', () => {
+    expect(year({ heating: () => 2 }).heatingEndDay).toBe(57)
+    expect(year({ heating: () => 2.01 }).heatingEndDay).toBe(183)
+    // The need is a mean per m²: the size of the dwelling does not count.
+    expect(year({ heating: () => 2.01, area: 250 }).heatingEndDay).toBe(183)
+    // 10 Wh/m² to day 59. The mean of 672 h reaches 2 when at most 134.4 h of need are left in the window that ends at 9h:
+    // 1416 + 672 − 24 (d − 1) − 7 ≤ 134.4, so d = 83.
+    expect(year({ heating: iteration => day(iteration) <= 59 ? 10 : 0 }).heatingEndDay).toBe(83)
+  })
+
+  // A constant deficit x from day 252, dwelling always occupied. After n days the sum is 24 n x. The threshold is
+  // 40 × max(0.5; n/28): 20 °C·h for the first 14 days, then 1.43 n. The sum starts at 9h on day 252 (eqs. 68 and 81).
+  it.each([
+    [0.5, 254], // 12 n ≥ 20: n = 2
+    [0.1, 261], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
+    [0.07, 264], // 1.68 n ≥ 20: n = 12
+    [0.06, 266], // 1.44 n ≥ 20: n = 14
+    [0.05, undefined] // 1.2 n never catches up with 1.43 n
+  ])('starts again in autumn after a deficit of %d °C: day %s', (deficit, expected) => {
+    expect(year({ temperature: iteration => day(iteration) >= 252 ? 19 - deficit : 21 }).heatingStartDay).toBe(expected)
+  })
+
+  it('counts discomfort only while someone is home (eq. 60)', () => {
+    // Occupied 12 h a day: 6 n ≥ 20 with a deficit of 0.5 °C, so n = 4.
+    const occupied = iteration => iteration % 24 < 12
+    expect(year({ temperature: iteration => day(iteration) >= 252 ? 18.5 : 21, occupied }).heatingStartDay).toBe(256)
+    expect(year({ temperature: iteration => iteration % 24 < 12 ? 21 : 5, occupied }).heatingStartDay).toBeUndefined()
+  })
+
+  it('restarts once in spring after a cold spell, for a week at least, and not a second time', () => {
+    // Off from day 83 as above. 2 °C too cold on days 101 to 109: at 9h on day 101 the sum is 14 °C·h for a threshold of
+    // 40 × 18/28 = 25.7, and on day 102 it is 62 for 27.1. No need follows, so heating stops after seven days on: day 109.
+    const cold = iteration => (day(iteration) >= 101 && day(iteration) <= 109) || (day(iteration) >= 130 && day(iteration) <= 150)
+    const { types, heatingEndDay } = year({ heating: iteration => day(iteration) <= 59 ? 10 : 0, temperature: iteration => cold(iteration) ? 17 : 21 })
+    const on = Array.from({ length: 182 }, (_, i) => i + 1).filter(d => types[24 * d - 1] === 3)
+    expect(on.filter(d => d > 60)).toEqual([...Array.from({ length: 22 }, (_, i) => 61 + i), 102, 103, 104, 105, 106, 107, 108])
+    expect(heatingEndDay).toBe(109)
+  })
+
+  it('changes at 9h, legal time', () => {
+    // Day 57 is in winter time, one hour ahead of the weather clock: 9h is iteration 56 × 24 + 8. Each hour returns the season
+    // of the next one, so the change shows on the hour before.
+    const { types } = year({})
+    expect([types[56 * 24 + 6], types[56 * 24 + 7]]).toEqual([3, 2])
+  })
+})
+
+describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
+  it('is always on from day 183 to day 245, and stops from day 246 for lack of need', () => {
+    expect(year({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
+  })
+
+  // A constant excess x from the first day. Eq. 60 multiplies a hot hour by (i + 1)/2 with i = 0, hence one half: see AMB-036
+  // in the documentation. After n days from 9h on day 7 the sum is 12 n x, for the same threshold as heating.
+  it.each([
+    [0.5, 11], // 6 n ≥ 20: n = 4
+    [0.2, 16], // 2.4 n ≥ 20: n = 9. A threshold of 45 would give 10.
+    [0.1, 183] // 1.2 n never catches up: the fixed date applies
+  ])('starts after an excess of %d °C: day %i', (excess, expected) => {
+    expect(year({ temperature: () => 26 + excess }).coolingStartDay).toBe(expected)
+  })
+
+  it('stops for good when the mean need of four weeks is 2 Wh/m² or less (eq. 90)', () => {
+    // 5 Wh/m² to day 259: 268.8 h of need may be left. 6216 + 672 − 24 (d − 1) − 7 ≤ 268.8, so d = 277.
+    const needs = iteration => day(iteration) <= 259 || day(iteration) > 290 ? 5 : 0
+    const { types, coolingEndDay } = year({ cooling: needs })
+    expect(coolingEndDay).toBe(277)
+    expect(types.slice(277 * 24)).toEqual(Array(HOURS - 277 * 24).fill(2))
+  })
+})
+
+describe('season type (table 11)', () => {
+  it('is 1 cooling, 2 neither, 3 heating and 4 both', () => {
+    const { types } = year({ temperature: () => 27, heating: () => 10, cooling: () => 10 })
+    // Heating by convention in January; both once 12 n ≥ 20, on day 9; cooling alone from day 183.
+    expect([types[0], types[24 * 9], types[24 * 200]]).toEqual([3, 4, 1])
+    expect(year({}).types[24 * 100]).toBe(2)
+  })
+})

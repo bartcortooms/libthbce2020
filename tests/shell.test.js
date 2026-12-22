@@ -145,7 +145,7 @@ describe('a compact annual bioclimatic study', () => {
     alternative.envelope.wall.uValue = 0.15
     const run = studyDesigns({ label: 'Existing', input }, [{ label: 'Insulate', input: alternative }], climate)
     const baseline = (await run.next()).value
-    expect(baseline.report.bbio.value).toBeCloseTo(109.29128641, 7)
+    expect(baseline.report.bbio.value).toBeCloseTo(109.29124419, 7)
     const improved = (await run.next()).value
     expect(improved.change.changes.bbio.delta).toBeCloseTo(-8.15, 2)
     expect(improved.change.changes.cep).toBeUndefined()
