@@ -6,7 +6,7 @@ Understand how the French RE2020 regulation judges a house. The Atelier calculat
 
 **[Open the Atelier online](https://bartcortooms.github.io/libthbce2020/)**. It runs in your browser, in French or English, with nothing to install and no account. Your inputs and weather files stay on your device.
 
-[![The Atelier: a house judged against its three RE2020 ceilings, with where it loses its heat](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
+[![The Atelier on arrival: Bbio, DH and Cep under their ceilings, the year’s heat flowing through the drawn house, and the 8,760 hours of the year below](docs/images/atelier.png)](https://bartcortooms.github.io/libthbce2020/)
 
 This is an independent study tool. It is unofficial, has [known differences](docs/validation.md) from the regulatory engine and cannot certify a project. The example house is a typical new house, not a real one, and its weather is an open typical year per climate zone rather than the regulatory file.
 
@@ -14,13 +14,13 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 
 | You want to | In the Atelier |
 | --- | --- |
-| See where a house gains and loses its heat | **Besoin du bâti**: the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
-| Understand summer discomfort | **Inconfort d'été**: which hours count towards DH, by how much, and what that adds to Cep |
-| Compare heating systems | **Énergie primaire**: electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
+| See where a house gains and loses its heat | **Need of the fabric**: the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
+| Understand summer discomfort | **Summer discomfort**: which hours count towards DH, by how much, and what that adds to Cep |
+| Compare heating systems | **Primary energy**: electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
 | Look closer | The same figure over the year, over three days and during one hour, with all 8,760 hours always in sight |
-| Watch a figure build up | **Voir l'année s'additionner** adds the hours up to the figure and its ceiling |
+| Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
 | Test a design idea | Change a setting. The figures and pictures follow, with the difference from before. Every change can be undone |
-| Find what matters most | **Ce qui compte le plus** changes each setting in turn, calculates each year and ranks them by effect |
+| Find what matters most | **What matters most** changes each setting in turn, calculates each year and ranks them by effect |
 | Check your intuition | Predict what happens when the south window doubles, then calculate it |
 | See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
@@ -90,7 +90,7 @@ npm ci
 npm run studio
 ```
 
-This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
+This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind “What matters most”, which takes a few minutes. Later builds reuse them. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
 
 ### Use the library
 
