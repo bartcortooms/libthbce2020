@@ -37,7 +37,7 @@ const same1 = (a, b) => n(a, 1) === n(b, 1)
 const hours = run => run.curves.summer.excess.filter(x => x > 0).length
 
 /** The next better step of a setting whose lower values are better, or nothing when the house is there. */
-const better = (key, inputs) => steps()[key].map(([value]) => value).sort((a, b) => b - a).find(value => value < inputs[key] - 1e-9)
+const better = (key, inputs) => { const all = steps(); return all[key].map(([value]) => value).sort((a, b) => b - a).find(value => value < inputs[key] - 1e-9) }
 const next = key => inputs => { const value = better(key, inputs); return value === undefined ? undefined : { [key]: value } }
 const tilted = inputs => inputs.open <= 20 && (inputs.side <= 20 || !relevant('side', inputs))
 const windows = (share, inputs) => relevant('side', inputs) ? { open: share, side: share } : { open: share }

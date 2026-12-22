@@ -102,6 +102,6 @@ export function band(root, { fig, layer, run, before, delta, span, spot, onPick,
 /** Everything else that can be laid over the same year: the uses that buy energy, then the series behind the figure. */
 export function layersOf(fig, run) {
   const { curves } = run
-  const list = series()[fig].filter(([key]) => { const [mode, field] = key.split('.'); return curves[mode]?.[field] }).map(([key, name]) => [key, name])
+  const all = series(), list = all[fig].filter(([key]) => { const [mode, field] = key.split('.'); return curves[mode]?.[field] }).map(([key, name]) => [key, name])
   return [...fig === 'cep' ? uses.filter(use => ['grid.', 'gas.', 'wood.'].some(carrier => curves.energy[carrier + use])).map(use => ['use.' + use, useNames()[use]]) : [], ...list]
 }
