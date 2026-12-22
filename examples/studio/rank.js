@@ -3,6 +3,7 @@
 import { h, tooltip } from './dom.js'
 import { L, n } from './i18n.js'
 import { state, go, change, draw, emit, request } from './store.js'
+import { phone } from './phone.js'
 import { ranked, choices, titles, signature } from './options.js'
 import { defaults, families } from './model.js'
 import { figuresFor, runSeries, cancelSeries, series } from './results.js'
@@ -58,11 +59,14 @@ export function byFamily(row, inputs) {
 
 /** Lines on one scale, with the house and the ceiling across them. */
 function chart(list, { fig, home, inputs, narrow }) {
+  // A finger cannot tell one dot from the next, so there the line opens its choices by name, and nothing changes yet.
+  const byName = narrow || matchMedia('(hover: none)').matches
   const meta = names()[fig], d = digits[fig], name = titles(inputs), near = tightest(home, fig), homeShare = near.share ?? 1, ceiling = near.limit !== undefined
   const highest = Math.max(homeShare, ...list.map(row => row.high)), lowest = Math.min(homeShare, ...list.map(row => row.low)), room = highest - lowest || 1
   const top = highest + room * 0.05, low = lowest - room * (narrow ? 0.04 : 0.13), part = share => (share - low) / (top - low), at = share => 100 * part(share) + '%', inView = share => share > low && share < top
   // Where there is room for it: on a phone the two names stand on two lines, each on the side that holds it.
   const side = (share, right) => (part(share) < (narrow ? 0.5 : 0.85) && (narrow || right)) ? 'right' : ''
+  const tone = dot => dot.now ? 'here' : dot.share < homeShare - 1e-6 ? 'less' : dot.share > homeShare + 1e-6 ? 'more' : 'same'
   const track = row => h('div.rankTrack', h('i.reach', { style: { left: at(row.low), width: 100 * (row.high - row.low) / (top - low) + '%' } }), h('i.homeLine', { style: { left: at(homeShare) } }), ceiling && inView(1) ? h('i.limitLine', { style: { left: at(1) } }) : null,
     row.dots.map(dot => {
       const [words, value] = dot.words, { near } = dot, second = near.key !== fig, twins = row.dots.filter(other => Math.abs(other.share - dot.share) < 0.002), extreme = dot.share === row.low ? 'low' : dot.share === row.high ? 'high' : ''
@@ -71,13 +75,17 @@ function chart(list, { fig, home, inputs, narrow }) {
       const apart = row.id ? true : row.high - row.low > room * 0.05 && Math.abs(dot.share - homeShare) > room * 0.01
       const labelled = !narrow && extreme && !dot.now && apart && twins[0] === dot, most = row.id ? 40 : 26
       const place = extreme === 'high' && part(dot.share) > (row.id ? 0.7 : 0.83) ? 'above' : row.id && extreme === 'low' && part(dot.share) < 0.32 ? 'above start' : extreme
-      return h('button.dot', { type: 'button', class: dot.now ? 'here' : dot.share < homeShare - 1e-6 ? 'less' : dot.share > homeShare + 1e-6 ? 'more' : 'same', style: { left: at(dot.share) }, 'aria-label': (row.label ?? name[row.key]) + ', ' + words + ', ' + meta.short + ' ' + n(dot.value, d) + (dot.over ? second ? L(', au-dessus du plafond Cep,nr', ', above the Cep,nr ceiling') : L(', au-dessus du plafond', ', above the ceiling') : ''), onpointermove: info, onpointerleave: event => tooltip(event),
+      return h(byName ? 'i.dot' : 'button.dot', byName ? { class: tone(dot), style: { left: at(dot.share) } } : { type: 'button', class: tone(dot), style: { left: at(dot.share) }, 'aria-label': (row.label ?? name[row.key]) + ', ' + words + ', ' + meta.short + ' ' + n(dot.value, d) + (dot.over ? second ? L(', au-dessus du plafond Cep,nr', ', above the Cep,nr ceiling') : L(', au-dessus du plafond', ', above the ceiling') : ''), onpointermove: info, onpointerleave: event => tooltip(event),
         onclick: () => { tooltip(); if (!dot.now) change(dot.patch) } },
       labelled ? h('span', { class: place }, twins.length > 1 ? twins.length + L(' choix', ' choices') : words.length > most ? words.slice(0, most - 2) + '…' : words) : null)
     }))
   return h('div.rank', ceiling && 1 < top ? h('div.beyondZone', h('i', { style: { left: at(Math.max(1, low)) } })) : null,
     h('div.rankAxis', ceiling && inView(1) ? h('span.rankCeiling', { class: side(1, homeShare < 1), style: { left: at(1) } }, h('em', L('plafond', 'ceiling'))) : null, h('span.rankHome', { class: [side(homeShare, homeShare >= 1 || !inView(1)), Math.abs(homeShare - 1) / (top - low) < 0.17 ? 'raised' : ''].join(' '), style: { left: at(homeShare) } }, h('em', L('cette maison ', 'this house ') + n(home.values[fig], d)))),
-    list.map(row => h('div.rankRow', h('button.rankName', { type: 'button', onclick: () => go({ panel: row.key, sheet: narrow ? 'house' : '' }) }, row.label ?? name[row.key]), track(row))))
+    list.map(row => {
+      const open = () => go({ panel: row.key, sheet: phone() ? 'house' : '' }), label = row.label ?? name[row.key]
+      return byName ? h('button.rankRow.whole', { type: 'button', 'data-key': 'line-' + (row.id ?? row.key), onclick: open }, h('span.rankName', label, h('span.rankMore', L(`${row.dots.length} choix ›`, `${row.dots.length} choice${row.dots.length > 1 ? 's' : ''} ›`))), track(row))
+        : h('div.rankRow', h('button.rankName', { type: 'button', onclick: open }, label), track(row))
+    }))
 }
 
 export function ranking(narrow) {
@@ -87,9 +95,9 @@ export function ranking(narrow) {
   const { missing, total } = coverage(inputs, files), now = { inputs, files, home: own }
   // Each figure has another answer, so all of them stand here before one ranking is read.
   const answer = key => { const top = missing ? undefined : heaviest(key, inputs, files, own); return top ? titles(inputs)[top] : missing ? L('calcul en cours', 'being calculated') : '–' }
-  const tools = figures.length > 1 && total > 1 ? h('section.weighs', h('h2', L('Ce qui pèse le plus', 'What weighs most')), h('div.answers', { role: 'group', 'aria-label': L('Ce qui pèse le plus, par chiffre', 'What weighs most, by figure') }, figures.map(key => h('button', { type: 'button', 'data-key': 'rank-' + key, 'aria-pressed': String(fig === key), onclick: () => go({ rank: key }) },
+  const tools = figures.length > 1 && total > 1 ? h('section.weighs', h('h2', L('Ce qui compte le plus', 'What matters most')), h('div.answers', { role: 'group', 'aria-label': L('Ce qui compte le plus, par chiffre', 'What matters most, by figure') }, figures.map(key => h('button', { type: 'button', 'data-key': 'rank-' + key, 'aria-pressed': String(fig === key), onclick: () => go({ rank: key }) },
     h('span', L('sur ', 'on ') + meta[key].on, ' ', h('small', meta[key].short)), h('b', answer(key)))))) : null
-  const head = h('header.stageHead', h('div', h('h2', L(`Ce qui pèse sur ${meta[fig].on} (${short})`, `What weighs on ${meta[fig].on} (${short})`)), h('p', L('Un point est la maison affichée avec un seul réglage changé, l’année entière recalculée. Plus une ligne est longue, plus ce choix pèse. À gauche, c’est mieux.', 'A dot is the house on screen with a single setting changed and the whole year calculated again. The longer a line, the more that choice weighs. Left is better.'))))
+  const head = h('header.stageHead', h('div', h('h2', L(`Ce qui pèse sur ${meta[fig].on} (${short})`, `What weighs on ${meta[fig].on} (${short})`)), h('p', L('Un point est la maison affichée avec un seul réglage changé, l’année entière recalculée. Plus une ligne est longue, plus ce choix pèse. À gauche, c’est mieux.', 'A dot is the house on screen with a single setting changed and the whole year calculated again. The longer a line, the more that choice weighs. Left is better.') + (narrow ? L(' Touchez une ligne pour voir ses choix.', ' Tap a line to see its choices.') : ''))))
   if (total < 2) return [head, h('p.note', L('Cette maison vient d’un fichier : ses parois, ses fenêtres et ses équipements ne se règlent pas ici, il n’y a donc rien à classer.', 'This house comes from a file: its fabric, windows and equipment cannot be set here, so there is nothing to rank.'))]
   if (missing) complete(inputs, files)
   else whole = now

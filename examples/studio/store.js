@@ -25,6 +25,8 @@ export const state = {
    * `origin` is the visitor's house with its earlier changes, as it was when the question was asked.
    */
   asked: undefined,
+  /** The hour left for one that counts for DH, as { from, to }, so that the other pictures find it again. */
+  moved: undefined,
   /** The visitor's own house while another one is on screen, so that nothing replaces it silently. */
   aside: undefined
 }
@@ -286,6 +288,7 @@ export function go(patch) {
   const other = patch.fig && patch.fig !== state.fig
   Object.assign(state, other ? { period: 'year', layer: '' } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
+  if (state.run && patch.hour === undefined && (other || patch.near)) emit('season')
   needDay()
   draw()
 }

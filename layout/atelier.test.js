@@ -159,6 +159,76 @@ describe('The files', () => {
   })
 })
 
+describe('Nothing changes or misleads unannounced', () => {
+  it('on a phone a line of the ranking opens its choices by name, and only a choice changes the house', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0])
+    await page.locator('#foot button').nth(2).click()
+    const figures = () => page.locator('.tabValue b').allInnerTexts(), own = await figures()
+    await page.locator('[data-key="line-zone"] .rankTrack').click({ position: { x: 30, y: 13 } })
+    await page.locator('.choose').waitFor()
+    await calculated(page)
+    expect(await figures()).toEqual(own)
+    expect(await page.locator('.choose .option').count()).toBeGreaterThan(5)
+    expect(await page.locator('.choose .cell').first().innerText()).toMatch(/\d/)
+    await page.getByRole('radio').nth(0).click()
+    await calculated(page)
+    expect(await figures()).not.toEqual(own)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('a question on another house names that house in the headline, once its year is on screen', { timeout: 60000 }, async () => {
+    for (const size of [widths[2], widths[3]]) {
+      const { page, close } = await visit(size)
+      await page.locator('.moreAsks summary').click()
+      await page.locator('[data-key="ask-pv"]').click()
+      await calculated(page)
+      const place = await top(page, '#image .frame')
+      expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+      await page.locator('[data-key="guess-1"]').click()
+      await page.locator('.asked.done').waitFor({ timeout: 30000 })
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toContain('La maison tout électrique')
+      expect(Math.abs(await top(page, '#image .frame') - place)).toBeLessThanOrEqual(14)
+      await page.getByRole('button', { name: 'Revenir à ma maison' }).first().click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toContain('Cette maison')
+      await close()
+    }
+  })
+  it('a winter day gives way to one that DH counts, and comes back with the other pictures', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[3]), title = () => page.locator('.stageHead h2').innerText()
+    await page.getByRole('button', { name: 'Une heure', exact: true }).click()
+    const winter = await title()
+    expect(winter).toMatch(/décembre|janvier|février/)
+    await page.locator('#tab-dh').click()
+    expect(await title()).toMatch(/juin|juillet|août|septembre/)
+    expect(await page.locator('.stageHead p').innerText()).toContain('Le DH ne compte pas le ' + winter.split(',')[0])
+    await page.locator('#tab-cep').click()
+    expect(await title()).toBe(winter)
+    await close()
+  })
+})
+
+describe('At the edges', () => {
+  it('just wide enough for the settings column, the picture is the wide one', { timeout: 60000 }, async () => {
+    const { page, close } = await visit([1181, 900])
+    expect(await page.locator('#image').getAttribute('data-narrow')).toBe('false')
+    await close()
+  })
+  it('four exceeded ceilings leave room for the changes beside the headline', { timeout: 60000 }, async () => {
+    for (const size of [widths[2], widths[3]]) {
+      const { page, close } = await visit(size)
+      await page.locator('[data-key="set-system"]').click()
+      await page.getByRole('radio').nth(2).click()
+      await calculated(page)
+      expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
+      const parts = await page.evaluate(() => [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')].map(part => part.getBoundingClientRect()).map(({ left, right }) => [left, right]))
+      for (let i = 1; i < parts.length; i++) expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
+      await close()
+    }
+  })
+})
+
 describe('What if', () => {
   it('the questions cover no word of the picture under them', { timeout: 60000 }, async () => {
     for (const size of [widths[2], widths[3]]) {

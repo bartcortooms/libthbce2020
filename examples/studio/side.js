@@ -1,6 +1,6 @@
 // Beside the picture: the house and its settings. On a phone they open as a sheet from the bottom bar, as the questions do.
 import { h, el, fill } from './dom.js'
-import { L, n } from './i18n.js'
+import { L, n, fixed } from './i18n.js'
 import { state, go, change, reference } from './store.js'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.js'
 import { mains, names, digits, tightest } from './figures.js'
@@ -8,7 +8,7 @@ import { figuresFor, series } from './results.js'
 import { calculate, seriesProgress } from './rank.js'
 import { questionList } from './asking.js'
 import { importedBox } from './rsee.js'
-import { phone } from './stage.js'
+import { phone } from './phone.js'
 
 // ---- The house: every setting with its value, then one setting with its choices
 function row(key, names, inputs) {
@@ -16,8 +16,8 @@ function row(key, names, inputs) {
   return h('button.setting', { type: 'button', 'data-key': 'set-' + key, class: changed ? 'changed' : '', onclick: () => go({ panel: key }) }, h('span', shorts()[key] ?? names[key]), h('b', words), h('small', key === 'system' ? '' : key === 'future' ? value.split(', ')[0] : value))
 }
 function house() {
-  const { inputs } = state, names = titles(inputs), custom = inputs.example === 'custom'
-  return h('section.house', h('h2', L('La maison', 'The house')), h('p', custom ? L('Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.', 'This house comes from a declaration: its values are changed in the text.') : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')),
+  const { inputs } = state, names = titles(inputs), custom = inputs.example === 'custom', guest = Boolean(state.asked?.guest || state.aside?.guest)
+  return h('section.house', h('h2', guest ? L('La maison tout électrique', 'The all-electric house') : L('La maison', 'The house')), guest ? h('p', L('Celle de la question. La vôtre est gardée de côté.', 'The one of the question. Yours is kept aside.')) : h('p', custom ? L('Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.', 'This house comes from a declaration: its values are changed in the text.') : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')),
     custom ? [importedBox(), h('button.second', { type: 'button', onclick: () => go({ sheet: 'json' }) }, L('Voir et modifier la déclaration', 'See and edit the declaration'))] : null,
     inputs.climate === 'csv' ? h('p.fileNote', L('Météo : vos fichiers. ', 'Weather: your files. '), h('button.link', { type: 'button', onclick: () => change({ climate: 'open' }) }, L('Reprendre la météo fournie', 'Use the bundled weather again'))) : null,
     groups(inputs).map(([title, list]) => h('div', h('h3', title), list.map(key => row(key, names, inputs)))))
@@ -26,7 +26,7 @@ function panel(key) {
   const { inputs, files } = state, name = titles(inputs)[key], list = choices(key, inputs), shown = ['example', 'filing'].includes(key) ? [] : mains
   const figures = list.map(item => figuresFor({ ...inputs, ...item.patch }, files)), missing = figures.filter(item => !item).length, fig = state.fig === 'what' ? state.rank : state.fig
   const known = shown.length > 0 && figures.some(Boolean), running = series.busy && series.name === key
-  const cell = (item, k) => { const value = item?.values[k]; return h('span.cell', { class: (item && tightest(item, k).over ? 'over ' : '') + (k === fig ? 'on' : ''), title: !item || !tightest(item, k).over ? '' : tightest(item, k).key === 'cepNr' ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling') : L('au-dessus du plafond', 'above the ceiling') }, value === undefined ? '–' : n(value, digits[k])) }
+  const cell = (item, k) => { const value = item?.values[k]; return h('span.cell', { class: (item && tightest(item, k).over ? 'over ' : '') + (k === fig ? 'on' : ''), title: !item || !tightest(item, k).over ? '' : tightest(item, k).key === 'cepNr' ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling') : L('au-dessus du plafond', 'above the ceiling') }, value === undefined ? '–' : fixed(value, digits[k])) }
   const exact = exacts(key, inputs)
   return h('section.house.choose', h('button.back', { type: 'button', onclick: () => go({ panel: '' }) }, '‹ ' + L('La maison', 'The house')), h('h2', name),
     key === 'example' ? h('p', L('Une autre maison apporte ses équipements : ses chiffres ne se comparent pas à un seul réglage près.', 'Another house brings its own equipment: its figures do not differ by one setting only.')) : null,

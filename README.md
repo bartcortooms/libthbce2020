@@ -14,9 +14,9 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 
 | You want to | In the Atelier |
 | --- | --- |
-| See where a house gains and loses its heat | **Bbio · Frugal building?** the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
+| See where a house gains and loses its heat | **Bbio · Efficient building?** the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
 | Understand summer discomfort | **DH · Too hot in summer?** which hours count towards DH, by how much, and what that adds to Cep |
-| Compare heating systems | **Cep · Little energy?** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
+| Compare heating systems | **Cep · Low energy use?** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
 | Look closer | The same figure over the year, over three days and during one hour, with all 8,760 hours always in sight |
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
 | Test a design idea | Change a setting. The figures and pictures follow, with the difference from before. Every change can be undone |

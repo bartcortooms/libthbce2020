@@ -28,7 +28,7 @@ export function network(run, hour, narrow) {
   }
   const towardsHouse = q => palette[q >= 0 ? 'arrow-warm' : 'arrow-cold'], skin = temperature(out)
   svg.append(s('path.shell', { d: `M${nx - at.shell} 408V62L${nx} 14 ${nx + at.shell} 62V408Z` }),
-    s('rect.outside', { x: at.box[0], y: 48, width: at.box[1], height: 332, rx: 6, fill: css(skin) }), s('text.big', { x: at.box[0] + at.box[1] / 2, y: 220, 'text-anchor': 'middle', fill: inkOn(skin) }, n(out, 1) + '°'), text(at.box[0] + at.box[1] / 2, 38, L('Dehors', 'Outside'), 'word', 'middle'))
+    s('rect.outside', { x: at.box[0], y: 48, width: at.box[1], height: 332, rx: 6, fill: css(skin) }), s('text.big', { x: at.box[0] + at.box[1] / 2, y: 220, 'text-anchor': 'middle', style: { fill: inkOn(skin) } }, n(out, 1) + '°'), text(at.box[0] + at.box[1] / 2, 38, L('Dehors', 'Outside'), 'word', 'middle'))
   const through = { air: L('air renouvelé', 'air renewal'), surface: L('fenêtres', 'windows'), mass: narrow ? L('parois', 'fabric') : L('murs, toit, sol', 'walls, roof, floor') }
   const names = { air: L('Air', 'Air'), surface: L('Surfaces', 'Surfaces'), mass: L('Masse', 'Mass') }
   const cools = v('cooling') > v('heating'), system = cools ? [L('refroidissement', 'cooling'), palette.cooling] : [L('chauffage', 'heating'), palette.heating]
@@ -40,10 +40,10 @@ export function network(run, hour, narrow) {
       arrow(at.from, y, nx + at.r + 3, y, enter[key], towardsHouse(enter[key])))
     const parts = [[L('soleil', 'sun'), v('sun' + suffix), palette.sun], [L('occupants', 'people'), v('people' + suffix), palette.people], [system[0], v('system' + suffix), system[1]], ...key === 'air' ? [] : [[envelope[0], enter[key] - v('sun' + suffix) - v('people' + suffix) - v('system' + suffix), envelope[1]]]].filter(([, watts]) => Math.abs(watts) >= 1)
     parts.forEach(([label, watts, colour], i) => { const yy = y - (parts.length - 1) * 9 + i * 18; svg.append(s('rect', { x: at.list, y: yy - 6, width: 11, height: 11, rx: 2, fill: colour }), text(at.list + (narrow ? 14 : 18), yy + 4, (narrow ? '' : label + ' ') + signed(watts, 0) + ' W', 'val')) })
-    svg.append(s('circle.node', { cx: nx, cy: y, r: at.r, fill: css(tone) }), s('text.big', { x: nx, y: y + 8, 'text-anchor': 'middle', fill: inkOn(tone) }, n(t[key], 1) + '°'), narrow ? text(nx + 24, y - 30, names[key], 'word') : text(nx - 46, y - 26, names[key], 'word', 'end'))
+    svg.append(s('circle.node', { cx: nx, cy: y, r: at.r, fill: css(tone) }), s('text.big', { x: nx, y: y + 8, 'text-anchor': 'middle', style: { fill: inkOn(tone) } }, n(t[key], 1) + '°'), narrow ? text(nx + 24, y - 30, names[key], 'word') : text(nx - 46, y - 26, names[key], 'word', 'end'))
   }
   if (Math.abs(supply) >= 1) svg.append(arrow(at.box[0] + at.box[1] + 2, ys.air + 52, nx - at.r * 0.82 - 3, ys.air + at.r * 0.62 + 6, supply, towardsHouse(supply)),
-    text(at.label, ys.air + 69, n(Math.abs(supply), 0) + ' W', 'word', 'middle'), text(at.label, ys.air + 82, narrow ? L('air entrant', 'supply air') : supply > 0 ? L('air entrant, plus chaud', 'supply air, warmer') : L('air entrant, plus froid', 'supply air, colder'), 'val', 'middle'))
+    text(at.label, ys.air + 69, n(Math.abs(supply), 0) + ' W', 'word', 'middle'), text(at.label, ys.air + 83, L('air entrant', 'supply air'), 'val', 'middle'))
   const beside = nx + (narrow ? 14 : 24), lift = narrow ? -3 : 5, store = v('store')
   svg.append(arrow(nx, ys.surface - 38, nx, ys.air + 38, up.air, palette.mark), text(beside, (ys.air + ys.surface) / 2 + lift, n(Math.abs(up.air), 0) + ' W', 'val'),
     arrow(nx, ys.mass - 38, nx, ys.surface + 38, up.surface, palette.mark), text(beside, (ys.surface + ys.mass) / 2 + lift, n(Math.abs(up.surface), 0) + ' W', 'val'),
@@ -68,8 +68,8 @@ export function thermometer(run, hour, narrow, before) {
   if (was !== undefined && Math.abs(was - felt) > 0.05) svg.append(s('line.before', { x1: x0, x2: x1, y1: y(was), y2: y(was) }))
   svg.append(s('line', { x1: x0, x2: x1, y1: y(limit), y2: y(limit), stroke: palette.ink, 'stroke-width': 2, 'stroke-dasharray': '6 4' }), s('line', { x1: x0, x2: x1, y1: y(felt), y2: y(felt), stroke: palette.felt, 'stroke-width': 3 }),
     ...marks.map(mark => text(x1 - 8, mark.y, mark.words, mark.cls, 'end')))
-  if (counts && y(limit) - y(felt) > 74) svg.append(s('path.gauge', { d: `M${x1 - 16} ${y(felt)}V${y(limit)}` }), text(x1 - 24, (y(felt) + y(limit)) / 2 + 5, '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'), text(x1 - 24, (y(felt) + y(limit)) / 2 + 22, L('pendant une heure', 'for one hour'), 'val', 'end'))
-  const xs = narrow ? [130, 176, 222] : [240, 315, 395]
+  if (counts && y(limit) - y(felt) > 74) svg.append(s('path.gauge', { d: `M${x1 - 16} ${y(felt)}V${y(limit)}` }), text(x1 - 24, (y(felt) + y(limit)) / 2 + 5, '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'), text(x1 - 24, (y(felt) + y(limit)) / 2 + 22, L('pendant une heure', 'for one hour'), 'val bare', 'end'))
+  const xs = narrow ? [126, 168, 210] : [240, 315, 395]
   const dot = (x, value, label, below) => svg.append(s('circle.node', { cx: x, cy: y(value), r: 9, fill: css(temperature(value)) }), text(x, y(value) + (below ? 25 : -28), label, 'word', 'middle'), text(x, y(value) + (below ? 39 : -14), n(value, 1) + '°', 'val', 'middle'))
   dot(narrow ? 68 : 110, out, L('Dehors', 'Outside'), y(out) < 60)
   inside.forEach(([value, label], i) => dot(xs[i], value, label, value < felt - 0.4 || y(value) < 60))
