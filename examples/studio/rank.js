@@ -27,7 +27,7 @@ export function rows(fig, inputs, files, home) {
     return { key, dots, low: Math.min(...shares), high: Math.max(...shares) }
   }).filter(row => row.dots.length > 1).sort((a, b) => (b.high - b.low) - (a.high - a.low))
 }
-const progress = () => h('div.series', { role: 'status' }, h('progress', { max: series.total, value: series.done }), h('span', L(`${series.done} sur ${series.total} années calculées`, `${series.done} of ${series.total} years calculated`)), h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop')))
+const progress = () => h('div.series', { role: 'status' }, h('progress', { max: series.total, value: series.done }), h('span', L(`${series.done} sur ${series.total} calculs`, `${series.done} of ${series.total} calculations`)), h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop')))
 export { progress as seriesProgress }
 
 export function ranking(narrow) {
@@ -39,7 +39,7 @@ export function ranking(narrow) {
   const tools = figures.length > 1 ? h('div.distance', h('span', L('Classer selon', 'Rank by')), h('div.seg', { role: 'group', 'aria-label': L('Classer selon', 'Rank by') }, figures.map(key => h('button', { type: 'button', 'aria-pressed': String(shown === key), onclick: () => go({ rank: key }) }, meta[key].short)))) : null
   const head = h('header.stageHead', h('div', h('h2', L(`Ce qui fait bouger le ${short}`, `What moves ${short}`)), h('p', L('Un point est la maison affichée avec un seul réglage changé, l’année entière recalculée. Plus une ligne est longue, plus ce choix pèse. À gauche, c’est mieux.', 'A dot is the house on screen with a single setting changed and the whole year calculated again. The longer a line, the more that choice weighs. Left is better.'))), tools)
   const ask = !missing ? null : h('div.askSeries', running ? progress() : [h('p', L(`Pour cette maison, ${missing} variantes sur ${total} n’ont pas encore été calculées.`, `For this house, ${missing} variants out of ${total} have not been calculated yet.`)),
-    h('button.primary', { type: 'button', onclick: () => calculate('all', inputs, files) }, L(`Calculer ces ${missing} années`, `Calculate these ${missing} years`))])
+    h('button.primary', { type: 'button', onclick: () => calculate('all', inputs, files) }, L(`Lancer ces ${missing} calculs`, `Run these ${missing} calculations`))])
   if (total < 2) return [head, h('p.note', L('Cette maison vient d’un fichier : ses parois, ses fenêtres et ses équipements ne se règlent pas ici, il n’y a donc rien à classer.', 'This house comes from a file: its fabric, windows and equipment cannot be set here, so there is nothing to rank.'))]
   if (!moving.length) return [head, ask]
   const homeShare = home.values[shown] / (home.limits[shown] ?? home.values[shown]), ceiling = home.limits[shown] !== undefined
