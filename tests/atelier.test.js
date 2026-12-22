@@ -18,6 +18,8 @@ import { byFamily, rows } from '../examples/studio/rank.js'
 import { remember } from '../examples/studio/results.js'
 import { annual } from '../examples/studio/energy.js'
 import { balance } from '../examples/studio/flow.js'
+import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.js'
+import { lineName, pathNames, tally } from '../examples/studio/budget.js'
 import { jumps, partsOf } from '../examples/studio/stage.js'
 import { byMonth, reading } from '../examples/studio/band.js'
 import { palette } from '../examples/studio/color.js'
@@ -241,6 +243,49 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(f.sources.grid + f.sources.sun + f.sources.gas + f.sources.wood).toBeCloseTo(total(Object.values(f.used)), 3)
     expect(f.air + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
     expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
+  })
+
+  for (const [name, patch] of Object.entries({
+    'the example house': {}, 'pellets': { system: 'pellet' }, 'gas': { system: 'gas-water' }, 'solar panels': { system: 'floor-pv' },
+    'active cooling at Marseille, +4 °C': { system: 'floor-cooling', zone: 'H3', future: '4c' }, 'an L-shaped house': { example: 'drawing', system: 'electric' }, 'a pitched house': { example: 'pitched', system: 'electric' },
+    'a shell with a filing': { example: 'shell', filing: '2026-07-01' }
+  })) it('the accounts under it add up too: ' + name, { timeout: 60000 }, async () => {
+    const run = await yearOf(patch), { report } = run, { values, limits } = figuresOf(report), { need } = run.curves
+    const points = bbioAccount(run)
+    expect(points.total).toBeCloseTo(values.bbio, 9)
+    expect(bbioAccount(run, { months: everyMonth }).total).toBeCloseTo(values.bbio, 6)
+    expect(bbioAccount(run, { from: 0, to: 8760 }).total).toBeCloseTo(values.bbio, 2)
+    // Every month of the heat balance comes to zero, under the names of the picture.
+    for (const month of everyMonth) expect(Math.abs(total(tally(report.heatBudget, [month]).map(path => path.value)))).toBeLessThan(0.01)
+    expect(tally(report.heatBudget, everyMonth).every(path => pathNames(false)[path.id])).toBe(true)
+    expect(report.heatBudget.lines.map(line => lineName(line) ?? '').filter(text => /undefined|bay-loss|gain-/.test(text))).toEqual([])
+    // Two lines are no path of heat: the residual, and the electricity of the lighting, whose heat is in the internal gains.
+    const followed = new Set(tally(report.heatBudget, everyMonth).flatMap(path => path.lines))
+    expect(new Set(report.heatBudget.lines.filter(line => !followed.has(line)).map(line => line.component))).toEqual(new Set(['balance-residual', 'lighting']))
+    // Each of the three temperatures closes its own balance, at every kind of hour.
+    for (let hour = 7; hour < 8760; hour += 97) {
+      const { rows: flows, sums } = nodeAccount(run, hour), size = Math.max(...Object.values(flows).flat().map(Math.abs))
+      for (const sum of sums) expect(Math.abs(sum)).toBeLessThan(Math.max(0.5, 1e-3 * size))
+    }
+    // The need of an hour is the gap of temperature it is written from.
+    for (let hour = 0; hour < 8760; hour++) {
+      if (need.heating[hour] > 0) expect(need.alone[hour]).toBeLessThan(need.heatTo[hour])
+      if (need.cooling[hour] > 0) expect(need.alone[hour]).toBeGreaterThan(need.coolTo[hour])
+    }
+    const ceilings = run.shell ? ['bbio'] : ['bbio', 'cep', 'cepNr']
+    for (const key of ceilings) { const { base, parts, value } = ceilingOf(report, key); expect(base * (1 + total(parts.map(part => part.share)))).toBeCloseTo(value, 9); expect(value).toBeCloseTo(limits[key], 6) }
+    if (run.shell) return
+    const bought = cepAccount(run), hourly = cepAccount(run, { from: 0, to: 8760 }), allowance = bought.rows.find(row => row.id === 'allowance')
+    expect([bought.total, bought.nr]).toEqual([expect.closeTo(values.cep, 6), expect.closeTo(values.cepNr, 6)])
+    // The kWh of the first column are bought, the allowance is not.
+    expect(bought.kwh).toBeCloseTo(report.finalEnergy.value, 3)
+    expect(hourly.kwh).toBeCloseTo(bought.kwh, 0)
+    expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
+    expect(bought.apart).toBe(patch.system === 'pellet')
+    const hot = dhAccount(run)
+    expect(total(hot.rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
+    expect(hot.hours).toBe(run.curves.summer.excess.filter(value => value > 0).length)
+    expect(total(dhAccount(run, Array.from({ length: 365 }, (_, day) => day)).rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
   })
 
   it('explains an experiment from its two years, with figures and in both languages', { timeout: 120000 }, async () => {

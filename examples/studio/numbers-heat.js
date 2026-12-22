@@ -1,0 +1,80 @@
+// The calculation behind the pictures of DH.
+import { h } from './dom.js'
+import { L, n, fixed, signed, p, stamp, monthNames, dayLabel } from './i18n.js'
+import { go, state } from './store.js'
+import { dhAccount } from './accounts.js'
+import { computed, figuresOf } from './figures.js'
+import { annex } from './glossary.js'
+import { legal, windowOf } from './tools.js'
+import { fold, label, page, quietRow, roomRow, rounded, row, table, totalRow, unit } from './ledger.js'
+import { fullRecord } from './numbers-record.js'
+
+const toPicture = (text, view) => h('button.link', { type: 'button', onclick: () => { go({ layer: '', ...view }); document.getElementById('stage').scrollIntoView() } }, text)
+const upper = text => text[0].toUpperCase() + text.slice(1)
+
+/** Hours, mean excess, degree-hours: by month, or by day when `days` are given. */
+function hours(run, before, days, words) {
+  const now = dhAccount(run, days), old = before && dhAccount(before, days), ids = [...new Set([...now.rows, ...old?.rows ?? []].map(item => item.id))].sort((a, b) => a - b)
+  const line = (cells, was, value, last) => [...cells, ...old ? [[fixed(was, 1), '.op']] : [], [fixed(value, 1), '.res'], ...old ? [signed(value - was, 1)] : [], [last, '.hideS']]
+  const mean = item => item?.hours ? '× ' + fixed(item.degreeHours / item.hours) : ''
+  const head = [words.first, [L('heures trop chaudes', 'hours too hot'), '.wrap'], [L('dépassement moyen, °C', 'mean excess, °C'), '.wrap'], old && [L('°C·h avant', '°C·h before'), '.wrap'], '°C·h', old && L('écart', 'change'), [L('pire heure', 'worst hour'), '.hideS']].filter(Boolean)
+  const lines = ids.map(id => { const item = now.rows.find(other => other.id === id), was = old?.rows.find(other => other.id === id)?.degreeHours ?? 0
+    return row(line([words.name(id), n(item?.hours ?? 0, 0), [mean(item), '.op']], was, item?.degreeHours ?? 0, item?.worst === undefined ? '' : toPicture(stamp(item.worst), { fig: 'dh', near: 2, hour: item.worst }))) })
+  return table(words.caption, head, [lines.length ? lines : row(line([L('Aucune heure ne dépasse la limite', 'No hour goes above the limit'), '0', ''], 0, 0, '')),
+    totalRow(line([words.total, n(now.hours, 0), [mean({ hours: now.hours, degreeHours: now.total }), '.op']], old?.total, now.total, '')), days ? quietRow(line([L('sur l’année entière', 'over the whole year'), '', ''], old?.year, now.year, '')) : null], { source: words.source })
+}
+
+function ceiling(run) {
+  const { report } = run, { values, limits, over } = figuresOf(report), kind = computed(report.limits?.dh) ? /CATEGORY_(\d)/.exec(report.limits.dh.value.row)?.[1] : undefined
+  if (limits.dh === undefined) return h('div', h('h3', L('Son plafond', 'Its ceiling')), p('Il ne se calcule pas pour cette déclaration.', 'It cannot be calculated for this declaration.'))
+  return table(L('Face au plafond', 'Against the ceiling'), null, [row([label(L('Plafond (DH max)', 'Ceiling (DH max)'), { note: kind && L('logement de catégorie ' + kind, 'category ' + kind + ' dwelling') }), [fixed(limits.dh, 1), '.res']]),
+    row([L('Cette maison', 'This house'), ['− ' + fixed(values.dh, 1), '.res']]), roomRow(limits.dh - values.dh, over.dh, 1)])
+}
+/** What the discomfort adds to Cep: an allowance where there is no air conditioner, nothing where there is one. */
+function allowance(run) {
+  const { report } = run, item = report.cep?.detail?.coolingForfait
+  if (!computed(report.cep) || !item) return null
+  if ('status' in item) return h('div', h('h3', L('Et le Cep ?', 'And Cep?')), p('Cette maison est climatisée : son froid est compté dans le Cep d’après ce que consomme l’appareil, sans forfait. Le DH, lui, se calcule climatiseur éteint.', 'This house has air conditioning: its cooling is counted in Cep from what the unit uses, with no allowance. DH is calculated with the unit off.'))
+  const { cappedGroupDh: dh, rawGroupDh: raw, lowerThreshold: from, upperThreshold: most, primaryCoefficientPerDh: each, climateAltitudeModulation: place } = item, points = item.finalKwhPerM2 * report.cep.detail.byCarrier.electricity.factor
+  const title = L('Ce que le DH ajoute au Cep', 'What DH adds to Cep')
+  if (!(item.finalKwhPerM2 > 0)) return h('div', h('h3', title), p(`Rien : le DH ne dépasse pas ${n(from, 0)}.`, `Nothing: DH does not exceed ${n(from, 0)}.`))
+  return table(title, null, [row([label(L(`Au-dessus de ${n(from, 0)} °C·h`, `Above ${n(from, 0)} °C·h`), { note: raw > dh && L(`compté jusqu’à ${n(most, 0)}`, `counted up to ${n(most, 0)}`) }), [`${n(dh, 1)} − ${n(from, 0)}`, '.op'], [fixed(dh - from, 1), '.res']]),
+    Math.abs(place - 1) > 1e-9 ? row([L('Lieu et altitude', 'Place and altitude'), ['× ' + fixed(place), '.op'], '']) : null,
+    totalRow([L('Forfait de froid', 'Cooling allowance'), ['× ' + n(each, 3), '.op'], [[fixed(points), unit('kWhep/m²')], '.res']])], { source: annex(1385, L('éq. 2494', 'Eq. 2494')) })
+}
+const basisNote = report => { const basis = report.dh.detail.calculationBasis; return basis?.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' ? L(' Profil de comparaison Th-D · ', ' Th-D comparison profile · ') + basis.profile + '.' : '' }
+
+export function yearOfHeat(run, before) {
+  const { report } = run, d = report.dh.detail, names = monthNames(), spells = report.months.filter(month => month.dh > 0 && month.comfort?.longestEpisode)
+  const source = L(`Dont ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h à 1 °C ou plus au-dessus de la limite, et ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h à 2 °C ou plus. Annexe III §13.5.2 et §13.5.3.7–8. `, `Of which ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h at 1 °C or more above the limit, and ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h at 2 °C or more. Annexe III §13.5.2 and §13.5.3.7–8. `) + rounded() + basisNote(report)
+  return page(L('Le DH compte les heures trop chaudes, chacune pour le nombre de degrés qu’elle a de trop.', 'DH counts the hours that are too hot, each for the degrees it has in excess.'), '',
+    [hours(run, before, undefined, { caption: L('Des heures trop chaudes au DH', 'From the hours too hot to DH'), first: L('Mois', 'Month'), name: month => upper(names[month]), total: 'DH', source }), h('div.stack', ceiling(run), allowance(run))],
+    [spells.length ? fold('spells', L('La plus longue séquence de chaque mois', 'The longest spell of each month'), L('combien d’heures de suite, et ce qu’elles ajoutent', 'how many hours in a row, and what they add'), () => table(undefined, undefined, spells.map(({ month, comfort: { longestEpisode: spell } }) =>
+      row([upper(names[month - 1]), toPicture(stamp(spell.firstHour), { fig: 'dh', near: 1, hour: spell.firstHour }), n(spell.lastHour - spell.firstHour + 1, 0) + L(' h de suite', ' h in a row'), [fixed(spell.degreeHours, 1) + ' °C·h', '.res']])), { cls: 'narrow' })) : null,
+    fold('weather', L('Pourquoi pas la même météo que le Bbio ?', 'Why not the same weather as Bbio?'), '', () => p('Le DH se calcule sur une année qui contient une canicule, le Bbio sur une année sans. Une même date n’a donc pas forcément les mêmes températures dans les deux images.', 'DH is calculated on a year that contains a heatwave, Bbio on a year without one. The same date therefore does not always have the same temperatures in both pictures.'))])
+}
+export function threeDaysOfHeat(run, before) {
+  const [first] = windowOf(state.hour), days = [first, first + 1, first + 2], { total, year } = dhAccount(run, days)
+  return page(year > 0 ? L(`Ces trois jours font **${n(100 * total / year, 1)} %** du DH de l’année.`, `These three days make **${n(100 * total / year, 1)}%** of the year’s DH.`) : L('Aucune heure de l’année ne dépasse la limite : le DH est nul.', 'No hour of the year goes above the limit: DH is zero.'), 'one',
+    [hours(run, before, days, { caption: L('Des heures trop chaudes au DH', 'From the hours too hot to DH'), first: L('Jour', 'Day'), name: dayLabel, total: L('Ces trois jours', 'These three days'), source: L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + basisNote(run.report) })])
+}
+
+export function hourOfHeat(run, before, hour, record) {
+  const v = key => run.curves.summer[key][hour], felt = v('felt'), limit = v('limit'), counted = v('counted') > 0, gap = felt - limit, mean = (v('air') + v('walls')) / 2, plain = Math.abs(mean - felt) < 0.005, was = before?.curves.summer.excess[hour], year = run.report.dh.value
+  const clock = legal(hour)[1], day = clock >= 7 && clock <= 22, adaptive = 0.33 * v('rolling') + 20.8, fans = limit - v('rawLimit'), degrees = value => [[fixed(value), unit('°C')], '.res'], c = record?.comfort
+  const why = counted ? L('logement occupé, saison chaude', 'dwelling occupied, warm season') : !c ? L('logement supposé vide, ou hors saison', 'dwelling assumed empty, or out of season') : !c.adaptiveComfortPeriod ? L('hors de la saison chaude', 'outside the warm season') : L('logement supposé vide', 'dwelling assumed empty')
+  const sum = `(${fixed(v('air'))} + ${fixed(v('walls'))}) ÷ 2`
+  return page(L('L’heure ajoute l’écart entre la température ressentie et la limite.', 'The hour adds the gap between the felt temperature and the limit.'), 'even', [
+    table(L('De la température ressentie au DH', 'From the felt temperature to DH'), null, [
+      row([label(L('Température ressentie', 'Felt temperature'), { op: plain ? sum : undefined, note: plain ? L('moyenne de l’air et des parois', 'mean of the air and the walls') : L('air et parois, avec les corrections de la méthode', 'air and walls, with the corrections of the method') }), [plain ? sum : '', '.op'], degrees(felt)]),
+      row([L('Limite à cette heure', 'Limit at this hour'), '', [['− ' + fixed(limit), unit('°C')], '.res']]),
+      row([gap > 0 ? L('Degrés de trop', 'Degrees in excess') : L('Sous la limite : rien de trop', 'Below the limit: nothing in excess'), '', degrees(Math.max(0, gap))]),
+      row([label(counted ? L('L’heure compte', 'The hour counts') : L('L’heure ne compte pas', 'The hour does not count'), { note: why }), '', [[counted ? '× 1' : '× 0', unit('h')], '.res']]),
+      totalRow([L('Cette heure', 'This hour'), '', [[fixed(v('excess')), unit('°C·h')], '.res']]), before ? quietRow([L('avant le changement', 'before the change'), '', fixed(was)]) : null, quietRow([L('sur l’année entière', 'over the whole year'), '', fixed(year, 1)])],
+    { cls: 'steps', source: L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() }),
+    table(L('D’où vient la limite', 'Where the limit comes from'), null, [row([L('Dehors, moyenne des jours précédents', 'Outside, mean of the previous days'), degrees(v('rolling'))]),
+      row([`${fixed(0.33)} × ${fixed(v('rolling'))} + ${n(20.8, 1)}`, degrees(adaptive)]),
+      row([label(day ? L('De 7 h à 23 h, entre 26 et 28 °C', 'From 07:00 to 23:00, between 26 and 28 °C') : L('La nuit, toujours 26 °C', 'At night, always 26 °C'), { note: day ? L('la nuit, toujours 26 °C', 'at night, always 26 °C') : L('de 7 h à 23 h, entre 26 et 28 °C', 'from 07:00 to 23:00, between 26 and 28 °C') }), degrees(v('rawLimit'))]),
+      Math.abs(fans) > 0.005 ? row([L('Avec les brasseurs d’air', 'With the ceiling fans'), [[fixed(fans, 2, true), unit('°C')], '.res']]) : null, totalRow([L('Limite retenue', 'Limit used'), degrees(limit)])], { source: L('Annexe III §13.5.3.3', 'Annexe III §13.5.3.3') })],
+  [fullRecord(hour, c && { ...c, ...record.discomfort ? { explanation: record.discomfort } : {} }, 'Th-D')])
+}

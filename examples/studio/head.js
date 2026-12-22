@@ -67,7 +67,7 @@ function differences(before, after) {
   const losses = paths => paths.reduce((total, key) => total + old[key] - now[key], 0)
   return [summary.length ? h('b.lead', summary.join(' · ')) : null, line(L('Chauffage', 'Heating'), heating), line(L('Froid', 'Cooling'), b.coolingNeeds - a.coolingNeeds),
       line(L('Éclairage', 'Lighting'), b.lightingNeeds - a.lightingNeeds),
-      line(L('Soleil par les baies', 'Sun through windows'), now.sun - old.sun, ' kWh'),
+      line(L('Soleil par les fenêtres', 'Sun through the windows'), now.sun - old.sun, ' kWh'),
       line(L('Pertes par transmission', 'Transmission losses'), losses(['walls', 'roof', 'floor', 'windows', 'bridges']), ' kWh'),
       h('button.link', { type: 'button', onclick: () => go({ fig: 'bbio', near: 0, period: 'year' }) }, L('Voir le bilan', 'See heat balance'))]
 }

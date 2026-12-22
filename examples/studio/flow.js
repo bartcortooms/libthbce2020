@@ -3,7 +3,7 @@
 import { inspectDrawing } from '../../dist/index.js'
 import { h, s, tooltip } from './dom.js'
 import { L, n, signed } from './i18n.js'
-import { tally, over, periods } from './budget.js'
+import { tally, over, pathNames, periods } from './budget.js'
 import { drawHouse, measure } from './house3d.js'
 import { massing } from './model.js'
 import { heat, css, palette } from './color.js'
@@ -11,22 +11,11 @@ import { animate, ease, spread, text } from './tools.js'
 
 const order = { left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'], right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'sun', 'internal', 'storage', 'cooling'] }
 const tones = { sun: 'flow-sun', opaque: 'flow-opaque', internal: 'flow-people', storage: 'flow-mass', heating: 'heating', cooling: 'cooling' }
-const pathNames = (short, open) => ({
-  sun: L('Soleil par les fenêtres', 'Sun through the windows'), opaque: L('Soleil sur murs et toit', 'Sun on walls and roof'), internal: L('Occupants et appareils', 'People and appliances'),
-  heating: L('Chauffage nécessaire', 'Heating needed'), cooling: L('Froid nécessaire', 'Cooling needed'), storage: L('Masse de la maison', 'Mass of the house'),
-  air: open ? L('Air et fenêtres ouvertes', 'Air and open windows') : L('Air renouvelé', 'Air renewal'), walls: L('Murs', 'Walls'), roof: L('Toit ou plafond', 'Roof or ceiling'), floor: L('Sol', 'Floor'),
-  windows: L('Fenêtres', 'Windows'), bridges: L('Jonctions (ponts thermiques)', 'Junctions (thermal bridges)'),
-  ...short ? { sun: L('Soleil', 'Sun'), opaque: L('Sur murs', 'On walls'), internal: L('Occupants', 'People'), heating: L('Chauffage', 'Heating'), cooling: L('Froid', 'Cooling'), air: L('Air', 'Air'), roof: L('Toit', 'Roof'), storage: L('Masse', 'Mass'), bridges: L('Jonctions', 'Joints') } : {}
-})
 /** The setting behind a part of the picture. */
 const settings = { walls: 'wall', roof: 'roof', windows: 'glass', air: 'q4', sun: 'bay', cooling: 'open', storage: 'inertia' }
 
-/** Signed kWh by path for a set of months. The radiation lost through the windows is counted with them. */
-export function balance(run, months) {
-  const out = {}
-  for (const { id, value } of tally(run.report.heatBudget, months)) { const key = id === 'bays' ? 'windows' : id; out[key] = (out[key] ?? 0) + value }
-  return out
-}
+/** Signed kWh by path for a set of months. */
+export const balance = (run, months) => Object.fromEntries(tally(run.report.heatBudget, months).map(({ id, value }) => [id, value]))
 
 const plans = new WeakMap()
 /** Areas and budget lines behind each part of the drawing. Undefined when the declaration has no plan to draw. */
@@ -90,7 +79,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
     drawing = drawHouse(plan.shape, { azimuth, label: L('La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.', 'The house. Left and right arrows turn it, Enter on a part changes it.'),
       paint(id) {
         const value = dens[sourceOf(dens, id)]
-        return { label: pathNames()[partOf(id)] + (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')), colour: value === undefined ? palette.raised : css(heat(0.06 + 0.8 * Math.max(0, value) / densMax)), selected: false }
+        return { label: pathNames(false, false)[partOf(id)] + (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')), colour: value === undefined ? palette.raised : css(heat(0.06 + 0.8 * Math.max(0, value) / densMax)), selected: false }
       },
       onHover(id, event) {
         if (!id) { light(); return tooltip(event) }
@@ -98,7 +87,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
         light(part)
         const area = plan.parts[source]?.area, key = settings[part]
         const u = ['wall', 'glass', 'roof'].includes(key) && canPick(key) ? run.inputs[key] : undefined
-        tooltip(event, h('div', h('b', pathNames()[part]),
+        tooltip(event, h('div', h('b', pathNames(false, false)[part]),
           area ? h('div', n(area, 2) + ' m²', u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)') : null, value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
           source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null, canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null))
       },
