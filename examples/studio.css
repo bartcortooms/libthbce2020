@@ -505,6 +505,8 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 #foot { display: none; }
 
 @media (min-width: 1181px) and (max-width: 1400px) { .nrUnit { display: none; } }
+/* One height whatever they hold, so that the picture under them keeps its place. */
+@media (min-width: 1181px) { .verdictLine { min-height: 29px; } .tab { min-height: 82px; } }
 @media (min-width: 1181px) { .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tab.what .standing { white-space: normal; } }
 @media (min-width: 1181px) and (max-width: 1400px) {
   .whatIf .q:nth-of-type(3), .asked h2 .unit { display: none; } .asked { min-height: 138px; }
@@ -538,7 +540,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .verdictLine { flex-wrap: wrap; }
   .pop > .readings { position: static; width: auto; max-width: none; flex-flow: row wrap; border: 0; box-shadow: none; background: none; padding: 5px 0; }
   /* While a setting is chosen the house stays whole above the choices: its title and tools step aside. */
-  [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
+  [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .whatIf, [data-sheet="house"] .asked, [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
   [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); }
   .bandHead { border-top: 1px solid var(--rule); margin: 8px -14px 5px; padding: 8px 14px 0; }
   .strip { position: sticky; bottom: 56px; z-index: 5; background: var(--paper); margin: 0 -14px; padding: 5px 14px 2px; border-top: 1px solid var(--rule); }
