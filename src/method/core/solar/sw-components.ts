@@ -95,7 +95,11 @@ function requireUnitInterval(value: number, field: string, context: string): num
 }
 
 export function validateSwComponents(components: SwComponents, context: string): SwComponents {
-  const sourceContext = requireContext(context);
+  return checkComponents(components, requireContext(context));
+}
+
+/** For a context that is already checked. Reading an assembled context here would build its text at every hour. */
+function checkComponents(components: SwComponents, sourceContext: string): SwComponents {
   const validated = {
     sw1: requireUnitInterval(components.sw1, 'Sw1', sourceContext),
     sw2: requireUnitInterval(components.sw2, 'Sw2', sourceContext),
@@ -132,7 +136,7 @@ export function requireBbioSwComponents(
         'Sw1/Sw2/Sw3; an e-condition or global Sw value cannot supply them.'
     );
   }
-  return validateSwComponents(datasets.c, `${sourceContext} [condition c]`);
+  return checkComponents(datasets.c, `${sourceContext} [condition c]`);
 }
 
 /** Annexe III §5.10.3.7 Eq.224: Th-D selects e in every hour, not only summer. */
@@ -145,7 +149,7 @@ export function requireDhSwComponents(
     throw new SwComponentInputError('MISSING_E_COMPONENTS',
       `${sourceContext}: Th-D requires explicit assembled e-condition Sw1/Sw2/Sw3; c components or a global Sw cannot supply them.`);
   }
-  return validateSwComponents(datasets.e, `${sourceContext} [condition e]`);
+  return checkComponents(datasets.e, `${sourceContext} [condition e]`);
 }
 
 export function requireExteriorAirBaySolarProperties(
@@ -220,7 +224,7 @@ export function computeUnprotectedBbioSolarGains(
 ): UnprotectedBbioSolarGains {
   const sourceContext = requireContext(context);
   const baySolar = requireExteriorAirBaySolarProperties(input.baySolar, sourceContext);
-  const components = validateSwComponents(input.components, sourceContext);
+  const components = checkComponents(input.components, sourceContext);
 
   if (!Number.isFinite(input.area) || input.area <= 0) {
     throw new SwComponentInputError(
@@ -273,8 +277,8 @@ export function computeProtectedBbioSolarGains(
 ): UnprotectedBbioSolarGains {
   const sourceContext = requireContext(context);
   const baySolar = requireExteriorAirBaySolarProperties(input.baySolar, sourceContext);
-  const bare = validateSwComponents(input.bareComponents, `${sourceContext} bare components`);
-  const protectedComponents = validateSwComponents(
+  const bare = checkComponents(input.bareComponents, `${sourceContext} bare components`);
+  const protectedComponents = checkComponents(
     input.protectedComponents,
     `${sourceContext} protected components`
   );
@@ -356,7 +360,7 @@ export function deriveOpaqueDoorCComponents(
   }
   // Deduction from §3.1.2's component definitions and the scalar §3.2.7.2
   // result; §3.2.7.2 does not itself state this vector.
-  return validateSwComponents(
+  return checkComponents(
     { sw1: 0, sw2: (input.alpha * input.ud) / input.he, sw3: 0 },
     `${sourceContext} [opaque door condition c]`
   );

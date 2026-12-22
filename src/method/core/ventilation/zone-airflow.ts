@@ -29,7 +29,7 @@ import {
   calculateFixedExteriorInletCoefficient, validateGroupedFixedExteriorAirInlets,
 } from './fixed-exterior-inlet.js';
 import { type ExteriorAirInlets, type GroupedPressureRegulatingExteriorAirInlets,
-  calculateExteriorInletFlow, interpolateExteriorInletEndpoints, validateExteriorAirInlets,
+  evaluateExteriorInletFlow, interpolateExteriorInletEndpoints, validateExteriorAirInlets,
   validateGroupedPressureRegulatingExteriorAirInlets } from './exterior-inlet.js';
 import { conventionalSiteWe, CONVENTIONAL_SITE_WE_PROVENANCE } from '../climate/weather-humidity.js';
 import {
@@ -524,6 +524,8 @@ export function requireZoneMoistAir<Role extends HumidityAwareAirRole>(
 const GRAVITY = 9.81;
 /** 🔧 Single-group stopping tolerance. Section 5.6.3.5 specifies no numerical precision. */
 const SINGLE_GROUP_PRESSURE_PRECISION_PA = 1e-9;
+/** Far above the rounding of the balance, and a few bisections above the precision. */
+const ROOT_MARGIN_PA = 1e-8;
 /**
  * Sign of an exact sum of stored operands, only for Bbio inlet-only
  * uniqueness. Magnitude-ordered error-free additions retain
@@ -719,6 +721,33 @@ function requireUniqueRegulatingInletOnlyRoot(
       throw new Error(refusal);
     }
   }
+}
+
+/**
+ * Two pressures around the root of a decreasing balance, where it is strictly
+ * positive and strictly negative. Ridders' method approaches the root; both
+ * returned pressures are evaluated. Without a strict sign the given bracket is
+ * returned, so the caller evaluates every midpoint.
+ */
+function locateRoot(balance: (pibPa: number) => number, low: number, high: number): readonly [number, number] {
+  let a = low, b = high, fa = balance(a), fb = balance(b);
+  if (!(fa > 0 && fb < 0)) return [low, high];
+  let guess = Infinity;
+  for (let i = 0; i < 12 && b - a > ROOT_MARGIN_PA; i++) {
+    const middle = (a + b) / 2, fm = balance(middle);
+    if (fm === 0) return [low, high];
+    const next = middle + (middle - a) * fm / Math.sqrt(fm * fm - fa * fb);
+    if (fm > 0) { a = middle; fa = fm; } else { b = middle; fb = fm; }
+    if (Math.abs(next - guess) < ROOT_MARGIN_PA) {
+      // The estimate is still: the root lies between its two sides, if their signs confirm it.
+      const left = Math.max(a, next - ROOT_MARGIN_PA), right = Math.min(b, next + ROOT_MARGIN_PA);
+      if ((left === a || balance(left) > 0) && (right === b || balance(right) < 0)) return [left, right];
+    }
+    guess = next;
+    const fn = next > a && next < b ? balance(next) : 0;
+    if (fn > 0) { a = next; fa = fn; } else if (fn < 0) { b = next; fb = fn; }
+  }
+  return [a, b];
 }
 
 /**
@@ -1057,7 +1086,7 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
           if (ungroupedInlets === undefined) {
             throw new Error('Grouped fixed inlet evaluation is missing its prepared pressure law.');
           }
-          const volumeFlow = calculateExteriorInletFlow(ungroupedInlets, deltaPressurePa) / 4;
+          const volumeFlow = evaluateExteriorInletFlow(ungroupedInlets, deltaPressurePa) / 4;
           // Eq160's printed inequalities are missing; §5.6.1 and §§5.6.3.8–10
           // identify the exterior donor for inflow and the internal donor for outflow.
           const massFlow = (deltaPressurePa > 0 ? rhoExt : group.rhoInt) * volumeFlow / 3600;
@@ -1091,10 +1120,16 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
   // distinguish donors from receivers. A single group has no inter-group
   // transfer and uses the pressure tolerance below. No flow is clamped.
   const interGroupHall = prepared.length > 1;
+  // The bisection only consumes the sign of a monotone balance. Outside a
+  // narrow interval that already holds the root, the sign is known: the same
+  // midpoints are visited and the same pressure is returned, without their evaluation.
+  const [positiveUpTo, negativeFrom] = interGroupHall ? [low, high] : locateRoot(balance, low, high);
   for (let iteration = 0; iteration < 200 &&
       (interGroupHall || high - low > SINGLE_GROUP_PRESSURE_PRECISION_PA); iteration++) {
     const middle = (low + high) / 2;
     if (interGroupHall && (middle === low || middle === high)) break;
+    if (middle <= positiveUpTo) { low = middle; continue; }
+    if (middle >= negativeFrom) { high = middle; continue; }
     const residual = balance(middle);
     if (residual === 0) { low = middle; high = middle; break; }
     if (residual > 0) low = middle;
