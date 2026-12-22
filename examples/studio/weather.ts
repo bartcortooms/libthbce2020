@@ -3,17 +3,19 @@
 // years published by ADEME, Météo-France, CSTB and DHUP for the French reference warming levels.
 // Both are open data (Licence Ouverte 2.0) and neither is the conventional RE2020 weather, which
 // may not be redistributed. See examples/weather/README.md.
+import type { ClimateCsv } from '../../dist/index.js'
 import stations from '../weather/stations.ts'
 import future from '../weather/future.ts'
 import { withSun } from '../weather/sun.ts'
+import type { Future, Zone } from './types.ts'
 
-export const zones = Object.keys(stations)
+export const zones = Object.keys(stations) as Zone[]
 /** 'now' is the climate of 2000–2018; the others are warming levels for France since pre-industrial times. */
-export const climates = ['now', '2c', '27c', '4c']
+export const climates: Future[] = ['now', '2c', '27c', '4c']
 
 // Where each zone's reference station stands. The house is declared at the station so that the
 // weather, the sun and the regulatory modulations describe one place.
-const places = {
+const places: Record<Zone, [department: string, postalCode: string]> = {
   H1a: ['78', '78190'],
   H1b: ['54', '54270'],
   H1c: ['71', '71000'],
@@ -23,7 +25,7 @@ const places = {
   H2d: ['84', '84200'],
   H3: ['13', '13700']
 }
-const cities = {
+const cities: Record<Zone, string> = {
   H1a: 'Trappes',
   H1b: 'Nancy',
   H1c: 'Mâcon',
@@ -34,13 +36,14 @@ const cities = {
   H3: 'Marseille'
 }
 
-export const cityOf = zone => cities[zone]
-export const stationOf = zone => stations[zone]
+export const cityOf = (zone: Zone) => cities[zone]
+export const stationOf = (zone: Zone) => stations[zone]
 /** Mean and peak air temperature of a zone's years, in °C, as read from the files themselves. */
-export const figuresOf = (zone, climate = 'now') => (climate === 'now' ? stations[zone] : future[zone]?.[climate])
+export const figuresOf = (zone: Zone, climate: Future = 'now') =>
+  climate === 'now' ? stations[zone] : future[zone]?.[climate]
 
 /** The site of a zone's reference station, as a house declares it. */
-export function siteOfZone(zone) {
+export function siteOfZone(zone: Zone) {
   const station = stations[zone]
   if (!station) throw new RangeError('Unknown climate zone ' + zone)
   const [department, postalCode] = places[zone]
@@ -56,8 +59,8 @@ export function siteOfZone(zone) {
 }
 
 /** The summer-comfort year: the typical year with the hours of its heatwave put in. */
-export function withHeatwave(year, changedRows) {
-  const changed = new Map()
+export function withHeatwave(year: string, changedRows: string) {
+  const changed = new Map<string, string>()
   for (const line of changedRows.split('\n').slice(1)) if (line) changed.set(line.slice(0, line.indexOf(',')), line)
   return year
     .split('\n')
@@ -65,18 +68,22 @@ export function withHeatwave(year, changedRows) {
     .join('\n')
 }
 
-async function unpack(base64) {
+async function unpack(base64: string) {
   const bytes = Uint8Array.from(atob(base64), char => char.charCodeAt(0))
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 }
 
-const years = new Map()
+interface Years {
+  thBC: ClimateCsv
+  thD: ClimateCsv
+}
+const years = new Map<string, Promise<Years>>()
 /** Both raw CSV texts of a zone under a climate, as `loadClimate` takes them. */
-export function openYears(zone, climate = 'now') {
+export function openYears(zone: Zone, climate: Future = 'now'): Promise<Years> {
   const key = zone + '.' + climate
   if (!years.has(key)) {
     const opening = (async () => {
-      const packed = JSON.parse(document.getElementById('open-weather').textContent)[key]
+      const packed = JSON.parse(document.getElementById('open-weather')!.textContent)[key]
       if (!packed) throw new RangeError('No bundled weather for ' + key)
       const { station, latitude, longitude } = stations[zone]
       const [year, changed] = await Promise.all([unpack(packed.year), unpack(packed.summer)])
@@ -100,5 +107,5 @@ export function openYears(zone, climate = 'now') {
     // A failure is not kept, so the next house can try again.
     opening.catch(() => years.delete(key))
   }
-  return years.get(key)
+  return years.get(key)!
 }

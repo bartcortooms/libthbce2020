@@ -83,7 +83,7 @@ The Atelier is built on `libthbce2020`, a TypeScript library with no runtime dep
 
 ### Build it locally
 
-Use Node.js 22.13 or newer in a local checkout.
+Use Node.js 22.18 or newer in a local checkout.
 
 ```sh
 npm ci

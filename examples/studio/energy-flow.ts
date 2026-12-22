@@ -4,16 +4,39 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { spread, text } from './tools.ts'
+import type { Flows } from './energy.ts'
+import type { Colour } from './color.ts'
+import type { Carrier, EnergyRun, Use } from './types.ts'
 
-const inks = {
+/** Where the left column comes from: what is bought, the panels and the outside air. */
+type Source = Carrier | 'air'
+/** A band on its way to the machine that makes heat, straight to a use, or away to what Cep does not count. */
+type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string]
+interface Origin {
+  id: Source
+  value: number
+  parts: Part[]
+  /** Its place across the picture. */
+  c: number
+}
+type Outcome = 'rooms' | 'pipes' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
+interface EnergyView {
+  run: EnergyRun
+  flows: Flows
+  others?: Flows[]
+  before?: Flows | undefined
+  narrow: boolean
+}
+
+const inks: Record<Use, Colour> = {
   heating: 'use-heating',
   water: 'use-water',
   cooling: 'use-cooling',
   light: 'use-light',
   fans: 'use-fans'
 }
-const direct = ['cooling', 'light', 'fans']
-const sourceNames = narrow => ({
+const direct = ['cooling', 'light', 'fans'] as const
+const sourceNames = (narrow: boolean) => ({
   air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
   grid: narrow ? L('Réseau', 'Grid') : L('Électricité achetée', 'Electricity bought'),
   sun: narrow ? L('Panneaux', 'Panels') : L('Panneaux solaires', 'Solar panels'),
@@ -25,21 +48,30 @@ const sourceNames = narrow => ({
  * `flows` comes from annual() or hourly(). `others` share its scale, `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
  */
-export function energyPicture({ run, flows: f, others = [], before, narrow }) {
+export function energyPicture({ run, flows: f, others = [], before, narrow }: EnergyView) {
   const W = narrow ? 358 : 1100,
     H = narrow ? 374 : 340,
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
-    show = value => n(value / u, 0) + ' ' + unit
-  const surplus = x => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
-  const size = x => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
+    show = (value: number) => n(value / u, 0) + ' ' + unit
+  const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
+  const size = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
   const across = narrow ? W : H,
     k = (narrow ? 172 : 218) / Math.max(f.hourly ? 200 : 1, ...[f, ...others].map(size)),
     svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img' })
-  const pt = (a, c) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
+  const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
   const A = narrow ? { a: 58, m0: 172, m1: 216, b: 330 } : { a: 214, m0: 462, m1: 652, b: 862 },
     t = 9
-  const stream = (a0, c0, a1, c1, w, colour, name, value) => {
+  const stream = (
+    a0: number,
+    c0: number,
+    a1: number,
+    c1: number,
+    w: number,
+    colour: Colour,
+    name: string,
+    value: number
+  ) => {
     if (w < 0.2) return
     const m = (a0 + a1) / 2,
       node = s('path.thread', {
@@ -50,7 +82,7 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
     node.addEventListener('pointerleave', event => tooltip(event))
     svg.append(node)
   }
-  const block = (a, c, w, colour) =>
+  const block = (a: number, c: number, w: number, colour: Colour) =>
     svg.append(
       s('rect', {
         ...(narrow
@@ -64,14 +96,14 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
   // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
   const names = sourceNames(narrow),
     fed = useNames(),
-    sources = []
+    sources: Origin[] = []
   if (f.air >= u / 2)
     sources.push({
       id: 'air',
       value: f.air,
       parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air')]]
-    })
-  for (const carrier of ['gas', 'wood', 'sun', 'grid']) {
+    } as Origin)
+  for (const carrier of ['gas', 'wood', 'sun', 'grid'] as const) {
     const from = f.from[carrier],
       extra = carrier === 'sun' ? surplus(f) : 0,
       value = f.sources[carrier] + extra
@@ -80,21 +112,21 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
       id: carrier,
       value,
       parts: [
-        ...['heating', 'water'].map(use => [
+        ...(['heating', 'water'] as const).map((use): Part => [
           'machine',
           from[use],
           inks[use],
           names[carrier] + ' · ' + fed[use].toLowerCase()
         ]),
-        ...direct.map(use => [use, from[use], inks[use], names[carrier] + ' · ' + fed[use].toLowerCase()]),
+        ...direct.map((use): Part => [use, from[use], inks[use], names[carrier] + ' · ' + fed[use].toLowerCase()]),
         [
           'away',
           extra,
           'flow-sun',
           L('Électricité des panneaux non comptée dans le Cep', 'Electricity of the panels not counted in Cep')
         ]
-      ].filter(part => part[1] > 0)
-    })
+      ].filter(part => (part as Part)[1] > 0)
+    } as Origin)
   }
   const gap = narrow ? 12 : sources.length > 3 ? 14 : 26,
     wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
@@ -108,47 +140,49 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
   // Within one hour the tank and the pipes may keep heat for later, so an hour only shows where the heat is sent.
   const rooms = f.given - f.pipes,
     taps = f.water - f.tank
-  const outs = [
+  const outs = (
     [
-      'rooms',
-      f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chaleur dans les pièces', 'Heat in the rooms'),
-      L('Pièces', 'Rooms'),
-      rooms,
-      'made-heating'
-    ],
-    ['pipes', L('perdus en route', 'lost on the way'), '', f.pipes, 'made-pipes'],
-    [
-      'taps',
-      f.hourly
-        ? L('Envoyé à l’eau chaude', 'Sent to the hot water')
-        : L('Eau chaude aux robinets', 'Hot water at the taps'),
-      f.hourly ? L('Eau', 'Water') : L('Robinets', 'Taps'),
-      taps,
-      'made-water'
-    ],
-    [
-      'tank',
-      L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
-      L('Pertes', 'Losses'),
-      f.tank,
-      'made-lost'
-    ],
-    ['spent', L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit'), f.spent, 'void'],
-    ...direct.map(use => [
-      use,
-      use === 'cooling' ? L('Climatisation', 'Air conditioning') : fed[use],
-      { cooling: L('Clim', 'AC'), light: L('Lumière', 'Light'), fans: L('Ventil.', 'Fans') }[use],
-      f.used[use],
-      inks[use]
-    ]),
-    [
-      'away',
-      L('Autres appareils et réseau', 'Other appliances and grid'),
-      L('Ailleurs', 'Away'),
-      surplus(f),
-      'flow-sun'
-    ]
-  ]
+      [
+        'rooms',
+        f.hourly ? L('Envoyé au chauffage', 'Sent to the heating') : L('Chaleur dans les pièces', 'Heat in the rooms'),
+        L('Pièces', 'Rooms'),
+        rooms,
+        'made-heating'
+      ],
+      ['pipes', L('perdus en route', 'lost on the way'), '', f.pipes, 'made-pipes'],
+      [
+        'taps',
+        f.hourly
+          ? L('Envoyé à l’eau chaude', 'Sent to the hot water')
+          : L('Eau chaude aux robinets', 'Hot water at the taps'),
+        f.hourly ? L('Eau', 'Water') : L('Robinets', 'Taps'),
+        taps,
+        'made-water'
+      ],
+      [
+        'tank',
+        L('Perdu par le ballon et les tuyaux', 'Lost by the tank and pipes'),
+        L('Pertes', 'Losses'),
+        f.tank,
+        'made-lost'
+      ],
+      ['spent', L('Perdu par l’appareil', 'Lost by the appliance'), L('Appareil', 'Unit'), f.spent, 'void'],
+      ...direct.map(use => [
+        use,
+        use === 'cooling' ? L('Climatisation', 'Air conditioning') : fed[use],
+        { cooling: L('Clim', 'AC'), light: L('Lumière', 'Light'), fans: L('Ventil.', 'Fans') }[use],
+        f.used[use],
+        inks[use]
+      ]),
+      [
+        'away',
+        L('Autres appareils et réseau', 'Other appliances and grid'),
+        L('Ailleurs', 'Away'),
+        surplus(f),
+        'flow-sun'
+      ]
+    ] as [id: Outcome, name: string, short: string, value: number, colour: Colour][]
+  )
     .filter(([, , , value]) => value * k > (narrow ? 1 : 0.35))
     .map(([id, name, short, value, colour]) => ({
       id,
@@ -182,7 +216,7 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
     Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6))
   )
   let enter = machineAt + (thick - inside) / 2
-  const leave = Object.fromEntries(outs.map(item => [item.id, item.at - item.w / 2]))
+  const leave = Object.fromEntries(outs.map(item => [item.id, item.at - item.w / 2])) as Record<Part[0], number>
   for (const item of sources) {
     let from = item.c
     for (const [goal, value, colour, name] of item.parts) {
@@ -200,12 +234,12 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
       A.a,
       item.c,
       item.value * k,
-      { air: 'from-air', grid: 'from-grid', sun: 'from-sun', gas: 'from-gas', wood: 'from-wood' }[item.id]
+      ({ air: 'from-air', grid: 'from-grid', sun: 'from-sun', gas: 'from-gas', wood: 'from-wood' } as const)[item.id]
     )
   }
   let exit = machineAt + (thick - inside) / 2
   for (const item of outs)
-    if (!direct.includes(item.id) && item.id !== 'away') {
+    if (!(direct as readonly string[]).includes(item.id) && item.id !== 'away') {
       stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value)
       exit += item.w
     }
@@ -235,7 +269,15 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
     )
 
   // Names on both sides, kept apart.
-  const word = (x, y, name, value, change, anchor, faint) =>
+  const word = (
+    x: number,
+    y: number,
+    name: string,
+    value: string,
+    change: string,
+    anchor: 'start' | 'middle' | 'end',
+    faint?: boolean
+  ) =>
     svg.append(
       s(
         'g.name' + (faint ? '.faint' : ''),
@@ -248,11 +290,11 @@ export function energyPicture({ run, flows: f, others = [], before, narrow }) {
         )
       )
     )
-  const changed = (value, was) =>
+  const changed = (value: number, was: number | undefined) =>
     before && was !== undefined && Math.abs(value - was) / u >= 0.5
       ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0)
       : ''
-  const wasOf = id =>
+  const wasOf = (id: Source) =>
     id === 'air' ? before?.air : id === 'sun' ? before && before.sources.sun + surplus(before) : before?.sources[id]
   const tags = sources.map(item => ({ item, at: item.c + (item.value * k) / 2, room: narrow ? 92 : 36 }))
   spread(tags, 2, across - 2)

@@ -3,14 +3,14 @@
 // ("Données climatiques prospectives pour le bâtiment", Licence Ouverte 2.0) in a compact form.
 //   node examples/weather/import-future.mjs <folder holding tracc-2c.csv, tracc-2c-vague-de-chaleur.csv, …>
 // Download: https://data.ademe.fr/data-fair/api/v1/datasets/donnees-climatiques-prospectives-france-{2c|27c|4c}[-vague-de-chaleur]/raw
-// The two sun columns are left out: the page computes them (sun.js).
+// The two sun columns are left out: the page computes them (sun.ts).
 // Each zone and warming level becomes <zone>.<level>.csv.gz (the typical year) and
 // <zone>.<level>.summer.csv.gz (the hours where the year with a heatwave differs).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sun } from './sun.js'
+import { sun } from './sun.ts'
 
 const [from] = process.argv.slice(2)
 if (!from) throw new Error('Give the folder holding the six published files.')
@@ -95,5 +95,5 @@ for (const [level, file] of Object.entries(levels)) {
       cappedHours: { year: cappedYear, heatwave: cappedSummer } }
   }
 }
-writeFileSync(join(here, 'future.js'), '// Written by import-future.mjs. Do not edit.\nexport default ' + JSON.stringify(summary, null, 1) + '\n')
+writeFileSync(join(here, 'future.ts'), '// Written by import-future.mjs. Do not edit.\nexport default ' + JSON.stringify(summary, null, 1) + '\n')
 console.log(JSON.stringify(summary.H2b), JSON.stringify(summary.H2a))

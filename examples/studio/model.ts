@@ -19,8 +19,10 @@ import {
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
 import { rated, hygro, shuttered } from './typical.ts'
+import type { Declared, Example, Inputs, Site, System } from './types.ts'
+import type { BioclimaticDeclaration, Drawing, ExampleSystem, House } from '../../dist/index.js'
 
-export const defaults = Object.freeze({
+export const defaults: Readonly<Inputs> = Object.freeze({
   example: 'rectangle',
   system: 'typical',
   width: 10,
@@ -41,7 +43,7 @@ export const defaults = Object.freeze({
   json: ''
 })
 
-export const houses = () => [
+export const houses = (): [id: Example, name: string, note: string][] => [
   [
     'rectangle',
     L('Plain-pied rectangulaire', 'Single-storey rectangle'),
@@ -67,7 +69,7 @@ export const houses = () => [
 ]
 
 // The shutter's closed U-value follows its slider, so it is set in `declare`.
-const extra = {
+const extra: Partial<Record<System, () => House>> = {
   typical: () => hygro(rated(exampleHouse('air-water'))),
   hygro: () => hygro(exampleHouse('electric')),
   'variable-flow': exampleVariableFlow,
@@ -80,7 +82,7 @@ const extra = {
   'floor-cet': exampleFloorCet
 }
 
-export const systems = () => ({
+export const systems = (): Record<System, [name: string, note: string]> => ({
   typical: [
     L('Maison neuve courante', 'Typical new house'),
     L(
@@ -199,7 +201,7 @@ export const systems = () => ({
   ]
 })
 /** The packages by the energy that heats the rooms or the water, for the ranking: [id, name, packages]. */
-export const families = () => [
+export const families = (): [id: string, name: string, packages: System[]][] => [
   [
     'pump',
     L('Pompe à chaleur', 'Heat pump'),
@@ -209,21 +211,26 @@ export const families = () => [
   ['gas', L('Gaz', 'Gas'), ['gas', 'combi', 'gas-water']],
   ['wood', L('Bois', 'Wood'), ['logs', 'pellet']]
 ]
-const shutterSystems = ['shutters', 'typical']
-export const systemKeys = Object.keys(systems()).filter(key => exampleSystems.includes(key) || key in extra)
+const shutterSystems: System[] = ['shutters', 'typical']
+export const systemKeys = (Object.keys(systems()) as System[]).filter(
+  key => exampleSystems.includes(key as ExampleSystem) || key in extra
+)
 
-const drawings = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }
-export const isDrawn = example => example in drawings
-export const isSection = example => example === 'pitched' || example === 'attic'
+type Drawn = 'drawing' | 'pitched' | 'attic'
+const drawings: Record<Drawn, () => Drawing> = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }
+export const isDrawn = (example: Example): example is Drawn => example in drawings
+export const isSection = (example: Example) => example === 'pitched' || example === 'attic'
 
-function change(target, key, value, description) {
+/** `target` is any part of a declaration that names its source. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the parts have no type in common, and the library declares them read-only
+function change(target: any, key: string, value: number, description: string) {
   if (target[key] === value) return
   target[key] = value
   target.source += ' · Studio assumption for ' + description + ' = ' + value
 }
 
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
-export function declare(inputs) {
+export function declare(inputs: Inputs): Declared {
   const type = inputs.example
   if (type === 'custom') {
     const value = JSON.parse(inputs.json)
@@ -239,14 +246,16 @@ export function declare(inputs) {
     return value
   }
   const drawn = isDrawn(type)
-  let house =
+  // Changed in place below, across the four kinds of house: the library checks the result.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let house: any =
     type === 'shell'
       ? exampleShell()
       : drawn
         ? drawings[type]()
         : inputs.system in extra
-          ? extra[inputs.system]()
-          : exampleHouse(inputs.system)
+          ? extra[inputs.system]!()
+          : exampleHouse(inputs.system as ExampleSystem)
   if (type === 'rectangle' && inputs.system === 'typical') house = shuttered(house, inputs.protectedU)
   if (type === 'shell' && inputs.filing) {
     // Facts about the flat-roof teaching house only. Imported files own their filing.
@@ -282,14 +291,14 @@ export function declare(inputs) {
   if (drawn) {
     if (!isSection(type)) house.house.rotationClockwiseDegrees = inputs.turn
     const ground = isSection(type) ? house.house.levels[0].drawing : house.house
-    const bay = ground.bays.find(item => item.id === 'living')
+    const bay = ground.bays.find((item: { id: string }) => item.id === 'living')
     bay.widthM = inputs.bay / bay.heightM
   } else {
     const geometry = house.geometry
     geometry.depthM = (geometry.widthM * geometry.depthM) / inputs.width
     geometry.widthM = inputs.width
     for (const bridge of envelope.bridges.slice(0, 2)) bridge.lengthM = 2 * (inputs.width + geometry.depthM)
-    envelope.windows.find(window => window.facade === 'SOUTH').areaM2 = inputs.bay
+    envelope.windows.find((window: { facade: string }) => window.facade === 'SOUTH').areaM2 = inputs.bay
     // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
     // (observatory medians). The example's side windows and slab insulation are set accordingly.
     // The large bay slides. The other windows are casements, which open wider (Annexe III §5.13.3.2.4, Table 44: 40 % and 80 %).
@@ -306,7 +315,7 @@ export function declare(inputs) {
       ['NORTH', 2.5]
     ])
       Object.assign(
-        envelope.windows.find(window => window.facade === facade),
+        envelope.windows.find((window: { facade: string }) => window.facade === facade),
         { areaM2: area, typeId: 'casement' }
       )
     envelope.slab = {
@@ -320,18 +329,58 @@ export function declare(inputs) {
   return house
 }
 
+/** A point of the plan, or of the picture. */
+export type Point = readonly [number, number]
+/** A window or a door on an edge of the footprint, in metres. */
+export interface Bay {
+  index: number
+  edge: number
+  start: number
+  width: number
+  sill: number
+  height: number
+  areaM2: number
+}
+/** What a house looks like. With a `ridge` it has a gable; `attic` says that the space under it is not heated. */
+export interface Massing {
+  footprint: Point[]
+  faces: string[]
+  height: number
+  windows: Bay[]
+  rotation: number
+  /** The declaration does not say where the windows stand. */
+  schematic: boolean
+  ridge?: number
+  ridgeAxis?: 'x' | 'y'
+  attic?: boolean
+  floors?: number[]
+}
 const facades = ['SOUTH', 'EAST', 'NORTH', 'WEST']
 
+/** What every plan of the library draws of a storey, and of a house with several. */
+interface Storey {
+  exteriorVertices: { xM: number; yM: number }[]
+  faces: { id: string }[]
+  bays?: { faceId: string; startM: number; widthM: number; sillM: number; heightM: number }[]
+  exteriorHeightM: number
+  rotationClockwiseDegrees?: number
+}
+interface Plan extends Storey {
+  levels?: { drawing: Storey; elevationM: number }[]
+  roofProfile?: { exteriorEavesHeightM: number; exteriorRidgeHeightM: number }
+  ridgeAxis?: string
+  occupancy?: string
+}
 /**
  * A drawable massing in metres: footprint counter-clockwise from the south-west corner with y to the north,
  * openings positioned along the edges and an optional gable. Compact houses have no declared opening
  * positions, so their windows are centred and only their areas are exact.
  */
-export function massing(house) {
+export function massing(house: Declared): Massing | undefined {
   if (!house || typeof house !== 'object') return undefined
   try {
     if ('geometry' in house && house.geometry?.widthM) {
-      const { widthM: w, depthM: d, heightM: z } = house.geometry
+      const { widthM: w, depthM: d, heightM: z } = house.geometry as { widthM: number; depthM: number; heightM: number }
       const windows = (house.envelope?.windows ?? []).map((bay, index) => {
         const edge = facades.indexOf(bay.facade)
         const length = edge % 2 ? d : w
@@ -361,15 +410,16 @@ export function massing(house) {
         schematic: true
       }
     }
-    const plan = house.house
+    const plan = (house as Drawing).house as Plan | undefined
     if (!plan) return undefined
-    const levels = plan.levels?.map(level => ({ ...level.drawing, elevation: level.elevationM })) ?? [
-      { ...plan, elevation: 0 }
-    ]
+    const levels: (Storey & { elevation: number })[] = plan.levels?.map(level => ({
+      ...level.drawing,
+      elevation: level.elevationM
+    })) ?? [{ ...plan, elevation: 0 }]
     const ground = levels[0]
-    const footprint = ground.exteriorVertices.map(v => [v.xM, v.yM])
+    const footprint = ground.exteriorVertices.map((v): Point => [v.xM, v.yM])
     const faces = ground.faces.map(face => face.id)
-    const windows = []
+    const windows: Bay[] = []
     for (const level of levels)
       for (const bay of level.bays ?? []) {
         windows.push({
@@ -382,8 +432,8 @@ export function massing(house) {
           areaM2: bay.widthM * bay.heightM
         })
       }
-    const top = levels.at(-1)
-    const result = {
+    const top = levels.at(-1)!
+    const result: Massing = {
       footprint,
       faces,
       windows,
@@ -405,11 +455,13 @@ export function massing(house) {
 }
 
 /** The site of a compact declaration, or the location of an expanded envelope study. */
-export const siteOfDeclaration = house => house?.site ?? house?.building?.location
+export const siteOfDeclaration = (house: Declared) =>
+  (house as House)?.site ?? (house as BioclimaticDeclaration)?.building?.location
 /** True for an expanded envelope study, which has component lists in place of a drawable geometry. */
-export const isExpanded = house => Boolean(house?.building) && !house?.site
+export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
+  Boolean((house as BioclimaticDeclaration)?.building) && !(house as House)?.site
 
-export function siteText(site) {
+export function siteText(site: Site) {
   const zone = site.climateZone ?? site.zone
   return zone + ' · ' + site.altitude + ' m · ' + site.latitude + '°, ' + site.longitude + '°'
 }

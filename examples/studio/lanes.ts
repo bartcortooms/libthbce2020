@@ -4,27 +4,66 @@ import { L, n, stamp, dayLabel, months, monthStart } from './i18n.ts'
 import { linear, ticks, linePath } from './charts.ts'
 import { palette } from './color.ts'
 import { legal, rowOf, text } from './tools.ts'
+import type { HeatRun, SummerCurves } from './types.ts'
 
-const clockOf = clock => clock + L(' h', ':00')
-const ignoreTouch = act => event => {
+const clockOf = (clock: number) => clock + L(' h', ':00')
+const ignoreTouch = (act: (event: PointerEvent) => void) => (event: PointerEvent) => {
   if (event.pointerType !== 'touch') act(event)
 }
 
-/**
- * lanes: [{ title, unit, height, lines: [{ name, v, was, colour, width, dash }], fill: { a, b, colour, when }, stacks: [{ name, v, colour }], digits, zero }]
- * v and was are functions of the row of the year. `tip` names a line or a stack in the tooltip only.
- */
-export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }) {
+type AtHour = (row: number) => number
+/** A line, or a part of a stack. `v` and `was`, the house before, are read at a row of the year. */
+export interface LaneItem {
+  v: AtHour
+  was?: AtHour | false | undefined
+  colour: string
+  name?: string | undefined
+  /** A name for the tooltip only. */
+  tip?: string | undefined
+  width?: number
+  dash?: boolean
+}
+export interface Lane {
+  title: string
+  unit: string
+  height: number
+  lines?: LaneItem[]
+  stacks?: LaneItem[]
+  /** The height of the whole stack in the house before. */
+  wasTotal?: AtHour | undefined
+  /** Fills between two curves where `when` holds. */
+  fill?:
+    { a: AtHour; b: AtHour; when: (row: number) => unknown; colour: string | ((row: number) => string) } | undefined
+  digits?: number
+  /** The axis starts at zero. */
+  zero?: boolean
+  /** Hours that do not count are veiled: see `off` of the chart. */
+  off?: boolean
+  /** A sentence of the tooltip. */
+  note?: ((row: number) => string | undefined) | undefined
+}
+interface LanesView {
+  W: number
+  /** The first row, and how many. */
+  from: number
+  count: number
+  lanes: Lane[]
+  hour: number
+  onPick: (hour: number) => void
+  narrow: boolean
+  off?: ((row: number) => boolean) | undefined
+}
+export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }: LanesView) {
   const left = narrow ? 40 : 46,
     right = 8,
     titleRoom = narrow ? 34 : 21,
     gap = 10
   const H = lanes.reduce((acc, lane) => acc + lane.height + titleRoom + gap, 0) + 18
   const band = (W - left - right) / count,
-    x = i => left + band * (i + 0.5),
+    x = (i: number) => left + band * (i + 0.5),
     rows = Array.from({ length: count }, (_, i) => from + i)
-  const all = lane => [...(lane.lines ?? []), ...(lane.stacks ?? [])]
-  const range = item => {
+  const all = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])]
+  const range = (item: LaneItem) => {
     const list = rows.map(item.v)
     return n(Math.min(...list), 0) + '–' + n(Math.max(...list), 0)
   }
@@ -59,7 +98,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off })
       s('tspan.t', lane.title),
       lane.unit ? s('tspan.keyName', ' ' + lane.unit) : null
     )
-    const keys = [...lines, ...stacks]
+    const keys: (Omit<LaneItem, 'v'> & { block?: boolean })[] = [...lines, ...stacks]
       .filter(item => item.name)
       .map(item => ({ ...item, block: stacks.includes(item) }))
     if ((lane.wasTotal || lines.some(line => line.was)) && keys.length)
@@ -135,8 +174,8 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off })
           base += Math.max(0, value)
         }
         const was = lane.wasTotal?.(r)
-        if (was > 0)
-          svg.append(s('line.before', { x1: x(i) - band * 0.5, x2: x(i) + band * 0.5, y1: y(was), y2: y(was) }))
+        if (was! > 0)
+          svg.append(s('line.before', { x1: x(i) - band * 0.5, x2: x(i) + band * 0.5, y1: y(was!), y2: y(was!) }))
       })
     for (const line of lines) {
       if (line.was) svg.append(s('path.line.before', { d: linePath(rows.map(line.was), x, y) }))
@@ -169,7 +208,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off })
     i0 = hour - from
   svg.append(hover)
   if (i0 >= 0 && i0 < count) svg.append(s('line.cursor', { y1: titleRoom - 4, y2: foot - 8, x1: x(i0), x2: x(i0) }))
-  const at = event => {
+  const at = (event: MouseEvent) => {
     const box = svg.getBoundingClientRect()
     return Math.max(0, Math.min(count - 1, Math.floor((((event.clientX - box.left) / box.width) * W - left) / band)))
   }
@@ -217,7 +256,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off })
 }
 
 /** The days drawn: those in which DH counts hours, a little wider. */
-export function warmDays(...runs) {
+export function warmDays(...runs: (HeatRun | undefined)[]): [first: number, end: number] {
   let first = 365,
     last = 0
   for (const run of runs)
@@ -233,12 +272,21 @@ export function warmDays(...runs) {
 }
 
 /** Every day of the warm season: how hot it felt against the limit, and what each day adds to DH. */
-export function season({ W, H, run, before, hour, onPick, narrow }) {
+interface SeasonView {
+  W: number
+  H: number
+  run: HeatRun
+  before: HeatRun | undefined
+  hour: number | undefined
+  onPick: (hour: number) => void
+  narrow: boolean
+}
+export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) {
   const [first, last] = warmDays(run, before),
     count = last - first,
     left = narrow ? 30 : 46,
     right = 8
-  const daily = (item, key, sum) =>
+  const daily = (item: HeatRun, key: keyof SummerCurves, sum?: boolean) =>
     Array.from({ length: count }, (_, i) => {
       let out = sum ? 0 : -Infinity
       for (let c = 0; c < 24; c++) {
@@ -257,7 +305,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }) {
     low = H - 22,
     mid = low - (narrow ? 62 : 76)
   const band = (W - left - right) / count,
-    x = i => left + band * (i + 0.5)
+    x = (i: number) => left + band * (i + 0.5)
   const lo = Math.min(...felt, ...out, ...(was ?? [])) - 0.5,
     hi = Math.max(...felt, ...out, ...(was ?? [])) + 0.8,
     y = linear(lo, hi, mid - 14, top)
@@ -299,7 +347,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }) {
         })
       )
   })
-  const line = (values, colour, width, dash) =>
+  const line = (values: number[], colour: string, width: number, dash?: string) =>
     s('path.line', { d: linePath(values, x, y), stroke: colour, 'stroke-width': width, 'stroke-dasharray': dash })
   svg.append(line(out, palette.cooling, 1.3))
   if (was) svg.append(s('path.line.before', { d: linePath(was, x, y) }))
@@ -315,11 +363,13 @@ export function season({ W, H, run, before, hour, onPick, narrow }) {
           fill: palette.excess
         })
       )
-    if (dhWas?.[i] > 0)
-      svg.append(s('line.before', { x1: x(i) - band * 0.5, x2: x(i) + band * 0.5, y1: yd(dhWas[i]), y2: yd(dhWas[i]) }))
+    if ((dhWas?.[i] as number) > 0)
+      svg.append(
+        s('line.before', { x1: x(i) - band * 0.5, x2: x(i) + band * 0.5, y1: yd(dhWas![i]), y2: yd(dhWas![i]) })
+      )
   })
   svg.append(s('line.base', { x1: left, x2: W - right, y1: low, y2: low }))
-  const key = (colour, name, mark = '━ ', dx = narrow ? 8 : 12) => [
+  const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
     s('tspan.key', { fill: colour, dx }, mark),
     s('tspan.keyName', name)
   ]
@@ -382,7 +432,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }) {
     today = hour === undefined ? -1 : legal(hour)[0] - first
   svg.append(veil)
   if (today >= 0 && today < count) svg.append(s('line.cursor', { x1: x(today), x2: x(today), y1: top - 4, y2: low }))
-  const at = event => {
+  const at = (event: MouseEvent) => {
     const box = svg.getBoundingClientRect()
     return Math.max(0, Math.min(count - 1, Math.floor((((event.clientX - box.left) / box.width) * W - left) / band)))
   }
@@ -419,7 +469,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }) {
   })
   return {
     svg,
-    grow(day) {
+    grow(day: number) {
       const i = Math.max(0, Math.min(count, day - first))
       veil.setAttribute('x', left + band * i)
       veil.setAttribute('width', Math.max(0, W - left - band * i))

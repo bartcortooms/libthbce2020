@@ -7,9 +7,13 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "strict": false,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "types": []
   },
-  "include": ["studio.ts", "studio-worker.ts", "studio-worker-factory.ts", "studio"]
+  "include": ["*.ts", "studio", "weather"]
 }

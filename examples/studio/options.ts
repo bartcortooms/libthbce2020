@@ -5,9 +5,14 @@ import { steps, inertiaNames, relevant, kitName } from './changes.ts'
 import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { closedBehind } from './glazing.ts'
+import type { Example, Future, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
+import type { SteppedSetting } from './changes.ts'
 
 const U = ' W/(m²·K)'
-export const titles = inputs => ({
+/** The settings that have a line of their own beside the picture. The others are set with one of them. */
+export type Offered = Exclude<Setting, 'climate' | 'json' | 'side' | 'protectedU'>
+type Words = [words: string, value: string]
+export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   zone: L('Lieu', 'Place'),
   future: L('Climat', 'Climate'),
   example: L('Type de maison', 'Type of house'),
@@ -30,34 +35,37 @@ export const titles = inputs => ({
   filing: L('Date du permis', 'Permit date')
 })
 /** Beside the house, the heading of the group says what a word is about, so it can be shorter. */
-export const shorts = () => ({
+export const shorts = (): Partial<Record<Offered, string>> => ({
   open: L('Ouverture', 'Opening'),
   width: L('Largeur', 'Width'),
   system: L('Chauffage', 'Heating'),
   example: L('Type', 'Type'),
   turn: L('Rotation', 'Rotation')
 })
-export const groups = inputs =>
-  [
-    [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
-    [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia']],
-    [L('Forme et fenêtres', 'Shape and windows'), ['example', 'width', 'turn', 'bay', 'open']],
-    [L('Équipements', 'Equipment'), ['system']]
-  ]
-    .map(([title, keys]) => [
+export const groups = (inputs: Inputs) =>
+  (
+    [
+      [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
+      [L('Le bâti', 'The fabric'), ['wall', 'roof', 'glass', 'q4', 'inertia']],
+      [L('Forme et fenêtres', 'Shape and windows'), ['example', 'width', 'turn', 'bay', 'open']],
+      [L('Équipements', 'Equipment'), ['system']]
+    ] as [title: string, keys: Offered[]][]
+  )
+    .map(([title, keys]): [title: string, keys: Offered[]] => [
       title,
       keys.filter(key => relevant(key, inputs) && !(inputs.climate === 'csv' && key === 'future'))
     ])
     .filter(([, keys]) => keys.length)
 
 /** The settings that "what matters most" compares. Another type of house brings its own equipment, so it is not one change. */
-export const ranked = inputs =>
+export const ranked = (inputs: Inputs) =>
   groups(inputs)
     .flatMap(([, keys]) => keys)
     .filter(key => !['example', 'filing'].includes(key) && choices(key, inputs).length > 1)
 
-/** The exact values a setting accepts, as [input, min, max, step, unit, digits, label]. */
-export function exacts(key, inputs) {
+type Exact = [field: NumberSetting, min: number, max: number, step: number, unit: string, digits: number, label: string]
+/** The exact values a setting accepts. */
+export function exacts(key: Offered, inputs: Inputs): Exact[] {
   const bay = isSection(inputs.example) ? 10 : 16
   switch (key) {
     case 'wall':
@@ -78,7 +86,7 @@ export function exacts(key, inputs) {
       return [
         ['glass', 0.7, 3, 0.05, 'W/(m²·K)', 2, L('Uw de la fenêtre', 'Window Uw')],
         ...(relevant('protectedU', inputs)
-          ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')]]
+          ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')] satisfies Exact]
           : [])
       ]
     case 'q4':
@@ -99,18 +107,21 @@ export function exacts(key, inputs) {
   }
 }
 
-const opening = (open, side) =>
-  ({
-    '20-20': L('entrebâillées', 'tilted'),
-    '40-40': L('coulissantes', 'sliding'),
-    '40-80': L('coulissante, battantes', 'sliding, casements'),
-    '80-80': L('battantes', 'casements')
-  })[open + '-' + side]
+const opening = (open: number, side: number) =>
+  (
+    ({
+      '20-20': L('entrebâillées', 'tilted'),
+      '40-40': L('coulissantes', 'sliding'),
+      '40-80': L('coulissante, battantes', 'sliding, casements'),
+      '80-80': L('battantes', 'casements')
+    }) as Record<string, string>
+  )[open + '-' + side]
 
 /** One setting of a house in words, and the value behind them. */
-export function wordsFor(key, inputs) {
-  const value = inputs[key],
-    named = steps()[key]?.find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
+export function wordsFor(key: Offered, inputs: Inputs): Words {
+  const value = inputs[key] as never,
+    named =
+      steps()[key as SteppedSetting]?.find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
   switch (key) {
     case 'wall':
     case 'roof':
@@ -155,7 +166,7 @@ export function wordsFor(key, inputs) {
     case 'zone':
       return [cityOf(value), L('zone ', 'zone ') + value + ' · ' + stationOf(value).altitude + ' m']
     case 'future': {
-      const [name, when] = climateNames()[value].split(' · '),
+      const [name, when] = climateNames()[value as Future].split(' · '),
         figures = figuresOf(inputs.zone, value)
       return [
         name,
@@ -174,7 +185,7 @@ export function wordsFor(key, inputs) {
         value ? L('dans le sens horaire', 'clockwise') : L('le séjour regarde le sud', 'the living room faces south')
       ]
     case 'example': {
-      const [, name, note] = houses().find(([id]) => id === value)
+      const [, name, note] = houses().find(([id]) => id === value)!
       return [name, note]
     }
     case 'system':
@@ -190,7 +201,7 @@ export function wordsFor(key, inputs) {
 }
 
 /** The inputs that turn a house into another type of house, with equipment that type accepts. */
-function toExample(id, inputs) {
+function toExample(id: Example, inputs: Inputs): Patch {
   const from = inputs.example
   return {
     example: id,
@@ -198,7 +209,7 @@ function toExample(id, inputs) {
     ...(isDrawn(id) ? { system: 'electric' } : isDrawn(from) || from === 'custom' ? { system: defaults.system } : {})
   }
 }
-const patches = {
+const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   zone: () => zones.map(zone => ({ zone })),
   future: () => climates.map(future => ({ future })),
   system: () => systemKeys.map(system => ({ system })),
@@ -224,15 +235,23 @@ const patches = {
       .filter(([id]) => id !== 'custom')
       .map(([id]) => toExample(id, inputs))
 }
+/** `patch` turns the house into the one of this choice. `now` is the choice in use, `own` one that is not on the list. */
+export interface Choice {
+  id: string
+  patch: Patch
+  now: boolean
+  own?: boolean
+  words: Words
+}
 /** Every choice of a setting for this house. A value set by hand joins the list, so what is in use is always shown. */
-export function choices(key, inputs) {
+export function choices(key: Offered, inputs: Inputs): Choice[] {
   if (!patches[key]) return []
-  const list = patches[key](inputs).map(patch => {
+  const list: Choice[] = patches[key](inputs).map(patch => {
     const after = { ...inputs, ...patch },
       now =
         key === 'example'
           ? patch.example === inputs.example
-          : Object.keys(patch).every(name => patch[name] === inputs[name] || name === 'protectedU')
+          : (Object.keys(patch) as Setting[]).every(name => patch[name] === inputs[name] || name === 'protectedU')
     return {
       id: Object.values(patch)
         .slice(0, key === 'open' ? 2 : 1)
@@ -247,10 +266,10 @@ export function choices(key, inputs) {
   return list
 }
 
-const all = Object.keys(defaults).filter(key => key !== 'json')
-const fileName = file => (file ? [file.name, file.size, file.lastModified].join('/') : '')
+const all = (Object.keys(defaults) as Setting[]).filter(key => key !== 'json')
+const fileName = (file: File | undefined) => (file ? [file.name, file.size, file.lastModified].join('/') : '')
 /** A name for a house and its weather: what sets it apart from the example. Two houses with one name are one house. */
-export function signature(inputs, files = {}) {
+export function signature(inputs: Inputs, files: WeatherFiles = {}) {
   const own = all
     .filter(key => (key === 'example' || relevant(key, inputs)) && inputs[key] !== defaults[key])
     .map(key => key + '=' + inputs[key])

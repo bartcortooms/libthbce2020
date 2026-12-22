@@ -7,11 +7,14 @@ import { declare, defaults, isExpanded, siteOfDeclaration, siteText } from './mo
 import { exportNotes, openStudy, writeStudy } from './rsee.ts'
 import { plain } from './messages.ts'
 import { readStudy, readLink, linkOf, snapshot, shareable, maxBytes } from './studies.ts'
+import type { Study } from './studies.ts'
+import type { DesignInput, Report } from '../../dist/index.js'
+import type { Inputs, Site, WeatherFiles } from './types.ts'
 
 /** Where the page is published, for a link made from a copy on disk. */
 const online = 'https://bartcortooms.github.io/libthbce2020/'
 
-function restore(name, study, files = {}) {
+function restore(name: string, study: Study, files: { current?: WeatherFiles; reference?: WeatherFiles } = {}) {
   setLanguage(study.language)
   Object.assign(state, {
     fig: study.figure,
@@ -46,11 +49,11 @@ export function restoreFromLink() {
 }
 
 /** Recognises a file by what it holds, so that one button serves every kind. Returns a form when files are missing. */
-function openText(text, name) {
+function openText(text: string, name: string) {
   if (/^\uFEFF?\s*</.test(text)) {
     const json = openStudy(text)
     go({ fig: 'bbio', near: 0, panel: '', sheet: 'study' })
-    open(name, { ...defaults, example: 'custom', json })
+    open(name, { ...defaults, example: 'custom' as const, json })
     return
   }
   if (text.length > maxBytes) throw new Error(L('La taille maximale est de 2 Mio.', 'The size limit is 2 MiB.'))
@@ -70,29 +73,29 @@ function openText(text, name) {
     if (study.current.climate === 'csv' || study.reference?.climate === 'csv') return again(name, study)
     return restore(name, study)
   }
-  const inputs = { ...defaults, example: 'custom', json: text }
+  const inputs: Inputs = { ...defaults, example: 'custom', json: text }
   try {
     declare(inputs)
   } catch (error) {
-    throw new Error(plain(error.message), { cause: error })
+    throw new Error(plain((error as Error).message), { cause: error })
   }
   go({ sheet: '', panel: '', near: 0 })
   open(name, inputs)
 }
 
-const needsBoth = inputs => {
+const needsBoth = (inputs: Inputs) => {
   const house = declare(inputs)
-  return !(isShell(house) || isExpanded(house))
+  return !(isShell(house as DesignInput) || isExpanded(house))
 }
-const picker = (label, act, required) =>
+const picker = (label: string, act: (file: File | undefined) => void, required?: boolean) =>
   h(
     'label',
     label,
-    h('input', { type: 'file', required, accept: '.csv,text/csv', onchange: event => act(event.target.files[0]) })
+    h('input', { type: 'file', required, accept: '.csv,text/csv', onchange: event => act(event.target.files![0]) })
   )
 /** A saved study names no weather file: those it was calculated with are chosen again. */
-function again(name, study) {
-  const files = {}
+function again(name: string, study: Study) {
+  const files: { current?: WeatherFiles; reference?: WeatherFiles } = {}
   const form = h(
     'form.weatherForm',
     {
@@ -112,16 +115,16 @@ function again(name, study) {
   for (const [key, title] of [
     ['reference', L('Avant', 'Before')],
     ['current', L('Après', 'After')]
-  ]) {
+  ] as const) {
     const input = study[key]
     if (input?.climate !== 'csv') continue
     files[key] = {}
-    for (const mode of needsBoth(input) ? ['bc', 'd'] : ['bc'])
+    for (const mode of needsBoth(input) ? (['bc', 'd'] as const) : (['bc'] as const))
       form.append(
         picker(
           (study.reference ? title + ' · ' : '') + 'Th-' + mode.toUpperCase(),
           file => {
-            files[key][mode] = file
+            files[key]![mode] = file
           },
           true
         )
@@ -138,7 +141,7 @@ function weatherForm() {
     place = ''
   try {
     both = needsBoth(state.inputs)
-    const site = siteOfDeclaration(declare(state.inputs))
+    const site = siteOfDeclaration(declare(state.inputs)) as Site | undefined
     if (site?.zone) place = siteText(site)
   } catch {
     /* the page already says why this house is not calculated */
@@ -151,7 +154,7 @@ function weatherForm() {
   const ready = () => {
     button.disabled = !files.bc || (both && !files.d)
   }
-  const pick = (key, label) =>
+  const pick = (key: keyof WeatherFiles, label: string) =>
     h(
       'div',
       picker(label, file => {
@@ -189,29 +192,29 @@ function weatherForm() {
 export function filesSheet() {
   const status = h('p.status', { role: 'status' }),
     more = h('div'),
-    say = (text, bad) => {
+    say = (text: string, bad?: boolean) => {
       status.textContent = text
       status.classList.toggle('bad', Boolean(bad))
     }
-  const attempt = act => async () => {
+  const attempt = (act: () => unknown) => async () => {
     say('')
     try {
       await act()
     } catch (error) {
-      say(error.message, true)
+      say((error as Error).message, true)
     }
   }
-  const saved = act =>
+  const saved = (act: () => unknown) =>
     attempt(() => {
       act()
       say(L('Fichier préparé dans vos téléchargements.', 'File prepared in your downloads.'))
     })
   const showWeather = () => {
     more.replaceChildren(h('h3', L('Vos fichiers météo', 'Your weather files')), weatherForm())
-    more.querySelector('input').focus()
+    more.querySelector('input')!.focus()
   }
   const read = attempt(async () => {
-    const [file] = input.files
+    const [file] = input.files!
     if (!file) return
     more.replaceChildren()
     if (/\.csv$/i.test(file.name)) {
@@ -230,13 +233,13 @@ export function filesSheet() {
     say('')
     if (form) more.replaceChildren(form)
   })
-  const input = h('input#open-file', {
+  const input: HTMLInputElement = h('input#open-file', {
     type: 'file',
     class: 'unseen',
     accept: '.xml,.json,.csv,application/json,text/xml,text/csv',
     onchange: () => read()
   })
-  const zone = h(
+  const zone: HTMLElement = h(
     'div.drop',
     {
       ondragover: event => {
@@ -247,7 +250,7 @@ export function filesSheet() {
       ondrop: event => {
         event.preventDefault()
         zone.classList.remove('over')
-        input.files = event.dataTransfer.files
+        input.files = event.dataTransfer!.files
         read()
       }
     },
@@ -310,7 +313,7 @@ export function filesSheet() {
         : L('Lien copié.', 'Link copied.')
     )
   })
-  const row = (title, note, label, act, off) =>
+  const row = (title: string, note: string, label: string, act: () => unknown, off?: boolean) =>
     h(
       'li',
       h('div', h('b', title), h('small', note)),
@@ -332,7 +335,7 @@ export function filesSheet() {
           : L('ouvrez d’abord une image à « Une heure »', 'first open a picture at “One hour”'),
       save,
       saved(() =>
-        download('utc-hour-' + state.hour, { study: run.report.id, climate: run.report.climate, ...record() })
+        download('utc-hour-' + state.hour, { study: run!.report.id, climate: run!.report.climate, ...record() })
       ),
       !record()
     )
@@ -344,7 +347,7 @@ export function filesSheet() {
       download('atelier-rsee.xml', xml, 'application/xml')
       told.replaceChildren(...exportNotes(report))
     } catch (error) {
-      told.replaceChildren(h('p.bad', error.message))
+      told.replaceChildren(h('p.bad', (error as Error).message))
     }
   }
   let hourRow = hourLine()
@@ -413,12 +416,12 @@ export function filesSheet() {
         save,
         saved(() =>
           download('annual-study', {
-            house: run.house,
-            report: run.report,
+            house: run!.house,
+            report: run!.report,
             ...(state.before && state.before !== run
               ? {
                   reference: { house: state.before.house, report: state.before.report },
-                  changes: compare(state.before.report, run.report)
+                  changes: compare(state.before.report as Report, run!.report as Report)
                 }
               : {})
           })
@@ -459,14 +462,14 @@ export function jsonSheet() {
     }),
     status = h('p.bad', { role: 'alert' })
   const use = () => {
-    const next = { example: 'custom', json: area.value }
+    const next = { example: 'custom' as const, json: area.value }
     try {
       declare({ ...state.inputs, ...next })
     } catch (error) {
       status.textContent =
         error instanceof SyntaxError
-          ? L('Ce texte n’est pas du JSON valide : ', 'This text is not valid JSON: ') + error.message
-          : plain(error.message)
+          ? L('Ce texte n’est pas du JSON valide : ', 'This text is not valid JSON: ') + (error as Error).message
+          : plain((error as Error).message)
       return
     }
     if (area.value !== text) change(next)
@@ -490,18 +493,18 @@ export function jsonSheet() {
 
 /** A file dropped anywhere on the page opens as one dropped in the sheet. Uncaught, the browser would replace the page. */
 export function catchDrops() {
-  const holdsFiles = event => event.dataTransfer?.types.includes('Files')
+  const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files')
   document.addEventListener('dragover', event => {
     if (holdsFiles(event)) event.preventDefault()
   })
   document.addEventListener('drop', event => {
     if (event.defaultPrevented || !holdsFiles(event)) return
     event.preventDefault()
-    const { files } = event.dataTransfer
+    const { files } = event.dataTransfer!
     go({ sheet: 'files' })
     // The sheet is drawn with the rest of the page, after this event.
     setTimeout(() => {
-      const input = document.getElementById('open-file')
+      const input = document.getElementById('open-file') as HTMLInputElement | null
       if (!input) return
       input.files = files
       input.dispatchEvent(new Event('change'))

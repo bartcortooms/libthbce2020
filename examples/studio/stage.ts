@@ -21,19 +21,44 @@ import { whyNodes } from './reasons.ts'
 import { palette, heat } from './color.ts'
 import { askedHere, attend, questionPanel, questionRow } from './asking.ts'
 import { animate, daysOf, legal, monthOfDay, rowOf, sum, top, windowOf } from './tools.ts'
+import type {
+  Carrier,
+  Computed,
+  Curves,
+  EnergyCurves,
+  EnergyRun,
+  Figure,
+  HeatRun,
+  Near,
+  NeedCurves,
+  NeedRun,
+  Run,
+  RunOf,
+  Series,
+  ShownRun,
+  State,
+  SummerCurves,
+  Use
+} from './types.ts'
+import type { Offered } from './options.ts'
+import type { Child } from './dom.ts'
+import type { Flows } from './energy.ts'
+import type { Lane } from './lanes.ts'
+import type { Colour } from './color.ts'
+import type { Unavailable } from './reasons.ts'
 
 /** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
 const isNarrow = () => el('stage').clientWidth < (phone() ? 880 : 840)
 // A chart over time takes the width there is, so its words keep their size. The other upright pictures have one size.
-const breadth = narrow => (narrow ? Math.max(330, Math.min(840, el('stage').clientWidth - 28)) : 1100)
+const breadth = (narrow: boolean) => (narrow ? Math.max(330, Math.min(840, el('stage').clientWidth - 28)) : 1100)
 
 // ---- Where to look first
 // Rank calendar days in local time, including the short and long clock-change days.
 // Open the peak hour within the chosen day so the hourly view follows the same event.
-function peakOnDay(series, peak, cold = false) {
+function peakOnDay(series: Series, peak: Series, cold = false) {
   const sums = new Float64Array(365),
     counts = new Uint8Array(365),
-    hours = []
+    hours: number[] = []
   for (let i = 0; i < series.length; i++) {
     const day = legal(i)[0]
     sums[day] += series[i]
@@ -44,10 +69,12 @@ function peakOnDay(series, peak, cold = false) {
   return hours[scores.indexOf(Math.max(...scores))]
 }
 /** The hours worth opening for a figure, the first one by default: [label, hour]. */
-export function jumps(run, fig = state.fig) {
-  const { need, summer, energy } = run.curves,
-    out = []
-  const add = (label, hour) => {
+type Jump = [label: string, hour: number]
+export function jumps(run: Run, fig = state.fig): Jump[] {
+  // The curves of the figure asked for are there wherever it can be drawn: see `available`.
+  const { need, summer, energy } = run.curves as Required<Curves>,
+    out: Jump[] = []
+  const add = (label: string, hour: number | undefined) => {
     if (hour !== undefined) out.push([label, hour])
   }
   if (fig === 'bbio') {
@@ -71,7 +98,7 @@ export function jumps(run, fig = state.fig) {
   return out.length ? out : [[L('Un jour d’hiver', 'A winter day'), rowOf(20, 8)]]
 }
 /** DH counts a part of the year only. A day outside it would show an empty picture, so the day that adds most stands in. */
-export function seasonOf({ counted }) {
+export function seasonOf({ counted }: SummerCurves) {
   return [counted.findIndex(Boolean), counted.findLastIndex(Boolean)]
 }
 on('season', () => {
@@ -81,17 +108,17 @@ on('season', () => {
     state.moved = undefined
     return
   }
-  if (!state.near || hour === undefined || !run.curves.summer) return
-  const [first, last] = seasonOf(run.curves.summer)
+  if (!state.near || hour === undefined || !run!.curves.summer) return
+  const [first, last] = seasonOf(run!.curves.summer)
   if (first < 0 || (hour >= first && hour <= last)) return
-  state.moved = { from: hour, to: jumps(run, 'dh')[0][1] }
+  state.moved = { from: hour, to: jumps(run!, 'dh')[0][1] }
   state.hour = state.moved.to
 })
 const standIn = () => {
   const { moved, hour, run } = state
   if (!moved || hour !== moved.to) return ''
   const day = dayLabel(legal(moved.from)[0]),
-    some = top(run.curves.summer.excess) !== undefined
+    some = top(run!.curves.summer!.excess) !== undefined
   return L(
     `Le DH ne compte pas le ${day} : voici ${some ? 'le pic d’inconfort' : 'l’heure la plus chaude'}. `,
     `DH does not count ${day}: here is ${some ? 'the peak of discomfort' : 'the hottest hour'} instead. `
@@ -102,30 +129,39 @@ on('hour', () => {
   if (run) state.hour = jumps(run)[0][1]
 })
 
-export const available = (run, fig) =>
+/** Whether a year can show a figure: it was calculated, and its curves are there. */
+export const available = <Fig extends Figure>(run: Run, fig: Fig): run is RunOf[Fig] =>
   fig === 'bbio'
     ? Boolean(run.curves.need)
     : fig === 'dh'
       ? Boolean(run.curves.summer) && computed(run.report.dh)
       : Boolean(run.curves.energy) && computed(run.report.cep)
 
-const kwh = value => n(value, 0) + ' kWh'
-const choose = key => go({ panel: key, sheet: phone() ? 'house' : '' })
-const canPick = key =>
+const kwh = (value: number) => n(value, 0) + ' kWh'
+const choose = (key: Offered) => go({ panel: key, sheet: phone() ? 'house' : '' })
+const canPick = (key: Offered | undefined) =>
   Boolean(key) &&
   shown()?.inputs.example !== 'custom' &&
   state.inputs.example !== 'custom' &&
-  choices(key, state.inputs).length > 1
-let picture, pictureKey, stopReplay
+  choices(key!, state.inputs).length > 1
+/** The picture of the year on screen. That of Bbio stays from one drawing to the next; both grow in the replay. */
+let picture:
+    | (Partial<Omit<ReturnType<typeof flowPicture>, 'grow'>> & {
+        grow: (month: number, share: number, day: number) => void
+      })
+    | undefined,
+  pictureKey: string | undefined,
+  stopReplay: (() => void) | undefined
 
 /** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
-function head(title, lead, tools) {
+function head(title: string, lead: string, tools: Child) {
   const panel = askedHere() ? questionPanel(state.near ? [] : tools) : undefined
   if (panel && !state.near) return panel
   const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
   return panel ? h('div', panel, words) : state.near ? words : h('div', words, questionRow())
 }
-const segment = (label, items, cls = '') =>
+type Segment = [text: string, pressed: boolean, act: () => void]
+const segment = (label: string, items: Segment[], cls = '') =>
   h(
     'div.seg' + cls,
     { role: 'group', 'aria-label': label },
@@ -139,16 +175,14 @@ const distance = () =>
     h('span', L('Durée affichée', 'Time shown')),
     segment(
       L('Distance', 'Distance'),
-      [L('L’année', 'The year'), L('Trois jours', 'Three days'), L('Une heure', 'One hour')].map((text, near) => [
-        text,
-        state.near === near,
-        () => go({ near })
-      ])
+      [L('L’année', 'The year'), L('Trois jours', 'Three days'), L('Une heure', 'One hour')].map(
+        (text, near): Segment => [text, state.near === near, () => go({ near: near as Near })]
+      )
     )
   )
-function steps(run) {
+function steps(run: Run) {
   const by = state.near === 1 ? 24 : 1
-  const step = way =>
+  const step = (way: 1 | -1) =>
     h(
       'button.round',
       {
@@ -156,7 +190,7 @@ function steps(run) {
         'aria-label':
           (way > 0 ? L('Avancer d’', 'Forward one ') : L('Reculer d’', 'Back one ')) +
           (by === 24 ? L('un jour', 'day') : L('une heure', 'hour')),
-        onclick: () => go({ hour: Math.max(0, Math.min(8759, state.hour + way * by)) })
+        onclick: () => go({ hour: Math.max(0, Math.min(8759, state.hour! + way * by)) })
       },
       way > 0 ? '›' : '‹'
     )
@@ -175,18 +209,18 @@ function steps(run) {
 }
 
 // ---- The year
-function yearOfNeed(run, before, narrow) {
+function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean) {
   const list = [...periods()].reverse(),
     single = typeof state.period === 'number',
-    picked = single ? [state.period] : list.find(([id]) => id === state.period)[2]
+    picked = single ? [state.period as number] : list.find(([id]) => id === state.period)![2]
   const values = Object.fromEntries(tally(run.report.heatBudget, picked).map(path => [path.id, path.value]))
   const when = single
-    ? L('En ' + monthNames()[state.period], 'In ' + monthNames()[state.period])
+    ? L('En ' + monthNames()[state.period as number], 'In ' + monthNames()[state.period as number])
     : {
         year: L('En un an', 'In a year'),
         winter: L('D’octobre à avril', 'From October to April'),
         summer: L('De juin à septembre', 'From June to September')
-      }[state.period]
+      }[state.period as 'year']
   const free = ['sun', 'opaque', 'internal'].reduce((acc, id) => acc + Math.max(0, values[id]), 0),
     hot = values.heating,
     cool = -values.cooling
@@ -204,8 +238,8 @@ function yearOfNeed(run, before, narrow) {
     segment(
       L('Période', 'Period'),
       [
-        ...list.map(([id]) => [names[id], state.period === id, () => go({ period: id })]),
-        ...(single ? [[monthNames()[state.period], true, () => {}]] : [])
+        ...list.map(([id]): Segment => [names[id], state.period === id, () => go({ period: id })]),
+        ...(single ? [[monthNames()[state.period as number], true, () => {}] satisfies Segment] : [])
       ],
       '.small'
     )
@@ -215,19 +249,19 @@ function yearOfNeed(run, before, narrow) {
     picture = flowPicture({ narrow, onPick: choose, canPick })
     pictureKey = key
   }
-  picture.show(
+  picture.show!(
     run,
     picked,
     before,
-    state.before && state.before !== state.run ? [run === state.run ? state.before : state.run] : []
+    state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : []
   )
-  const darkest = picture.top()
+  const darkest = picture.top!()
   return [
     head(L('D’où vient la chaleur, par où elle part', 'Where heat comes from, where it goes'), lead, tools),
     h(
       'div.frame',
       picture.svg,
-      picture.hasPlan()
+      picture.hasPlan!()
         ? h(
             'span.turnHint',
             canPick('wall')
@@ -254,7 +288,7 @@ function yearOfNeed(run, before, narrow) {
     total(run, before)
   ]
 }
-function yearOfHeat(run, before, narrow, W) {
+function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: boolean, W: number) {
   const chart = season({
       W,
       H: narrow ? 300 : 340,
@@ -286,19 +320,24 @@ function yearOfHeat(run, before, narrow, W) {
     total(run, before)
   ]
 }
-const fuelWords = f =>
-  [
-    ['grid', L('d’électricité', 'of electricity')],
-    ['gas', L('de gaz', 'of gas')],
-    ['wood', L('de bois', 'of wood')]
-  ]
+const fuelWords = (f: Flows) =>
+  (
+    [
+      ['grid', L('d’électricité', 'of electricity')],
+      ['gas', L('de gaz', 'of gas')],
+      ['wood', L('de bois', 'of wood')]
+    ] as [Carrier, string][]
+  )
     .filter(([id]) => f.sources[id] >= 500)
     .map(([id, name]) => kwh(f.sources[id] / 1000) + ' ' + name)
     .join(L(' et ', ' and '))
-function yearOfEnergy(run, before, narrow) {
+function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean) {
   const f = annual(run),
-    others = state.before && state.before.curves.energy ? [annual(run === state.run ? state.before : state.run)] : [],
-    k = wh => n(wh / 1000, 0)
+    others =
+      state.before && state.before.curves.energy
+        ? [annual((run === state.run ? state.before : state.run) as EnergyRun)]
+        : [],
+    k = (wh: number) => n(wh / 1000, 0)
   const second =
     f.air >= 500
       ? L(
@@ -311,8 +350,8 @@ function yearOfEnergy(run, before, narrow) {
         )
   const third = f.pv
     ? L(
-        ` Ses panneaux produisent ${k(f.pv.produced)} kWh : ${k(f.pv.counted)} servent à ces usages, ${k(f.pv.others)} aux autres appareils, ${k(f.pv.exported)} partent au [[pv|réseau]].`,
-        ` Its panels produce ${k(f.pv.produced)} kWh: ${k(f.pv.counted)} serve these uses, ${k(f.pv.others)} other appliances, ${k(f.pv.exported)} go to the [[pv|grid]].`
+        ` Ses panneaux produisent ${k(f.pv.produced)} kWh : ${k(f.pv.counted!)} servent à ces usages, ${k(f.pv.others!)} aux autres appareils, ${k(f.pv.exported)} partent au [[pv|réseau]].`,
+        ` Its panels produce ${k(f.pv.produced)} kWh: ${k(f.pv.counted!)} serve these uses, ${k(f.pv.others!)} other appliances, ${k(f.pv.exported)} go to the [[pv|grid]].`
       )
     : ''
   return [
@@ -327,13 +366,14 @@ function yearOfEnergy(run, before, narrow) {
 }
 
 // ---- Three days
-function threeDays(run, before, narrow, W) {
-  const { hour } = state,
+function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
+  // Only the curves of the figure on screen are read, and `available` has seen them.
+  const { hour } = state as { hour: number },
     [first, from] = windowOf(hour),
-    s = run.curves,
-    b = before?.curves,
+    s = run.curves as Required<Curves>,
+    b = before?.curves as Required<Curves> | undefined,
     range = L(`Du ${dayLabel(first)} au ${dayLabel(first + 2)}`, `${dayLabel(first)} to ${dayLabel(first + 2)}`)
-  const chart = lanes =>
+  const chart = (lanes: Lane[]) =>
     lanesChart({
       W,
       from,
@@ -341,10 +381,10 @@ function threeDays(run, before, narrow, W) {
       hour,
       narrow,
       lanes,
-      off: s.summer && state.fig === 'dh' ? r => !s.summer.counted[r] : undefined,
+      off: s.summer && state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ near: 2, hour: at })
     })
-  const span = (series, size = 1000) => sum(series, from, Math.min(8760, from + 72)) / size
+  const span = (series: Series, size = 1000) => sum(series, from, Math.min(8760, from + 72)) / size
   if (state.fig === 'bbio') {
     const { need } = s,
       hot = span(need.heating),
@@ -389,7 +429,7 @@ function threeDays(run, before, narrow, W) {
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))
     ]
   }
-  const f = annual(run),
+  const f = annual(run as EnergyRun),
     bought = span(s.energy.bought),
     ofPump = f.given > 1.05 * f.used.heating && span(s.energy.given) > 0.1
   return [
@@ -407,12 +447,15 @@ function threeDays(run, before, narrow, W) {
           : ''),
       [distance(), steps(run)]
     ),
-    h('div.frame', chart(energyLanes(run, before, narrow, ofPump)))
+    h('div.frame', chart(energyLanes(run as EnergyRun, before as EnergyRun | undefined, narrow, ofPump)))
   ]
 }
-const read = (record, key) => r => record[key][r],
-  old = (record, key) => record && read(record, key)
-function needLanes(s, b, narrow, full) {
+const read =
+    <Key extends string>(record: Partial<Record<Key, Series>>, key: Key) =>
+    (r: number) =>
+      record[key]![r],
+  old = <Key extends string>(record: Partial<Record<Key, Series>> | undefined, key: Key) => record && read(record, key)
+function needLanes(s: NeedCurves, b: NeedCurves | undefined, narrow: boolean, full: boolean): Lane[] {
   return [
     {
       title: full ? L('Dans la maison', 'In the house') : L('Ce jour-là', 'That day'),
@@ -442,7 +485,7 @@ function needLanes(s, b, narrow, full) {
         { name: L('chauffage', 'heating'), v: read(s, 'heating'), colour: palette.heating },
         { name: L('froid', 'cooling'), v: read(s, 'cooling'), colour: palette.cooling }
       ],
-      wasTotal: b && (r => b.heating[r] + b.cooling[r])
+      wasTotal: b && ((r: number) => b.heating[r] + b.cooling[r])
     },
     ...(full
       ? [
@@ -458,14 +501,14 @@ function needLanes(s, b, narrow, full) {
             digits: 0,
             height: 36,
             zero: true,
-            stacks: [{ tip: L('Soleil', 'Sun'), v: r => Math.max(0, s.sun[r]), colour: palette.sun }],
-            wasTotal: b && (r => Math.max(0, b.sun[r]))
+            stacks: [{ tip: L('Soleil', 'Sun'), v: (r: number) => Math.max(0, s.sun[r]), colour: palette.sun }],
+            wasTotal: b && ((r: number) => Math.max(0, b.sun[r]))
           }
         ]
       : [])
   ]
 }
-function heatLanes(s, b, narrow, full) {
+function heatLanes(s: SummerCurves, b: SummerCurves | undefined, narrow: boolean, full: boolean): Lane[] {
   return [
     {
       title: full ? L('Température', 'Temperature') : L('Ce jour-là', 'That day'),
@@ -510,16 +553,21 @@ function heatLanes(s, b, narrow, full) {
   ]
 }
 /** What a use buys in an hour, whatever the carrier. */
-const buys = (energy, use) => {
-  const list = ['grid.', 'gas.', 'wood.'].map(carrier => energy[carrier + use]).filter(Boolean)
-  return list.length ? r => list.reduce((acc, series) => acc + series[r], 0) : undefined
+const buys = (energy: EnergyCurves, use: Use) => {
+  const list = (['grid.', 'gas.', 'wood.'] as const)
+    .map(carrier => energy[(carrier + use) as `${Carrier}.${Use}`])
+    .filter(Boolean) as Series[]
+  return list.length ? (r: number) => list.reduce((acc, series) => acc + series[r], 0) : undefined
 }
-function energyLanes(run, before, narrow, ofPump) {
+function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, ofPump: boolean): Lane[] {
   const s = run.curves.energy,
     b = before?.curves.energy,
     names = useNames(),
-    spent = r =>
-      ['grid.', 'sun.', 'gas.', 'wood.'].reduce((acc, carrier) => acc + (s[carrier + 'heating']?.[r] ?? 0), 0)
+    spent = (r: number) =>
+      (['grid.', 'sun.', 'gas.', 'wood.'] as const).reduce(
+        (acc, carrier) => acc + (s[(carrier + 'heating') as `${Carrier}.heating`]?.[r] ?? 0),
+        0
+      )
   return [
     {
       title: L('Acheté', 'Bought'),
@@ -538,8 +586,8 @@ function energyLanes(run, before, narrow, ofPump) {
                 fans: L('ventil.', 'fans')
               }[use]
             : names[use].toLowerCase(),
-          v: buys(s, use),
-          colour: palette['use-' + use]
+          v: buys(s, use)!,
+          colour: palette[('use-' + use) as `use-${Use}`]
         }))
         .filter(item => item.v),
       wasTotal: old(b, 'bought')
@@ -560,7 +608,7 @@ function energyLanes(run, before, narrow, ofPump) {
             stacks: [
               {
                 tip: L('Rapport', 'Ratio'),
-                v: r => (spent(r) > 20 ? s.given[r] / spent(r) : 0),
+                v: (r: number) => (spent(r) > 20 ? s.given[r] / spent(r) : 0),
                 colour: palette['from-air']
               }
             ]
@@ -583,12 +631,12 @@ function energyLanes(run, before, narrow, ofPump) {
 }
 
 // ---- One hour: its picture, and its day beside it
-function oneHour(run, before, narrow) {
-  const { hour } = state,
-    s = run.curves,
+function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boolean) {
+  const { hour } = state as { hour: number },
+    s = run.curves as Required<Curves>,
     title = stamp(hour, true).replace(' · ', ', '),
     tools = [distance(), steps(run)]
-  const day = lanes =>
+  const day = (lanes: Lane[]) =>
     lanesChart({
       W: narrow ? Math.min(480, breadth(true)) : 400,
       from: rowOf(legal(hour)[0], 0),
@@ -596,7 +644,7 @@ function oneHour(run, before, narrow) {
       hour,
       narrow: true,
       lanes,
-      off: state.fig === 'dh' ? r => !s.summer.counted[r] : undefined,
+      off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ hour: at })
     })
   if (state.fig === 'bbio') {
@@ -624,7 +672,7 @@ function oneHour(run, before, narrow) {
         ),
         tools
       ),
-      h('div.frame.two', network(run, hour, narrow), day(needLanes(need, before?.curves.need, true, false)))
+      h('div.frame.two', network(run as NeedRun, hour, narrow), day(needLanes(need, before?.curves.need, true, false)))
     ]
   }
   if (state.fig === 'dh') {
@@ -656,18 +704,18 @@ function oneHour(run, before, narrow) {
       head(title, lead + windows, tools),
       h(
         'div.frame.two',
-        thermometer(run, hour, narrow, before),
+        thermometer(run as HeatRun, hour, narrow, before as HeatRun | undefined),
         day(heatLanes(summer, before?.curves.summer, true, false))
       )
     ]
   }
-  const f = hourly(run, hour)
+  const f = hourly(run as EnergyRun, hour)
   let lead = L(
     `Il fait ${n(s.energy.out[hour], 1)} °C dehors. La maison achète **${n(f.bought, 0)} Wh** pendant cette heure.`,
     `It is ${n(s.energy.out[hour], 1)} °C outside. The house buys **${n(f.bought, 0)} Wh** during this hour.`
   )
-  if (f.pv?.produced > 1)
-    lead += L(` Les panneaux produisent ${n(f.pv.produced, 0)} Wh.`, ` The panels produce ${n(f.pv.produced, 0)} Wh.`)
+  if ((f.pv?.produced as number) > 1)
+    lead += L(` Les panneaux produisent ${n(f.pv!.produced, 0)} Wh.`, ` The panels produce ${n(f.pv!.produced, 0)} Wh.`)
   if (f.owed > 50)
     lead += L(
       ` Le chauffage ne suffit pas à cette heure : ${n(f.owed, 0)} Wh sont reportés sur l’heure suivante.`,
@@ -678,14 +726,16 @@ function oneHour(run, before, narrow) {
       ` Le chauffage rattrape aussi ${n(f.carried, 0)} Wh qui manquaient à l’heure d’avant.`,
       ` Heating also makes up ${n(f.carried, 0)} Wh that were missing the hour before.`
     )
-  return [head(title, lead, tools), h('div.frame', energyPicture({ run, flows: f, narrow }))]
+  return [head(title, lead, tools), h('div.frame', energyPicture({ run: run as EnergyRun, flows: f, narrow }))]
 }
 
 // ---- Under each yearly picture: the hours added up, against the ceiling
 /** The parts of a figure. `step(i)` is what an hour adds, in any unit: the parts of the bar grow with it. */
-export function partsOf(run, fig) {
-  const { need, energy } = run.curves,
-    { report } = run
+type SumPart = [size: number, tone: Colour, name: string, calc: string, step: ((hour: number) => number) | undefined]
+export function partsOf(run: ShownRun, fig: Figure): SumPart[] {
+  // Only what belongs to `fig` is read.
+  const { need, energy } = run.curves as Required<Curves>,
+    { report } = run as NeedRun & HeatRun & EnergyRun
   if (fig === 'bbio') {
     const { components: c, weightedComponents: w } = report.bbio.detail
     return [
@@ -697,9 +747,9 @@ export function partsOf(run, fig) {
   if (fig === 'dh') {
     const by = byMonth(reading('dh', '', run)),
       best = by.indexOf(Math.max(...by)),
-      { excess } = run.curves.summer,
+      { excess } = run.curves.summer!,
       rest = Math.max(0, report.dh.value - by[best]),
-      inBest = i => monthOfDay(legal(i)[0]) === best
+      inBest = (i: number) => monthOfDay(legal(i)[0]) === best
     return by[best] > 0
       ? [
           [by[best], 'excess', monthNames()[best], n(by[best], 0), i => (inBest(i) ? excess[i] : 0)],
@@ -707,18 +757,18 @@ export function partsOf(run, fig) {
         ]
       : []
   }
-  const carriers = Object.entries(report.cep.detail.byCarrier),
-    active = report.dh?.detail?.executedEquipment?.cooling !== 'NONE'
+  const carriers = Object.entries(report.cep.detail.byCarrier) as [string, CarrierDetail][],
+    active = (report.dh?.detail?.executedEquipment as { cooling?: string } | undefined)?.cooling !== 'NONE'
   const factor = { grid: 0, gas: 0, wood: 0 }
   for (const [name, item] of carriers)
     factor[/gas/i.test(name) ? 'gas' : /wood/i.test(name) ? 'wood' : 'grid'] = item.factor
   return uses
-    .map(use => {
+    .map((use): SumPart => {
       const points = carriers.reduce((acc, [, item]) => acc + byUse(item.byPost, use), 0),
         allowance = use === 'cooling' && !active
       return [
         points,
-        allowance ? 'excess-pale' : 'use-' + use,
+        allowance ? 'excess-pale' : (('use-' + use) as `use-${Use}`),
         allowance
           ? L('forfait d’été', 'summer allowance')
           : use === 'fans'
@@ -728,15 +778,18 @@ export function partsOf(run, fig) {
         allowance
           ? undefined
           : i =>
-              ['grid', 'gas', 'wood'].reduce(
-                (acc, carrier) => acc + factor[carrier] * (energy[carrier + '.' + use]?.[i] ?? 0),
+              (['grid', 'gas', 'wood'] as const).reduce(
+                (acc, carrier) =>
+                  acc + factor[carrier] * (energy[(carrier + '.' + use) as `${Carrier}.${Use}`]?.[i] ?? 0),
                 0
               )
       ]
     })
     .filter(([points]) => points > 0.05)
 }
-function sentence(run, fig) {
+/** What the report of the library says of one carrier. */
+type CarrierDetail = { factor: number; byPost: Parameters<typeof byUse>[0] }
+function sentence(run: ShownRun, fig: Figure) {
   if (fig === 'bbio')
     return L(
       'Bbio, en points : chaque kWh/m² de chauffage ou de froid compte double, l’éclairage cinq fois',
@@ -747,14 +800,14 @@ function sentence(run, fig) {
       'DH, en °C·h : un degré de trop pendant une heure compte 1',
       'DH, in °C·h: one degree too many for one hour counts 1'
     )
-  const { detail } = run.report.cep,
-    f = annual(run),
-    words = {
+  const { detail } = (run as EnergyRun).report.cep,
+    f = annual(run as EnergyRun),
+    words: Record<string, [name: string, id: Carrier]> = {
       electricity: [L('électricité', 'electricity'), 'grid'],
       naturalGas: [L('gaz', 'gas'), 'gas'],
       wood: [L('bois', 'wood'), 'wood']
     }
-  const terms = Object.entries(detail.byCarrier)
+  const terms = (Object.entries(detail.byCarrier) as [string, CarrierDetail][])
     .filter(([name]) => f.sources[words[name]?.[1]] >= 500)
     .map(
       ([name, item]) =>
@@ -768,29 +821,32 @@ function sentence(run, fig) {
     ) +
     (allowance > 0.05
       ? L(
-          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car le DH dépasse ${n(detail.coolingForfait.lowerThreshold, 0)}`,
-          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because DH exceeds ${n(detail.coolingForfait.lowerThreshold, 0)}`
+          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car le DH dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
+          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because DH exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
         )
       : '')
   )
 }
-function total(run, before) {
-  const { fig } = state,
+function total(run: ShownRun, before: ShownRun | undefined) {
+  const { fig } = state as { fig: Figure },
     { values, limits } = figuresOf(run.report),
-    value = values[fig],
+    value = values[fig]!,
     was = before && figuresOf(before.report).values[fig],
     parts = partsOf(run, fig),
     small = isNarrow(),
     d = digits[fig]
-  const marks = [[limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]]
+  const marks: [value: number | undefined, label: string][] = [
+    [limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]
+  ]
   if (fig === 'dh') marks.unshift([350, L('dès 350 : ajout au Cep', 'from 350: adds to Cep')])
   if (fig === 'cep' && values.cepNr !== undefined && Math.abs(values.cepNr - value) < 0.05)
     marks.unshift([limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(limits.cepNr, 1)])
   if (marks.length > 1 && fig === 'cep') marks[1][1] = L('plafond Cep ', 'Cep ceiling ') + n(limits.cep, d)
-  const known = marks.filter(([x]) => x !== undefined),
+  const known = marks.filter(([x]) => x !== undefined) as [number, string][],
     top = Math.max(...known.map(([x]) => x), value, was ?? 0, 1) * (small ? 1.3 : 1.16),
-    at = x => (100 * x) / top + '%'
-  const fits = ([size, , name, calc]) => size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
+    at = (x: number) => (100 * x) / top + '%'
+  const fits = ([size, , name, calc]: SumPart) =>
+    size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
@@ -865,22 +921,22 @@ const toNumbers = () =>
     { type: 'button', onclick: () => el('numbers').scrollIntoView({ block: 'start' }) },
     L('Voir le calcul ↓', 'See the calculation ↓')
   )
-function adds(run) {
-  const { fig, near, hour } = state,
+function adds(run: ShownRun) {
+  const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
     from = near === 1 ? windowOf(hour)[1] : hour,
     span = { from, to: Math.min(8760, from + (near === 1 ? 72 : 1)) },
-    { value } = run.report[fig]
+    { value } = run.report[fig] as Computed<Figure>
   const [who, verb] =
     near === 1
       ? [L('Ces trois jours', 'These three days'), L('ajoutent', 'add')]
       : [L('Cette heure', 'This hour'), L('ajoute', 'adds')]
   const more = {
     bbio: () => {
-      const { total } = bbioAccount(run, span)
+      const { total } = bbioAccount(run as NeedRun, span)
       return `**${n(total, near === 1 ? 2 : total < 0.01 ? 4 : 3)} ${Math.abs(total) >= 2 ? 'points' : 'point'}**`
     },
-    dh: () => `**${n(sum(run.curves.summer.excess, span.from, span.to), 2)} °C·h**`,
-    cep: () => `**${n(cepAccount(run, span).total, near === 1 ? 2 : 4)} kWhep/m²**`
+    dh: () => `**${n(sum(run.curves.summer!.excess, span.from, span.to), 2)} °C·h**`,
+    cep: () => `**${n(cepAccount(run as EnergyRun, span).total, near === 1 ? 2 : 4)} kWhep/m²**`
   }[fig]()
   return h(
     'p.adds',
@@ -897,7 +953,7 @@ function adds(run) {
 
 // ---- The year adding up
 /** The figure as a sum: the year is swept once, and the picture, the bar and the figure grow with it. */
-function replay(strip) {
+function replay(strip: ReturnType<typeof band>) {
   if (stopReplay) return stopReplay()
   // The picture is first drawn again as the whole year, then the sum starts.
   const again = () => {
@@ -911,10 +967,10 @@ function replay(strip) {
     go({ layer: '', delta: false })
     return again()
   }
-  const run = shown(),
-    { fig } = state,
+  const run = shown() as ShownRun,
+    { fig } = state as { fig: Figure },
     d = digits[fig],
-    goal = run.report[fig].value,
+    goal = (run.report[fig] as Computed<Figure>).value,
     parts = partsOf(run, fig)
   // Cumulated share of each part. An allowance is not made of hours: it joins at the end.
   const grown = parts.map(([, , , , step]) => {
@@ -927,8 +983,8 @@ function replay(strip) {
     bar = el('sum-parts'),
     sumText = el('sum-total'),
     full = parseFloat(bar.style.width),
-    gauge = document.querySelector('#tab-' + fig + ' .gauge > i'),
-    gaugeFull = parseFloat(gauge?.style.width),
+    gauge = document.querySelector<HTMLElement>('#tab-' + fig + ' .gauge > i'),
+    gaugeFull = parseFloat(gauge?.style.width as string),
     button = el('replay')
   document.body.classList.add('replaying')
   button.replaceChildren(h('i', '■'), L('Arrêter', 'Stop'))
@@ -953,7 +1009,7 @@ function replay(strip) {
       strip.sweep(day)
       number.textContent = n(so, d)
       bar.style.width = full * shareOf + '%'
-      ;[...bar.children].forEach((node, k) => {
+      ;([...bar.children] as HTMLElement[]).forEach((node, k) => {
         node.style.flex = sizes[k] + ' 0 0'
         node.textContent =
           so > 0 && (sizes[k] / goal) * full > (isNarrow() ? 24 : 9) ? node.dataset.name + ' ' + n(sizes[k], d) : ''
@@ -977,27 +1033,28 @@ function replay(strip) {
   if (finished) stopReplay()
 }
 
-function year(run, before) {
+function year(run?: Run, before?: ShownRun) {
   const root = el('year')
   root.hidden = state.fig === 'what' || !run || !available(run, state.fig)
   if (root.hidden) return root.replaceChildren()
-  const { near, hour, period, fig } = state
-  const span =
+  const { near, hour, period, fig } = state as State & { fig: Figure; hour: number }
+  const span: readonly [number, number] | undefined =
     near === 1
       ? [windowOf(hour)[0], windowOf(hour)[0] + 3]
       : near === 2
         ? [legal(hour)[0], legal(hour)[0] + 1]
         : fig === 'dh'
-          ? warmDays(run, before)
+          ? warmDays(run as HeatRun, before as HeatRun | undefined)
           : typeof period === 'number'
             ? daysOf(period)
             : undefined
-  const layers = layersOf(fig, run)
+  const layers = layersOf(fig, run!)
   if (state.layer && !layers.some(([key]) => key === state.layer)) state.layer = ''
-  let strip
+  // eslint-disable-next-line prefer-const -- the button drawn before it already names it
+  let strip: ReturnType<typeof band>
   const actions = [
     near === 0
-      ? jumps(run).map(([label, at]) =>
+      ? jumps(run!).map(([label, at]) =>
           h(
             'button.chip',
             {
@@ -1046,7 +1103,7 @@ function year(run, before) {
   strip = band(root, {
     fig,
     layer: state.layer,
-    run,
+    run: run!,
     before,
     delta: state.delta && Boolean(before),
     span,
@@ -1055,18 +1112,18 @@ function year(run, before) {
     actions,
     layers: chips,
     month: period,
-    onPick: at => go({ hour: at, near: Math.max(1, near) }),
+    onPick: at => go({ hour: at, near: Math.max(1, near) as Near }),
     onMonth: fig === 'bbio' && near === 0 ? m => go({ period: period === m ? 'year' : m }) : undefined
   })
 }
 
 /** What stands in the place of a picture that cannot be drawn. */
-function absent(run) {
-  const { name } = names()[state.fig]
+function absent(run: Run) {
+  const { name } = names()[state.fig as Figure]
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour cette maison', ': not calculated for this house')),
-    whyNodes(run.report[state.fig], run.shell),
+    whyNodes(run.report[state.fig as Figure] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
           'button.primary',
@@ -1086,7 +1143,7 @@ const waitingWords = () =>
 // The year under the picture stays where it is when the picture gives way to a shorter one.
 let tallest = 0,
   tallestAt = 0
-function steady(root) {
+function steady(root: HTMLElement) {
   const width = root.clientWidth,
     narrow = isNarrow()
   if (width !== tallestAt || narrow) {
@@ -1106,7 +1163,7 @@ export function renderStage() {
   stopReplay?.()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
-  el('image').dataset.narrow = isNarrow()
+  el('image').dataset.narrow = isNarrow() as unknown as string
   if (state.fig === 'what') {
     picture = undefined
     fill(root, ranking(isNarrow()))
@@ -1140,15 +1197,15 @@ export function renderStage() {
     W = breadth(narrow),
     other = before && available(before, state.fig) ? before : undefined
   if (state.fig !== 'bbio' || state.near) picture = undefined
-  const parts =
+  const parts: Node[] =
     state.near === 2
       ? oneHour(run, other, narrow)
       : state.near === 1
         ? threeDays(run, other, narrow, W)
-        : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run, other, narrow, W)
+        : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
   if (state.fig === 'bbio' && !state.near && narrow) {
     // Let the reader see the whole house before the explanation on a small screen.
-    const lead = parts[0].querySelector('.stageHead p')
+    const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'
       parts.splice(2, 0, lead)
@@ -1175,7 +1232,7 @@ export function renderBusy() {
       words = L('Calcul de l’année…', 'Calculating the year…') + (state.phase ? ' ' + state.phase : '')
     if (known) {
       known.value = state.progress
-      root.querySelector('b').textContent = words
+      root.querySelector('b')!.textContent = words
       return
     }
     return fill(

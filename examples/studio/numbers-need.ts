@@ -10,8 +10,14 @@ import { annex } from './glossary.ts'
 import { windowOf } from './tools.ts'
 import { fold, label, page, parent, quietRow, roomRow, rounded, row, scroll, table, totalRow, unit } from './ledger.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
+import type { HourRecord, NeedCurves, NeedRun } from './types.ts'
+import type { Months, Need, Span } from './accounts.ts'
+import type { Cell } from './ledger.ts'
+import type { BbioBayHour, BbioGroupHour } from '../../dist/index.js'
+import type { Child } from './dom.ts'
+import type { Colour } from './color.ts'
 
-const needNames = () => ({
+const needNames = (): Record<Need, [name: string, tone: Colour, note?: string]> => ({
   heating: [L('Chauffage', 'Heating'), 'heating'],
   cooling: [
     L('Froid', 'Cooling'),
@@ -22,7 +28,7 @@ const needNames = () => ({
 })
 const articleOfMaxima = () =>
   L('Article R. 172-4 : base × (1 + somme des modulations).', 'Article R. 172-4: base × (1 + sum of the modulations).')
-export const modulationNames = area => ({
+export const modulationNames = (area: number): Record<string, string> => ({
   geo: L('Lieu et altitude', 'Place and altitude'),
   combles: L('Combles aménagés', 'Attic rooms'),
   surfaceMoy: L(`Surface du logement, ${n(area, 1)} m²`, `Area of the dwelling, ${n(area, 1)} m²`),
@@ -31,11 +37,11 @@ export const modulationNames = area => ({
   hsp: L('Hauteur sous plafond', 'Ceiling height'),
   category: L('Catégorie', 'Category')
 })
-const lower = text => text[0].toLowerCase() + text.slice(1)
-export const listed = names => names.map((name, i) => (i ? lower(name) : name)).join(', ')
+const lower = (text: string) => text[0].toLowerCase() + text.slice(1)
+export const listed = (names: string[]) => names.map((name, i) => (i ? lower(name) : name)).join(', ')
 
 /** Where the ceiling comes from, and what is left under it. */
-function ceiling(run, before) {
+function ceiling(run: NeedRun, before: NeedRun | undefined) {
   const { report } = run,
     max = ceilingOf(report, 'bbio'),
     { values, limits, over: above } = figuresOf(report)
@@ -67,22 +73,30 @@ function ceiling(run, before) {
       was && Math.abs(was.value - max.value) > 0.005
         ? quietRow([L('avant le changement', 'before the change'), '', fixed(was.value)])
         : null,
-      row([L('Cette maison, sur l’année', 'This house, over the year'), '', ['− ' + fixed(values.bbio), '.res']]),
-      roomRow(limits.bbio - values.bbio, above.bbio, 2, [''])
+      row([L('Cette maison, sur l’année', 'This house, over the year'), '', ['− ' + fixed(values.bbio!), '.res']]),
+      roomRow(limits.bbio - values.bbio!, above.bbio, 2, [''])
     ],
     { source: articleOfMaxima() }
   )
 }
 
+/** Some hours in a row, or whole months. */
+type Period = Span | (Months & { to?: undefined })
+
 /** Need, area, weight, points. After a change the points before and the difference stand beside them. */
-function points(run, before, span, words) {
+function points(
+  run: NeedRun,
+  before: NeedRun | undefined,
+  span: Period | undefined,
+  words: { caption: string; total: string }
+) {
   const now = bbioAccount(run, span),
     old = before && bbioAccount(before, span),
     names = needNames(),
     digits = span?.to ? 1 : 0,
     area = n(now.area, 1),
     hide = old ? '.hideS' : ''
-  const shown = now.rows.filter((item, i) => item.kwh >= 0.05 || old?.rows[i].kwh >= 0.05)
+  const shown = now.rows.filter((item, i) => item.kwh >= 0.05 || (old?.rows[i].kwh as number) >= 0.05)
   const head = [
     L('Besoin', 'Need'),
     ['kWh', '.wrap'],
@@ -93,11 +107,11 @@ function points(run, before, span, words) {
     old && L('écart', 'change')
   ].filter(Boolean)
   const blank = ['', hide || '.op'],
-    line = (cells, was, value) => [
+    line = (cells: Cell[], was: number | undefined, value: number) => [
       ...cells,
       ...(old ? [[fixed(was), '.op']] : []),
       [fixed(value), '.res'],
-      ...(old ? [fixed(value - was, 2, true)] : [])
+      ...(old ? [fixed(value - was!, 2, true)] : [])
     ]
   return table(
     words.caption,
@@ -105,7 +119,7 @@ function points(run, before, span, words) {
     [
       shown.map(item => {
         const [name, tone, note] = names[item.id],
-          was = old?.rows.find(({ id }) => id === item.id).points
+          was = old?.rows.find(({ id }) => id === item.id)!.points
         return row(
           line(
             [
@@ -131,20 +145,20 @@ function points(run, before, span, words) {
     }
   )
 }
-const partOfYear = (run, span) => {
+const partOfYear = (run: NeedRun, span: Period) => {
   const { total, year } = bbioAccount(run, span)
   return year > 0 ? (100 * total) / year : 0
 }
 
 // ---- The heat balance, month by month
 const everyMonth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-function monthly(run) {
+function monthly(run: NeedRun) {
   const { heatBudget: budget } = run.report,
     names = pathNames(false),
     by = everyMonth.map(month => tally(budget, [month])),
     sums = Array(13).fill(0)
-  const figures = values => [values.reduce((a, b) => a + b, 0), ...values],
-    write = value => (Math.abs(value) < 0.5 ? ['·', '.zero'] : signed(value, 0))
+  const figures = (values: number[]) => [values.reduce((a, b) => a + b, 0), ...values],
+    write = (value: number) => (Math.abs(value) < 0.5 ? ['·', '.zero'] : signed(value, 0))
   const rows = by[0].flatMap(({ id, sign, lines }, i) => {
     const values = figures(by.map(paths => paths[i].value))
     values.forEach((value, k) => {
@@ -191,16 +205,16 @@ function monthly(run) {
   ]
 }
 
-export function yearOfNeed(run, before) {
+export function yearOfNeed(run: NeedRun, before: NeedRun | undefined) {
   const { period } = state,
     single = typeof period === 'number',
-    span = period === 'year' ? undefined : { months: single ? [period] : periods().find(([id]) => id === period)[2] }
+    span = period === 'year' ? undefined : { months: single ? [period] : periods().find(([id]) => id === period)![2] }
   const during = single
       ? L('en ' + monthNames()[period], 'in ' + monthNames()[period])
       : {
           winter: L('d’octobre à avril', 'from October to April'),
           summer: L('de juin à septembre', 'from June to September')
-        }[period],
+        }[period as 'winter' | 'summer'],
     title = L('Du besoin au Bbio', 'From the need to Bbio')
   const rule = !span
     ? L(
@@ -208,8 +222,8 @@ export function yearOfNeed(run, before) {
         'The needs in the picture, divided by the area, then weighted: they add up to Bbio.'
       )
     : L(
-        `${during[0].toUpperCase() + during.slice(1)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
-        `${during[0].toUpperCase() + during.slice(1)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
+        `${during![0].toUpperCase() + during!.slice(1)}, la maison fait **${percent(partOfYear(run, span))}** de son Bbio de l’année.`,
+        `${during![0].toUpperCase() + during!.slice(1)} the house builds up **${percent(partOfYear(run, span))}** of its Bbio for the year.`
       )
   return page(
     rule,
@@ -236,8 +250,8 @@ export function yearOfNeed(run, before) {
     ]
   )
 }
-export function threeDaysOfNeed(run, before) {
-  const [first, from] = windowOf(state.hour),
+export function threeDaysOfNeed(run: NeedRun, before: NeedRun | undefined) {
+  const [first, from] = windowOf(state.hour!),
     span = { from, to: Math.min(8760, from + 72) },
     share = percent(partOfYear(run, span), 1)
   return page(
@@ -259,10 +273,10 @@ export function threeDaysOfNeed(run, before) {
 }
 
 // ---- One hour
-const equation = (symbols, values, after) =>
+const equation = (symbols: string, values: string, after: string) =>
     h('div.eq', h('var', { html: symbols }), h('p', values), after ? h('small', after) : null),
-  two = value => n(value, 2)
-function balances(group, outdoorC) {
+  two = (value: number) => n(value, 2)
+function balances(group: BbioGroupHour, outdoorC: number) {
   const { model: m, mean, inputs } = group,
     D = m.capacityJK / 3600
   const air = inputs.airW + m.airOutsideWK * (outdoorC - mean.airC) + m.airSurfaceWK * (mean.surfaceC - mean.airC)
@@ -276,7 +290,7 @@ function balances(group, outdoorC) {
     m.massOutsideWK * (outdoorC - mean.massC) +
     m.surfaceMassWK * (mean.surfaceC - mean.massC) -
     2 * D * (mean.massC - group.previousMassC)
-  const rest = value => L('résidu ', 'residual ') + sci(value) + ' W'
+  const rest = (value: number) => L('résidu ', 'residual ') + sci(value) + ' W'
   return [
     equation(
       '0 = Φ<sub>i</sub> + H<sub>ei</sub> (θ<sub>e</sub> − θ<sub>i</sub>) + H<sub>is</sub> (θ<sub>s</sub> − θ<sub>i</sub>)',
@@ -301,15 +315,18 @@ function balances(group, outdoorC) {
 }
 let extra = 1000
 /** The same hour solved again with more or less power in the air, its past and its controls unchanged. */
-function replayed(group) {
+function replayed(group: BbioGroupHour) {
   let observed
   try {
     observed = replayBbio(group)
   } catch (error) {
-    return h('p', L('Rejeu indisponible pour cette heure : ', 'Replay unavailable for this hour: ') + error.message)
+    return h(
+      'p',
+      L('Rejeu indisponible pour cette heure : ', 'Replay unavailable for this hour: ') + (error as Error).message
+    )
   }
   const gap = Math.max(
-    ...['airC', 'surfaceC', 'massC', 'operativeC'].flatMap(key => [
+    ...(['airC', 'surfaceC', 'massC', 'operativeC'] as const).flatMap(key => [
       Math.abs(observed.mean[key] - group.mean[key]),
       Math.abs(observed.end[key] - group.end[key])
     ])
@@ -318,8 +335,9 @@ function replayed(group) {
     output = h('output', signed(extra, 0) + ' W')
   const show = () => {
     const trial = replayBbio({ ...group, inputs: { ...group.inputs, airW: group.inputs.airW + extra } }),
-      lost = item => item.flows.ventilationLossW + item.flows.transmissionLossW
-    const line = (name, a, b, unit, digits = 2) =>
+      lost = (item: { flows: { ventilationLossW: number; transmissionLossW: number } }) =>
+        item.flows.ventilationLossW + item.flows.transmissionLossW
+    const line = (name: string, a: number, b: number, unit: string, digits = 2) =>
       row([name, n(a, digits) + ' ' + unit, n(b, digits) + ' ' + unit, signed(b - a, digits) + ' ' + unit])
     fill(
       result,
@@ -384,13 +402,16 @@ function replayed(group) {
     )
   )
 }
-function windows(bays) {
-  const facing = bay =>
+function windows(bays: readonly BbioBayHour[]) {
+  const facing = (bay: BbioBayHour) =>
       typeof bay.orientation === 'number'
         ? n(bay.orientation, 0) + '°'
-        : ({ S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') }[
-            bay.orientation
-          ] ?? bay.orientation),
+        : ((
+            { S: L('sud', 'south'), N: L('nord', 'north'), E: L('est', 'east'), W: L('ouest', 'west') } as Record<
+              string,
+              string
+            >
+          )[bay.orientation] ?? bay.orientation),
     name = L('Les fenêtres à cette heure', 'The windows this hour')
   return scroll(
     name,
@@ -430,10 +451,10 @@ function windows(bays) {
 }
 
 /** The points of an hour: a fourth decimal for the smallest. */
-export const amountOfPoints = value => fixed(value, value > 0 && value < 0.01 ? 4 : 3)
+export const amountOfPoints = (value: number | undefined) => fixed(value, value! > 0 && value! < 0.01 ? 4 : 3)
 /** From the gap of temperature to the points: the need, whatever its sign. */
-function steps(run, before, hour) {
-  const v = key => run.curves.need[key][hour],
+function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
+  const v = (key: keyof NeedCurves) => run.curves.need[key][hour],
     { area, rows, total, year } = bbioAccount(run, { from: hour, to: hour + 1 }),
     was = before && bbioAccount(before, { from: hour, to: hour + 1 }).total,
     names = needNames()
@@ -443,9 +464,9 @@ function steps(run, before, hour) {
     to = hot ? v('heatTo') : v('coolTo'),
     gap = Math.abs(to - alone),
     watts = hot ? v('heating') : v('cooling'),
-    lines = [],
-    at = value => [fixed(value), unit('°C')]
-  const step = (name, op, value, note, tone) =>
+    lines: HTMLElement[] = [],
+    at = (value: number) => [fixed(value), unit('°C')]
+  const step = (name: string, op: string, value: Child, note?: string, tone?: Colour) =>
     lines.push(row([label(name, { tone, note, op: op || undefined }), [op, '.op'], [value, '.res']]))
   if (hot || cold) {
     const slope = watts / gap
@@ -525,11 +546,11 @@ function steps(run, before, hour) {
   )
 }
 /** The picture as a table: three columns that each come to zero. */
-function nodes(run, hour) {
+function nodes(run: NeedRun, hour: number) {
   const { t, out, rows, sums } = nodeAccount(run, hour),
-    total = values => values.reduce((a, b) => a + b, 0),
+    total = (values: number[]) => values.reduce((a, b) => a + b, 0),
     cools = total(rows.system) < 0
-  const names = {
+  const names: Record<keyof typeof rows, Child> = {
     sun: L('Soleil', 'Sun'),
     people: L('Occupants et appareils', 'People and appliances'),
     system: cools ? L('Froid', 'Cooling') : L('Chauffage', 'Heating'),
@@ -560,8 +581,8 @@ function nodes(run, hour) {
         ? L('Mis de côté par la masse', 'Stored by the mass')
         : L('Rendu par la masse', 'Given back by the mass')
   }
-  const head = (name, value) => [name, h('br'), n(value, 1) + '\u00a0°C'],
-    write = value => (Math.abs(value) < 0.5 ? ['·', '.zero'] : signed(value, 0))
+  const head = (name: string, value: number) => [name, h('br'), n(value, 1) + '\u00a0°C'],
+    write = (value: number) => (Math.abs(value) < 0.5 ? ['·', '.zero'] : signed(value, 0))
   return table(
     L('Les trois températures de l’image, en watts', 'The three temperatures of the picture, in watts'),
     [
@@ -571,7 +592,7 @@ function nodes(run, hour) {
       [head(L('Masse', 'Mass'), t.mass), '.']
     ],
     [
-      Object.entries(names)
+      (Object.entries(names) as [keyof typeof rows, Child][])
         .filter(([id]) => rows[id].some(value => Math.abs(value) >= 0.5))
         .map(([id, name]) => row([name, ...rows[id].map(write)])),
       totalRow([L('Somme', 'Sum'), ...sums.map(value => [n(value, 0), '.res'])])
@@ -584,7 +605,7 @@ function nodes(run, hour) {
     }
   )
 }
-export function hourOfNeed(run, before, hour, record) {
+export function hourOfNeed(run: NeedRun, before: NeedRun | undefined, hour: number, record: HourRecord | undefined) {
   const group = record?.bbio?.groups[0]
   return page(
     L(
@@ -598,7 +619,7 @@ export function hourOfNeed(run, before, hour, record) {
         'equations',
         L('Les trois équations, avec leurs opérandes', 'The three equations, with their operands'),
         L('symboles de la méthode et résidus', 'symbols of the method and residuals'),
-        recordOf(group, () => balances(group, record.bbio.outdoorC))
+        recordOf(group, () => balances(group!, record!.bbio!.outdoorC))
       ),
       group && !group.bays?.length
         ? null
@@ -606,13 +627,13 @@ export function hourOfNeed(run, before, hour, record) {
             'windows',
             L('Les fenêtres à cette heure', 'The windows this hour'),
             L('soleil, volets, ouverture', 'sun, shutters, opening'),
-            recordOf(group, () => windows(group.bays))
+            recordOf(group, () => windows(group!.bays))
           ),
       fold(
         'replay',
         L('Et avec 1 000 W de plus pendant cette heure ?', 'And with 1,000 W more during this hour?'),
         L('ce qui réchauffe l’air, ce qui part dans la masse', 'what warms the air, what goes into the mass'),
-        recordOf(group, () => replayed(group))
+        recordOf(group, () => replayed(group!))
       ),
       fullRecord(hour, record?.bbio, 'Th-B')
     ]

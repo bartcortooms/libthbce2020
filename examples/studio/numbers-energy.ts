@@ -10,6 +10,13 @@ import { windowOf } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
+import type { Computed, EnergyRun, HourRecord } from './types.ts'
+import type { Colour } from './color.ts'
+import type { Ceiling, Span } from './accounts.ts'
+import type { Cell } from './ledger.ts'
+import type { Flows } from './energy.ts'
+import type { AirWaterHeatingHour, EnergyHour, EnergyService, StorageHour } from '../../dist/index.js'
+import type { Child } from './dom.ts'
 
 const carrierNames = () => ({
   electricity: L('électricité', 'electricity'),
@@ -18,7 +25,12 @@ const carrierNames = () => ({
 })
 
 /** What is bought, per square metre, times the factor of its energy. */
-function purchases(run, before, span, words) {
+function purchases(
+  run: EnergyRun,
+  before: EnergyRun | undefined,
+  span: Span | undefined,
+  words: { caption: string; total: string }
+) {
   const now = cepAccount(run, span),
     old = before && cepAccount(before, span),
     hour = span && span.to - span.from === 1,
@@ -36,14 +48,21 @@ function purchases(run, before, span, words) {
         .filter(item => !now.rows.some(({ id }) => id === item.id))
         .map(item => ({ ...item, kwh: item.kwh && 0, perM2: 0, points: 0, nr: 0 }))
     ],
-    amount = kwh => (hour ? n(1000 * kwh, 0) : n(kwh, span ? 1 : 0))
+    amount = (kwh: number) => (hour ? n(1000 * kwh, 0) : n(kwh, span ? 1 : 0))
   // Beside a comparison and a second sum there is no width left: the operation goes under the name.
-  const line = (cells, ops, was, value, nr, last = most) => [
+  const line = (
+    cells: Cell[],
+    ops: Cell[],
+    was: number | undefined,
+    value: number,
+    nr: number | undefined,
+    last = most
+  ) => [
     ...cells,
     ...(folded ? [] : ops),
     ...(old ? [[fixed(was, last), '.op']] : []),
     [fixed(value, last), '.res'],
-    ...(old ? [fixed(value - was, last, true)] : []),
+    ...(old ? [fixed(value - was!, last, true)] : []),
     ...(both ? [fixed(nr, last)] : [])
   ]
   const head = [
@@ -62,25 +81,25 @@ function purchases(run, before, span, words) {
   ]
   const blank = ['', hide || '.op'],
     lines = list.map(item => {
-      const op = `${fixed(item.perM2, digits)} × ${n(item.factor, 1)}`,
+      const op = `${fixed(item.perM2, digits)} × ${n(item.factor!, 1)}`,
         free = item.use === 'allowance'
       return row(
         line(
           [
             label(names[item.use], {
-              tone: free ? 'excess-pale' : 'use-' + item.use,
+              tone: free ? 'excess-pale' : (('use-' + item.use) as Colour),
               op: hide && op,
               note: free
                 ? L('rien d’acheté : vient du DH', 'nothing bought: comes from DH')
                 : several
-                  ? carriers[item.carrier]
+                  ? carriers[item.carrier!]
                   : undefined
             }),
-            free ? '–' : amount(item.kwh)
+            free ? '–' : amount(item.kwh!)
           ],
           [
             [fixed(item.perM2, digits), '.op' + hide],
-            ['× ' + n(item.factor, 1), '.op' + hide]
+            ['× ' + n(item.factor!, 1), '.op' + hide]
           ],
           old?.rows.find(({ id }) => id === item.id)?.points ?? 0,
           item.points,
@@ -128,9 +147,9 @@ function purchases(run, before, span, words) {
 }
 
 /** Cep and Cep,nr side by side, each under its own ceiling. */
-function ceilings(run) {
+function ceilings(run: EnergyRun) {
   const { report } = run,
-    max = ['cep', 'cepNr'].map(key => ceilingOf(report, key)),
+    max = (['cep', 'cepNr'] as const).map(key => ceilingOf(report, key)),
     { values, limits, over } = figuresOf(report)
   if (max.some(item => !item) || limits.cepNr === undefined)
     return h(
@@ -141,25 +160,25 @@ function ceilings(run) {
         'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
       )
     )
-  const names = modulationNames(max[0].area),
-    share = (item, id) => item.parts.find(part => part.id === id)?.share ?? 0,
-    ids = [...new Set(max.flatMap(item => item.parts.map(part => part.id)))],
-    moved = ids.filter(id => max.some(item => Math.abs(share(item, id)) > 1e-9)),
+  const names = modulationNames((max as Ceiling[])[0].area),
+    share = (item: Ceiling, id: string) => item.parts.find(part => part.id === id)?.share ?? 0,
+    ids = [...new Set(max.flatMap(item => item!.parts.map(part => part.id)))],
+    moved = ids.filter(id => max.some(item => Math.abs(share(item!, id)) > 1e-9)),
     none = ids.filter(id => !moved.includes(id))
-  const room = ['cep', 'cepNr'].map(key => [
-    h('span', { class: over[key] ? 'over' : 'under' }, fixed(limits[key] - values[key], 2)),
+  const room = (['cep', 'cepNr'] as const).map(key => [
+    h('span', { class: over[key] ? 'over' : 'under' }, fixed(limits[key]! - values[key]!, 2)),
     '.res'
   ])
   return table(
     L('Les deux plafonds', 'The two ceilings'),
     ['', 'Cep', 'Cep,nr'],
     [
-      row([L('Valeur de base', 'Base value'), ...max.map(item => fixed(item.base))]),
+      row([L('Valeur de base', 'Base value'), ...max.map(item => fixed(item!.base))]),
       moved.map(id => {
-        const [a, b] = max.map(item => percent(100 * share(item, id), 1, true))
+        const [a, b] = max.map(item => percent(100 * share(item!, id), 1, true))
         return row([
           label(names[id], { note: a === b ? a : a + ' · ' + b }),
-          ...max.map(item => fixed(item.base * share(item, id), 2, true))
+          ...max.map(item => fixed(item!.base * share(item!, id), 2, true))
         ])
       }),
       none.length ? row([h('small', listed(none.map(id => names[id]))), '0', '0']) : null,
@@ -177,7 +196,7 @@ function ceilings(run) {
           'Article R. 172-4 : base × (1 + somme des modulations). ',
           'Article R. 172-4: base × (1 + sum of the modulations). '
         ),
-        values.cep - values.cepNr > 0.005
+        values.cep! - values.cepNr! > 0.005
           ? L('Le Cep,nr compte le bois pour zéro.', 'Cep,nr counts wood as zero.')
           : L(
               'Le Cep,nr est égal au Cep ici : aucune énergie renouvelable n’est achetée.',
@@ -189,11 +208,11 @@ function ceilings(run) {
 }
 
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
-function heatingPath(run, f) {
+function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
     way = f.given - f.useful - back,
     gained = f.given - f.used.heating,
-    kwh = value => [[n(value / 1000, 0), unit('kWh')], '.res']
+    kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return () => [
     p(
       'Le Bbio suppose des équipements et une ventilation conventionnels. Le Cep refait le calcul avec les vôtres.',
@@ -218,12 +237,12 @@ function heatingPath(run, f) {
     )
   ]
 }
-export function yearOfEnergy(run, before) {
+export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
   const f = annual(run),
-    need = run.report.bbio?.detail?.annualEnergy.heating,
+    need = (run.report.bbio as Computed<'bbio'> | undefined)?.detail?.annualEnergy.heating,
     a = n(f.useful / 1000, 0),
-    b = n(need / 1000, 0),
-    kwh = value => [[n(value / 1000, 0), unit('kWh')], '.res']
+    b = n(need! / 1000, 0),
+    kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return page(
     L(
       'Chaque kWh acheté, divisé par la surface, puis multiplié par le coefficient de son énergie.',
@@ -258,10 +277,10 @@ export function yearOfEnergy(run, before) {
                 undefined,
                 undefined,
                 [
-                  row([L('Pour les usages du Cep', 'To the uses of Cep'), kwh(f.pv.counted)]),
-                  row([L('Pour les autres appareils', 'To other appliances'), kwh(f.pv.others)]),
-                  row([L('Vers le réseau', 'To the grid'), kwh(f.pv.exported)]),
-                  totalRow([L('Produit', 'Produced'), kwh(f.pv.produced)])
+                  row([L('Pour les usages du Cep', 'To the uses of Cep'), kwh(f.pv!.counted!)]),
+                  row([L('Pour les autres appareils', 'To other appliances'), kwh(f.pv!.others!)]),
+                  row([L('Vers le réseau', 'To the grid'), kwh(f.pv!.exported)]),
+                  totalRow([L('Produit', 'Produced'), kwh(f.pv!.produced)])
                 ],
                 { cls: 'narrow' }
               )
@@ -280,8 +299,8 @@ export function yearOfEnergy(run, before) {
     ]
   )
 }
-export function threeDaysOfEnergy(run, before) {
-  const [first, from] = windowOf(state.hour),
+export function threeDaysOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
+  const [first, from] = windowOf(state.hour!),
     span = { from, to: Math.min(8760, from + 72) },
     { total, year } = cepAccount(run, span),
     share = percent(year > 0 ? (100 * total) / year : 0, 1)
@@ -301,10 +320,10 @@ export function threeDaysOfEnergy(run, before) {
 }
 
 // ---- One hour, from its full record
-const wh = (value, sign = false) => [[sign ? signed(value, 0) : n(value, 0), unit('Wh')], '.res'],
-  some = value => Math.abs(value) > 0.5
+const wh = (value: number, sign = false) => [[sign ? signed(value, 0) : n(value, 0), unit('Wh')], '.res'],
+  some = (value: number | undefined) => Math.abs(value!) > 0.5
 /** A running account: what is asked for, what is supplied, what is carried over. */
-function service(title, item, first, supplied, note) {
+function service(title: string, item: EnergyService, first: Child, supplied: string, note?: string) {
   if (![item.requestedWh, item.suppliedWh].some(some)) return
   return table(title, null, [
     first,
@@ -318,7 +337,7 @@ function service(title, item, first, supplied, note) {
     totalRow([L('Reporté sur l’heure suivante', 'Carried over to the next hour'), wh(item.remainingWh)])
   ])
 }
-function equipment(record) {
+function equipment(record: EnergyHour) {
   const { heating, cooling } = record.services,
     { usefulRoomWh: useful, floorBackLossWh: back = 0 } = record.heatingNeed,
     hp = record.airWater,
@@ -326,7 +345,7 @@ function equipment(record) {
     used = (record.electricityWh?.heating ?? 0) + (record.gasWh?.heating ?? 0) + (record.woodWh?.heating ?? 0)
   const water = hp?.ecsRuntimeFraction ?? 0,
     heat = hp?.compressorRuntimeFraction ?? 0,
-    minutes = share => n(60 * share, 0) + ' min'
+    minutes = (share: number) => n(60 * share, 0) + ' min'
   return h(
     'div.stack',
     service(
@@ -386,12 +405,14 @@ function equipment(record) {
       : null
   )
 }
-function tank(storage) {
+function tank(storage: StorageHour) {
   const zones = storage.zoneTemperaturesC,
     even = Math.max(...zones) - Math.min(...zones) < 0.5,
     layers = even
-      ? [[zones[3], L('tout le ballon', 'whole tank')]]
-      : [3, 2, 1, 0].map(i => [zones[i], { 3: L('haut', 'top'), 0: L('bas', 'bottom') }[i]])
+      ? [[zones[3], L('tout le ballon', 'whole tank')] as const]
+      : [3, 2, 1, 0].map(
+          i => [zones[i], ({ 3: L('haut', 'top'), 0: L('bas', 'bottom') } as Record<number, string>)[i]] as const
+        )
   return h(
     'div.tankRow',
     h(
@@ -433,7 +454,7 @@ function tank(storage) {
     )
   )
 }
-const pump = hp =>
+const pump = (hp: AirWaterHeatingHour) =>
   table(
     undefined,
     undefined,
@@ -450,12 +471,17 @@ const pump = hp =>
     ].map(cells => row(cells)),
     { cls: 'narrow' }
   )
-export function hourOfEnergy(run, before, hour, record) {
+export function hourOfEnergy(
+  run: EnergyRun,
+  before: EnergyRun | undefined,
+  hour: number,
+  record: HourRecord | undefined
+) {
   const it = record?.energy,
     store = it?.storage,
     stored = Boolean(run.curves.energy.tank),
     pumped = !it || Boolean(it.airWater),
-    top = stored ? run.curves.energy.tank[hour] : undefined
+    top = stored ? run.curves.energy.tank![hour] : undefined
   return page(
     L(
       'Ce que l’heure achète et ajoute au Cep, puis où en est le chauffage.',
@@ -477,7 +503,7 @@ export function hourOfEnergy(run, before, hour, record) {
             'tank',
             L('Le ballon d’eau chaude', 'The hot water tank'),
             L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
-            recordOf(store, () => tank(store))
+            recordOf(store, () => tank(store!))
           )
         : fold(
             'water',
@@ -488,8 +514,8 @@ export function hourOfEnergy(run, before, hour, record) {
                 undefined,
                 undefined,
                 [
-                  row([L('Puisée', 'Drawn'), wh(it.ecsWaterWh)]),
-                  row([L('Perdue dans les tuyaux', 'Lost in the pipes'), wh(it.ecsPipeLossWh)])
+                  row([L('Puisée', 'Drawn'), wh(it!.ecsWaterWh)]),
+                  row([L('Perdue dans les tuyaux', 'Lost in the pipes'), wh(it!.ecsPipeLossWh)])
                 ],
                 { cls: 'narrow' }
               )
@@ -500,7 +526,7 @@ export function hourOfEnergy(run, before, hour, record) {
             'pump',
             L('La pompe à chaleur', 'The heat pump'),
             L('puissance et températures de l’eau', 'power and water temperatures'),
-            () => pump(it.airWater)
+            () => pump(it.airWater!)
           )
         : null,
       fullRecord(hour, it, 'Th-C')

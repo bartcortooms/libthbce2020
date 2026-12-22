@@ -7,26 +7,36 @@ import { climateNames } from './climates.ts'
 import { define, termKeys } from './glossary.ts'
 import { filesSheet, jsonSheet } from './files.ts'
 import { studySheet } from './rsee.ts'
+import type { Child } from './dom.ts'
+import type { Computed, Run, Sheet } from './types.ts'
+import type { PreparedClimateSource } from '../../dist/index.js'
 
-const glossary = () => ({
+/** What a sheet holds. `update` draws it again when the state changes while it is open. */
+export interface Opened {
+  body: Child[]
+  update?: () => void
+}
+const glossary = (): Opened => ({
   body: [
     h(
       'dl.glossary',
       termKeys.map(term => {
-        const entry = define(term)
+        const entry = define(term)!
         return [h('dt#term-' + term, entry.title), h('dd', entry.body)]
       })
     )
   ]
 })
 
-function origin() {
+/** The hours above the limit of the method are only counted for the years that have some. */
+type Warmer = NonNullable<ReturnType<typeof figuresOf>> & { cappedHours?: { heatwave: { hot: number } } }
+function origin(): Opened {
   const { run } = state,
-    { report } = run ?? {},
+    { report }: Partial<Run> = run ?? {},
     future = run?.inputs.future ?? 'now',
     local = run?.inputs.climate === 'csv',
     station = report && !local ? stationOf(report.climate.location.zone) : undefined
-  const warmer = station && future !== 'now' ? figuresOf(report.climate.location.zone, future) : undefined
+  const warmer = station && future !== 'now' ? (figuresOf(report!.climate.location.zone, future) as Warmer) : undefined
   return {
     body: [
       h(
@@ -56,12 +66,12 @@ function origin() {
                   )
                 : warmer
                   ? L(
-                      `${climateNames()[future]}. Fichiers « Données climatiques prospectives pour le bâtiment » de l’ADEME, Météo-France, le CSTB et la DHUP, station ${station.station} : année type (moyenne ${n(warmer.meanC, 1)} °C, maximum ${n(warmer.maxC, 1)} °C) et année avec canicule (maximum ${n(warmer.heatwaveMaxC, 1)} °C). Un seul modèle climatique ; certaines canicules atteignent des températures peu vraisemblables. Colonnes converties, eau froide et position du soleil recalculées. Ce ne sont pas les fichiers réglementaires.`,
-                      `${climateNames()[future]}. Files “Données climatiques prospectives pour le bâtiment” by ADEME, Météo-France, CSTB and DHUP, ${station.station} station: typical year (mean ${n(warmer.meanC, 1)} °C, peak ${n(warmer.maxC, 1)} °C) and year with a heatwave (peak ${n(warmer.heatwaveMaxC, 1)} °C). A single climate model; some heatwaves reach temperatures that are hard to believe. Columns converted, cold water and sun position recomputed. These are not the regulatory files.`
+                      `${climateNames()[future]}. Fichiers « Données climatiques prospectives pour le bâtiment » de l’ADEME, Météo-France, le CSTB et la DHUP, station ${station!.station} : année type (moyenne ${n(warmer.meanC, 1)} °C, maximum ${n(warmer.maxC, 1)} °C) et année avec canicule (maximum ${n(warmer.heatwaveMaxC, 1)} °C). Un seul modèle climatique ; certaines canicules atteignent des températures peu vraisemblables. Colonnes converties, eau froide et position du soleil recalculées. Ce ne sont pas les fichiers réglementaires.`,
+                      `${climateNames()[future]}. Files “Données climatiques prospectives pour le bâtiment” by ADEME, Météo-France, CSTB and DHUP, ${station!.station} station: typical year (mean ${n(warmer.meanC, 1)} °C, peak ${n(warmer.maxC, 1)} °C) and year with a heatwave (peak ${n(warmer.heatwaveMaxC, 1)} °C). A single climate model; some heatwaves reach temperatures that are hard to believe. Columns converted, cold water and sun position recomputed. These are not the regulatory files.`
                     )
                   : L(
-                      `Année type de la station ${station.station}, mois retenus : ${station.months.join(', ')}. Année de confort d’été : la même, avec ${station.heatwaveHours} heures de la canicule relevée à partir du ${longDate(station.heatwaveFrom)}. Ce ne sont pas les fichiers réglementaires.`,
-                      `Typical year of the ${station.station} station, months taken from: ${station.months.join(', ')}. Summer-comfort year: the same, with ${station.heatwaveHours} hours of the heatwave recorded from ${longDate(station.heatwaveFrom)}. These are not the regulatory files.`
+                      `Année type de la station ${station!.station}, mois retenus : ${station!.months.join(', ')}. Année de confort d’été : la même, avec ${station!.heatwaveHours} heures de la canicule relevée à partir du ${longDate(station!.heatwaveFrom)}. Ce ne sont pas les fichiers réglementaires.`,
+                      `Typical year of the ${station!.station} station, months taken from: ${station!.months.join(', ')}. Summer-comfort year: the same, with ${station!.heatwaveHours} hours of the heatwave recorded from ${longDate(station!.heatwaveFrom)}. These are not the regulatory files.`
                     )
             ),
             warmer?.cappedHours?.heatwave.hot
@@ -84,10 +94,12 @@ function origin() {
               : station
                 ? h('p.note', station.attribution)
                 : null,
-            [
-              ['Th-BC', report.climate.sources.thBC],
-              ['Th-D', report.climate.sources.thD]
-            ].map(([mode, source]) =>
+            (
+              [
+                ['Th-BC', report.climate.sources.thBC],
+                ['Th-D', report.climate.sources.thD]
+              ] as [string, PreparedClimateSource][]
+            ).map(([mode, source]) =>
               source
                 ? h(
                     'p.note',
@@ -107,7 +119,9 @@ function origin() {
               ),
               'libthbce2020 ' +
                 report.version +
-                (report.cep?.detail?.edition?.id ? ' · Cep ' + report.cep.detail.edition.id : '') +
+                ((report.cep as Computed<'cep'>)?.detail?.edition?.id
+                  ? ' · Cep ' + (report.cep as Computed<'cep'>).detail.edition.id
+                  : '') +
                 '.'
             ),
             [
@@ -132,7 +146,7 @@ function origin() {
   }
 }
 
-const sheets = {
+const sheets: Partial<Record<Sheet, [title: () => string, build: () => Opened]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
   files: [() => L('Fichiers', 'Files'), filesSheet],
@@ -140,10 +154,10 @@ const sheets = {
   study: [() => L('Ce qui a été lu dans le fichier', 'What was read from the file'), studySheet]
 }
 let current = '',
-  update
+  update: (() => void) | undefined
 /** Opens the sheet the state names, once: what the reader typed in it stays while the page is drawn again. */
 export function renderSheet() {
-  const dialog = el('sheet'),
+  const dialog = el('sheet') as HTMLDialogElement,
     entry = sheets[state.sheet],
     key = entry ? state.sheet + language() : ''
   if (key === current) return update?.()
@@ -153,11 +167,11 @@ export function renderSheet() {
     if (dialog.open) dialog.close()
     return
   }
-  let made
+  let made: Opened
   try {
     made = entry[1]()
   } catch (error) {
-    made = { body: [h('p.bad', error.message)] }
+    made = { body: [h('p.bad', (error as Error).message)] }
   }
   update = made.update
   fill(
@@ -173,7 +187,7 @@ export function renderSheet() {
   dialog.scrollTop = 0
 }
 export function bindSheet() {
-  const dialog = el('sheet')
+  const dialog = el('sheet') as HTMLDialogElement
   dialog.addEventListener('close', () => {
     if (sheets[state.sheet]) go({ sheet: '' })
   })
@@ -183,15 +197,15 @@ export function bindSheet() {
 }
 
 // ---- A word of the method explains itself where it stands
-let bubble, opener
-export function closeTerm(back) {
+let bubble: HTMLElement | undefined, opener: HTMLElement | undefined
+export function closeTerm(back?: boolean) {
   if (!bubble) return
   bubble.remove()
   bubble = undefined
   if (back) opener?.focus()
 }
-function showTerm(button) {
-  const entry = define(button.dataset.term),
+function showTerm(button: HTMLElement) {
+  const entry = define(button.dataset.term!),
     again = bubble && opener === button
   closeTerm()
   if (!entry || again) return
@@ -223,9 +237,9 @@ function showTerm(button) {
 }
 export function bindTerms() {
   document.addEventListener('click', event => {
-    const term = event.target.closest?.('.term[data-term]')
+    const term = (event.target as Element).closest?.<HTMLElement>('.term[data-term]')
     if (term) return showTerm(term)
-    if (bubble && !bubble.contains(event.target)) closeTerm()
+    if (bubble && !bubble.contains(event.target as Node)) closeTerm()
   })
   document.addEventListener(
     'keydown',

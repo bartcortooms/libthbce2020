@@ -2,10 +2,14 @@
 import { h } from './dom.ts'
 import { L, stamp } from './i18n.ts'
 import { fold, loading } from './ledger.ts'
+import type { Child } from './dom.ts'
 
 /** Builds from a part of the record, or says that it is on its way. */
-export const recordOf = (part, build) => () => (part ? build(part) : loading())
-export const fullRecord = (hour, part, name) =>
+export const recordOf =
+  <Part>(part: Part | undefined, build: (part: Part) => Child) =>
+  () =>
+    part ? build(part) : loading()
+export const fullRecord = (hour: number, part: object | undefined, name: string) =>
   fold(
     'record',
     L('Enregistrement complet de cette heure', 'Full record of this hour'),

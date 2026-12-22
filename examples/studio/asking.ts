@@ -6,14 +6,17 @@ import { mains, names, digits } from './figures.ts'
 import { question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
 import { phone } from './phone.ts'
 import { jumps } from './stage.ts'
+import type { Asked, Computed, Figure, Guess, Judged, Run, State } from './types.ts'
+import type { Child } from './dom.ts'
+import type { Question } from './questions.ts'
 
 const whatIf = () => L('Et si', 'What if')
 /** The visitor's own house: the one on screen, or the one a question has set aside. */
 const own = () => state.asked?.origin ?? state
 const waiting = () => !own().run || stale()
 
-function begin(item) {
-  ask(item.id, pairOf(item, own().inputs))
+function begin(item: Question) {
+  ask(item.id, pairOf(item, own().inputs)!)
   go({ fig: item.fig, near: 0, side: 'after', delta: false, panel: '', sheet: '' })
 }
 const available = () => {
@@ -34,7 +37,8 @@ export function questionList() {
       )
     )
   return mains
-    .map(fig => [fig, list.filter(item => item.fig === fig)])
+
+    .map((fig): [Figure, Question[]] => [fig, list.filter(item => item.fig === fig)])
     .filter(([, items]) => items.length)
     .map(([fig, items]) => [
       h('h3', names()[fig].ask + ' ', h('small', names()[fig].short)),
@@ -47,7 +51,7 @@ export function questionList() {
               'button',
               { type: 'button', 'data-key': 'ask-' + item.id, disabled: waiting(), onclick: () => begin(item) },
               titleOf(item, inputs),
-              pairOf(item, inputs).guest
+              pairOf(item, inputs)!.guest
                 ? h('small', L('sur une maison tout électrique', 'on an all-electric house'))
                 : null
             )
@@ -64,12 +68,12 @@ export function questionRow() {
     list = all.filter(item => item.fig === state.fig),
     before = reference(),
     { inputs } = own()
-  const reason = before && !state.asked && !stale() ? reasonFor(before, state.run, state.fig) : undefined
+  const reason = before && !state.asked && !stale() ? reasonFor(before, state.run!, state.fig) : undefined
   const why = reason
     ? h(
         'button.q.why',
         { type: 'button', 'data-key': 'why', onclick: () => askWhy(reason.id) },
-        whyTitle(reason, before, state.run)
+        whyTitle(reason, before!, state.run!)
       )
     : null
   if (phone()) return why ? h('div.whatIf', why) : undefined
@@ -95,17 +99,19 @@ export function questionRow() {
   )
 }
 
-const short = item => names()[item.metric].short
-const whyTitle = (item, a, b) => {
-  const up = b.report[item.metric].value > a.report[item.metric].value
+/** A question is only asked and answered where its figure was calculated. */
+type Answered = Computed<Judged>
+const short = (item: Question) => names()[item.metric].short
+const whyTitle = (item: Question, a: Run, b: Run) => {
+  const up = (b.report[item.metric] as Answered).value > (a.report[item.metric] as Answered).value
   return L(
     `Pourquoi le ${short(item)} a-t-il ${up ? 'monté' : 'baissé'} ?`,
     `Why did ${short(item)} ${up ? 'rise' : 'fall'}?`
   )
 }
-function verdict(item, a, b, guess) {
-  const from = a.report[item.metric].value,
-    to = b.report[item.metric].value,
+function verdict(item: Question, a: Run, b: Run, guess: Guess | undefined) {
+  const from = (a.report[item.metric] as Answered).value,
+    to = (b.report[item.metric] as Answered).value,
     way = direction(from, to),
     d = digits[item.metric],
     name = short(item),
@@ -132,10 +138,16 @@ function verdict(item, a, b, guess) {
   ]
 }
 /** Where the explanation can be seen. Peaks are those of the house before, so both houses show the same days. */
-function look(item, before) {
+function look(item: Question, before: Run) {
   const [words, target] = item.look,
-    { jump, ...view } = { fig: item.fig, near: 0, delta: false, layer: '', ...target }
-  const there = ['fig', 'near', 'period'].every(key => view[key] === undefined || state[key] === view[key])
+    { jump, ...view }: typeof target & { fig: Figure } = {
+      fig: item.fig,
+      near: 0,
+      delta: false,
+      layer: '',
+      ...target
+    } as typeof target & { fig: Figure }
+  const there = (['fig', 'near', 'period'] as const).every(key => view[key] === undefined || state[key] === view[key])
   return there
     ? null
     : h(
@@ -146,21 +158,21 @@ function look(item, before) {
             go({
               side: 'after',
               ...view,
-              ...(jump ? { hour: jumps(before, view.fig).at(jump === 'last' ? -1 : 0)[1] } : {})
+              ...(jump ? { hour: jumps(before, view.fig).at(jump === 'last' ? -1 : 0)![1] } : {})
             })
         },
         words
       )
 }
-const link = (text, act, cls = '') => h('button.link' + cls, { type: 'button', onclick: act }, text)
-const heading = (...words) => h('h2#asked', { tabindex: -1 }, words)
+const link = (text: string, act: () => void, cls = '') => h('button.link' + cls, { type: 'button', onclick: act }, text)
+const heading = (...words: Child[]) => h('h2#asked', { tabindex: -1 }, words)
 
 /** Whether the question on hand stands over the picture of this figure. */
-export const askedHere = () => state.asked && state.fig !== 'what' && question(state.asked.id).fig === state.fig
+export const askedHere = () => state.asked && state.fig !== 'what' && question(state.asked.id)!.fig === state.fig
 /** The question, then its answer, in the place of the words over the picture. */
-export function questionPanel(tools) {
-  const { asked, run, before } = state,
-    item = question(asked.id),
+export function questionPanel(tools: Child) {
+  const { asked, run, before } = state as State & { asked: Asked; run: Run },
+    item = question(asked.id)!,
     name = short(item)
   const house = asked.guest
     ? h(
@@ -172,7 +184,7 @@ export function questionPanel(tools) {
         asked.stage === 'ask' && state.busy ? L(' Son année se calcule…', ' Its year is being calculated…') : ''
       )
     : null
-  const panel = (...inside) => h('section.asked', { class: asked.stage, 'aria-live': 'polite' }, inside)
+  const panel = (...inside: Child[]) => h('section.asked', { class: asked.stage, 'aria-live': 'polite' }, inside)
   if (asked.stage === 'why') {
     if (!before) return
     return panel(
@@ -203,7 +215,7 @@ export function questionPanel(tools) {
       )
     )
   const running = asked.stage === 'run',
-    reply = (guess, text) =>
+    reply = (guess: Guess, text: string) =>
       h(
         'button.second',
         {

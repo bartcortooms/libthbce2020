@@ -1,30 +1,36 @@
 // What the pictures read from a run: one number per hour and per quantity. The full records of the 8,760 hours take
 // some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
 import { L } from './i18n.ts'
+import type { Curves, EnergyCurves, Series, Use } from './types.ts'
+import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
-const curve = (rows, read) => Float32Array.from(rows, read)
-const sum = record => {
+const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
+/** What an hour spent on each post of the method. */
+type Post = keyof EnergyHour['importedWh']
+type Posts = Readonly<Partial<Record<Post, number>>>
+const sum = (record: Posts | undefined) => {
   let total = 0
-  for (const key in record) total += record[key]
+  for (const key in record) total += record[key as Post]!
   return total
 }
 
 /** The uses of energy, in the order in which they are drawn. Pumps go with the fans. */
-export const uses = ['heating', 'water', 'cooling', 'light', 'fans']
-const posts = {
+export const uses: Use[] = ['heating', 'water', 'cooling', 'light', 'fans']
+const posts: Record<Use, Post[]> = {
   heating: ['heating'],
   water: ['ecs'],
   cooling: ['cooling'],
   light: ['lighting'],
   fans: ['ventilationAuxiliary', 'distributionAuxiliary', 'occupantMobility']
 }
-export const byUse = (record, use) => posts[use].reduce((total, post) => total + (record?.[post] ?? 0), 0)
+export const byUse = (record: Posts | undefined, use: Use) =>
+  posts[use].reduce((total, post) => total + (record?.[post] ?? 0), 0)
 
-export function curvesOf({ bbio, comfort, energy }) {
-  const out = {}
+export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
+  const out: Curves = {}
   if (bbio.length) {
-    const g = row => row.groups[0],
-      b = read => curve(bbio, row => read(g(row)))
+    const g = (row: BbioHour) => row.groups[0],
+      b = (read: (group: BbioGroupHour) => number) => curve(bbio, row => read(g(row)))
     out.need = {
       out: curve(bbio, row => row.outdoorC),
       held: b(r => r.mean.operativeC),
@@ -82,9 +88,9 @@ export function curvesOf({ bbio, comfort, energy }) {
       rolling: curve(comfort, r => r.rollingOutdoorC)
     }
   if (energy.length) {
-    const [first] = energy,
-      e = read => curve(energy, read)
-    const flows = {
+    const [first] = energy as [EnergyHour],
+      e = (read: (row: EnergyHour) => number) => curve(energy, read)
+    const flows: Omit<EnergyCurves, 'bought'> & { bought?: Series } = {
       out: e(r => r.outdoorC),
       inside: e(r => r.end.operativeC),
       carried: e(r => r.services.heating.requestedWh - r.services.heating.freshWh),
@@ -95,22 +101,22 @@ export function curvesOf({ bbio, comfort, energy }) {
       waterGiven: e(r => (r.storage ? r.storage.suppliedChargeWh : r.services.ecs.suppliedWh))
     }
     for (const use of uses) {
-      flows['grid.' + use] = e(r => byUse(r.importedWh, use))
-      flows['sun.' + use] = e(r => byUse(r.electricityWh, use) - byUse(r.importedWh, use))
-      if (first.gasWh) flows['gas.' + use] = e(r => byUse(r.gasWh, use))
-      if (first.woodWh) flows['wood.' + use] = e(r => byUse(r.woodWh, use))
+      flows[('grid.' + use) as `grid.${Use}`] = e(r => byUse(r.importedWh, use))
+      flows[('sun.' + use) as `sun.${Use}`] = e(r => byUse(r.electricityWh, use) - byUse(r.importedWh, use))
+      if (first.gasWh) flows[('gas.' + use) as `gas.${Use}`] = e(r => byUse(r.gasWh, use))
+      if (first.woodWh) flows[('wood.' + use) as `wood.${Use}`] = e(r => byUse(r.woodWh, use))
     }
     // A carrier or a use that this house never has leaves no empty curve behind.
-    for (const [name, values] of Object.entries(flows))
-      if (/\./.test(name) && !values.some(value => Math.abs(value) > 1e-6)) delete flows[name]
-    if (first.storage) flows.tank = e(r => r.storage.zoneTemperaturesC[3])
+    for (const [name, values] of Object.entries(flows) as [keyof EnergyCurves, Series][])
+      if (/\./.test(name) && !values.some(value => Math.abs(value) > 1e-6)) delete flows[name as 'tank']
+    if (first.storage) flows.tank = e(r => r.storage!.zoneTemperaturesC[3])
     if (first.photovoltaic)
       Object.assign(flows, {
-        produced: e(r => r.photovoltaic.productionWh),
-        exported: e(r => r.photovoltaic.exportedWh)
+        produced: e(r => r.photovoltaic!.productionWh),
+        exported: e(r => r.photovoltaic!.exportedWh)
       })
     flows.bought = e(r => sum(r.importedWh) + sum(r.gasWh) + sum(r.woodWh))
-    out.energy = flows
+    out.energy = flows as EnergyCurves
   }
   return out
 }

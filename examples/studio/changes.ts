@@ -5,12 +5,15 @@ import { L, n } from './i18n.ts'
 import { houses, systems } from './model.ts'
 import { cityOf } from './weather.ts'
 import { climateNames } from './climates.ts'
-import { compare } from '../../dist/index.js'
+import { compare, type Report } from '../../dist/index.js'
+import type { Future, Inputs, Patch, Run, Setting, System } from './types.ts'
 
 const uUnit = 'W/(m²·K)'
 
 /** The named steps of the simple settings: [value, name] from worst to best. */
-export const steps = () => ({
+type Step = [value: number, name: string]
+export type SteppedSetting = 'wall' | 'roof' | 'glass' | 'q4'
+export const steps = (): Record<SteppedSetting, Step[]> => ({
   wall: [
     [0.36, L('faible', 'low')],
     [0.22, L('courante', 'usual')],
@@ -42,14 +45,22 @@ export const inertiaNames = () => [
   L('très lourde', 'very heavy')
 ]
 
-const stepName = (key, value) => steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1]
-const climateWord = key => climateNames()[key].split(' · ')[0]
+const stepName = (key: SteppedSetting, value: number) =>
+  steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1]
+const climateWord = (key: Future) => climateNames()[key].split(' · ')[0]
 
 /** One setting in words and in the calculation's value. `name` is absent when no named step matches. */
-function reading(key, inputs) {
-  const value = inputs[key]
-  const physical = (symbol, unit, digits = 2) => ({
-    name: stepName(key, value),
+interface Reading {
+  name?: string | undefined
+  symbol?: string
+  number: string
+  unit: string
+}
+function reading(key: Setting, inputs: Inputs): Reading {
+  // The type of the value follows the case of its key.
+  const value = inputs[key] as never
+  const physical = (symbol: string, unit: string, digits = 2) => ({
+    name: stepName(key as SteppedSetting, value as number),
     symbol,
     number: n(value, digits),
     unit
@@ -100,13 +111,22 @@ function reading(key, inputs) {
   }
 }
 
+/** One setting that differs. */
+export interface Change {
+  key: Setting
+  label: string
+  text: string
+  detail: string | undefined
+  back: Patch
+}
+
 /** The opening package is named after the house it equips, which says nothing about its equipment. */
-export const kitName = system =>
+export const kitName = (system: System) =>
   system === 'typical'
     ? L('Pompe à chaleur air/eau certifiée', 'Certified air-to-water heat pump')
     : (systems()[system]?.[0] ?? system)
 
-const labels = () => ({
+const labels = (): Record<Setting, string> => ({
   example: L('Maison', 'House'),
   system: L('Équipements', 'Equipment'),
   zone: L('Lieu', 'Place'),
@@ -128,7 +148,7 @@ const labels = () => ({
 })
 
 /** Which settings a given house actually uses: a change to one it ignores is not a change to the house. */
-export function relevant(key, inputs) {
+export function relevant(key: Setting, inputs: Inputs) {
   const type = inputs.example
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
@@ -146,12 +166,12 @@ export function relevant(key, inputs) {
  * { key, label, text, detail, back }. `text` is in plain words where the setting has named steps, `detail` is then
  * the physical value behind them, and `back` holds the inputs that undo the change.
  */
-export function changesBetween(before, after) {
+export function changesBetween(before: Inputs, after: Inputs) {
   const names = labels()
-  const out = []
+  const out: Change[] = []
   // New glazing brings its closed-shutter value along: one change, unless that value was also set by hand.
   const follows = before.glass !== after.glass && Math.abs(closedBehind(before, after.glass) - after.protectedU) < 1e-9
-  for (const key of Object.keys(names)) {
+  for (const key of Object.keys(names) as Setting[]) {
     if (key === 'protectedU' && follows) continue
     if (before[key] === after[key] || !(relevant(key, after) || relevant(key, before))) continue
     const from = reading(key, before),
@@ -189,9 +209,9 @@ export function changesBetween(before, after) {
 }
 
 /** What else differs between the two runs and is not one of the settings above, so a difference is not misread. */
-export function caveats(reference, run) {
-  const out = []
-  const notes = compare(reference.report, run.report).notes
+export function caveats(reference: Run, run: Run) {
+  const out: string[] = []
+  const notes = compare(reference.report as Report, run.report as Report).notes
   const bundled = reference.inputs.climate === 'open' && run.inputs.climate === 'open'
   if (!bundled && notes.some(note => /^(Weather|Th-|Sites)/.test(note)))
     out.push(

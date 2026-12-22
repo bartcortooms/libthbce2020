@@ -2,8 +2,10 @@ import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import process from 'node:process'
 import { readFile, writeFile } from 'node:fs/promises'
-import { cssVariables } from './studio/color.js'
+import { cssVariables } from './studio/color.ts'
 
+// The Atelier is TypeScript. Vite takes the types out for the page; here Node does, when it loads the modules it needs.
+const sourceOf = name => name + (name === 'lab' ? '.js' : '.ts')
 const notice = await readFile('LICENSE', 'utf8')
 
 async function bundle(name) {
@@ -13,7 +15,7 @@ async function bundle(name) {
     build: {
       target: 'es2022',
       write: false,
-      lib: { entry: 'examples/' + name + '.js', name: 'ThermalLab', formats: ['iife'] }
+      lib: { entry: 'examples/' + sourceOf(name), name: 'ThermalLab', formats: ['iife'] }
     }
   })
   const { output } = result[0]
@@ -72,7 +74,7 @@ async function page(name, templateName, inline = '', prepare = style => style) {
   const html = template
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
     .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
-    .replace('<script type="module" src="./' + name + '.js"></script>', '')
+    .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
     .replace('</body>', () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script></body>')
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
@@ -116,10 +118,10 @@ async function knownResults() {
     getElementById: id => (id === 'open-weather' ? { textContent: JSON.stringify(packed) } : null)
   }
   const { siteOf, compile, loadClimate, simulate } = await import('../dist/index.js')
-  const { defaults, declare, siteOfDeclaration } = await import('./studio/model.js')
-  const { openYears } = await import('./studio/weather.js')
-  const { ranked, choices, signature } = await import('./studio/options.js')
-  const { figuresOf } = await import('./studio/figures.js')
+  const { defaults, declare, siteOfDeclaration } = await import('./studio/model.ts')
+  const { openYears } = await import('./studio/weather.ts')
+  const { ranked, choices, signature } = await import('./studio/options.ts')
+  const { figuresOf } = await import('./studio/figures.ts')
   const wanted = new Map(
     [
       defaults,

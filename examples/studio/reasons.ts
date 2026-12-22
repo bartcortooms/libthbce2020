@@ -1,8 +1,11 @@
 // Why an indicator has no value, in the page's language. The library's own wording stays one click away.
 import { h } from './dom.ts'
 import { L } from './i18n.ts'
+import type { AnnualReport, AnyFigure } from './types.ts'
 
-export function why(measure, shell = false) {
+/** What a figure that was not computed says for itself. */
+export type Unavailable = Exclude<NonNullable<AnnualReport[AnyFigure]>, { status: 'computed' }>
+export function why(measure: Unavailable | undefined, shell = false) {
   const raw =
     measure?.status === 'unsupported'
       ? measure.reasons.map(reason => reason.message).join(' ')
@@ -25,7 +28,7 @@ export function why(measure, shell = false) {
 }
 
 /** The sentence, then the library's message for whoever wrote the declaration. */
-export function whyNodes(measure, shell = false) {
+export function whyNodes(measure: Unavailable | undefined, shell = false) {
   const { text, raw } = why(measure, shell)
   return [
     h('p.lede', text),

@@ -3,10 +3,13 @@
 // 107,526 single-family houses): 94 % heat with a heat pump, the air-to-water double-service
 // kind being the most common (43 %), and 98.5 % ventilate by single-flow extraction.
 // The product figures below are illustrative. They describe no particular product.
-const note = text => 'Atelier typical house — illustrative value, not a real product — ' + text
+import type { exampleHouse, House } from '../../dist/index.js'
+type AirWaterHouse = ReturnType<typeof exampleHouse<'air-water'>>
+
+const note = (text: string) => 'Atelier typical house — illustrative value, not a real product — ' + text
 
 /** An inverter air-to-water heat pump with a certified rating in place of the method's default tables. */
-export function rated(house) {
+export function rated(house: AirWaterHouse): AirWaterHouse {
   const pump = house.installation.hp
   return {
     ...house,
@@ -50,13 +53,16 @@ export function rated(house) {
 }
 
 /** Humidity-controlled single-flow extraction (hygro B) in place of the fixed-rate one. */
-export function hygro(house) {
-  const fixed = house.ventilation
+export function hygro<Kind extends House>(house: Kind): Kind {
+  const fixed = house.ventilation as Extract<House['ventilation'], { extract: unknown }>
   return {
     ...house,
     scenario: {
       ...house.scenario,
-      actualEquipment: { ...house.scenario.actualEquipment, ventilation: 'HYGRO_SINGLE_FLOW' }
+      actualEquipment: {
+        ...(house.scenario as { actualEquipment: object }).actualEquipment,
+        ventilation: 'HYGRO_SINGLE_FLOW'
+      }
     },
     ventilation: {
       // The only assessed hygro B profile the library carries: four main rooms, one bathroom, one separate WC.
@@ -80,7 +86,7 @@ export function hygro(house) {
 }
 
 /** A manual exterior roller shutter on every window. `closedU` is the window's U with the shutter down. */
-export function shuttered(house, closedU) {
+export function shuttered<Kind extends House>(house: Kind, closedU: number): Kind {
   const types = house.envelope.windowTypes
   return {
     ...house,

@@ -14,13 +14,41 @@ import { h } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, replace } from './store.ts'
 import { computed } from './figures.ts'
+import type {
+  BioclimaticDeclaration,
+  DesignInput,
+  RseeAutomaticProtection,
+  RseeBuilding,
+  RseeDifference,
+  RseeExportNote,
+  RseeImport,
+  RseeImportReport,
+  RseeNote,
+  RseeUnrecognised
+} from '../../dist/index.js'
+import type { Declared, Inputs } from './types.ts'
+import type { Need } from './accounts.ts'
+import type { Attrs } from './dom.ts'
 
 // The study being read: { text, buildings, position, settings, last, json }. It lives in memory for this session only,
 // and the declaration made from it carries no trace of the results written in the file.
-let study
+interface Opened {
+  text: string
+  buildings: readonly RseeBuilding[]
+  position: number
+  settings: RseeAutomaticProtection | undefined
+  last: RseeImport
+  json: string
+}
+let study: Opened | undefined
+
+type Building = BioclimaticDeclaration['building']
+/** A line of the report. What its wording needs is taken from the building it was made into. */
+type Note = Pick<RseeNote, 'code' | 'count' | 'message'>
+type Effect = Pick<RseeNote, 'effect' | 'direction'>
 
 // French wording of the library's report lines, by code. Values come from the declaration.
-const french = {
+const french: Record<string, ((building: Building) => string) | undefined> = {
   SITE: ({ location }) => `Département ${location.department}, donc zone climatique ${location.climateZone}.`,
   GROUP: ({ zones: [zone] }) =>
     `Surface habitable ${n(zone.groups[0].area, 2)} m², volume ${n(zone.groups[0].volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`,
@@ -104,7 +132,7 @@ const french = {
     'Pas d’état initial dans le fichier. La masse thermique part de 19 °C et l’air intérieur de 6 g d’eau par kg, à la fin de l’heure zéro.'
 }
 
-const refusals = {
+const refusals: Record<string, (() => string) | undefined> = {
   NOT_A_STUDY: () =>
     L(
       'Ce fichier ne contient pas d’entrée thermique RE2020 (Entree_Projet).',
@@ -136,11 +164,12 @@ const refusals = {
       'This building describes several dwellings in one zone: they cannot be separated.'
     )
 }
-const reason = error => refusals[error.code]?.() ?? L('Import impossible : ', 'Cannot import: ') + error.message
+const reason = (error: Error & { code?: string }) =>
+  refusals[error.code!]?.() ?? L('Import impossible : ', 'Cannot import: ') + error.message
 
-const sentence = (note, building) => {
+const sentence = (note: Note, building: Building) => {
   const text = L(french[note.code]?.(building) ?? note.message, note.message)
-  return note.count > 1 ? text + ' (× ' + note.count + ')' : text
+  return note.count! > 1 ? text + ' (× ' + note.count + ')' : text
 }
 
 const needs = {
@@ -150,7 +179,7 @@ const needs = {
 }
 const signs = { higher: () => L('plus élevé', 'higher'), lower: () => L('plus faible', 'lower') }
 /** What a report line can do to the Th-B results, in a few words. */
-function effectOf(item) {
+function effectOf(item: Effect) {
   if (item.effect === 'none') return L('Sans effet sur les résultats Th-B.', 'No effect on the Th-B results.')
   if (item.effect === 'direction-unknown')
     return L(
@@ -162,14 +191,14 @@ function effectOf(item) {
       'Change les résultats Th-B. Effet attendu, à lui seul : ',
       'Changes the Th-B results. Expected effect on its own: '
     ) +
-    Object.entries(item.direction)
+    (Object.entries(item.direction!) as [keyof typeof needs, keyof typeof signs][])
       .map(([need, sign]) => needs[need]() + ' ' + signs[sign]())
       .join(', ') +
     L(' que dans le fichier.', ' than in the file.')
   )
 }
 
-const unknownNames = {
+const unknownNames: Record<RseeUnrecognised['kind'], (name: string) => string> = {
   element: name =>
     L(
       `Élément ${name}, que l’import ne connaît pas. Il n’est pas lu.`,
@@ -186,12 +215,14 @@ const unknownNames = {
       `Value ${name}, which is not one the import knows for this field.`
     )
 }
-const unknownLine = item => unknownNames[item.kind](item.name) + (item.count > 1 ? ' (× ' + item.count + ')' : '')
+const unknownLine = (item: RseeUnrecognised) =>
+  unknownNames[item.kind](item.name) + (item.count > 1 ? ' (× ' + item.count + ')' : '')
 
 function reportBox() {
-  const { report, declaration } = study.last
-  const line = (text, item) => h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
-  const group = (title, notes, open) =>
+  const { report, declaration } = study!.last
+  const line = (text: string, item: Effect) =>
+    h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
+  const group = (title: string, notes: readonly RseeNote[], open: boolean) =>
     notes.length
       ? h(
           'details',
@@ -241,7 +272,7 @@ function reportBox() {
  * One statement of what the two columns can be compared for, weather included. Nothing in a weather file says which
  * zone or year it is, so with the visitor's own file (`own`, its name) the statement stays conditional.
  */
-export function statement(report, own) {
+export function statement(report: RseeImportReport, own: string | undefined) {
   const { verdict } = report,
     count = verdict.differences.length,
     zone = verdict.weather.climateZone
@@ -287,27 +318,27 @@ export function statement(report, own) {
   )
 }
 
-const difference = (item, report, building) => {
+const difference = (item: RseeDifference, report: RseeImportReport, building: Building) => {
   const note = [...report.approximated, ...report.dropped, ...report.defaults].find(line => line.code === item.code)
   const text = note
     ? sentence(note, building)
     : unknownLine(
         report.unrecognised.find(
           line => 'UNRECOGNISED_' + line.kind.toUpperCase() === item.code && line.name === item.name
-        )
+        )!
       )
   return h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
 }
 
 /** Whether the house on screen is still the one read from the file. */
-const isStudy = inputs => Boolean(study) && inputs.example === 'custom' && inputs.json === study.json
+const isStudy = (inputs: Inputs) => Boolean(study) && inputs.example === 'custom' && inputs.json === study!.json
 
 /** What the study itself says of its Bbio, while its house is on screen. */
-export const ofStudy = inputs => (isStudy(inputs) ? (study.last.report.fileResults ?? {}) : undefined)
+export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (study!.last.report.fileResults ?? {}) : undefined)
 
 /** "The file says X, this calculation gives Y", once the imported house has been calculated. */
 function comparison() {
-  const { report } = study.last,
+  const { report } = study!.last,
     file = report.fileResults,
     { run } = state
   if (!file)
@@ -329,13 +360,15 @@ function comparison() {
   const mine = run && isStudy(run.inputs) && computed(run.report.bbio) ? run.report.bbio : undefined
   const energy = mine?.detail.annualEnergy,
     area = mine?.detail.referenceSurface.value,
-    per = key => energy && energy[key] / 1000 / area
-  const rows = [
-    ['Bbio', file.bbio, mine?.value, L('points', 'points')],
-    [L('Chauffage', 'Heating'), file.heatingKWhM2, per('heating'), 'kWh/m²'],
-    [L('Froid', 'Cooling'), file.coolingKWhM2, per('cooling'), 'kWh/m²'],
-    [L('Éclairage', 'Lighting'), file.lightingKWhM2, per('lighting'), 'kWh/m²']
-  ].filter(row => row[1] !== undefined)
+    per = (key: Need) => energy && energy[key] / 1000 / area!
+  const rows = (
+    [
+      ['Bbio', file.bbio, mine?.value, L('points', 'points')],
+      [L('Chauffage', 'Heating'), file.heatingKWhM2, per('heating'), 'kWh/m²'],
+      [L('Froid', 'Cooling'), file.coolingKWhM2, per('cooling'), 'kWh/m²'],
+      [L('Éclairage', 'Lighting'), file.lightingKWhM2, per('lighting'), 'kWh/m²']
+    ] as [name: string, theirs: number | undefined, ours: number | undefined, unit: string][]
+  ).filter(row => row[1] !== undefined)
   return [
     h(
       'div.scroll',
@@ -376,16 +409,16 @@ const suggestion = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
  * Controller settings of automatic shutters which the file does not hold. Nothing is filled in
  * or applied until the visitor asks: the method gives these settings no conventional value.
  */
-function automaticBox(reload) {
-  const { last } = study
+function automaticBox(reload: (settings: RseeAutomaticProtection | undefined) => void) {
+  const { last } = study!
   const pending = last.report.approximated.find(note => note.code === 'AUTOMATIC_PROTECTION')
   const used = last.report.approximated.find(note => note.code === 'AUTOMATIC_SETTINGS_SUPPLIED')
-  if (!pending && !used && !study.settings) return null
-  const field = (key, label, unit, attrs) =>
+  if (!pending && !used && !study!.settings) return null
+  const field = (key: keyof RseeAutomaticProtection, label: string, unit: string, attrs: Attrs) =>
     h(
       'label',
       label,
-      h('input', { type: 'number', name: key, inputMode: 'decimal', ...attrs, value: study.settings?.[key] ?? '' }),
+      h('input', { type: 'number', name: key, inputMode: 'decimal', ...attrs, value: study!.settings?.[key] ?? '' }),
       h('span', unit)
     )
   const lux = field('eclimAutoLux', L('Seuil d’éclairement sur la baie', 'Illuminance threshold on the bay'), 'lux', {
@@ -406,7 +439,7 @@ function automaticBox(reload) {
   )
   // An exterior roller blind is raised by wind: it stays approximated until that limit is known too.
   const wind =
-    (study.settings && pending) || study.settings?.vventlimAutoMs !== undefined
+    (study!.settings && pending) || study!.settings?.vventlimAutoMs !== undefined
       ? field(
           'vventlimAutoMs',
           L('Vitesse de vent limite d’un store enroulable extérieur', 'Wind limit of an exterior roller blind'),
@@ -415,8 +448,8 @@ function automaticBox(reload) {
         )
       : null
   const message = h('small.warn', { role: 'status' })
-  const read = label =>
-    label.querySelector('input').value === '' ? undefined : Number(label.querySelector('input').value)
+  const read = (label: HTMLElement) =>
+    label.querySelector('input')!.value === '' ? undefined : Number(label.querySelector('input')!.value)
   const apply = () => {
     const settings = {
       eclimAutoLux: read(lux),
@@ -428,9 +461,9 @@ function automaticBox(reload) {
       [settings.eclimAutoLux, settings.tophLimHighC, settings.tophLimLowC].some(
         value => value === undefined || !Number.isFinite(value)
       ) ||
-      settings.eclimAutoLux < 0 ||
-      settings.tophLimHighC < settings.tophLimLowC ||
-      settings.vventlimAutoMs < 0
+      settings.eclimAutoLux! < 0 ||
+      settings.tophLimHighC! < settings.tophLimLowC! ||
+      settings.vventlimAutoMs! < 0
     ) {
       message.textContent = L(
         'Indiquez un éclairement de 0 lux ou plus et deux températures, la limite haute n’étant pas sous la limite basse.',
@@ -438,7 +471,7 @@ function automaticBox(reload) {
       )
       return
     }
-    reload(settings)
+    reload(settings as RseeAutomaticProtection)
   }
   const count = (pending?.count ?? 0) + (used?.count ?? 0)
   return h(
@@ -473,7 +506,7 @@ function automaticBox(reload) {
           ? L('Réimporter avec ces réglages', 'Import again with these settings')
           : L('Importer avec ces réglages', 'Import with these settings')
       ),
-      study.settings
+      study!.settings
         ? h(
             'button.link',
             { type: 'button', onclick: () => reload(undefined) },
@@ -497,8 +530,8 @@ function automaticBox(reload) {
               [lux, 'eclimAutoLux'],
               [high, 'tophLimHighC'],
               [low, 'tophLimLowC']
-            ])
-              label.querySelector('input').value = suggestion[key]
+            ] as const)
+              label.querySelector('input')!.value = suggestion[key] as number & string
             message.textContent = L(
               'Valeurs proposées placées dans les champs. Elles ne sont utilisées que si vous importez avec ces réglages.',
               'Suggested values placed in the fields. They are used only if you import with these settings.'
@@ -512,7 +545,7 @@ function automaticBox(reload) {
 }
 
 /** One building of a study file. Throws when it cannot be read. */
-function take(from, position, settings) {
+function take(from: Pick<Opened, 'text' | 'buildings'>, position: number, settings?: RseeAutomaticProtection): Opened {
   const last = importRsee(from.text, { building: position, ...(settings ? { automaticProtection: settings } : {}) })
   return {
     text: from.text,
@@ -524,7 +557,7 @@ function take(from, position, settings) {
   }
 }
 /** Reads a study file and its first importable house, and returns its declaration. Its errors are in the page's language. */
-export function openStudy(text) {
+export function openStudy(text: string) {
   try {
     const { buildings } = inspectRsee(text),
       usable = buildings.find(item => item.importable)
@@ -535,7 +568,7 @@ export function openStudy(text) {
     study = take({ text, buildings }, usable.position)
     return study.json
   } catch (error) {
-    throw new Error(reason(error), { cause: error })
+    throw new Error(reason(error as Error), { cause: error })
   }
 }
 
@@ -546,13 +579,13 @@ export function importedBox() {
     'div.imported',
     h('h3', L('Le fichier et ce calcul', 'The file and this calculation')),
     comparison(),
-    study.last.report.fileResults
+    study!.last.report.fileResults
       ? h(
           'p.note',
           ownWeather()
             ? L(
-                `Comparables seulement si votre fichier météo est l’année conventionnelle de la zone ${study.last.report.verdict.weather.climateZone}.`,
-                `Comparable only if your weather file is the conventional year of zone ${study.last.report.verdict.weather.climateZone}.`
+                `Comparables seulement si votre fichier météo est l’année conventionnelle de la zone ${study!.last.report.verdict.weather.climateZone}.`,
+                `Comparable only if your weather file is the conventional year of zone ${study!.last.report.verdict.weather.climateZone}.`
               )
             : L(
                 'Pas comparables : l’année météo n’est pas la même.',
@@ -578,22 +611,22 @@ export function studySheet() {
         last: { report, declaration },
         buildings,
         position
-      } = study,
+      } = study!,
       { verdict } = report,
       usable = buildings.filter(item => item.importable).length
     const status = h('p.bad', { role: 'status' })
-    const reload = (next, settings) => {
+    const reload = (next: number, settings?: RseeAutomaticProtection) => {
       try {
-        study = take(study, next, settings)
+        study = take(study!, next, settings)
       } catch (error) {
-        status.textContent = reason(error)
+        status.textContent = reason(error as Error)
         return
       }
-      replace({ ...state.inputs, example: 'custom', json: study.json }, undefined, { files: state.files })
+      replace({ ...state.inputs, example: 'custom', json: study!.json }, undefined, { files: state.files })
       show()
     }
     root.replaceChildren(
-      ...[
+      ...([
         // Another building of the same file starts without settings: they describe one house's controller.
         buildings.length > 1
           ? h(
@@ -639,7 +672,7 @@ export function studySheet() {
               ) + verdict.assumed.map(item => sentence(item, declaration.building)).join(' ')
             )
           : null,
-        automaticBox(settings => reload(study.position, settings)),
+        automaticBox(settings => reload(study!.position, settings)),
         h('h3', L('Le rapport d’import', 'The import report')),
         h('div.rseeReport', reportBox()),
         h(
@@ -649,17 +682,17 @@ export function studySheet() {
             'Only the envelope of a single-family house is read, to compute Bbio. The file stays on this device and no name or address is kept.'
           )
         )
-      ].filter(Boolean)
+      ].filter(Boolean) as HTMLElement[])
     )
     update()
   }
-  const update = () => figures.replaceChildren(...[comparison()].flat().filter(Boolean))
+  const update = () => figures.replaceChildren(...([comparison()].flat().filter(Boolean) as HTMLElement[]))
   show()
   return { body: [root], update }
 }
 
 // French wording of the export report, by code. The English comes from the library.
-const exported = {
+const exported: Record<string, string | undefined> = {
   ALTITUDE_CLASS: 'L’altitude : le fichier ne tient qu’une classe (jusqu’à 400 m, jusqu’à 800 m, au-delà).',
   COLOUR_CLASS:
     'Les teintes des murs et du toit : écrites par les facteurs solaires que le calcul en tire (annexe IV, formules 259-260).',
@@ -677,10 +710,12 @@ const exported = {
 }
 
 /** The envelope of a house as the text of a study file, and the report of what that file holds. */
-export function writeStudy(house) {
+export function writeStudy(house: Declared) {
   // An expanded envelope needs no weather: the place alone is checked.
   const declaration =
-    house.building && !house.site ? house : bioclimaticDeclaration(compile(house, teachingClimate(siteOf(house))))
+    (house as Partial<BioclimaticDeclaration>).building && !(house as Partial<DesignInput>).site
+      ? (house as BioclimaticDeclaration)
+      : bioclimaticDeclaration(compile(house as DesignInput, teachingClimate(siteOf(house as DesignInput))))
   try {
     return exportRsee(declaration)
   } catch (error) {
@@ -693,8 +728,8 @@ export function writeStudy(house) {
 }
 
 /** What the saved file holds in another form, and what it leaves out. */
-export const exportNotes = ({ approximated, omitted }) => {
-  const list = lines =>
+export const exportNotes = ({ approximated, omitted }: ReturnType<typeof exportRsee>['report']) => {
+  const list = (lines: readonly RseeExportNote[]) =>
     h(
       'ul',
       lines.map(line => h('li', L(exported[line.code] ?? line.message, line.message)))

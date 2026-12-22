@@ -2,8 +2,8 @@
 // language, what went wrong and what to do, and keeps the library's own words as the detail.
 import { L } from './i18n.ts'
 
-const detail = message => ' ' + L('Détail du calcul, en anglais : ', 'Detail: ') + message
-export function plain(message, ownWeather) {
+const detail = (message: string) => ' ' + L('Détail du calcul, en anglais : ', 'Detail: ') + message
+export function plain(message: string, ownWeather?: boolean) {
   if (/openings must leave/i.test(message))
     return L(
       'Une fenêtre est plus grande que le mur qui la porte. Réduisez sa surface ou changez la largeur de la maison.',

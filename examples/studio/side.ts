@@ -9,9 +9,11 @@ import { calculate, seriesProgress } from './rank.ts'
 import { questionList } from './asking.ts'
 import { importedBox } from './rsee.ts'
 import { phone } from './phone.ts'
+import type { Offered } from './options.ts'
+import type { Figure, Figures, Inputs } from './types.ts'
 
 // ---- The house: every setting with its value, then one setting with its choices
-function row(key, names, inputs) {
+function row(key: Offered, names: Record<Offered, string>, inputs: Inputs) {
   const [words, value] = wordsFor(key, inputs),
     was = reference()?.inputs ?? state.before?.inputs,
     changed = was && JSON.stringify(wordsFor(key, was)) !== JSON.stringify([words, value])
@@ -72,7 +74,7 @@ function house() {
     )
   )
 }
-function panel(key) {
+function panel(key: Offered) {
   const { inputs, files } = state,
     name = titles(inputs)[key],
     list = choices(key, inputs),
@@ -82,7 +84,7 @@ function panel(key) {
     fig = state.fig === 'what' ? state.rank : state.fig
   const known = shown.length > 0 && figures.some(Boolean),
     running = series.busy && series.name === key
-  const cell = (item, k) => {
+  const cell = (item: Figures | undefined, k: Figure) => {
     const value = item?.values[k]
     return h(
       'span.cell',
@@ -284,14 +286,14 @@ export function renderSide() {
     open === 'ask'
       ? h('section.askList', h('h2', L('Et si…', 'What if…')), questionList())
       : state.panel
-        ? panel(state.panel)
+        ? panel(state.panel as Offered)
         : house()
   )
   // A setting opens at its top, and the list comes back where it was left.
   if (!last && state.panel) listAt = at
   root.scrollTop = last === open + state.panel ? at : last && !state.panel && !open ? listAt : 0
   if (open && open !== last.slice(0, open.length))
-    requestAnimationFrame(() => (root.querySelector('.close') ?? root).focus({ preventScroll: true }))
+    requestAnimationFrame(() => (root.querySelector<HTMLElement>('.close') ?? root).focus({ preventScroll: true }))
   // The house stays in sight above the settings, and the page comes back to where it was.
   if (open && !lastOpen) {
     cameFrom = scrollY
@@ -301,13 +303,13 @@ export function renderSide() {
     requestAnimationFrame(() => scrollTo(0, cameFrom))
   lastOpen = open
   last = open + state.panel
-  const bar = (text, act) => h('button', { type: 'button', onclick: act }, text)
+  const bar = (text: string, act: () => void) => h('button', { type: 'button', onclick: act }, text)
   fill(
     el('foot'),
     bar(L('Et si… ?', 'What if…?'), () => go({ sheet: 'ask', panel: '' })),
     bar(L('Changer la maison', 'Change the house'), () => go({ sheet: 'house' })),
     state.fig === 'what'
       ? bar(L('Les images', 'The pictures'), () => go({ fig: state.rank }))
-      : bar(L('Ce qui compte', 'What matters'), () => go({ fig: 'what', rank: state.fig }))
+      : bar(L('Ce qui compte', 'What matters'), () => go({ fig: 'what', rank: state.fig as Figure }))
   )
 }

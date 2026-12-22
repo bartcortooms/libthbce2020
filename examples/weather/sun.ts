@@ -3,7 +3,7 @@
 // column; the page computes them with this function.
 const rad = Math.PI / 180
 
-export function sun(latitude, longitude, hourUtc) {
+export function sun(latitude: number, longitude: number, hourUtc: number): [height: number, azimuth: number] {
   const day = Math.floor(hourUtc / 24) + 1,
     hour = hourUtc - (day - 1) * 24
   const declination = 23.45 * rad * Math.sin((2 * Math.PI * (284 + day)) / 365)
@@ -23,7 +23,7 @@ export function sun(latitude, longitude, hourUtc) {
 
 const header = ',Gamma (),Psi ()'
 /** Add the two sun columns to a year stored without them. Row h is the hour ending at h UTC. */
-export function withSun(csv, latitude, longitude) {
+export function withSun(csv: string, latitude: number, longitude: number) {
   return csv
     .split('\n')
     .map((line, row) => {

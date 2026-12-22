@@ -8,12 +8,36 @@ import { drawHouse, measure } from './house3d.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
 import { animate, ease, spread, text } from './tools.ts'
+import type { NeedRun, Run } from './types.ts'
+import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
+import type { Path } from './budget.ts'
+import type { Massing } from './model.ts'
+import type { Colour } from './color.ts'
+import type { Offered } from './options.ts'
 
-const order = {
+type Side = 'left' | 'right'
+/** What crosses a side of the house in kWh, and its place across the picture: beside the house and against it. */
+interface Stream {
+  id: Path
+  value: number
+  size: number
+  room: number
+  at: number
+  inner: number
+}
+/** Signed kWh by path. */
+type Balance = Partial<Record<string, number>>
+/** What the drawing of a house needs: its shape, and the budget lines and area behind each part. */
+interface Plan {
+  shape: Massing
+  parts: Record<string, { list: HeatBudgetLine[]; area: number }>
+}
+
+const order: Record<Side, Path[]> = {
   left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'],
   right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'sun', 'internal', 'storage', 'cooling']
 }
-const tones = {
+const tones: Partial<Record<Path, Colour>> = {
   sun: 'flow-sun',
   opaque: 'flow-opaque',
   internal: 'flow-people',
@@ -22,7 +46,7 @@ const tones = {
   cooling: 'cooling'
 }
 /** The setting behind a part of the picture. */
-const settings = {
+const settings: Partial<Record<Path, Offered>> = {
   walls: 'wall',
   roof: 'roof',
   windows: 'glass',
@@ -33,26 +57,29 @@ const settings = {
 }
 
 /** Signed kWh by path for a set of months. */
-export const balance = (run, months) =>
+export const balance = (run: NeedRun, months: number[]): Balance =>
   Object.fromEntries(tally(run.report.heatBudget, months).map(({ id, value }) => [id, value]))
 
-const plans = new WeakMap()
+const plans = new WeakMap<Run, Plan | undefined>()
 /** Areas and budget lines behind each part of the drawing. Undefined when the declaration has no plan to draw. */
-function planOf(run) {
+function planOf(run: NeedRun) {
   if (!plans.has(run)) plans.set(run, readPlan(run))
   return plans.get(run)
 }
-function readPlan(run) {
+function readPlan(run: NeedRun): Plan | undefined {
   const shape = massing(run.house)
   if (!shape) return
-  const lines = (...kinds) => run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
-    parts = {}
-  const put = (id, list, area) => {
+  const lines = (...kinds: HeatBudgetLine['component'][]) =>
+      run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
+    parts: Plan['parts'] = {}
+  const put = (id: string, list: HeatBudgetLine[], area: number) => {
     if (list.length && area > 0) parts[id] = { list, area }
   }
-  const plan = shape.schematic ? undefined : inspectDrawing(run.house)
+  const plan = shape.schematic ? undefined : inspectDrawing(run.house as Drawing)
   if (plan && plan.status !== 'ready') return { shape, parts }
-  const areas = plan ? { roof: plan.surfaces.roofOrCeilingM2, floor: plan.surfaces.groundFloorM2 } : measure(shape)
+  const areas: { roof: number; floor: number; walls?: number[] } = plan
+    ? { roof: plan.surfaces.roofOrCeilingM2, floor: plan.surfaces.groundFloorM2 }
+    : measure(shape)
   const partial = plan?.geometry.kind === 'PARTIAL_UPPER_STOREY'
   if (!partial)
     shape.faces.forEach((face, edge) => {
@@ -62,7 +89,7 @@ function readPlan(run) {
       put(
         'wall:' + edge,
         lines('wall').filter(line => keys.some(key => line.componentId === run.house.id + '-part-' + key)),
-        faces ? faces.reduce((acc, item) => acc + item.netLossAreaM2, 0) : areas.walls[edge]
+        faces ? faces.reduce((acc, item) => acc + item.netLossAreaM2, 0) : areas.walls![edge]
       )
     })
   const panes = lines('window', 'vr-box'),
@@ -80,25 +107,33 @@ function readPlan(run) {
   put('floor', lines('floor'), areas.floor)
   return { shape, parts }
 }
-const density = (plan, months) =>
+const density = (plan: Plan | undefined, months: number[]): Record<string, number> =>
   Object.fromEntries(
     Object.entries(plan?.parts ?? {}).map(([id, { list, area }]) => [
       id,
       list.reduce((acc, line) => acc + over(line, months), 0) / area
     ])
   )
-const partOf = id =>
+const partOf = (id: string): Path =>
   id.startsWith('wall') ? 'walls' : id.startsWith('window') ? 'windows' : id.startsWith('roof') ? 'roof' : 'floor'
-const sourceOf = (values, id) =>
+const sourceOf = (values: Record<string, number>, id: string) =>
   id in values ? id : id.startsWith('window') ? 'window' : id.startsWith('roof') ? 'roof' : id
 
 let azimuth = -34
-export function flowPicture({ narrow, onPick, canPick }) {
+export function flowPicture({
+  narrow,
+  onPick,
+  canPick
+}: {
+  narrow: boolean
+  onPick: (key: Offered) => void
+  canPick: (key: Offered | undefined) => boolean
+}) {
   const W = narrow ? 358 : 1100,
     H = narrow ? 412 : 356,
     across = narrow ? W : H
   const svg = s('svg.flow', { viewBox: `0 0 ${W} ${H}`, role: 'group' })
-  const pt = (a, c) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
+  const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
   const from = narrow ? 52 : 218,
     mid = narrow ? 206 : 548,
     to = narrow ? 352 : 866,
@@ -108,7 +143,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
     top = s('g')
   // Behind the house the flows fade out, so a long thin house does not show where they meet.
   const reach = narrow ? 46 : 96,
-    stop0 = (offset, light) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
+    stop0 = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
     near = mid - reach,
     far = mid + reach
   svg.append(
@@ -138,21 +173,21 @@ export function flowPicture({ narrow, onPick, canPick }) {
   )
   bands.setAttribute('mask', 'url(#behind)')
   svg.append(bands, top, labels)
-  let run,
-    plan,
-    months = [],
-    before,
-    current = {},
-    target = {},
-    stop,
-    scale,
-    lit,
-    dens,
-    densMax,
-    drawing,
+  let run: NeedRun,
+    plan: Plan | undefined,
+    months: number[] = [],
+    before: Balance | undefined,
+    current: Balance = {},
+    target: Balance = {},
+    stop: (() => void) | undefined,
+    scale: { total: number; sum: number; k: number },
+    lit: Path | undefined,
+    dens: Record<string, number>,
+    densMax: number,
+    drawing: ReturnType<typeof drawHouse> | undefined,
     growing = false
   const open = () => !(months.length === 7 && months.join() === periods()[0][2].join())
-  const pick = part => {
+  const pick = (part: Path) => {
     const key = settings[part]
     if (key && canPick(key)) onPick(key)
   }
@@ -206,9 +241,9 @@ export function flowPicture({ narrow, onPick, canPick }) {
           source = sourceOf(dens, id),
           value = dens[source]
         light(part)
-        const area = plan.parts[source]?.area,
+        const area = plan!.parts[source]?.area,
           key = settings[part]
-        const u = ['wall', 'glass', 'roof'].includes(key) && canPick(key) ? run.inputs[key] : undefined
+        const u = ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (run.inputs[key!] as number) : undefined
         tooltip(
           event,
           h(
@@ -236,21 +271,28 @@ export function flowPicture({ narrow, onPick, canPick }) {
     for (const [key, value] of Object.entries({ width, height, x, y })) drawing.svg.setAttribute(key, value)
     top.replaceChildren(drawing.svg)
   }
-  function light(part) {
+  function light(part?: Path) {
     if (part === lit) return
     lit = part
     svg.classList.toggle('lit', Boolean(part))
-    svg.querySelectorAll('[data-part]').forEach(node => node.classList.toggle('on', node.dataset.part === part))
+    svg
+      .querySelectorAll<SVGElement>('[data-part]')
+      .forEach(node => node.classList.toggle('on', node.dataset.part === part))
   }
-  function paint(values) {
+  function paint(values: Balance) {
     const words = pathNames(narrow, open()),
       full = pathNames(false, open()),
-      sides = { left: [], right: [] }
-    for (const side of ['left', 'right'])
+      sides: Record<Side, Stream[]> = { left: [], right: [] }
+    for (const side of ['left', 'right'] as const)
       for (const id of order[side]) {
         const value = Math.max(0, side === 'left' ? (values[id] ?? 0) : -(values[id] ?? 0))
         if (value > scale.total * 0.004)
-          sides[side].push({ id, value, size: value * scale.k, room: narrow ? 0 : Math.max(38, value * scale.k + 6) })
+          sides[side].push({
+            id,
+            value,
+            size: value * scale.k,
+            room: narrow ? 0 : Math.max(38, value * scale.k + 6)
+          } as Stream)
       }
     bands.replaceChildren()
     labels.replaceChildren()
@@ -352,7 +394,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
         labels.append(label)
       })
     }
-    const say = list => list.map(item => full[item.id] + ' ' + n(item.value, 0) + ' kWh').join(', ')
+    const say = (list: Stream[]) => list.map(item => full[item.id] + ' ' + n(item.value, 0) + ' kWh').join(', ')
     svg.setAttribute(
       'aria-label',
       L('Bilan de chaleur. Entre : ', 'Heat balance. Comes in: ') +
@@ -362,20 +404,21 @@ export function flowPicture({ narrow, onPick, canPick }) {
         '.'
     )
   }
-  const blend = (a, b, t) =>
+  const blend = (a: Balance, b: Balance, t: number) =>
     Object.fromEntries(
       [...new Set([...Object.keys(a), ...Object.keys(b)])].map(id => [
         id,
         (a[id] ?? 0) + ((b[id] ?? 0) - (a[id] ?? 0)) * t
       ])
     )
-  const incoming = values => Object.values(values).reduce((acc, value) => acc + Math.max(0, value), 0)
+  const incoming = (values: Balance) =>
+    Object.values(values).reduce<number>((acc, value) => acc + Math.max(0, value!), 0)
 
   return {
     svg,
     hasPlan: () => Boolean(plan),
     /** Shows a house over some months. `reference` is the starting house, `others` share its scale. */
-    show(next, nextMonths, reference, others = []) {
+    show(next: NeedRun, nextMonths: number[], reference: NeedRun | undefined, others: NeedRun[] = []) {
       const sameMonths = String(months) === String(nextMonths),
         oldPlan = plan && JSON.stringify(plan.shape),
         known = Boolean(run)
@@ -409,7 +452,7 @@ export function flowPicture({ narrow, onPick, canPick }) {
       })
     },
     /** The year adding up: finished months plus the elapsed share of the running one. */
-    grow(month, share) {
+    grow(month: number, share: number) {
       stop?.()
       growing = true
       const done = balance(

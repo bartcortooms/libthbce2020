@@ -7,8 +7,12 @@ import { available } from './stage.ts'
 import { yearOfNeed, threeDaysOfNeed, hourOfNeed } from './numbers-need.ts'
 import { yearOfHeat, threeDaysOfHeat, hourOfHeat } from './numbers-heat.ts'
 import { yearOfEnergy, threeDaysOfEnergy, hourOfEnergy } from './numbers-energy.ts'
+import type { Figure, HourRecord } from './types.ts'
+import type { Child } from './dom.ts'
 
-const views = {
+/** A view takes the year of its own figure. `available` has checked it. */
+type View = (run: never, before: never, hour: number, record: HourRecord | undefined) => Child
+const views: Record<Figure, View[]> = {
   bbio: [yearOfNeed, threeDaysOfNeed, hourOfNeed],
   dh: [yearOfHeat, threeDaysOfHeat, hourOfHeat],
   cep: [yearOfEnergy, threeDaysOfEnergy, hourOfEnergy]
@@ -21,10 +25,10 @@ export function renderNumbers() {
   root.hidden = fig === 'what' || !run || !available(run, fig)
   if (root.hidden) return root.replaceChildren()
   const other = reference(),
-    before = other && available(other, fig) ? other : undefined
+    before = other && available(other, fig as Figure) ? other : undefined
   fill(
     root,
     h('h2', L('Le calcul derrière l’image', 'The calculation behind the picture')),
-    views[fig][near](run, before, hour, near === 2 ? observation() : undefined)
+    views[fig as Figure][near](run as never, before as never, hour!, near === 2 ? observation() : undefined)
   )
 }

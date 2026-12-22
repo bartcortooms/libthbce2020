@@ -1,14 +1,25 @@
 // A study records settings and what was on screen, never results or weather files.
-import { L, language } from './i18n.ts'
+import { L, language, type Language } from './i18n.ts'
 import { declare, houses, systemKeys, isDrawn, isSection } from './model.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
+import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
-const figures = ['bbio', 'dh', 'cep', 'what']
+export interface Study {
+  format: typeof format
+  current: Inputs
+  /** The house it is compared with. */
+  reference: Inputs | null
+  figure: Tab
+  near: Near
+  hour: number | null
+  language: Language
+}
+const figures: Tab[] = ['bbio', 'dh', 'cep', 'what']
 // The views of the first format, as the figure and the distance that show the same thing now.
-const oldViews = {
+const oldViews: Record<string, [Tab, Near]> = {
   balance: ['bbio', 0],
   house: ['bbio', 0],
   year: ['bbio', 0],
@@ -19,7 +30,7 @@ const oldViews = {
 }
 export const maxBytes = 2 * 1024 * 1024
 const prefix = '#study='
-const ranges = {
+const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
   width: [6, 16, 0.5],
   bay: [1, 16, 0.5],
   wall: [0.08, 0.6, 0.01],
@@ -32,10 +43,19 @@ const ranges = {
   inertia: [1, 5, 1],
   q4: [0.1, 1.7, 0.05]
 }
-const controls = ['example', 'system', 'climate', 'zone', 'future', 'filing', ...Object.keys(ranges)]
+const controls: Setting[] = [
+  'example',
+  'system',
+  'climate',
+  'zone',
+  'future',
+  'filing',
+  ...(Object.keys(ranges) as NumberSetting[])
+]
 // Studies saved before the regional weather existed carry no zone and name the invented year.
 // Older ones had one opening ratio for every window.
-const modern = input =>
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
+const modern = (input: any) =>
   input && typeof input === 'object' && !Array.isArray(input)
     ? {
         zone: 'H2b',
@@ -46,11 +66,11 @@ const modern = input =>
       }
     : input
 
-function check(condition) {
+function check(condition: unknown): asserts condition {
   if (!condition) throw new Error(L('Format ou réglage d’étude invalide.', 'Invalid study format or setting.'))
 }
 
-function exact(value, keys) {
+function exact(value: object, keys: string[]) {
   check(
     value &&
       typeof value === 'object' &&
@@ -60,9 +80,9 @@ function exact(value, keys) {
   )
 }
 
-export const shareable = input => input.example !== 'custom' && input.climate === 'open'
+export const shareable = (input: Inputs) => input.example !== 'custom' && input.climate === 'open'
 
-function readControls(saved, fromLink) {
+function readControls(saved: unknown, fromLink: boolean): Inputs {
   const input = modern(saved)
   const custom = input?.example === 'custom'
   exact(input, custom ? [...controls, 'json'] : controls)
@@ -100,15 +120,16 @@ function readControls(saved, fromLink) {
   return inputs
 }
 
-const inYear = hour => Number.isInteger(hour) && hour >= 0 && hour < 8760
+const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 0 && (hour as number) < 8760
 
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
-export function readStudy(value, fromLink) {
-  let place
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
+export function readStudy(value: any, fromLink: boolean): Study {
+  let place: Pick<Study, 'figure' | 'near' | 'hour'>
   if (value?.format === oldFormat) {
     exact(value, ['format', 'current', 'reference', 'view', 'hour', 'language', 'level'])
     check(Object.hasOwn(oldViews, value.view) && [1, 2, 3].includes(value.level) && inYear(value.hour))
-    const [figure, near] = oldViews[value.view]
+    const [figure, near] = oldViews[value.view as string]
     place = { figure, near, hour: near ? value.hour : null }
   } else {
     exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language'])
@@ -130,13 +151,16 @@ export function readStudy(value, fromLink) {
   }
 }
 
-export function snapshot(forLink, session = state) {
-  function capture(input) {
-    const values = Object.fromEntries(controls.map(key => [key, input[key]]))
+export function snapshot(
+  forLink: boolean,
+  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> = state
+): Study {
+  function capture(input: Inputs) {
+    const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
     if (input.example === 'custom') values.json = input.json
     return values
   }
-  const study = {
+  const study: Study = {
     format,
     current: capture(session.inputs),
     reference: session.before ? capture(session.before.inputs) : null,
@@ -152,7 +176,7 @@ export function snapshot(forLink, session = state) {
 }
 export const linkOf = () => prefix + encodeURIComponent(JSON.stringify(snapshot(true)))
 /** The study an address carries, undefined when it carries none. Throws when it cannot be read. */
-export function readLink(hash) {
+export function readLink(hash: string) {
   if (!hash.startsWith(prefix)) return undefined
   check(hash.length <= 8192)
   return readStudy(JSON.parse(decodeURIComponent(hash.slice(prefix.length))), true)

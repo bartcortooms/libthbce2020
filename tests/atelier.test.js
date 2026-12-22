@@ -3,28 +3,28 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
-import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.js'
-import { closedBehind, withGlass } from '../examples/studio/glazing.js'
-import { changesBetween } from '../examples/studio/changes.js'
-import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.js'
-import { choices, ranked, signature } from '../examples/studio/options.js'
-import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.js'
-import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.js'
-import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.js'
-import { withSun } from '../examples/weather/sun.js'
-import { curvesOf } from '../examples/studio/curves.js'
-import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.js'
-import { statement, writeStudy } from '../examples/studio/rsee.js'
-import { heaviest, byFamily, rows } from '../examples/studio/rank.js'
-import { remember } from '../examples/studio/results.js'
-import { annual } from '../examples/studio/energy.js'
-import { balance } from '../examples/studio/flow.js'
-import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.js'
-import { lineName, pathNames, tally } from '../examples/studio/budget.js'
-import { jumps, partsOf } from '../examples/studio/stage.js'
-import { byMonth, reading } from '../examples/studio/band.js'
-import { palette } from '../examples/studio/color.js'
-import { setLanguage } from '../examples/studio/i18n.js'
+import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
+import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
+import { changesBetween } from '../examples/studio/changes.ts'
+import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.ts'
+import { choices, ranked, signature } from '../examples/studio/options.ts'
+import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
+import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.ts'
+import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
+import { withSun } from '../examples/weather/sun.ts'
+import { curvesOf } from '../examples/studio/curves.ts'
+import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.ts'
+import { statement, writeStudy } from '../examples/studio/rsee.ts'
+import { heaviest, byFamily, rows } from '../examples/studio/rank.ts'
+import { remember } from '../examples/studio/results.ts'
+import { annual } from '../examples/studio/energy.ts'
+import { balance } from '../examples/studio/flow.ts'
+import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
+import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
+import { jumps, partsOf } from '../examples/studio/stage.ts'
+import { byMonth, reading } from '../examples/studio/band.ts'
+import { palette } from '../examples/studio/color.ts'
+import { setLanguage } from '../examples/studio/i18n.ts'
 
 const baseline = { ...defaults, json: 'private draft left in editor' }
 const session = {
@@ -393,7 +393,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
 describe('Atelier palette', () => {
   it('is defined in one place', () => {
     const folder = new URL('../examples/studio/', import.meta.url), found = []
-    for (const file of [...readdirSync(folder).filter(name => name.endsWith('.js') && name !== 'color.js'), '../studio.js', '../studio.css', '../studio.html']) {
+    for (const file of [...readdirSync(folder).filter(name => name.endsWith('.ts') && name !== 'color.ts'), '../studio.ts', '../studio.css', '../studio.html']) {
       for (const [colour] of readFileSync(new URL(file, folder), 'utf8').matchAll(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b(?=[;'" ])/gi)) found.push(file + ' ' + colour)
     }
     expect(found).toEqual([])

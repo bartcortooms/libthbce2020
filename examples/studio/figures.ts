@@ -1,10 +1,11 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
-import { distancesToMaxima } from '../../dist/index.js'
+import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { L } from './i18n.ts'
+import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest } from './types.ts'
 
-export const mains = ['bbio', 'dh', 'cep']
-const allFigures = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
-export const digits = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
+export const mains: Figure[] = ['bbio', 'dh', 'cep']
+const allFigures: AnyFigure[] = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
+export const digits: Record<AnyFigure, number> = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
 
 export const names = () => {
   const primary = L('kWhep/m²·an', 'kWhep/m²·yr')
@@ -51,16 +52,20 @@ export const names = () => {
   }
 }
 
-export const computed = measure => measure?.status === 'computed'
+/** The library asks for a whole report and does not read its hours, which stay in the worker. */
+type Maxima = ReturnType<typeof distancesToMaxima>
+export const computed = <Item extends { readonly status: string }>(
+  measure: Item | undefined
+): measure is Extract<Item, { status: 'computed' }> => measure?.status === 'computed'
 
 /** Values and ceilings of a report, unrounded. A figure or a ceiling that does not exist is left out. */
-export function figuresOf(report) {
-  const values = {},
-    limits = {},
-    over = {}
+export function figuresOf(report: AnnualReport): Figures {
+  const values: Figures['values'] = {},
+    limits: Figures['limits'] = {},
+    over: Figures['over'] = {}
   for (const key of allFigures) if (computed(report[key])) values[key] = report[key].value
   // The library applies the rounding rule of each ceiling, so `over` is its verdict and not a comparison made here.
-  for (const [key, item] of Object.entries(distancesToMaxima(report)))
+  for (const [key, item] of Object.entries(distancesToMaxima(report as Report)) as Entry<Maxima>[])
     if (item && values[key] !== undefined) {
       limits[key] = item.maximum
       over[key] = item.above
@@ -71,9 +76,9 @@ export function figuresOf(report) {
  * The ceiling that decides for a figure: { key, value, limit, over, share }. Cep has two, its own and that of its
  * non-renewable part Cep,nr. The one the house comes closest to, or exceeds the most, is the one to show.
  */
-export function tightest(item, key) {
-  const share = name =>
-    item.values[name] !== undefined && item.limits[name] > 0 ? item.values[name] / item.limits[name] : undefined
+export function tightest(item: Figures, key: Judged): Nearest {
+  const share = (name: Judged) =>
+    item.values[name] !== undefined && item.limits[name]! > 0 ? item.values[name]! / item.limits[name]! : undefined
   const name = key === 'cep' && (share('cepNr') ?? -1) > (share('cep') ?? -1) ? 'cepNr' : key
   return {
     key: name,
@@ -84,11 +89,11 @@ export function tightest(item, key) {
   }
 }
 /** The same ceiling where it is drawn on the scale of the figure itself: Cep,nr only stands there when both values are one. */
-export function ceilingOn(item, key) {
+export function ceilingOn(item: Figures, key: Judged): Nearest {
   const nearest = tightest(item, key)
-  return nearest.key === key || Math.abs(nearest.value - item.values[key]) < 0.05
+  return nearest.key === key || Math.abs(nearest.value! - item.values[key]!) < 0.05
     ? nearest
     : { key, value: item.values[key], limit: item.limits[key], over: Boolean(item.over[key]) }
 }
 /** The difference between two values once both are rounded as shown; zero when the reader would see the same figure. */
-export const visible = (key, delta) => (Math.abs(delta) >= 0.5 * 10 ** -digits[key] ? delta : 0)
+export const visible = (key: AnyFigure, delta: number) => (Math.abs(delta) >= 0.5 * 10 ** -digits[key] ? delta : 0)

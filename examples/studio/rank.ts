@@ -8,31 +8,58 @@ import { ranked, choices, titles, signature } from './options.ts'
 import { defaults, families } from './model.ts'
 import { figuresFor, runSeries, cancelSeries, series } from './results.ts'
 import { figuresOf, mains, names, digits, tightest } from './figures.ts'
+import type { Choice, Offered } from './options.ts'
+import type { Figure, Figures, Inputs, Nearest, System, WeatherFiles } from './types.ts'
+import type { Child } from './dom.ts'
 
-const variants = (keys, inputs) => keys.flatMap(key => choices(key, inputs).map(item => ({ ...inputs, ...item.patch })))
+/** One choice on the line of its setting. `share` places it on the scale. */
+interface Dot extends Choice {
+  value: number
+  near: Nearest
+  over: boolean
+  share: number
+}
+/** A setting with its choices, or with those of one family of equipment, which has a name of its own. */
+interface Row {
+  key: Offered
+  dots: Dot[]
+  low: number
+  high: number
+  id?: string
+  label?: string
+}
+/** A house with its figures, as the ranking starts from it. */
+interface Home {
+  inputs: Inputs
+  files: WeatherFiles
+  home: Figures
+}
+
+const variants = (keys: Offered[], inputs: Inputs) =>
+  keys.flatMap(key => choices(key, inputs).map(item => ({ ...inputs, ...item.patch })))
 /** The runs behind the ranking of this house, and how many are still missing. */
 export function coverage(inputs = state.run?.inputs ?? state.inputs, files = state.run?.files ?? state.files) {
   const all = variants(ranked(inputs), inputs)
   return { total: all.length, missing: all.filter(item => !figuresFor(item, files)).length }
 }
-export const calculate = (name, inputs, files) =>
+export const calculate = (name: Offered | 'all', inputs: Inputs, files: WeatherFiles) =>
   runSeries(name, variants(name === 'all' ? ranked(inputs) : [name], inputs), files, request, () => emit('figures'))
 // The house whose ranking is being calculated, the one the reader stopped, and the last ranking that was complete.
 let running = '',
   stopped = '',
-  whole
+  whole: Home | undefined
 const stopSeries = () => {
   if (series.name === 'all') stopped = running
   cancelSeries()
   draw()
 }
-function start(inputs, files) {
+function start(inputs: Inputs, files: WeatherFiles) {
   running = signature(inputs, files)
   stopped = ''
   return calculate('all', inputs, files)
 }
 /** An open ranking completes itself, once the house on screen is calculated and no other series is running. */
-function complete(inputs, files) {
+function complete(inputs: Inputs, files: WeatherFiles) {
   const name = signature(inputs, files)
   if (state.busy || stopped === name || (series.busy && (series.name !== 'all' || running === name))) return
   // After this drawing, not during it: starting a series draws its progress.
@@ -49,7 +76,7 @@ function complete(inputs, files) {
 }
 
 /** One line per setting. The scale is the share of the ceiling, or of the house itself where there is no ceiling. */
-export function rows(fig, inputs, files, home) {
+export function rows(fig: Figure, inputs: Inputs, files: WeatherFiles, home: Figures): Row[] {
   const own = home.values[fig]
   return ranked(inputs)
     .map(key => {
@@ -58,10 +85,10 @@ export function rows(fig, inputs, files, home) {
             const figures = figuresFor({ ...inputs, ...item.patch }, files),
               value = figures?.values[fig]
             if (value === undefined) return
-            const near = tightest(figures, fig)
-            return { ...item, value, near, over: near.over, share: near.share ?? value / own }
+            const near = tightest(figures!, fig)
+            return { ...item, value, near, over: near.over, share: near.share ?? value / own! }
           })
-          .filter(Boolean),
+          .filter(Boolean) as Dot[],
         shares = dots.map(dot => dot.share)
       return { key, dots, low: Math.min(...shares), high: Math.max(...shares) }
     })
@@ -69,7 +96,7 @@ export function rows(fig, inputs, files, home) {
     .sort((a, b) => b.high - b.low - (a.high - a.low))
 }
 /** The setting that weighs most on a figure, which is the first line of its ranking. */
-export function heaviest(fig, inputs, files, home) {
+export function heaviest(fig: Figure, inputs: Inputs, files: WeatherFiles, home: Figures) {
   const [first] = home.values[fig] === undefined ? [] : rows(fig, inputs, files, home)
   return first && first.high - first.low > 0.001 ? first.key : undefined
 }
@@ -84,10 +111,12 @@ const progress = () =>
 export { progress as seriesProgress }
 
 /** The equipment packages cover far more than the other settings, so for Cep they are drawn by energy on their own scale. */
-export function byFamily(row, inputs) {
+export function byFamily(row: Row, inputs: Inputs): Row[] {
   return families()
-    .map(([id, label, members]) => {
-      const dots = row.dots.filter(dot => members.includes(dot.id) || (dot.now && members.includes(inputs.system))),
+    .map(([id, label, members]): Row => {
+      const dots = row.dots.filter(
+          dot => members.includes(dot.id as System) || (dot.now && members.includes(inputs.system))
+        ),
         shares = dots.map(dot => dot.share)
       return { key: 'system', id, label, dots, low: Math.min(...shares), high: Math.max(...shares) }
     })
@@ -95,7 +124,10 @@ export function byFamily(row, inputs) {
 }
 
 /** Lines on one scale, with the house and the ceiling across them. */
-function chart(list, { fig, home, inputs, narrow }) {
+function chart(
+  list: Row[],
+  { fig, home, inputs, narrow }: { fig: Figure; home: Figures; inputs: Inputs; narrow: boolean }
+) {
   // A finger cannot tell one dot from the next, so there the line opens its choices by name, and nothing changes yet.
   const byName = narrow || matchMedia('(hover: none)').matches
   const meta = names()[fig],
@@ -109,14 +141,15 @@ function chart(list, { fig, home, inputs, narrow }) {
     room = highest - lowest || 1
   const top = highest + room * 0.05,
     low = lowest - room * (narrow ? 0.04 : 0.13),
-    part = share => (share - low) / (top - low),
-    at = share => 100 * part(share) + '%',
-    inView = share => share > low && share < top
+    part = (share: number) => (share - low) / (top - low),
+    at = (share: number) => 100 * part(share) + '%',
+    inView = (share: number) => share > low && share < top
   // Where there is room for it: on a phone the two names stand on two lines, each on the side that holds it.
-  const side = (share, right) => (part(share) < (narrow ? 0.5 : 0.85) && (narrow || right) ? 'right' : '')
-  const tone = dot =>
+  const side = (share: number, right: boolean) =>
+    part(share) < (narrow ? 0.5 : 0.85) && (narrow || right) ? 'right' : ''
+  const tone = (dot: Dot) =>
     dot.now ? 'here' : dot.share < homeShare - 1e-6 ? 'less' : dot.share > homeShare + 1e-6 ? 'more' : 'same'
-  const track = row =>
+  const track = (row: Row) =>
     h(
       'div.rankTrack',
       h('i.reach', { style: { left: at(row.low), width: (100 * (row.high - row.low)) / (top - low) + '%' } }),
@@ -131,7 +164,7 @@ function chart(list, { fig, home, inputs, narrow }) {
         const limit = second
           ? 'Cep,nr ' + n(near.value, d) + L(', plafond ', ', ceiling ') + n(near.limit, d)
           : L('plafond ', 'ceiling ') + n(near.limit, d)
-        const info = event =>
+        const info = (event: PointerEvent) =>
           tooltip(
             event,
             h(
@@ -243,7 +276,7 @@ function chart(list, { fig, home, inputs, narrow }) {
   )
 }
 
-export function ranking(narrow) {
+export function ranking(narrow: boolean) {
   const { run } = state,
     meta = names()
   if (!run)
@@ -268,7 +301,7 @@ export function ranking(narrow) {
   const { missing, total } = coverage(inputs, files),
     now = { inputs, files, home: own }
   // Each figure has another answer, so all of them stand here before one ranking is read.
-  const answer = key => {
+  const answer = (key: Figure) => {
     const top = missing ? undefined : heaviest(key, inputs, files, own)
     return top ? titles(inputs)[top] : missing ? L('calcul en cours', 'being calculated') : '–'
   }
@@ -324,12 +357,12 @@ export function ranking(narrow) {
   if (missing) complete(inputs, files)
   else whole = now
   // Until the new ranking is complete the last complete one stays in its place, faded and named for what it is.
-  const first = { inputs: defaults, files: {}, home: figuresFor(defaults, {}) },
+  const first = { inputs: defaults, files: {}, home: figuresFor(defaults, {})! },
     last = whole ?? (first.home && !coverage(defaults, {}).missing ? first : undefined)
   const kept = missing && last?.home.values[fig] !== undefined ? last : undefined,
     from = kept ?? now
   const list = rows(fig, from.inputs, from.files, from.home),
-    flat = row => row.high - row.low <= 0.001,
+    flat = (row: Row) => row.high - row.low <= 0.001,
     moving = list.filter(row => !flat(row)),
     still = list.filter(flat)
   const ask = !missing
@@ -361,12 +394,17 @@ export function ranking(narrow) {
   const system = moving.find(row => row.key === 'system'),
     others = moving.filter(row => row !== system),
     split = fig === 'cep' && system && others.length > 0
-  const parts = !split
+  const parts: Child[] = !split
     ? [chart(moving, options)]
-    : [
-        [L('Chauffage et eau chaude, par énergie', 'Heating and hot water, by energy'), byFamily(system, from.inputs)],
-        [L('Les autres réglages, sur une échelle agrandie', 'The other settings, on a magnified scale'), others]
-      ]
+    : (
+        [
+          [
+            L('Chauffage et eau chaude, par énergie', 'Heating and hot water, by energy'),
+            byFamily(system, from.inputs)
+          ],
+          [L('Les autres réglages, sur une échelle agrandie', 'The other settings, on a magnified scale'), others]
+        ] as [title: string, part: Row[]][]
+      )
         .sort(([, a], [, b]) => Math.max(...b.map(row => row.high)) - Math.max(...a.map(row => row.high)))
         .map(([title, part]) => [h('h3.rankPart', title), chart(part, options)])
   return [

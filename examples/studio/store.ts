@@ -10,9 +10,27 @@ import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
+import type {
+  Answer,
+  AskedQuestion,
+  Guess,
+  HourRecord,
+  Inputs,
+  Kept,
+  Pair,
+  Patch,
+  Request,
+  Run,
+  Setting,
+  Site,
+  State,
+  View,
+  WeatherFiles
+} from './types.ts'
+import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What is on screen: the figure, how close, which period or hour, and what lies open beside it. */
-export const opening = Object.freeze({
+export const opening: Readonly<View> = Object.freeze({
   fig: 'bbio',
   near: 0,
   side: 'after',
@@ -24,11 +42,11 @@ export const opening = Object.freeze({
   panel: '',
   sheet: ''
 })
-export const state = {
+export const state: State = {
   ...opening,
   inputs: { ...defaults },
   files: {},
-  /** The calculated year on screen, and the one it is compared with. Both carry { inputs, house, report, curves }. */
+  /** The calculated year on screen, and the one it is compared with. */
   run: undefined,
   before: undefined,
   busy: false,
@@ -37,24 +55,20 @@ export const state = {
   error: '',
   notice: '',
   warning: '',
-  /**
-   * The question under the picture: { id, stage: 'ask' | 'run' | 'done' | 'why', guess, guest, from, to, origin }.
-   * `guess` is -1, 0 or 1. `guest` means that it is asked on another house, while the visitor's own waits in `aside`.
-   * `origin` is the visitor's house with its earlier changes, as it was when the question was asked.
-   */
   asked: undefined,
-  /** The hour left for one that counts for DH, as { from, to }, so that the other pictures find it again. */
   moved: undefined,
   /** The visitor's own house while another one is on screen, so that nothing replaces it silently. */
   aside: undefined
 }
 
-const listeners = new Map()
-export function on(event, listener) {
+/** What the page tells its parts, and what goes with it. */
+type Signal = 'draw' | 'progress' | 'day' | 'figures' | 'season' | 'hour' | 'language'
+const listeners = new Map<Signal, Set<(detail?: unknown) => void>>()
+export function on(event: Signal, listener: () => void) {
   if (!listeners.has(event)) listeners.set(event, new Set())
-  listeners.get(event).add(listener)
+  listeners.get(event)!.add(listener)
 }
-export function emit(event, detail) {
+export function emit(event: Signal, detail?: unknown) {
   for (const listener of listeners.get(event) ?? []) listener(detail)
 }
 export const draw = () => emit('draw')
@@ -66,17 +80,27 @@ export const reference = () =>
 export const changes = () => (state.before ? changesBetween(state.before.inputs, state.inputs) : [])
 
 // ---- The worker. It holds the hourly records of one house at a time, the last one it calculated.
-let worker,
+/** The run that the worker is busy with. A silent one only brings back the records of `target`. */
+type Job = AskedJob | { silent: true; target: Run }
+interface AskedJob extends Omit<Run, 'report' | 'curves'> {
+  silent?: undefined
+  target?: undefined
+  part: Part | undefined
+  then: (run: Run) => void
+}
+/** One of several years of a change: [the first, from 0, how many]. */
+type Part = [done: number, total: number]
+let worker: Worker | undefined,
   number = 0,
-  held,
-  job,
+  held: Run | undefined,
+  job: Job | undefined,
   waiting = false
-const days = new Map(),
-  pending = new Set()
+const days = new Map<number, HourRecord[]>(),
+  pending = new Set<number>()
 // The last few houses stay in memory, so going back to one of them is immediate.
-const recent = []
-const nameOf = inputs => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
-const recall = inputs => {
+const recent: { name: string; run: Run }[] = []
+const nameOf = (inputs: Inputs) => (inputs.climate === 'csv' ? undefined : JSON.stringify(inputs))
+const recall = (inputs: Inputs) => {
   const name = nameOf(inputs)
   return name && recent.find(item => item.name === name)?.run
 }
@@ -88,7 +112,7 @@ function stop() {
   days.clear()
   pending.clear()
 }
-function fail(message) {
+function fail(message: string) {
   stop()
   state.busy = false
   state.error = plain(message, state.inputs.climate === 'csv')
@@ -96,23 +120,29 @@ function fail(message) {
   if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'ask' }
   draw()
 }
-const stages = { bbio: ['Th-B', 0], dh: ['Th-D', 1], thc: ['Th-C', 2] }
-function engine() {
+const stages: Record<Progress['mode'], [name: string, rank: number]> = {
+  bbio: ['Th-B', 0],
+  dh: ['Th-D', 1],
+  thc: ['Th-C', 2]
+}
+function engine(): Worker {
   if (worker) return worker
   worker = createWorker()
   worker.onerror = error => fail(error.message)
-  worker.onmessage = ({ data }) => {
+  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
       const [phase, rank] = stages[data.mode],
-        [done, total] = job.part ?? [0, 1]
-      state.progress = (done + Math.min(1, (rank + data.completed / data.total) / (job.shell ? 1 : 3))) / total
+        [done, total] = (job as AskedJob).part ?? [0, 1]
+      state.progress =
+        (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total
       state.phase = phase
       emit('progress')
     }
     if (data.type === 'result') {
-      const { silent, then, target, ...made } = job
+      // Only a run that was asked for brings a result.
+      const { silent, then, target, ...made } = job as AskedJob
       job = undefined
       if (silent) held = target
       else {
@@ -130,7 +160,7 @@ function engine() {
         needDay()
         return emit('day')
       }
-      then(held)
+      then(held!)
     }
     if (data.type === 'day') {
       pending.delete(data.day)
@@ -141,11 +171,15 @@ function engine() {
   return worker
 }
 
-const climateFile = async file => ({ csv: await file.text(), id: file.name, source: 'Local CSV · ' + file.name })
+const climateFile = async (file: File) => ({
+  csv: await file.text(),
+  id: file.name,
+  source: 'Local CSV · ' + file.name
+})
 /** The request for one annual run, or a sentence that says which file is missing. */
-export async function request(inputs, files) {
+export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
   const house = declare(inputs),
-    shell = isShell(house) || isExpanded(house)
+    shell = isShell(house as DesignInput) || isExpanded(house)
   if (inputs.climate === 'csv') {
     if (!files.bc || (!shell && !files.d))
       return {
@@ -163,11 +197,11 @@ export async function request(inputs, files) {
     return {
       house,
       shell,
-      weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d) }
+      weather: shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) }
     }
   }
   const site = siteOfDeclaration(house),
-    years = await openYears(site.climateZone ?? site.zone, inputs.future)
+    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future)
   return {
     house,
     shell,
@@ -175,7 +209,7 @@ export async function request(inputs, files) {
   }
 }
 
-async function calculate(inputs, then, part) {
+async function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
   const files = state.files,
     mine = ++number
   const known = recall(inputs)
@@ -198,17 +232,17 @@ async function calculate(inputs, then, part) {
       state.notice = missing
       return draw()
     }
-    job = { inputs: { ...inputs }, files, house, shell, part, then }
+    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, part, then }
     held = undefined
     days.clear()
     pending.clear()
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
-    if (mine === number) fail(error.message)
+    if (mine === number) fail((error as Error).message)
   }
 }
 
-function land(run) {
+function land(run: Run) {
   state.busy = false
   state.run = run
   if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'done' }
@@ -248,12 +282,12 @@ function halt() {
 }
 
 // ---- A question: one change to the house on screen, a guess, then the year
-const snapshot = () => {
+const snapshot = (): Kept => {
   const { inputs, files, run, before, aside } = state
   return { inputs, files, run, before, aside }
 }
 /** Asks a question about `pair` = { from, to, guest }. Another house comes on screen for it, and the visitor's is kept. */
-export function ask(id, pair) {
+export function ask(id: string, pair: Pair) {
   release()
   const origin = snapshot()
   if (pair.guest) replace(pair.from)
@@ -261,15 +295,15 @@ export function ask(id, pair) {
   state.asked = { id, stage: 'ask', origin, ...pair }
 }
 /** The guess starts the calculation. Without a guess the page only shows. */
-export function answer(guess) {
-  const { asked } = state
+export function answer(guess?: Guess) {
+  const { asked } = state as { asked: AskedQuestion }
   state.asked = { ...asked, stage: 'run', guess }
   if (asked.guest) return replace(asked.to, asked.from)
   Object.assign(state, { before: state.run, inputs: asked.to, side: 'after', delta: false })
   launch()
 }
 /** Shows why the change made in the settings moved the figure. */
-export function askWhy(id) {
+export function askWhy(id: string) {
   state.asked = { id, stage: 'why' }
   draw()
 }
@@ -277,7 +311,10 @@ export function askWhy(id) {
 export function giveBack() {
   const { asked } = state
   state.asked = undefined
-  if (!asked?.origin || (['inputs', 'run', 'before'].every(key => state[key] === asked.origin[key]) && !state.busy))
+  if (
+    !asked?.origin ||
+    ((['inputs', 'run', 'before'] as const).every(key => state[key] === asked.origin[key]) && !state.busy)
+  )
     return draw()
   halt()
   Object.assign(state, asked.origin, { side: 'after', delta: false, busy: false, error: '', notice: '' })
@@ -306,11 +343,11 @@ function byHand() {
   else waiting = state.busy
 }
 /** A change made by the visitor. The house as it was stays as the one to compare with. */
-export function change(patch) {
+export function change(patch: Patch) {
   const next = { ...state.inputs, ...patch }
   if (patch.glass !== undefined && patch.protectedU === undefined)
     Object.assign(next, withGlass(state.inputs, patch.glass))
-  if (Object.keys(next).every(key => next[key] === state.inputs[key])) return
+  if ((Object.keys(next) as Setting[]).every(key => next[key] === state.inputs[key])) return
   byHand()
   state.inputs = next
   if (waiting) return draw()
@@ -318,7 +355,7 @@ export function change(patch) {
   launch()
 }
 /** The visitor's own weather files, for the house on screen. */
-export function useFiles(files) {
+export function useFiles(files: WeatherFiles) {
   byHand()
   state.files = files
   state.inputs = { ...state.inputs, climate: 'csv' }
@@ -353,13 +390,13 @@ export function fromHere() {
 }
 
 /** Keeps the visitor's house so that it can come back from an opened file. */
-function keepAside(name) {
+function keepAside(name: string) {
   const { inputs, files, run, before, aside } = state
-  const own = before || Object.keys(defaults).some(key => inputs[key] !== defaults[key])
+  const own = before || (Object.keys(defaults) as Setting[]).some(key => inputs[key] !== defaults[key])
   if (own) state.aside = { name, inputs, files, run: stale() ? undefined : run, before, aside }
 }
 /** A house that comes from outside takes the screen: the visitor's own one waits beside it. */
-export function open(name, inputs, from, files) {
+export function open(name: string, inputs: Inputs, from?: Inputs, files?: OpenedFiles) {
   release()
   keepAside(name)
   if (state.aside) state.aside.name = name
@@ -379,8 +416,13 @@ export function takeBack() {
   Object.assign(state, { run: aside.run, busy: false })
   settle()
 }
+/** The weather files of a house that is opened, and those of the house it is compared with. */
+interface OpenedFiles {
+  files?: WeatherFiles
+  fromFiles?: WeatherFiles
+}
 /** A house put on screen by the page: that of a question, a reopened study, a reset. `from` is compared with it. */
-export function replace(inputs, from, { files = {}, fromFiles = files } = {}) {
+export function replace(inputs: Inputs, from?: Inputs, { files = {}, fromFiles = files }: OpenedFiles = {}) {
   waiting = false
   if (state.asked?.stage !== 'run') state.asked = undefined
   Object.assign(state, {
@@ -403,7 +445,7 @@ export function replace(inputs, from, { files = {}, fromFiles = files } = {}) {
 }
 
 /** Moves to another picture. Keep the same time and zoom across the three calculations, even through the ranking. */
-export function go(patch) {
+export function go(patch: Partial<View>) {
   const other = patch.fig && patch.fig !== state.fig
   Object.assign(state, other ? { period: 'year', layer: '' } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
@@ -415,7 +457,7 @@ export function go(patch) {
 // ---- The full record of one hour, fetched by day when something on screen asks for it.
 let wanted = false
 export const observation = (hour = state.hour) =>
-  held && held === shown() ? days.get(Math.floor(hour / 24))?.[hour % 24] : undefined
+  held && held === shown() ? days.get(Math.floor(hour! / 24))?.[hour! % 24] : undefined
 function needDay() {
   const run = shown()
   if (!wanted || state.hour === undefined || !run || state.busy || job) return
@@ -426,7 +468,7 @@ function needDay() {
   engine().postMessage({ type: 'day', day, run: number })
 }
 /** Another house was calculated since: this one runs again, unseen, for the sake of its records. */
-async function hold(run) {
+async function hold(run: Run) {
   const mine = ++number
   try {
     const { house, weather } = await request(run.inputs, run.files)
@@ -434,11 +476,11 @@ async function hold(run) {
     job = { silent: true, target: run }
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
-    if (mine === number) fail(error.message)
+    if (mine === number) fail((error as Error).message)
   }
 }
 /** Whether the open details need the full record of the hour. */
-export function wantRecord(value) {
+export function wantRecord(value: boolean) {
   wanted = value
   if (value) needDay()
 }

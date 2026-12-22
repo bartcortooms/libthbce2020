@@ -11,17 +11,20 @@ import { renderNumbers } from './studio/numbers.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
 /** One part that cannot be drawn says so and leaves the others standing. */
-function safely(id, act) {
+function safely(id: string, act: () => void) {
   try {
     act()
   } catch (error) {
     console.error(error)
     el(id).replaceChildren(
-      h('p.bad', L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + error.message)
+      h(
+        'p.bad',
+        L('Cette partie n’a pas pu s’afficher : ', 'This part could not be drawn: ') + (error as Error).message
+      )
     )
   }
 }
-const parts = [
+const parts: [id: string, act: () => void][] = [
   ['verdict', renderVerdict],
   ['tabs', renderTabs],
   ['busy', renderBusy],
@@ -30,7 +33,7 @@ const parts = [
   ['numbers', renderNumbers],
   ['sheet', renderSheet]
 ]
-let drawn
+let drawn: true | undefined
 function everything() {
   // The full records of the hours are only worth fetching for the numbers of one hour.
   wantRecord(state.near === 2 && state.fig !== 'what')
@@ -75,11 +78,11 @@ matchMedia('(max-width: 1180px)').addEventListener('change', draw)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. */
-const closeDetails = except =>
+const closeDetails = (except?: EventTarget | null) =>
   document
     .querySelectorAll(matchMedia('(min-width: 1181px)').matches ? '#verdict .pop[open], .moreAsks[open]' : '#none')
     .forEach(node => {
-      if (!node.contains(except)) node.open = false
+      if (!node.contains(except as Node)) (node as HTMLDetailsElement).open = false
     })
 document.addEventListener('pointerdown', event => closeDetails(event.target))
 document.addEventListener('keydown', event => {

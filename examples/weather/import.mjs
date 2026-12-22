@@ -2,13 +2,13 @@
 // Import the open typical years into this folder in a compact form.
 //   node examples/weather/import.mjs <folder holding H1a.csv, H1a_Th-D.csv, H1a.provenance.json, …> <stations.json>
 // Each zone becomes <zone>.csv.gz (the typical year without its two sun columns) and <zone>.summer.csv.gz
-// (only the hours where the summer-comfort year differs). examples/studio/weather.js rebuilds both
+// (only the hours where the summer-comfort year differs). examples/studio/weather.ts rebuilds both
 // texts byte for byte; this script refuses a year it could not rebuild.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { withSun } from './sun.js'
+import { withSun } from './sun.ts'
 
 const [from, stationsFile] = process.argv.slice(2)
 if (!from || !stationsFile) throw new Error('Give the source folder and the stations file.')
@@ -47,5 +47,5 @@ const brief = Object.fromEntries(zones.map(zone => {
   const { station, post, latitude, longitude, altitude, months, attribution, summer, meanC, maxC, heatwaveMaxC } = index[zone]
   return [zone, { station, post, latitude, longitude, altitude, months, meanC, maxC, heatwaveMaxC, attribution, heatwaveFrom: summer.window.from, heatwaveHours: summer.window.hours }]
 }))
-writeFileSync(join(here, 'stations.js'), '// Written by import.mjs from provenance.json. Do not edit.\nexport default ' + JSON.stringify(brief, null, 1) + '\n')
+writeFileSync(join(here, 'stations.ts'), '// Written by import.mjs from provenance.json. Do not edit.\nexport default ' + JSON.stringify(brief, null, 1) + '\n')
 console.log('Imported', zones.length, 'zones')

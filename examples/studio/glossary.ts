@@ -1,8 +1,9 @@
 // Short definitions for the words of the method. Each entry opens from any underlined term.
 import { h } from './dom.ts'
 import { language, rich } from './i18n.ts'
+import type { Language } from './i18n.ts'
 
-export function annex(page, label) {
+export function annex(page: number, label: string) {
   return h('span.cite', 'Annexe III, p. ' + page + (label ? ' · ' + label : ''))
 }
 
@@ -310,7 +311,7 @@ const entries = {
 }
 
 export const termKeys = Object.keys(entries)
-export function define(key) {
-  const entry = entries[key]?.[language()]
+export function define(key: string) {
+  const entry = (entries as Record<string, Record<Language, string[]>>)[key]?.[language()]
   return entry ? { title: entry[0], body: rich(entry[1]) } : undefined
 }

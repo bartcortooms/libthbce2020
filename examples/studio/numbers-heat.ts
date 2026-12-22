@@ -8,34 +8,46 @@ import { annex } from './glossary.ts'
 import { legal, windowOf } from './tools.ts'
 import { fold, label, page, quietRow, roomRow, rounded, row, table, totalRow, unit } from './ledger.ts'
 import { fullRecord } from './numbers-record.ts'
+import type { MonthlyComfort } from '../../dist/index.js'
+import type { Computed, HeatRun, HourRecord, Run, SummerCurves, View } from './types.ts'
+import type { Cell } from './ledger.ts'
+import type { Child } from './dom.ts'
 
-const toPicture = (text, view) =>
+const toPicture = (text: string, view: Partial<View>) =>
   h(
     'button.link',
     {
       type: 'button',
       onclick: () => {
         go({ layer: '', ...view })
-        document.getElementById('stage').scrollIntoView()
+        document.getElementById('stage')!.scrollIntoView()
       }
     },
     text
   )
-const upper = text => text[0].toUpperCase() + text.slice(1)
+const upper = (text: string) => text[0].toUpperCase() + text.slice(1)
 
+interface HoursWords {
+  caption: string
+  first: string
+  name: (id: number) => string
+  total: string
+  source: Child
+}
 /** Hours, mean excess, degree-hours: by month, or by day when `days` are given. */
-function hours(run, before, days, words) {
+function hours(run: HeatRun, before: HeatRun | undefined, days: number[] | undefined, words: HoursWords) {
   const now = dhAccount(run, days),
     old = before && dhAccount(before, days),
     ids = [...new Set([...now.rows, ...(old?.rows ?? [])].map(item => item.id))].sort((a, b) => a - b)
-  const line = (cells, was, value, last) => [
+  const line = (cells: Cell[], was: number | undefined, value: number, last: Child) => [
     ...cells,
     ...(old ? [[fixed(was, 1), '.op']] : []),
     [fixed(value, 1), '.res'],
-    ...(old ? [signed(value - was, 1)] : []),
+    ...(old ? [signed(value - was!, 1)] : []),
     [last, '.hideS']
   ]
-  const mean = item => (item?.hours ? '× ' + fixed(item.degreeHours / item.hours) : '')
+  const mean = (item: { hours: number; degreeHours: number } | undefined) =>
+    item?.hours ? '× ' + fixed(item.degreeHours / item.hours) : ''
   const head = [
     words.first,
     [L('heures trop chaudes', 'hours too hot'), '.wrap'],
@@ -78,7 +90,7 @@ function hours(run, before, days, words) {
   )
 }
 
-function ceiling(run) {
+function ceiling(run: HeatRun) {
   const { report } = run,
     { values, limits, over } = figuresOf(report),
     kind = computed(report.limits?.dh) ? /CATEGORY_(\d)/.exec(report.limits.dh.value.row)?.[1] : undefined
@@ -96,13 +108,13 @@ function ceiling(run) {
       [fixed(limits.dh, 1), '.res']
     ]),
     row([L('Cette maison', 'This house'), ['− ' + fixed(values.dh, 1), '.res']]),
-    roomRow(limits.dh - values.dh, over.dh, 1)
+    roomRow(limits.dh - values.dh!, over.dh, 1)
   ])
 }
 /** What the discomfort adds to Cep: an allowance where there is no air conditioner, nothing where there is one. */
-function allowance(run) {
+function allowance(run: Run) {
   const { report } = run,
-    item = report.cep?.detail?.coolingForfait
+    item = (report.cep as Computed<'cep'> | undefined)?.detail?.coolingForfait
   if (!computed(report.cep) || !item) return null
   if ('status' in item)
     return h(
@@ -120,8 +132,8 @@ function allowance(run) {
       upperThreshold: most,
       primaryCoefficientPerDh: each,
       climateAltitudeModulation: place
-    } = item,
-    points = item.finalKwhPerM2 * report.cep.detail.byCarrier.electricity.factor
+    } = item as typeof item & { climateAltitudeModulation: number },
+    points = item.finalKwhPerM2 * (report.cep as Computed<'cep'>).detail.byCarrier.electricity.factor
   const title = L('Ce que le DH ajoute au Cep', 'What DH adds to Cep')
   if (!(item.finalKwhPerM2 > 0))
     return h(
@@ -152,18 +164,18 @@ function allowance(run) {
     { source: annex(1385, L('éq. 2494', 'Eq. 2494')) }
   )
 }
-const basisNote = report => {
+const basisNote = (report: HeatRun['report']) => {
   const basis = report.dh.detail.calculationBasis
   return basis?.kind === 'OFFICIAL_ENGINE_COMPATIBILITY'
     ? L(' Profil de comparaison Th-D · ', ' Th-D comparison profile · ') + basis.profile + '.'
     : ''
 }
 
-export function yearOfHeat(run, before) {
+export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
   const { report } = run,
     d = report.dh.detail,
     names = monthNames(),
-    spells = report.months.filter(month => month.dh > 0 && month.comfort?.longestEpisode)
+    spells = report.months.filter(month => month.dh! > 0 && month.comfort?.longestEpisode)
   const source =
     L(
       `Dont ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h à 1 °C ou plus au-dessus de la limite, et ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h à 2 °C ou plus. Annexe III §13.5.2 et §13.5.3.7–8. `,
@@ -197,7 +209,12 @@ export function yearOfHeat(run, before) {
               table(
                 undefined,
                 undefined,
-                spells.map(({ month, comfort: { longestEpisode: spell } }) =>
+                (
+                  spells as {
+                    month: number
+                    comfort: { longestEpisode: NonNullable<MonthlyComfort['longestEpisode']> }
+                  }[]
+                ).map(({ month, comfort: { longestEpisode: spell } }) =>
                   row([
                     upper(names[month - 1]),
                     toPicture(stamp(spell.firstHour), { fig: 'dh', near: 1, hour: spell.firstHour }),
@@ -218,8 +235,8 @@ export function yearOfHeat(run, before) {
     ]
   )
 }
-export function threeDaysOfHeat(run, before) {
-  const [first] = windowOf(state.hour),
+export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
+  const [first] = windowOf(state.hour!),
     days = [first, first + 1, first + 2],
     { total, year } = dhAccount(run, days)
   return page(
@@ -248,8 +265,8 @@ export function threeDaysOfHeat(run, before) {
   )
 }
 
-export function hourOfHeat(run, before, hour, record) {
-  const v = key => run.curves.summer[key][hour],
+export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: number, record: HourRecord | undefined) {
+  const v = (key: keyof SummerCurves) => run.curves.summer[key][hour],
     felt = v('felt'),
     limit = v('limit'),
     counted = v('counted') > 0,
@@ -262,7 +279,7 @@ export function hourOfHeat(run, before, hour, record) {
     day = clock >= 7 && clock <= 22,
     adaptive = 0.33 * v('rolling') + 20.8,
     fans = limit - v('rawLimit'),
-    degrees = value => [[fixed(value), unit('°C')], '.res'],
+    degrees = (value: number) => [[fixed(value), unit('°C')], '.res'],
     c = record?.comfort
   const why = counted
     ? L('logement occupé, saison chaude', 'dwelling occupied, warm season')

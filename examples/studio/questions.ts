@@ -6,10 +6,59 @@ import { figuresOf, names, digits, visible } from './figures.ts'
 import { changesBetween, relevant, steps } from './changes.ts'
 import { closedBehind } from './glazing.ts'
 import { tally } from './budget.ts'
-import { annual } from './energy.ts'
+import { annual, type Panels } from './energy.ts'
+import type {
+  AnyFigure,
+  Computed,
+  EnergyRun,
+  Figure,
+  HeatRun,
+  Inputs,
+  Judged,
+  NeedRun,
+  Pair,
+  Patch,
+  Run,
+  Series,
+  Setting,
+  System,
+  Tab,
+  View
+} from './types.ts'
+import type { Path } from './budget.ts'
+import type { SteppedSetting } from './changes.ts'
+
+/** Where the explanation can be seen: the words of the button, and the view. `jump` is one of the peaks of the year. */
+type Look = [words: string, view: Partial<View> & { jump?: 'first' | 'last' }]
+/**
+ * A year as a question reads it. It is only asked where its own `metric` was calculated, and one that compares
+ * equipment is asked on a house that has some, so it finds the figures that it looks at.
+ */
+type FullRun = NeedRun & HeatRun & EnergyRun
+export interface Question {
+  id: string
+  /** The picture it belongs to, and the figure it asks about. */
+  fig: Figure
+  metric: Judged
+  /** The setting it moves. */
+  key: Setting
+  /** It needs a package of equipment, so it is asked on the electric house unless the visitor has that one. */
+  kit?: boolean
+  /** Only some houses allow it, so it comes before the others. */
+  first?: boolean
+  /** What changes in this house, or nothing when the question has no sense there. */
+  change: (inputs: Inputs) => Patch | undefined
+  title: string | ((inputs: Inputs) => string)
+  ask: (from: Inputs, to: Inputs) => string
+  keep: (to: Inputs) => string
+  /** Whether the two years show the cause that `why` gives. */
+  holds: (a: FullRun, b: FullRun) => unknown
+  why: (a: FullRun, b: FullRun) => string
+  look: Look
+}
 
 /** The house of the questions about equipment: all electric, without shutters and with ordinary insulation. */
-export const electric = Object.freeze({
+export const electric: Readonly<Inputs> = Object.freeze({
   ...defaults,
   system: 'electric',
   wall: 0.23,
@@ -21,27 +70,27 @@ export const electric = Object.freeze({
 })
 
 const winter = [0, 1, 2, 3, 9, 10, 11]
-const needs = run => run.report.bbio.detail.components
-const lost = (run, id, months = winter) =>
-  Math.abs(tally(run.report.heatBudget, months).find(path => path.id === id).value)
-const value = (run, key) => run.report[key].value
+const needs = (run: NeedRun) => run.report.bbio.detail.components
+const lost = (run: NeedRun, id: Path, months = winter) =>
+  Math.abs(tally(run.report.heatBudget, months).find(path => path.id === id)!.value)
+const value = (run: Run, key: AnyFigure) => (run.report[key] as Computed<AnyFigure>).value
 /** Largest value of a yearly curve. */
-const peak = series => series.reduce((most, x) => Math.max(most, x), -Infinity)
-const share = (a, b) => n((100 * Math.abs(b - a)) / a, 0) + L(' %', '%')
-const from = (a, b, d = 0) => L(`de ${n(a, d)} à ${n(b, d)}`, `from ${n(a, d)} to ${n(b, d)}`)
+const peak = (series: Series) => series.reduce((most, x) => Math.max(most, x), -Infinity)
+const share = (a: number, b: number) => n((100 * Math.abs(b - a)) / a, 0) + L(' %', '%')
+const from = (a: number, b: number, d = 0) => L(`de ${n(a, d)} à ${n(b, d)}`, `from ${n(a, d)} to ${n(b, d)}`)
 
 /** What every figure did, with no cause given. */
-export function moved(a, b) {
+export function moved(a: Run, b: Run) {
   const before = figuresOf(a.report).values,
     after = figuresOf(b.report).values,
     meta = names()
-  const parts = ['bbio', 'dh', 'cep', 'cepNr']
+  const parts = (['bbio', 'dh', 'cep', 'cepNr'] as const)
     .filter(key => before[key] !== undefined && after[key] !== undefined)
     .map(key =>
-      visible(key, after[key] - before[key])
+      visible(key, after[key]! - before[key]!)
         ? L(
-            `le ${meta[key].short} passe ${from(before[key], after[key], digits[key])}`,
-            `${meta[key].short} goes ${from(before[key], after[key], digits[key])}`
+            `le ${meta[key].short} passe ${from(before[key]!, after[key]!, digits[key])}`,
+            `${meta[key].short} goes ${from(before[key]!, after[key]!, digits[key])}`
           )
         : L(
             `le ${meta[key].short} reste à ${n(after[key], digits[key])}`,
@@ -51,38 +100,37 @@ export function moved(a, b) {
   const text = parts.join(', ')
   return text[0].toUpperCase() + text.slice(1) + '.'
 }
-const same = (a, b, key) => !visible(key, value(b, key) - value(a, key))
+const same = (a: Run, b: Run, key: AnyFigure) => !visible(key, value(b, key) - value(a, key))
 
-const wins = (a, b) =>
+const wins = (a: NeedRun, b: NeedRun) =>
   2 * (needs(b).heatingNeeds + needs(b).coolingNeeds) > 2 * (needs(a).heatingNeeds + needs(a).coolingNeeds)
     ? ['**Dans cette maison, le froid en plus l’emporte.**', '**In this house the extra cooling wins.**']
     : ['**Dans cette maison, le chauffage en moins l’emporte.**', '**In this house the saved heating wins.**']
-const same1 = (a, b) => n(a, 1) === n(b, 1)
-const hours = run => run.curves.summer.excess.filter(x => x > 0).length
+const same1 = (a: number, b: number) => n(a, 1) === n(b, 1)
+const hours = (run: HeatRun) => run.curves.summer.excess.filter(x => x > 0).length
 
 /** The next better step of a setting whose lower values are better, or nothing when the house is there. */
-const better = (key, inputs) => {
+const better = (key: SteppedSetting, inputs: Inputs) => {
   const all = steps()
   return all[key]
     .map(([value]) => value)
     .sort((a, b) => b - a)
     .find(value => value < inputs[key] - 1e-9)
 }
-const next = key => inputs => {
+const next = (key: SteppedSetting) => (inputs: Inputs) => {
   const value = better(key, inputs)
   return value === undefined ? undefined : { [key]: value }
 }
-const tilted = inputs => inputs.open <= 20 && (inputs.side <= 20 || !relevant('side', inputs))
-const windows = (share, inputs) => (relevant('side', inputs) ? { open: share, side: share } : { open: share })
-const swap = system => () => ({ system })
-const winterLosses = () => [L('Voir les pertes de l’hiver', 'See the winter losses'), { near: 0, period: 'winter' }]
+const tilted = (inputs: Inputs) => inputs.open <= 20 && (inputs.side <= 20 || !relevant('side', inputs))
+const windows = (share: number, inputs: Inputs) =>
+  relevant('side', inputs) ? { open: share, side: share } : { open: share }
+const swap = (system: System) => () => ({ system })
+const winterLosses = (): Look => [
+  L('Voir les pertes de l’hiver', 'See the winter losses'),
+  { near: 0, period: 'winter' }
+]
 
-/**
- * { id, fig, metric, key, change, title, ask, keep, holds, why, look }. `change` turns the house into the patch that
- * is asked about, or into nothing when the question has no sense there. `key` is the setting it moves. A question
- * with `kit` needs a package of equipment, so it is asked on the electric house unless the visitor has one.
- */
-export const questions = () => [
+export const questions = (): Question[] => [
   {
     id: 'glazing',
     fig: 'bbio',
@@ -367,11 +415,11 @@ export const questions = () => [
     keep: () => L('Garder les panneaux', 'Keep the panels'),
     holds: (a, b) => {
       const { pv } = annual(b)
-      return pv && pv.exported > 0 && pv.counted < pv.produced && value(b, 'cep') < value(a, 'cep')
+      return pv && pv.exported > 0 && pv.counted! < pv.produced && value(b, 'cep') < value(a, 'cep')
     },
     why: (a, b) => {
-      const { pv } = annual(b),
-        k = wh => n(wh / 1000, 0)
+      const { pv } = annual(b) as { pv: Required<Panels> },
+        k = (wh: number) => n(wh / 1000, 0)
       return L(
         `Les panneaux produisent ${k(pv.produced)} kWh par an, mais seuls ${k(pv.counted)} servent au moment même aux usages comptés dans le Cep. ${k(pv.others)} vont aux autres appareils et ${k(pv.exported)} partent au réseau : **un surplus de midi n’efface pas un achat du soir.**`,
         `The panels produce ${k(pv.produced)} kWh a year, but only ${k(pv.counted)} serve the uses counted in Cep at that very moment. ${k(pv.others)} go to other appliances and ${k(pv.exported)} to the grid: **a midday surplus does not cancel an evening purchase.**`
@@ -433,11 +481,12 @@ export const questions = () => [
     look: [L('Voir ce que le poêle brûle', 'See what the stove burns'), { near: 0 }]
   }
 ]
-export const question = id => questions().find(item => item.id === id)
-export const titleOf = (item, inputs) => (typeof item.title === 'function' ? item.title(inputs) : item.title)
+export const question = (id: string) => questions().find(item => item.id === id)
+export const titleOf = (item: Question, inputs: Inputs) =>
+  typeof item.title === 'function' ? item.title(inputs) : item.title
 
 /** The two houses of a question: { from, to, guest }. `guest` says that they are not the house on screen. */
-export function pairOf(item, inputs) {
+export function pairOf(item: Question, inputs: Inputs): Pair | undefined {
   const guest = Boolean(item.kit) && !(relevant('system', inputs) && inputs.system === 'electric')
   if (!guest && !relevant(item.key, inputs)) return
   const base = guest ? electric : inputs,
@@ -445,19 +494,20 @@ export function pairOf(item, inputs) {
   return patch && { from: base, to: { ...base, ...patch }, guest }
 }
 /** The questions that make sense for this house, those that only it allows first. Weather files have no other house. */
-export const offered = inputs =>
+export const offered = (inputs: Inputs) =>
   questions()
     .filter(item => {
       const pair = pairOf(item, inputs)
       return pair && !(pair.guest && inputs.climate === 'csv')
     })
-    .sort((a, b) => Boolean(b.first) - Boolean(a.first))
+    .sort((a, b) => (Boolean(b.first) as unknown as number) - (Boolean(a.first) as unknown as number))
 
-export const explain = (item, a, b) => (item.holds(a, b) ? item.why(a, b) : moved(a, b))
+export const explain = (item: Question, a: Run, b: Run) =>
+  item.holds(a as FullRun, b as FullRun) ? item.why(a as FullRun, b as FullRun) : moved(a, b)
 /** -1, 0 or 1: whether a figure fell, hardly moved or rose. Hardly means at most 2 % of where it started. */
-export const direction = (a, b) => (Math.abs(b - a) <= 0.02 * Math.abs(a) ? 0 : Math.sign(b - a))
+export const direction = (a: number, b: number) => (Math.abs(b - a) <= 0.02 * Math.abs(a) ? 0 : Math.sign(b - a))
 /** The question that explains the one change between two houses on this figure, if the two years show its cause. */
-export function reasonFor(a, b, fig) {
+export function reasonFor(a: Run, b: Run, fig: Tab) {
   const list = changesBetween(a.inputs, b.inputs),
     keys = new Set(list.map(({ key }) => (key === 'side' ? 'open' : key)))
   if (keys.size !== 1) return
@@ -468,8 +518,8 @@ export function reasonFor(a, b, fig) {
       a.report[item.metric]?.status === 'computed' &&
       b.report[item.metric]?.status === 'computed' &&
       (item.key !== 'system' ||
-        (pairOf(item, a.inputs)?.guest === false && pairOf(item, a.inputs).to.system === b.inputs.system)) &&
+        (pairOf(item, a.inputs)?.guest === false && pairOf(item, a.inputs)!.to.system === b.inputs.system)) &&
       direction(value(a, item.metric), value(b, item.metric)) !== 0 &&
-      item.holds(a, b)
+      item.holds(a as FullRun, b as FullRun)
   )
 }

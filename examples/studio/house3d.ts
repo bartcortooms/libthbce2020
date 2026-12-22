@@ -3,6 +3,37 @@
 // view colours. Light is carried by hatching and shadows, never by the fills, so every surface keeps the
 // legend's colour. x runs east, y north and z up, in metres. Drag to turn the house around its vertical axis.
 import { s } from './dom.ts'
+import type { Massing, Point } from './model.ts'
+
+/** A corner in plan with its height. */
+type Corner = readonly [Point, number]
+/** A part of the picture that can be pointed at, with the outlines that make it. */
+type Part = SVGElement & { parts: Point[][] }
+/** A vertical face that looks at the viewer: `seg` is its foot in the view, `points` its outline on screen. */
+interface Side {
+  a: Point
+  b: Point
+  i: number
+  n: Point
+  seg: [Point, Point]
+  depth: number
+  facing: boolean
+  points: Point[]
+}
+/** How a part looks at this moment. */
+interface Style {
+  colour: string
+  label: string
+  selected: boolean
+}
+interface HouseView {
+  azimuth: number
+  paint: (id: string) => Style
+  onHover: (id: string | undefined, event: PointerEvent) => void
+  onSelect: (id: string) => void
+  onTurn: (azimuth: number) => void
+  label: string
+}
 
 const elevation = (30 * Math.PI) / 180,
   sinE = Math.sin(elevation),
@@ -17,7 +48,7 @@ const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the fr
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
 let instances = 0
 
-function polygonArea(points) {
+function polygonArea(points: Point[]) {
   let area = 0
   for (let i = 0; i < points.length; i++) {
     const [x1, y1] = points[i],
@@ -28,7 +59,7 @@ function polygonArea(points) {
 }
 
 /** Interior areas for a compact rectangle. Drawn plans use inspectDrawing's loss areas. */
-export function measure(massing) {
+export function measure(massing: Massing) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const walls = footprint.map(([x, y], i) => {
     const [a, b] = footprint[(i + 1) % footprint.length]
@@ -42,11 +73,11 @@ export function measure(massing) {
   return { walls, floor: area, roof: area }
 }
 
-const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 /** Outward unit normal of edge a→b for a polygon of the given orientation (1 counter-clockwise). */
-function normal(a, b, orient) {
+function normal(a: Point, b: Point, orient: number): Point {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     length = Math.hypot(dx, dy) || 1
@@ -54,8 +85,8 @@ function normal(a, b, orient) {
 }
 
 /** Grow a polygon by a distance with mitred corners. */
-function offset(points, distance, orient) {
-  return points.map((p, i) => {
+function offset(points: Point[], distance: number, orient: number) {
+  return points.map((p, i): Point => {
     const prev = points[(i + points.length - 1) % points.length],
       next = points[(i + 1) % points.length]
     const n1 = normal(prev, p, orient),
@@ -75,10 +106,10 @@ function offset(points, distance, orient) {
 
 /** Vertical faces seen from above are drawn far to near: where their spans overlap on screen, the one
  * nearer the viewer at that abscissa is in front. A topological order holds for every concave plan. */
-function order(items) {
-  const depthAt = ([a, b], x) =>
+function order(items: Side[]) {
+  const depthAt = ([a, b]: Side['seg'], x: number) =>
     Math.abs(b[0] - a[0]) < 1e-9 ? Math.min(a[1], b[1]) : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
-  const before = items.map(() => new Set())
+  const before = items.map(() => new Set<number>())
   items.forEach((p, i) =>
     items.forEach((q, j) => {
       if (j <= i) return
@@ -92,8 +123,8 @@ function order(items) {
       else before[j].add(i)
     })
   )
-  const done = new Set(),
-    result = []
+  const done = new Set<number>(),
+    result: Side[] = []
   while (result.length < items.length) {
     const open = items.map((_, i) => i).filter(i => !done.has(i))
     const ready = open.filter(i => [...before[i]].every(j => done.has(j)))
@@ -104,10 +135,10 @@ function order(items) {
   return result
 }
 
-const path = points => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
-const line = points => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
+const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
+const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
-function scene(massing, azimuth, uid) {
+function scene(massing: Massing, azimuth: number, uid: string) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const orient = polygonArea(footprint) >= 0 ? 1 : -1
   const xs = footprint.map(p => p[0]),
@@ -120,37 +151,40 @@ function scene(massing, azimuth, uid) {
     cy = (y0 + y1) / 2
   const plan = (-(massing.rotation ?? 0) * Math.PI) / 180,
     turn = (azimuth * Math.PI) / 180
-  const spin = ([x, y], angle) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]
+  const spin = ([x, y]: Point, angle: number): Point => [
+    x * Math.cos(angle) - y * Math.sin(angle),
+    x * Math.sin(angle) + y * Math.cos(angle)
+  ]
   // Plan about its centre, then the whole site to the viewing azimuth. Larger view y is farther away.
-  const toView = ([x, y]) => spin(spin([x - cx, y - cy], plan), turn)
-  const screen = ([x, y], z) => [x, -(z * cosE + y * sinE)]
-  const P = (p, z) => screen(toView(p), z)
-  const viewNormal = n => spin(spin(n, plan), turn)
-  const shadeOf = n => clamp((0.45 - (n[0] * LIGHT[0] + n[1] * LIGHT[1])) / 0.85, 0, 1)
+  const toView = ([x, y]: Point) => spin(spin([x - cx, y - cy], plan), turn)
+  const screen = ([x, y]: Point, z: number): Point => [x, -(z * cosE + y * sinE)]
+  const P = (p: Point, z: number) => screen(toView(p), z)
+  const viewNormal = (n: Point) => spin(spin(n, plan), turn)
+  const shadeOf = (n: Point) => clamp((0.45 - (n[0] * LIGHT[0] + n[1] * LIGHT[1])) / 0.85, 0, 1)
   const ground = -PLINTH_DEPTH
 
-  const groups = [],
-    layers = []
-  const group = (id, kind) => {
-    const node = s('g', { class: 'el ' + kind, 'data-id': id })
+  const groups: Part[] = [],
+    layers: (SVGElement & { parts?: Point[][] })[] = []
+  const group = (id: string, kind: string) => {
+    const node = s('g', { class: 'el ' + kind, 'data-id': id }) as Part
     node.parts = []
     groups.push(node)
     return node
   }
-  const face = (node, points, kind = 'face') => {
+  const face = (node: Part, points: Point[], kind = 'face') => {
     node.append(s('path', { class: kind, d: path(points) }))
     node.parts.push(points)
   }
-  const shade = (node, points, amount) => {
+  const shade = (node: Part, points: Point[], amount: number) => {
     if (amount > 0.04)
       node.append(s('path.shade', { d: path(points), fill: `url(#${uid}-hatch)`, opacity: amount.toFixed(2) }))
   }
-  const ring = node => node.append(s('path.ring', { d: node.parts.map(path).join('') }))
+  const ring = (node: Part) => node.append(s('path.ring', { d: node.parts.map(path).join('') }))
 
   // Vertical faces of an extruded polygon between two heights, keyed for sorting.
-  const sides = (points, zLow, zHigh) =>
+  const sides = (points: Point[], zLow: number, zHigh: number) =>
     points
-      .map((a, i) => {
+      .map((a, i): Side => {
         const b = points[(i + 1) % points.length]
         const n = viewNormal(normal(a, b, orient))
         const va = toView(a),
@@ -169,7 +203,7 @@ function scene(massing, azimuth, uid) {
       .filter(side => side.facing)
 
   // Roof outline in plan with the height of each corner, used for the extent and the cast shadow.
-  let roofCorners
+  let roofCorners: Corner[]
   const gabled = ridge !== undefined
   const across = ridgeAxis === 'x' ? 1 : 0 // the plan axis that slopes
   const flatRoof = offset(footprint, EAVES, orient)
@@ -177,7 +211,7 @@ function scene(massing, azimuth, uid) {
   const halfSpan = across ? (y1 - y0) / 2 : (x1 - x0) / 2
   const rise = gabled ? ridge - height : 0
   const eavesZ = height - (EAVES * rise) / (halfSpan || 1)
-  const uv = (u, w) => (across ? [u, w] : [w, u])
+  const uv = (u: number, w: number): Point => (across ? [u, w] : [w, u])
   const [u0, u1] = across ? [x0, x1] : [y0, y1],
     [w0, w1] = across ? [y0, y1] : [x0, x1],
     wm = (w0 + w1) / 2
@@ -190,7 +224,7 @@ function scene(massing, azimuth, uid) {
       [uv(u0 - VERGE, w1 + EAVES), eavesZ],
       [uv(u0 - VERGE, wm), ridge]
     ]
-  } else roofCorners = flatRoof.map(p => [p, height])
+  } else roofCorners = flatRoof.map((p): Corner => [p, height])
 
   // A frame that does not change with the azimuth, so the house turns in place.
   const plinth = offset(footprint, PLINTH, orient)
@@ -205,7 +239,7 @@ function scene(massing, azimuth, uid) {
   const unit = width / 470 // about one screen pixel at the drawing's usual width
 
   // Shadows on the ground: one cast to the back right, one soft contact shadow under the plinth.
-  const castPoint = (p, z) => {
+  const castPoint = (p: Point, z: number) => {
     const [x, y] = toView(p)
     return screen([x + CAST[0] * (z - ground), y + CAST[1] * (z - ground)], ground)
   }
@@ -244,21 +278,22 @@ function scene(massing, azimuth, uid) {
   layers.push(floor)
 
   // Walls, each followed by its windows.
-  const gableEnd = (a, b) => gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
+  const gableEnd = (a: Point, b: Point) =>
+    gabled && (across ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
   for (const side of order(sides(footprint, 0, height))) {
     const { a, b, i, n } = side
     const wall = group('wall:' + i, 'wall')
-    const peak = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge] : undefined
+    const peak: Corner | undefined = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge!] : undefined
     const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !massing.attic ? [P(...peak)] : []), P(a, height)]
     face(wall, outline)
     // Above an unheated attic the gable is not a loss surface. It stays neutral and is not selectable.
     const attic = peak && massing.attic ? [P(a, height), P(b, height), P(...peak)] : undefined
     if (attic) wall.append(s('path.unheated', { d: path(attic) }))
     const amount = shadeOf(n)
-    shade(wall, [...outline.slice(0, 3), ...(attic ? [attic[2]] : []), outline.at(-1)], amount)
+    shade(wall, [...outline.slice(0, 3), ...(attic ? [attic[2]] : []), outline.at(-1)!], amount)
     // The shadow of the eaves along the top of the wall.
     if (amount < 0.6) {
-      const edge = peak
+      const edge: Corner[] = peak
         ? [[a, height], peak, [b, height]]
         : [
             [a, height],
@@ -273,7 +308,7 @@ function scene(massing, azimuth, uid) {
 
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     const out = normal(a, b, orient)
-    const inset = p => [p[0] - out[0] * REVEAL, p[1] - out[1] * REVEAL]
+    const inset = (p: Point): Point => [p[0] - out[0] * REVEAL, p[1] - out[1] * REVEAL]
     for (const bay of windows.filter(item => item.edge === i)) {
       const p0 = lerp(a, b, bay.start / length),
         p1 = lerp(a, b, (bay.start + bay.width) / length)
@@ -303,10 +338,10 @@ function scene(massing, azimuth, uid) {
       )
       node.parts.push(opening)
       if (bay.sill > 0.3) {
-        const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
-        const s0 = [p0[0] - dir[0] * 0.06, p0[1] - dir[1] * 0.06],
-          s1 = [p1[0] + dir[0] * 0.06, p1[1] + dir[1] * 0.06]
-        const lip = p => [p[0] + out[0] * 0.06, p[1] + out[1] * 0.06]
+        const dir: Point = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+        const s0: Point = [p0[0] - dir[0] * 0.06, p0[1] - dir[1] * 0.06],
+          s1: Point = [p1[0] + dir[0] * 0.06, p1[1] + dir[1] * 0.06]
+        const lip = (p: Point): Point => [p[0] + out[0] * 0.06, p[1] + out[1] * 0.06]
         node.append(s('path.trim.sill', { d: path([P(s0, zLow), P(s1, zLow), P(lip(s1), zLow), P(lip(s0), zLow)]) }))
       }
       ring(node)
@@ -336,21 +371,21 @@ function scene(massing, azimuth, uid) {
     ]
       .map(([we, sign], index) => {
         const outward = viewNormal(across ? [0, sign] : [sign, 0])
-        const corner = (u, w, z) => [uv(u, w), z]
+        const corner = (u: number, w: number, z: number): Corner => [uv(u, w), z]
         const eaves = [corner(u0 - VERGE, we, eavesZ), corner(u1 + VERGE, we, eavesZ)]
         const crest = [corner(u1 + VERGE, wm, ridge), corner(u0 - VERGE, wm, ridge)]
-        const lift = ([p, z]) => P(p, z + SLAB),
-          drop = ([p, z]) => P(p, z)
+        const lift = ([p, z]: Corner) => P(p, z + SLAB),
+          drop = ([p, z]: Corner) => P(p, z)
         const surface = [...eaves, ...crest].map(lift)
         // Seen when the slope's normal points towards the viewer, who looks down at the elevation angle.
         const visible = Math.cos(pitch) * sinE - outward[1] * Math.sin(pitch) * cosE > 0
-        const edges = []
+        const edges: Point[][] = []
         if (outward[1] < 0) edges.push([drop(eaves[0]), drop(eaves[1]), lift(eaves[1]), lift(eaves[0])])
         const end = viewNormal(across ? [1, 0] : [0, 1])
         for (const [sign, e, c] of [
           [1, eaves[1], crest[0]],
           [-1, eaves[0], crest[1]]
-        ])
+        ] as const)
           if (sign * end[1] < 0) edges.push([drop(e), drop(c), lift(c), lift(e)])
         // Faint courses of tiles, parallel to the eaves.
         const courses = Array.from({ length: Math.floor((EAVES + halfSpan) / 0.42) }, (_, k) => {
@@ -379,7 +414,7 @@ function scene(massing, azimuth, uid) {
   const r = 19 * unit
   const centre = [minX + r + 14 * unit, maxY - r * sinE - 12 * unit]
   const north = spin([0, 1], turn)
-  const at = (along, side) => [
+  const at = (along: number, side: number): Point => [
     centre[0] + (north[0] * along + north[1] * side) * r,
     centre[1] - (north[1] * along - north[0] * side) * r * sinE
   ]
@@ -432,32 +467,33 @@ function scene(massing, azimuth, uid) {
 
 /** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
  * groups, so the timeline also works while a keyboard user is on a window. */
-export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, label }) {
+export function drawHouse(massing: Massing, { azimuth, paint, onHover, onSelect, onTurn, label }: HouseView) {
   const uid = 'h3d' + ++instances
   const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
-  let drag,
-    frame,
+  let drag:
+      { x: number; y: number; azimuth: number; id: string | undefined; pointer: number; moved?: boolean } | undefined,
+    frame: number,
     target = azimuth
   const repaint = () => {
-    for (const node of svg.querySelectorAll('.el')) {
-      const style = paint(node.dataset.id)
+    for (const node of svg.querySelectorAll<SVGElement>('.el')) {
+      const style = paint(node.dataset.id!)
       node.style.setProperty('--element-colour', style.colour)
       node.setAttribute('aria-label', style.label)
       node.setAttribute('aria-pressed', String(style.selected))
     }
   }
-  function rotate(next) {
-    const active = document.activeElement
+  function rotate(next: number) {
+    const active = document.activeElement as HTMLElement
     const focused = svg.contains(active) && active.dataset.id
     azimuth = next
     onTurn(next)
     const { viewBox, nodes, groups } = scene(massing, next, uid)
     svg.setAttribute('viewBox', viewBox)
     for (const node of groups) {
-      const id = node.dataset.id
+      const id = node.dataset.id!
       node.setAttribute('role', 'button')
       node.setAttribute('tabindex', '0')
-      const hover = event => {
+      const hover = (event: PointerEvent) => {
         if (!drag && event.pointerType !== 'touch') onHover(id, event)
       }
       node.addEventListener('pointerenter', hover)
@@ -473,13 +509,13 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
     if (focused) (groups.find(node => node.dataset.id === focused) ?? svg).focus({ preventScroll: true })
   }
   // Ease a requested turn unless the reader asked for less motion.
-  function turnTo(next) {
+  function turnTo(next: number) {
     target = next
     cancelAnimationFrame(frame)
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return rotate(next)
     const from = azimuth,
       start = performance.now()
-    const step = now => {
+    const step = (now: number) => {
       const t = Math.min(1, (now - start) / 420)
       rotate(from + (next - from) * (1 - (1 - t) ** 3))
       if (t < 1) frame = requestAnimationFrame(step)
@@ -493,7 +529,7 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
       x: event.clientX,
       y: event.clientY,
       azimuth,
-      id: event.target.closest?.('[data-id]')?.dataset.id,
+      id: (event.target as Element).closest?.<SVGElement>('[data-id]')?.dataset.id,
       pointer: event.pointerId
     }
     svg.setPointerCapture(event.pointerId)
@@ -507,27 +543,27 @@ export function drawHouse(massing, { azimuth, paint, onHover, onSelect, onTurn, 
     target = drag.azimuth + dx * 0.5
     rotate(target)
   })
-  const stop = event => {
+  const stop = (event: PointerEvent) => {
     if (drag?.pointer !== event.pointerId) return
-    if (event.type === 'pointerup' && !drag.moved && drag.id) onSelect(drag.id)
+    if (event.type === 'pointerup' && !drag!.moved && drag!.id) onSelect(drag!.id)
     drag = undefined
   }
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(type, stop)
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) svg.addEventListener(type, stop)
   svg.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
       turnTo(target + (event.key === 'ArrowLeft' ? -15 : 15))
-    } else if (event.target.dataset.id && (event.key === 'Enter' || event.key === ' ')) {
+    } else if ((event.target as SVGElement).dataset.id && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
-      onSelect(event.target.dataset.id)
+      onSelect((event.target as SVGElement).dataset.id!)
     }
   })
   rotate(azimuth)
   return {
     svg,
     repaint,
-    rotateBy: degrees => turnTo(target + degrees),
-    reveal(edge) {
+    rotateBy: (degrees: number) => turnTo(target + degrees),
+    reveal(edge: number) {
       const points = massing.footprint,
         a = points[edge],
         b = points[(edge + 1) % points.length]

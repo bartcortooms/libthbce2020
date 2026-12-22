@@ -19,7 +19,7 @@ import { phone } from './phone.ts'
 import { figuresOf, mains, names, digits, visible, tightest } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { rows } from './rank.ts'
-import { distancesToMaxima } from '../../dist/index.js'
+import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './flow.ts'
 import { periods } from './budget.ts'
 import { ranked, choices } from './options.ts'
@@ -28,8 +28,13 @@ import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
 import { askedHere } from './asking.ts'
 import { ofStudy } from './rsee.ts'
+import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
+import type { Path } from './budget.ts'
+import type { Change } from './changes.ts'
+import type { Child } from './dom.ts'
 
-const link = (text, act, title) => h('button.link', { type: 'button', onclick: act, title }, text)
+const link = (text: string, act: () => void, title?: string) =>
+  h('button.link', { type: 'button', onclick: act, title }, text)
 export function renderTop() {
   fill(
     el('top'),
@@ -73,7 +78,7 @@ const current = () => {
   const run = shown()
   return run ? figuresOf(run.report) : figuresFor(state.inputs, state.files)
 }
-const listed = words =>
+const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
 /** True once the year on screen is that of the page's own all-electric house, and no longer the visitor's. */
@@ -82,13 +87,13 @@ function onGuest() {
     own = asked?.guest ? asked.origin : aside?.guest ? aside : undefined
   return Boolean(own && run && run !== own.run)
 }
-function title(item) {
+function title(item: Figures | undefined) {
   if (!item)
     return state.error
       ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
       : L('Calcul de la première année…', 'Calculating the first year…')
   const meta = names(),
-    judged = [...mains, 'cepNr'].filter(key => item.limits[key] !== undefined),
+    judged = ([...mains, 'cepNr'] as const).filter(key => item.limits[key] !== undefined),
     over = judged.filter(key => item.over[key]).map(key => meta[key].short)
   const guest = onGuest(),
     who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
@@ -132,21 +137,22 @@ function title(item) {
 }
 function about() {
   const { inputs } = shown() ?? state,
-    house = houses().find(([id]) => id === inputs.example)[1]
+    house = houses().find(([id]) => id === inputs.example)![1]
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
     : house + L(' à ', ' in ') + cityOf(inputs.zone)
 }
 // Compare shares of the ceilings because the four quantities have different units.
-function margins(run) {
+type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
+function margins(run: Run | undefined) {
   if (!run) return
   const meta = names(),
-    entries = Object.entries(distancesToMaxima(run.report))
+    entries = (Object.entries(distancesToMaxima(run.report as Report)) as [Judged, Distance][])
       .filter(([, item]) => item?.maximum > 0)
       .sort(([, a], [, b]) => a.headroom / a.maximum - b.headroom / b.maximum)
   if (!entries.length) return
   const [key, first] = entries[0]
-  const amount = (value, precision) =>
+  const amount = (value: number, precision: number) =>
     value && Math.abs(value) < 0.5 * 10 ** -precision
       ? '< ' + n(10 ** -precision, precision)
       : n(Math.abs(value), precision)
@@ -180,15 +186,15 @@ function margins(run) {
   }
 }
 
-function differences(before, after) {
+function differences(before: NeedRun, after: NeedRun) {
   const a = before.report.bbio.detail?.components,
     b = after.report.bbio.detail?.components
   if (!a || !b || !before.report.heatBudget || !after.report.heatBudget) return
-  const months = periods().find(([key]) => key === 'year')[2]
+  const months = periods().find(([key]) => key === 'year')![2]
   const old = balance(before, months),
     now = balance(after, months)
   const heating = b.heatingNeeds - a.heatingNeeds
-  const dh = figuresOf(after.report).values.dh - figuresOf(before.report).values.dh
+  const dh = figuresOf(after.report).values.dh! - figuresOf(before.report).values.dh!
   const summary = []
   if (Math.abs(heating) >= 0.05)
     summary.push(
@@ -202,14 +208,14 @@ function differences(before, after) {
         ? L('plus d’inconfort en été', 'more summer discomfort')
         : L('moins d’inconfort en été', 'less summer discomfort')
     )
-  const line = (name, value, unit = ' kWh/m²') => h('span', name + ' ', h('b', signed(value, 2) + unit))
-  const losses = paths => paths.reduce((total, key) => total + old[key] - now[key], 0)
+  const line = (name: string, value: number, unit = ' kWh/m²') => h('span', name + ' ', h('b', signed(value, 2) + unit))
+  const losses = (paths: Path[]) => paths.reduce((total, key) => total + old[key]! - now[key]!, 0)
   return [
     summary.length ? h('b.lead', summary.join(' · ')) : null,
     line(L('Chauffage', 'Heating'), heating),
     line(L('Froid', 'Cooling'), b.coolingNeeds - a.coolingNeeds),
     line(L('Éclairage', 'Lighting'), b.lightingNeeds - a.lightingNeeds),
-    line(L('Soleil par les fenêtres', 'Sun through the windows'), now.sun - old.sun, ' kWh'),
+    line(L('Soleil par les fenêtres', 'Sun through the windows'), now.sun! - old.sun!, ' kWh'),
     line(
       L('Pertes par transmission', 'Transmission losses'),
       losses(['walls', 'roof', 'floor', 'windows', 'bridges']),
@@ -224,14 +230,14 @@ function differences(before, after) {
 }
 
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
-function details(before, run) {
+function details(before: Run | undefined, run: Run | undefined) {
   const room = margins(run),
-    moved = before && differences(before, run)
+    moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
   return h(
     'details.pop.exactly',
-    { open: el('verdict').querySelector('.exactly')?.open },
-    h('summary', moved ? L('Écarts et marges', 'Changes and headroom') : room.label),
+    { open: el('verdict').querySelector<HTMLDetailsElement>('.exactly')?.open },
+    h('summary', moved ? L('Écarts et marges', 'Changes and headroom') : room!.label),
     h(
       'div.readings',
       moved,
@@ -246,7 +252,7 @@ const origin = () => [
 ]
 
 /** What the visitor changed. One change is named on the line. Several open from their number, so the picture stays in its place. */
-function changed(list) {
+function changed(list: Change[]) {
   const items = h(
     'ul',
     { 'aria-label': L('Vos changements', 'Your changes') },
@@ -273,7 +279,7 @@ function changed(list) {
     ? [items, all]
     : h(
         'details.pop.several',
-        { open: el('verdict').querySelector('.several')?.open },
+        { open: el('verdict').querySelector<HTMLDetailsElement>('.several')?.open },
         h('summary', L(`${list.length} changements`, `${list.length} changes`)),
         h('div.readings', items, all)
       )
@@ -297,7 +303,7 @@ export function renderVerdict() {
             {
               type: 'button',
               'aria-pressed': String((state.side === 'before') === (side === 'before')),
-              onclick: () => go({ side })
+              onclick: () => go({ side: side as View['side'] })
             },
             label
           )
@@ -367,11 +373,11 @@ export function renderVerdict() {
   )
 }
 
-function gauge(key, item, before) {
-  const { key: by, value, limit, over } = tightest(item, key),
+function gauge(key: Figure, item: Figures, before: Figures | undefined) {
+  const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
     was = before?.values[by],
     top = Math.max((limit ?? value) * 1.25, value * 1.04, (was ?? 0) * 1.04, 1e-9),
-    at = x => (100 * x) / top + '%'
+    at = (x: number) => (100 * x) / top + '%'
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
@@ -380,8 +386,8 @@ function gauge(key, item, before) {
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
 }
-function standing(key, item) {
-  const { key: by, value, limit, over } = tightest(item, key),
+function standing(key: Figure, item: Figures) {
+  const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
     { unit } = names()[key],
     shell = (shown() ?? state).inputs.example === 'shell'
   if (limit === undefined)
@@ -393,7 +399,7 @@ function standing(key, item) {
     )
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
-    apart = second && Math.abs(value - item.values[key]) >= 0.05
+    apart = second && Math.abs(value - item.values[key]!) >= 0.05
   return h(
     'span.standing',
     { class: over ? 'over' : '' },
@@ -444,10 +450,10 @@ function miniature() {
 export function renderTabs() {
   const item = current(),
     run = shown(),
-    before = reference() && figuresOf(reference().report),
+    before = reference() && figuresOf(reference()!.report),
     meta = names(),
-    order = [...mains, 'what']
-  const tab = (key, ...inside) =>
+    order: Tab[] = [...mains, 'what']
+  const tab = (key: Tab, ...inside: Child[]) =>
     h(
       'button#tab-' + key + '.tab',
       {
@@ -462,7 +468,7 @@ export function renderTabs() {
           if (matchMedia('(max-width: 1180px)').matches) el('tabs').scrollIntoView({ block: 'start' })
         },
         onkeydown: event => {
-          const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+          const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key as 'ArrowLeft']
           if (!by) return
           event.preventDefault()
           const next = order[(order.indexOf(key) + by + order.length) % order.length]
@@ -479,7 +485,7 @@ export function renderTabs() {
         value = item?.values[key],
         delta =
           before && value !== undefined && before.values[key] !== undefined
-            ? visible(key, value - before.values[key])
+            ? visible(key, value - before.values[key]!)
             : 0
       const label = h('span.tabName', { title: name }, ask, ' ', h('small', short))
       if (value === undefined)
@@ -502,8 +508,8 @@ export function renderTabs() {
               )
             : null
         ),
-        gauge(key, item, before),
-        standing(key, item)
+        gauge(key, item!, before),
+        standing(key, item!)
       )
     }),
     tab('what', h('span.tabName', L('Ce qui compte le plus', 'What matters most')), miniature())

@@ -45,7 +45,7 @@ Une trentaine de [guides détaillés](README.md#questions-it-can-answer), en ang
 
 ## Pour les développeurs
 
-L’Atelier repose sur `libthbce2020`, une bibliothèque TypeScript sans dépendance d’exécution, utilisable dans Node.js ou dans un navigateur. Pour le lancer localement, avec Node.js 22.13 ou plus récent :
+L’Atelier repose sur `libthbce2020`, une bibliothèque TypeScript sans dépendance d’exécution, utilisable dans Node.js ou dans un navigateur. Pour le lancer localement, avec Node.js 22.18 ou plus récent :
 
 ```sh
 npm ci
