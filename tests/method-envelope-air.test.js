@@ -13,9 +13,8 @@ import { STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_MANUAL_HAB, VOLET_DER
 import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE } from '../dist/method/core/solar/gpm-tables-auto.js'
 import { ECLIM_MANU_SV_LUX, figure34UsageParameters, TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS, VVENTLIM_MANU_SV_MS } from '../dist/method/core/solar/gpm-constants.js'
 import { computeDhManualShutterRprot } from '../dist/method/core/solar/dh-manual-shutter.js'
-import { calculateTotalInternalSurfaceArea, getDailyInertiaParameters, getSequentialInertiaParameters } from '../dist/method/core/building/thermal-inertia.js'
+import { getDailyInertiaParameters } from '../dist/method/core/building/thermal-inertia.js'
 import { resolveDhGroupInertia } from '../dist/method/core/thermal-model/dh-inertia.js'
-import { InertiaClass } from '../dist/method/utils/constants.js'
 import { calculateUnheatedBufferLossReduction } from '../dist/method/core/building/unheated-buffer-reduction.js'
 import { selectAtticBFactor } from '../dist/method/core/building/attic-b-factor.js'
 import { calculateSlabOnGroundUValue } from '../dist/method/core/building/slab-on-ground.js'
@@ -68,13 +67,9 @@ describe('air (AIII §5.6.3, p. 141–142)', () => {
   // Table 21, p. 141: reference 1.2 kg/m³ at 19 °C, water 18 g/mol. Eqs. 131 to 133, p. 142.
   it.each([['outside', createExternalAirState], ['inside', createInternalAirState], ['supply', createSupplyAirState]])('density of humid air, eqs. 131 to 133: %s', (_name, create) => {
     for (const [celsius, water] of [[-9, 0.001], [19, 0], [19, 0.006], [35, 0.02]]) {
-      const ratio = create(celsius, water).density / density(celsius, water, 28.976)
-      expect(Math.abs(ratio - 1), `${celsius} °C, ${water} kg/kg`).toBeLessThan(1e-5)
+      // Table 21 prints 28,976 g/mol for air, its last figure wrapped onto a second line.
+      expect(create(celsius, water).density / density(celsius, water, 28.976), `${celsius} °C, ${water} kg/kg`).toBeCloseTo(1, 12)
     }
-  })
-  // AIII p. 141, table 21 prints 28,976 g/mol for air, its last figure wrapped onto a second line. The code uses 28.97: at most 7e-6 on the density.
-  it.fails('uses the printed molar mass of air, 28.976 g/mol', () => {
-    expect(createExternalAirState(35, 0.02).density / density(35, 0.02, 28.976)).toBeCloseTo(1, 9)
   })
   it('uses dry air through the windows, eq. 255', () => {
     for (const celsius of [-5, 19, 34]) expect(createNaturalOpeningExternalAirState(celsius).density).toBeCloseTo(1.2 * 292 / (273 + celsius), 10)
@@ -247,14 +242,6 @@ describe('inertia (AIII pp. 312–313)', () => {
     expect(inertia.sequential.capacityDifference).toBeCloseTo((cms - 110) * 100 * 1000, 3)
     expect(inertia.annual.capacityDifference).toBe(0)
   })
-  // AIII p. 313, table 54: class 3 is 250, 4 is 500 and 5 is 850. This helper, which no calculation calls, reads the class as a daily one: 500, 850 and Cmq.
-  it.fails.each(TABLE_54.slice(2))('table 54, sequential class %i: Cms = %i, by the unused helper', (type, cms) => {
-    expect(getSequentialInertiaParameters(type, 110)).toBe(cms)
-  })
-  it('table 54 by name, in the same helper: 500 for medium and 850 for heavy', () => {
-    expect([InertiaClass.MEDIUM, InertiaClass.HEAVY].map(name => getSequentialInertiaParameters(name, 110))).toEqual([500, 850])
-  })
-  it('counts 4.5 m² of internal surfaces per m² of floor', () => expect(calculateTotalInternalSurfaceArea(80)).toBe(360))
 })
 
 // THB §1.5.2, tables 2 to 5, pp. 22–25. Columns: UV,ue = 0, 0.3, 1.5, 3, 7 and 9 W/(m²·K). Rows: Aiu/Aue up to the limit below, then above 50.
