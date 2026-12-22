@@ -25,13 +25,13 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 | See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
-Not sure where to start? Thirteen short experiments ask for a prediction, calculate the year and explain the result, such as “Shutters: better in summer, not free in winter”.
+Not sure where to start? The questions over the picture, such as “What if the south window were larger?”, ask for a guess, calculate the year and explain the result.
 
 ## Who it is for
 
 Anyone who wants to understand the three figures of an RE2020 study: people building or buying a house, students, architects. The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records under each picture.
 
-The [Atelier guide](docs/studio.md) describes the pictures, the experiments, your own house as JSON and your own weather files.
+The [Atelier guide](docs/studio.md) describes the pictures, the questions, your own house as JSON and your own weather files.
 
 ## Questions it can answer
 

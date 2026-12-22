@@ -23,6 +23,9 @@ hypotheses:
   - id: calculation-found
     statement: "“Le calcul derrière l’image” lets a visitor follow a figure from what is bought to the result."
     evidence: The answer names the use that counts most and the factor of electricity.
+  - id: question-found
+    statement: "“Et si… ?” is found without help, and its answer is understood as one about the house on screen."
+    evidence: The answer gives the direction of Bbio and names both heating and cooling, or winter and summer.
 
 base_url: https://bartcortooms.github.io/libthbce2020
 locale: fr
@@ -82,6 +85,16 @@ tasks:
     success:
       dom: { selector: "#numbers .account" }
     answer: { required: true, matches: "(?=[\\s\\S]*eau chaude)(?=[\\s\\S]*2[,.]3)" }
+  - id: what-if
+    title: Is a larger south window a good idea
+    prompt: >
+      Vous hésitez à agrandir la grande baie au sud. Trouvez si ce serait une bonne idée pour cette maison, et dites pourquoi.
+    start_path: /
+    max_duration_s: 300
+    hypotheses: [question-found]
+    success:
+      dom: { selector: "#value-bbio", text_matches: "\\d" }
+    answer: { required: true, matches: "froid|[ée]t[ée]|chaleur|surchauff" }
 
 personas:
   - id: future-owner

@@ -1,74 +1,14 @@
-// Beside the picture: an experiment, then the house itself. On a phone each opens as a sheet from the bottom bar.
+// Beside the picture: the house and its settings. On a phone they open as a sheet from the bottom bar, as the questions do.
 import { h, el, fill } from './dom.js'
 import { L, n } from './i18n.js'
-import { state, go, change, replace, keepAside, takeBack, reference } from './store.js'
+import { state, go, change, reference } from './store.js'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.js'
-import { figuresOf, mains, names, digits, tightest, ceilingOn } from './figures.js'
+import { mains, names, digits, tightest } from './figures.js'
 import { figuresFor, series } from './results.js'
 import { calculate, seriesProgress } from './rank.js'
-import { experiments, explain, moved } from './experiments.js'
+import { questionList } from './asking.js'
 import { importedBox } from './rsee.js'
-import { phone, jumps } from './stage.js'
-
-// ---- Experiments: predict, calculate, then see why
-const testOf = id => experiments().find(item => item.id === id)
-function begin(test) {
-  keepAside()
-  state.trial = { id: test.id, stage: 'ask' }
-  go({ fig: test.fig, near: 0, side: 'after', delta: false, panel: '', sheet: phone() ? 'trial' : '' })
-  replace(test.base)
-}
-function compute(test, guess) {
-  state.trial = { id: test.id, stage: 'run', guess }
-  replace({ ...test.base, ...test.change }, test.base)
-}
-const known = inputs => figuresFor(inputs)
-/** The scale of a prediction: it reaches well past both the house and its ceiling, and never hints at the answer. */
-function reach(from, limit) { const top = Math.max(from, limit ?? 0) * 1.45, size = 10 ** Math.floor(Math.log10(top)) / 2; return Math.ceil(top / size) * size }
-
-let collapsed = false
-try { collapsed = localStorage.getItem('studio.collapse') === 'yes' } catch { /* optional */ }
-function experiment() {
-  const { trial } = state, fig = state.fig === 'what' ? state.rank : state.fig
-  const list = experiments(), test = trial ? testOf(trial.id) : list.find(item => item.fig === fig)
-  const all = h('details.others', h('summary', L(`Les ${list.length} expériences`, `The ${list.length} experiments`)), h('div', mains.map(key => [h('h3', names()[key].short + ' · ' + names()[key].name), h('ul', list.filter(item => item.fig === key).map(item => h('li', h('button.link', { type: 'button', disabled: trial?.id === item.id, onclick: () => begin(item) }, item.title))))])))
-  if (!trial) {
-    const toggle = h('button.kind', { type: 'button', 'aria-expanded': String(!collapsed), onclick: () => {
-      collapsed = !collapsed
-      try { localStorage.setItem('studio.collapse', collapsed ? 'yes' : 'no') } catch { /* optional */ }
-      renderSide()
-      document.querySelector('#aside button.kind')?.focus({ preventScroll: true })
-    } }, h('i', { 'aria-hidden': 'true' }, collapsed ? '▸ ' : '▾ '), L('Une expérience', 'An experiment'))
-    return h('section.trial', phone() ? null : toggle, collapsed && !phone() ? null : [
-      h('h2', test.title), h('p', test.ask), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Prédire, puis calculer', 'Predict, then calculate')), all])
-  }
-  const { metric } = test, meta = names()[metric], d = digits[metric], start = known(test.base), from = start?.values[metric], bound = start && ceilingOn(start, metric), limit = bound?.limit
-  if (from === undefined) return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask), h('p', L('La maison de départ se calcule…', 'The starting house is being calculated…')), all)
-  const top = reach(from, limit), at = x => 100 * Math.min(1, x / top) + '%'
-  if (trial.stage === 'done') {
-    const { run, before } = state, guess = trial.guess, value = run.report[metric]?.value, { limit: max, over } = ceilingOn(figuresOf(run.report), metric), jump = test.look[1].jump
-    // The scale of the question, unless the answer went past it.
-    const wide = Math.max(top, value * 1.06), at = x => 100 * x / wide + '%'
-    if (trial.touched || !before) return h('section.trial', h('h2', test.title), h('p', L('Vous avez changé la maison depuis : ce n’est plus le résultat de l’expérience. ', 'You have changed the house since: this is no longer the result of the experiment. '), state.busy || !before ? '' : moved(before, run)), h('button.primary', { type: 'button', onclick: () => begin(test) }, L('Refaire l’expérience', 'Run the experiment again')), all)
-    const target = { near: 0, delta: false, ...test.look[1] }, there = state.fig === target.fig && state.near === target.near && state.delta === target.delta && (!target.period || state.period === target.period)
-    const view = { ...target, jump: undefined }
-    return h('section.trial.done', h('h2', test.title),
-      h('div.answer', h('div.rule', { 'aria-hidden': 'true' }, h('i.value', { class: over ? 'over' : max === undefined ? 'plain' : '', style: { width: at(value) } }), max === undefined ? null : h('i.limit', { style: { left: at(max) } }), h('span.start', { style: { left: at(from) } }), guess === undefined ? null : h('span.guess', { style: { left: at(guess) } })),
-        h('p', guess === undefined ? '' : [h('span.yours', L('Vous aviez dit ', 'You said ')), h('b', n(guess, d)), '. '], meta.short[0].toUpperCase() + meta.short.slice(1) + (metric === 'finalEnergy' ? L(' calculée : ', ' calculated: ') : L(' calculé : ', ' calculated: ')), h('b', n(value, d) + ' ' + meta.unit), n(from, d) === n(value, d) ? L(', comme avant.', ', as before.') : L(', au lieu de ', ', instead of ') + n(from, d) + '.')),
-      h('p.why', explain(test, before, run)),
-      there ? null : h('button.primary', { type: 'button', onclick: () => { go({ side: 'after', layer: '', sheet: '', ...view, hour: jump === undefined ? undefined : jumps(before, view.fig).at(jump === 'last' ? -1 : 0)[1] }) } }, test.look[0]),
-      h('button.link.block', { type: 'button', onclick: takeBack }, state.aside ? L('Revenir à ma maison', 'Back to my house') : L('Revenir à la maison d’exemple', 'Back to the example house')), all)
-  }
-  if (trial.stage === 'run') return h('section.trial', h('h2', test.title), h('p', test.ask), h('button.primary', { type: 'button', disabled: true }, L('Calcul de l’année…', 'Calculating the year…')))
-  const { guess } = trial, output = h('output', guess === undefined ? '?' : n(guess, d)), step = top > 5000 ? 100 : top > 500 ? 10 : 1
-  const run = h('button.primary', { type: 'button', disabled: guess === undefined || state.busy, onclick: () => compute(test, trial.guess) }, L('Calculer l’année', 'Calculate the year'))
-  const range = h('input#prediction', { type: 'range', class: guess === undefined ? 'untouched' : '', min: 0, max: top, step, value: guess ?? Math.round(from / step) * step, 'aria-label': L('Votre prédiction : ', 'Your prediction: ') + meta.name + ', ' + meta.unit, oninput: event => { trial.guess = event.target.valueAsNumber; range.className = ''; output.textContent = n(trial.guess, d); run.disabled = state.busy } })
-  return h('section.trial', h('small.kind', L('Une expérience', 'An experiment')), h('h2', test.title), h('p', test.ask),
-    h('div.bet', h('label', { for: 'prediction' }, metric === 'finalEnergy' ? L('Combien achètera-t-elle ? Faites glisser.', 'How much will it buy? Drag.') : L(`Où sera le ${meta.short} ? Faites glisser.`, `Where will ${meta.short} land? Drag.`)), output,
-      h('div.rule.empty', h('i.value', { style: { width: at(from) } }), limit === undefined ? null : h('i.limit', { style: { left: at(limit) } }), range),
-      h('div.landmarks', h('span', { class: from / top < 0.4 ? 'l' : '', style: { left: at(from) } }, L('aujourd’hui ', 'now ') + n(from, d)), limit === undefined ? null : h('span.l', { class: Math.abs(limit - from) / top < 0.45 && from < limit || limit / top > 0.6 ? 'below' : '', style: { left: at(limit) } }, bound.key === metric ? L('plafond ', 'ceiling ') : L('Cep,nr max ', 'Cep,nr limit '), n(limit, d)))),
-    run, h('button.link.block', { type: 'button', disabled: state.busy, onclick: () => compute(test) }, L('Je ne sais pas, montrez-moi', 'I don’t know, show me')), all)
-}
+import { phone } from './stage.js'
 
 // ---- The house: every setting with its value, then one setting with its choices
 function row(key, names, inputs) {
@@ -106,26 +46,24 @@ function panel(key) {
 
 let last = '', lastOpen = '', cameFrom = 0, listAt = 0
 export function renderSide() {
-  const small = phone(), sheet = ['trial', 'house'].includes(state.sheet) ? state.sheet : '', open = small ? sheet : '', root = el('aside')
+  const small = phone(), sheet = ['ask', 'house'].includes(state.sheet) ? state.sheet : '', open = small ? sheet : '', root = el('aside')
   document.body.dataset.sheet = open
   if (state.panel && ![...groups(state.inputs).flatMap(([, keys]) => keys), 'example'].includes(state.panel)) state.panel = ''
-  const wasOpen = root.querySelector('details.others')?.open, at = root.scrollTop
+  const at = root.scrollTop
   root.hidden = small && !open
-  root.setAttribute('aria-label', L('Expérience et réglages', 'Experiment and settings'))
+  root.setAttribute('aria-label', open === 'ask' ? L('Questions', 'Questions') : L('Réglages', 'Settings'))
   fill(root, h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
-    open === 'house' || state.panel && !small ? null : experiment(), open === 'trial' ? null : state.panel ? panel(state.panel) : house())
-  const others = root.querySelector('details.others')
-  if (others && wasOpen) others.open = true
+    open === 'ask' ? h('section.askList', h('h2', L('Et si…', 'What if…')), questionList()) : state.panel ? panel(state.panel) : house())
   // A setting opens at its top, and the list comes back where it was left.
   if (!last && state.panel) listAt = at
   root.scrollTop = last === open + state.panel ? at : last && !state.panel && !open ? listAt : 0
   if (open && open !== last.slice(0, open.length)) requestAnimationFrame(() => (root.querySelector('.close') ?? root).focus({ preventScroll: true }))
   // The house stays in sight above the settings, and the page comes back to where it was.
   if (open && !lastOpen) { cameFrom = scrollY; requestAnimationFrame(() => open === 'house' ? scrollTo(0, 0) : el('tabs').scrollIntoView({ block: 'start' })) }
-  if (!open && lastOpen && small) requestAnimationFrame(() => scrollTo(0, cameFrom))
+  if (!open && lastOpen && small && !(lastOpen === 'ask' && state.asked)) requestAnimationFrame(() => scrollTo(0, cameFrom))
   lastOpen = open
   last = open + state.panel
   const bar = (text, act) => h('button', { type: 'button', onclick: act }, text)
-  fill(el('foot'), bar(L('Une expérience', 'An experiment'), () => go({ sheet: 'trial', panel: '' })), bar(L('Changer la maison', 'Change the house'), () => go({ sheet: 'house' })),
+  fill(el('foot'), bar(L('Et si… ?', 'What if…?'), () => go({ sheet: 'ask', panel: '' })), bar(L('Changer la maison', 'Change the house'), () => go({ sheet: 'house' })),
     state.fig === 'what' ? bar(L('Les images', 'The pictures'), () => go({ fig: state.rank })) : bar(L('Ce qui compte', 'What matters'), () => go({ fig: 'what', rank: state.fig })))
 }

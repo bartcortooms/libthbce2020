@@ -67,8 +67,7 @@ const weather = '<script id="open-weather" type="application/json">' + JSON.stri
 const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
 
 /**
- * The page opens with the effect of every setting of its example house, and with the starting point of every
- * experiment. They are whole-year runs of the code and weather in this very page, so they are made here, with it.
+ * The page opens with the effect of every setting of its example house. They are whole-year runs of the code and weather in this very page, so they are made here, with it.
  * They are kept in `dist` under a digest of both: only a change of either calculates them again.
  */
 async function knownResults() {
@@ -78,9 +77,8 @@ async function knownResults() {
   const { defaults, declare, siteOfDeclaration } = await import('./studio/model.js')
   const { openYears } = await import('./studio/weather.js')
   const { ranked, choices, signature } = await import('./studio/options.js')
-  const { houses } = await import('./studio/experiments.js')
   const { figuresOf } = await import('./studio/figures.js')
-  const wanted = new Map([defaults, ...ranked(defaults).flatMap(key => choices(key, defaults).map(item => ({ ...defaults, ...item.patch }))), ...houses()].map(inputs => [signature(inputs), inputs]))
+  const wanted = new Map([defaults, ...ranked(defaults).flatMap(key => choices(key, defaults).map(item => ({ ...defaults, ...item.patch })))].map(inputs => [signature(inputs), inputs]))
   const id = createHash('sha256').update(worker).update(weather).update([...wanted.keys()].join('\n')).digest('hex'), file = 'dist/known-results.json'
   const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined)
   if (kept?.id === id) return kept.results

@@ -19,9 +19,13 @@ export const state = {
   /** The calculated year on screen, and the one it is compared with. Both carry { inputs, house, report, curves }. */
   run: undefined, before: undefined,
   busy: false, progress: 0, phase: '', error: '', notice: '', warning: '',
-  /** An experiment in progress: { id, stage: 'ask' | 'run' | 'done', guess, touched }. */
-  trial: undefined,
-  /** The visitor's own house while an experiment or an opened file is on screen, so that nothing replaces it silently. */
+  /**
+   * The question under the picture: { id, stage: 'ask' | 'run' | 'done' | 'why', guess, guest, from, to, origin }.
+   * `guess` is -1, 0 or 1. `guest` means that it is asked on another house, while the visitor's own waits in `aside`.
+   * `origin` is the visitor's house with its earlier changes, as it was when the question was asked.
+   */
+  asked: undefined,
+  /** The visitor's own house while another one is on screen, so that nothing replaces it silently. */
   aside: undefined
 }
 
@@ -58,7 +62,7 @@ function fail(message) {
   state.busy = false
   state.error = plain(message, state.inputs.climate === 'csv')
   job = undefined
-  if (state.trial?.stage === 'run') state.trial = { ...state.trial, stage: 'ask' }
+  if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'ask' }
   draw()
 }
 const stages = { bbio: ['Th-B', 0], dh: ['Th-D', 1], thc: ['Th-C', 2] }
@@ -139,13 +143,13 @@ async function calculate(inputs, then, part) {
 function land(run) {
   state.busy = false
   state.run = run
-  if (state.trial?.stage === 'run') state.trial = { ...state.trial, stage: 'done' }
+  if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'done' }
   if (waiting) { // Something was changed while the very first year was being calculated.
     waiting = false
     state.before = run
     return launch()
   }
-  if (state.before && !state.trial && state.before.files === run.files && !changesBetween(state.before.inputs, run.inputs).length) state.before = undefined
+  if (state.before && !state.asked && state.before.files === run.files && !changesBetween(state.before.inputs, run.inputs).length) state.before = undefined
   if (!state.before) { state.side = 'after'; state.delta = false }
   settle()
 }
@@ -156,10 +160,59 @@ function settle() {
   draw()
 }
 const launch = () => calculate(state.inputs, land)
+/** Stops the year being calculated. */
+function halt() {
+  number++
+  if (job) { job = undefined; stop() }
+}
+
+// ---- A question: one change to the house on screen, a guess, then the year
+const snapshot = () => { const { inputs, files, run, before, aside } = state; return { inputs, files, run, before, aside } }
+/** Asks a question about `pair` = { from, to, guest }. Another house comes on screen for it, and the visitor's is kept. */
+export function ask(id, pair) {
+  release()
+  const origin = snapshot()
+  if (pair.guest) replace(pair.from)
+  if (pair.guest) state.aside = { ...origin, guest: true }
+  state.asked = { id, stage: 'ask', origin, ...pair }
+}
+/** The guess starts the calculation. Without a guess the page only shows. */
+export function answer(guess) {
+  const { asked } = state
+  state.asked = { ...asked, stage: 'run', guess }
+  if (asked.guest) return replace(asked.to, asked.from)
+  Object.assign(state, { before: state.run, inputs: asked.to, side: 'after', delta: false })
+  launch()
+}
+/** Shows why the change made in the settings moved the figure. */
+export function askWhy(id) { state.asked = { id, stage: 'why' }; draw() }
+/** The house as it was before the question, with its earlier changes. */
+export function giveBack() {
+  const { asked } = state
+  state.asked = undefined
+  if (!asked?.origin || ['inputs', 'run', 'before'].every(key => state[key] === asked.origin[key]) && !state.busy) return draw()
+  halt()
+  Object.assign(state, asked.origin, { side: 'after', delta: false, busy: false, error: '', notice: '' })
+  if (!state.run) return launch()
+  settle()
+}
+/** The change of the question joins the earlier ones. On another house there is nothing of the visitor's to add it to. */
+export function keepAnswer() {
+  const { asked } = state
+  state.asked = undefined
+  if (asked?.origin && !asked.guest && asked.stage !== 'ask') state.before = asked.origin.before ?? asked.origin.run
+}
+/** Something else takes the screen: a kept change stays, another house gives way to the visitor's own. */
+function release() {
+  const { asked } = state
+  if (!asked?.guest) return keepAnswer()
+  halt()
+  Object.assign(state, asked.origin, { asked: undefined, busy: false, error: '', notice: '' })
+}
 export const runNow = launch
 
 function byHand() {
-  if (state.trial) state.trial = { ...state.trial, stage: 'done', touched: true }
+  keepAnswer()
   state.side = 'after'
   if (state.run) state.before ??= state.run
   else waiting = state.busy
@@ -186,43 +239,43 @@ export function useFiles(files) {
 /** Back to the house of the start: every change undone together. */
 export function undoAll() {
   if (!state.before) return
-  number++
-  if (job) { job = undefined; stop() }
+  if (state.asked?.origin && state.asked.stage !== 'ask' || state.asked?.guest) return giveBack()
+  keepAnswer()
+  halt()
   const { before } = state
   Object.assign(state, { inputs: { ...before.inputs }, files: before.files, run: before, before: undefined, busy: false, error: '', notice: '', side: 'after', delta: false })
   settle()
 }
 /** The present house becomes the one the next changes are compared with. */
-export function fromHere() { Object.assign(state, { before: undefined, side: 'after', delta: false }); draw() }
+export function fromHere() { keepAnswer(); Object.assign(state, { before: undefined, side: 'after', delta: false }); draw() }
 
-/** Keeps the visitor's house so that it can come back from an experiment or an opened file. */
-export function keepAside(name) {
-  if (state.trial) return
+/** Keeps the visitor's house so that it can come back from an opened file. */
+function keepAside(name) {
   const { inputs, files, run, before, aside } = state
   const own = before || Object.keys(defaults).some(key => inputs[key] !== defaults[key])
   if (own) state.aside = { name, inputs, files, run: stale() ? undefined : run, before, aside }
 }
 /** A house that comes from outside takes the screen: the visitor's own one waits beside it. */
 export function open(name, inputs, from, files) {
+  release()
   keepAside(name)
   if (state.aside) state.aside.name = name
-  state.trial = undefined
   return replace(inputs, from, files)
 }
 export function takeBack() {
   const { aside } = state
-  Object.assign(state, { trial: undefined, aside: aside?.aside, side: 'after', delta: false, error: '', notice: '' })
+  Object.assign(state, { asked: undefined, aside: aside?.aside, side: 'after', delta: false, error: '', notice: '' })
   if (!aside) { state.before = undefined; state.files = {}; return replace({ ...defaults }) }
   Object.assign(state, { inputs: aside.inputs, files: aside.files, before: aside.before })
   if (!aside.run) return launch()
-  number++
-  if (job) { job = undefined; stop() }
+  halt()
   Object.assign(state, { run: aside.run, busy: false })
   settle()
 }
-/** A house put on screen by the page: an experiment, a reopened study, a reset. `from` is compared with it. */
+/** A house put on screen by the page: that of a question, a reopened study, a reset. `from` is compared with it. */
 export function replace(inputs, from, { files = {}, fromFiles = files } = {}) {
   waiting = false
+  if (state.asked?.stage !== 'run') state.asked = undefined
   Object.assign(state, { inputs: { ...defaults, ...inputs }, before: undefined, side: 'after', delta: false, files: from ? fromFiles : files })
   if (!from) return launch()
   return calculate({ ...defaults, ...from }, run => { state.before = run; state.files = files; calculate(state.inputs, land, [1, 2]) }, [0, 2])

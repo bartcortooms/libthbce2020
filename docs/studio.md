@@ -14,7 +14,8 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most. The fourth tab is **Ce qui compte le plus · What matters most**. |
 | Picture | The chosen figure over the year, over three days or during one hour: **De plus en plus près · Closer and closer**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
-| Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
+| Over the picture | **Et si… ? · What if…?**: questions about the house on screen. See [below](#what-if). |
+| Beside the picture | The settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
@@ -70,25 +71,33 @@ The first change keeps the previous house as the one to compare with. The change
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Drawn houses keep the electric panels. **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
 
-## Guided experiments
+## What if…?
 
-Predict a figure, let the page calculate the year, then see why. The explanation is written from the two runs. If they do not show the effect described, the page states the figures and no cause. An experiment runs on its own starting house. Yours is kept aside, and **Revenir à ma maison · Back to my house** brings it back with its changes.
+**Et si… ? · What if…?** stands over the picture of the year, and in the bar at the foot of a phone. Pick a question, guess whether the figure falls, hardly moves or rises, and the page calculates the year. **Je ne sais pas, montrez-moi · I don’t know, show me** skips the guess.
 
-| Experiment | Figure | Change |
+- **It is asked about the house on screen.** The same question can have another answer in another house: a larger south window raises Bbio in the example house and lowers it in a very heavy one.
+- **The answer is an ordinary change**, with the differences in the picture. **Garder… · Keep…** adds it to your other changes. **Reprendre la maison d’avant · Go back to the house before** and the ✕ bring back the house as it was, with its earlier changes.
+- **A reason is given only when the two years show it.** Otherwise the page states the figures and no cause. “Hardly” means at most 2 % of the starting figure.
+- **After a change in the settings**, **Pourquoi le Bbio a-t-il baissé ? · Why did Bbio fall?** gives the same explanation, when one of the questions covers that change.
+
+| Figure | What if… | Change |
 | --- | --- | --- |
-| A south window twice as large | Bbio | South window from 8.5 to 16 m² |
-| Insulating the walls | Bbio | U from 0.23 to 0.15 W/(m²·K) |
-| A leaky envelope | Bbio | Q4Pa-surf from 1.2 to 0.3 m³/(h·m²) |
-| Turning the L-shaped house | Bbio | A quarter turn |
-| Heat recovery | Bbio | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
-| The same house, built heavy | DH | Daily inertia from medium to very heavy |
-| Fixed windows, then openable ones | DH | Opening ratio from 0 to 40 % |
-| DH in spite of air conditioning | DH | Active cooling: DH is calculated with it off |
-| Without the heat pump | Cep | Electric panels and tank in its place |
-| Shutters | Cep | Better in summer, not free in winter |
-| Midday sun | Cep | 3.2 kWp of photovoltaics: the allocation is hourly |
-| Wood | Cep,nr | A pellet stove: Cep and Cep,nr part ways |
-| What crosses the meter | Energy bought | Photovoltaics on a house with a heated floor |
+| Bbio | the south window were larger? | To 16 m², or 10 m² on the two-storey houses |
+| | the walls were better insulated? | The next better step |
+| | you chose triple glazing? | Uw = 0.9 W/(m²·K) |
+| | less air leaked? | The next better step |
+| | the house made a quarter turn? | The L-shaped house only |
+| | ventilation recovered heat? ⚡ | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
+| DH | it were built of concrete? | Daily inertia to very heavy |
+| | the windows hardly opened? | 20 % of their area, or 80 % if they hardly open now |
+| | it were 2050? | France at +2.7 °C, with today’s ceiling |
+| | you added air conditioning? ⚡ | DH is calculated with it off |
+| Cep | it had no heat pump? | Electric panels and tank in its place |
+| | you fitted solar panels? ⚡ | 3.2 kWp: the allocation is hourly |
+| | it were given shutters? ⚡ | Better in summer, not free in winter |
+| | a pellet stove did the heating? ⚡ | Cep and Cep,nr part ways |
+
+⚡ These compare packages of equipment, so they run on an all-electric house without shutters unless yours has electric panels. The page says so. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered.
 
 ## Files
 

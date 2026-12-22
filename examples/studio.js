@@ -31,7 +31,7 @@ on('language', () => {
   document.title = 'Atelier Th-BCE · libthbce2020'
   el('skip').textContent = L('Aller à l’image', 'Go to the picture')
   el('tabs').setAttribute('aria-label', L('Les trois résultats', 'The three results'))
-  el('foot').setAttribute('aria-label', L('Expérience et réglages', 'Experiment and settings'))
+  el('foot').setAttribute('aria-label', L('Questions et réglages', 'Questions and settings'))
   renderTop()
   draw()
 })
@@ -45,10 +45,10 @@ addEventListener('resize', () => { const now = el('stage').clientWidth; if (now 
 matchMedia('(max-width: 1180px)').addEventListener('change', draw)
 addEventListener('hashchange', restoreFromLink)
 /** What lies open over the page closes on a click elsewhere or with Escape. */
-const closeDetails = except => document.querySelectorAll(matchMedia('(min-width: 1181px)').matches ? '#verdict .pop[open], #aside .others[open]' : '#none').forEach(node => { if (!node.contains(except)) node.open = false })
+const closeDetails = except => document.querySelectorAll(matchMedia('(min-width: 1181px)').matches ? '#verdict .pop[open], .moreAsks[open]' : '#none').forEach(node => { if (!node.contains(except)) node.open = false })
 document.addEventListener('pointerdown', event => closeDetails(event.target))
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDetails() })
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && ['trial', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' }) })
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && ['ask', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' }) })
 
 embed()
 bindSheet()
