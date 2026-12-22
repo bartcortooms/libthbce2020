@@ -17,7 +17,7 @@ One large picture leads. The house is recalculated in a web worker after each ch
 | Beside the picture | An experiment, then the settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
 
-Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
+Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the annual Bbio picture comes before its explanation and the time band scrolls below the house. While you choose a setting there, the house stays in sight above the choices.
 
 Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year. On desktop you can collapse the experiment and the page remembers this choice.
 
@@ -50,6 +50,8 @@ A part of the year (a season, three days, one hour) is followed by the figure of
 ## What matters most
 
 Every setting is drawn as a line on one figure, the longest first. Each dot is the house on screen with that setting alone changed and its whole year calculated again. Green is lower than the house on screen, plum is higher, and the hatched area is above the ceiling. Select a dot to apply it.
+
+Bbio, DH and Cep do not depend on the same choices. The three buttons above the ranking name the setting that weighs most on each figure, and open its ranking.
 
 The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. Until it is complete, the last complete ranking stays in its place, faded and named as that of an earlier house.
 

@@ -48,7 +48,7 @@ function margins(run) {
   const [key, first] = entries[0]
   const amount = (value, precision) => value && Math.abs(value) < 0.5 * 10 ** -precision ? '< ' + n(10 ** -precision, precision) : n(Math.abs(value), precision)
   const label = first.above ? L('Dépassement', 'Excess') : entries.length > 1 ? L('Marge minimale', 'Least headroom') : L('Marge', 'Headroom')
-  return { label: [label + ' · ' + meta[key].short + ' ', h('b', amount(first.headroom, 2) + ' ' + meta[key].unit)], lines: entries.map(([id, item]) => h('span', h('b', meta[id].short), ' ',
+  return { label: [label + ' · ' + meta[key].short + ' ', h('b', amount(first.headroom, 2) + ' ' + meta[key].unit), ' (' + amount(100 * first.headroom / first.maximum, 1) + L(' %', '%'), first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')), ')'], lines: entries.map(([id, item]) => h('span', h('b', meta[id].short), ' ',
       item.above ? L('dépassement ', 'over by ') : L('marge ', 'headroom '),
       amount(item.headroom, 3) + ' ' + meta[id].unit + ' (' + amount(100 * item.headroom / item.maximum, 2) + ' %)')) }
 }
