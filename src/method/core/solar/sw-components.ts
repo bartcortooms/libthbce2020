@@ -101,12 +101,14 @@ export function validateSwComponents(components: SwComponents, context: string):
     sw2: requireUnitInterval(components.sw2, 'Sw2', sourceContext),
     sw3: requireUnitInterval(components.sw3, 'Sw3', sourceContext),
   };
+  // Annexe IV §3.1.2 defines the global sum. Annexe III §5.10.2
+  // (pp. 209–210) bounds global Sw itself, including the bare c sum in Eq. 215.
   const total = validated.sw1 + validated.sw2 + validated.sw3;
   if (!Number.isFinite(total) || total > 1) {
     throw new SwComponentInputError(
       'INCOHERENT_COMPONENT_SUM',
-      `${sourceContext}: Sw1 + Sw2 + Sw3 must be finite and no greater than 1; ` +
-        `received ${total}.`
+      `${sourceContext}: Invalid bay solar input. Sw1=${validated.sw1}, Sw2=${validated.sw2}, ` +
+        `Sw3=${validated.sw3} give global Sw=${total}. The sum Sw1 + Sw2 + Sw3 must be within [0, 1].`
     );
   }
   return validated;
