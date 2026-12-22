@@ -51,17 +51,22 @@ const years = new Map()
 /** Both raw CSV texts of a zone under a climate, as `loadClimate` takes them. */
 export function openYears(zone, climate = 'now') {
   const key = zone + '.' + climate
-  if (!years.has(key)) years.set(key, (async () => {
-    const packed = JSON.parse(document.getElementById('open-weather').textContent)[key]
-    if (!packed) throw new RangeError('No bundled weather for ' + key)
-    const { station, latitude, longitude } = stations[zone]
-    const [year, changed] = await Promise.all([unpack(packed.year), unpack(packed.summer)])
-    const source = climate === 'now' ? 'Open typical year · Météo-France station ' + station + ' 2000–2018'
-      : 'Prospective year, France at +' + { '2c': '2', '27c': '2.7', '4c': '4' }[climate] + ' °C · ADEME, Météo-France, CSTB, DHUP · ' + station
-    return {
-      thBC: { csv: withSun(year, latitude, longitude), id: 'open-' + key + '-typical', source },
-      thD: { csv: withSun(withHeatwave(year, changed), latitude, longitude), id: 'open-' + key + '-heatwave', source: source + ' · with a heatwave' }
-    }
-  })())
+  if (!years.has(key)) {
+    const opening = (async () => {
+      const packed = JSON.parse(document.getElementById('open-weather').textContent)[key]
+      if (!packed) throw new RangeError('No bundled weather for ' + key)
+      const { station, latitude, longitude } = stations[zone]
+      const [year, changed] = await Promise.all([unpack(packed.year), unpack(packed.summer)])
+      const source = climate === 'now' ? 'Open typical year · Météo-France station ' + station + ' 2000–2018'
+        : 'Prospective year, France at +' + { '2c': '2', '27c': '2.7', '4c': '4' }[climate] + ' °C · ADEME, Météo-France, CSTB, DHUP · ' + station
+      return {
+        thBC: { csv: withSun(year, latitude, longitude), id: 'open-' + key + '-typical', source },
+        thD: { csv: withSun(withHeatwave(year, changed), latitude, longitude), id: 'open-' + key + '-heatwave', source: source + ' · with a heatwave' }
+      }
+    })()
+    years.set(key, opening)
+    // A failure is not kept, so the next house can try again.
+    opening.catch(() => years.delete(key))
+  }
   return years.get(key)
 }

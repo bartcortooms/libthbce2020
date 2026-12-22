@@ -18,6 +18,7 @@ import { band, layersOf, byMonth, reading, gradient } from './band.js'
 import { ranking } from './rank.js'
 import { whyNodes } from './reasons.js'
 import { palette, heat } from './color.js'
+import { askedHere, attend, questionPanel, questionRow } from './asking.js'
 import { animate, daysOf, legal, monthOfDay, rowOf, sum, top, windowOf } from './tools.js'
 
 export const phone = () => matchMedia('(max-width: 1180px)').matches
@@ -70,7 +71,13 @@ const choose = key => go({ panel: key, sheet: phone() ? 'house' : '' })
 const canPick = key => Boolean(key) && shown()?.inputs.example !== 'custom' && state.inputs.example !== 'custom' && choices(key, state.inputs).length > 1
 let picture, pictureKey, stopReplay
 
-const head = (title, lead, tools) => h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
+/** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
+function head(title, lead, tools) {
+  const panel = askedHere() ? questionPanel(state.near ? [] : tools) : undefined
+  if (panel && !state.near) return panel
+  const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
+  return panel ? h('div', panel, words) : state.near ? words : h('div', words, questionRow())
+}
 const segment = (label, items, cls = '') => h('div.seg' + cls, { role: 'group', 'aria-label': label }, items.map(([text, pressed, act]) => h('button', { type: 'button', 'aria-pressed': String(pressed), onclick: act }, text)))
 const distance = () => h('div.distance', h('span', L('De plus en plus près', 'Closer and closer')), segment(L('Distance', 'Distance'), [L('L’année', 'The year'), L('Trois jours', 'Three days'), L('Une heure', 'One hour')].map((text, near) => [text, state.near === near, () => go({ near })])))
 function steps(run) {
@@ -331,13 +338,16 @@ export function renderStage() {
   const parts = state.near === 2 ? oneHour(run, other, narrow) : state.near === 1 ? threeDays(run, other, narrow, W) : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run, other, narrow, W)
   if (state.fig === 'bbio' && !state.near && narrow) {
     // Let the reader see the whole house before the explanation on a small screen.
-    const lead = parts[0].querySelector('p')
-    lead.className = 'flowLead'
-    parts.splice(2, 0, lead)
+    const lead = parts[0].querySelector('.stageHead p')
+    if (lead) {
+      lead.className = 'flowLead'
+      parts.splice(2, 0, lead)
+    }
   }
   // What a difference also includes is said under the picture it is read in.
   const notes = other ? caveats(other, run) : []
   fill(root, parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
+  attend()
   steady(root)
   year(run, other)
 }

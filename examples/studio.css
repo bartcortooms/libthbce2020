@@ -147,7 +147,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #busy b.bad { color: var(--over); }
 #busy progress { position: absolute; inset: auto 0 0; width: 100%; height: 3px; border-radius: 0; }
 #image, #year, #tabs, #numbers { transition: opacity .25s; }
-[data-stale="true"] #image, [data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
+[data-stale="true"] #image:not(:has(.asked)), [data-stale="true"] #image > :not(:has(.asked), .asked), [data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
 [data-stale="true"] .tab > :not(.tabName) { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
@@ -159,6 +159,30 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .jumps { display: flex; gap: 6px; align-items: center; }
 .round { width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: 50%; text-align: center; font-size: 16px; line-height: 1; }
 .round:hover { background: var(--tint); }
+/* « Et si… ? »: the questions under the words of the picture, and the one being asked in their place */
+.whatIf { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; min-height: 30px; font-size: 13.5px; white-space: nowrap; }
+.whatIf > b { font: 620 16px/1.2 var(--text); margin-right: 2px; }
+.q { border: 1px solid var(--edge); border-radius: 15px; padding: 4px 12px; background: var(--paper); color: var(--accent); font-weight: 500; }
+.q:hover:not(:disabled) { background: var(--tint); }
+.q.why { background: var(--tint); border-color: var(--accent); font-weight: 600; margin-right: 10px; }
+.moreAsks { position: relative; margin-left: 4px; }
+.moreAsks summary { color: var(--accent); cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; } .moreAsks summary::-webkit-details-marker { display: none; }
+.moreAsks > div { position: absolute; z-index: 12; top: calc(100% + 8px); right: 0; width: 330px; max-height: 60vh; overflow-y: auto; padding: 4px 14px 12px; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); white-space: normal; }
+.moreAsks h3 { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 10px 0 2px; }
+.moreAsks li button { display: block; width: 100%; padding: 6px 0; color: var(--accent); font-weight: 500; } .moreAsks li button:hover { text-decoration: underline; }
+.asked { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 26px; align-content: start; min-height: 126px; margin: -12px -22px 0 -20px; padding: 8px 22px 8px 20px; background: var(--tint); border-bottom: 1px solid var(--rule); }
+/* The question keeps its title in sight while the year is calculated: the strip over it is reduced to its progress. */
+#stage:has(.asked) #busy:not(.still) { padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; } #stage:has(.asked) #busy:not(.still) > :not(progress) { display: none; }
+.whatIf { position: relative; z-index: 1; } div:has(> .whatIf) + .frame { margin-top: -10px; } div:has(> .whatIf) + .frame:has(> .season) { margin-top: 8px; }
+.asked + .stageHead { margin-top: 12px; }
+.asked h2 { font: 620 20px/1.25 var(--text); align-self: center; } .asked h2:focus { outline: none; }
+.asked h2 small { font: 400 14px var(--ui); color: var(--soft); margin-left: 8px; white-space: nowrap; }
+.asked .tools { flex-direction: row; gap: 10px; align-items: center; } .asked .distance > span { display: none; }
+.asked > p { grid-column: 1 / -1; font-size: 14.5px; line-height: 1.4; max-width: 1060px; color: var(--soft); } .asked > p strong { color: var(--ink); }
+.replies { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
+.replies .second { min-width: 132px; text-align: center; padding: 5px 14px; } .replies .primary { padding: 5px 15px; }
+.replies .second[aria-pressed="true"] { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.replies .end { margin-left: auto; } .onHouse { font-size: 12.5px; color: var(--soft); margin-left: auto; } .end + .onHouse { margin-left: 0; flex-basis: 100%; }
 .frame { position: relative; margin-top: 6px; }
 .frame > svg { display: block; width: 100%; height: auto; }
 .frame.two { display: grid; grid-template-columns: 1.72fr 1fr; gap: 26px; align-items: center; }
@@ -332,36 +356,10 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 #aside > .close { display: none; }
 #aside section { padding: 14px 16px; }
 #aside h2 { font: 620 18px/1.25 var(--text); }
-.trial { background: var(--raised); border-bottom: 1px solid var(--rule); }
-.trial .kind { color: var(--accent); font-weight: 600; font-size: 12.5px; }
-.trial p { margin: 5px 0 10px; font-size: 14px; }
-.trial .primary { width: 100%; text-align: center; }
-.others { margin-top: 12px; font-size: 13px; position: relative; }
-@media (min-width: 1181px) { .others > div { position: absolute; z-index: 10; top: calc(100% + 5px); left: -6px; right: -6px; padding: 2px 12px 10px; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); } }
-.others summary { color: var(--accent); cursor: pointer; }
-.others h3 { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 10px 0 2px; }
-.others li { border-bottom: 1px solid var(--hair); }
-.others li button { display: block; width: 100%; padding: 5px 0; text-decoration: none; }
-.others li button:hover:not(:disabled) { text-decoration: underline; }
-.bet { margin-bottom: 14px; }
-.bet label { font-size: 13.5px; }
-.bet output { float: right; font-weight: 700; font-size: 20px; line-height: 1; margin-left: 10px; }
-.rule { position: relative; height: 12px; background: var(--track); border-radius: 6px; margin: 18px 0 6px; clear: both; }
-.rule .value { position: absolute; inset: 0 auto 0 0; background: var(--track-fill); border-radius: 6px 0 0 6px; }
-.done .rule .value { background: var(--good); } .done .rule .value.over { background: var(--over); } .done .rule .value.plain { background: var(--mark); }
-.rule .limit { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--ink); }
-.rule .start { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
-/* The prediction is a flag above the bar: a shape of its own beside the ceiling line and the round start. */
-.rule .guess { position: absolute; bottom: 100%; margin-left: -7px; border: 7px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; }
-.yours::before { content: ""; display: inline-block; margin-right: 5px; border: 5px solid transparent; border-top: 7px solid var(--accent); border-bottom: 0; }
-.rule input { position: absolute; inset: -8px -9px; width: calc(100% + 18px); height: 28px; margin: 0; appearance: none; background: none; cursor: grab; }
-.rule input::-webkit-slider-thumb { appearance: none; width: 20px; height: 28px; border-radius: 5px; background: var(--accent); border: 3px solid var(--paper); box-shadow: 0 1px 4px rgb(23 32 43 / .45); }
-.rule input::-moz-range-thumb { width: 14px; height: 22px; border-radius: 5px; background: var(--accent); border: 3px solid var(--paper); }
-.landmarks { position: relative; height: 17px; font-size: 12px; color: var(--soft); }
-.landmarks span { position: absolute; transform: translateX(-100%); white-space: nowrap; }
-.landmarks .l { transform: none; }
-.landmarks .below { top: 15px; }
-.landmarks:has(.below) { height: 32px; }
+.askList h3 { font-size: 13px; font-weight: 600; color: var(--faint); margin: 14px 0 0; }
+.askList li, .moreAsks li { border-bottom: 1px solid var(--hair); }
+.askList li button { display: block; width: 100%; padding: 12px 0; font-size: 15px; font-weight: 500; color: var(--accent); }
+.askList li small, .moreAsks li small { display: block; color: var(--faint); font-size: 12.5px; font-weight: 400; }
 .house > p, .choose > p { font-size: 13px; color: var(--soft); margin: 2px 0 6px; }
 .house h3 { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 11px 0 1px; }
 .setting { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; width: calc(100% + 16px); padding: 5px 8px; margin: 0 -8px; border-top: 1px solid var(--hair); font-size: 13.5px; }
@@ -507,8 +505,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 #foot { display: none; }
 
 @media (min-width: 1181px) and (max-width: 1400px) { .nrUnit { display: none; } }
+/* One height whatever they hold, so that the picture under them keeps its place. */
+@media (min-width: 1181px) { .verdictLine { min-height: 29px; } .tab { min-height: 82px; } }
 @media (min-width: 1181px) { .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tab.what .standing { white-space: normal; } }
 @media (min-width: 1181px) and (max-width: 1400px) {
+  .whatIf .q:nth-of-type(3), .asked h2 .unit { display: none; } .asked { min-height: 138px; }
   .verdictLine h1 { font-size: 17px; } .verdictLine { gap: 4px 9px; } .changes, .asideLine { gap: 6px 9px; }
   .tab { padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; } .tabValue em { margin-left: 4px; font-size: 12px; }
 }
@@ -539,7 +540,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .verdictLine { flex-wrap: wrap; }
   .pop > .readings { position: static; width: auto; max-width: none; flex-flow: row wrap; border: 0; box-shadow: none; background: none; padding: 5px 0; }
   /* While a setting is chosen the house stays whole above the choices: its title and tools step aside. */
-  [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
+  [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .whatIf, [data-sheet="house"] .asked, [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
   [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); }
   .bandHead { border-top: 1px solid var(--rule); margin: 8px -14px 5px; padding: 8px 14px 0; }
   .strip { position: sticky; bottom: 56px; z-index: 5; background: var(--paper); margin: 0 -14px; padding: 5px 14px 2px; border-top: 1px solid var(--rule); }
@@ -556,7 +557,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #foot button:nth-child(2) { background: var(--accent); color: var(--paper); }
   #aside { position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   #aside > .close { display: block; position: sticky; top: 0; float: right; padding: 13px 16px; z-index: 2; }
-  body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; } #aside .trial { border: 0; min-height: 100%; }
+  body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; } [data-sheet="ask"] #aside { height: auto; max-height: 78dvh; }
+  .asked { margin: -10px -14px 8px; padding: 12px 14px 14px; min-height: 0; grid-template-columns: minmax(0, 1fr); } .asked h2 { font-size: 19px; } .asked h2 small { display: block; margin: 2px 0 0; white-space: normal; }
+  .asked .tools:empty, .asked.ask .tools, .asked.run .tools { display: none; } .asked:has(.primary) .tools { display: none; } .asked .tools { order: 1; } #stage:has(.asked) .strip { position: static; } .onHouse { margin: 0; flex-basis: 100%; }
+  .replies.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .replies.three .second { min-width: 0; min-height: 46px; padding: 5px 4px; line-height: 1.2; } .replies.three .link, .replies.three .onHouse { grid-column: 1 / -1; margin: 0; padding: 5px 0; }
+  .replies:not(.three) .primary { width: 100%; text-align: center; padding: 11px; }
   .setting { padding: 8px; } .option { padding-top: 11px; padding-bottom: 11px; } .option::before { top: 14px; }
   dialog { padding: 0 16px 18px; }
 }

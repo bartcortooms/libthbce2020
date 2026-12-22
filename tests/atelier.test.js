@@ -1,14 +1,15 @@
 import { readFileSync, readdirSync } from 'node:fs'
+import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.js'
 import { closedBehind, withGlass } from '../examples/studio/glazing.js'
 import { changesBetween } from '../examples/studio/changes.js'
-import { experiments, explain } from '../examples/studio/experiments.js'
+import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.js'
 import { choices, ranked, signature } from '../examples/studio/options.js'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.js'
-import { go, state } from '../examples/studio/store.js'
+import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.js'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.js'
 import { withSun } from '../examples/weather/sun.js'
 import { curvesOf } from '../examples/studio/curves.js'
@@ -156,14 +157,78 @@ describe('Atelier study files and links', () => {
     }
   })
 
-  it('can reopen every experiment with its original pair of declarations', () => {
-    expect(experiments()).toHaveLength(13)
-    for (const { base, change, fig } of experiments()) {
-      const pair = { ...session, inputs: { ...base, ...change }, before: { inputs: base }, fig }
-      const restored = readStudy(snapshot(true, pair), true)
-      expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(pair.inputs)))
-      expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(base)))
+  it('can reopen every question with its pair of declarations', () => {
+    expect(questions()).toHaveLength(14)
+    for (const item of questions()) {
+      const inputs = item.id === 'orientation' ? { ...defaults, example: 'drawing', system: 'electric' } : defaults, { from, to } = pairOf(item, inputs)
+      const restored = readStudy(snapshot(true, { ...session, inputs: to, before: { inputs: from }, fig: item.fig }), true)
+      expect(JSON.stringify(declare(restored.current))).toBe(JSON.stringify(declare(to)))
+      expect(JSON.stringify(declare(restored.reference))).toBe(JSON.stringify(declare(from)))
+      // The year 2050 is the same house in another weather.
+      if (item.id === 'future') expect(restored.current.future).toBe('27c')
+      else expect(JSON.stringify(declare(to))).not.toBe(JSON.stringify(declare(from)))
     }
+  })
+})
+
+describe('The questions under the picture', () => {
+  const ids = inputs => offered(inputs).map(item => item.id)
+  it('are asked about the house on screen, and only where they make sense', () => {
+    expect(ids(defaults)).not.toContain('orientation')
+    expect(offered(defaults).filter(item => pairOf(item, defaults).guest).map(item => item.id)).toEqual(['recovery', 'active', 'pv', 'shutters', 'wood'])
+    // With electric panels of their own, visitors keep their own house for the questions about equipment too.
+    const own = { ...defaults, system: 'electric', inertia: 5 }
+    expect(pairOf(question('pv'), own)).toMatchObject({ guest: false, from: own, to: { ...own, system: 'electric-pv' } })
+    expect(ids(own)).not.toContain('inertia')
+    expect(ids(own)).not.toContain('pump')
+    expect(ids({ ...defaults, bay: 16, wall: 0.1, glass: 0.9, q4: 0.3 }).filter(id => ['glazing', 'wall', 'triple', 'airtight'].includes(id))).toEqual([])
+    expect(ids({ ...electric, example: 'drawing' })[0]).toBe('orientation')
+    expect(pairOf(question('glazing'), { ...electric, example: 'attic' }).to.bay).toBe(10)
+    const files = ids({ ...defaults, climate: 'csv' })
+    for (const id of ['future', 'pv', 'recovery']) expect(files).not.toContain(id)
+    for (const step of [{ wall: 0.13 }, { q4: 0.4 }]) for (const item of questions().filter(({ key }) => key in step)) expect(pairOf(item, { ...defaults, ...step }).to[item.key]).toBeLessThan(step[item.key])
+  })
+
+  it('count a move of two per cent at most as about the same', () => {
+    expect([direction(100, 102), direction(100, 97), direction(100, 103), direction(0, 0), direction(0, 5)]).toEqual([0, -1, 1, 0, 1])
+  })
+
+  it('give the house back with its earlier changes, or add their own change to them', async () => {
+    const saved = { ...state }, draw = vi.stubGlobal('Worker', class { postMessage() {} terminate() {} })
+    const start = { inputs: { ...defaults } }, inputs = { ...defaults, inertia: 5 }, run = { inputs, files: {} }, item = question('glazing')
+    const begin = () => { Object.assign(state, { inputs, files: {}, run, before: start, aside: undefined, asked: undefined, busy: false, near: 0 }); ask(item.id, pairOf(item, inputs)) }
+    /** The year of the question, as if the worker had answered. */
+    const land = () => { state.run = { inputs: state.inputs, files: {} }; state.asked = { ...state.asked, stage: 'done' }; state.busy = false }
+    try {
+      begin()
+      giveBack()
+      expect(state).toMatchObject({ run, before: start, asked: undefined })
+      begin(); answer(-1); land()
+      expect(state.before).toBe(run)
+      giveBack()
+      expect(state).toMatchObject({ inputs, run, before: start, asked: undefined })
+      begin(); answer(); land(); keepAnswer()
+      expect(state.before).toBe(start)
+      expect(state.inputs).toEqual({ ...inputs, bay: 16 })
+      // A setting changed during a question joins it to the earlier changes as well.
+      begin(); answer(1); land(); change({ wall: 0.15 })
+      expect(state).toMatchObject({ before: start, asked: undefined, inputs: { inertia: 5, bay: 16, wall: 0.15 } })
+      // Another house never replaces the visitor's own: not while it is asked, nor after a change made to it.
+      Object.assign(state, { inputs, files: {}, run, before: start, aside: undefined, asked: undefined, busy: false })
+      ask('pv', pairOf(question('pv'), inputs))
+      expect(state).toMatchObject({ inputs: electric, aside: { inputs, run, before: start } })
+      change({ wall: 0.15 })
+      expect(state.asked).toBeUndefined()
+      expect(state.aside).toMatchObject({ inputs, run, before: start })
+      ask('glazing', pairOf(question('glazing'), state.inputs))
+      giveBack()
+      expect(state.aside).toMatchObject({ inputs, run })
+      askWhy('wall')
+      giveBack()
+      expect(state.asked).toBeUndefined()
+      // There is no weather here: let the last request fail before the state is put back.
+      await pause(20)
+    } finally { Object.assign(state, saved); draw.unstubAllGlobals() }
   })
 })
 
@@ -291,20 +356,37 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(total(dhAccount(run, Array.from({ length: 365 }, (_, day) => day)).rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
   })
 
-  it('explains an experiment from its two years, with figures and in both languages', { timeout: 120000 }, async () => {
-    for (const test of experiments().filter(item => ['glazing', 'inertia', 'pump'].includes(item.id))) {
-      const a = await yearOf(test.base), b = await yearOf({ ...test.base, ...test.change })
-      expect(test.holds(a, b)).toBe(true)
-      for (const language of ['en', 'fr']) {
-        vi.stubGlobal('document', { documentElement: {} })
-        setLanguage(language)
-        expect(explain(test, a, b)).toMatch(/\d/)
+  const words = act => { try { return ['fr', 'en'].map(code => { vi.stubGlobal('document', { documentElement: {} }); setLanguage(code); return act() }) } finally { setLanguage('fr'); vi.unstubAllGlobals() } }
+  // Two homes, one of them far from the example, so that a reason is not written for one house only.
+  const homes = { 'the example house': {}, 'a heavy house in Marseille': { zone: 'H3', inertia: 5, bay: 6 } }
+  for (const [name, patch] of Object.entries(homes)) for (const ids of [['glazing', 'wall', 'triple', 'airtight'], ['inertia', 'opening', 'future', 'pump']])
+    it(`${name}: the reasons given for ${ids.join(', ')}`, { timeout: 120000 }, async () => {
+      const own = { ...defaults, ...patch }, a = await yearOf(own)
+      for (const id of ids) {
+        const item = question(id), pair = pairOf(item, own)
+        if (!pair) continue
+        const b = await yearOf(pair.to)
+        expect(item.holds(a, b), id).toBe(true)
+        for (const text of words(() => explain(question(id), a, b))) { expect(text).toMatch(/\d/); expect(text).not.toMatch(/undefined|NaN/) }
+        // The same pair the wrong way round is not explained by the cause of the right one.
+        if (id !== 'opening') expect(explain(item, b, a)).not.toBe(item.why(b, a))
+        const found = reasonFor(a, b, item.fig), way = direction(a.report[item.metric].value, b.report[item.metric].value)
+        expect(found?.id, id).toBe(way ? id : undefined)
       }
-      vi.unstubAllGlobals()
-      // The same pair the wrong way round must not be explained by the cause of the right one.
-      expect(explain(test, b, a)).not.toBe(explain(test, a, b))
-      expect(explain(test, a, a)).not.toMatch(/undefined|NaN/)
+    })
+
+  it('the reasons given for equipment, on the electric house', { timeout: 120000 }, async () => {
+    const a = await yearOf(electric)
+    for (const item of questions().filter(({ kit }) => kit)) expect(item.holds(a, await yearOf(pairOf(item, defaults).to)), item.id).toBe(true)
+  })
+
+  it('the same window raises Bbio in one house and lowers it in another, and the reason says which', { timeout: 60000 }, async () => {
+    const said = []
+    for (const inertia of [3, 5]) {
+      const item = question('glazing'), { from, to } = pairOf(item, { ...defaults, inertia }), a = await yearOf(from), b = await yearOf(to)
+      said.push([direction(a.report.bbio.value, b.report.bbio.value), item.why(a, b).includes('le froid en plus l’emporte')])
     }
+    expect(said).toEqual([[1, true], [-1, false]])
   })
 })
 

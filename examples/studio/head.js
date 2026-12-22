@@ -1,7 +1,7 @@
 // The top of the page: what the house achieves, what the visitor changed, and the three figures that open the pictures.
 import { h, el, fill } from './dom.js'
 import { L, n, signed, language, setLanguage } from './i18n.js'
-import { state, go, change, undoAll, fromHere, takeBack, shown, reference, changes, draw, emit } from './store.js'
+import { state, go, change, undoAll, fromHere, takeBack, giveBack, shown, reference, changes, draw, emit } from './store.js'
 import { figuresOf, mains, names, digits, visible, tightest } from './figures.js'
 import { figuresFor } from './results.js'
 import { rows } from './rank.js'
@@ -12,7 +12,7 @@ import { ranked, choices } from './options.js'
 import { climateShort } from './climates.js'
 import { cityOf } from './weather.js'
 import { houses } from './model.js'
-import { experiments, houseOf } from './experiments.js'
+import { askedHere } from './asking.js'
 
 const link = (text, act, title) => h('button.link', { type: 'button', onclick: act, title }, text)
 export function renderTop() {
@@ -85,22 +85,22 @@ const phone = () => matchMedia('(max-width: 1180px)').matches
 
 /** What the visitor changed. One change is named on the line. Several open from their number, so the picture stays in its place. */
 function changed(list) {
-  const items = h('ul', { 'aria-label': L('Vos changements', 'Your changes') }, list.map(item => h('li', { title: [item.label, item.text, item.detail].filter(Boolean).join(' · ') }, h('span', h('b', item.label), ' ', item.text), h('button', { type: 'button', 'aria-label': L('Annuler : ', 'Undo: ') + item.label, title: L('Annuler ce changement', 'Undo this change'), onclick: () => change(item.back) }, '✕'))))
+  const items = h('ul', { 'aria-label': L('Vos changements', 'Your changes') }, list.map(item => h('li', { title: [item.label, item.text, item.detail].filter(Boolean).join(' · ') }, h('span', h('b', item.label), ' ', item.text), h('button', { type: 'button', 'aria-label': L('Annuler : ', 'Undo: ') + item.label, title: L('Annuler ce changement', 'Undo this change'), onclick: () => state.asked?.origin && state.asked.stage !== 'ask' ? giveBack() : change(item.back) }, '✕'))))
   const all = list.length > 1 ? link(L('Tout annuler', 'Undo all'), undoAll) : null
   return phone() || list.length < 2 ? [items, all] : h('details.pop.several', { open: el('verdict').querySelector('.several')?.open }, h('summary', L(`${list.length} changements`, `${list.length} changes`)), h('div.readings', items, all))
 }
 export function renderVerdict() {
-  const list = state.trial ? [] : changes(), before = state.before, comparing = before && state.run && before !== state.run
+  const { asked, aside } = state, guest = Boolean(asked?.guest || aside?.guest), list = asked?.guest ? [] : changes(), before = state.before, comparing = before && state.run && before !== state.run
   const switcher = comparing ? h('div.seg.small', { role: 'group', 'aria-label': L('Maison montrée', 'House shown') }, [['before', L('Avant', 'Before')], ['after', L('Après', 'After')]].map(([side, label]) =>
     h('button', { type: 'button', 'aria-pressed': String((state.side === 'before') === (side === 'before')), onclick: () => go({ side }) }, label))) : null
-  const test = state.trial && experiments().find(item => item.id === state.trial.id)
-  const guest = test || state.aside ? h('div.asideLine', h('span', test ? h('b', { title: houseOf(test) }, L('Expérience', 'Experiment')) : [L('Ouvert : ', 'Open: '), h('b', state.aside.name)], state.aside && !(test && !phone()) ? L(' · votre maison est gardée de côté', ' · your own house is kept aside') : ''),
-    link(state.aside ? L('Revenir à ma maison', 'Back to my house') : L('Revenir à la maison d’exemple', 'Back to the example house'), takeBack), test && state.trial.stage === 'done' ? link(L('Garder celle-ci', 'Keep this one'), () => { state.trial = state.aside = undefined; draw() }) : null, test ? switcher : null) : null
-  const mine = list.length ? h('div.changes', changed(list), switcher, comparing && !state.busy ? link(L('Repartir d’ici', 'Start from here'), fromHere, L('Les prochains écarts se mesureront depuis cette maison.', 'The next differences will be measured from this house.')) : null) : null
+  // The question itself says which house it is on. This line does so wherever the question is not in sight.
+  const other = aside && !(asked?.guest && askedHere()) ? h('div.asideLine', h('span', guest ? h('b', L('Maison tout électrique', 'All-electric house')) : [L('Ouvert : ', 'Open: '), h('b', aside.name)], L(' · votre maison est gardée de côté', ' · your own house is kept aside')),
+    link(L('Revenir à ma maison', 'Back to my house'), asked?.guest ? giveBack : takeBack)) : null
+  const mine = list.length ? h('div.changes', changed(list), switcher, comparing && !state.busy && !asked ? link(L('Repartir d’ici', 'Start from here'), fromHere, L('Les prochains écarts se mesureront depuis cette maison.', 'The next differences will be measured from this house.')) : null) : asked?.guest ? switcher : null
   fill(el('verdict'), state.warning ? h('p.warning', state.warning, ' ', link(L('Fermer', 'Close'), () => { state.warning = ''; draw() })) : null,
     // One line, before and after a change: whatever it says, the picture under it does not move.
-    h('div.verdictLine', h('h1', title(current())), guest, mine, guest || mine ? null : h('p', about() + '.'),
-      test && !phone() ? null : details(!test && !state.busy ? reference() : undefined, shown())),
+    h('div.verdictLine', h('h1', title(current())), other, mine, other || mine ? null : h('p', about() + '.'),
+      details(state.busy ? undefined : reference(), shown())),
     h('p.official', origin()))
 }
 
