@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Nine trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Twelve trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -62,12 +62,17 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | long-heat-storage | 5 | 5 | – |
 | hot-water-needs | 5 | 5 | – |
 | shading-by-masks | 5 | 4 | The deleted reading on whether the total for a horizontal surface counts its masks. It was not on the reviewer's own list either |
+| window-factors | 5 | 5 | – |
+| window-heat-and-light | 5 | 4 | The deleted reading on two names for the closing ratio of a window. A description elsewhere in the component still mentioned both names, and the reviewer took the question as answered |
+| outdoor-climate | 5 | 5 | – |
 
-Of the seventeen readings deleted in these trials, fourteen were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the twenty-three readings deleted in these trials, nineteen were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
 **A mistake of ours.** `mutate.py` counted a case that must be refused as proof that an error was caught, and planted some errors twice. Both are corrected, and the numbers here are from the corrected tool.
+
+**A fault that every check agreed on.** The tool that writes test cases turned the code of a département, `'44'`, into the number 44. The component then refused it, so 116 ordinary cases said "must be refused". The check of the cases made the same conversion and agreed. The library refused the number too, so its tests passed. The blind implementer found it, on one of three examples: "either the refusal comes from a rule the spec does not state, or the expectation is wrong". Codes now stay text, and a case may be refused only if its name says so. No other component was affected. Two checks that share a tool are one check.
 
 ## Two changes made on the way
 

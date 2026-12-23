@@ -23,13 +23,16 @@ def number(value):
     return int(value) if value.is_integer() and abs(value) < 1e15 else value
 
 
-def plain(value):
+def plain(value, item):
+    """A given value as it is written in a case. A choice stays a word, also when it looks like a number ('44')."""
     if isinstance(value, list):
-        return [plain(v) for v in value]
-    try:
-        return number(Fraction(value))
-    except ValueError:
-        return value
+        return [plain(v, item) for v in value]
+    return value if item['unit'] == 'choice' else number(Fraction(value))
+
+
+def said(name, refused):
+    """A chosen case is refused exactly if its name says so. Otherwise a fault in a tool could pass for a rule of the text."""
+    return name.startswith('refused') == refused
 
 
 def write(component, count):
@@ -46,14 +49,18 @@ def write(component, count):
             cases.append((f'random-{len(cases) + 1}', given))
         except SpecError:
             pass
-    made = []
+    made, items = [], {**component.data['inputs'], **(component.data.get('state') or {})}
     for name, given in cases:
-        given = {k: plain(v) for k, v in given.items()}
+        given = {k: plain(v, items[k]) for k, v in given.items()}
         try:
             values = component.run(given)
-        except SpecError:
+        except SpecError as error:
+            if not said(name, True):
+                raise SystemExit(f'{name} is refused, and its name does not say so: {error}') from error
             made.append({'id': name, 'origin': 'evaluator', 'given': given, 'expect': 'refused'})
             continue
+        if not said(name, False):
+            raise SystemExit(f'{name} is calculated, and its name says it is refused')
         made.append({'id': name, 'origin': 'evaluator', 'given': given,
                      'expect': {n: number(values[n]) for n in component.data['outputs']},
                      'intermediate': {n: number(values[n]) for n in component.equations() if n not in component.data['outputs']}})
@@ -76,6 +83,8 @@ def stale(component):
             values = component.run(case['given'], case.get('readings'))
         except SpecError:
             values = None
+        if case['origin'] == 'evaluator' and not said(case['id'], case['expect'] == 'refused'):
+            faults.append(f'{case["id"]}: its name and its result disagree about a refusal')
         if values is None or case['expect'] == 'refused':
             if values is not None or case['expect'] != 'refused':
                 faults.append(f'{case["id"]}: a refusal differs')

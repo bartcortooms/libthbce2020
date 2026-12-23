@@ -5,6 +5,7 @@ from fractions import Fraction
 
 import yaml
 
+import vectors
 from check import broken_properties, cut_texts
 from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
 
@@ -93,6 +94,16 @@ class CutTexts(unittest.TestCase):
         cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
         self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class Cases(unittest.TestCase):
+    def test_a_choice_that_looks_like_a_number_stays_a_word(self):
+        self.assertEqual(vectors.plain('44', {'unit': 'choice'}), '44')
+        self.assertEqual(vectors.plain(['1.50', '2'], {'unit': 'm'}), [1.5, 2])
+
+    def test_a_refusal_must_be_announced_by_the_name_of_the_case(self):
+        self.assertFalse(vectors.said('spring-day', True))
+        self.assertTrue(vectors.said('refused-negative-wind', True))
 
 
 class Lists(unittest.TestCase):
