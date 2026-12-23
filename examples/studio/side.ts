@@ -105,6 +105,18 @@ function ask(setting: Offered | 'own' | '') {
   else look(state, undefined, undefined, first, state.inputs.example === 'mine' ? rangeProbes(state, state.fig) : [])
 }
 
+const contentOf = (setting: Offered | 'own' | '', root: HTMLElement) =>
+  setting === 'own' ? ownForm() : setting ? panel(setting) : house(root)
+/** The questions stay where they are while only the range moves: a field taken out and put back loses the keyboard. */
+function furnish(root: HTMLElement, body: HTMLElement, over: HTMLElement | null, answer: HTMLElement | null) {
+  if (body.isConnected && !over && !answer && !root.querySelector('.trial, .pending')) return
+  fill(
+    root,
+    h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
+    h('div.sideScroll', over, body),
+    answer
+  )
+}
 export function renderSide() {
   const small = phone(),
     open = small && state.sheet === 'house',
@@ -125,12 +137,7 @@ export function renderSide() {
   const answer = trialPanel(),
     // On a phone the answer comes first in the sheet, over the other choices of its setting.
     over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
-  fill(
-    root,
-    h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
-    h('div.sideScroll', over, setting === 'own' ? ownForm() : setting ? panel(setting) : house(root)),
-    open ? null : answer
-  )
+  furnish(root, contentOf(setting, root), over, open ? null : answer)
   attend()
   const shown = over === answer && state.trial && [state.trial.stage === 'ask', state.trial.to]
   scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
