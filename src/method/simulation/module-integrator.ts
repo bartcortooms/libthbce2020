@@ -930,7 +930,7 @@ export class ModuleIntegrator {
           ...bridgeArguments, dhClimate!.adaptiveComfortPeriod, this.recordBridgeAssumption,
           this.dhCalculationBasis.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' &&
           this.dhCalculationBasis.scope !== 'ORDINARY_OPAQUE_SOLAR_C_ONLY'
-            ? 'DIV-004:2025.E1.0.0' : undefined
+            ? 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0' : undefined
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption);
 

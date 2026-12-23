@@ -7,7 +7,7 @@ import { meters, type Meters } from '../../utils/units.js';
  * These are opening spans, not ceiling heights or zone pressure heights.
  * GENERAL explicitly declares that neither exception applies.
  *
- * DIV-005. OFFICIAL_INPUT_FILE takes a recorded Groupe/Httf value on the Annexe III
+ * OFFICIAL_INPUT_FILE takes a recorded Groupe/Httf value on the Annexe III
  * input table domain of 0–15 m. Use it only for comparison with that input,
  * since it bypasses Def_Httf. Model declarations apply the 1.5 m general
  * rule and the exceptions specified in §5.13.3.2.3.

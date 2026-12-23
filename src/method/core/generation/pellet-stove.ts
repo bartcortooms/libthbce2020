@@ -102,7 +102,7 @@ export function capturePelletStoveDeclaration(value: unknown): PelletStoveDeclar
 const preparedObjects = new WeakSet<PreparedPelletStove>();
 /**
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.22.2–3, Table 142 and Eqs. 1227–1230.
- * 🔧 AMB-071, DEC-008: Eq1229 prints ((100−eta)/eta)*Pngen as Wh although Pngen is tested kW.
+ * 🔧 AMB-071: Eq1229 prints ((100−eta)/eta)*Pngen as Wh although Pngen is tested kW.
  * Elected dimensional correction converts that nominal-loss operand to W exactly once;
  * it is not an official erratum and does not reinterpret the captured kW declaration.
  */
@@ -110,7 +110,7 @@ export function preparePelletStove(value: unknown): PreparedPelletStove {
   const declaration = capturePelletStoveDeclaration(value);
   // ✅ Eqs1227/1228 independently require their printed 1000*kW capacity/load conversion.
   const nominalPower = kilowattsToWatts(declaration.nominalPowerKW);
-  // AMB-071, DEC-008: only this equation's nominal-loss term receives the elected exact-once kW→W conversion.
+  // AMB-071: only this equation's nominal-loss term receives the elected exact-once kW→W conversion.
   const nominalLossEnergy = wattHours(nonnegative((100 - declaration.efficiencyPercent) / declaration.efficiencyPercent *
     kilowattsToWatts(declaration.nominalPowerKW) * hours(1), 'pelletStove.nominalLossEnergy'));
   const result: PreparedPelletStove = Object.freeze({ declaration, generatorId: declaration.generatorId,

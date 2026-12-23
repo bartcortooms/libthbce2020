@@ -10,10 +10,10 @@ function comfortNotes(basis: DhCalculationBasis): string[] {
   }
   const notes = [
     'Comparison with engine ' + basis.evidenceEngineVersion + '. This does not establish agreement with the whole method.',
-    'DIV-008 uses winter factors for ordinary opaque surfaces throughout the year.'
+    'The comparison uses winter factors for ordinary opaque surfaces throughout the year.'
   ]
   if (basis.profile !== '2025.E1.0.0:opaque') {
-    notes.push('DIV-004 applies horizontal irradiance to simplified thermal bridges.')
+    notes.push('It applies horizontal irradiance to simplified thermal bridges.')
   }
   if (basis.profile === '2025.E1.0.0') {
     notes.push('The experiment changes the air density used at mechanical vents. A dedicated heat-pump water heater uses 20 °C for tank losses when installed.')

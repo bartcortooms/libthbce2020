@@ -438,7 +438,7 @@ export interface ResidentialDhExtractionAnnualInput<S extends DhResidentialExtra
  * fixed DF and explicitly declared comfort equipment/inertia. Unsupported
  * topology fails before execution; neither Bbio needs nor temperatures enter.
  * @source ✅ Annexe III §§4.1,4.6,5.6,5.21,6.3,8.1,8.3,13.5; REQ045–052.
- * 🔧 First physical predecessor: owner-approved stationary first-hour policy.
+ * 🔧 First physical predecessor: adopted stationary first-hour policy.
  */
 
 /** Explicit conditional run for startup sensitivity; never an automatic fallback. */

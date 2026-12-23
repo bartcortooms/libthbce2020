@@ -591,7 +591,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint &&
         input.previous.olderSensorTemperature < priorSensor);
     const eq1815 = priorSensor < setpoint + input.previous.previousSensorLoss / capacities[sensorIndex];
-    const active = fp && eq1814 && eq1815; // AMB-060 extends DEC-005 type0 AND, not printed uniquely.
+    const active = fp && eq1814 && eq1815; // AMB-060 extends the type 0 AND of AMB-062, not printed uniquely.
     const controllerRequest = active ? Math.max(0,
       (backup === null ? zoneCapacity * temperatures.reduce((sum, t) => sum + setpoint - t, 0) :
         temperatures.reduce((sum, t, z) => sum + capacities[z] * (setpoint - t), 0)) + standingLoss * TIMESTEP_HOURS) : 0;
