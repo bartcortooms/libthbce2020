@@ -648,7 +648,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   :is(.changes, .bandActions) .seg.small, #top nav .seg { overflow: visible; } :is(.changes, .bandActions) .seg.small button:first-child, #top nav .seg button:first-child { border-radius: 4px 0 0 4px; } :is(.changes, .bandActions) .seg.small button:last-child, #top nav .seg button:last-child { border-radius: 0 4px 4px 0; }
   :is(.changes, .bandActions) .seg.small button, #top nav .seg button, .changes li button, .changes > .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term, .askedRest .term { position: relative; }
   :is(.changes, .bandActions) .seg.small button::after, #top nav .seg button::after, .changes > .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
-  .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
+  .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .changes .seg.small button::after { inset: -9px 0 -3px; } .changes > .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; } .verdictLine:has(.changes) .exactly:not([open]) summary { padding-block: 5px 11px; margin-block: -5px -11px; }
   :is(.stageHead, .flowLead, .sum, .askedRest) .term::after { content: ""; position: absolute; inset: -12px -2px; }
