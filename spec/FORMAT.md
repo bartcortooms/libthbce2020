@@ -34,6 +34,7 @@ Formulas use ordinary infix notation, with the usual precedence:
 
 - `+ - * /`, `**` for a power, and parentheses;
 - `min(a, b, ...)`, `max(a, b, ...)`, `abs(x)`, `sqrt(x)`, `exp(x)` and the natural `log(x)`;
+- `sin`, `cos`, `tan`, `asin`, `acos` and `atan`, always in radians, `pi()`, and `floor(x)`, the largest whole number not above `x`;
 - `a if condition else b`, where only the branch that applies is evaluated;
 - `< <= > >= == !=`, `and`, `or`, `not`.
 

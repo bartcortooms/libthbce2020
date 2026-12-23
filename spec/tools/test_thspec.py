@@ -75,5 +75,16 @@ class Tool(unittest.TestCase):
         self.assertEqual(evaluate('0.1 + 0.2', {}), Fraction(3, 10))
 
 
+class Functions(unittest.TestCase):
+    def test_angles_are_in_radians(self):
+        self.assertAlmostEqual(float(evaluate('sin(30 * pi() / 180)', {})), 0.5, places=15)
+        self.assertAlmostEqual(float(evaluate('acos(0) * 2 - pi()', {})), 0, places=15)
+        self.assertEqual(evaluate('floor(-0.5)', {}), -1)
+        with self.assertRaises(SpecError):
+            evaluate('acos(1.1)', {})
+        with self.assertRaises(SpecError):
+            unit_of('sin(x)', {'x': parse_unit('K')})
+
+
 if __name__ == '__main__':
     unittest.main()

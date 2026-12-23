@@ -70,7 +70,7 @@ def parse_unit(text):
 
 
 # --- Expressions -------------------------------------------------------------------------------------------------
-FUNCTIONS = {'min', 'max', 'abs', 'sqrt', 'exp', 'log'}
+FUNCTIONS = {'min', 'max', 'abs', 'sqrt', 'exp', 'log', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'floor', 'pi'}
 COMPARE = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b,
            ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
 
@@ -185,7 +185,14 @@ def evaluate(text, env, scope=Scope()):
                 return (min if n.func.id == 'min' else max)(args, key=real)
             if n.func.id == 'abs':
                 return abs(args[0])
-            return getattr(mpmath, n.func.id)(real(args[0]))
+            if n.func.id == 'pi':
+                return +mpmath.pi
+            if n.func.id == 'floor':
+                return Fraction(int(mpmath.floor(real(args[0]))))
+            value = getattr(mpmath, n.func.id)(real(args[0]))
+            if isinstance(value, mpmath.mpc):
+                raise SpecError(f'no real value: {ast.unparse(n)}')
+            return value
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
     return walk(parse(source).body)
 
@@ -281,6 +288,8 @@ def unit_of(text, units, scope=Scope(), index=None):
             return parse_unit(function['unit'])
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in FUNCTIONS:
             args = [walk(a) for a in n.args]
+            if n.func.id == 'pi':
+                return ONE
             if n.func.id in ('min', 'max', 'abs'):
                 return same(args, n)
             if n.func.id == 'sqrt':
