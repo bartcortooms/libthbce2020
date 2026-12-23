@@ -1,0 +1,1525 @@
+{
+ "component": "bbio-ventilation",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-house-occupied-winter",
+   "why": "house, one group, outdoor colder; extract negative. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.6,
+    "we": 0.00285,
+    "q_spec_souffle": 141.75,
+    "q_spec_repris": -141.75,
+    "theta_i_fin": 19.3,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 8.35,
+    "omega_air_souffle": 0.00285
+   }
+  },
+  {
+   "id": "reader-house-occupied-winter-0.34",
+   "why": "house, one group, outdoor colder; extract negative. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": -2.6,
+    "we": 0.00285,
+    "q_spec_souffle": 141.75,
+    "q_spec_repris": -141.75,
+    "theta_i_fin": 19.3,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 8.35,
+    "omega_air_souffle": 0.00285,
+    "H_vent": 24.0975
+   }
+  },
+  {
+   "id": "reader-house-unoccupied-winter",
+   "why": "house, one group, unoccupied hour, reduced flow. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 4.7,
+    "we": 0.00461,
+    "q_spec_souffle": 94.5,
+    "q_spec_repris": -94.5,
+    "theta_i_fin": 16.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.55,
+    "omega_air_souffle": 0.00461
+   }
+  },
+  {
+   "id": "reader-house-unoccupied-winter-0.34",
+   "why": "house, one group, unoccupied hour, reduced flow. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 4.7,
+    "we": 0.00461,
+    "q_spec_souffle": 94.5,
+    "q_spec_repris": -94.5,
+    "theta_i_fin": 16.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.55,
+    "omega_air_souffle": 0.00461,
+    "H_vent": 16.065
+   }
+  },
+  {
+   "id": "reader-house-mid-season-free-cooling-printed",
+   "why": "overheated house, cooler outdoor air; no bypass in the sheet. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 17.2,
+    "we": 0.0089,
+    "q_spec_souffle": 141.75,
+    "q_spec_repris": -141.75,
+    "theta_i_fin": 26.8,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 22,
+    "omega_air_souffle": 0.0089
+   }
+  },
+  {
+   "id": "reader-house-mid-season-free-cooling-printed-0.34",
+   "why": "overheated house, cooler outdoor air; no bypass in the sheet. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 17.2,
+    "we": 0.0089,
+    "q_spec_souffle": 141.75,
+    "q_spec_repris": -141.75,
+    "theta_i_fin": 26.8,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 22,
+    "omega_air_souffle": 0.0089,
+    "H_vent": 24.0975
+   }
+  },
+  {
+   "id": "reader-office-occupied",
+   "why": "office, occupied, outdoor colder. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.9,
+    "we": 0.00515,
+    "q_spec_souffle": 981,
+    "q_spec_repris": -981,
+    "theta_i_fin": 20.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 13.65,
+    "omega_air_souffle": 0.00515
+   }
+  },
+  {
+   "id": "reader-office-occupied-0.34",
+   "why": "office, occupied, outdoor colder. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 6.9,
+    "we": 0.00515,
+    "q_spec_souffle": 981,
+    "q_spec_repris": -981,
+    "theta_i_fin": 20.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 13.65,
+    "omega_air_souffle": 0.00515,
+    "H_vent": 166.77
+   }
+  },
+  {
+   "id": "reader-office-unoccupied-zero-flow",
+   "why": "fan terms are 0/0 as printed (null). The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.00402,
+    "q_spec_souffle": 0,
+    "q_spec_repris": 0,
+    "theta_i_fin": 17.5,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.3,
+    "omega_air_souffle": 0.00402
+   }
+  },
+  {
+   "id": "reader-office-unoccupied-zero-flow-0.34",
+   "why": "fan terms are 0/0 as printed (null). H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.00402,
+    "q_spec_souffle": 0,
+    "q_spec_repris": 0,
+    "theta_i_fin": 17.5,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.3,
+    "omega_air_souffle": 0.00402,
+    "H_vent": 0
+   }
+  },
+  {
+   "id": "reader-office-unbalanced",
+   "why": "extract above supply: 382 does not count the make-up air. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.9,
+    "we": 0.00515,
+    "q_spec_souffle": 981,
+    "q_spec_repris": -1199,
+    "theta_i_fin": 20.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 13.65,
+    "omega_air_souffle": 0.00515
+   }
+  },
+  {
+   "id": "reader-office-unbalanced-0.34",
+   "why": "extract above supply: 382 does not count the make-up air. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 6.9,
+    "we": 0.00515,
+    "q_spec_souffle": 981,
+    "q_spec_repris": -1199,
+    "theta_i_fin": 20.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 13.65,
+    "omega_air_souffle": 0.00515,
+    "H_vent": 166.77
+   }
+  },
+  {
+   "id": "reader-house-constant-flow-occupied",
+   "why": "same hour as house-occupied-winter, \"debit constant\" read as the Dugd-weighted weekly mean. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -2.6,
+    "we": 0.00285,
+    "q_spec_souffle": 98.4375,
+    "q_spec_repris": -98.4375,
+    "theta_i_fin": 19.3,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 8.35,
+    "omega_air_souffle": 0.00285
+   }
+  },
+  {
+   "id": "reader-house-constant-flow-occupied-0.34",
+   "why": "same hour as house-occupied-winter, \"debit constant\" read as the Dugd-weighted weekly mean. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": -2.6,
+    "we": 0.00285,
+    "q_spec_souffle": 98.4375,
+    "q_spec_repris": -98.4375,
+    "theta_i_fin": 19.3,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 8.35,
+    "omega_air_souffle": 0.00285,
+    "H_vent": 16.734375
+   }
+  },
+  {
+   "id": "reader-house-constant-flow-unoccupied",
+   "why": "same hour as house-unoccupied-winter, \"debit constant\" read as the Dugd-weighted weekly mean. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 4.7,
+    "we": 0.00461,
+    "q_spec_souffle": 98.4375,
+    "q_spec_repris": -98.4375,
+    "theta_i_fin": 16.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.55,
+    "omega_air_souffle": 0.00461
+   }
+  },
+  {
+   "id": "reader-house-constant-flow-unoccupied-0.34",
+   "why": "same hour as house-unoccupied-winter, \"debit constant\" read as the Dugd-weighted weekly mean. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 4.7,
+    "we": 0.00461,
+    "q_spec_souffle": 98.4375,
+    "q_spec_repris": -98.4375,
+    "theta_i_fin": 16.4,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.55,
+    "omega_air_souffle": 0.00461,
+    "H_vent": 16.734375
+   }
+  },
+  {
+   "id": "reader-flats-occupied-winter-2-groups-own-g1",
+   "why": "flats, two groups, occupied, outdoor colder. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 1.3,
+    "we": 0.00372,
+    "q_spec_souffle": 325.5,
+    "q_spec_repris": -325.5,
+    "theta_i_fin": 19.6,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.45,
+    "omega_air_souffle": 0.00372
+   }
+  },
+  {
+   "id": "reader-flats-occupied-winter-2-groups-own-g1-0.34",
+   "why": "flats, two groups, occupied, outdoor colder. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 1.3,
+    "we": 0.00372,
+    "q_spec_souffle": 325.5,
+    "q_spec_repris": -325.5,
+    "theta_i_fin": 19.6,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 10.45,
+    "omega_air_souffle": 0.00372,
+    "H_vent": 55.335
+   }
+  },
+  {
+   "id": "reader-flats-occupied-winter-2-groups-own-g2",
+   "why": "flats, two groups, occupied, outdoor colder. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 1.3,
+    "we": 0.00372,
+    "q_spec_souffle": 194.25,
+    "q_spec_repris": -194.25,
+    "theta_i_fin": 21.8,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 11.55,
+    "omega_air_souffle": 0.00372
+   }
+  },
+  {
+   "id": "reader-flats-occupied-winter-2-groups-own-g2-0.34",
+   "why": "flats, two groups, occupied, outdoor colder. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 1.3,
+    "we": 0.00372,
+    "q_spec_souffle": 194.25,
+    "q_spec_repris": -194.25,
+    "theta_i_fin": 21.8,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 11.55,
+    "omega_air_souffle": 0.00372,
+    "H_vent": 33.0225
+   }
+  },
+  {
+   "id": "reader-flats-unoccupied-summer-2-groups-own-g1",
+   "why": "flats, two groups, unoccupied, outdoor warmer: exchanger cools the supply air. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 33.9,
+    "we": 0.0113,
+    "q_spec_souffle": 231,
+    "q_spec_repris": -231,
+    "theta_i_fin": 25.7,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 29.8,
+    "omega_air_souffle": 0.0113
+   }
+  },
+  {
+   "id": "reader-flats-unoccupied-summer-2-groups-own-g1-0.34",
+   "why": "flats, two groups, unoccupied, outdoor warmer: exchanger cools the supply air. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 33.9,
+    "we": 0.0113,
+    "q_spec_souffle": 231,
+    "q_spec_repris": -231,
+    "theta_i_fin": 25.7,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 29.8,
+    "omega_air_souffle": 0.0113,
+    "H_vent": 39.27
+   }
+  },
+  {
+   "id": "reader-flats-unoccupied-summer-2-groups-own-g2",
+   "why": "flats, two groups, unoccupied, outdoor warmer: exchanger cools the supply air. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 33.9,
+    "we": 0.0113,
+    "q_spec_souffle": 136.5,
+    "q_spec_repris": -136.5,
+    "theta_i_fin": 27.2,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 30.55,
+    "omega_air_souffle": 0.0113
+   }
+  },
+  {
+   "id": "reader-flats-unoccupied-summer-2-groups-own-g2-0.34",
+   "why": "flats, two groups, unoccupied, outdoor warmer: exchanger cools the supply air. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": 33.9,
+    "we": 0.0113,
+    "q_spec_souffle": 136.5,
+    "q_spec_repris": -136.5,
+    "theta_i_fin": 27.2,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 30.55,
+    "omega_air_souffle": 0.0113,
+    "H_vent": 23.205
+   }
+  },
+  {
+   "id": "reader-office-two-systems",
+   "why": "two systems serve one group: T equal (same exhaust, same epsilon), H_vent must be summed over s. The reader gives no humidity of the group: it is ours and changes nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -1.4,
+    "we": 0.00301,
+    "q_spec_souffle": 926.5,
+    "q_spec_repris": -926.5,
+    "theta_i_fin": 20.9,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 9.75,
+    "omega_air_souffle": 0.00301
+   }
+  },
+  {
+   "id": "reader-office-two-systems-0.34",
+   "why": "two systems serve one group: T equal (same exhaust, same epsilon), H_vent must be summed over s. H_vent with 0.34 Wh/(m³·K)",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-in-H_vent": "volume-with-0.34"
+   },
+   "given": {
+    "theta_ext": -1.4,
+    "we": 0.00301,
+    "q_spec_souffle": 926.5,
+    "q_spec_repris": -926.5,
+    "theta_i_fin": 20.9,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 9.75,
+    "omega_air_souffle": 0.00301,
+    "H_vent": 157.505
+   }
+  },
+  {
+   "id": "reader-mass-A-group-1",
+   "why": "Mass flows from the blind reading of sheet 5.6. The outdoor temperature is chosen so that the supplied air is as warm as there",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 13.5,
+    "we": 0.0035,
+    "q_spec_souffle": 250,
+    "q_spec_repris": -150,
+    "theta_i_fin": 20.5,
+    "omega_i_fin": 0.0062
+   },
+   "expect": {
+    "q_m_spec_souffle": 0.08372997087535906,
+    "q_m_spec_repris": -0.04955825680681589
+   }
+  },
+  {
+   "id": "reader-mass-A-group-2",
+   "why": "Mass flows from the blind reading of sheet 5.6. The outdoor temperature is chosen so that the supplied air is as warm as there",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 18,
+    "we": 0,
+    "q_spec_souffle": 0,
+    "q_spec_repris": -280,
+    "theta_i_fin": 18,
+    "omega_i_fin": 0.0058
+   },
+   "expect": {
+    "q_m_spec_souffle": 0,
+    "q_m_spec_repris": -0.09332590302716133
+   }
+  },
+  {
+   "id": "reader-mass-C-group-1",
+   "why": "Mass flows from the blind reading of sheet 5.6. The outdoor temperature is chosen so that the supplied air is as warm as there",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 11,
+    "we": 0.002,
+    "q_spec_souffle": 70,
+    "q_spec_repris": 0,
+    "theta_i_fin": 21,
+    "omega_i_fin": 0.007
+   },
+   "expect": {
+    "q_m_spec_souffle": 0.023546888446423987,
+    "q_m_spec_repris": 0
+   }
+  },
+  {
+   "id": "reader-mass-D-group-1",
+   "why": "Mass flows from the blind reading of sheet 5.6. The outdoor temperature is chosen so that the supplied air is as warm as there",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 17,
+    "we": 0.005,
+    "q_spec_souffle": 400,
+    "q_spec_repris": 0,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.0065
+   },
+   "expect": {
+    "q_m_spec_souffle": 0.13338686504368255,
+    "q_m_spec_repris": 0
+   }
+  },
+  {
+   "id": "reader-mass-D-group-3",
+   "why": "Mass flows from the blind reading of sheet 5.6. The outdoor temperature is chosen so that the supplied air is as warm as there",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -4,
+    "we": 0.005,
+    "q_spec_souffle": 60,
+    "q_spec_repris": -650,
+    "theta_i_fin": 20,
+    "omega_i_fin": 0.0075
+   },
+   "expect": {
+    "q_m_spec_souffle": 0.02072005928525531,
+    "q_m_spec_repris": -0.21495146324726613
+   }
+  },
+  {
+   "id": "reader-H_vent-mass-flow",
+   "why": "The reader assumed 1.2 kg/m³ for the mass flow. Eq. 133 gives that for dry air at 19 °C, so here all air is that. The flow is that of house-occupied-winter",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 19,
+    "we": 0,
+    "q_spec_souffle": 141.75,
+    "q_spec_repris": -141.75,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0
+   },
+   "expect": {
+    "q_m_spec_souffle": 0.04725,
+    "H_vent": 23.76675
+   }
+  },
+  {
+   "id": "winter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0.035772743052036954,
+    "q_m_spec_repris": -0.034873171659333055,
+    "H_vent": 17.993689755174586
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2264940474984098,
+    "q_m_souff_cond": 0.035772743052036954
+   }
+  },
+  {
+   "id": "summer-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 34,
+    "we": 0.012,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 27,
+    "omega_i_fin": 0.011
+   },
+   "expect": {
+    "T_air_souffle": 30.5,
+    "omega_air_souffle": 0.012,
+    "q_m_spec_souffle": 0.033432072774720246,
+    "q_m_spec_repris": -0.03384213845322079,
+    "H_vent": 16.816332605684284
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 27,
+    "T_extr2": 27,
+    "T_souf1": 30.5,
+    "T_souf2": 30.5,
+    "rho_int": 1.1603018898247128,
+    "rho_air_souffle": 1.1462424951332655,
+    "q_m_souff_cond": 0.033432072774720246
+   }
+  },
+  {
+   "id": "cool-night-in-a-warm-house",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16,
+    "we": 0.009,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 28,
+    "omega_i_fin": 0.01
+   },
+   "expect": {
+    "T_air_souffle": 22,
+    "omega_air_souffle": 0.009,
+    "q_m_spec_souffle": 0.034456656369301224,
+    "q_m_spec_repris": -0.03374972764020147,
+    "H_vent": 17.331698153758516
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 28,
+    "T_extr2": 28,
+    "T_souf1": 22,
+    "T_souf2": 22,
+    "rho_int": 1.1571335190926217,
+    "rho_air_souffle": 1.181371075518899,
+    "q_m_souff_cond": 0.034456656369301224
+   }
+  },
+  {
+   "id": "hard-frost",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -15,
+    "we": 0.001,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 2,
+    "omega_air_souffle": 0.001,
+    "q_m_spec_souffle": 0.03714101122548502,
+    "q_m_spec_repris": -0.034873171659333055,
+    "H_vent": 18.681928646418964
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 2,
+    "T_souf2": 2,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2734060991594864,
+    "q_m_souff_cond": 0.03714101122548502
+   }
+  },
+  {
+   "id": "same-temperature-inside-and-out",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "we": 0.004,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 19,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0.034915177293940176,
+    "q_m_spec_repris": -0.034873171659333055,
+    "H_vent": 17.56233417885191
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 19,
+    "T_souf2": 19,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.1970917929350917,
+    "q_m_souff_cond": 0.034915177293940176
+   }
+  },
+  {
+   "id": "group-with-more-supply",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 90,
+    "q_spec_repris": -15,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0.030662351187460243,
+    "q_m_spec_repris": -0.0049818816656190075,
+    "H_vent": 15.423162647292504
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -15,
+    "q_souffle_cond": 90,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2264940474984098,
+    "q_m_souff_cond": 0.030662351187460243
+   }
+  },
+  {
+   "id": "group-with-only-supply",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 60,
+    "q_spec_repris": 0,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0.02044156745830683,
+    "q_m_spec_repris": 0,
+    "H_vent": 10.282108431528336
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": 0,
+    "q_souffle_cond": 60,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2264940474984098,
+    "q_m_souff_cond": 0.02044156745830683
+   }
+  },
+  {
+   "id": "group-with-only-extraction",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 0,
+    "q_spec_repris": -75,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0,
+    "q_m_spec_repris": -0.024909408328095038,
+    "H_vent": 0
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -75,
+    "q_souffle_cond": 0,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2264940474984098,
+    "q_m_souff_cond": 0
+   }
+  },
+  {
+   "id": "no-air-at-all",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 0,
+    "q_spec_repris": 0,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.004,
+    "q_m_spec_souffle": 0,
+    "q_m_spec_repris": 0,
+    "H_vent": 0
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": 0,
+    "q_souffle_cond": 0,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.195651599748562,
+    "rho_air_souffle": 1.2264940474984098,
+    "q_m_souff_cond": 0
+   }
+  },
+  {
+   "id": "dry-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0,
+    "q_m_spec_souffle": 0.035859649122807015,
+    "q_m_spec_repris": -0.035,
+    "H_vent": 18.03740350877193
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.2,
+    "rho_air_souffle": 1.2294736842105263,
+    "q_m_souff_cond": 0.035859649122807015
+   }
+  },
+  {
+   "id": "humidity-just-below-0",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -12,
+    "we": -0.0002,
+    "q_spec_souffle": 105,
+    "q_spec_repris": -105,
+    "theta_i_fin": 19,
+    "omega_i_fin": -0.0001
+   },
+   "expect": {
+    "T_air_souffle": 3.5,
+    "omega_air_souffle": -0.0002,
+    "q_m_spec_souffle": 0.03696653449254191,
+    "q_m_spec_repris": -0.035002134565839886,
+    "H_vent": 18.594166849748582
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -105,
+    "q_souffle_cond": 105,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 3.5,
+    "T_souf2": 3.5,
+    "rho_int": 1.2000731851145103,
+    "rho_air_souffle": 1.2674240397442942,
+    "q_m_souff_cond": 0.03696653449254191
+   }
+  },
+  {
+   "id": "refused-negative-supply",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": -90,
+    "q_spec_repris": -90,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-positive-extraction",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "q_spec_souffle": 90,
+    "q_spec_repris": 90,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.006
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32.6,
+    "we": 0.0126,
+    "q_spec_souffle": 254.6,
+    "q_spec_repris": -254.6,
+    "theta_i_fin": 20.4,
+    "omega_i_fin": 0.0131
+   },
+   "expect": {
+    "T_air_souffle": 26.5,
+    "omega_air_souffle": 0.0126,
+    "q_m_spec_souffle": 0.0821183768939341,
+    "q_m_spec_repris": -0.08380095960539219,
+    "H_vent": 41.30554357764885
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -254.6,
+    "q_souffle_cond": 254.6,
+    "T_extr1": 20.4,
+    "T_extr2": 20.4,
+    "T_souf1": 26.5,
+    "T_souf2": 26.5,
+    "rho_int": 1.1849310863291904,
+    "rho_air_souffle": 1.1611396575733022,
+    "q_m_souff_cond": 0.0821183768939341
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5.3,
+    "we": 0.0133,
+    "q_spec_souffle": 77.4,
+    "q_spec_repris": -77.4,
+    "theta_i_fin": 32.3,
+    "omega_i_fin": 0.0133
+   },
+   "expect": {
+    "T_air_souffle": 18.8,
+    "omega_air_souffle": 0.0133,
+    "q_m_spec_souffle": 0.025612689708246622,
+    "q_m_spec_repris": -0.02448012727437394,
+    "H_vent": 12.88318292324805
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -77.4,
+    "q_souffle_cond": 77.4,
+    "T_extr1": 32.3,
+    "T_extr2": 32.3,
+    "T_souf1": 18.8,
+    "T_souf2": 18.8,
+    "rho_int": 1.1386105709011136,
+    "rho_air_souffle": 1.1912878934068196,
+    "q_m_souff_cond": 0.025612689708246622
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 29.4,
+    "we": 0.0179,
+    "q_spec_souffle": 102.5,
+    "q_spec_repris": -14.5,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.0179
+   },
+   "expect": {
+    "T_air_souffle": 24.2,
+    "omega_air_souffle": 0.0179,
+    "q_m_spec_souffle": 0.03321272231316925,
+    "q_m_spec_repris": -0.00478205497949788,
+    "H_vent": 16.705999323524132
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -14.5,
+    "q_souffle_cond": 102.5,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 24.2,
+    "T_souf2": 24.2,
+    "rho_int": 1.1872688224960255,
+    "rho_air_souffle": 1.1664956129503345,
+    "q_m_souff_cond": 0.03321272231316925
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 30.8,
+    "we": 0.0162,
+    "q_spec_souffle": 385.5,
+    "q_spec_repris": -149.1,
+    "theta_i_fin": 6.7,
+    "omega_i_fin": 0.0162
+   },
+   "expect": {
+    "T_air_souffle": 18.75,
+    "omega_air_souffle": 0.0162,
+    "q_m_spec_souffle": 0.12737193883174136,
+    "q_m_spec_repris": -0.05138607175731026,
+    "H_vent": 64.0680852323659
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -149.1,
+    "q_souffle_cond": 385.5,
+    "T_extr1": 6.7,
+    "T_extr2": 6.7,
+    "T_souf1": 18.75,
+    "T_souf2": 18.75,
+    "rho_int": 1.2407099820678533,
+    "rho_air_souffle": 1.1894655766388298,
+    "q_m_souff_cond": 0.12737193883174136
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 2.7,
+    "we": 0.0064,
+    "q_spec_souffle": 26.8,
+    "q_spec_repris": -26.8,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.0131
+   },
+   "expect": {
+    "T_air_souffle": 10.85,
+    "omega_air_souffle": 0.0064,
+    "q_m_spec_souffle": 0.009154332005921516,
+    "q_m_spec_repris": -0.008863446845069237,
+    "H_vent": 4.604628998978523
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -26.8,
+    "q_souffle_cond": 26.8,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 10.85,
+    "T_souf2": 10.85,
+    "rho_int": 1.1906122627704947,
+    "rho_air_souffle": 1.229686388855129,
+    "q_m_souff_cond": 0.009154332005921516
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 30.2,
+    "we": 0.0001,
+    "q_spec_souffle": 351.2,
+    "q_spec_repris": -351.2,
+    "theta_i_fin": 10.5,
+    "omega_i_fin": 0.0001
+   },
+   "expect": {
+    "T_air_souffle": 20.35,
+    "omega_air_souffle": 0.0001,
+    "q_m_spec_souffle": 0.11652082007951522,
+    "q_m_spec_repris": -0.12056925068897986,
+    "H_vent": 58.609972499996154
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -351.2,
+    "q_souffle_cond": 351.2,
+    "T_extr1": 10.5,
+    "T_extr2": 10.5,
+    "T_souf1": 20.35,
+    "T_souf2": 20.35,
+    "rho_int": 1.2359034808665361,
+    "rho_air_souffle": 1.1944047616351219,
+    "q_m_souff_cond": 0.11652082007951522
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -14.5,
+    "we": 0.0134,
+    "q_spec_souffle": 202.7,
+    "q_spec_repris": -202.7,
+    "theta_i_fin": 25.4,
+    "omega_i_fin": 0.0134
+   },
+   "expect": {
+    "T_air_souffle": 5.45,
+    "omega_air_souffle": 0.0134,
+    "q_m_spec_souffle": 0.07028788216975923,
+    "q_m_spec_repris": -0.06558867557027298,
+    "H_vent": 35.354804731388896
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -202.7,
+    "q_souffle_cond": 202.7,
+    "T_extr1": 25.4,
+    "T_extr2": 25.4,
+    "T_souf1": 5.45,
+    "T_souf2": 5.45,
+    "rho_int": 1.1648704097335114,
+    "rho_air_souffle": 1.248329431727347,
+    "q_m_souff_cond": 0.07028788216975923
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "we": 0.0093,
+    "q_spec_souffle": 0,
+    "q_spec_repris": -334.2,
+    "theta_i_fin": 6.3,
+    "omega_i_fin": 0.0114
+   },
+   "expect": {
+    "T_air_souffle": 12.65,
+    "omega_air_souffle": 0.0093,
+    "q_m_spec_souffle": 0,
+    "q_m_spec_repris": -0.11567043335799071,
+    "H_vent": 0
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -334.2,
+    "q_souffle_cond": 0,
+    "T_extr1": 6.3,
+    "T_extr2": 6.3,
+    "T_souf1": 12.65,
+    "T_souf2": 12.65,
+    "rho_int": 1.246001077464891,
+    "rho_air_souffle": 1.2198222119070277,
+    "q_m_souff_cond": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 13.6,
+    "we": 0.003,
+    "q_spec_souffle": 49.8,
+    "q_spec_repris": -49.8,
+    "theta_i_fin": 10.7,
+    "omega_i_fin": 0
+   },
+   "expect": {
+    "T_air_souffle": 12.15,
+    "omega_air_souffle": 0.003,
+    "q_m_spec_souffle": 0.016967825607763033,
+    "q_m_spec_repris": -0.01708565385971096,
+    "H_vent": 8.534816280704806
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -49.8,
+    "q_souffle_cond": 49.8,
+    "T_extr1": 10.7,
+    "T_extr2": 10.7,
+    "T_souf1": 12.15,
+    "T_souf2": 12.15,
+    "rho_int": 1.2351075079309128,
+    "rho_air_souffle": 1.2265898029708218,
+    "q_m_souff_cond": 0.016967825607763033
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 37.7,
+    "we": 0.01,
+    "q_spec_souffle": 222,
+    "q_spec_repris": -7.7,
+    "theta_i_fin": 16.4,
+    "omega_i_fin": 0.0155
+   },
+   "expect": {
+    "T_air_souffle": 27.05,
+    "omega_air_souffle": 0.01,
+    "q_m_spec_souffle": 0.07158249181877759,
+    "q_m_spec_repris": -0.0025658448014831917,
+    "H_vent": 36.00599338484512
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -7.7,
+    "q_souffle_cond": 222,
+    "T_extr1": 16.4,
+    "T_extr2": 16.4,
+    "T_souf1": 27.05,
+    "T_souf2": 27.05,
+    "rho_int": 1.199615751342791,
+    "rho_air_souffle": 1.1607971646288255,
+    "q_m_souff_cond": 0.07158249181877759
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 30.9,
+    "we": 0.0037,
+    "q_spec_souffle": 102.9,
+    "q_spec_repris": -102.9,
+    "theta_i_fin": 12.5,
+    "omega_i_fin": 0.0037
+   },
+   "expect": {
+    "T_air_souffle": 21.7,
+    "omega_air_souffle": 0.0037,
+    "q_m_spec_souffle": 0.033909524331656636,
+    "q_m_spec_repris": -0.035002230544795836,
+    "H_vent": 17.05649073882329
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -102.9,
+    "q_souffle_cond": 102.9,
+    "T_extr1": 12.5,
+    "T_extr2": 12.5,
+    "T_souf1": 21.7,
+    "T_souf2": 21.7,
+    "rho_int": 1.2245678324709914,
+    "rho_air_souffle": 1.1863390436731185,
+    "q_m_souff_cond": 0.033909524331656636
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32.1,
+    "we": 0.009,
+    "q_spec_souffle": 194.9,
+    "q_spec_repris": 0,
+    "theta_i_fin": 19,
+    "omega_i_fin": 0.009
+   },
+   "expect": {
+    "T_air_souffle": 25.55,
+    "omega_air_souffle": 0.009,
+    "q_m_spec_souffle": 0.06319760385613508,
+    "q_m_spec_repris": 0,
+    "H_vent": 31.788394739635947
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": 0,
+    "q_souffle_cond": 194.9,
+    "T_extr1": 19,
+    "T_extr2": 19,
+    "T_souf1": 25.55,
+    "T_souf2": 25.55,
+    "rho_int": 1.1935084495824495,
+    "rho_air_souffle": 1.1673236217654506,
+    "q_m_souff_cond": 0.06319760385613508
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.3,
+    "we": 0.0198,
+    "q_spec_souffle": 36.3,
+    "q_spec_repris": -264,
+    "theta_i_fin": 15.5,
+    "omega_i_fin": 0.0198
+   },
+   "expect": {
+    "T_air_souffle": 15.9,
+    "omega_air_souffle": 0.0198,
+    "q_m_spec_souffle": 0.012086740171243516,
+    "q_m_spec_repris": -0.088025441574848,
+    "H_vent": 6.079630306135488
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -264,
+    "q_souffle_cond": 36.3,
+    "T_extr1": 15.5,
+    "T_extr2": 15.5,
+    "T_souf1": 15.9,
+    "T_souf2": 15.9,
+    "rho_int": 1.2003469305661092,
+    "rho_air_souffle": 1.198684975660514,
+    "q_m_souff_cond": 0.012086740171243516
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 39.1,
+    "we": 0.0126,
+    "q_spec_souffle": 305.1,
+    "q_spec_repris": -305.1,
+    "theta_i_fin": 25.5,
+    "omega_i_fin": 0
+   },
+   "expect": {
+    "T_air_souffle": 32.3,
+    "omega_air_souffle": 0.0126,
+    "q_m_spec_souffle": 0.09653708647498048,
+    "q_m_spec_repris": -0.09948542713567839,
+    "H_vent": 48.55815449691518
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -305.1,
+    "q_souffle_cond": 305.1,
+    "T_extr1": 25.5,
+    "T_extr2": 25.5,
+    "T_souf1": 32.3,
+    "T_souf2": 32.3,
+    "rho_int": 1.1738693467336683,
+    "rho_air_souffle": 1.139080666371451,
+    "q_m_souff_cond": 0.09653708647498048
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.1,
+    "we": 0.0118,
+    "q_spec_souffle": 0,
+    "q_spec_repris": -41.3,
+    "theta_i_fin": 15.9,
+    "omega_i_fin": 0.0118
+   },
+   "expect": {
+    "T_air_souffle": 12,
+    "omega_air_souffle": 0.0118,
+    "q_m_spec_souffle": 0,
+    "q_m_spec_repris": -0.013816134982060623,
+    "H_vent": 0
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -41.3,
+    "q_souffle_cond": 0,
+    "T_extr1": 15.9,
+    "T_extr2": 15.9,
+    "T_souf1": 12,
+    "T_souf2": 12,
+    "rho_int": 1.204312008121507,
+    "rho_air_souffle": 1.2207920671800119,
+    "q_m_souff_cond": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 38.9,
+    "we": 0.0105,
+    "q_spec_souffle": 212.1,
+    "q_spec_repris": 0,
+    "theta_i_fin": 26.3,
+    "omega_i_fin": 0
+   },
+   "expect": {
+    "T_air_souffle": 32.6,
+    "omega_air_souffle": 0.0105,
+    "q_m_spec_souffle": 0.06712833060700142,
+    "q_m_spec_repris": 0,
+    "H_vent": 33.76555029532172
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": 0,
+    "q_souffle_cond": 212.1,
+    "T_extr1": 26.3,
+    "T_extr2": 26.3,
+    "T_souf1": 32.6,
+    "T_souf2": 32.6,
+    "rho_int": 1.170731707317073,
+    "rho_air_souffle": 1.1393776057765446,
+    "q_m_souff_cond": 0.06712833060700142
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.3,
+    "we": 0.0173,
+    "q_spec_souffle": 347.7,
+    "q_spec_repris": -347.7,
+    "theta_i_fin": 22.8,
+    "omega_i_fin": 0.0151
+   },
+   "expect": {
+    "T_air_souffle": 22.55,
+    "omega_air_souffle": 0.0173,
+    "q_m_spec_souffle": 0.11333263461211336,
+    "q_m_spec_repris": -0.11338263132245632,
+    "H_vent": 57.006315209893025
+   },
+   "intermediate": {
+    "Pvent_rep": 0,
+    "Pvent_souf": 0,
+    "q_rep_cond": -347.7,
+    "q_souffle_cond": 347.7,
+    "T_extr1": 22.8,
+    "T_extr2": 22.8,
+    "T_souf1": 22.55,
+    "T_souf2": 22.55,
+    "rho_int": 1.1739357859098152,
+    "rho_air_souffle": 1.173418132308335,
+    "q_m_souff_cond": 0.11333263461211336
+   }
+  }
+ ]
+}

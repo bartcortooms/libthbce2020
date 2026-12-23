@@ -6,12 +6,23 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 21 |
-| Contradictions | Two places in the text disagree | 105 |
-| Gaps | The text does not say what to do, or leaves something undefined | 103 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 43 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 24 |
+| Contradictions | Two places in the text disagree | 120 |
+| Gaps | The text does not say what to do, or leaves something undefined | 116 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 47 |
 
 ## Errors
+
+### Does air that goes from a group to the hall count in the sum of water?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `water-of-air-that-leaves` · The general line of Eq. 174, p. 159, against its other two lines and Eq. 173
+
+- `as-printed`: Yes. The general line has no condition, so this air counts as negative, with the humidity of the hall. If this group is the hall, with that of the group that takes the air.
+- `only-what-enters` **(chosen)**: No. Only air that enters brings water.
+
+In 2012: Eqs. 285 and 286, p. 195, are the same.
+
+Status: Settled by the other lines. No official correction known.
 
 ### Does the division by 1000 give the electricity in Wh?
 
@@ -35,6 +46,30 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
 
 Status: Units and algebra.
+
+### What is the temperature of the extracted air before the fan?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `temperature-of-the-extracted-air` · Eq. 376, p. 324, with Table 55, p. 322
+
+- `as-printed`: Eq. 376 repeats Eq. 375, the power of the supply fan. Nothing then defines Textr1, so Eq. 377 cannot be calculated.
+- `air-of-the-group` **(chosen)**: That of the air in the group at the end of the previous hour, θi,fin.
+
+In 2012: Eq. 515, p. 367, under the same sentence, prints Textr1 = θi,fin of the group.
+
+Status: Read in the sheet and in the previous official text. No official correction known.
+
+### Which flow does Eq. 382 take?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `flow-in-H_vent` · Eq. 382, p. 325, with Table 55, pp. 322–323, and Eqs. 655 and 672, pp. 408 and 410
+
+- `as-printed`: The volume flow in m³/h. Times J/(kg·K) this does not give W/K, the unit in Table 55. Not calculated here, because a formula with the wrong unit cannot be written in this format. The result would be about 3,000 times too high.
+- `mass-flow` **(chosen)**: The mass flow of the supplied air in kg/s.
+- `mass-flow-extracted`: The mass flow of the extracted air in kg/s.
+- `volume-with-0.34`: The volume flow, with the 0.34 of Eqs. 377 and 379 in the place of Cpa.
+
+In 2012: Eq. 521, p. 368, is the same. The table on p. 365 does not have the mass flow.
+
+Status: No official answer known. It does not touch the Bbio, because H_vent is only reported.
 
 ### How much sunlight reaches the light walls?
 
@@ -287,6 +322,50 @@ In 2012: The method has the same comfort limits (Eq. 50, p. 75) and no such peri
 
 Status: The text prints the number. No official answer known.
 
+### Is the temperature of air from the hall or another group that of this hour or of the previous one?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `temperature-from-another-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131
+
+- `this-hour` **(chosen)**: That of this hour. The groups are calculated in the order of p. 134.
+- `previous-hour`: That at the end of the previous hour. No formula changes. The caller then gives the old value, and the order of the groups no longer matters.
+
+In 2012: Pages 147 and 148 have the same steps. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
+
+Status: No official answer known.
+
+### At which temperature does air enter that comes through inlets behind a buffer space?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `air-from-a-buffer-space` · §5.6.3.8, p. 159, against Table 52, p. 307, and p. 142, with the remark on p. 315
+
+- `outdoor-temperature`: At that of outdoors, like all air through the envelope.
+- `buffer-temperature` **(chosen)**: At that of the buffer space, with the outdoor humidity. Inlets on the outdoors get the outdoor temperature as theta_o.
+
+In 2012: Table 54, p. 352, the remark on p. 358 and the list on p. 194 have the same conflict.
+
+Status: No official answer known. The previous official text has the same conflict.
+
+### Does the air that a system blows into a real hall count?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `supplied-air-of-a-hall` · The line of Eq. 173 for the hall, p. 159, against the list above it and Eq. 174, p. 160
+
+- `counted` **(chosen)**: Yes, like in any other group.
+- `left-out`: No. Leave the entry out for a hall.
+
+In 2012: Page 194 and Eqs. 285 and 286, p. 195, have the same difference.
+
+Status: Settled by the rest of the page. No official correction known.
+
+### Are the flows turned into dry air before they enter the balances?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `dry-or-moist-air` · §5.6.1, p. 136, against Eq. 173, p. 159, with the densities of p. 142
+
+- `as-they-come` **(chosen)**: No. They are used as zone-air-balance and the ventilation give them.
+- `divided`: Yes. Each is divided by 1 + omega, because those components multiply by the density of moist air. The flow through windows stays as it is, because the density of Eq. 255 (p. 271) has no water in it. This is not exact when fresh air by windows is the larger term of Eq. 256, because Eq. 162 takes that one with moist air.
+
+In 2012: Page 172 calls the flows dry air, p. 178 has the same densities, and Eq. 285 on p. 195 no conversion.
+
+Status: No official answer known. The previous official text prints the same.
+
 ### In which unit does the module enter, and in which does the flow come out?
 
 [Air flow through one air inlet](components/air-inlets.yaml), `unit-of-the-module` · Above Eq. 141, p. 147, and Table 21, p. 137, against the remark on p. 136
@@ -339,6 +418,107 @@ Status: No official answer known for 2020. The previous official text has the ch
 - `type-1`: Pages 220 and 471 give type 1 to the windows of ordinary rooms. Read with the formulas of p. 483, their light would count as that of roof windows spread evenly over a large hall. The input names keep their 2 here.
 
 In 2012: The light has no types there (Table 74, p. 482). It does not help.
+
+Status: No official answer known.
+
+### Does the flow change between occupied and empty hours?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `constant-flow` · §6.1.3, p. 324, against pp. 334 to 336
+
+- `flow-of-the-hour` **(chosen)**: It may. The caller gives the flow of this hour.
+- `one-flow`: No. The same flow holds in every hour. Not calculated here, because the flows are inputs.
+
+In 2012: Page 367 has the same sentence, and Eqs. 543 and 544, p. 377, the same weighted mean for homes.
+
+Status: The words of sheet 6.2 for other uses. No effect on homes with the weekly mean.
+
+### Which formulas give the flow of a home in the Bbio?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `formulas-for-homes` · §6.2.3.1.3, p. 335, against §6.2.3.2.1 on the same page
+
+- `weekly-mean` **(chosen)**: Eq. 403, with the high and normal flows of Eqs. 387 to 390. The flow is the same in every hour.
+- `as-other-uses`: Eqs. 400 to 402, the section that p. 335 names first. The high flow holds in occupied hours and the normal flow in empty ones.
+
+In 2012: Page 375 sends homes to §8.2.3.1.1.2, the section with their highest and lowest flows, and p. 376 to the weekly mean of Eqs. 543 and 544.
+
+Status: Read in the sheet and in the previous official text. No official correction known.
+
+### Does the high flow of a home run in hours of its own, or is it spread over the week?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `weekly-mean-or-hour-by-hour` · Eq. 403, p. 336, against Eqs. 404 and 405, p. 337
+
+- `spread` **(chosen)**: It is spread. Eq. 403 counts it for 14 of the 168 hours, and every hour has the same flow.
+- `hour-by-hour`: An indicator of the hour, CTRL_vent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator. The nearest thing is Table 67, p. 425, for hybrid ventilation, with 11 to 12 h and 18 to 19 h in houses, 11 to 13 h and 18 to 20 h in flats.
+
+In 2012: Page 377 has the mean of Eqs. 543 and 544 with the same note, and no hourly formula. Table 68, p. 453, has the same hours for hybrid ventilation.
+
+Status: Read in the sheet and in the previous official text. No official answer known.
+
+### Does the Bbio count 14 hours at the high flow in every home?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `hours-at-the-high-flow` · The second Table 57, p. 336, and notes 1 and 3, p. 337
+
+- `always-14` **(chosen)**: Yes.
+- `hours-added`: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Not calculated here.
+- `as-installed`: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Not calculated here.
+
+In 2012: Page 377 has both notes, and its table has no line for the Bbio.
+
+Status: The words of the page. No official answer known.
+
+### Does a home with humidity-controlled ventilation get other flows in the Bbio?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `humidity-controlled-ventilation` · The formula without a number on p. 332 and note 4, p. 337, against p. 331
+
+- `same-as-any-home` **(chosen)**: No. It gets the flows that hygiene rules ask for.
+- `from-the-assessment`: Yes. Its normal flow follows from the mean flow in the technical assessment of the product. Not calculated here. The caller can give that normal flow.
+
+In 2012: Page 377 has a note like note 4, and p. 373 says that flows in the Bbio are hygiene flows.
+
+Status: No official answer known.
+
+### Does the Bbio system use the formulas for ventilation with both a supply and an extract fan?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `formulas-for-two-fans` · §§6.2.3.1.3 and 6.2.3.2.1, pp. 333 and 335, against pp. 333, 337 and 338
+
+- `formulas-for-other-systems` **(chosen)**: No. It uses the sections that p. 335 names, whose title is about systems other than these.
+- `formulas-for-two-fans`: Yes, Eqs. 391 to 398 and 406 to 411. Not calculated here, because they need flows that the Bbio does not define. The excess would then follow §6.2.3.3.2, p. 338, which names no value for the Bbio.
+
+In 2012: The best evidence. The title on p. 373 leaves out only air handling units with a variable flow, so a constant system with two fans belonged to that section, and the reference for the Bbio (pp. 375 and 376) fitted. The title has changed since, and the reference has stayed.
+
+Status: The words of the page, and the previous official text.
+
+### Do the flows of the Bbio depend on the ventilation that will be installed?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `system-of-the-building` · §6.1.3, p. 324, and §§6.2.3.1.3 and 6.2.3.2.1, p. 335, against pp. 332, 336, 337 and 338
+
+- `conventional` **(chosen)**: No. Every building gets the flows and the system of the Bbio, also one with natural ventilation or with fresh air by opening windows.
+- `installed`: Yes, for those two. Not calculated here. Natural ventilation then has no flows to give (note 2, p. 332), and airing by windows has an excess of its own (p. 338).
+
+In 2012: Page 367 names the same single system.
+
+Status: The words of p. 324.
+
+### Does the flow in a building that is not a home change with occupancy?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `constant-or-by-occupancy` · §6.1.3, p. 324, against §6.2.3, p. 331, and Eqs. 399 to 408, p. 334
+
+- `two-flows` **(chosen)**: Yes. One flow in occupied hours and another in empty ones.
+- `one-flow`: No. The flow of occupied hours holds all the time.
+
+In 2012: Page 367 has the word constant, and p. 373 the two flows.
+
+Status: Settled by p. 334, which is the more specific.
+
+### Which flow belongs to an hour whose indicator lies between 0 and 1?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `partly-occupied` · p. 331 and Table 56, p. 327, with the schedules of the uses
+
+- `occupied-above-zero` **(chosen)**: The full flow of occupied hours.
+- `only-one-is-occupied`: The flow of empty hours, unless the indicator is exactly 1.
+- `weighted`: A mean of the two flows, weighted with the indicator.
+
+In 2012: Page 373 also has only true and false.
 
 Status: No official answer known.
 
@@ -506,6 +686,29 @@ Status: The official workbook settles it.
 In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
 
 Status: No official answer known.
+
+### Which temperature of a group does its air bring to the hall?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `temperature-of-the-giving-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131, with Eq. (1), p. 158, and p. 133
+
+- `end-of-this-hour` **(chosen)**: That at the end of this hour.
+- `mean-of-this-hour`: The mean over this hour. No formula changes. The caller then gives theta_i_mean of group-heat-balance.
+- `end-of-the-previous-hour`: That at the end of the previous hour. No formula changes. The caller then gives theta_i_fin of zone-air-balance.
+
+In 2012: Page 147 has the same steps, and p. 146 the same sentence and equation. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
+
+Status: No official answer known.
+
+### Do the groups that take air get the mixture of this hour or that of the previous one?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mixed-now-or-an-hour-before` · Eq. (1), p. 158, and steps 1 to 3 on p. 134, against Eq. 174, p. 159
+
+- `this-hour` **(chosen)**: That of this hour, made of the flows of this hour.
+- `previous-hour`: That of the previous hour. No formula changes. The caller keeps the two results for one hour before using them.
+
+In 2012: The steps are on pp. 147–148, Eq. 169 is on p. 146 and Eq. 286 with the mark prev on p. 195.
+
+Status: Read in another sheet of the same text (5.5). No official answer known.
 
 ### What is the legal time when the sum passes 24?
 
@@ -1419,6 +1622,29 @@ In 2012: The method has no such period.
 
 Status: A convention for the two numbers. No official answer known.
 
+### Does the air through open windows belong in the list?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `air-through-open-windows` · §5.6.3.8 and Eq. 173, p. 159, with pp. 255 and 271
+
+- `a-flow-of-its-own` **(chosen)**: Yes, as outdoor air. See also the reading airing-by-windows.
+- `not-counted`: No. Only the flows of Eq. 173 count. Leave the entry out.
+- `heat-only`: Only in the balance of heat, not in that of water. Not calculated here, because both balances take the same list.
+
+In 2012: Page 194 names the same three sources.
+
+Status: Read in another sheet of the same text (5.13).
+
+### What if no air at all enters the group in an hour?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `no-air-enters` · Eq. 173, p. 159, with Eqs. 335 and 336, p. 315, and Eq. 831, p. 547
+
+- `sums-of-zero` **(chosen)**: Both sums are 0. The next components decide what that means.
+- `refuse`: Refuse the hour. Not calculated here, because a group without air is possible.
+
+In 2012: Eq. 285, p. 195, is the same.
+
+Status: Algebra.
+
 ### How is a fixed inlet described?
 
 [Air flow through one air inlet](components/air-inlets.yaml), `fixed-inlet` · Under Eq. 141, p. 147, and Eq. 144, p. 148
@@ -1496,6 +1722,106 @@ Status: No official answer known.
 In 2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### When one system serves several groups, which extracted air warms the supplied air of a group?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
+
+- `own-group` **(chosen)**: The air of that group. In effect every group has its own exchanger.
+- `mixed`: The air of all groups, mixed in proportion to their flows. All groups then get the same supplied air. Not calculated here, because it needs the other groups.
+
+In 2012: Eqs. 516 and 517, pp. 367–368, have the same indexes.
+
+Status: No official answer known.
+
+### What does the fan do to the temperature when no air passes?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `no-air` · Eqs. 377 and 379, pp. 324–325
+
+- `as-printed`: 0/0, which has no value.
+- `nothing` **(chosen)**: Nothing.
+
+In 2012: Eqs. 516 and 518, pp. 367–368, are the same.
+
+Status: Algebra.
+
+### Does the exchanger warm the supplied air when less air is drawn out of the group than is blown in?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `exchanger-without-extracted-air` · Eq. 378, p. 325
+
+- `always-half` **(chosen)**: Yes. The efficiency stays 0.5, and the exchanger works with the air of the group itself.
+- `only-with-extracted-air`: Without extracted air it does nothing.
+
+In 2012: Eq. 517, p. 368, is the same.
+
+Status: The formula as printed. No official answer known.
+
+### Does the exchanger also work when recovery warms a house that is already too warm?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `recovery-all-year` · §6.1.3, pp. 324–325, with Table 55, p. 322
+
+- `all-year` **(chosen)**: Yes, in every hour.
+- `bypass`: No. Air passes by it when that cools the group better.
+
+In 2012: The sheet on pp. 365–368 has none either.
+
+Status: Inferred. No official answer known.
+
+### What are the normal and the high flow of a home?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `flows-of-a-home` · §6.2.3, p. 331, and Table 56, pp. 327–328
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for four values, for air drawn out and air blown in.
+- `supply-equals-extraction`: The component asks for the same four values, but blows in as much as it draws out.
+
+In 2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
+
+Status: No answer in this text. The values lie outside it.
+
+### How is the flow of a home shared between its groups, or that of a system between several homes?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `part-of-each-group` · The first paragraph of chapter 6, p. 321, with §6.2.3, pp. 331–332
+
+- `by-rooms` **(chosen)**: Each group gets the flows of its own rooms.
+- `by-area`: Each group gets a part by its floor area. No formula changes. The caller then gives that part.
+
+In 2012: Page 373 also defines the flows for the group, and adds them up in the same way.
+
+Status: No official answer known.
+
+### Does a group that is not a home get the full flow both blown in and drawn out?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `both-directions` · Eqs. 399 to 408, p. 334, with sheet 6.1, p. 324
+
+- `both` **(chosen)**: Yes. As much air is blown in as is drawn out, in every group.
+- `every-mouth`: Yes, and every mouth gets it. A group with two extraction mouths then loses twice as much air. Not calculated here, because the mouths are not an input.
+- `one-of-the-two`: No. Isouf makes a group one with extraction or one with supply. Not calculated here, because nothing says which groups get which.
+
+In 2012: Pages 373 and 375 leave both flows to the user.
+
+Status: No official answer known.
+
+### To what does the lowest flow of 60 m³/h belong?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `floor-of-60` · Eqs. 405 and 408, p. 334
+
+- `group` **(chosen)**: To each group. A zone of three groups then moves at least 180 m³/h in empty hours.
+- `zone`: To the zone or the system, shared among its groups. Not calculated here, because it needs the other groups.
+
+In 2012: The sheet has no such floor on pp. 373 to 378.
+
+Status: The formula as printed. No official answer known.
+
+### Can a group get more air when it is empty than when it is occupied?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `more-air-without-people` · Eqs. 399 to 408 and Table 56-1, pp. 334–335
+
+- `as-printed` **(chosen)**: Yes. This happens in a small group, for offices below 15 m², and in every group of the night part of hotels with 3 to 5 stars.
+- `never-more`: No. The flow of occupied hours is the limit.
+
+In 2012: The sheet has no such table on pp. 373 to 378.
+
+Status: The formula as printed. No official answer known.
 
 ### Is a mass flow that of dry air or of moist air?
 
@@ -1698,6 +2024,28 @@ Status: No official answer known.
 In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
 
 Status: No official answer known.
+
+### Is the temperature of the mixture the mean by mass?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mean-by-mass` · Eq. (1), p. 158
+
+- `as-printed` **(chosen)**: Yes.
+- `by-heat`: No. The mixture keeps the heat of its parts, and moist air holds a little more.
+
+In 2012: Eq. 169, p. 146, is the same.
+
+Status: The formula as printed.
+
+### What is the air of the hall when no group gives any?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `no-air-to-the-hall` · Eq. (1), p. 158
+
+- `no-value` **(chosen)**: It has none. Do not run this component in that hour.
+- `previous-value`: It keeps that of the previous hour. Not calculated here.
+
+In 2012: Eq. 169, p. 146, is the same.
+
+Status: Algebra.
 
 ### Does the offset come from the calendar of p. 56 or from the weather file?
 
@@ -2552,6 +2900,28 @@ In 2012: The method has no such period.
 
 Status: The text itself, read as a whole.
 
+### Is the humidity of air from the hall or another group that of this hour or of the previous one?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `humidity-from-another-group` · The lists of §5.6.3.8, p. 159, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour. For an imaginary hall, the mixture of such values with the flows of this hour. See the reading mixed-now-or-an-hour-before of imaginary-hall.
+- `this-hour`: That at the end of this hour. No formula changes. The caller then gives the new value.
+
+In 2012: Table 22, p. 173, the lists on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
+
+Status: Settled by Table 21, Eq. 174 and p. 548.
+
+### If a group gets its fresh air by opening windows, is that air both supplied air and air through windows?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `airing-by-windows` · Eqs. 162 and 164, p. 156, and the lists of p. 159, with Eq. 256, p. 271
+
+- `once` **(chosen)**: No. It is already in the flow through the windows, which is the larger of the two needs. Leave the entry of the system out.
+- `twice`: Yes. Add q_m_spec_souffle of that system as well. No formula changes. The caller then gives both entries.
+
+In 2012: Page 319 says the same as p. 271, and Eq. 276, p. 192, is Eq. 164.
+
+Status: Settled by p. 271.
+
 ### Is the hyphen in front of the unnumbered formula a minus sign?
 
 [Air flow through one air inlet](components/air-inlets.yaml), `hyphen-before-the-upper-piece` · Above Eq. 143, p. 148
@@ -2562,6 +2932,17 @@ Status: The text itself, read as a whole.
 In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, with its number in the margin. The curve (Figure 14, p. 182) is positive there too.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Does the lowest flow of 60 m³/h also hold for a use whose Param_inoccupation is 0?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `floor-where-the-table-has-0` · Eqs. 405 and 408 and Table 56-1, pp. 334–335
+
+- `still-60` **(chosen)**: Yes.
+- `no-ventilation`: No. A 0 means that ventilation stops in empty hours.
+
+In 2012: The sheet has no such floor on pp. 373 to 378.
+
+Status: The formula as printed.
 
 ### Which area does Eq. 317 multiply?
 
@@ -2605,6 +2986,17 @@ Status: No official answer known for 2020. The previous official text uses θei 
 In 2012: Page 41 prints the same correction, and p. 942 the same description.
 
 Status: The text itself, read as a whole.
+
+### Is the humidity of a group that gives air that of this hour or of the previous one?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `humidity-of-the-giving-group` · Eq. (1), p. 158, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour.
+- `this-hour`: That at the end of this hour. No formula changes. The caller then gives the new value of each group that gives air.
+
+In 2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
+
+Status: Settled by Table 21, Eq. 174 and p. 548.
 
 ### Does the weekday change at midnight in legal time or in UTC?
 

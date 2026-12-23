@@ -1,0 +1,4956 @@
+{
+ "component": "air-entering-a-group",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-one-group-imaginary-hall-A",
+   "why": "one group that is not a circulation group; unbalanced ventilation; imaginary hall gets no air (0/0)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 4.2,
+    "we": 0.0041,
+    "origin": [
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.0235,
+     0.005
+    ],
+    "theta_o": [
+     0,
+     17.1
+    ],
+    "omega_o": [
+     0,
+     0.0053
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0235,
+     0.005
+    ],
+    "theta_a": [
+     4.2,
+     17.1
+    ],
+    "omega_a": [
+     0.0041,
+     0.0053
+    ],
+    "sum_Qma": 0.0285,
+    "sum_omega_Qma": 0.00012285
+   }
+  },
+  {
+   "id": "reader-one-group-real-hall-H",
+   "why": "the only group is the circulation group",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 4.2,
+    "we": 0.0041,
+    "origin": [
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.0235,
+     0.005
+    ],
+    "theta_o": [
+     0,
+     17.1
+    ],
+    "omega_o": [
+     0,
+     0.0053
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0235,
+     0.005
+    ],
+    "theta_a": [
+     4.2,
+     17.1
+    ],
+    "omega_a": [
+     0.0041,
+     0.0053
+    ],
+    "sum_Qma": 0.0285,
+    "sum_omega_Qma": 0.00012285
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall-A",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.019,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.019,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     3.1,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": 0.0001165
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall-B",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.01075,
+     0.003,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0047,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01075,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     3.1,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.0047,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.01375,
+    "sum_omega_Qma": 5.6025e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall-C",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.00225,
+     0.031
+    ],
+    "theta_o": [
+     0,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.00225,
+     0.031
+    ],
+    "theta_a": [
+     3.1,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.03325,
+    "sum_omega_Qma": 0.000227175
+   }
+  },
+  {
+   "id": "reader-two-givers-two-takers-imaginary-hall-A",
+   "why": "A and B feed C and D",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.019,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.019,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0037,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": 0.0001127
+   }
+  },
+  {
+   "id": "reader-two-givers-two-takers-imaginary-hall-B",
+   "why": "A and B feed C and D",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.01075,
+     0.003,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0047,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01075,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0037,
+     0.0047,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.01375,
+    "sum_omega_Qma": 5.3875e-05
+   }
+  },
+  {
+   "id": "reader-two-givers-two-takers-imaginary-hall-C",
+   "why": "A and B feed C and D",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.00225,
+     0.027
+    ],
+    "theta_o": [
+     0,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.00225,
+     0.027
+    ],
+    "theta_a": [
+     2.4,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0037,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.02925,
+    "sum_omega_Qma": 0.00019854435483871
+   }
+  },
+  {
+   "id": "reader-two-givers-two-takers-imaginary-hall-D",
+   "why": "A and B feed C and D",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.0045,
+     0.004
+    ],
+    "theta_o": [
+     0,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0045,
+     0.004
+    ],
+    "theta_a": [
+     2.4,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0037,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.0085,
+    "sum_omega_Qma": 4.48306451612903e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall-A",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.019,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     16.4,
+     18.2,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0051,
+     0.0059,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.019,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     16.4,
+     18.2,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0051,
+     0.0059,
+     0.0069
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": 0.0001127
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall-B",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.01075,
+     0.003,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     15.2,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0047,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01075,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     15.2,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0047,
+     0.0069
+    ],
+    "sum_Qma": 0.01375,
+    "sum_omega_Qma": 5.3875e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall-C",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.00225,
+     0.034
+    ],
+    "theta_o": [
+     0,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.00225,
+     0.034
+    ],
+    "theta_a": [
+     2.4,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0069
+    ],
+    "sum_Qma": 0.03625,
+    "sum_omega_Qma": 0.000242925
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall-D",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.0045,
+     0.004
+    ],
+    "theta_o": [
+     0,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0045,
+     0.004
+    ],
+    "theta_a": [
+     2.4,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0069
+    ],
+    "sum_Qma": 0.0085,
+    "sum_omega_Qma": 4.425e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall-H",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "group",
+     "group"
+    ],
+    "q_m": [
+     0.0045,
+     0.004,
+     0.0015,
+     -0.021,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     16.9,
+     17.7,
+     20.6,
+     18.9
+    ],
+    "omega_o": [
+     0,
+     0.0052,
+     0.0056,
+     0.0074,
+     0.0063
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0045,
+     0.004,
+     0.0015,
+     0.021,
+     0.01
+    ],
+    "theta_a": [
+     2.4,
+     16.9,
+     17.7,
+     20.6,
+     18.9
+    ],
+    "omega_a": [
+     0.0037,
+     0.0052,
+     0.0056,
+     0.0074,
+     0.0063
+    ],
+    "sum_Qma": 0.041,
+    "sum_omega_Qma": 0.00026425
+   }
+  },
+  {
+   "id": "reader-group-that-air-only-leaves-A",
+   "why": "every envelope flow and extraction of W is outward; all its entering air comes from A through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -1.3,
+    "we": 0.0029,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.02525,
+     0.003,
+     -0.02725
+    ],
+    "theta_o": [
+     0,
+     16.0,
+     19.8
+    ],
+    "omega_o": [
+     0,
+     0.0044,
+     0.0061
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.02525,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     -1.3,
+     16.0,
+     19.8
+    ],
+    "omega_a": [
+     0.0029,
+     0.0044,
+     0.0061
+    ],
+    "sum_Qma": 0.02825,
+    "sum_omega_Qma": 8.6425e-05
+   }
+  },
+  {
+   "id": "reader-group-that-air-only-leaves-W",
+   "why": "every envelope flow and extraction of W is outward; all its entering air comes from A through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -1.3,
+    "we": 0.0029,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.0,
+     0.02725
+    ],
+    "theta_o": [
+     0,
+     19.8
+    ],
+    "omega_o": [
+     0,
+     0.0061
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0,
+     0.02725
+    ],
+    "theta_a": [
+     -1.3,
+     19.8
+    ],
+    "omega_a": [
+     0.0029,
+     0.0061
+    ],
+    "sum_Qma": 0.02725,
+    "sum_omega_Qma": 0.000166225
+   }
+  },
+  {
+   "id": "reader-balanced-in-every-group-A",
+   "why": "blown in = extracted in each group and envelope flows cancel; no exchange",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.5,
+    "we": 0.0048,
+    "origin": [
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.005,
+     0.012
+    ],
+    "theta_o": [
+     0,
+     17.9
+    ],
+    "omega_o": [
+     0,
+     0.0048
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.005,
+     0.012
+    ],
+    "theta_a": [
+     6.5,
+     17.9
+    ],
+    "omega_a": [
+     0.0048,
+     0.0048
+    ],
+    "sum_Qma": 0.017,
+    "sum_omega_Qma": 8.16e-05
+   }
+  },
+  {
+   "id": "reader-balanced-in-every-group-B",
+   "why": "blown in = extracted in each group and envelope flows cancel; no exchange",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.5,
+    "we": 0.0048,
+    "origin": [
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.0025,
+     0.007
+    ],
+    "theta_o": [
+     0,
+     17.2
+    ],
+    "omega_o": [
+     0,
+     0.0048
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0025,
+     0.007
+    ],
+    "theta_a": [
+     6.5,
+     17.2
+    ],
+    "omega_a": [
+     0.0048,
+     0.0048
+    ],
+    "sum_Qma": 0.0095,
+    "sum_omega_Qma": 4.56e-05
+   }
+  },
+  {
+   "id": "reader-balanced-in-the-zone-only-A",
+   "why": "blown in = extracted for the zone, not for each group",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.5,
+    "we": 0.0048,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.005,
+     0.012,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     17.9,
+     20.1
+    ],
+    "omega_o": [
+     0,
+     0.0048,
+     0.007
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.005,
+     0.012,
+     0.0
+    ],
+    "theta_a": [
+     6.5,
+     17.9,
+     20.1
+    ],
+    "omega_a": [
+     0.0048,
+     0.0048,
+     0.007
+    ],
+    "sum_Qma": 0.017,
+    "sum_omega_Qma": 8.16e-05
+   }
+  },
+  {
+   "id": "reader-balanced-in-the-zone-only-B",
+   "why": "blown in = extracted for the zone, not for each group",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 6.5,
+    "we": 0.0048,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.0025,
+     0.007,
+     0.01
+    ],
+    "theta_o": [
+     0,
+     17.2,
+     20.1
+    ],
+    "omega_o": [
+     0,
+     0.0048,
+     0.007
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0025,
+     0.007,
+     0.01
+    ],
+    "theta_a": [
+     6.5,
+     17.2,
+     20.1
+    ],
+    "omega_a": [
+     0.0048,
+     0.0048,
+     0.007
+    ],
+    "sum_Qma": 0.0195,
+    "sum_omega_Qma": 0.0001156
+   }
+  },
+  {
+   "id": "reader-no-flow-imaginary-hall-A",
+   "why": "nothing moves; Eq. (1) is 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.7,
+    "we": 0.0044,
+    "origin": [
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.0,
+     0.0
+    ],
+    "theta_o": [
+     0,
+     17.9
+    ],
+    "omega_o": [
+     0,
+     0.0048
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0,
+     0.0
+    ],
+    "theta_a": [
+     5.7,
+     17.9
+    ],
+    "omega_a": [
+     0.0044,
+     0.0048
+    ],
+    "sum_Qma": 0.0,
+    "sum_omega_Qma": 0
+   }
+  },
+  {
+   "id": "reader-no-flow-imaginary-hall-B",
+   "why": "nothing moves; Eq. (1) is 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.7,
+    "we": 0.0044,
+    "origin": [
+     "leaks"
+    ],
+    "q_m": [
+     0.0
+    ],
+    "theta_o": [
+     0
+    ],
+    "omega_o": [
+     0
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0
+    ],
+    "theta_a": [
+     5.7
+    ],
+    "omega_a": [
+     0.0044
+    ],
+    "sum_Qma": 0.0,
+    "sum_omega_Qma": 0
+   }
+  },
+  {
+   "id": "reader-no-flow-real-hall-A",
+   "why": "nothing moves; the real hall keeps its own state",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.7,
+    "we": 0.0044,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "theta_o": [
+     0,
+     17.9,
+     16.8
+    ],
+    "omega_o": [
+     0,
+     0.0048,
+     0.0059
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "theta_a": [
+     5.7,
+     17.9,
+     16.8
+    ],
+    "omega_a": [
+     0.0044,
+     0.0048,
+     0.0059
+    ],
+    "sum_Qma": 0.0,
+    "sum_omega_Qma": 0
+   }
+  },
+  {
+   "id": "reader-no-flow-real-hall-B",
+   "why": "nothing moves; the real hall keeps its own state",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.7,
+    "we": 0.0044,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.0,
+     0.0
+    ],
+    "theta_o": [
+     0,
+     16.8
+    ],
+    "omega_o": [
+     0,
+     0.0059
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0,
+     0.0
+    ],
+    "theta_a": [
+     5.7,
+     16.8
+    ],
+    "omega_a": [
+     0.0044,
+     0.0059
+    ],
+    "sum_Qma": 0.0,
+    "sum_omega_Qma": 0
+   }
+  },
+  {
+   "id": "reader-no-flow-real-hall-H",
+   "why": "nothing moves; the real hall keeps its own state",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.7,
+    "we": 0.0044,
+    "origin": [
+     "leaks"
+    ],
+    "q_m": [
+     0.0
+    ],
+    "theta_o": [
+     0
+    ],
+    "omega_o": [
+     0
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0
+    ],
+    "theta_a": [
+     5.7
+    ],
+    "omega_a": [
+     0.0044
+    ],
+    "sum_Qma": 0.0,
+    "sum_omega_Qma": 0
+   }
+  },
+  {
+   "id": "reader-summer-hall-only-gives-out-A",
+   "why": "cooled A feeds a real hall that has no outdoor or blown-in air of its own, B takes from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 33.5,
+    "we": 0.0126,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.012,
+     0.02,
+     -0.0265
+    ],
+    "theta_o": [
+     0,
+     14.5,
+     28.8
+    ],
+    "omega_o": [
+     0,
+     0.0092,
+     0.0122
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.012,
+     0.02,
+     0.0
+    ],
+    "theta_a": [
+     33.5,
+     14.5,
+     28.8
+    ],
+    "omega_a": [
+     0.0126,
+     0.0092,
+     0.0122
+    ],
+    "sum_Qma": 0.032,
+    "sum_omega_Qma": 0.0003352
+   }
+  },
+  {
+   "id": "reader-summer-hall-only-gives-out-B",
+   "why": "cooled A feeds a real hall that has no outdoor or blown-in air of its own, B takes from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 33.5,
+    "we": 0.0126,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.003,
+     0.0075
+    ],
+    "theta_o": [
+     0,
+     28.8
+    ],
+    "omega_o": [
+     0,
+     0.0122
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.003,
+     0.0075
+    ],
+    "theta_a": [
+     33.5,
+     28.8
+    ],
+    "omega_a": [
+     0.0126,
+     0.0122
+    ],
+    "sum_Qma": 0.0105,
+    "sum_omega_Qma": 0.0001293
+   }
+  },
+  {
+   "id": "reader-summer-hall-only-gives-out-H",
+   "why": "cooled A feeds a real hall that has no outdoor or blown-in air of its own, B takes from it",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 33.5,
+    "we": 0.0126,
+    "origin": [
+     "leaks",
+     "group"
+    ],
+    "q_m": [
+     0.0,
+     -0.0265
+    ],
+    "theta_o": [
+     0,
+     26.2
+    ],
+    "omega_o": [
+     0,
+     0.0111
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0,
+     0.0265
+    ],
+    "theta_a": [
+     33.5,
+     26.2
+    ],
+    "omega_a": [
+     0.0126,
+     0.0111
+    ],
+    "sum_Qma": 0.0265,
+    "sum_omega_Qma": 0.00029415
+   }
+  },
+  {
+   "id": "reader-inlets-through-buffer-space--inlet_T-AN-A",
+   "why": "A has I_climatique = vrai, T_AN = 9.6; Eq. 134 uses T_AN, 5.6.3.8 says T_ext",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "inlets",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.004,
+     0.015,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     9.6,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.004,
+     0.015,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     3.1,
+     9.6,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.0039,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": 0.0001165
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall--cond174-no-A",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.019,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.019,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     3.1,
+     16.4,
+     18.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.0051,
+     0.0059,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": -3.14483870967742e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall--cond174-no-B",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.01075,
+     0.003,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.0047,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01075,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     3.1,
+     15.2,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.0047,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.01375,
+    "sum_omega_Qma": -1.44266129032258e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-imaginary-hall--cond174-no-C",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0039,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.00225,
+     0.031
+    ],
+    "theta_o": [
+     0,
+     20.0516129032258
+    ],
+    "omega_o": [
+     0,
+     0.00704516129032258
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.00225,
+     0.031
+    ],
+    "theta_a": [
+     3.1,
+     20.0516129032258
+    ],
+    "omega_a": [
+     0.0039,
+     0.00704516129032258
+    ],
+    "sum_Qma": 0.03325,
+    "sum_omega_Qma": 0.000227175
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall--cond174-no-A",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.019,
+     0.006,
+     0.002,
+     -0.021
+    ],
+    "theta_o": [
+     0,
+     16.4,
+     18.2,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0051,
+     0.0059,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.019,
+     0.006,
+     0.002,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     16.4,
+     18.2,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0051,
+     0.0059,
+     0.0069
+    ],
+    "sum_Qma": 0.027,
+    "sum_omega_Qma": -3.22e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall--cond174-no-B",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.01075,
+     0.003,
+     -0.01
+    ],
+    "theta_o": [
+     0,
+     15.2,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0047,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01075,
+     0.003,
+     0.0
+    ],
+    "theta_a": [
+     2.4,
+     15.2,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0047,
+     0.0069
+    ],
+    "sum_Qma": 0.01375,
+    "sum_omega_Qma": -1.5125e-05
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall--cond174-no-C",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.00225,
+     0.034
+    ],
+    "theta_o": [
+     0,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.00225,
+     0.034
+    ],
+    "theta_a": [
+     2.4,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0069
+    ],
+    "sum_Qma": 0.03625,
+    "sum_omega_Qma": 0.000242925
+   }
+  },
+  {
+   "id": "reader-three-groups-and-real-hall--cond174-no-D",
+   "why": "A and B give to a real hall with its own outdoor and blown-in air; C and D take from it",
+   "origin": "independent-reading",
+   "readings": {
+    "water-of-air-that-leaves": "as-printed"
+   },
+   "given": {
+    "theta_ext": 2.4,
+    "we": 0.0037,
+    "origin": [
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.0045,
+     0.004
+    ],
+    "theta_o": [
+     0,
+     19.4
+    ],
+    "omega_o": [
+     0,
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.0045,
+     0.004
+    ],
+    "theta_a": [
+     2.4,
+     19.4
+    ],
+    "omega_a": [
+     0.0037,
+     0.0069
+    ],
+    "sum_Qma": 0.0085,
+    "sum_omega_Qma": 4.425e-05
+   }
+  },
+  {
+   "id": "house-of-one-group",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks",
+     "inlets",
+     "windows",
+     "system"
+    ],
+    "q_m": [
+     0.004,
+     0,
+     0,
+     0.03
+    ],
+    "theta_o": [
+     0,
+     5,
+     0,
+     12
+    ],
+    "omega_o": [
+     0,
+     0,
+     0,
+     0.004
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.004,
+     0,
+     0,
+     0.03
+    ],
+    "theta_a": [
+     5,
+     5,
+     5,
+     12
+    ],
+    "omega_a": [
+     0.004,
+     0.004,
+     0.004,
+     0.004
+    ],
+    "sum_Qma": 0.034,
+    "sum_omega_Qma": 0.000136
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "house-with-open-windows",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 20,
+    "we": 0.01,
+    "origin": [
+     "leaks",
+     "windows",
+     "system"
+    ],
+    "q_m": [
+     0.004,
+     0.4,
+     0.03
+    ],
+    "theta_o": [
+     0,
+     0,
+     23
+    ],
+    "omega_o": [
+     0,
+     0,
+     0.01
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.004,
+     0.4,
+     0.03
+    ],
+    "theta_a": [
+     20,
+     20,
+     23
+    ],
+    "omega_a": [
+     0.01,
+     0.01,
+     0.01
+    ],
+    "sum_Qma": 0.434,
+    "sum_omega_Qma": 0.00434
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "inlets-behind-a-buffer-space",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks",
+     "inlets"
+    ],
+    "q_m": [
+     0.004,
+     0.01
+    ],
+    "theta_o": [
+     0,
+     11
+    ],
+    "omega_o": [
+     0,
+     0.009
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.004,
+     0.01
+    ],
+    "theta_a": [
+     5,
+     11
+    ],
+    "omega_a": [
+     0.004,
+     0.004
+    ],
+    "sum_Qma": 0.014,
+    "sum_omega_Qma": 5.6e-05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "group-that-takes-from-the-hall",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.002,
+     0.03,
+     0.015
+    ],
+    "theta_o": [
+     0,
+     12,
+     21
+    ],
+    "omega_o": [
+     0,
+     0.004,
+     0.007
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.002,
+     0.03,
+     0.015
+    ],
+    "theta_a": [
+     5,
+     12,
+     21
+    ],
+    "omega_a": [
+     0.004,
+     0.004,
+     0.007
+    ],
+    "sum_Qma": 0.047,
+    "sum_omega_Qma": 0.000233
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "group-that-gives-to-the-hall",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.002,
+     0.03,
+     -0.015
+    ],
+    "theta_o": [
+     0,
+     12,
+     21
+    ],
+    "omega_o": [
+     0,
+     0.004,
+     0.007
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.002,
+     0.03,
+     0
+    ],
+    "theta_a": [
+     5,
+     12,
+     21
+    ],
+    "omega_a": [
+     0.004,
+     0.004,
+     0.007
+    ],
+    "sum_Qma": 0.032,
+    "sum_omega_Qma": 0.000128
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "real-hall",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks",
+     "system",
+     "group",
+     "group",
+     "group"
+    ],
+    "q_m": [
+     0.001,
+     0.03,
+     -0.02,
+     -0.01,
+     0.03
+    ],
+    "theta_o": [
+     0,
+     12,
+     21,
+     18,
+     19
+    ],
+    "omega_o": [
+     0,
+     0.004,
+     0.007,
+     0.006,
+     0.005
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.001,
+     0.03,
+     0.02,
+     0.01,
+     0
+    ],
+    "theta_a": [
+     5,
+     12,
+     21,
+     18,
+     19
+    ],
+    "omega_a": [
+     0.004,
+     0.004,
+     0.007,
+     0.006,
+     0.005
+    ],
+    "sum_Qma": 0.061,
+    "sum_omega_Qma": 0.000324
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "two-systems",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "system",
+     "system"
+    ],
+    "q_m": [
+     0.03,
+     0.01
+    ],
+    "theta_o": [
+     12,
+     18
+    ],
+    "omega_o": [
+     0.004,
+     0.005
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.03,
+     0.01
+    ],
+    "theta_a": [
+     12,
+     18
+    ],
+    "omega_a": [
+     0.004,
+     0.005
+    ],
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.00017
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "humidity-just-below-0",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -12,
+    "we": -0.0002,
+    "origin": [
+     "leaks"
+    ],
+    "q_m": [
+     0.004
+    ],
+    "theta_o": [
+     0
+    ],
+    "omega_o": [
+     0
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.004
+    ],
+    "theta_a": [
+     -12
+    ],
+    "omega_a": [
+     -0.0002
+    ],
+    "sum_Qma": 0.004,
+    "sum_omega_Qma": -8e-07
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-flow-at-all",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [],
+    "q_m": [],
+    "theta_o": [],
+    "omega_o": []
+   },
+   "expect": {
+    "q_entering": [],
+    "theta_a": [],
+    "omega_a": [],
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-extracted-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "system"
+    ],
+    "q_m": [
+     -0.03
+    ],
+    "theta_o": [
+     19
+    ],
+    "omega_o": [
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-leaks-outward",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "leaks"
+    ],
+    "q_m": [
+     -0.004
+    ],
+    "theta_o": [
+     19
+    ],
+    "omega_o": [
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-inlets-outward",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "inlets"
+    ],
+    "q_m": [
+     -0.004
+    ],
+    "theta_o": [
+     19
+    ],
+    "omega_o": [
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-windows-outward",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "we": 0.004,
+    "origin": [
+     "windows"
+    ],
+    "q_m": [
+     -0.004
+    ],
+    "theta_o": [
+     19
+    ],
+    "omega_o": [
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 27,
+    "we": 0.0181,
+    "origin": [
+     "inlets",
+     "windows",
+     "hall",
+     "inlets",
+     "leaks"
+    ],
+    "q_m": [
+     0.098,
+     0.029,
+     0.094,
+     0.005,
+     0
+    ],
+    "theta_o": [
+     10.5,
+     -1.8,
+     16,
+     -0.9,
+     3.4
+    ],
+    "omega_o": [
+     0.0007,
+     0.0119,
+     0.0043,
+     0.0049,
+     0.0197
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.098,
+     0.029,
+     0.094,
+     0.005,
+     0
+    ],
+    "theta_a": [
+     10.5,
+     27,
+     16,
+     -0.9,
+     27
+    ],
+    "omega_a": [
+     0.0181,
+     0.0181,
+     0.0043,
+     0.0181,
+     0.0181
+    ],
+    "sum_Qma": 0.226,
+    "sum_omega_Qma": 0.0027934
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16,
+    "we": 0.0142,
+    "origin": [
+     "inlets"
+    ],
+    "q_m": [
+     0.098
+    ],
+    "theta_o": [
+     15
+    ],
+    "omega_o": [
+     0.0163
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.098
+    ],
+    "theta_a": [
+     15
+    ],
+    "omega_a": [
+     0.0142
+    ],
+    "sum_Qma": 0.098,
+    "sum_omega_Qma": 0.0013916
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.7,
+    "we": 0.0116,
+    "origin": [
+     "group",
+     "hall",
+     "system"
+    ],
+    "q_m": [
+     -0.037,
+     -0.093,
+     0.022
+    ],
+    "theta_o": [
+     1.3,
+     23.2,
+     8.4
+    ],
+    "omega_o": [
+     0.0176,
+     0.0192,
+     0.013
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.037,
+     0,
+     0.022
+    ],
+    "theta_a": [
+     1.3,
+     23.2,
+     8.4
+    ],
+    "omega_a": [
+     0.0176,
+     0.0192,
+     0.013
+    ],
+    "sum_Qma": 0.059,
+    "sum_omega_Qma": 0.0009372
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 27,
+    "we": 0.0073,
+    "origin": [
+     "system"
+    ],
+    "q_m": [
+     0.031
+    ],
+    "theta_o": [
+     26.3
+    ],
+    "omega_o": [
+     0.0117
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.031
+    ],
+    "theta_a": [
+     26.3
+    ],
+    "omega_a": [
+     0.0117
+    ],
+    "sum_Qma": 0.031,
+    "sum_omega_Qma": 0.0003627
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 39.8,
+    "we": 0.0142,
+    "origin": [
+     "group"
+    ],
+    "q_m": [
+     0.047
+    ],
+    "theta_o": [
+     30.9
+    ],
+    "omega_o": [
+     0.0142
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0
+    ],
+    "theta_a": [
+     30.9
+    ],
+    "omega_a": [
+     0.0142
+    ],
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 1.7,
+    "we": 0.0104,
+    "origin": [
+     "system",
+     "system",
+     "inlets",
+     "group",
+     "hall"
+    ],
+    "q_m": [
+     0.069,
+     0.012,
+     0.042,
+     -0.058,
+     -0.067
+    ],
+    "theta_o": [
+     7.5,
+     15.8,
+     1.2,
+     -1.1,
+     18.9
+    ],
+    "omega_o": [
+     0.018,
+     0.0066,
+     0.0149,
+     0.0129,
+     0.0102
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.069,
+     0.012,
+     0.042,
+     0.058,
+     0
+    ],
+    "theta_a": [
+     7.5,
+     15.8,
+     1.2,
+     -1.1,
+     18.9
+    ],
+    "omega_a": [
+     0.018,
+     0.0066,
+     0.0104,
+     0.0129,
+     0.0102
+    ],
+    "sum_Qma": 0.181,
+    "sum_omega_Qma": 0.0025062
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.8,
+    "we": 0.0074,
+    "origin": [
+     "leaks",
+     "system",
+     "inlets",
+     "hall"
+    ],
+    "q_m": [
+     0.083,
+     0.053,
+     0.055,
+     0
+    ],
+    "theta_o": [
+     27,
+     28.9,
+     26.5,
+     30.9
+    ],
+    "omega_o": [
+     0.0091,
+     0.007,
+     0.0091,
+     0.0147
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.083,
+     0.053,
+     0.055,
+     0
+    ],
+    "theta_a": [
+     24.8,
+     28.9,
+     26.5,
+     30.9
+    ],
+    "omega_a": [
+     0.0074,
+     0.007,
+     0.0074,
+     0.0147
+    ],
+    "sum_Qma": 0.191,
+    "sum_omega_Qma": 0.0013922
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.3,
+    "we": 0.0065,
+    "origin": [
+     "inlets",
+     "inlets",
+     "system"
+    ],
+    "q_m": [
+     0,
+     0.023,
+     0.078
+    ],
+    "theta_o": [
+     -0.8,
+     34.2,
+     2.7
+    ],
+    "omega_o": [
+     0.0017,
+     0.0118,
+     0.0164
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.023,
+     0.078
+    ],
+    "theta_a": [
+     -0.8,
+     34.2,
+     2.7
+    ],
+    "omega_a": [
+     0.0065,
+     0.0065,
+     0.0164
+    ],
+    "sum_Qma": 0.101,
+    "sum_omega_Qma": 0.0014287
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 20.3,
+    "we": 0.0164,
+    "origin": [
+     "inlets",
+     "system",
+     "windows",
+     "system",
+     "group",
+     "windows"
+    ],
+    "q_m": [
+     0.042,
+     0.085,
+     0.041,
+     0.099,
+     -0.064,
+     0.096
+    ],
+    "theta_o": [
+     -3.3,
+     33.6,
+     2.9,
+     1,
+     1.8,
+     -3.9
+    ],
+    "omega_o": [
+     0.004,
+     0.0185,
+     0.0052,
+     0.0031,
+     0.0062,
+     0.0031
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.042,
+     0.085,
+     0.041,
+     0.099,
+     0.064,
+     0.096
+    ],
+    "theta_a": [
+     -3.3,
+     33.6,
+     20.3,
+     1,
+     1.8,
+     20.3
+    ],
+    "omega_a": [
+     0.0164,
+     0.0185,
+     0.0164,
+     0.0031,
+     0.0062,
+     0.0164
+    ],
+    "sum_Qma": 0.427,
+    "sum_omega_Qma": 0.0052118
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 1.7,
+    "we": 0.013,
+    "origin": [
+     "leaks",
+     "leaks",
+     "windows"
+    ],
+    "q_m": [
+     0.087,
+     0.037,
+     0.027
+    ],
+    "theta_o": [
+     8.7,
+     18.9,
+     3.5
+    ],
+    "omega_o": [
+     0.0187,
+     0.0001,
+     0.0154
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.087,
+     0.037,
+     0.027
+    ],
+    "theta_a": [
+     1.7,
+     1.7,
+     1.7
+    ],
+    "omega_a": [
+     0.013,
+     0.013,
+     0.013
+    ],
+    "sum_Qma": 0.151,
+    "sum_omega_Qma": 0.001963
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.4,
+    "we": 0.0173,
+    "origin": [
+     "leaks",
+     "system",
+     "inlets",
+     "inlets",
+     "windows"
+    ],
+    "q_m": [
+     0.013,
+     0.068,
+     0.06,
+     0.003,
+     0.022
+    ],
+    "theta_o": [
+     32.1,
+     14.9,
+     27.5,
+     -1.3,
+     -1.2
+    ],
+    "omega_o": [
+     0.006,
+     0.0175,
+     0.0198,
+     0,
+     0.0174
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.013,
+     0.068,
+     0.06,
+     0.003,
+     0.022
+    ],
+    "theta_a": [
+     11.4,
+     14.9,
+     27.5,
+     -1.3,
+     11.4
+    ],
+    "omega_a": [
+     0.0173,
+     0.0175,
+     0.0173,
+     0.0173,
+     0.0173
+    ],
+    "sum_Qma": 0.166,
+    "sum_omega_Qma": 0.0028854
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 3.1,
+    "we": 0.0189,
+    "origin": [
+     "windows",
+     "windows",
+     "system",
+     "windows",
+     "group",
+     "group"
+    ],
+    "q_m": [
+     0.023,
+     0.058,
+     0.029,
+     0.063,
+     0,
+     -0.005
+    ],
+    "theta_o": [
+     9.6,
+     1.2,
+     19.7,
+     31.2,
+     18.7,
+     1
+    ],
+    "omega_o": [
+     0.0007,
+     0.0117,
+     0.0084,
+     0.0096,
+     0.0148,
+     0.0105
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.023,
+     0.058,
+     0.029,
+     0.063,
+     0,
+     0.005
+    ],
+    "theta_a": [
+     3.1,
+     3.1,
+     19.7,
+     3.1,
+     18.7,
+     1
+    ],
+    "omega_a": [
+     0.0189,
+     0.0189,
+     0.0084,
+     0.0189,
+     0.0148,
+     0.0105
+    ],
+    "sum_Qma": 0.178,
+    "sum_omega_Qma": 0.0030177
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 0.7,
+    "we": 0.0053,
+    "origin": [
+     "leaks"
+    ],
+    "q_m": [
+     0.013
+    ],
+    "theta_o": [
+     19.4
+    ],
+    "omega_o": [
+     0.0141
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.013
+    ],
+    "theta_a": [
+     0.7
+    ],
+    "omega_a": [
+     0.0053
+    ],
+    "sum_Qma": 0.013,
+    "sum_omega_Qma": 6.89e-05
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 28.6,
+    "we": 0.0094,
+    "origin": [
+     "hall",
+     "system",
+     "inlets",
+     "inlets",
+     "windows"
+    ],
+    "q_m": [
+     -0.073,
+     0.061,
+     0.084,
+     0.05,
+     0.019
+    ],
+    "theta_o": [
+     22,
+     14.5,
+     10.2,
+     19.7,
+     2
+    ],
+    "omega_o": [
+     0.0086,
+     0.0008,
+     0.0061,
+     0.0174,
+     0.0032
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.061,
+     0.084,
+     0.05,
+     0.019
+    ],
+    "theta_a": [
+     22,
+     14.5,
+     10.2,
+     19.7,
+     28.6
+    ],
+    "omega_a": [
+     0.0086,
+     0.0008,
+     0.0094,
+     0.0094,
+     0.0094
+    ],
+    "sum_Qma": 0.214,
+    "sum_omega_Qma": 0.001487
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11,
+    "we": 0.0134,
+    "origin": [
+     "hall",
+     "leaks",
+     "windows",
+     "system",
+     "group",
+     "hall"
+    ],
+    "q_m": [
+     -0.035,
+     0.012,
+     0.07,
+     0.1,
+     -0.079,
+     0.047
+    ],
+    "theta_o": [
+     7.6,
+     12.7,
+     7.3,
+     6.1,
+     9,
+     25.5
+    ],
+    "omega_o": [
+     0.0113,
+     0.0096,
+     0.0194,
+     0.004,
+     0.0127,
+     0.0154
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.012,
+     0.07,
+     0.1,
+     0.079,
+     0.047
+    ],
+    "theta_a": [
+     7.6,
+     11,
+     11,
+     6.1,
+     9,
+     25.5
+    ],
+    "omega_a": [
+     0.0113,
+     0.0134,
+     0.0134,
+     0.004,
+     0.0127,
+     0.0154
+    ],
+    "sum_Qma": 0.308,
+    "sum_omega_Qma": 0.0032259
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.8,
+    "we": 0.0102,
+    "origin": [
+     "system",
+     "system",
+     "hall",
+     "group",
+     "leaks",
+     "windows"
+    ],
+    "q_m": [
+     0.083,
+     0.091,
+     -0.059,
+     0.009,
+     0,
+     0.091
+    ],
+    "theta_o": [
+     22.4,
+     3,
+     24.5,
+     5.2,
+     0.7,
+     29.7
+    ],
+    "omega_o": [
+     0.006,
+     0.0064,
+     0.0079,
+     0.0012,
+     0.0096,
+     0.0092
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.083,
+     0.091,
+     0,
+     0,
+     0,
+     0.091
+    ],
+    "theta_a": [
+     22.4,
+     3,
+     24.5,
+     5.2,
+     24.8,
+     24.8
+    ],
+    "omega_a": [
+     0.006,
+     0.0064,
+     0.0079,
+     0.0012,
+     0.0102,
+     0.0102
+    ],
+    "sum_Qma": 0.265,
+    "sum_omega_Qma": 0.0020086
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 39.3,
+    "we": 0.0135,
+    "origin": [
+     "group",
+     "group",
+     "hall",
+     "windows"
+    ],
+    "q_m": [
+     0.072,
+     -0.024,
+     0.082,
+     0.011
+    ],
+    "theta_o": [
+     23.2,
+     33.8,
+     3.3,
+     29.3
+    ],
+    "omega_o": [
+     0.0083,
+     0.0105,
+     0.0006,
+     0.0115
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.024,
+     0.082,
+     0.011
+    ],
+    "theta_a": [
+     23.2,
+     33.8,
+     3.3,
+     39.3
+    ],
+    "omega_a": [
+     0.0083,
+     0.0105,
+     0.0006,
+     0.0135
+    ],
+    "sum_Qma": 0.117,
+    "sum_omega_Qma": 0.0004497
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -0.7,
+    "we": 0.0044,
+    "origin": [
+     "windows"
+    ],
+    "q_m": [
+     0.048
+    ],
+    "theta_o": [
+     1.2
+    ],
+    "omega_o": [
+     0.0044
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.048
+    ],
+    "theta_a": [
+     -0.7
+    ],
+    "omega_a": [
+     0.0044
+    ],
+    "sum_Qma": 0.048,
+    "sum_omega_Qma": 0.0002112
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.5,
+    "we": 0.0025,
+    "origin": [
+     "hall",
+     "system",
+     "group",
+     "hall"
+    ],
+    "q_m": [
+     0.084,
+     0.054,
+     0.041,
+     0.052
+    ],
+    "theta_o": [
+     2.7,
+     5.9,
+     7,
+     26
+    ],
+    "omega_o": [
+     0.0164,
+     0.005,
+     0.0082,
+     0.0039
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.084,
+     0.054,
+     0,
+     0.052
+    ],
+    "theta_a": [
+     2.7,
+     5.9,
+     7,
+     26
+    ],
+    "omega_a": [
+     0.0164,
+     0.005,
+     0.0082,
+     0.0039
+    ],
+    "sum_Qma": 0.19,
+    "sum_omega_Qma": 0.0018504
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 17.2,
+    "we": 0.0078,
+    "origin": [
+     "inlets",
+     "system",
+     "inlets",
+     "hall"
+    ],
+    "q_m": [
+     0.036,
+     0,
+     0.004,
+     -0.063
+    ],
+    "theta_o": [
+     30.9,
+     -2.6,
+     23.5,
+     4.6
+    ],
+    "omega_o": [
+     0.0136,
+     0.0108,
+     0.0168,
+     0.0088
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.036,
+     0,
+     0.004,
+     0
+    ],
+    "theta_a": [
+     30.9,
+     -2.6,
+     23.5,
+     4.6
+    ],
+    "omega_a": [
+     0.0078,
+     0.0108,
+     0.0078,
+     0.0088
+    ],
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.000312
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 23.7,
+    "we": 0.0118,
+    "origin": [
+     "hall",
+     "system",
+     "leaks"
+    ],
+    "q_m": [
+     -0.003,
+     0.012,
+     0.014
+    ],
+    "theta_o": [
+     14.4,
+     2.5,
+     3.9
+    ],
+    "omega_o": [
+     0.0107,
+     0.0173,
+     0.0091
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.012,
+     0.014
+    ],
+    "theta_a": [
+     14.4,
+     2.5,
+     23.7
+    ],
+    "omega_a": [
+     0.0107,
+     0.0173,
+     0.0118
+    ],
+    "sum_Qma": 0.026,
+    "sum_omega_Qma": 0.0003728
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4.8,
+    "we": 0.0033,
+    "origin": [
+     "windows",
+     "leaks",
+     "system",
+     "windows"
+    ],
+    "q_m": [
+     0.028,
+     0,
+     0.057,
+     0.04
+    ],
+    "theta_o": [
+     -2.2,
+     17.9,
+     28.7,
+     27.1
+    ],
+    "omega_o": [
+     0.0069,
+     0.0197,
+     0.0055,
+     0.0139
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.028,
+     0,
+     0.057,
+     0.04
+    ],
+    "theta_a": [
+     4.8,
+     4.8,
+     28.7,
+     4.8
+    ],
+    "omega_a": [
+     0.0033,
+     0.0033,
+     0.0055,
+     0.0033
+    ],
+    "sum_Qma": 0.125,
+    "sum_omega_Qma": 0.0005379
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 28,
+    "we": 0.01,
+    "origin": [
+     "leaks",
+     "inlets"
+    ],
+    "q_m": [
+     0.069,
+     0.059
+    ],
+    "theta_o": [
+     30.4,
+     18.5
+    ],
+    "omega_o": [
+     0.0063,
+     0.008
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.069,
+     0.059
+    ],
+    "theta_a": [
+     28,
+     18.5
+    ],
+    "omega_a": [
+     0.01,
+     0.01
+    ],
+    "sum_Qma": 0.128,
+    "sum_omega_Qma": 0.00128
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32.2,
+    "we": 0.0157,
+    "origin": [
+     "windows",
+     "system",
+     "hall",
+     "system"
+    ],
+    "q_m": [
+     0.071,
+     0.063,
+     -0.072,
+     0.047
+    ],
+    "theta_o": [
+     27.7,
+     29.8,
+     34.4,
+     -2.3
+    ],
+    "omega_o": [
+     0.0063,
+     0.0013,
+     0.0055,
+     0.0152
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.071,
+     0.063,
+     0,
+     0.047
+    ],
+    "theta_a": [
+     32.2,
+     29.8,
+     34.4,
+     -2.3
+    ],
+    "omega_a": [
+     0.0157,
+     0.0013,
+     0.0055,
+     0.0152
+    ],
+    "sum_Qma": 0.181,
+    "sum_omega_Qma": 0.001911
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.9,
+    "we": 0.0148,
+    "origin": [
+     "system",
+     "leaks",
+     "windows",
+     "hall",
+     "inlets"
+    ],
+    "q_m": [
+     0.036,
+     0,
+     0.062,
+     -0.069,
+     0.076
+    ],
+    "theta_o": [
+     29.5,
+     -2.5,
+     -0.8,
+     27.8,
+     10.1
+    ],
+    "omega_o": [
+     0.0178,
+     0.0187,
+     0.0196,
+     0.009,
+     0.0176
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.036,
+     0,
+     0.062,
+     0,
+     0.076
+    ],
+    "theta_a": [
+     29.5,
+     16.9,
+     16.9,
+     27.8,
+     10.1
+    ],
+    "omega_a": [
+     0.0178,
+     0.0148,
+     0.0148,
+     0.009,
+     0.0148
+    ],
+    "sum_Qma": 0.174,
+    "sum_omega_Qma": 0.0026832
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.3,
+    "we": -0.0019,
+    "origin": [
+     "inlets"
+    ],
+    "q_m": [
+     0.059
+    ],
+    "theta_o": [
+     14.4
+    ],
+    "omega_o": [
+     0.0122
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.059
+    ],
+    "theta_a": [
+     14.4
+    ],
+    "omega_a": [
+     -0.0019
+    ],
+    "sum_Qma": 0.059,
+    "sum_omega_Qma": -0.0001121
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4.5,
+    "we": -0.0003,
+    "origin": [
+     "group",
+     "system",
+     "group",
+     "inlets",
+     "leaks"
+    ],
+    "q_m": [
+     0.017,
+     0,
+     -0.069,
+     0.065,
+     0
+    ],
+    "theta_o": [
+     32.6,
+     6,
+     34.1,
+     27.5,
+     31.1
+    ],
+    "omega_o": [
+     0.0197,
+     0.0179,
+     0.0027,
+     0.0089,
+     0.016
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0,
+     0.069,
+     0.065,
+     0
+    ],
+    "theta_a": [
+     32.6,
+     6,
+     34.1,
+     27.5,
+     -4.5
+    ],
+    "omega_a": [
+     0.0197,
+     0.0179,
+     0.0027,
+     -0.0003,
+     -0.0003
+    ],
+    "sum_Qma": 0.134,
+    "sum_omega_Qma": 0.0001668
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -10.6,
+    "we": 0.0033,
+    "origin": [
+     "hall",
+     "windows"
+    ],
+    "q_m": [
+     -0.045,
+     0.042
+    ],
+    "theta_o": [
+     0.7,
+     18.4
+    ],
+    "omega_o": [
+     0.0113,
+     0.006
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.042
+    ],
+    "theta_a": [
+     0.7,
+     -10.6
+    ],
+    "omega_a": [
+     0.0113,
+     0.0033
+    ],
+    "sum_Qma": 0.042,
+    "sum_omega_Qma": 0.0001386
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 23,
+    "we": 0.0035,
+    "origin": [
+     "system",
+     "group",
+     "windows"
+    ],
+    "q_m": [
+     0.021,
+     0.061,
+     0.094
+    ],
+    "theta_o": [
+     17.5,
+     -2.1,
+     9.7
+    ],
+    "omega_o": [
+     0.001,
+     0.0166,
+     0.0187
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.021,
+     0,
+     0.094
+    ],
+    "theta_a": [
+     17.5,
+     -2.1,
+     23
+    ],
+    "omega_a": [
+     0.001,
+     0.0166,
+     0.0035
+    ],
+    "sum_Qma": 0.115,
+    "sum_omega_Qma": 0.00035
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 30.3,
+    "we": 0.0118,
+    "origin": [
+     "leaks",
+     "hall",
+     "leaks"
+    ],
+    "q_m": [
+     0.069,
+     0.079,
+     0.022
+    ],
+    "theta_o": [
+     9.2,
+     8.1,
+     30.2
+    ],
+    "omega_o": [
+     0.016,
+     0.0083,
+     0.0141
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.069,
+     0.079,
+     0.022
+    ],
+    "theta_a": [
+     30.3,
+     8.1,
+     30.3
+    ],
+    "omega_a": [
+     0.0118,
+     0.0083,
+     0.0118
+    ],
+    "sum_Qma": 0.17,
+    "sum_omega_Qma": 0.0017295
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 27.2,
+    "we": 0.0126,
+    "origin": [
+     "group"
+    ],
+    "q_m": [
+     0
+    ],
+    "theta_o": [
+     26.1
+    ],
+    "omega_o": [
+     0.0171
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0
+    ],
+    "theta_a": [
+     26.1
+    ],
+    "omega_a": [
+     0.0171
+    ],
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 38.6,
+    "we": 0.0158,
+    "origin": [
+     "windows",
+     "system",
+     "hall",
+     "system",
+     "leaks",
+     "group"
+    ],
+    "q_m": [
+     0.099,
+     0,
+     0.012,
+     0.084,
+     0.081,
+     0.088
+    ],
+    "theta_o": [
+     11.2,
+     9.5,
+     -2.8,
+     -2.2,
+     26.4,
+     22.9
+    ],
+    "omega_o": [
+     0.0103,
+     0.0106,
+     0.0027,
+     0.0183,
+     0.0078,
+     0.0161
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.099,
+     0,
+     0.012,
+     0.084,
+     0.081,
+     0
+    ],
+    "theta_a": [
+     38.6,
+     9.5,
+     -2.8,
+     -2.2,
+     38.6,
+     22.9
+    ],
+    "omega_a": [
+     0.0158,
+     0.0106,
+     0.0027,
+     0.0183,
+     0.0158,
+     0.0161
+    ],
+    "sum_Qma": 0.276,
+    "sum_omega_Qma": 0.0044136
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.3,
+    "we": 0.0041,
+    "origin": [
+     "system",
+     "leaks",
+     "system",
+     "windows"
+    ],
+    "q_m": [
+     0.077,
+     0.003,
+     0,
+     0.082
+    ],
+    "theta_o": [
+     4.2,
+     -0.2,
+     24.4,
+     33.6
+    ],
+    "omega_o": [
+     0.0008,
+     0.0132,
+     0.0123,
+     0.0031
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.077,
+     0.003,
+     0,
+     0.082
+    ],
+    "theta_a": [
+     4.2,
+     12.3,
+     24.4,
+     12.3
+    ],
+    "omega_a": [
+     0.0008,
+     0.0041,
+     0.0123,
+     0.0041
+    ],
+    "sum_Qma": 0.162,
+    "sum_omega_Qma": 0.0004101
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.7,
+    "we": 0.0151,
+    "origin": [
+     "hall",
+     "group",
+     "windows",
+     "system",
+     "hall"
+    ],
+    "q_m": [
+     0.022,
+     -0.048,
+     0.092,
+     0.022,
+     0
+    ],
+    "theta_o": [
+     0.3,
+     12.2,
+     30.6,
+     13.1,
+     20.7
+    ],
+    "omega_o": [
+     0.0027,
+     0.0152,
+     0.0094,
+     0.014,
+     0.0179
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.022,
+     0.048,
+     0.092,
+     0.022,
+     0
+    ],
+    "theta_a": [
+     0.3,
+     12.2,
+     33.7,
+     13.1,
+     20.7
+    ],
+    "omega_a": [
+     0.0027,
+     0.0152,
+     0.0151,
+     0.014,
+     0.0179
+    ],
+    "sum_Qma": 0.184,
+    "sum_omega_Qma": 0.0024862
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.2,
+    "we": 0.015,
+    "origin": [
+     "hall",
+     "group",
+     "leaks",
+     "inlets"
+    ],
+    "q_m": [
+     0.07,
+     0,
+     0.065,
+     0.05
+    ],
+    "theta_o": [
+     2.7,
+     9.6,
+     1.7,
+     22.8
+    ],
+    "omega_o": [
+     0.0169,
+     0.0194,
+     0.012,
+     0.0093
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.07,
+     0,
+     0.065,
+     0.05
+    ],
+    "theta_a": [
+     2.7,
+     9.6,
+     -2.2,
+     22.8
+    ],
+    "omega_a": [
+     0.0169,
+     0.0194,
+     0.015,
+     0.015
+    ],
+    "sum_Qma": 0.185,
+    "sum_omega_Qma": 0.002908
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 6.2,
+    "we": -0.0001,
+    "origin": [
+     "hall",
+     "leaks"
+    ],
+    "q_m": [
+     -0.014,
+     0
+    ],
+    "theta_o": [
+     12.4,
+     21.5
+    ],
+    "omega_o": [
+     0.0095,
+     0.0142
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0
+    ],
+    "theta_a": [
+     12.4,
+     6.2
+    ],
+    "omega_a": [
+     0.0095,
+     -0.0001
+    ],
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -1.3,
+    "we": 0.0162,
+    "origin": [
+     "system",
+     "group",
+     "system"
+    ],
+    "q_m": [
+     0.075,
+     -0.014,
+     0
+    ],
+    "theta_o": [
+     12.3,
+     14.5,
+     17
+    ],
+    "omega_o": [
+     0.0091,
+     0.0097,
+     0.002
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.075,
+     0.014,
+     0
+    ],
+    "theta_a": [
+     12.3,
+     14.5,
+     17
+    ],
+    "omega_a": [
+     0.0091,
+     0.0097,
+     0.002
+    ],
+    "sum_Qma": 0.089,
+    "sum_omega_Qma": 0.0008183
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.9,
+    "we": 0.0013,
+    "origin": [
+     "leaks",
+     "system",
+     "windows"
+    ],
+    "q_m": [
+     0.037,
+     0.019,
+     0.084
+    ],
+    "theta_o": [
+     0.8,
+     29.2,
+     10.8
+    ],
+    "omega_o": [
+     0.0083,
+     0.0113,
+     0.0145
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.037,
+     0.019,
+     0.084
+    ],
+    "theta_a": [
+     22.9,
+     29.2,
+     22.9
+    ],
+    "omega_a": [
+     0.0013,
+     0.0113,
+     0.0013
+    ],
+    "sum_Qma": 0.14,
+    "sum_omega_Qma": 0.000372
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -1.5,
+    "we": 0.0032,
+    "origin": [
+     "system",
+     "hall",
+     "windows"
+    ],
+    "q_m": [
+     0.054,
+     0,
+     0.088
+    ],
+    "theta_o": [
+     28.4,
+     28.6,
+     22.3
+    ],
+    "omega_o": [
+     0.0044,
+     0.0186,
+     0.0162
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.054,
+     0,
+     0.088
+    ],
+    "theta_a": [
+     28.4,
+     28.6,
+     -1.5
+    ],
+    "omega_a": [
+     0.0044,
+     0.0186,
+     0.0032
+    ],
+    "sum_Qma": 0.142,
+    "sum_omega_Qma": 0.0005192
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -9.7,
+    "we": 0.0192,
+    "origin": [
+     "hall",
+     "leaks",
+     "leaks",
+     "windows",
+     "group",
+     "system"
+    ],
+    "q_m": [
+     0.029,
+     0.046,
+     0.006,
+     0.093,
+     -0.023,
+     0.08
+    ],
+    "theta_o": [
+     -3.8,
+     19.8,
+     11.8,
+     2.1,
+     18.7,
+     24.3
+    ],
+    "omega_o": [
+     0.0006,
+     0.0107,
+     0.0127,
+     0.0074,
+     0.0137,
+     0.0154
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.029,
+     0.046,
+     0.006,
+     0.093,
+     0.023,
+     0.08
+    ],
+    "theta_a": [
+     -3.8,
+     -9.7,
+     -9.7,
+     -9.7,
+     18.7,
+     24.3
+    ],
+    "omega_a": [
+     0.0006,
+     0.0192,
+     0.0192,
+     0.0192,
+     0.0137,
+     0.0154
+    ],
+    "sum_Qma": 0.277,
+    "sum_omega_Qma": 0.0043485
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -12.4,
+    "we": 0.0037,
+    "origin": [
+     "system",
+     "inlets",
+     "group",
+     "leaks",
+     "leaks"
+    ],
+    "q_m": [
+     0.082,
+     0.058,
+     -0.066,
+     0.074,
+     0.006
+    ],
+    "theta_o": [
+     9.5,
+     14.9,
+     9.8,
+     6,
+     -4.2
+    ],
+    "omega_o": [
+     0.0022,
+     0.0013,
+     0.0035,
+     0.0083,
+     0.0114
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.082,
+     0.058,
+     0.066,
+     0.074,
+     0.006
+    ],
+    "theta_a": [
+     9.5,
+     14.9,
+     9.8,
+     -12.4,
+     -12.4
+    ],
+    "omega_a": [
+     0.0022,
+     0.0037,
+     0.0035,
+     0.0037,
+     0.0037
+    ],
+    "sum_Qma": 0.286,
+    "sum_omega_Qma": 0.000922
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.6,
+    "we": 0.017,
+    "origin": [
+     "system",
+     "system",
+     "windows",
+     "group",
+     "system",
+     "group"
+    ],
+    "q_m": [
+     0.011,
+     0.074,
+     0.089,
+     0.065,
+     0.059,
+     0.032
+    ],
+    "theta_o": [
+     5.3,
+     11.8,
+     32.4,
+     14.6,
+     33.7,
+     0.5
+    ],
+    "omega_o": [
+     0.0155,
+     0.0086,
+     0.0152,
+     0.0196,
+     0.0156,
+     0.0113
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.011,
+     0.074,
+     0.089,
+     0,
+     0.059,
+     0
+    ],
+    "theta_a": [
+     5.3,
+     11.8,
+     33.6,
+     14.6,
+     33.7,
+     0.5
+    ],
+    "omega_a": [
+     0.0155,
+     0.0086,
+     0.017,
+     0.0196,
+     0.0156,
+     0.0113
+    ],
+    "sum_Qma": 0.233,
+    "sum_omega_Qma": 0.0032403
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.8,
+    "we": 0.0097,
+    "origin": [
+     "system",
+     "inlets",
+     "hall"
+    ],
+    "q_m": [
+     0.079,
+     0.052,
+     -0.037
+    ],
+    "theta_o": [
+     -2,
+     22.9,
+     28
+    ],
+    "omega_o": [
+     0.0176,
+     0.0159,
+     0.0043
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.079,
+     0.052,
+     0
+    ],
+    "theta_a": [
+     -2,
+     22.9,
+     28
+    ],
+    "omega_a": [
+     0.0176,
+     0.0097,
+     0.0043
+    ],
+    "sum_Qma": 0.131,
+    "sum_omega_Qma": 0.0018948
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 36.2,
+    "we": 0.0053,
+    "origin": [
+     "windows",
+     "inlets",
+     "system",
+     "leaks"
+    ],
+    "q_m": [
+     0.091,
+     0.048,
+     0.046,
+     0.058
+    ],
+    "theta_o": [
+     29,
+     26.4,
+     13.6,
+     12.8
+    ],
+    "omega_o": [
+     0.0159,
+     0.0043,
+     0.0187,
+     0.0063
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.091,
+     0.048,
+     0.046,
+     0.058
+    ],
+    "theta_a": [
+     36.2,
+     26.4,
+     13.6,
+     36.2
+    ],
+    "omega_a": [
+     0.0053,
+     0.0053,
+     0.0187,
+     0.0053
+    ],
+    "sum_Qma": 0.243,
+    "sum_omega_Qma": 0.0019043
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -13.4,
+    "we": 0.0192,
+    "origin": [
+     "hall",
+     "leaks",
+     "hall",
+     "windows",
+     "leaks"
+    ],
+    "q_m": [
+     0.083,
+     0.046,
+     -0.074,
+     0,
+     0.086
+    ],
+    "theta_o": [
+     11.3,
+     -2.5,
+     13.1,
+     -2.4,
+     31.8
+    ],
+    "omega_o": [
+     0.0039,
+     0.0054,
+     0.0176,
+     0.0032,
+     0.0083
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.083,
+     0.046,
+     0,
+     0,
+     0.086
+    ],
+    "theta_a": [
+     11.3,
+     -13.4,
+     13.1,
+     -13.4,
+     -13.4
+    ],
+    "omega_a": [
+     0.0039,
+     0.0192,
+     0.0176,
+     0.0192,
+     0.0192
+    ],
+    "sum_Qma": 0.215,
+    "sum_omega_Qma": 0.0028581
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -10.4,
+    "we": 0.012,
+    "origin": [
+     "system",
+     "leaks",
+     "hall"
+    ],
+    "q_m": [
+     0.07,
+     0.081,
+     -0.075
+    ],
+    "theta_o": [
+     7,
+     32.5,
+     34.8
+    ],
+    "omega_o": [
+     0.0143,
+     0.0037,
+     0.0082
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.07,
+     0.081,
+     0
+    ],
+    "theta_a": [
+     7,
+     -10.4,
+     34.8
+    ],
+    "omega_a": [
+     0.0143,
+     0.012,
+     0.0082
+    ],
+    "sum_Qma": 0.151,
+    "sum_omega_Qma": 0.001973
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18.9,
+    "we": 0.0047,
+    "origin": [
+     "windows",
+     "hall",
+     "hall"
+    ],
+    "q_m": [
+     0.032,
+     0,
+     -0.044
+    ],
+    "theta_o": [
+     10.4,
+     30.6,
+     9.3
+    ],
+    "omega_o": [
+     0.0064,
+     0.0092,
+     0.0141
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.032,
+     0,
+     0
+    ],
+    "theta_a": [
+     18.9,
+     30.6,
+     9.3
+    ],
+    "omega_a": [
+     0.0047,
+     0.0092,
+     0.0141
+    ],
+    "sum_Qma": 0.032,
+    "sum_omega_Qma": 0.0001504
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -5.5,
+    "we": 0.0045,
+    "origin": [
+     "group",
+     "inlets",
+     "leaks"
+    ],
+    "q_m": [
+     -0.01,
+     0.082,
+     0.064
+    ],
+    "theta_o": [
+     30.7,
+     33.9,
+     3.1
+    ],
+    "omega_o": [
+     0.0158,
+     0.0126,
+     0.0166
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.01,
+     0.082,
+     0.064
+    ],
+    "theta_a": [
+     30.7,
+     33.9,
+     -5.5
+    ],
+    "omega_a": [
+     0.0158,
+     0.0045,
+     0.0045
+    ],
+    "sum_Qma": 0.156,
+    "sum_omega_Qma": 0.000815
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.4,
+    "we": 0.015,
+    "origin": [
+     "leaks",
+     "group",
+     "system",
+     "leaks",
+     "group"
+    ],
+    "q_m": [
+     0,
+     -0.033,
+     0.053,
+     0.056,
+     0.099
+    ],
+    "theta_o": [
+     5.8,
+     9.2,
+     9.8,
+     -2.4,
+     17.3
+    ],
+    "omega_o": [
+     0.0035,
+     0.0114,
+     0.0182,
+     0.0146,
+     0.0061
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0,
+     0.033,
+     0.053,
+     0.056,
+     0
+    ],
+    "theta_a": [
+     -2.4,
+     9.2,
+     9.8,
+     -2.4,
+     17.3
+    ],
+    "omega_a": [
+     0.015,
+     0.0114,
+     0.0182,
+     0.015,
+     0.0061
+    ],
+    "sum_Qma": 0.142,
+    "sum_omega_Qma": 0.0021808
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.1,
+    "we": 0.0016,
+    "origin": [
+     "system"
+    ],
+    "q_m": [
+     0.041
+    ],
+    "theta_o": [
+     20.1
+    ],
+    "omega_o": [
+     0.0069
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.041
+    ],
+    "theta_a": [
+     20.1
+    ],
+    "omega_a": [
+     0.0069
+    ],
+    "sum_Qma": 0.041,
+    "sum_omega_Qma": 0.0002829
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.4,
+    "we": 0.0164,
+    "origin": [
+     "system",
+     "leaks",
+     "group",
+     "group",
+     "leaks",
+     "system"
+    ],
+    "q_m": [
+     0.032,
+     0.065,
+     0.018,
+     -0.071,
+     0,
+     0.091
+    ],
+    "theta_o": [
+     34,
+     11,
+     7.5,
+     -0.9,
+     33.9,
+     23.7
+    ],
+    "omega_o": [
+     0.0138,
+     0.0027,
+     0.0001,
+     0.0189,
+     0.0054,
+     0.0118
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.032,
+     0.065,
+     0,
+     0.071,
+     0,
+     0.091
+    ],
+    "theta_a": [
+     34,
+     11.4,
+     7.5,
+     -0.9,
+     11.4,
+     23.7
+    ],
+    "omega_a": [
+     0.0138,
+     0.0164,
+     0.0001,
+     0.0189,
+     0.0164,
+     0.0118
+    ],
+    "sum_Qma": 0.259,
+    "sum_omega_Qma": 0.0039233
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 26.8,
+    "we": 0.0181,
+    "origin": [
+     "windows",
+     "hall",
+     "hall",
+     "group"
+    ],
+    "q_m": [
+     0.015,
+     -0.081,
+     0.035,
+     0.061
+    ],
+    "theta_o": [
+     21.5,
+     21.3,
+     13.2,
+     27.2
+    ],
+    "omega_o": [
+     0.0121,
+     0.0071,
+     0.0061,
+     0.0032
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.015,
+     0,
+     0.035,
+     0
+    ],
+    "theta_a": [
+     26.8,
+     21.3,
+     13.2,
+     27.2
+    ],
+    "omega_a": [
+     0.0181,
+     0.0071,
+     0.0061,
+     0.0032
+    ],
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000485
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -0.9,
+    "we": 0.0094,
+    "origin": [
+     "leaks",
+     "windows",
+     "inlets",
+     "group",
+     "leaks"
+    ],
+    "q_m": [
+     0.05,
+     0,
+     0.055,
+     0.094,
+     0.05
+    ],
+    "theta_o": [
+     -2,
+     8.5,
+     14.1,
+     4.7,
+     -0.6
+    ],
+    "omega_o": [
+     0.0036,
+     0.0176,
+     0.0078,
+     0.0112,
+     0.0079
+    ]
+   },
+   "expect": {
+    "q_entering": [
+     0.05,
+     0,
+     0.055,
+     0,
+     0.05
+    ],
+    "theta_a": [
+     -0.9,
+     -0.9,
+     14.1,
+     4.7,
+     -0.9
+    ],
+    "omega_a": [
+     0.0094,
+     0.0094,
+     0.0094,
+     0.0112,
+     0.0094
+    ],
+    "sum_Qma": 0.155,
+    "sum_omega_Qma": 0.001457
+   },
+   "intermediate": {}
+  }
+ ]
+}
