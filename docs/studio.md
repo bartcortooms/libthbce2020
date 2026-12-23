@@ -50,6 +50,16 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 **Winter beside summer.** The same window helps in one season and hurts in the other, so the year of Bbio is two pictures: October to April, and June to September. Each part has the same place in both, and pointing at one lights it in the other. On a phone the two lie one above the other. May is in neither picture: the line above them says what it adds, and gives the need of the whole year. The month-by-month table under the picture holds the twelve months and their sum. DH and Cep are not split: DH counts nothing in winter, and Cep adds up purchases over the year.
 
+**The opened house, a candidate.** With `?maison=ouverte` in its address the page draws the year of Bbio on a house whose roof is cut back and whose near walls are cut low. No control on the page leads there, and the closed house with its ribbons stays the default. Each flow crosses the part it belongs to: the sun comes through the glass and falls on the floor, people and heating warm the rooms from inside, and the rest leaves through roof, duct, windows, walls, junctions and slab. The rules are:
+
+- An arrow carries the whole of its flow, drawn at one place that can be seen well: the heat lost by all the walls crosses one of them. The sun enters by the side that gets most of it. The names say “walls” and “windows”, and pointing at one lights every such part.
+- Winter and summer have one scale for the thickness, about two thirds of that of the ribbons, because the arrows share the picture with a larger house. The sun stands higher in summer; its angle is drawn, not calculated.
+- The viewer first stands in the north, so that the sun comes over the house and through the far windows. Turning moves the arrows to the sides that can then be seen. The names look for a free place by themselves.
+- A study without a plan gets a plain rectangle and the word “sketch”. Its flows are its own.
+- An attic that is not heated keeps its insulation on the ceiling: the roof above it has no colour.
+
+[A study with simulated visitors](../usability/opened-house.yaml) compares the two pictures.
+
 **One scale.** The bands and the colour of the house keep one scale for the winter, the summer and one season alone, so their thickness can be compared. A single month would be a thread on it. The twelve months share a wider scale, and the picture says how many times wider. Days you choose have the scale of the months when they are at most 31 and hold no more than the fullest month, and otherwise that of a season. When they hold more than a season the bands are drawn thinner, and the picture says by how much. Heating is the same red in Bbio and Cep. Orange is heat that is too much.
 
 **Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).

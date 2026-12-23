@@ -1724,7 +1724,7 @@ describe('The opened house', () => {
       [winter, summer] = await thick()
     expect(Math.abs(summer / winter - 1)).toBeLessThan(0.02)
     await choose(page, 'bay', 3)
-    expect(await page.locator('.winter .name[data-part="sun"] .change').innerText()).toMatch(/^\+/)
+    expect(await page.locator('.winter .name[data-part="sun"] .change').textContent()).toMatch(/^\+/)
     const [later, warm] = await thick()
     expect(Math.abs(warm / later - 1)).toBeLessThan(0.02)
     await close()

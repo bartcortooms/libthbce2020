@@ -186,7 +186,8 @@ function arrowsOf(
     if (!share) return []
     // The brightest side takes its sun from the edge of the picture, the others from close by.
     const main = share === Math.max(...sides.map(side => side.share)),
-      { from, to } = shown.ray(altitude, 1),
+      // From the viewer's side a low sun would lie flat on the drawing.
+      { from, to } = shown.ray(shown.near ? Math.max(altitude, 0.85) : altitude, 1),
       glass = put(shown.at),
       way = unit([from[0] - shown.at[0], from[1] - shown.at[1]]),
       edge = Math.min(
@@ -261,7 +262,9 @@ function placesOf(id: Path, [first]: Arrow[], thick: number, w: number): (Place 
     clear = 6 + (half * Math.abs(to[1] - from[1])) / far(from, to)
   return [
     ...(flat ? [at(to[0] + (ahead ? clear : -clear), to[1] - 2, ahead ? 'start' : 'end', 0)] : []),
-    ...[1, 0.8, 0.6].flatMap((t, i) => beside(plus(mix(from, to, t), [0, 1], t === 1 ? 6 : 0), 8 + i * 14)),
+    ...[1, 0.8, 0.6, 0.4, 0.2, 0].flatMap((t, i) =>
+      beside(plus(mix(from, to, t), [0, 1], t === 1 ? 6 : 0), 8 + i * 14)
+    ),
     at(to[0], to[1] + (down ? 15 : -20), 'middle', flat ? 10 : 34),
     at(to[0], to[1] + half + 12, ahead ? 'start' : 'end', 24),
     at(to[0], to[1] - half - 16, ahead ? 'start' : 'end', 28)

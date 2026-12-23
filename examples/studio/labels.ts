@@ -23,12 +23,17 @@ export function seat(names: Place[][], taken: Box[], weigh: (box: Box) => number
         beyond = Math.max(0, frame[0] - x0, frame[1] - y0, x1 - frame[2], y1 - frame[3]),
         over = taken.reduce((sum, other) => sum + shared(box, other), 0),
         others = chosen.reduce((sum, rank, i) => sum + (i === self ? 0 : shared(grown(box, 2), names[i][rank].box)), 0)
-      return cost + weigh(box) + over * 1.6 + others * 6 + (others ? 500 : 0) + (beyond ? 2000 + beyond * 100 : 0)
+      return cost + weigh(box) + over * 1.6 + others * 6 + (others ? 500 : 0) + (beyond ? 1e5 + beyond * 1e3 : 0)
     },
     choose = (places: Place[], i: number) => {
       const costs = places.map(place => costOf(place, i))
       chosen[i] = costs.indexOf(Math.min(...costs))
     }
-  for (let round = 0; round < 4; round++) names.forEach(choose)
+  names.forEach(choose)
+  // Looking back from the other end as well frees names that wait for one another.
+  for (let round = 0; round < 3; round++) {
+    for (let i = names.length - 1; i >= 0; i--) choose(names[i], i)
+    names.forEach(choose)
+  }
   return chosen
 }
