@@ -63,7 +63,7 @@ describe('spec: air that the installed extract ventilation draws out of a dwelli
     }
     let library
     try {
-      library = { group: total(given, 'signedGroupFlowM3PerHour'), fan: total(given, 'signedFanFlowM3PerHour') }
+      library = { group: total(given, 'signedGroupFlowM3PerHour'), fan: total(given, 'signedFanFlowM3PerHour'), ductsOutside: total(given, 'outsideHeatedVolumeDuctAreaM2') }
     } catch (error) {
       it(`refuses ${id}`, () => expect(error.message).toMatch(refused))
       continue
@@ -74,6 +74,8 @@ describe('spec: air that the installed extract ventilation draws out of a dwelli
       near(library.fan, wanted.q_repris_cond)
       // The library makes the mass flow inside its air balance. Here only its density is compared.
       near(library.group * density(given) / 3600, wanted.q_m_spec_repris)
+      // The library gives the ducts outside the heated volume, not the whole area and the share inside it.
+      near(library.ductsOutside, (1 - wanted.Ratfuitevc) * wanted.A_cond_rep)
     })
   }
 

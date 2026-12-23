@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
-| Contradictions | Two places in the text disagree | 187 |
-| Gaps | The text does not say what to do, or leaves something undefined | 209 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 74 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 42 |
+| Contradictions | Two places in the text disagree | 188 |
+| Gaps | The text does not say what to do, or leaves something undefined | 215 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 80 |
 
 ## Errors
 
@@ -137,6 +137,28 @@ Status: Shown from the equations. The previous official text prints it.
 In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
 
 Status: The repetition is shown. No official answer known on what was meant.
+
+### Over what is the power of the fan divided?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `division-over-the-groups` · Eq. 642, p. 407
+
+- `over-the-systems`: As printed, the sum runs over s, the systems of one group. With one system every group then gets the whole power of the fan.
+- `over-the-groups` **(chosen)**: The sum runs over the groups of the system, so that each gets its share of the flow.
+
+In 2012: Eq. 761, p. 435, is the same.
+
+Status: Shown from the equation. No official correction known.
+
+### Is the flow of the extracted air for the heat pump negative?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `sign-of-the-extracted-air` · Eqs. 654 and 655, p. 408, against Eqs. 1453 and 1454, p. 929
+
+- `as-printed`: Yes, like every flow that leaves (p. 136). H_vent is then negative too.
+- `positive` **(chosen)**: No. Take the size of the flow.
+
+In 2012: Eqs. 773 and 774, p. 436, are the same.
+
+Status: Shown from the equations. No official correction known.
 
 ### What happens to the opening while the temperature falls?
 
@@ -744,6 +766,17 @@ Status: The equation of this sheet. No official answer known.
 In 2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
 
 Status: Settled by p. 990.
+
+### Does Cvent_g include the fan of a ground duct?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `fan-of-a-ground-duct` · Table 64, pp. 401 and 404, against Eq. 646, p. 408
+
+- `left-out` **(chosen)**: No, as Eq. 646 prints it. Count that fan with the system that blows the air of the ground duct in.
+- `included`: Yes, as Table 64 says of Cvent_g. Not calculated here, because no equation uses Cvent_pc or divides it over the groups.
+
+In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
+
+Status: No official correction known. No effect on a home without a ground duct.
 
 ### Does the high flow of an installed system run in hours of its own, or is it spread over the week?
 
@@ -2689,7 +2722,7 @@ Status: Read in the two Annexes together. No sentence says it outright, and no o
 
 In 2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
 
-Status: No answer in this text. The values lie outside it.
+Status: No answer in this text. The ministry has an answer to a question on these flows, FAQ RE2020-006. It exists but was not read here, and may settle the normal flow.
 
 ### How is the flow of a home shared between its groups, or that of a system between several homes?
 
@@ -2790,6 +2823,76 @@ Status: No official answer known for 2020. The previous official text prints the
 - `zero` **(chosen)**: They are 0.
 
 In 2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
+
+Status: No official answer known.
+
+### Which calculations use this sheet?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
+
+- `consumption-and-summer` **(chosen)**: The electricity counts in the consumption. The air behind the fan is calculated in Th-C and in Th-D, for a machine that works on it. The Bbio uses nothing of it.
+- `consumption-only`: Nothing of it is used in Th-D, not even the air behind the fan. No formula changes.
+- `every-calculation`: The Bbio uses it too, because no equation has a condition. No formula changes.
+
+In 2012: Page 431 names only the calculation of the Cep.
+
+Status: No official answer known.
+
+### Which density does the extracted air have?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `density-of-the-air` · ρi,g,prev in Eqs. 647 and 652 to 654, p. 408, and in Table 64, p. 401, against Eq. 656, p. 408
+
+- `moist` **(chosen)**: That of Eq. 132 (p. 142), from the temperature and the humidity of the group at the end of the previous hour.
+- `dry`: That of Eq. 656, which leaves out the humidity.
+- `dry-at-20`: The same with the reference temperature of sheet 6.3, 20 °C (Table 61, p. 352).
+- `one-hour-older`: The density that the air balance used one hour earlier, from the end of the hour before that. Not calculated here, because it needs an older state.
+
+In 2012: Table 65, p. 432, has the same input, and pp. 435 and 436 give no formula for it.
+
+Status: No official answer known.
+
+### How humid is the extracted air?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `humidity-of-the-extracted-air` · §6.5.1, p. 400, and §6.5.3, p. 406, which announce humidities, against §6.5.3.4.1, p. 408, which has none
+
+- `as-with-double-flow` **(chosen)**: As in sheet 6.3, the mean of the groups at the end of the previous hour, weighted by the mass that passes the fan. The leaks count as air of the group.
+- `leaks-with-their-own-humidity`: The leaks outside the heated volume bring the humidity of the air around the ducts. Not calculated here, because no page gives that humidity.
+- `not-given`: The sheet calculates no such value, so there is none. The other results are the same.
+
+In 2012: The sheet on pp. 431 to 436 announces humidities (pp. 431 and 435) and has none for extraction on p. 436.
+
+Status: No official answer known.
+
+### What do the equations give for a group from which the system draws no air?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `group-without-air` · Eqs. 647 and 648, p. 408
+
+- `as-printed`: They divide by the flow and have no value.
+- `does-not-count` **(chosen)**: The group adds nothing to the mixture and pays nothing for the fan. Its two duct temperatures are then set to that of the group, which no result uses.
+
+In 2012: Eqs. 766 and 767, p. 436, divide by the flow too.
+
+Status: Algebra.
+
+### Do the leaks have the density of the air of the group, or that of the colder or warmer air around the ducts?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `density-of-the-leaks` · Eq. 648, p. 408, which mixes volumes and does not mention density
+
+- `same-density` **(chosen)**: That of the group. Mixing volumes is then the same as mixing masses.
+- `own-density`: That of their own temperature, at the same share of water. Cold leaks weigh more. Only the mixture changes here, not the mass that passes the fan.
+
+In 2012: Eq. 767, p. 436, is the same.
+
+Status: No official answer known.
+
+### What does a system give that draws no air from any group?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `system-without-air` · Eqs. 642, 647, 648, 652 and 653, pp. 407 and 408, which all divide by a flow
+
+- `refused` **(chosen)**: It has no result. The caller leaves the system out.
+- `power-only`: Equation 641 gives the power without any flow, so the fan keeps using it. Not calculated here, because Eq. 642 cannot divide it over the groups.
+
+In 2012: Eqs. 761, 766, 767, 771 and 772, pp. 435 and 436, divide by a flow too.
 
 Status: No official answer known.
 
@@ -4835,6 +4938,69 @@ Status: The formula as printed.
 In 2012: Pages 71 and 74 have the same symbol and words.
 
 Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
+
+### Is Dugd in Eq. 640 one number for the system or one for each outlet?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `hours-at-the-high-flow` · Eq. 640, p. 407, which prints Dugd with the index s of the system and takes the largest over the outlets
+
+- `each-outlet` **(chosen)**: One for each outlet. The fan follows the outlet with the most hours.
+- `one-per-system`: The system has one number already, and the maximum changes nothing. Not calculated here, because no page says how the outlets would give it.
+
+In 2012: Eq. 759, p. 435, and Table 65, p. 434, are the same.
+
+Status: Read in the equation.
+
+### Is Ratfuitevc the share of the leaks or the share of the ducts inside the heated volume?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `share-of-leaks-or-of-ducts` · Table 64, p. 402, and p. 339, which speak of leaks, against Table 60, p. 340, which speaks of ducts
+
+- `both` **(chosen)**: Both. One number serves for the leaks (Eq. 428, p. 341) and for the area (Eq. 651).
+
+In 2012: Table 65, p. 433, speaks of leaks, and Eq. 770, p. 436, uses the number for the area.
+
+Status: Settled by the equations.
+
+### Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `heat-or-efficiency` · Table 64, p. 403, which calls it a rate of recovery, against Table 61, p. 352, and Table 63, p. 397, which call the same 0.8 an efficiency
+
+- `heat` **(chosen)**: The share that warms the air. The other 20 % does not reach it.
+- `efficiency`: The efficiency of the fan. The printed equations still multiply by it, so no formula changes.
+
+In 2012: Table 65, p. 433, calls it an efficiency, and Eq. 772, p. 436, uses it in the same way.
+
+Status: Settled by the equation. No effect on the results.
+
+### Which unit does the 0.02 in Eq. 650 have?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `unit-of-the-added-resistance` · Eq. 650, p. 408
+
+- `m2-kelvin-per-watt` **(chosen)**: m²·K/W, like the resistance to which it is added.
+
+In 2012: Eq. 769, p. 436, has the same number without a unit.
+
+Status: Settled by the units.
+
+### Which power is Pvent_rep in Eq. 653?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `power-that-warms-the-air` · Eq. 653, p. 408. Table 64 does not list the symbol
+
+- `whole-fan` **(chosen)**: That of the fan of the system, Pvent of Eq. 641.
+
+In 2012: Eq. 772, p. 436, has the same symbol.
+
+Status: Read in the sheet. No other power fits.
+
+### Is the consumption Cvent a power in W or an energy in Wh?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `power-or-energy` · The sentence above Eq. 645, p. 408, which has Wh, against Table 64, p. 404, which has W
+
+- `power` **(chosen)**: The mean power over the hour, in W.
+- `energy`: The energy of the hour, in Wh. The number is the same. No formula changes.
+
+In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
+
+Status: No effect with steps of one hour.
 
 ### Which area does Eq. 317 multiply?
 

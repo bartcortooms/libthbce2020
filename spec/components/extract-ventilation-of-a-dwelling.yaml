@@ -1,6 +1,6 @@
 id: extract-ventilation-of-a-dwelling
 title: Air that the installed extract ventilation draws out of a dwelling
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -128,7 +128,7 @@ equations:
   q_m_spec_repris: { unit: kg/s, eq: '154', page: 155, is: rho_int * s_per_h**(-1) * q_spec_repris, meaning: 'mass flow drawn out of the group, never positive. See the reading dry-or-moist-air of zone-air-balance' }
   q_m_spec_souffle: { unit: kg/s, basis: 'The second lines of Eqs. 387 and 389, p. 332: with extraction no air is blown in', is: '0', meaning: mass flow blown into the group }
 
-outputs: [q_spec_repris, q_repris_cond, q_m_spec_repris, q_m_spec_souffle]
+outputs: [q_spec_repris, q_repris_cond, q_m_spec_repris, q_m_spec_souffle, A_cond_rep, Ratfuitevc, Dugd]
 
 readings:
   system-in-th-d:
@@ -374,7 +374,7 @@ properties:
     scale:
       by: '2'
       of: [SHAB_gr, A_cond_projet, q_spec_rep_conv_pointe, q_base_hygiene, Qvarep_spec]
-      grows: [q_spec_repris, q_repris_cond, q_m_spec_repris]
+      grows: [q_spec_repris, q_repris_cond, q_m_spec_repris, A_cond_rep]
   - name: with own ducts, or in collective housing, the living area does not count
     when: Is_surf_cond_def == '0' or Usage_number == '2'
     scale: { by: '3', of: [SHAB_gr] }

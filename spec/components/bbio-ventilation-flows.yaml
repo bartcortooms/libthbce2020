@@ -1,6 +1,6 @@
 id: bbio-ventilation-flows
 title: Volume of air that ventilation moves in the Bbio calculation
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
   square metre that depends on its use, and another flow in hours without people.
 how_to_use: >
   Run it once per group, and per hour if the use is not a home. Pass q_spec_souffle and q_spec_repris to bbio-ventilation. For a home, the normal and high flows
-  come from outside this text: see the reading flows-of-a-home. If one system serves several dwellings or groups, give each group its own part: see the reading
+  come from outside this text, and the rules do not settle the normal flow: see the reading flows-of-a-home. If one system serves several dwellings or groups, give each group its own part: see the reading
   part-of-each-group. The system that will be installed plays no part: see the reading system-of-the-building.
   An equation number is not enough to find a formula here: the numbers 402, 405 and 408 of p. 334 return on pp. 336 and 337 for other formulas. Always look at the page as well.
   In the PDF, a black box stands where many symbols have a last mark that cannot be read.
@@ -217,10 +217,14 @@ readings:
     chosen: supplied-by-the-caller
     because: >
       Page 331 says only that a home gets its hygiene flow, and refers to rules on ventilation without naming them on the pages read here. Table 56 has separate values for air blown in and drawn out, and no
-      formula ties them. Annexe II (p. 94) calls them the hygiene flows of the regulations, no more. For homes these are in the arrêté of 24 March 1982 on the ventilation of dwellings, which was not read here: the caller must take them from there. The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
+      formula ties them. Annexe II (p. 94) calls them the hygiene flows of the regulations, no more. The rules for homes are in the arrêté of 24 March 1982 on the ventilation of dwellings. It was not read at the official source here, only in copies that agree with each other.
+      By those copies, article 3 gives the flow that each kitchen, bathroom and toilet must be able to reach, which can serve as the high flow. Article 4 gives a minimum for the whole dwelling and a reduced flow for the kitchen. Neither names a normal flow, for an outlet or for the dwelling.
+      So the normal flow stays open, and the difference is not small. Take four main rooms, one bathroom and one separate toilet, with a high flow of 120 + 30 + 30 = 180 m³/h for 14 hours a week. With the minimum of the whole dwelling as the normal flow, 90 m³/h, the weekly mean is 97.5 m³/h.
+      With only the kitchen reduced, 45 + 30 + 30 = 105 m³/h, it is 111.25 m³/h. The caller must choose, and say which.
+      The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
       Page 324 and Annexe II (p. 94) speak of one constant flow, supplied and extracted, which suggests equal amounts for the building but does not say so for each group.
     in_2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
-    status: No answer in this text. The values lie outside it.
+    status: No answer in this text. The ministry has an answer to a question on these flows, FAQ RE2020-006. It exists but was not read here, and may settle the normal flow.
   part-of-each-group:
     kind: gap
     question: How is the flow of a home shared between its groups, or that of a system between several homes?
