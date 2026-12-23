@@ -38,3 +38,7 @@ export function climateZoneFor(department: string): ClimateLocation['zone'] {
   }
   return DEPARTMENT_CLIMATE_ZONES[department]!
 }
+
+/** ✅ Chapitre IV as a table: the climate zone of each of the 96 metropolitan departments, by code. */
+export const departmentClimateZones: Readonly<Record<string, ClimateLocation['zone']>> =
+  Object.freeze({ ...DEPARTMENT_CLIMATE_ZONES })

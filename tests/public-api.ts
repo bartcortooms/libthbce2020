@@ -9,7 +9,10 @@ import {
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
   distancesToMaxima, explain, type Climate, type Study, type House, type Drawing, type Report,
   type StudyDeclaration, type BioclimaticDeclaration, type SimulationOptions, type StorageHour, type GasWaterHeaterHour, type AirWaterHeatingHour
-  , importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote
+  , importRsee, inspectRsee, rseeResults, RseeImportError, exportRsee, RseeExportError, type RseeExport, type RseeExportNote, type RseeImport, type RseeInventory, type RseeFileResults, type RseeNote,
+  houseCeilings, slabOnGround, buriedWall, hygieneFlows, dryAirDensity, departmentClimateZones, type HouseCeilingFacts,
+  type HouseCeilings, type Ceiling, type SlabOnGround, type GroundTransmittance, type BuriedWall, type WallDeclaration,
+  type WetRoomInventory, type HygieneFlows
 } from 'libthbce2020'
 
 export async function inspectComfort(study: Study, profile: ComfortProfile) {
@@ -115,4 +118,28 @@ export function writeStudy(input: BioclimaticDeclaration): { xml: string, left: 
     if (error instanceof RseeExportError) return error.path
     throw error
   }
+}
+
+export function describeBuilding(input: BioclimaticDeclaration, house: House) {
+  const { envelope, zones } = input.building
+  const group = zones[0]!.groups[0]!
+  const floor: Pick<SlabOnGround, 'wallThickness' | 'effectiveFloorResistance' | 'surfaceConditions'> = {
+    wallThickness: 0.35, effectiveFloorResistance: 3, surfaceConditions: { kind: 'CONVENTIONAL', heatFlow: 'DOWNWARD' } }
+  const slab: GroundTransmittance = slabOnGround({ ...floor, area: 100, perimeter: 40, soilConductivity: 2, insulation: { kind: 'CONTINUOUS' } })
+  envelope.floors[0]!.uValue = slab.uValue
+  const buried: BuriedWall = { id: 'garden', name: 'Garden', groupId: group.id, area: 10, orientation: 'N', soilConductivity: 2,
+    depth: 1, floor, wall: { layerResistance: 3, surfaceConditions: { kind: 'CONVENTIONAL' } } }
+  const wall: WallDeclaration = buriedWall(buried)
+  envelope.walls.push(wall)
+  const rooms: WetRoomInventory = { numberOfMainRooms: 4, numberOfBathroomsWithWc: 0, numberOfBathroomsWithoutWc: 1,
+    numberOfOtherWetRooms: 0, numberOfSeparateWcs: 1 }
+  const flows: HygieneFlows = hygieneFlows(rooms)
+  group.residentialBbioVentilationSystems = [{ systemId: 'vmc', groupId: group.id, hygieneFlow: flows.weighted }]
+  const density: number = dryAirDensity(19)
+  if (!house.limits) return { density }
+  const facts: HouseCeilingFacts = { ...house.limits.maxima, permitDepositDate: '2026-09-01', climateZone: departmentClimateZones['18']!,
+    altitude: 120, habitableArea: 76, noiseZone: 'BR1', airConditioned: false }
+  const ceilings: HouseCeilings = houseCeilings(facts)
+  const ic: Ceiling<'kgCO2e/m²', unknown> = ceilings.icEnergie
+  return { density, bbio: ceilings.bbio.maximum, ic: ic.maximum }
 }
