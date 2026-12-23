@@ -4,11 +4,6 @@
       "count": 4
     }
   },
-  "examples/studio/changes.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "examples/studio/dom.ts": {
     "complexity": {
       "count": 1
@@ -24,11 +19,6 @@
       "count": 1
     }
   },
-  "examples/studio/head.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "examples/studio/house-scene.ts": {
     "complexity": {
       "count": 1
@@ -39,19 +29,9 @@
       "count": 2
     }
   },
-  "examples/studio/model.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "examples/studio/numbers-energy.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "examples/studio/options.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "examples/studio/picture-days.ts": {
@@ -62,16 +42,6 @@
   "examples/studio/picture-year.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "examples/studio/rank.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "examples/studio/side.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "examples/studio/stage.ts": {
