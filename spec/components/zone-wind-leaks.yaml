@@ -1,6 +1,6 @@
 id: zone-wind-leaks
 title: Wind pressure coefficients and leakage of a zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -64,6 +64,16 @@ tables:
     page: 145
     meaning: 'roof, from the column for more than 80° from the vertical. The note below the table prescribes it for every use. In 2012 houses and flats took the column for 30° to 60°, −0.20 (p. 180)'
     values: { '1': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '2': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '3': { '0': '-0.70' } }
+  T23_t_pente:
+    unit: '1'
+    by: [rang_23, id_23, inclinaison_toit]
+    table: '23'
+    page: 145
+    meaning: 'roof, by its angle from the vertical. All three columns. It serves an option of the reading slope-of-the-roof only'
+    values: {
+      '1': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' }, '1': { 30-60: '-0.20', 60-80: '-0.50', above-80: '-0.60' }, '2': { 30-60: '-0.20', 60-80: '-0.40', above-80: '-0.50' } },
+      '2': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' }, '1': { 30-60: '-0.20', 60-80: '-0.50', above-80: '-0.60' }, '2': { 30-60: '-0.20', 60-80: '-0.40', above-80: '-0.50' } },
+      '3': { '0': { 30-60: '-0.20', 60-80: '-0.60', above-80: '-0.70' } } }
   T30:
     unit: m**3/(h*m**2)
     by: [Usage_number]
@@ -82,6 +92,7 @@ inputs:
   origine_Q_4Pa: { unit: choice, one_of: [measured, sampled, default], meaning: 'where the permeability comes from: a test of this building or an approved quality procedure (measured), a test of a sample (sampled), or Table 30 (default). The default is only for buildings to which article 19 of the arrêté sets no requirement (p. 154)' }
   travaux_restants: { unit: '1', meaning: '1 if work that can make a dwelling leakier remains to be done after delivery and nothing was prepared to avoid it (p. 153), otherwise 0. Always 0 for other uses than houses and flats, of which the page does not speak' }
   Q_4Pa_mesure: { unit: m**3/(h*m**2), per: group, meaning: 'measured leakage at 4 Pa per m² of envelope without the lowest floor, before the two corrections. It serves for facades and roof alike: p. 151 speaks of two indices, but Eq. 150 has one. With default it is not used: pass any number that is not negative' }
+  inclinaison_toit: { unit: choice, per: group, one_of: [30-60, 60-80, above-80], meaning: 'angle of the roof from the vertical in degrees, by the columns of Table 23 (p. 145): a flat roof is above-80. Of the largest part if there are several, which is ours. Only the option real-slope of the reading slope-of-the-roof uses it' }
   A_gr_opv: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls within 30° of the vertical (Eq. 287, p. 287)' }
   A_gr_ophh: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls that face up, so roofs (Eq. 287, p. 287)' }
   A_baies_v: { unit: m**2, per: group, from: group-windows, meaning: 'windows within 30° of the vertical (Eq. 279, p. 279). None can face down: p. 225 limits the slope of a window to 90°, although p. 146 would make one at 100° a facade' }
@@ -213,8 +224,9 @@ readings:
       always-flat:
         says: No. The column for more than 80° from the vertical holds for every use.
       real-slope:
-        says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
-        effect: not-calculated
+        says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter.
+        sets:
+          Cp_t: 'T23_t_pente[rang_23, id_23, inclinaison_toit] if delta_trav_zone == 1 else Cp_t_24'
     chosen: always-flat
     because: The note says so, "quel que soit l'usage". The other two columns are then never used.
     in_2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.

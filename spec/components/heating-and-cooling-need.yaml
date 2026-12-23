@@ -1,6 +1,6 @@
 id: heating-and-cooling-need
 title: Heat or cold that a group needs in one hour
-version: 0.3.1
+version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -81,6 +81,10 @@ inputs:
   theta_0_0: { unit: degC, per: temperature, from: [group-heat-balance.theta_i_mean, group-heat-balance.theta_s_mean, group-heat-balance.theta_mq_mean, group-heat-balance.theta_rm_mean, group-heat-balance.theta_op_mean, group-heat-balance.theta_i_end, group-heat-balance.theta_s_end, group-heat-balance.theta_mq_end, group-heat-balance.theta_rm_end, group-heat-balance.theta_op_end], take: all, run: without-power, meaning: the temperature without emitters }
   theta_10_0: { unit: degC, per: temperature, from: [group-heat-balance.theta_i_mean, group-heat-balance.theta_s_mean, group-heat-balance.theta_mq_mean, group-heat-balance.theta_rm_mean, group-heat-balance.theta_op_mean, group-heat-balance.theta_i_end, group-heat-balance.theta_s_end, group-heat-balance.theta_mq_end, group-heat-balance.theta_rm_end, group-heat-balance.theta_op_end], take: all, run: convective-power, meaning: the same one with the trial power given to the air }
   theta_0_10: { unit: degC, per: temperature, from: [group-heat-balance.theta_i_mean, group-heat-balance.theta_s_mean, group-heat-balance.theta_mq_mean, group-heat-balance.theta_rm_mean, group-heat-balance.theta_op_mean, group-heat-balance.theta_i_end, group-heat-balance.theta_s_end, group-heat-balance.theta_mq_end, group-heat-balance.theta_rm_end, group-heat-balance.theta_op_end], take: all, run: radiant-power, meaning: the same one with the trial power given as radiation }
+
+state:
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour. Only the option start of the reading moment-that-the-thermostat-sees uses it', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  theta_rm_fin: { unit: degC, from: group-heat-balance.theta_rm_end, run: real-power, meaning: 'mean radiant temperature of the group at the end of the previous hour, likewise. It is not the running mean of the outdoor temperature, which has the same symbol', initial: { is: theta_i_first, because: 'Not stated. Ours, equal to the air' } }
 
 equations:
   theta_i_eq_ch: { unit: degC, eq: '800', page: 521, is: 'max(theta_iich, theta_iich_relance) + delta_vs_eq_ch + delta_vt_eq_ch + delta_presence_eq_ch', meaning: 'corrected heating setpoint. See the reading restart-after-an-absence' }
@@ -247,8 +251,13 @@ readings:
         effect: elsewhere
         in: caller
       start:
-        says: The start, to decide whether there is a need. No equation gives that temperature. Not calculated here.
-        effect: not-calculated
+        says: >
+          The start, to decide whether there is a need. No equation gives that temperature. We take the air and the mean radiant temperature at the end of the previous hour. The power still brings the mean of
+          the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat.
+        sets:
+          theta_sd_eq_ch: P_sd_eq_ch * theta_i_fin + (1 - P_sd_eq_ch) * theta_rm_fin
+          theta_sd_eq_fr: P_sd_eq_fr * theta_i_fin + (1 - P_sd_eq_fr) * theta_rm_fin
+          phi_crois: "max(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'heating' or i_clim == 0 else (min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0)"
     chosen: mean
     because: >
       Eqs. 801 and 804 print the means, and pp. 504 and 522 speak of the mean temperature that the sensor sees. Table 81 says start for θsd_eq,ch and θsd_eq,fr and end for θsd_0 and θsd_10, although all are the same

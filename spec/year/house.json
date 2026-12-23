@@ -219,7 +219,11 @@
       "A_mq_surf_entered": 0,
       "C_mq_surf_entered": 0,
       "Q_req_gen_ch": 0,
-      "Q_req_gen_fr": 0
+      "Q_req_gen_fr": 0,
+      "Ratio_ecl_nat_projet": 1,
+      "P_ecl_projet": 1,
+      "Dugd_projet": 14,
+      "inclinaison_toit": ["above-80"]
     }
   }
 }

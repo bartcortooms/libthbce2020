@@ -1,6 +1,6 @@
 id: window-opening
 title: How far a window is opened against the heat
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
   the hours before, the temperature outside, the noise in the street, the season and whether anyone is there.
 how_to_use: >
   Run it once per hour for each window that can open and gives on the outdoors. For any other window the text makes no such calculation:
-  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man, Rouv_op_auto and Rouv_b for the next hour. The area that is really open follows
+  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man, Rouv_op_auto, branche_man, branche_auto and Rouv_b for the next hour. The area that is really open follows
   from Rouv_b with Eqs. 248 to 250 (pp. 267–268), which also count the shutter, and the air flow from Eqs. 251 to 256. Neither is here.
   Opening a window for fresh air is another subject (p. 255). An automatic control may have settings of its own, which the project gives for
   each season: pass those of the season of this hour. With the default settings the six own_ inputs and own_dtheta_ext_int have no effect, but must still
@@ -71,7 +71,9 @@ state:
   theta_op_2: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
   Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
-  Rouv_b_1: { unit: '1', from: window-opening.Rouv_b, meaning: 'opening of the window in the previous hour (Table 41, p. 258). Only an option of the reading nights-and-absences uses it', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_b_1: { unit: '1', from: window-opening.Rouv_b, meaning: 'opening of the window in the previous hour (Table 41, p. 258). Only options of the readings nights-and-absences and which-previous-opening use it', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  branche_man_1: { unit: '1', from: window-opening.branche_man, meaning: 'branche_man of the previous hour. Only the option whole-loop of the reading path-between-the-branches uses it', initial: { is: 0, because: 'The windows start shut, by the reading first-hour' } }
+  branche_auto_1: { unit: '1', from: window-opening.branche_auto, meaning: 'branche_auto of the previous hour, likewise', initial: { is: 0, because: The same } }
 
 functions:
   mod_ext:
@@ -109,6 +111,12 @@ functions:
       max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))) if before < theta else (max(0, min(1, (theta - fer2) / (fer1 - fer2))) if before > theta
       else min(max(0, min(1, (theta - fer2) / (fer1 - fer2))), max(ratio, max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))))))
     meaning: always the opening branch in a room that gets warmer, and always the closing branch in one that cools down. At a steady temperature the value between the branches is kept
+  on_the_loop:
+    of: { theta: degC, branche: '1', ouv1: degC, ouv2: degC, fer1: degC, fer2: degC }
+    unit: '1'
+    basis: For the reading path-between-the-branches only
+    is: max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))) if branche == 0 else max(0, min(1, (theta - fer2) / (fer1 - fer2)))
+    meaning: 'the branch on the right in both directions after the window was shut, and the one on the left after it was fully open'
   mod_ext_short_ramp:
     of: { theta: degC, bas: degC, haut: degC, limite: degC }
     unit: '1'
@@ -156,13 +164,15 @@ equations:
   limite_auto: { unit: degC, basis: 'Figure 61, p. 261, and p. 264', is: "theta_op_1 - (own_dtheta_ext_int if settings == 'own' else dtheta_ext_int_auto)", meaning: outdoor temperature above which it is shut }
   Mod_ext_auto: { unit: '1', basis: 'Figure 61, p. 261, and p. 264', is: 'mod_ext(theta_ext, auto_bas, auto_haut, limite_auto)', meaning: 'automatic control: moderation by the outdoor temperature' }
   Rouv_op_auto: { unit: '1', basis: 'Figure 62, p. 262, and p. 264. See the reading automatic-at-night', is: "Rouv_op_auto_1 if main_seule == 1 else by_direction(theta_op_1, theta_op_2, Rouv_op_auto_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)", meaning: 'automatic control: opening that the room temperature asks for. Printed Rouv_θop_auto. The next hour needs it. A manual window passes on what it was given' }
+  branche_man: { unit: '1', basis: 'The two branches of Figure 62, p. 262. The number is ours', is: 1 if Rouv_op_man == 1 else (0 if Rouv_op_man == 0 else branche_man_1), meaning: 'by hand: 1 if the window was fully open since it was last shut, otherwise 0. Only the option whole-loop of the reading path-between-the-branches uses it, in the next hour' }
+  branche_auto: { unit: '1', basis: The same, is: 1 if Rouv_op_auto == 1 else (0 if Rouv_op_auto == 0 else branche_auto_1), meaning: the same for an automatic control }
   P_auto_nonderog: { unit: '1', eq: '247', page: 264, is: (1 - Pocc) + Pocc * (1 - P_derog_ouv) if i_occ_zone == 1 else 1, meaning: share of an automatic window that the control operates and nobody overrules }
   part_main: { unit: '1', eq: '246', page: 264, is: (1 - P_auto_nonderog) * i_occ_zone * Pocc, meaning: 'the first factors of Eq. 246, named here: weight of the opening by hand. See the reading share-counted-twice' }
   Rouv_man: { unit: '1', eq: '240', page: 260, is: i_occ_zone * Pocc * Cpr * Mod_ext_man * Rouv_op_man, meaning: opening of a manual window }
   Rouv_auto: { unit: '1', eq: '246', page: 264, is: part_main * Cpr * Mod_ext_man * Rouv_op_man + P_auto_nonderog * Mod_ext_auto * Rouv_op_auto, meaning: opening of an automatic window }
   Rouv_b: { unit: '1', eq: '240, 246', page: '260, 264', is: Rouv_man if main_seule == 1 else Rouv_auto, meaning: 'opening of the window, as a share of the largest area that can open (Aouvmax_b). Printed Rouv. Before any limit by a shutter' }
 
-outputs: [Rouv_b, Rouv_op_man, Rouv_op_auto, Cpr, Mod_ext_man]
+outputs: [Rouv_b, Rouv_op_man, Rouv_op_auto, branche_man, branche_auto, Cpr, Mod_ext_man]
 
 readings:
   path-between-the-branches:
@@ -190,8 +200,10 @@ readings:
       whole-loop:
         says: >
           Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It
-          would have to remember the branch, so this option is not calculated here.
-        effect: not-calculated
+          remembers the branch for that. An opening of 0 for another reason, such as an absence in Th-B, also starts the loop again. An opening that is kept, as at night, stays on its branch. These two rules are ours.
+        sets:
+          Rouv_op_man_fig: 'on_the_loop(theta_op_1, branche_man_1, theta_ouv1, theta_ouv2, theta_fer1, theta_fer2)'
+          Rouv_op_auto: "Rouv_op_auto_1 if main_seule == 1 else on_the_loop(theta_op_1, branche_auto_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)"
       half-open-after-an-absence:
         says: >
           As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs
@@ -273,8 +285,11 @@ readings:
         says: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
       of-the-window:
         says: >
-          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. This option is not calculated here.
-        effect: not-calculated
+          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself.
+          Only Figure 62 changes. What is kept outside its hours stays the opening by room temperature, by the reading nights-and-absences. That is our choice.
+        sets:
+          Rouv_op_man_fig: 'by_direction(theta_op_1, theta_op_2, Rouv_b_1, theta_ouv1, theta_ouv2, theta_fer1, theta_fer2)'
+          Rouv_op_auto: "Rouv_op_auto_1 if main_seule == 1 else by_direction(theta_op_1, theta_op_2, Rouv_b_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)"
     chosen: by-room-temperature
     because: >
       Figure 62 has the ratio by room temperature on its axis. Against it, the only previous opening that Table 41 describes is Rouv, although its symbol there bears the mark (h).
@@ -466,6 +481,8 @@ domain:
   - { require: 0 <= Rouv_op_man_1 and Rouv_op_man_1 <= 1, because: 0 is shut and 1 is fully open }
   - { require: 0 <= Rouv_op_auto_1 and Rouv_op_auto_1 <= 1, because: 0 is shut and 1 is fully open }
   - { require: 0 <= Rouv_b_1 and Rouv_b_1 <= 1, because: 0 is shut and 1 is fully open }
+  - { require: branche_man_1 == 0 or branche_man_1 == 1, because: there are two branches }
+  - { require: branche_auto_1 == 0 or branche_auto_1 == 1, because: there are two branches }
   - { require: dtheta_conf_adapt >= 0, because: 'Eq. 2546 (p. 1402) is a maximum with 0' }
   - { require: own_fer2 < own_fer1 and own_fer1 <= own_ouv1 and own_ouv1 < own_ouv2, because: 'Figure 62 (p. 262) has them in this order. The default values make the two in the middle equal' }
   - { require: own_seuil_bas < own_seuil_haut, because: 'Figure 61 (p. 261) has them in this order' }

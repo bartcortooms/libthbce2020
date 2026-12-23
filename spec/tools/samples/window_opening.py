@@ -8,7 +8,7 @@ BASE = {
     'Hleg': '15', 'Hleg_deb': '14', 'Saison_gr': '2', 'Aut_fr_pro': '0', 'i_occ_zone': '1', 'Pocc': '0.7',
     'theta_ext': '22', 'theta_iifr_plus': '26', 'theta_iifr': '26', 'dtheta_conf_adapt': '1',
     'own_ouv2': '25', 'own_ouv1': '24', 'own_fer1': '22', 'own_fer2': '21', 'own_seuil_bas': '8', 'own_seuil_haut': '16', 'own_dtheta_ext_int': '1',
-    'theta_op_1': '25', 'theta_op_2': '24.5', 'Rouv_op_man_1': '0', 'Rouv_op_auto_1': '0', 'i_hebergement': '1', 'Rouv_b_1': '0.4',
+    'theta_op_1': '25', 'theta_op_2': '24.5', 'Rouv_op_man_1': '0', 'Rouv_op_auto_1': '0', 'i_hebergement': '1', 'Rouv_b_1': '0.4', 'branche_man_1': '0', 'branche_auto_1': '0',
 }
 THB = {**BASE, 'calculation': 'Th-B', 'Saison_gr': '1', 'Aut_fr_pro': '1', 'dtheta_conf_adapt': '0', 'theta_op_1': '25', 'theta_op_2': '24'}
 AUTO = {**BASE, 'calculation': 'Th-C', 'management': 'automatic', 'dtheta_conf_adapt': '0', 'theta_op_1': '24', 'theta_op_2': '23', 'Rouv_op_man_1': '0.2', 'Rouv_op_auto_1': '0.1'}
@@ -43,8 +43,9 @@ def draw(rng):
         'theta_op_1': str(room), 'theta_op_2': str(round(room + rng.choice([-1, -0.4, 0, 0.3, 1]), 1)),
         'Rouv_op_man_1': rng.choice(['0', '0', '1', '1', pick(rng, 0, 1)]), 'Rouv_op_auto_1': rng.choice(['0', '1', pick(rng, 0, 1)]),
     }
-    own = random.Random(repr(given))        # these two came later: the numbers above stay what they were
-    return {**given, 'i_hebergement': own.choice(['1', '1', '0']), 'Rouv_b_1': own.choice(['0', '1', pick(own, 0, 1)])}
+    own = random.Random(repr(given))        # these came later: the numbers above stay what they were
+    return {**given, 'i_hebergement': own.choice(['1', '1', '0']), 'Rouv_b_1': own.choice(['0', '1', pick(own, 0, 1)]),
+            'branche_man_1': own.choice('01'), 'branche_auto_1': own.choice('01')}
 
 
 NAMED = {
@@ -125,6 +126,8 @@ NAMED = {
     'refused-hour-twenty-four': {**BASE, 'Hleg_deb': '23', 'Hleg': '24'},
     'refused-opening-above-one': {**BASE, 'Rouv_op_man_1': '1.1'},
     'refused-window-more-than-open-an-hour-ago': {**BASE, 'Rouv_b_1': '1.1'},
+    'refused-people-between-the-branches-an-hour-ago': {**BASE, 'branche_man_1': '0.5'},
+    'refused-control-between-the-branches-an-hour-ago': {**BASE, 'branche_auto_1': '0.5'},
     'refused-lodgings-neither-yes-nor-no': {**BASE, 'i_hebergement': '0.5'},
     'refused-season-five': {**BASE, 'Saison_gr': '5'},
     'refused-negative-adaptive-gap': {**BASE, 'dtheta_conf_adapt': '-1'},

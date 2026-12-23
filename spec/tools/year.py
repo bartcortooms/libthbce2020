@@ -26,7 +26,7 @@ SUN = ('Drp', 'Dfp', 'Rrp')
 LIGHT = ('Erp', 'Efp', 'Errp')
 
 # The values before the first hour. YEAR.md says where each comes from.
-FIRST = {'theta_i_fin': 19, 'theta_mq_previous': 18, 'theta_op_1': 19, 'theta_op_2': 19, 'Topjmax_previous': 0, 'Topj_1_max_previous': 0}
+FIRST = {'theta_i_fin': 19, 'theta_mq_previous': 18, 'theta_op_1': 19, 'theta_op_2': 19, 'theta_rm_fin': 19, 'Topjmax_previous': 0, 'Topj_1_max_previous': 0}
 FIRST_SEASON = {'Aut_ch_pro': 1, 'Aut_fr_pro': 0, 'Saison_gr': 3, 'Nb_redemarrage': 0}
 TRIALS = {'0_0': (0, 0), '10_0': (10, 0), '0_10': (0, 10)}
 TEMPERATURES = ('theta_i_mean', 'theta_rm_mean', 'theta_op_mean', 'theta_i_end', 'theta_s_end', 'theta_mq_end', 'theta_rm_end', 'theta_op_end')
@@ -176,7 +176,8 @@ class Year:
             one |= self.run('window-heat-and-light', one)
             old = self.openings[window['name']]
             one |= self.run('window-opening', one, Rouv_op_man_1=old['Rouv_op_man'], Rouv_op_auto_1=old['Rouv_op_auto'],
-                            Rouv_b_1=old.get('Rouv_b', 0))      # expected.json has no Rouv_b: only an option uses it
+                            Rouv_b_1=old.get('Rouv_b', 0), branche_man_1=old.get('branche_man', 0),
+                            branche_auto_1=old.get('branche_auto', 0))      # expected.json has only the first two: options use the others
             rows.append(one)
         many = columns(rows)
         given = {name: many[name] for name in ('Rouv_b', 'Aouvmax_b', 'Rprot', 'Typo_PM', 'alpha_b', 'beta_b')}
@@ -186,7 +187,7 @@ class Year:
         if self.opened is None and any(share > 0 for share in many['Rouv_b']):
             self.opened = int(now['h'])
         now['Rprot_south'], now['Rouv_south'] = many['Rprot'][0], many['Rouv_b'][0]
-        return {row['name']: {name: row[name] for name in ('Rouv_op_man', 'Rouv_op_auto', 'Rouv_b')} for row in rows}
+        return {row['name']: {name: row[name] for name in ('Rouv_op_man', 'Rouv_op_auto', 'Rouv_b', 'branche_man', 'branche_auto')} for row in rows}
 
     def air(self, now):
         """The two fans of the Bbio, the leaks, and everything that enters together."""
@@ -255,7 +256,7 @@ class Year:
         # Only now the state of the next hour
         self.openings = openings
         self.state = {'theta_i_fin': now['theta_i_end'], 'theta_mq_previous': now['theta_mq_end'], 'omega_i_fin': now['omega_i_end'],
-                      'theta_op_1': now['theta_op_end'], 'theta_op_2': self.state['theta_op_1'],
+                      'theta_op_1': now['theta_op_end'], 'theta_op_2': self.state['theta_op_1'], 'theta_rm_fin': now['theta_rm_end'],
                       'Topjmax_previous': now['Topjmax'], 'Topj_1_max_previous': now['Topj_1_max']}
 
     # --- The end of the year -------------------------------------------------------------------------------------

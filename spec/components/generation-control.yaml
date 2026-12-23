@@ -139,8 +139,12 @@ readings:
       without-priority:
         says: Mode 1, without priority, which these equations follow.
       cascade:
-        says: Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. That exception is not calculated here.
-        effect: not-calculated
+        says: >
+          Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. To calculate that, run heat-of-several-heaters with this
+          one heater, and take the heat and the energies that count from there: Q_fou_tot goes back here as Q_fou_1, and Q_cef_50_compte and Q_cef_engen_compte go to generation-totals.
+        effect: elsewhere
+        in: heat-of-several-heaters
+        with: { heat-of-several-heaters: { only-heater-in-a-restart: as-printed } }
     chosen: without-priority
     because: >
       The mode is a property of the generation (p. 658), and the text does not say what to choose for one heater. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670 adds that during a restart, the heat and the
@@ -157,8 +161,10 @@ readings:
       two:
         says: Two, one for heating and one for hot water. Neither depends on the other.
       one:
-        says: One, for both services. It must then be a cascade, because it has a tank.
-        effect: not-calculated
+        says: One, for both services. It must then be a cascade, because it has a tank. Pass Aut_ch of that one generation to air-around-the-generation and to the tank as well.
+        effect: elsewhere
+        in: [caller, heat-of-several-heaters]
+        with: { generation-control: { mode-of-a-single-heater: cascade }, heat-of-several-heaters: { only-heater-in-a-restart: as-printed } }
     chosen: two
     because: >
       A generation is a set of heaters that supply energy together, for one or more uses (p. 653). Radiators and a tank share no use and do not help each other. A group may have several generations (Eq. 2497). Against it, one generation for both is allowed too: p. 664 only asks that each use has
@@ -192,11 +198,13 @@ readings:
       asked-again:
         says: Its heat was not given, so the demand is asked again in the next hour.
       given-for-nothing:
-        says: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again.
-        effect: not-calculated
+        says: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again. Pass Q_req_tot_ar less Q_rep of heat-of-several-heaters here as Q_fou_1.
+        effect: elsewhere
+        in: heat-of-several-heaters
+        with: { heat-of-several-heaters: { demand-in-a-restart: given-for-nothing } }
     chosen: asked-again
     because: >
-      The page says only that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows. The rule holds only in a cascade, so in the chosen option of mode-of-a-single-heater it has no effect here, and neither option is calculated.
+      The page says only that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows. The rule holds only in a cascade, so in the chosen option of mode-of-a-single-heater it has no effect here.
       Its first line looks for the heater with the highest id_relance_ch, which is a value of the generation. The last line names the highest id_priorite_ch, which each heater has. We take the last line.
     in_2012: The rule is not between Eqs. 1052 and 1053, p. 649.
     status: No official answer known.

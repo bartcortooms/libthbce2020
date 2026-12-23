@@ -3122,6 +3122,133 @@
    }
   },
   {
+   "id": "single-heater-restart-asked-again",
+   "origin": "evaluator",
+   "why": "the 2500 Wh do not count, so all 3000 are asked again, and the electricity is left out",
+   "readings": {
+    "only-heater-in-a-restart": "as-printed"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 3000,
+    "Q_fou_tot": 0,
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "single-heater-restart-given-for-nothing",
+   "origin": "evaluator",
+   "why": "only the 500 Wh that it could not give are asked again",
+   "readings": {
+    "only-heater-in-a-restart": "as-printed",
+    "demand-in-a-restart": "given-for-nothing"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 1,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 500,
+    "Q_fou_tot": 0,
+    "hors_compte": [
+     1
+    ],
+    "Q_fou_compte": [
+     0
+    ],
+    "Q_cef_50_compte": [
+     0
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "single-heater-without-a-restart",
+   "origin": "evaluator",
+   "why": "without a restart all counts",
+   "readings": {
+    "only-heater-in-a-restart": "as-printed"
+   },
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_relance_ch": 0,
+    "id_priorite": [
+     1
+    ],
+    "Q_req_tot_ar": 3000,
+    "Q_fou": [
+     2500
+    ],
+    "Q_cef_50": [
+     1000
+    ],
+    "Q_cef_engen": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_rep": 500,
+    "Q_fou_tot": 2500,
+    "hors_compte": [
+     0
+    ],
+    "Q_fou_compte": [
+     2500
+    ],
+    "Q_cef_50_compte": [
+     1000
+    ],
+    "Q_cef_engen_compte": [
+     0
+    ]
+   }
+  },
+  {
    "id": "cold-hour-with-heat-still-missing",
    "origin": "evaluator",
    "given": {

@@ -13,7 +13,8 @@ def runs(free, by_air, by_radiation):
 # The conventional emitter of p. 513, and no restart
 BBIO = {'theta_iich_relance': '0', 'theta_iifr_relance': '100', 'P_em_eq_ch': '0.5', 'P_em_eq_fr': '0.5', 'P_sd_eq_ch': '0.5', 'P_sd_eq_fr': '0.5',
         'delta_vs_eq_ch': '0', 'delta_vs_eq_fr': '0', 'delta_vt_eq_ch': '0', 'delta_vt_eq_fr': '0', 'delta_presence_eq_ch': '0',
-        'id_em_chaud': ['1'], 'id_em_froid': ['1'], 'Rat_eff_ch': ['1'], 'Rat_eff_fr': ['1'], 'P_per': ['0']}
+        'id_em_chaud': ['1'], 'id_em_froid': ['1'], 'Rat_eff_ch': ['1'], 'Rat_eff_fr': ['1'], 'P_per': ['0'],
+        'theta_i_fin': '19', 'theta_rm_fin': '19'}      # for an option only
 # A heated and cooled floor, and a fan coil for heating only
 REAL = {**BBIO, 'P_em_eq_ch': '0.68', 'P_em_eq_fr': '0.2', 'delta_vs_eq_ch': '0.16', 'delta_vs_eq_fr': '0.1', 'delta_vt_eq_ch': '1.92', 'delta_vt_eq_fr': '-1.8',
         'delta_presence_eq_ch': '-0.06', 'id_em_chaud': ['1', '1'], 'id_em_froid': ['1', '0'], 'Rat_eff_ch': ['0.6', '0.4'], 'Rat_eff_fr': ['1', '0'], 'P_per': ['0.08', '0']}

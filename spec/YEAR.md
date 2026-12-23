@@ -67,6 +67,7 @@ Windows, fans, leaks and water all want the values from the end of the hour befo
 | `theta_op_2` | `theta_op_1` of the hour before | 19 °C | The same |
 | `omega_i_fin` | `omega_i_end` of the water balance | `we` of the first hour | Ours: reading `first-hour` of water-balance-of-a-group |
 | `Rouv_op_man_1`, `Rouv_op_auto_1`, `Rouv_b_1` | Each window's own `Rouv_op_man`, `Rouv_op_auto` and `Rouv_b` | 0, shut | Ours: reading `first-hour` of window-opening |
+| `theta_rm_fin`, `branche_man_1`, `branche_auto_1` | `theta_rm_end` of the run `real-power`, and each window's own `branche_man` and `branche_auto` | 19 °C and 0 | Only options use them: `start` of moment-that-the-thermostat-sees in heating-and-cooling-need, and `whole-loop` of path-between-the-branches in window-opening |
 | `Topjmax_previous`, `Topj_1_max_previous` | `Topjmax`, `Topj_1_max` | 0 °C | Reading `first-hour` of yesterdays-highest-temperature, and the note on p. 187 for the day before |
 
 The air starts warmer than the mass. No component explains why, because the two numbers come from two sheets.

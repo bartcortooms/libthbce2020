@@ -1,6 +1,6 @@
 id: occupancy-for-shutters
 title: Whether an empty zone counts as empty by day or by night
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -79,8 +79,9 @@ readings:
       included:
         says: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
       excluded:
-        says: 'No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.'
-        effect: not-calculated
+        says: 'No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night, and the last hour of others stays −1.'
+        sets:
+          p_s_occ_gpm: 1 if present == 1 else (0 if derniere + 1 >= h_deb_min and prochaine - 1 < h_fin_max and h_jour < prochaine - 1 else -1)
     chosen: included
     because: >
       That is ordinary French. The loop tests that h_fin is an empty hour, so it belongs to the absence. Without the last hour an absence of one hour would never count.

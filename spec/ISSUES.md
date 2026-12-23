@@ -1433,8 +1433,8 @@ Status: Read in the sheet and in the previous official text. No answer names the
 [Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `hours-at-the-high-flow` · The second Table 57, p. 336, and notes 1 and 3, p. 337
 
 - `always-14` **(chosen)**: Yes.
-- `hours-added`: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Not calculated here.
-- `as-installed`: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Not calculated here.
+- `hours-added`: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Pass 14 times the number of commands that set the same outlets as Dugd_projet.
+- `as-installed`: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Pass the line of the installed system as Dugd_projet.
 
 In 2012: Page 377 has both notes, and its table has no line for the Bbio.
 
@@ -3410,7 +3410,7 @@ Status: Settled by Table 8.
 
 - `mean` **(chosen)**: The mean of the hour, also to decide whether there is a need at all.
 - `end`: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
-- `start`: The start, to decide whether there is a need. No equation gives that temperature. Not calculated here.
+- `start`: The start, to decide whether there is a need. No equation gives that temperature. We take the air and the mean radiant temperature at the end of the previous hour. The power still brings the mean of the hour to the setpoint, by Eqs. 804 to 807. If that mean passes the setpoint without power, none is given. That is ours too: Eq. 807 would then cool a group that calls for heat.
 
 In 2012: Eq. 865, p. 518, prints the means, and Table 77, pp. 510–511, has the same words start and end.
 
@@ -6152,7 +6152,7 @@ Status: No official answer known for 2020. The previous official text prints the
 [Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
 
 - `in-every-calculation` **(chosen)**: 1 W/m² in Th-B, Th-C and Th-D.
-- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. The option needs an input that is not listed here.
+- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. Pass that power in Th-C and Th-D, and 1 in Th-B. The page does not say whether it is the installed power: p. 500 counts a tenth of that as in use at once.
 
 In 2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
 
@@ -6163,8 +6163,8 @@ Status: No official answer known.
 [Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `values-missing-from-Th-B` · §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
 
 - `the-values-of-page-500` **(chosen)**: Yes. Page 500 completes the list for Th-B, and the two lists serve every calculation.
-- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The option needs an input per room that is not listed here.
-- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room. It needs the same input.
+- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The group is one room here, so this takes one share for all of it. Pass 1 in Th-C and Th-D, where p. 500 holds.
+- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room (p. 495, Fr_Grad_ecl = 1). The same input, in the same way.
 
 In 2012: Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
 
@@ -8128,7 +8128,7 @@ Status: No official answer known.
 [What a heater is asked for in one hour](components/generation-control.yaml), `mode-of-a-single-heater` · p. 673, with p. 670 (restart of heating) and pp. 678–681
 
 - `without-priority` **(chosen)**: Mode 1, without priority, which these equations follow.
-- `cascade`: Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. That exception is not calculated here.
+- `cascade`: Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. To calculate that, run heat-of-several-heaters with this one heater, and take the heat and the energies that count from there: Q_fou_tot goes back here as Q_fou_1, and Q_cef_50_compte and Q_cef_engen_compte go to generation-totals.
 
 In 2012: The three modes are the same (p. 653). Eq. 1072, p. 658, prints Qreq_tot_ar. The rule for the restart is not between Eqs. 1052 and 1053, p. 649.
 
@@ -8139,7 +8139,7 @@ Status: No official answer known.
 [What a heater is asked for in one hour](components/generation-control.yaml), `one-generation-or-two` · p. 653, with pp. 658, 664, 667, 670 and 673, and Eq. 2497, p. 1389
 
 - `two` **(chosen)**: Two, one for heating and one for hot water. Neither depends on the other.
-- `one`: One, for both services. It must then be a cascade, because it has a tank.
+- `one`: One, for both services. It must then be a cascade, because it has a tank. Pass Aut_ch of that one generation to air-around-the-generation and to the tank as well.
 
 In 2012: The same definition (p. 630) and the same rule for tanks (pp. 646 and 652).
 
@@ -8161,7 +8161,7 @@ Status: No official answer known.
 [What a heater is asked for in one hour](components/generation-control.yaml), `heater-left-out-in-a-restart` · §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
 
 - `asked-again` **(chosen)**: Its heat was not given, so the demand is asked again in the next hour.
-- `given-for-nothing`: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again.
+- `given-for-nothing`: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again. Pass Q_req_tot_ar less Q_rep of heat-of-several-heaters here as Q_fou_1.
 
 In 2012: The rule is not between Eqs. 1052 and 1053, p. 649.
 
@@ -12073,7 +12073,7 @@ Status: No official answer known.
 - `by-the-direction` **(chosen)**: If the room got warmer in the last hour, the window can only open further, along the branch on the right. If it got cooler, it can only close, along the one on the left. Elsewhere it stays as it was.
 - `between-the-branches`: The window stays as it was, unless that lies outside the area between the two branches at the present temperature. Then it moves to the nearest branch.
 - `on-one-branch-or-the-other`: The window follows the branch on the right in every hour in which the room gets warmer, and the branch on the left in every hour in which it cools down. The opening then jumps when the temperature turns.
-- `whole-loop`: Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It would have to remember the branch, so this option is not calculated here.
+- `whole-loop`: Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It remembers the branch for that. An opening of 0 for another reason, such as an absence in Th-B, also starts the loop again. An opening that is kept, as at night, stays on its branch. These two rules are ours.
 - `half-open-after-an-absence`: As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs the occupation of that hour, so this option is not calculated here.
 
 In 2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
@@ -12099,7 +12099,7 @@ Status: No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 Nove
 [How far a window is opened against the heat](components/window-opening.yaml), `which-previous-opening` · Figure 62, p. 262, and Table 41, p. 258
 
 - `by-room-temperature` **(chosen)**: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
-- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. This option is not calculated here.
+- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. Only Figure 62 changes. What is kept outside its hours stays the opening by room temperature, by the reading nights-and-absences. That is our choice.
 
 In 2012: Eqs. 345 and 346, pp. 244–245, use the previous ratio by room temperature. Eq. 351, p. 247, uses the previous Rouv, for the nights only.
 
@@ -14146,7 +14146,7 @@ Status: Settled by p. 248.
 [Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `last-hour-of-a-loop` · Eq. 52, p. 62
 
 - `included` **(chosen)**: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
-- `excluded`: No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.
+- `excluded`: No, as in some programming languages. h_deb and h_fin then go up to 21, and h up to the hour before h_fin. An absence that ends in hour 22 is night, and the last hour of others stays −1.
 
 In 2012: Eq. 44, p. 68, has the same words.
 
@@ -15199,7 +15199,7 @@ Status: The words of the page. No official answer known.
 [Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `slope-of-the-roof` · Table 23 and the note below it, p. 145
 
 - `always-flat` **(chosen)**: No. The column for more than 80° from the vertical holds for every use.
-- `real-slope`: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+- `real-slope`: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter.
 
 In 2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
 
