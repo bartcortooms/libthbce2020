@@ -32,7 +32,7 @@ describe('an optional ceiling for the building before equipment selection', () =
     expect(expanded.bbioFiling).toStrictEqual(input.bbioFiling)
     input.bbioFiling.finishedAtticFloorAreaBelow1p8 = 12
     const report = await simulate(model)
-    expect(report.bbio.value).toBeCloseTo(109.2023538184, 7)
+    expect(report.bbio.value).toBeCloseTo(109.2912441947, 7)
     expect(report.limits.bbio.value.details.residentialBbio.permit).toMatchObject({ edition, permitDepositDate: date })
     expect(distancesToMaxima(report).bbio).toMatchObject({ maximum, above: true })
     expect(Object.keys(report.limits)).toEqual(['bbio'])

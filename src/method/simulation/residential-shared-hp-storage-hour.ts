@@ -109,7 +109,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       heatPump.groupId !== storage.groupId) {
     throw new Error('Shared HP storage emitter, secondary network, tank and one machine must have matching installed ownership.');
   }
-  /** DEC-005 startup extended by AMB-060; first ambient is a required result of the mode/position dispatcher. */
+  /** AMB-062 startup extended by AMB-060; first ambient is a required result of the mode/position dispatcher. */
   const initialCheckpoint = (firstAmbient: Kelvin): ResidentialSharedHpStorageCheckpoint => Object.freeze({
     endHour: 0, tank: storage.initialCheckpoint(firstAmbient),
     secondaryRecoveredForNextHour: Object.freeze({ convective: watts(0), radiative: watts(0) }),
@@ -200,7 +200,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       : wattHours(machine.heating.suppliedEnergy + heatingBackup.suppliedEnergy);
     const heatingCarry = heatingBackup === undefined ? machine.heating.remainingEnergy : heatingBackup.remainingEnergy;
     // ✅ Eq1057 / Tableau 114: the generation's Q_cef(1;50) is the sum over its generators.
-    // 🔧 AMB-081 / DIV-011: owner keeps sole-HP Th-C relaunch electricity counted; literal cascade exclusion remains contrary.
+    // 🔧 AMB-081: sole-HP Th-C relaunch electricity stays counted; literal cascade exclusion remains contrary.
     const heatingElectricity = heatingBackupAccounting !== undefined
       ? wattHours(machine.heating.consumedEnergy + heatingBackupAccounting.consumedEnergy)
       : heatingBackup === undefined ? machine.heating.consumedEnergy

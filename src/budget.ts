@@ -37,12 +37,20 @@ function balance() {
 
 /** Streaming reduction. Retain twelve sums per origin, without keeping the individual hours. */
 export function budgetRecorder() {
-  const sources = new Map<string, { origin: Origin, monthlyWh: number[] }>()
+  type Row = { origin: Origin, monthlyWh: number[] }
+  const sources: Row[] = []
+  // One level per field: a year brings hundreds of thousands of lines, too many to write a text key for each.
+  const root = new Map<unknown, unknown>()
   function add(entry: LedgerEntry) {
     const { subjectType, subjectId, kind, component, componentId, bayIndex, orientation, citation, attribution } = entry
     // Identifiers are caller data. A tuple also keeps two differing citations or split methods separate.
-    const key = JSON.stringify([subjectType, subjectId, kind, component, componentId, bayIndex, orientation, attribution, citation])
-    let row = sources.get(key)
+    let level = root
+    for (const part of [subjectType, subjectId, kind, component, componentId, bayIndex, orientation, attribution]) {
+      let next = level.get(part) as Map<unknown, unknown> | undefined
+      if (next === undefined) level.set(part, next = new Map())
+      level = next
+    }
+    let row = level.get(citation) as Row | undefined
     if (row === undefined) {
       const origin: Origin = {
         subjectType, subjectId, kind, component, citation, attribution,
@@ -51,7 +59,8 @@ export function budgetRecorder() {
         ...(orientation === undefined ? {} : { orientation })
       }
       row = { origin, monthlyWh: Array<number>(12).fill(0) }
-      sources.set(key, row)
+      level.set(citation, row)
+      sources.push(row)
     }
     const index = monthOfHour(entry.hour)
     row.monthlyWh[index] = row.monthlyWh[index]! + entry.quantity
@@ -61,7 +70,7 @@ export function budgetRecorder() {
     const annual = balance()
     const months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...balance() }))
     const lines: HeatBudgetLine[] = []
-    for (const { origin, monthlyWh } of sources.values()) {
+    for (const { origin, monthlyWh } of sources) {
       const monthlyKWh = monthlyWh.map(wh => wh / 1000)
       const annualKWh = monthlyKWh.reduce((total, kWh) => total + kWh, 0)
       const field = column[origin.kind]

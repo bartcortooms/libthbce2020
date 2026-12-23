@@ -27,8 +27,8 @@ const NATURAL_OPENING_REFERENCE_TEMPERATURE_C = 19;
 /** @source ✅ Annexe III §6.3 — CTA/double-flow dry-air reference is 20 °C. */
 const CTA_DRY_REFERENCE_TEMPERATURE_C = 20;
 
-/** @source ✅ Annexe III §5.6.3.1.1, Eqs. 131-133 — M_air / M_water = 28.97 / 18. */
-const AIR_TO_WATER_MOLAR_MASS_RATIO = 28.97 / 18;
+/** @source ✅ Annexe III §5.6.3.1.1, Table 21 and Eqs. 131-133 — M_air / M_water = 28.976 / 18. The table wraps the last digit. */
+const AIR_TO_WATER_MOLAR_MASS_RATIO = 28.976 / 18;
 
 /** @source ✅ Annexe III §5.6.3.1.1 and §5.13.3.3 — conventional reference density. */
 export const REFERENCE_AIR_DENSITY = kilogramsPerCubicMeter(RHO_REF_KG_PER_M3);

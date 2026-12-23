@@ -65,4 +65,4 @@ No stored year carries the sun's height and azimuth: `sun.ts` computes both in t
   © EUMETSAT CM SAF. CC BY 4.0. Used only where a station has no radiation record.
 
 The data has been modified: months selected and joined, missing radiation rebuilt, columns converted.
-The years were built in the re2020-maison-france project and are imported with `import.mjs`.
+`import.mjs` imports the years once built.

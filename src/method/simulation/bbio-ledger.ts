@@ -1,8 +1,7 @@
 import type { EnvelopeRadiationDiagnostics } from './ledger/energy-ledger.js';
-import { orientationKey } from '../core/solar/orientation-conventions.js';
 import type { Building } from '../core/building/types.js';
 import type { AttributedEnvelopeTransmissionComponent } from '../core/thermal-model/envelope-transmission-adapter.js';
-import { getRawValue, wattHours } from '../utils/units.js';
+import { wattHours } from '../utils/units.js';
 import type {
   LedgerAttribution,
   LedgerComponent,
@@ -10,33 +9,7 @@ import type {
   LedgerEntry,
   LedgerFlowKind,
 } from './ledger/energy-ledger.js';
-import {
-  calculateBayTransmission,
-  calculateLinearBridgeTransmission,
-  calculateOpaqueTransmission,
-} from '../core/thermal-model/envelope-transmission.js';
-
-/**
- * Static per-element conductance shares used by the provenance ledger to
- * decompose group transmission flows. Only solarized buffers need the shares
- * rebuilt for each hour's projected conductances. Observation only.
- */
-interface LedgerEnvelopeElement {
-  id: string;
-  component: LedgerComponent;
-  bayIndex?: number;
-  orientation?: string;
-  conductanceWK: number;
-}
-
-interface LedgerGroupStatics {
-  /** Eq. 210 bay-path terms (windows + IN_WINDOW VR boxes); sum = static Hges (Eq. 341). */
-  bays: LedgerEnvelopeElement[];
-  bayTotalWK: number;
-  /** Eq. 295 opaque + Eqs. 304/307 bridge terms; sum = HTH feeding Eq. 339 Hgem. */
-  opaque: LedgerEnvelopeElement[];
-  opaqueTotalWK: number;
-}
+import { envelopeShares, type EnvelopeShares } from './ledger/envelope-shares.js';
 
 export interface LedgerHourValues {
   hour: number;
@@ -79,7 +52,7 @@ export interface LedgerHourValues {
 
 /** Per-run provenance. The hour is emitted only after all group balances close. */
 export class BbioLedger {
-  private statics = new Map<string, LedgerGroupStatics>();
+  private statics = new Map<string, EnvelopeShares>();
   private readonly pending: LedgerHourValues[] = [];
 
   constructor(private readonly ledger: LedgerEmitter) {}
@@ -104,46 +77,8 @@ export class BbioLedger {
     groupIds: Iterable<string>,
     componentsFor: (groupId: string) => readonly AttributedEnvelopeTransmissionComponent[],
   ): void {
-    const statics = new Map<string, LedgerGroupStatics>();
-    for (const groupId of groupIds) {
-      const components = componentsFor(groupId);
-      const bays: LedgerEnvelopeElement[] = [];
-      const opaque: LedgerEnvelopeElement[] = [];
-      let bayTotalWK = 0;
-      let opaqueTotalWK = 0;
-      for (const component of components) {
-        if (component.kind === 'bay') {
-          const conductanceWK = getRawValue(calculateBayTransmission(component));
-          if (component.family === 'window') {
-            const window = envelope.windows[component.bayIndex];
-            if (window === undefined || window.id !== component.id || window.groupId !== groupId) {
-              throw new Error(
-                `Ledger statics: envelope.windows[${component.bayIndex}] does not match bay ${component.id} in group ${groupId}.`
-              );
-            }
-            bays.push({
-              id: component.id,
-              component: component.family,
-              bayIndex: component.bayIndex,
-              orientation: orientationKey(window.orientation),
-              conductanceWK,
-            });
-          } else {
-            bays.push({ id: component.id, component: component.family, conductanceWK });
-          }
-          bayTotalWK += conductanceWK;
-        } else if (component.kind === 'opaque') {
-          const conductanceWK = getRawValue(calculateOpaqueTransmission(component));
-          opaque.push({ id: component.id, component: component.family, conductanceWK });
-          opaqueTotalWK += conductanceWK;
-        } else {
-          const conductanceWK = getRawValue(calculateLinearBridgeTransmission(component));
-          opaque.push({ id: component.id, component: 'thermal-bridge', conductanceWK });
-          opaqueTotalWK += conductanceWK;
-        }
-      }
-      statics.set(groupId, { bays, bayTotalWK, opaque, opaqueTotalWK });
-    }
+    const statics = new Map<string, EnvelopeShares>();
+    for (const groupId of groupIds) statics.set(groupId, envelopeShares(envelope, groupId, componentsFor(groupId)));
     this.statics = statics;
   }
 

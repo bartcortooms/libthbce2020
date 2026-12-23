@@ -45,19 +45,14 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | 093–098 | Backup heaters, radiator circuits, paired electric emitters and heating-only installations |
 | 099–107 | Condensing boilers, pellet and log stoves, solar buffers, gas hot water, certified controls and separate cooling |
 
-### Where the model and observed results differ
+### Where the library departs from the printed text or from a file
 
-| Key | Treatment in the library |
+| Subject | Treatment in the library |
 | --- | --- |
-| DIV-004 | Simplified linear bridges use four vertical quarters. The [solar comparison](comfort-comparison.md) uses full-length horizontal incidence in Th-D. |
-| DIV-005 | Use the general opening height rule for ordinary studies. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
-| DIV-006 | For housing, §5.6.3.1.4 gives a zero vertical permeability indicator even at and above 3 m. Some observed results are consistent with one. |
-| DIV-008 | Ordinary Th-D follows the seasonal opaque solar factors. A [diagnostic profile](comfort-comparison.md) isolates a different observed choice. |
-| DIV-009 | The through-zone roof pressure column follows the convention in Table 23. Comparisons suggest a dependence on actual slope in the reference tool. |
-| DIV-010 | The default condensing boiler standby loss uses the documented [2012 correlation](gas-water.md). The printed 2020 expression gives implausible losses. Measured values are required outside the selected scope. |
-| DIV-011 | With one heat pump, electricity consumed during heating restart remains in the total. See AMB-081 for the distinction from a backup cascade. |
-| DIV-012 | The season test in Eq. 61 uses half the occupied hot excess on the applicable branch. Experiments suggest the reference tool uses the full excess. |
+| Boiler standby | The default standby loss of a condensing boiler uses the documented [2012 correlation](gas-water.md). The printed 2020 expression (Eq. 1074) gives implausible losses. Measured values are required outside the selected scope. |
+| Restart of a sole heat pump | With one heat pump, electricity consumed during heating restart remains in the total. See AMB-081 for the distinction from a backup cascade. |
+| Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
-The [validation notes](validation.md#known-differences-from-the-regulatory-engine) say where each of these lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
+The [validation notes](validation.md#known-differences-from-the-regulatory-engine) list every known or suspected difference, where it lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 
 For reproducible page references, the SHA-256 of the linked ministry PDF checked on 21 December 2026 is `13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5`.

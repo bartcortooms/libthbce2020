@@ -33,7 +33,7 @@ for (const house of houses) {
 console.table(rows)
 ```
 
-The synthetic year gives these results. Both houses score **109.20 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
+The synthetic year gives these results. Both houses score **109.29 Bbio points**. The identical envelope and conventional Th-B ventilation keep that comparison fixed.
 
 | House | Hot-water gas (kWh) | Total gas (kWh) | Total electricity (kWh) | Final energy (kWh) | Cep and Cep,nr (kWhep/m²) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -48,7 +48,7 @@ The annual service records use Wh. Divide by 1,000 once. Water heat measures wha
 
 Under Annexe III §8.19.3.3–4, the [combi boiler](../src/method/core/generation/shared-natural-gas-condensing-boiler.ts) serves hot water first. If that uses a quarter of the hour, the radiators have three quarters of the hour at the capacity corrected for heating water temperature. The two services keep separate records of unserved heat. With the dedicated water heater the electric panels have their own capacity.
 
-The combi uses a 6.3 kW intermediate point and the model's conventional efficiencies, standby loss and auxiliaries. The boiler standby convention matters. The [implementation](../src/method/core/generation/natural-gas-condensing-boiler.ts) uses the Th-BCE 2012 §10.18.3 Eq. 1188 fan-assisted expression, which differs from the printed 2020 Eq. 1075. For this 21 kW example it gives about 215 W at a 30 K difference. The model interpolates the auxiliary powers at standby, intermediate and nominal load. It keeps the individual service accounts even when both services run during one hour.
+The combi uses a 6.3 kW intermediate point and the model's conventional efficiencies, standby loss and auxiliaries. The boiler standby convention matters. The [implementation](../src/method/core/generation/natural-gas-condensing-boiler.ts) uses the Th-BCE 2012 §10.18.3 Eq. 1188 fan-assisted expression, which differs from the printed 2020 Eq. 1074. For this 21 kW example it gives about 215 W at a 30 K difference. The model interpolates the auxiliary powers at standby, intermediate and nominal load. It keeps the individual service accounts even when both services run during one hour.
 
 ## Why can a small draw cost so much gas?
 
