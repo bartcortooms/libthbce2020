@@ -4,6 +4,7 @@ Numbers are exact fractions, or 60-digit decimals after a root or an exponential
 This evaluator follows the specification literally. It is an oracle, not an engine: clarity over speed.
 """
 import ast
+import functools
 from fractions import Fraction
 from pathlib import Path
 
@@ -75,6 +76,17 @@ COMPARE = {ast.Lt: lambda a, b: a < b, ast.LtE: lambda a, b: a <= b, ast.Gt: lam
            ast.GtE: lambda a, b: a >= b, ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b}
 
 
+@functools.lru_cache(maxsize=20000)
+def parsed(source):
+    """A shared tree, for reading only. parse() returns one that may be changed."""
+    return parse(source)
+
+
+@functools.lru_cache(maxsize=20000)
+def names_in(text):
+    return frozenset(names(parse(text)))
+
+
 def parse(text):
     try:
         return ast.parse(' '.join(str(text).split()), mode='eval')
@@ -117,6 +129,7 @@ def evaluate(text, env, scope=Scope()):
         def go(m):
             return walk(m, env)
         return step(n, env, go)
+    within = walk
 
     def step(n, env, walk):
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
@@ -164,7 +177,7 @@ def evaluate(text, env, scope=Scope()):
             size = env['size of ' + index]
             if n.func.id == 'count':
                 return Fraction(size)
-            values = [evaluate(ast.unparse(n.args[1]), element(env, scope, index, i), scope) for i in range(size)]
+            values = [within(n.args[1], element(env, scope, index, i)) for i in range(size)]
             if n.func.id == 'sum_over':
                 total = Fraction(0)
                 for value in values:
@@ -194,7 +207,7 @@ def evaluate(text, env, scope=Scope()):
                 raise SpecError(f'no real value: {ast.unparse(n)}')
             return value
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
-    return walk(parse(source).body)
+    return walk(parsed(source).body)
 
 
 def element(env, scope, index, i):
@@ -298,7 +311,7 @@ def unit_of(text, units, scope=Scope(), index=None):
                 raise SpecError(f'argument with a unit: {ast.unparse(n)}')
             return ONE
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
-    return walk(parse(source).body)
+    return walk(parsed(source).body)
 
 
 # --- Components --------------------------------------------------------------------------------------------------
@@ -453,7 +466,7 @@ class Component:
 
         def admit():
             for rule in list(rules):
-                if names(parse(rule['require'])) - set(self.scope.tables) <= env.keys():
+                if names_in(rule['require']) - set(self.scope.tables) <= env.keys():
                     rules.remove(rule)
                     if not holds(rule):
                         raise SpecError(f'outside the domain: {rule["require"]}')
