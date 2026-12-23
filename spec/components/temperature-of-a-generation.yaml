@@ -1,6 +1,6 @@
 id: temperature-of-a-generation
 title: Temperature at which the heaters must work
-version: 0.3.0
+version: 0.3.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -41,7 +41,7 @@ inputs:
   id_type: { unit: choice, one_of: [air, water], meaning: 'what the heaters warm: the air (fictitious networks, idtype = 0) or water (1). All heating networks of a generation are of the same type (p. 664)' }
   id_gestion_ch: { unit: choice, one_of: [constant, as-the-networks], meaning: 'whether the heaters keep a constant temperature all heating season (1) or follow the networks (2) (Table 110, p. 658). No effect with air' }
   theta_wm_ch: { unit: degC, meaning: 'constant temperature of the heaters, the average of departure and return (Table 110, p. 658, and p. 671). It counts only with id_gestion_ch constant, and only with water. Otherwise pass any value from 0 to 100 °C' }
-  theta_wm_ecs: { unit: degC, meaning: 'temperature of the heaters for hot water that is heated while it is used (Table 110, p. 658). See the reading value-for-hot-water. Pass any value from 0 to 100 °C if there is no such heater, and do not use the result' }
+  theta_wm_ecs: { unit: degC, from: pipes-to-the-hot-water-substations.theta_moy, meaning: 'temperature of the heaters for hot water that is heated while it is used (Table 110, p. 658). See the reading value-for-hot-water. Pass any value from 0 to 100 °C if there is no such heater, and do not use the result. The link holds for substations in the flats. In other cases the project gives it' }
   i_relance: { unit: '1', per: dp, from: pipes-between-groups, meaning: '1 if a restart is running in a group that the network supplies (Eq. 888, p. 593)' }
   Q_sys_ch: { unit: Wh, per: dp, from: pipes-between-groups, meaning: 'heat that the network asks for in this hour (Eqs. 919 and 928, pp. 607 and 608)' }
   A_dess_ch: { unit: m**2, per: dp, from: pipes-between-groups, meaning: 'floor area that the network serves (Eq. 890, p. 593)' }

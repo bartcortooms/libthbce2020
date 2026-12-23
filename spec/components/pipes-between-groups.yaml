@@ -1,6 +1,6 @@
 id: pipes-between-groups
 title: What the heating networks of the groups pass on to the generation
-version: 0.3.0
+version: 0.3.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ inputs:
   i_relance_ds: { unit: '1', per: ds, from: restart-of-heating.i_relance, meaning: '1 if a restart is running in the group of this network (Eq. 852, p. 573). See the reading restart-of-cooling' }
   Q_sys_ch_ds: { unit: Wh, per: ds, from: [losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585)' }
   A_gr: { unit: m**2, per: ds, meaning: useful floor area of the group of this network }
-  Rat_eff_ch_ds: { unit: '1', per: ds, meaning: 'share of the heating of that group that the emitters on this network provide: the sum of their Rat_eff_ch, from equivalent-emitter-of-a-group (Eq. 797, p. 520)' }
+  Rat_eff_ch_ds: { unit: '1', per: ds, from: equivalent-emitter-of-a-group.Rat_eff_ch, meaning: 'share of the heating of that group that the emitters on this network provide: the sum of their Rat_eff_ch, from equivalent-emitter-of-a-group (Eq. 797, p. 520)' }
   theta_i_mean: { unit: degC, per: ds, from: group-heat-balance, run: real-power, meaning: 'average air temperature in that group during this hour, printed θi,moy (Table 99, p. 589). The table adds “après croisement”, so it is the temperature with the heat of the emitters. It counts only with air' }
   delta_fonct_ds: { unit: '1', per: ds, from: temperatures-of-the-heating-pipes.delta_fonct, meaning: '1 if water flows in the network, otherwise 0. No effect with air' }
   q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, meaning: 'flow of the network. For an intermittent network it is the flow while the pump runs, not the average of the hour (Eq. 856, p. 575). No effect with air' }

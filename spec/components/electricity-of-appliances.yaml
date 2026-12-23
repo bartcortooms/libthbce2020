@@ -1,6 +1,6 @@
 id: electricity-of-appliances
 title: Electricity of furniture and appliances
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -32,7 +32,7 @@ inputs:
   Q_max_proc: { unit: W/m**2, per: entry, meaning: 'most heat of the devices per m² of this kind of room, from the conventional timetables. The same value as in occupants-and-internal-gains' }
   t_a_ch: { unit: '1', per: entry, meaning: 'part of it in this week, from the timetables. It can be 0 in holidays: see the reading appliances-in-holidays of occupants-and-internal-gains' }
   t_s_ch: { unit: '1', per: entry, meaning: 'part of it in this hour of the week, from the timetables' }
-  SREF_zn: { unit: m**2, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Table 12 names it only in the unit of the result' }
+  SREF_zn: { unit: m**2, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Table 12 names it only in the unit of the result' }
   SREF_bat: { unit: m**2, from: cep-of-a-building.SREF, meaning: 'reference area of the building. Used only by one option of the reading area-of-the-year' }
 
 equations:

@@ -1,6 +1,6 @@
 id: central-solar-tank
 title: Heat from a central solar tank for the tanks of the flats
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,7 @@ how_to_use: >
   (2) Run before-the-draws gives theta_entrant_dec, the temperature of the water that enters the tanks of the flats. It is that of the loop. From 53 °C on, tank-draw refuses it, so such an hour cannot be calculated with the chosen option. See the reading water-that-enters-the-flats.
   (3) For one tank of each set, draw the hot water: tank-draw and tank-zones, up to four passes. Each tank is asked for the demand of its set divided by nb_sto (Eq. 2070, p. 1203). The water must leave at the temperature of the pipes in the flats (Eq. 2071, p. 1204), and these tanks always stand in the heated volume (p. 1204).
   (4) Run after-the-draws.
-  (5) Q_fou_unit goes into zone 1 of the tank of the flat, with the losses of that tank (step 6). Then its backup heater works in the upper zones (steps 7 to 9).
+  (5) Q_fou_unit goes into zone 1 of the tank of the flat, with the losses of that tank (step 6): the run base of tank-zones. Then its backup heater works in the upper zones (steps 7 to 9): tank-thermostat-of-a-backup, and the run heating of tank-zones.
   (6) Q_i_4 is added to zone 4 of the central tank, without its losses (step 10). It is 0 or negative. The zones then mix. See the reading mixing-after-step-10.
   (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the reading temperature-for-the-solar-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
   All tanks of a set are identical and are treated alike (Table 295, p. 1198), so one tank stands for the set. Give the sets the same order everywhere.

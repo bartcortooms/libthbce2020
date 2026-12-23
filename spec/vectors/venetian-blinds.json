@@ -1,6 +1,6 @@
 {
  "component": "venetian-blinds",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "cases": [
   {
@@ -5016,6 +5016,106 @@
     "wind_manu": 0,
     "wind_auto": 0,
     "R_auto": 0
+   }
+  },
+  {
+   "id": "summer-night-with-empty-rooms-in-their-day-position",
+   "origin": "evaluator",
+   "readings": {
+    "empty-rooms-of-an-occupied-zone": "day-position"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "Usage_number": "1",
+    "side": "outside",
+    "management": "manual",
+    "Saison_gr": 1,
+    "i_occ_zone": 1,
+    "i_occ_gpm": 1,
+    "Etp_ev": 0,
+    "b_ecl_b": 1,
+    "V_ventc": 3,
+    "Topj_1_max": 25,
+    "Jour_auto": 0,
+    "Eclim_auto_sv": 20000,
+    "Vventlim_auto_sv": 12
+   },
+   "expect": {
+    "partGPM": 0.5,
+    "Rprot1_partGPM": 0.8,
+    "Rprot1_1_partGPM": 0.4
+   },
+   "intermediate": {
+    "family": 1,
+    "homes": 1,
+    "saison_GPM": 3,
+    "Etp_b": 0,
+    "Jour_manu": 0,
+    "Jour": 0,
+    "bright_manu": 0,
+    "colonne_manu": 3,
+    "table_34": 0,
+    "counts_34": 0,
+    "R_occ": 0.8,
+    "R_inocc": 0.4,
+    "bright_auto": 0,
+    "bright_auto_empty": 0,
+    "colonne_auto": 3,
+    "R_auto": 0.5,
+    "wind_manu": 0,
+    "wind_auto": 0,
+    "wind_empty": 0
+   }
+  },
+  {
+   "id": "school-in-a-night-between-seasons-with-empty-rooms-in-their-day-position",
+   "origin": "evaluator",
+   "readings": {
+    "empty-rooms-of-an-occupied-zone": "day-position"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "Usage_number": "4",
+    "side": "outside",
+    "management": "manual",
+    "Saison_gr": 2,
+    "i_occ_zone": 1,
+    "i_occ_gpm": 1,
+    "Etp_ev": 0,
+    "b_ecl_b": 1,
+    "V_ventc": 3,
+    "Topj_1_max": 25,
+    "Jour_auto": 0,
+    "Eclim_auto_sv": 20000,
+    "Vventlim_auto_sv": 12
+   },
+   "expect": {
+    "partGPM": 0.7,
+    "Rprot1_partGPM": 0.1,
+    "Rprot1_1_partGPM": 0.2
+   },
+   "intermediate": {
+    "family": 3,
+    "homes": 0,
+    "saison_GPM": 2,
+    "Etp_b": 0,
+    "Jour_manu": 0,
+    "Jour": 0,
+    "bright_manu": 0,
+    "colonne_manu": 3,
+    "table_34": 0,
+    "counts_34": 0,
+    "R_occ": 0.1,
+    "R_inocc": 0.2,
+    "bright_auto": 0,
+    "bright_auto_empty": 0,
+    "colonne_auto": 3,
+    "R_auto": 1,
+    "wind_manu": 0,
+    "wind_auto": 0,
+    "wind_empty": 0
    }
   },
   {
@@ -10848,106 +10948,6 @@
     "bright_auto_empty": 1,
     "colonne_auto": 2,
     "R_auto": 0.5,
-    "wind_manu": 0,
-    "wind_auto": 0,
-    "wind_empty": 0
-   }
-  },
-  {
-   "id": "summer-night-with-empty-rooms-in-their-day-position",
-   "origin": "evaluator",
-   "readings": {
-    "empty-rooms-of-an-occupied-zone": "day-position"
-   },
-   "given": {
-    "calculation": "Th-B",
-    "is_confort_adaptatif": 0,
-    "Usage_number": "1",
-    "side": "outside",
-    "management": "manual",
-    "Saison_gr": 1,
-    "i_occ_zone": 1,
-    "i_occ_gpm": 1,
-    "Etp_ev": 0,
-    "b_ecl_b": 1,
-    "V_ventc": 3,
-    "Topj_1_max": 25,
-    "Jour_auto": 0,
-    "Eclim_auto_sv": 20000,
-    "Vventlim_auto_sv": 12
-   },
-   "expect": {
-    "partGPM": 0.5,
-    "Rprot1_partGPM": 0.8,
-    "Rprot1_1_partGPM": 0.4
-   },
-   "intermediate": {
-    "family": 1,
-    "homes": 1,
-    "saison_GPM": 3,
-    "Etp_b": 0,
-    "Jour_manu": 0,
-    "Jour": 0,
-    "bright_manu": 0,
-    "colonne_manu": 3,
-    "table_34": 0,
-    "counts_34": 0,
-    "R_occ": 0.8,
-    "R_inocc": 0.4,
-    "bright_auto": 0,
-    "bright_auto_empty": 0,
-    "colonne_auto": 3,
-    "R_auto": 0.5,
-    "wind_manu": 0,
-    "wind_auto": 0,
-    "wind_empty": 0
-   }
-  },
-  {
-   "id": "school-in-a-night-between-seasons-with-empty-rooms-in-their-day-position",
-   "origin": "evaluator",
-   "readings": {
-    "empty-rooms-of-an-occupied-zone": "day-position"
-   },
-   "given": {
-    "calculation": "Th-B",
-    "is_confort_adaptatif": 0,
-    "Usage_number": "4",
-    "side": "outside",
-    "management": "manual",
-    "Saison_gr": 2,
-    "i_occ_zone": 1,
-    "i_occ_gpm": 1,
-    "Etp_ev": 0,
-    "b_ecl_b": 1,
-    "V_ventc": 3,
-    "Topj_1_max": 25,
-    "Jour_auto": 0,
-    "Eclim_auto_sv": 20000,
-    "Vventlim_auto_sv": 12
-   },
-   "expect": {
-    "partGPM": 0.7,
-    "Rprot1_partGPM": 0.1,
-    "Rprot1_1_partGPM": 0.2
-   },
-   "intermediate": {
-    "family": 3,
-    "homes": 0,
-    "saison_GPM": 2,
-    "Etp_b": 0,
-    "Jour_manu": 0,
-    "Jour": 0,
-    "bright_manu": 0,
-    "colonne_manu": 3,
-    "table_34": 0,
-    "counts_34": 0,
-    "R_occ": 0.1,
-    "R_inocc": 0.2,
-    "bright_auto": 0,
-    "bright_auto_empty": 0,
-    "colonne_auto": 3,
-    "R_auto": 1,
     "wind_manu": 0,
     "wind_auto": 0,
     "wind_empty": 0

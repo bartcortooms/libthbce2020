@@ -6086,7 +6086,7 @@ Status: No official answer known.
 
 [Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `cep-per-occupant` · O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
 
-- `whole-building` **(chosen)**: Cep times the reference area, divided by the number of occupants. Not calculated here.
+- `whole-building` **(chosen)**: Cep times the reference area, divided by the number of occupants. Not calculated here, but in the component cep-per-occupant.
 - `as-the-unit`: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
 
 Status: Settled by Annexe II.

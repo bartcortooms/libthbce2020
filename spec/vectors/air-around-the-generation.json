@@ -1,6 +1,6 @@
 {
  "component": "air-around-the-generation",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

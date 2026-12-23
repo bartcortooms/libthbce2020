@@ -165,7 +165,7 @@ These limits suit a program in double precision that finds the pressure of zone-
 
 - **The formulas.** 37 of the 38 components in this year also exist as programs that were written from the component alone. With those in place of the formulas of `year.py`, the year gives the same Bbio to 1e-13 points and the same season dates. group-heat-balance has no such program for the whole component.
 - **The arithmetic.** `year.py --exact 300` repeats the calculations of 300 hours in exact arithmetic. None of the 23,464 results lies further from the exact one than 6e-12. That takes a minute and a half.
-- **The joining.** `year.py --links` follows every `from` in the components through the whole year: 235 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
+- **The joining.** `year.py --links` follows every `from` in the components through the whole year: 240 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
 - **Built again from this page.** A second AI agent that had only this page, FORMAT.md, the components and the three data files, but neither `year.py` nor `expected.json`, wrote the year anew. The Bbio agrees to 3e-14 points, with the same changes of season and the same first open window, and the hourly needs of days 36 and 199 to 4e-9 W. But it had to guess, and the guesses happened to be ours. Three mattered:
 
   | Not stated then | Another guess gives |

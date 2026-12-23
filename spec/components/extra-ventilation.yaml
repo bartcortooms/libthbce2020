@@ -1,6 +1,6 @@
 id: extra-ventilation
 title: When ventilation runs faster to cool the rooms, and what it then does
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -64,7 +64,7 @@ inputs:
   delta_bypass_normal: { unit: '1', meaning: '1 if the bypass would be open in this hour without extra ventilation. This is delta_bypass in balanced-ventilation-of-a-dwelling (Eqs. 494 and 495), which is not an output there yet. 0 without a bypass' }
   P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan at the extra flow (Table 75, p. 463)' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'the same for the supply fan (Table 75, p. 463)' }
-  P_vent_rep_normal: { unit: W, meaning: 'power of the extract fan in other hours. This is Pvent_rep in balanced-ventilation-of-a-dwelling, not an output there yet, and Pvent in extract-fan, which has it as the output Cvent' }
+  P_vent_rep_normal: { unit: W, from: extract-fan.Cvent, meaning: 'power of the extract fan in other hours. This is Pvent_rep in balanced-ventilation-of-a-dwelling, not an output there yet, and Pvent in extract-fan, which has it as the output Cvent' }
   P_vent_souf_normal: { unit: W, meaning: 'the same for the supply fan, Pvent_sou in balanced-ventilation-of-a-dwelling' }
 
 state:

@@ -1,6 +1,6 @@
 id: tank-draw
 title: Hot water drawn from an electric tank
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,7 +26,7 @@ how_to_use: >
 
   The page stops the passes as soon as nothing is missing (p. 1105). Here all four can always be done: a pass with nothing to draw has V_p = 0 and leaves the tank as it is. The results of draw-4 are then those of the hour.
   Its condition for going on can only mean what the pass before left, since nothing is known yet of the pass to come.
-  Left out: draws for heating (Eq. 1792, p. 1105), a separate backup heater (pp. 1106–1108), a tank with an exchanger for the hot water (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
+  Left out: draws for heating (Eq. 1792, p. 1105), a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
@@ -37,7 +37,7 @@ inputs:
   passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, meaning: 'energy asked of all the tanks in this hour, with what was left over from earlier hours. Take the run for hot water. No effect in a later pass. See the reading energy-left-over' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008). 1 in a house with one water heater. Printed Nb_assemblage in Eq. 1952' }
-  theta_entrant: { unit: degC, from: outdoor-climate.theta_cw, meaning: temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159) }
+  theta_entrant: { unit: degC, from: [outdoor-climate.theta_cw, central-solar-tank.theta_entrant_dec], run: before-the-draws, meaning: 'temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159). In a home behind a central solar tank it is the water of the loop (Eq. 2073, p. 1204)' }
   theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass 53. See the reading temperature-to-deliver' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
   Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }

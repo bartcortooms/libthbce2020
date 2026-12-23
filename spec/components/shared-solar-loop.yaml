@@ -1,6 +1,6 @@
 id: shared-solar-loop
 title: One solar loop shared by the tanks of several homes
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -25,7 +25,7 @@ indexes:
 inputs:
   V_z_base: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: 'volume of the lowest zone of one tank of the set, printed Vz_base. The exchanger of the loop is there (Eq. 1980, p. 1179). The link holds for a tank with four equal zones. With a backup heater inside the tank and f_aux other than 0.5, it is (1 − f_aux) / 2 of the tank instead (p. 1091). See the reading which-volume' }
   nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 294, p. 1172)' }
-  theta_b_moy_ech_sto: { unit: degC, per: ensemble, meaning: 'average temperature of one tank of the set at the exchanger, after the draws of this hour, printed θb_moy_ech with sto,base. If the exchanger lies in the lowest zone only, it is the mean of theta_b1 of tank-zones at the end of the hour before and after draw-4 (Eqs. 1783 and 1785, pp. 1096–1097)' }
+  theta_b_moy_ech_sto: { unit: degC, per: ensemble, from: tank-temperature-at-the-exchanger.theta_b_moy_ech, run: base, meaning: 'average temperature of one tank of the set at the exchanger, after the draws of this hour, printed θb_moy_ech with sto,base. If the exchanger lies in the lowest zone only, it is the mean of theta_b1 of tank-zones at the end of the hour before and after draw-4 (Eqs. 1783 and 1785, pp. 1096–1097)' }
   Q_sol: { unit: Wh, from: solar-loop, meaning: 'heat that the loop gives to all tanks together in this hour. The link holds for after-the-loop. Pass 0 in before-the-loop. It can be negative. Table 294 (p. 1175) gives it in W, over one hour' }
 
 runs:

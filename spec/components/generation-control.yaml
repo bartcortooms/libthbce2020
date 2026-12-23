@@ -1,6 +1,6 @@
 id: generation-control
 title: What a heater is asked for in one hour
-version: 0.2.4
+version: 0.2.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -37,13 +37,13 @@ indexes:
 
 inputs:
   id_fonction: { unit: choice, one_of: [heating, hot-water], meaning: 'the service, 1 for heating (Eq. 1025, p. 676) and 3 for hot water (Eq. 1019, p. 674). It is id_fougen of joule-generator' }
-  Q_sys: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ch, heating-and-cooling-need.Q_sys_ch, hot-water-pipes-of-a-group.Q_w_2nd_e, hot-water-pipes-between-groups.Q_w_prim_e], meaning: 'heat asked in this hour, with the losses of the pipes (p. 656), printed Qsys_ch and Qsys_ecs. For heating with water it is Q_sys_ch of pipes-between-groups, one for each shared network. For electric radiators it is Q_sys_ch of heating-and-cooling-need, because a network that does not exist loses nothing (Eq. 872, p. 585, and Eq. 919, p. 607). For hot water it is Q_w_2nd_e of hot-water-pipes-of-a-group, one for each emitter that this heater supplies (Eq. 1764, p. 1085). With hot water pipes shared by several groups it is Q_w_prim_e of hot-water-pipes-between-groups instead, one for each shared network' }
+  Q_sys: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ch, heating-and-cooling-need.Q_sys_ch, hot-water-pipes-of-a-group.Q_w_2nd_e, hot-water-pipes-between-groups.Q_w_prim_e, pipes-to-the-hot-water-substations], meaning: 'heat asked in this hour, with the losses of the pipes (p. 656), printed Qsys_ch and Qsys_ecs. For heating with water it is Q_sys_ch of pipes-between-groups, one for each shared network. For electric radiators it is Q_sys_ch of heating-and-cooling-need, because a network that does not exist loses nothing (Eq. 872, p. 585, and Eq. 919, p. 607). For hot water it is Q_w_2nd_e of hot-water-pipes-of-a-group, one for each emitter that this heater supplies (Eq. 1764, p. 1085). With hot water pipes shared by several groups it is Q_w_prim_e of hot-water-pipes-between-groups instead, one for each shared network. With substations in the flats it is Q_sys of pipes-to-the-hot-water-substations' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554). No effect on hot water' }
   id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated. With one group it is the indicator of its zone (Eq. 1007, p. 670, and Eq. 1736, p. 1078). With shared hot water pipes it is id_encl of hot-water-pipes-between-groups, the highest if there are several networks. Eq. 1736 makes a value of the day from one of the hour, and does not say whether one hour is enough. i_ecs is the same all day. No effect on heating' }
 
 state:
   Q_req_tot_ar_1: { unit: Wh, from: generation-control.Q_req_tot_ar, meaning: 'Q_req_tot_ar of the hour before, for the same service', initial: '0. See the reading first-hour' }
-  Q_fou_1: { unit: Wh, from: [joule-generator.Q_fou, wood-stove.Q_fou], meaning: 'heat that the heater gave in the hour before, for the same service. 0 if it was switched off (p. 668). For a tank it is Q_fou_ECS of tank-totals. Another kind of heater may supply it', initial: '0. See the reading first-hour' }
+  Q_fou_1: { unit: Wh, from: [joule-generator.Q_fou, wood-stove.Q_fou, combustion-boiler.Q_fou_ch, combustion-boiler.Q_fou_ecs, heat-pump-in-an-hour.Q_fou, gas-water-heater.Q_fou, gas-radiator.Q_fou, district-network-substation.Q_fou, tank-totals.Q_fou_ECS], meaning: 'heat that the heater gave in the hour before, for the same service. 0 if it was switched off (p. 668). For a tank it is Q_fou_ECS of tank-totals. Another kind of heater may supply it', initial: '0. See the reading first-hour' }
   Q_req_1: { unit: Wh, from: generation-control.Q_req_tot_sr, meaning: 'demand of the hour before without what was left over, printed Qreq_ch(h−1) and Qreq_ecs(h−1). With one group Eqs. 1002 and 1004 (p. 669) make it Q_req_tot_sr. It has no effect in the chosen option of what-is-carried-over', initial: '0. See the reading first-hour' }
 
 equations:

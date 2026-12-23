@@ -1,6 +1,6 @@
 id: car-park-light
 title: Electricity of the light of a car park in one hour, and the share of each zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -59,7 +59,7 @@ inputs:
   PlagDse_fin: { unit: '1', per: plage, meaning: 'second number of this range, 0 to 23. See the reading end-of-detection' }
   PlagDwe_debut: { unit: '1', per: plage, meaning: the same as the first at weekends }
   PlagDwe_fin: { unit: '1', per: plage, meaning: the same as the second at weekends }
-  SREF_z: { unit: m**2, per: zone, meaning: 'reference area of the zone, as in car-park-fans. Printed SREFzn. See the reading which-zones' }
+  SREF_z: { unit: m**2, per: zone, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone, as in car-park-fans. Printed SREFzn. See the reading which-zones' }
 
 equations:
   Pecins: { unit: W, eq: '2349, 2350', page: 1331, is: "(Npl * p_int if Type == 'int' else Npl * p_ext) if par_defaut == 'yes' else Pecins_saisi", meaning: power of all light in the car park }

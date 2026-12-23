@@ -1,6 +1,6 @@
 id: air-around-the-generation
 title: Temperature of the air around the heaters and tanks
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,7 +27,7 @@ inputs:
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of this generation. 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554)' }
   position: { unit: choice, one_of: [inside, outside], meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658)' }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }
 
 equations:
@@ -114,7 +114,7 @@ readings:
     chosen: as-any-generation
     because: >
       Eq. 1978 cannot be followed inside the heated volume. The sentence above it says that the temperature is constant there, but the formula follows the outdoor air. And b_therm describes the space around a generation outside the heated volume (Table 110, p. 656). So the formula seems to stand on the wrong line. On the other line it gives what p. 670 gives in the heating season.
-      Against the choice, sheet 9.16 is the special sheet for this installation. It names only 20 °C, and calls the temperature inside constant, while p. 670 gives 23 °C outside the heating season. The line for outside can be followed as it is. The reading counts only for shared collectors. For every other generation only p. 670 applies.
+      Against the choice, sheet 9.16 is the special sheet for this installation. It names only 20 °C, and calls the temperature inside constant, while p. 670 gives 23 °C outside the heating season. The line for outside can be followed as it is. The reading counts only for shared collectors. For every other generation only p. 670 applies. For a central solar tank, Eq. 2074 (p. 1204) prints 20 °C inside and the outdoor temperature outside, which speaks for as-in-2012.
     in_2012: Eq. 1621, p. 1074, prints the outdoor temperature outside the heated volume and 20 °C inside it, under the same sentence. The formula with b_therm is new in 2020.
     status: No official answer known.
 

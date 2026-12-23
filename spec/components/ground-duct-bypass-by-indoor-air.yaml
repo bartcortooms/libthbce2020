@@ -1,6 +1,6 @@
 id: ground-duct-bypass-by-indoor-air
 title: Bypass of a ground duct that the room temperature steers
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -31,7 +31,7 @@ inputs:
   theta_ext_by_pass_PC_ete: { unit: degC, meaning: 'the limit for the outdoor air in the rest of the year' }
 
 state:
-  theta_i_fin: { unit: degC, per: unit, meaning: 'air temperature of the rooms at the end of the previous hour, as the unit sees it (Table 74, p. 455). See the reading rooms-of-a-unit', initial: Not stated in these sheets. See the reading first-hour of zone-air-balance }
+  theta_i_fin: { unit: degC, per: unit, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the rooms at the end of the previous hour, as the unit sees it (Table 74, p. 455). See the reading rooms-of-a-unit. The link holds for a unit with one group', initial: Not stated in these sheets. See the reading first-hour of zone-air-balance }
 
 equations:
   qm_air: { unit: kg/s, eq: '753', page: 456, is: 'sum_over(unit, q_m_air_neuf)', meaning: 'air that enters the duct for all units together, printed mair' }

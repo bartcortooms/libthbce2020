@@ -1,6 +1,6 @@
 id: hot-water-substation-of-a-dwelling
 title: Small substations in the flats that make hot water at once
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -43,7 +43,7 @@ inputs:
   theta_2nd_e: { unit: degC, per: ds_e, meaning: 'temperature of the water in the network of the group, the same value as in hot-water-pipes-of-a-group. 53 °C by convention, see the reading temperature-of-the-pipes there' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air. No effect for modules inside the heated volume' }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space in which the modules stand, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. No effect for modules inside the heated volume. No limit is set, as in hot-water-pipes-between-groups' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space in which the modules stand, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. No effect for modules inside the heated volume. No limit is set, as in hot-water-pipes-between-groups' }
   position: { unit: choice, one_of: [inside, outside], meaning: 'where the modules stand: in the heated volume or outside it. Pages 1536 and 1537 make the difference. The table of inputs has no name for it. This one is ours' }
   Nb_mod: { unit: '1', meaning: number of modules on the shared network }
   maintien_ECS: { unit: '1', meaning: '1 if a small flow keeps the exchanger warm between two draws, otherwise 0. Printed δM_ech_ECS_temp' }

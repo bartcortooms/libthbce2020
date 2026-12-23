@@ -1,6 +1,6 @@
 id: district-network-substation
 title: Substation that takes heat or cold from a district network
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -32,10 +32,10 @@ constants:
 
 inputs:
   id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: 'what the energy of this run is for: rooms (1), cooling (2) or hot water (3). Cooling means a cold network, the other two a heat network (p. 937)' }
-  Q_req: { unit: Wh, meaning: 'heat or cold asked of all these substations in this hour, with what was left from earlier. For heat it is Q_req of generation-control. For cold it follows from Eq. 994 (p. 668), which makes the demand positive. See the reading sign-of-the-cold' }
+  Q_req: { unit: Wh, from: generation-control, meaning: 'heat or cold asked of all these substations in this hour, with what was left from earlier. For heat it is Q_req of generation-control. For cold it follows from Eq. 994 (p. 668), which makes the demand positive. See the reading sign-of-the-cold' }
   R_puis_dispo: { unit: '1', meaning: 'part of the hour that is left at full power. 1 for hot water (p. 675), and 1 − R_fonctecs of the hot water run for heating (p. 677). 1 for a cold network, which makes no hot water (p. 676). See the reading no-time-left' }
   id_ECS_seule: { unit: '1', meaning: '1 if the substation gives only hot water today: it never heats rooms, or it is outside the heating season (p. 675). Table 246 does not list it. No effect on heating and cooling' }
-  theta_aval: { unit: degC, meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs], meaning: 'average temperature of the water in the building at the substation, from the control of the generation (Eqs. 1009 and 1010, pp. 671–672). No effect on cooling' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the substation. No effect on cooling' }
   type_reseau: { unit: choice, one_of: [low-temperature-water, high-temperature-water, low-pressure-steam, high-pressure-steam], meaning: 'kind of heat network (Tables 247 and 248). No effect on cooling. See the reading other-networks' }
   isolation_secondaire: { unit: choice, one_of: ['4', '3', '2', '1'], meaning: 'insulation class, by EN ISO 12241, of the parts on the side of the building. The side of the network is always one class better (p. 937). The sheet has no default. No effect on cooling' }

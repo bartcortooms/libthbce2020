@@ -1,6 +1,6 @@
 id: joule-generator
 title: Electric heater for rooms or for hot water
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,7 +27,7 @@ constants:
 
 inputs:
   id_fougen: { unit: choice, one_of: [heating, hot-water], meaning: 'what the heater is for: rooms (1) or hot water (3). An electric heater cannot do both (p. 692). See the readings functions-of-the-table and use-of-the-demand' }
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10)' }
+  Q_req: { unit: Wh, from: [generation-control, tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], meaning: 'heat asked of this heater in this hour, with what was left from earlier. For the element in a tank it is Q_req_sto_base of tank-thermostat instead, for one tank (sheet 9.10). For a backup element it is Q_req_sto_ap of tank-thermostat-of-a-backup' }
   P_ngen: { unit: W, meaning: 'nominal power of the heater, or of all equal heaters together. For a tank it is the power of the heater of one tank, also if there are several tanks. See the readings power-in-kilowatts and several-heaters' }
 
 equations:

@@ -1,6 +1,6 @@
 id: car-park-fans
 title: Electricity of the fans of a car park in one hour, and the share of each zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -74,7 +74,7 @@ inputs:
   Npl: { unit: '1', meaning: number of parking spaces. It need not be whole (p. 1323) }
   NbjO: { unit: '1', meaning: '1 on a day on which the car park is open, otherwise 0. Page 1331 gives 1 for every day and every use' }
   h_jour: { unit: '1', from: legal-time, meaning: 'number of the hour in legal time, 1 to 24. It is the time at which the hour ends, with 24 for midnight' }
-  SREF_z: { unit: m**2, per: zone, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Printed S_RT. See the readings which-area and which-zones' }
+  SREF_z: { unit: m**2, per: zone, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Printed S_RT. See the readings which-area and which-zones' }
 
 equations:
   Typeusage: { unit: '1', basis: 'The table on pp. 1319 and 1320', is: 'T_typeusage[Usage_number]', meaning: 'kind of car park: 0 offices, 1 shops, 2 homes' }

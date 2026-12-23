@@ -1,6 +1,6 @@
 id: recovered-losses
 title: Heat from pipes, tanks, pumps and fans that warms a group
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -47,21 +47,21 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  phi_vent_loc_vc: { unit: Wh, meaning: 'electricity used in this hour by the fans of all heating and cooling emitters of the group. All of it becomes heat in the room (Eq. 813, p. 526)' }
+  phi_vent_loc_vc: { unit: Wh, from: fans-of-the-emitters, meaning: 'electricity used in this hour by the fans of all heating and cooling emitters of the group. All of it becomes heat in the room (Eq. 813, p. 526)' }
   phi_th_BA_vc: { unit: Wh, from: ceiling-fans, meaning: 'the same for the ceiling fans of the group (Eq. 1666, p. 1002). The list on p. 1334 does not name them, but Eq. 2355 has them' }
   phi_pertes_vc_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat lost inside the heated volume by heating and cooling pipes of the group (sheet 8.8). Negative for cooling pipes, see the reading sign-of-cooling-pipes' }
   phi_aux_vc_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat of the pump of that network. Sheet 8.8 gives half of its electricity (Eq. 879, p. 586, for heating and Eq. 886, p. 587, for cooling)' }
   phi_pertes_vc_2nd_e: { unit: Wh, per: emitter, from: hot-water-pipes-of-a-group, meaning: 'heat lost inside the heated volume by the hot water pipes of the group. It already counts identical networks, so do not multiply it again' }
-  phi_dec_vc_sto: { unit: Wh, per: sto, meaning: 'heat lost inside the heated volume by decentralised tanks (Eq. 2060, p. 1196, for solar installations). That equation adds up the tanks of the group already. Then pass one number' }
+  phi_dec_vc_sto: { unit: Wh, per: sto, from: tank-totals.phi_vc_sto, meaning: 'heat lost inside the heated volume by decentralised tanks (Eq. 2060, p. 1196, for solar installations). That equation adds up the tanks of the group already. Then pass one number. A tank that counts here is left out of phi_vc_tot' }
   phi_dec_vc_gnr: { unit: Wh, per: gnr, meaning: 'the same for decentralised water heaters (Eq. 2061, p. 1196). See the reading auxiliaries-of-the-heaters' }
   Rat_surf_dp: { unit: '1', per: dp, meaning: 'floor area of this group divided by that of all groups that the network serves. See the reading area-share-of-heating-networks' }
   phi_pertes_vc_dp: { unit: Wh, per: dp, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
   phi_aux_vc_dp: { unit: Wh, per: dp, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
-  Rat_surface_prim_e: { unit: '1', per: dp_e, from: hot-water-pipes-between-groups, meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
-  phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: heat lost inside the heated volume by the whole shared hot water network (sheet 9.8) }
-  phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
+  Rat_surface_prim_e: { unit: '1', per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
+  phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: heat lost inside the heated volume by the whole shared hot water network (sheet 9.8) }
+  phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
   Rat_surf_gen: { unit: '1', per: gen, meaning: 'floor area of this group divided by that of all groups that the generation serves, for all services together. See the reading area-share-of-a-generation' }
-  phi_vc_tot: { unit: Wh, per: gen, meaning: 'heat that the whole generation gives off inside the heated volume, before it is shared among the groups (Eq. 1058, p. 688: the sum over its heaters and tanks). Do not pass the result of Eq. 2062 (p. 1196), which has the share of the group in it already. For a solar installation with decentralised tanks it is the loss of the solar pipes (Eq. 2059, p. 1196). See the readings auxiliaries-of-the-heaters, solar-pipes and central-tank-of-a-cescai' }
+  phi_vc_tot: { unit: Wh, per: gen, from: generation-totals, meaning: 'heat that the whole generation gives off inside the heated volume, before it is shared among the groups (Eq. 1058, p. 688: the sum over its heaters and tanks). Do not pass the result of Eq. 2062 (p. 1196), which has the share of the group in it already. For a solar installation with decentralised tanks it is the loss of the solar pipes (Eq. 2059, p. 1196). See the readings auxiliaries-of-the-heaters, solar-pipes and central-tank-of-a-cescai' }
   phi_pertes_vc_em: { unit: Wh, per: geo, meaning: 'recoverable heat of an emission of direct geocooling, fan included, with the 60 % of shared pipes already applied (Eqs. 1632 and 1633, p. 986). See the readings direct-geocooling and sign-of-cooling-pipes' }
   W_aux_vent_em: { unit: Wh, per: geo, meaning: 'the electricity of its local fan, which is a part of phi_pertes_vc_em (Eqs. 1622 and 1623, p. 984). Do not count this fan in phi_vent_loc_vc too' }
 

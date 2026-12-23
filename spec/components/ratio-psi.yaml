@@ -1,6 +1,6 @@
 id: ratio-psi
 title: Heat lost through the thermal bridges per square metre of floor
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,7 +23,7 @@ indexes:
 inputs:
   Psi_l: { unit: W/(m*K), per: bridge, meaning: 'linear thermal transmittance (Table 331, p. 1356), the input Psi_l of thermal-bridges' }
   l_l: { unit: m, per: bridge, meaning: 'length, the input l_l of thermal-bridges' }
-  b_l: { unit: '1', per: bridge, meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
+  b_l: { unit: '1', per: bridge, from: [unheated-space-factor.b_et_ns, unheated-space-factor-default.b_et_ns], meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
   SREF: { unit: m**2, from: bbio-of-a-zone-or-building, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
 
 equations:

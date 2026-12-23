@@ -1,6 +1,6 @@
 id: unglazed-buffer-space
 title: Unheated space without glass
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -29,7 +29,7 @@ inputs:
   H_et_th_int_eq: { unit: W/K, from: buffer-space-heated-side, meaning: 'conductance between the heated rooms and the space (Eq. 107, p. 123)' }
   b_et_ns:
     unit: '1'
-    from: unheated-space-factor
+    from: [unheated-space-factor, unheated-space-factor-default]
     meaning: >
       the factor worked out beforehand with the Th-Bat rules: 0 if the space is as warm as the rooms, 1 if it is as cold as outdoors. Without known losses it comes from unheated-space-factor-default.
       See the reading range-of-the-factor
@@ -38,6 +38,7 @@ state:
   Phi_rejet_gnr_previous:
     unit: W
     per: generator
+    from: heat-pump-in-an-hour.phi_rejet
     meaning: >
       heat that this generator gave to the air of the space in the previous hour. A water heater takes heat, so the number is negative. It is positive while the generator
       cools rooms. See the readings sign-of-the-heat and which-heat-counts. Eq. 1338 (p. 821) gives it in Wh for the hour, the same number

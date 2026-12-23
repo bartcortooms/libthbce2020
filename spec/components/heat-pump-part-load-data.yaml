@@ -1,6 +1,6 @@
 id: heat-pump-part-load-data
 title: What a heat pump uses at rest, and how it works below full load
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -43,7 +43,7 @@ tables:
 inputs:
   usage: { unit: choice, one_of: [heating, cooling, hot-water], meaning: the use for which the machine works in this run. The name is ours }
   several_uses: { unit: choice, one_of: ['no', 'yes'], meaning: 'yes if the machine is reversible or serves two or three uses. The name is ours' }
-  Pabs_pivot_usage: { unit: kW, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table. For cooling it is the same cell of the table for cooling, which that component leaves out. No effect if several_uses is yes' }
+  Pabs_pivot_usage: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table. For cooling it is the same cell of the table for cooling, which that component leaves out. No effect if several_uses is yes' }
   Pabs_pivot_ch: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'the same for heating. No effect if several_uses is no, for example 0' }
   Statut_taux: { unit: choice, one_of: [certified, justified, default], meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
   Taux: { unit: '1', meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }

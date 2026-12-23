@@ -1,6 +1,6 @@
 id: tank-losses
 title: Heat lost by an electric hot water tank
-version: 0.3.0
+version: 0.3.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
   product value or from a default, and returns the heat that each zone loses in one hour.
 how_to_use: >
   Run it once per tank and per hour, before anything else happens to the tank in that hour (p. 1092). The losses then go to the run
-  heating of tank-zones, and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the
+  heating of tank-zones, or base for a tank with a backup heater inside, and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the
   smallest zone, printed Vz,min, which limits each draw (p. 1105). See the reading unit-of-the-smallest-zone. All results are for one tank. With several identical tanks, do not multiply them here. phi_pertes goes to tank-totals, which multiplies it by the number of tanks and makes
   it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
   This component covers a tank with an electric heater inside it and no second source of heat. It leaves out the smaller zones of a tank

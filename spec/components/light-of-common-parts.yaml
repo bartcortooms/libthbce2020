@@ -1,6 +1,6 @@
 id: light-of-common-parts
 title: Electricity for the light of halls and stairs in a block of flats
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -33,7 +33,7 @@ inputs:
   p_s_mob: { unit: '1', per: hour, meaning: 'the same for the hour of the week. The product of the two is Uk of zone-schedules (Eq. 31, p. 60)' }
   t_a_occ: { unit: '1', per: hour, meaning: 'factor of the week that Table 80 lists for the light of the common parts. Used only by one option of the reading factors-without-an-equation' }
   t_s_occ: { unit: '1', per: hour, meaning: 'the same for the hour of the week' }
-  SREF_zn: { unit: m**2, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. For flats it is their living area, of which the text on p. 503 speaks' }
+  SREF_zn: { unit: m**2, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. For flats it is their living area, of which the text on p. 503 speaks' }
   SREF_bat: { unit: m**2, from: cep-of-a-building.SREF, meaning: 'reference area of the building. Table 80 does not list it. Used for the year only' }
 
 equations:

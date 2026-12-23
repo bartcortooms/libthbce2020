@@ -1,6 +1,6 @@
 {
  "component": "ground-duct-bypass-by-indoor-air",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "cases": [
   {

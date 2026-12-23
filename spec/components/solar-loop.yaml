@@ -1,6 +1,6 @@
 id: solar-loop
 title: Solar collectors that heat a tank of water
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ inputs:
   I_sr: { unit: W/m**2, from: shading-by-masks, meaning: 'sunlight on the plane of the collectors, after shading, printed Isr*. Run that component for a surface with their orientation and slope' }
   theta_e: { unit: degC, from: outdoor-climate.theta_ext, meaning: 'temperature of the outdoor air. Table 292 does not list it. Table 294 (p. 1172) does, for shared collectors' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the pipes in the building. Table 292 says only ambient temperature. That it is the air around the generation is our reading' }
-  theta_b_moy_ech: { unit: degC, meaning: 'average temperature of the tank at the exchanger, printed θb_moy_ech: average over the zones that the exchanger covers, from zone 1 up, each as the mean of its temperature at the end of the hour before and after the draw (p. 1097). See the reading tank-temperature-without-an-exchanger' }
+  theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: base, meaning: 'average temperature of the tank at the exchanger, printed θb_moy_ech: average over the zones that the exchanger covers, from zone 1 up, each as the mean of its temperature at the end of the hour before and after the draw (p. 1097). See the reading tank-temperature-without-an-exchanger. The link holds for one tank. With several tanks on one loop it is theta_b_moy_ech of shared-solar-loop, run before-the-loop' }
   echangeur: { unit: choice, one_of: [with, without], meaning: 'whether an exchanger separates the liquid of the loop from the water of the tank (pp. 1167–1168)' }
   A: { unit: m**2, meaning: 'aperture area of the collectors (superficie d’entrée). The two loss coefficients and the efficiency must be for the same area' }
   type_capteur: { unit: choice, one_of: [unglazed, glazed, tubular], meaning: 'kind of collector (Table 293, p. 1167). It counts only with default' }

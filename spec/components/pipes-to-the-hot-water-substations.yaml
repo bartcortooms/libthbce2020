@@ -1,6 +1,6 @@
 id: pipes-to-the-hot-water-substations
 title: Shared pipes that bring heating water to the substations in the flats
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,7 @@ how_to_use: >
   A generation that serves several groups also needs the share of each group in the demand. The sheet has no equation for it. Take Rat_besoins_prim_e of hot-water-pipes-between-groups.
   One network belongs to exactly one generation and supplies at least one network of a group (p. 1540).
   The sheet for modules that heat the rooms as well describes its shared pipes with the same equations (Eqs. 2812 to 2823, pp. 1524 and 1525). Such a module would give the same inputs. Its heat for the rooms would then raise the question of the reading heating-or-hot-water again.
-  theta_moy is the temperature at which the generation works for hot water. No input is linked to it yet: pass it as theta_wm_ecs of temperature-of-a-generation, in every hour. See the reading temperature-of-the-generation.
+  theta_moy is the temperature at which the generation works for hot water. Pass it as theta_wm_ecs of temperature-of-a-generation, in every hour. See the reading temperature-of-the-generation.
   Th-BCE 2012 has no sheet on pipes to such modules. The equations come from the sheet on shared heating pipes, 8.10 here (p. 608) and 10.9 in 2012 (p. 589). in_2012 refers to that sheet.
 
 indexes:
@@ -34,7 +34,7 @@ constants:
 inputs:
   A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, meaning: 'floor area of the group that the emitter of this network serves' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
   Mod_pertes: { unit: '1', from: hot-water-substation-of-a-dwelling, meaning: 'part of the hour in which the pipes are warm. It is always 1 there (Eq. 2875)' }
   Mod_circ: { unit: '1', from: hot-water-substation-of-a-dwelling, meaning: part of its power that the pump uses on average in this hour (Eqs. 2876 to 2879) }
   theta_dep: { unit: degC, from: hot-water-substation-of-a-dwelling.theta_in_prim, meaning: temperature at which the water leaves the generation }

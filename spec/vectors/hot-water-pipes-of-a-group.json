@@ -1,6 +1,6 @@
 {
  "component": "hot-water-pipes-of-a-group",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

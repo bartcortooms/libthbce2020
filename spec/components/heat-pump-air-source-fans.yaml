@@ -1,6 +1,6 @@
 id: heat-pump-air-source-fans
 title: Fans that bring air to a heat pump through ducts
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_to_use: >
   Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then add W_aux_am_gnr to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services. In an hour with load it prints the number of cooling, 2, for the part that belongs to heating: a question for the component that does this. With one machine the
   whole amount is for that machine.
-  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. The component for the load does not exist yet. It must give the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
+  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. heat-pump-in-an-hour gives the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
 
 indexes:
   generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
@@ -28,12 +28,13 @@ inputs:
   ducted: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether ducts connect the machine with the air it takes heat from (p. 926)' }
   P_vent_gaine: { unit: W, meaning: 'power of the fans that serves to push the air through these ducts, for all machines on the source together. It has no default. No effect without ducts, but a negative number is then refused too. See the readings unit-of-the-power, equal-machines and fan-of-the-ventilation' }
   P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine. See the readings equal-machines and power-of-a-reversible-machine' }
-  tau_charge_gnr: { unit: '1', per: generator, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
+  tau_charge_gnr: { unit: '1', per: generator, from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675)' }
 
 state:
   phi_rejet_gnr_previous:
     unit: W
     per: generator
+    from: heat-pump-in-an-hour.phi_rejet
     meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Negative when it heats rooms or water, positive when it cools rooms'
     initial: 'The text gives none. With 0 for all, Eq. 1452 divides by nominal power'
 

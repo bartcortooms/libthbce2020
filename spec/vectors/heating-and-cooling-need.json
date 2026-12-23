@@ -1,6 +1,6 @@
 {
  "component": "heating-and-cooling-need",
- "version": "0.3.0",
+ "version": "0.3.1",
  "absolute": 1e-08,
  "relative": true,
  "cases": [

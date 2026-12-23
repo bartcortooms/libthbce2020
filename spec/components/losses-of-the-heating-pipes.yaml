@@ -1,6 +1,6 @@
 id: losses-of-the-heating-pipes
 title: Heat lost by the heating pipes of a group, and electricity of their pump
-version: 0.3.1
+version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ inputs:
   Mod_circ: { unit: '1', from: temperatures-of-the-heating-pipes, meaning: part of its power that the pump uses on average in this hour }
   theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy. See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  b_therm: { unit: '1', meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than the group, if it is colder outdoors than in the group. See the reading several-spaces-outside' }
+  b_therm: { unit: '1', from: unglazed-buffer-space, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is a space warmer than the group, if it is colder outdoors than in the group. See the reading several-spaces-outside' }
   L_vc: { unit: m, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-heated-floor' }
   L_hvc: { unit: m, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_ch: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume. It has no default' }

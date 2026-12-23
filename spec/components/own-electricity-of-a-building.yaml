@@ -1,6 +1,6 @@
 id: own-electricity-of-a-building
 title: Electricity that a building makes, uses itself and imports in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,7 +34,7 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 2524 and 2525 add powers in W (Table 325, p. 1341) and call the result energy. The 2012 method prints the factor 1 h in the same sum (Eq. 116, p. 113)' }
 
 inputs:
-  W_elec_cons: { unit: Wh, per: use, meaning: 'electricity used. It is one of the W_elec_cons results of energy-use-of-a-zone-or-building, or W_cef_mobilier for the plug loads' }
+  W_elec_cons: { unit: Wh, per: use, from: [energy-use-of-a-zone-or-building.W_elec_cons_ch, energy-use-of-a-zone-or-building.W_elec_cons_fr, energy-use-of-a-zone-or-building.W_elec_cons_ecs, energy-use-of-a-zone-or-building.W_elec_cons_ecl, energy-use-of-a-zone-or-building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building.W_elec_cons_depl, electricity-of-appliances.W_cef_mobilier], meaning: 'electricity used. It is one of the W_elec_cons results of energy-use-of-a-zone-or-building, or W_cef_mobilier for the plug loads' }
   P_ond: { unit: W, per: field, from: solar-inverter, meaning: 'power that the panels on the building give after the inverter (Eq. 2374, p. 1354)' }
   P_ond_projet: { unit: W, per: field_projet, from: solar-inverter.P_ond, meaning: 'the same for panels on the plot' }
   W_elec_tous_usages_autre: { unit: Wh, per: other, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, meaning: 'electricity that the other building uses in this hour, with its plug loads' }

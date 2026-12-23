@@ -1,6 +1,6 @@
 id: fans-of-the-emitters
 title: Fans inside the heating and cooling emitters of a group, in one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,7 +18,7 @@ how_to_use: >
   Pass vitesse back in the next hour as vitesse_1.
 
   W_vent_loc_tot goes to energy-use-of-a-zone-or-building. phi_vent_loc_vc goes to recovered-losses, which gives the heat to the room in the next hour. Q_m_recirc is only needed to find how much the coil dries the air (Eqs. 817 to 823, pp. 527 and
-  528), which is not calculated here.
+  528), which cooling-coils-of-the-emitters does.
 
   Give the emitters in the same list and order as the two components on the equivalent emitter. The sheet speaks of ducted or cased emitters like fan coils, with at least three speeds (p. 524). Give every other emitter Gest_VCV none. Do not count a fan twice whose
   electricity is already in the power of a heat pump or of direct geocooling.
