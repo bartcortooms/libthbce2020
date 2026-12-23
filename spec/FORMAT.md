@@ -88,7 +88,7 @@ They come from physics or algebra and not from the formulas, so they can reveal 
 
 ### The questions implementers asked
 
-- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it.
+- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. `tools/compare.py` counts these random cases apart.
 - **An empty list** is allowed unless a condition excludes it. All lists of one index have the same length. Refuse them otherwise.
 - **An input that a choice makes irrelevant** must still be a finite number, or a word it allows. Its other conditions apply unless they say otherwise.
 - **How a case reaches your program**, and what it does with an unknown name or an empty line, is up to you. For `tools/compare.py`: one case per line, as `name=value` separated by spaces, lists with commas. Answer each line with the outputs in the same form, or with `refused`.

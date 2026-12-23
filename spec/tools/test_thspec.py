@@ -7,6 +7,7 @@ import yaml
 
 import vectors
 from check import broken_properties, cut_texts
+from compare import at_a_limit
 from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
 
 TEXT = """
@@ -127,6 +128,28 @@ class Roots(unittest.TestCase):
         self.assertLess(abs(steep * 3 - 1), 1e-44)
         with self.assertRaises(SpecError):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
+
+
+class AtALimit(unittest.TestCase):
+    LIMIT = Component(yaml.safe_load("""
+id: limit
+constants: { step: { unit: K, value: '4', eq: '1', page: 1, meaning: x } }
+inputs: { set: { unit: K, meaning: x }, room: { unit: K, meaning: x } }
+equations: { open: { unit: '1', eq: '1', page: 1, is: 1 if room >= set - step else 0 } }
+outputs: [open]
+"""))
+
+    def excused(self, given, found):
+        return at_a_limit(self.LIMIT, given, lambda near: near['open'] == found)
+
+    def test_a_case_that_rounding_can_decide_is_excused(self):
+        self.assertTrue(self.excused({'set': '19.9', 'room': '15.9'}, 0))
+
+    def test_a_case_with_exact_numbers_is_not(self):
+        self.assertFalse(self.excused({'set': '19.5', 'room': '15.5'}, 0))
+
+    def test_nor_one_away_from_the_limit(self):
+        self.assertFalse(self.excused({'set': '19.9', 'room': '17.3'}, 0))
 
 
 if __name__ == '__main__':
