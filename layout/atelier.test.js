@@ -1165,7 +1165,7 @@ describe('The year chooses the time', () => {
     // Down to a few days: their hours, once let go. The least is one day.
     await pull(page, 'end', 184, 106)
     await becomes(page, 'Du 12 au 16 avril')
-    expect(await page.locator('#image .lanes').count()).toBe(1)
+    await page.locator('#image .lanes').waitFor()
     expect(await page.locator('.adds').innerText()).toMatch(/^Ces cinq jours ajoutent/)
     await pull(page, 'end', 106, 40)
     await becomes(page, 'Le 12 avril')
