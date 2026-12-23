@@ -6,9 +6,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 106 |
-| Contradictions | Two places in the text disagree | 427 |
-| Gaps | The text does not say what to do, or leaves something undefined | 574 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 107 |
+| Contradictions | Two places in the text disagree | 428 |
+| Gaps | The text does not say what to do, or leaves something undefined | 575 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 249 |
 
 ## Errors
@@ -831,27 +831,36 @@ Status: Shown by counting. No official answer known.
 
 Status: No official answer known.
 
-### What if a slow mass has more exchange area than the daily mass?
+### What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?
 
-[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` · Eqs. 329 and 330, p. 314
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` · Eqs. 329 and 330, p. 314, against formulas 281 and 283 of the Th-Bat rules, p. 338, and their pp. 366 and 370
 
-- `refuse` **(chosen)**: The extra resistance is negative, which no body has. Such a group is outside the domain.
-- `as-printed`: Calculate with the negative resistance and conductance. Heat then flows from cold to warm. This component refuses a negative conductance, so the option is not calculated here.
-- `no-exchange`: Treat it like equal areas, with a conductance of 0.
-- `own-exchange-area`: Do not subtract R_mqs. The conductance of a slow mass is h_is × A_ms or h_is × A_ma directly, whichever area is larger.
+- `as-printed`: The difference R_mss - R_mqs, and R_mas - R_mqs. It is negative as soon as the slow mass has more exchange area than the daily one. Heat then flows from cold to warm.
+- `no-exchange`: The printed difference where it is positive. Otherwise no exchange, as the notes say for a difference of 0.
+- `own-exchange-area` **(chosen)**: Do not subtract R_mqs, in any group. The conductance of a slow mass is h_is × A_ms or h_is × A_ma.
+- `refuse`: Refuse a group in which a slow mass has extra capacity and more exchange area than the daily mass.
 
 In 2012: The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
 
-Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
 
-### Does a slow mass without extra resistance exchange everything or nothing?
+### What if a slow mass is so heavy beside the daily one that the temperatures swing wider and wider?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-that-overshoots` · Eqs. 353 to 360, pp. 317–318, with Eq. 365, p. 319
+
+- `calculate` **(chosen)**: Calculate every hour as the equations say. Whoever calculates the year watches the temperatures.
+- `refuse-a-heavy-slow-mass`: Refuse a group in which a slow mass adds more than 4.5 times the daily capacity.
+
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+
+### Does a slow mass with a resistance of 0 exchange everything or nothing?
 
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `equal-exchange-areas` · Notes under Eqs. 329 and 330, p. 314
 
 - `as-printed` **(chosen)**: Nothing. The notes set the conductance to 0 when the resistance is 0.
-- `follow-the-limit`: As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms). Not calculated here.
+- `follow-the-limit`: As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms).
 
-Status: The text gives the rule. Its physical fault has no official answer known.
+Status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
 
 ### In which unit are the needs that are weighed?
 
@@ -3782,7 +3791,7 @@ Status: No official answer known.
 - `no-extra-capacity`: Replace a negative difference by 0.
 - `raise-the-capacity`: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
 
-Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+Status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
 
 ### Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
 
@@ -3790,6 +3799,15 @@ Status: No official answer known. Regular classes of the official rules are refu
 
 - `annexe-iii` **(chosen)**: 250, as Table 54 prints it.
 - `th-bat-rules`: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
+
+Status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (copy of 23 December 2026, newest entry of 29 September 2026).
+
+### Does the daily mass follow the whole temperature, or only its difference from the slow one?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `daily-effects-as-differences` · The two dashes above Figure 66, p. 317, against Eq. 365, p. 319
+
+- `as-the-equations` **(chosen)**: The whole temperature. The heat of the slow masses is added to its balance.
+- `as-differences`: The slow masses follow a balance of their own over a day, and the daily one the differences from it.
 
 Status: No official answer known.
 
@@ -9242,6 +9260,15 @@ Status: Algebra. No effect on the heat flows.
 
 Status: No official answer known.
 
+### Which run of the hour gives the daily temperature that goes into the means?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-run-fills-the-means` · Eqs. 353 and 357, pp. 317–318, against §5.21.3.14, p. 319
+
+- `real-power` **(chosen)**: The one with the power that the group really gets, the run real-power of group-heat-balance.
+- `free-evolution`: The one without heating or cooling, the run without-power.
+
+Status: No official answer known.
+
 ### In which mode does the long storage apply?
 
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mode-of-this-calculation` · Table 52, p. 308, and §5.21.3.2, p. 312
@@ -13262,6 +13289,7 @@ Status: Settled by Table 80 and Annexe II.
 
 - `before-the-first-hour` **(chosen)**: The first hour uses 18 °C as the previous temperature.
 - `at-the-end-of-the-first-hour`: The second hour uses 18 °C as the previous temperature. The first is not calculated here.
+- `again-on-1-January`: Each first hour of a year uses 18 °C, also when the simulation started earlier.
 
 Status: No official answer known.
 

@@ -12,7 +12,7 @@ def draw(rng):
     hour = rng.choice([1, rng.randint(2, 24), rng.randint(25, 60), rng.randint(337, 5000)])
     base = rng.uniform(16, 30)
     area = pick(rng, 1.5, 3.5)
-    other = [area, pick(rng, 1, float(area)), pick(rng, 1, float(area))]
+    other = [area, pick(rng, 1, 3.5), pick(rng, 1, 3.5)]
     return {
         'A_gr': pick(rng, 15, 300), 'A_mq_surf': area, 'C_mq_surf': rng.choice(['80', '110', '165', '260', '370']),
         'inertia_seq': rng.choice(['custom', 'default', 'very-light', 'light', 'medium', 'heavy']),
@@ -59,8 +59,9 @@ NAMED = {
     'refused-two-week-capacity-below-the-daily-one': {**SHORT, 'C_mq_surf': '370', 'inertia_seq': 'light'},
     'refused-yearly-capacity-below-the-two-week-one': {**SHORT, 'C_ma_surf_custom': '400'},
     'refused-no-exchange-area': {**SHORT, 'A_ms_surf': '0'},
-    'refused-two-week-mass-with-more-exchange-area': {**SHORT, 'inertia_seq': 'heavy', 'A_ms_surf': '3'},
-    'refused-yearly-mass-with-more-exchange-area': {**SHORT, 'A_ma_surf': '4'},
+    # Regular classes for which the printed difference of resistances is negative.
+    'two-week-mass-with-more-exchange-area': {**SHORT, 'inertia_seq': 'heavy', 'A_ms_surf': '3'},
+    'yearly-mass-with-more-exchange-area': {**SHORT, 'A_ma_surf': '4'},
     'default-classes-with-more-exchange-area': {**SHORT, 'inertia_seq': 'default', 'inertia_ann': 'default', 'A_ms_surf': '3', 'A_ma_surf': '3'},
     'refused-repeated-hour': {**SHORT, 'age': ['2', *SHORT['age'][1:]]},
     'refused-half-hour': {**SHORT, 'age': ['1.5', *SHORT['age'][1:]]},
