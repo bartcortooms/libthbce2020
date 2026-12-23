@@ -5,6 +5,8 @@ import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, 
 
 export const mains: Figure[] = ['bbio', 'dh', 'cep']
 const allFigures: AnyFigure[] = ['bbio', 'dh', 'cep', 'cepNr', 'finalEnergy']
+/** The first threshold of DH, in °C·h: from there the method adds a cooling allowance to Cep. The ceiling is the second one. */
+export const allowanceFrom = 350
 export const digits: Record<AnyFigure, number> = { bbio: 1, dh: 0, cep: 1, cepNr: 1, finalEnergy: 0 }
 
 export const names = () => {
