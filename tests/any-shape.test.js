@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest'
+import {
+  compile, compileShape, declaration, declareShape, exampleDrawing, exampleHouse, exampleSystems, HouseInputError, measureShape,
+  simulate, siteOf, teachingClimate
+} from '../dist/index.js'
+
+const wallM = 0.35
+const names = ['south', 'east', 'north', 'west']
+const sides = (ids, patch = {}) => ids.map(id => ({ id, beyond: 'OUTSIDE', ...patch[id] }))
+/** Exterior corners around an interior of these dimensions. */
+const rectangle = (width, depth) => [[0, 0], [1, 0], [1, 1], [0, 1]]
+  .map(([x, y]) => ({ xM: x * (width + 2 * wallM), yM: y * (depth + 2 * wallM) }))
+const opening = (id, sideId, typeId, areaM2, heightM = 1.25, startM = 1, sillM = 0.5) =>
+  ({ id, sideId, typeId, startM, sillM, widthM: areaM2 / heightM, heightM })
+const junction = (psiValue, sf, source) => ({ psiValue, sfC: sf, sfE: sf, source })
+const junctions = {
+  wallRoof: junction(0.18, 0.005, 'roof edge'), wallFloor: junction(0.12, 0.003, 'slab edge'), outsideCorner: junction(0.08, 0.002, 'corner'),
+  insideCorner: junction(0.1, 0.004, 'inside corner'), intermediateFloor: junction(0.2, 0.008, 'floor edge'), ridge: junction(0.05, 0.002, 'ridge')
+}
+const pitch = 40 * Math.PI / 180
+
+/** The same constructions and equipment as a compact house, in another shape. */
+function shaped(house, shape) {
+  const { geometry: _geometry, envelope, inertia, ...rest } = house
+  return { ...rest, shape, inertia, envelope: {
+    wall: envelope.wall, roof: envelope.roof, slab: envelope.slab, windowTypes: envelope.windowTypes, junctions,
+    ceiling: { uValue: 0.11, source: 'ceiling' },
+    attic: { aiuInsulation: 'INSULATED', aueInsulation: 'NON_INSULATED', uvUe: 3, source: 'attic' }
+  } }
+}
+const box = (width, depth, patch = {}) => ({
+  outline: rectangle(width, depth), rotationClockwiseDegrees: 0, wallThicknessM: wallM, sides: sides(names),
+  levels: [{ heightM: 2.5, habitableM2: 76, mainRooms: 4, openings: [
+    opening('living', 'south', 'clear', 6, 2), opening('left', 'west', 'clear', 2.5), opening('right', 'east', 'clear', 2.5), opening('back', 'north', 'clear', 2)
+  ] }],
+  roof: { kind: 'FLAT' }, source: 'test', ...patch
+})
+const levels = (upperHeightM, upperM2, last) => [
+  { heightM: 2.5, habitableM2: 45, mainRooms: 2, openings: [
+    opening('a', 'south', 'clear', 8, 2), opening('b', 'west', 'clear', 3), opening('c', 'east', 'clear', 3), opening('d', 'north', 'clear', 2)] },
+  { heightM: upperHeightM, habitableM2: upperM2, mainRooms: 2, openings: [last] }
+]
+/** A compact house of two storeys on 8 × 6 m, written by hand. */
+function storeyed(system, roof) {
+  const house = exampleHouse(system), { heightM: _heightM, shabM2: _shab, mainRooms: _rooms, ...geometry } = house.geometry
+  const { envelope } = house, slope = envelope.roof, rise = 3 * Math.tan(pitch), gable = roof === 'gable'
+  Object.assign(geometry, { widthM: 8, depthM: 6, storeys: 2, intermediateFloor: { thicknessM: 0.3 } }, gable
+    ? { kind: 'OCCUPIED_GABLE', ridgeAxis: 'EAST_WEST', ground: { interiorHeightM: 2.5, shabM2: 45, mainRooms: 2, source: 'ground' },
+      upper: { eavesHeightM: 1.2, ridgeHeightM: 1.2 + rise, shabM2: 30, mainRooms: 2, source: 'upper' } }
+    : { shabM2: 90, mainRooms: 4, levels: [{ interiorHeightM: 2.5 }, { interiorHeightM: 2.4 }] })
+  if (gable) Object.assign(envelope, { roofBoundary: { kind: 'OCCUPIED_GABLE' }, roof: { slopes: [slope, slope] } })
+  if (roof === 'attic') {
+    delete envelope.roof
+    Object.assign(envelope, { roofBoundary: { kind: 'LOST_ATTIC' }, ceiling: { uValue: 0.11, source: 'ceiling' },
+      attic: { id: 'unheated-attic', source: 'attic', method: 'DEFAULT_TABLE', solarized: false, dhwHeatRejection: 0, selector: {
+        aiuInsulation: 'INSULATED', aueInsulation: 'NON_INSULATED', uvSource: { kind: 'EXPLICIT_UV', uvUe: 3 },
+        ratioSource: { kind: 'ATTRIBUTABLE_AREAS', aiuArea: 48, aueArea: 48 / Math.cos(pitch) + 2 * 9 * Math.tan(pitch) } } } })
+  }
+  envelope.windows = [['SOUTH', 8], ['WEST', 3], ['EAST', 3], ['NORTH', 2], [gable ? 'EAST' : 'SOUTH', 2]]
+    .map(([facade, areaM2]) => ({ facade, areaM2, typeId: 'clear' }))
+  envelope.bridges = [
+    { ...junctions.wallRoof, lengthM: gable ? 16 + 4 * Math.hypot(3, rise) : 28 }, { ...junctions.wallFloor, lengthM: 28 },
+    { ...junctions.outsideCorner, lengthM: gable ? 14.8 : 19.6 }, ...(gable ? [{ ...junctions.ridge, lengthM: 8 }] : [])
+  ]
+  envelope.intermediateFloorJunction = junctions.intermediateFloor
+  return { ...house, geometry, inertia: { ...house.inertia, levelBasis: 'WORST_LEVEL' } }
+}
+const figures = async study => {
+  const report = await simulate(study)
+  return ['bbio', 'dh', 'cep'].map(key => report[key].value ?? JSON.stringify(report[key]))
+}
+async function agree(house, shape, plain = house) {
+  const climate = teachingClimate(siteOf(house))
+  const [compact, described] = [await figures(compile(house, climate)), await figures(compileShape(shaped(plain, shape), climate))]
+  // Two sums of the same areas in another order differ in the last bit. A year of control thresholds can carry that to 1e-5.
+  for (const [i, value] of compact.entries()) expect(Math.abs(described[i] / value - 1)).toBeLessThan(1e-5)
+}
+
+/** 10 × 5 m with a wing of 5 × 4 m to the north: 70 m² inside and 38 m of walls. */
+const plan = (patch = {}, extra = {}) => ({
+  outline: [[0, 0], [10.7, 0], [10.7, 5.7], [5.7, 5.7], [5.7, 9.7], [0, 9.7]].map(([xM, yM]) => ({ xM, yM })),
+  rotationClockwiseDegrees: 0, wallThicknessM: wallM, sides: sides(['south', 'east', 'inner-north', 'inner-east', 'north', 'west'], patch),
+  levels: [
+    { heightM: 2.5, habitableM2: 62, mainRooms: 2, openings: [opening('a', 'south', 'clear', 6, 2), opening('b', 'east', 'clear', 2)] },
+    { heightM: 2.4, habitableM2: 60, mainRooms: 2, openings: [opening('c', 'south', 'clear', 4), opening('d', 'west', 'clear', 2)] }
+  ],
+  intermediateFloorM: 0.3, roof: { kind: 'FLAT' }, source: 'test', ...extra
+})
+
+describe('house of any shape', () => {
+  it.each(exampleSystems.filter(system => system !== 'electric-pv'))('gives the three figures of the compact rectangle with %s', async system => {
+    const house = exampleHouse(system)
+    house.envelope.bridges = [{ ...junctions.wallRoof, lengthM: 36 }, { ...junctions.wallFloor, lengthM: 36 }, { ...junctions.outsideCorner, lengthM: 10 }]
+    await agree(house, box(10, 8))
+  })
+
+  it.each([
+    ['flat', { roof: { kind: 'FLAT' } }],
+    ['attic', { roof: { kind: 'UNHEATED_ATTIC', pitchDegrees: 40 } }],
+    ['gable', { roof: { kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' },
+      levels: levels(1.2, 30, opening('e', 'east', 'clear', 2, 1.25, 2.5, 0.9)) }]
+  ])('gives the three figures of the compact house of two storeys: %s', async (roof, patch) => {
+    const shape = box(8, 6, { intermediateFloorM: 0.3, levels: levels(2.4, 45, opening('e', 'south', 'clear', 2)), ...patch })
+    await agree(storeyed('air-water', roof), shape, exampleHouse('air-water'))
+  })
+
+  it('gives the figures of the drawn L, with a window that the other wing shades', async () => {
+    const drawing = exampleDrawing(), { house, regulatorySurface: _surface, envelope, ...rest } = drawing
+    const { clear } = envelope.windowTypes, integration = { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang',
+      width: 1.2, height: 1.2, opaqueWallThickness: wallM, framePosition: 'other', diffusion: { kind: 'non-diffusing' } }
+    house.bays.push({ id: 'wing', faceId: 'return-east', typeId: 'corner', startM: 1, sillM: 0.5, widthM: 1.2, heightM: 1.2 })
+    envelope.windowTypes.corner = { ...clear, bareLight: { kind: 'product-tlw', tlw: 0.7, integration } }
+    const { productBasis: basis, catalogue: _catalogue, solarMounting, ...type } = clear
+    const described = { ...rest,
+      shape: { outline: house.exteriorVertices, rotationClockwiseDegrees: 0, wallThicknessM: wallM, sides: sides(house.faces.map(face => face.id)),
+        roof: { kind: 'FLAT' }, source: 'test',
+        levels: [{ heightM: 2.5, habitableM2: 76, mainRooms: 4, openings: house.bays.map(({ faceId, ...bay }) => ({ ...bay, sideId: faceId })) }] },
+      envelope: { wall: { uValue: envelope.wallConstructions.masonry.uValue, colorClass: envelope.wallConstructions.masonry.colorClass, source: 'wall' },
+        roof: envelope.roof, slab: envelope.slab, junctions,
+        windowTypes: { clear: { ...type, basis }, corner: { ...type, basis, besideCorner: { tlw: 0.7, ...solarMounting } } } } }
+    const climate = teachingClimate(siteOf(drawing))
+    const [drawn, mine] = [await figures(compile(drawing, climate)), await figures(compileShape(described, climate))]
+    for (const [i, value] of drawn.entries()) expect(Math.abs(mine[i] / value - 1)).toBeLessThan(1e-5)
+    delete described.envelope.windowTypes.corner.besideCorner
+    expect(() => compileShape(described, climate)).toThrow('besideCorner')
+  })
+
+  it('measures an L of two storeys under an attic', () => {
+    const surfaces = measureShape(plan({}, { roof: { kind: 'UNHEATED_ATTIC', pitchDegrees: 35 } })), slope = 35 * Math.PI / 180
+    const expected = { footprintM2: 70, perimeterM: 38, habitableM2: 122, volumeM3: 70 * 4.9, grossWallsM2: 38 * 4.9, partyWallsM2: 0, windowsM2: 14, roofM2: 70,
+      lowFloorM2: 0, meanHeightM: (62 * 2.5 + 60 * 2.4) / 122, atticOuterM2: 70 / Math.cos(slope) + 2 * (5 * 2.5 * Math.tan(slope)) / 2 }
+    for (const [key, value] of Object.entries(expected)) expect(surfaces[key], key).toBeCloseTo(value, 9)
+    expect(surfaces.walls).toHaveLength(12)
+    expect(surfaces.walls.find(({ sideId, level }) => sideId === 'south' && level === 0)).toMatchObject({ grossM2: 25, netM2: 19 })
+    const lengths = { wallFloor: 38, wallRoof: 38, outsideCorners: 5 * 4.9, insideCorners: 4.9, intermediateFloor: 38, ridge: 0 }
+    for (const [key, value] of Object.entries(lengths)) expect(surfaces.bridgesM[key], key).toBeCloseTo(value, 9)
+  })
+
+  it('finds the ends of the wings of a long, thin L', () => {
+    const outline = [[0, 0], [10.7, 0], [10.7, 2.7], [2.7, 2.7], [2.7, 3.7], [0, 3.7]].map(([xM, yM]) => ({ xM, yM }))
+    const shape = plan({}, { outline, roof: { kind: 'UNHEATED_ATTIC', pitchDegrees: 45 } })
+    shape.levels = [{ heightM: 2.5, habitableM2: 20, mainRooms: 1, openings: [] }]
+    delete shape.intermediateFloorM
+    // Two ends of 2 m under 45°: 1 m² each.
+    expect(measureShape(shape).atticOuterM2).toBeCloseTo((10 * 2 + 2) / Math.cos(Math.PI / 4) + 2, 9)
+  })
+
+  it('takes a party wall out of the losses, and keeps the floor and its junctions whole', async () => {
+    const free = plan(), joined = plan({ west: { beyond: 'HEATED_NEIGHBOUR' } })
+    free.levels[1].openings.pop()
+    joined.levels[1].openings.pop()
+    const [a, b] = [measureShape(free), measureShape(joined)]
+    expect(b.partyWallsM2).toBeCloseTo(9 * 4.9, 9)
+    expect(a.grossWallsM2 - b.grossWallsM2).toBeCloseTo(9 * 4.9, 9)
+    expect(b.bridgesM).toEqual(a.bridgesM)
+    const house = exampleHouse('air-water'), climate = teachingClimate(siteOf(house))
+    const walls = declareShape(shaped({ ...house, inertia: { ...house.inertia } }, joined), climate).building.envelope.walls
+    expect(walls.map(wall => wall.name)).not.toContain('west')
+    expect(walls).toHaveLength(10)
+    const [alone, between] = [await figures(compileShape(shaped(house, free), climate)), await figures(compileShape(shaped(house, joined), climate))]
+    expect(between[0]).toBeLessThan(alone[0])
+    expect(between[2]).toBeLessThan(alone[2])
+  })
+
+  it('turns the house, and lays the shade of a neighbour in front of one side', async () => {
+    const house = exampleHouse('air-water'), climate = teachingClimate(siteOf(house))
+    const windows = shape => declareShape(shaped(house, shape), climate).building.envelope.windows
+    expect(windows(box(10, 8, { rotationClockwiseDegrees: 45 })).map(window => window.orientation)).toEqual(['SW', 'NW', 'SE', 'NE'])
+    const shade = obstacle => box(10, 8, { sides: sides(names, { south: { obstacle } }) })
+    // The window stands 0.5 m to 2.5 m above the floor. A wall of 6.5 m at 5 m rises to 45° above its middle, straight ahead.
+    const [living] = windows(shade({ distanceM: 5, heightM: 6.5 })), [mask] = living.baySolar.azimuthalMasks
+    expect(mask.kind).toBe('permanent')
+    expect(mask.horizon).toHaveLength(36)
+    expect(Math.max(...mask.horizon)).toBeCloseTo(Math.atan(Math.cos(5 * Math.PI / 180)) * 180 / Math.PI, 9)
+    expect(mask.horizon.slice(0, 9)).toEqual(new Array(9).fill(0))
+    const sunny = await figures(compileShape(shaped(house, box(10, 8)), climate))
+    const [bbio] = await figures(compileShape(shaped(house, shade({ distanceM: 5, heightM: 6.5 })), climate))
+    const [leaves] = await figures(compileShape(shaped(house, shade({ distanceM: 5, heightM: 6.5, leaves: { fromHour: 2500, toHour: 7300 } })), climate))
+    expect(bbio).toBeGreaterThan(leaves)
+    expect(leaves).toBeGreaterThan(sunny[0])
+  })
+
+  it('counts the low floor and the mean height under the slopes', () => {
+    const shape = box(8, 6, { intermediateFloorM: 0.3, roof: { kind: 'HEATED_GABLE', pitchDegrees: 45, ridgeAlong: 'x' },
+      levels: levels(1, 30, opening('e', 'east', 'clear', 2, 1.25, 2.5, 0.9)) })
+    const { lowFloorM2, meanHeightM, ridgeHeightM, volumeM3 } = measureShape(shape)
+    // At 45° the ceiling reaches 1.80 m at 0.80 m from each wall of 1 m, over 8 m, and rises to 4 m.
+    expect(lowFloorM2).toBeCloseTo(12.8, 9)
+    expect(ridgeHeightM).toBeCloseTo(4, 9)
+    expect(meanHeightM).toBeCloseTo((45 * 2.5 + 30 * 2.9) / 75, 9)
+    expect(volumeM3).toBeCloseTo(48 * 2.5 + 48 * 2.5, 9)
+    shape.levels[1].habitableM2 = 36
+    expect(() => measureShape(shape)).toThrow('1.80 m')
+  })
+
+  it.each([
+    ['three levels', shape => { shape.levels.push(shape.levels[1]) }, 'One or two'],
+    ['rooms under the slopes of an L', shape => { shape.roof = { kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' } }, 'rectangle only'],
+    ['a window in a party wall', shape => { shape.sides[0].beyond = 'HEATED_NEIGHBOUR' }, 'no window'],
+    ['half a neighbour in the inside corner', shape => { shape.sides[2].beyond = 'HEATED_NEIGHBOUR' }, 'both of its sides'],
+    ['a slanted wall', shape => { shape.outline[1].yM = 1 }, 'axis-aligned'],
+    ['a window wider than its wall', shape => { shape.levels[0].openings[1].widthM = 9 }, ''],
+    ['a level larger than its floor', shape => { shape.levels[0].habitableM2 = 71 }, 'cannot exceed'],
+    ['an unknown field', shape => { shape.colour = 'red' }, 'colour']
+  ])('refuses %s with a reason', (_, edit, words) => {
+    const shape = plan()
+    edit(shape)
+    expect(() => measureShape(shape)).toThrow(HouseInputError)
+    expect(() => measureShape(shape)).toThrow(new RegExp(words, 'i'))
+  })
+
+  it('refuses a slope that does not face a cardinal point, and a window above the slope', () => {
+    const gable = (rotationClockwiseDegrees, sillM) => box(8, 6, { rotationClockwiseDegrees, intermediateFloorM: 0.3,
+      roof: { kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' }, levels: levels(1.2, 30, opening('e', 'east', 'clear', 2, 1.25, 1, sillM)) })
+    expect(() => measureShape(gable(45, 0.2))).toThrow('cardinal')
+    expect(() => measureShape(gable(0, 2))).toThrow('slope')
+    expect(() => measureShape(gable(90, 0.2))).not.toThrow()
+  })
+
+  it('writes a declaration that can be saved and compiled again', () => {
+    const house = exampleHouse('air-water'), climate = teachingClimate(siteOf(house))
+    const input = shaped(house, plan()), before = JSON.stringify(input)
+    const expanded = declareShape(input, climate)
+    expect(JSON.stringify(input)).toBe(before)
+    expect(declaration(compileShape(input, climate))).toEqual(JSON.parse(JSON.stringify(expanded)))
+    expect(expanded.building.envelope.linearThermalBridges.reduce((total, { psiValue, length }) => total + psiValue * length, 0))
+      .toBeCloseTo(38 * (0.18 + 0.12 + 0.2) + 24.5 * 0.08 + 4.9 * 0.1, 9)
+  })
+})

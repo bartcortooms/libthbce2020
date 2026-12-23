@@ -11,6 +11,8 @@ export { authorBioclimatic, type Shell, type ShellDrawing } from './shell.js'
 export { exampleHouse, exampleShell, exampleSystems, type ExampleSystem } from './houses.js'
 export { climateZoneFor, siteOf, type Declaration, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 export { exampleDrawing, dimensionPlan, inspectDrawing, type Drawing, type DrawingInspection, type DrawingSurfaces, type PlanDimensions } from './drawing.js'
+export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapedHouse, type ShapeEnvelope, type ShapeJunction, type ShapeLevel,
+  type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
 export type { ComfortHypothesis, ComfortProfile, DhCalculationBasis } from './method/simulation/dh-comparison.js'
 export { compile, withComfortProfile, tryCompile, isShell, compileDeclaration, compileBioclimatic, compileShell, declaration, bioclimaticDeclaration, HouseInputError, type InputIssue, type DesignInput, type Study, type Compilation, type Admission } from './study.js'
 export { indicators, type Indicator, type Report, type Measure, type EnergyTotals, type EnergyDetail } from './report.js'

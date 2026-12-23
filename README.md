@@ -55,6 +55,7 @@ Each guide works through one question with numbers you can reproduce. The guides
 | Why does the tank charge when the taps are closed? | [Four-layer cylinder balance](docs/storage.md) |
 | Which uses receive roof generation? | [Two heat pumps and PV](docs/floor-pv.md) |
 | What does an extra corner cost in heat loss? | [Draw a plan and inspect its surfaces](docs/drawing.md) |
+| Can I describe my own house, with its neighbours and trees? | [A house described by its shape](docs/any-shape.md) |
 | What changes if the heated space ends at the ceiling? | [Two storeys under a pitched roof](docs/pitched.md) |
 | Can three flats share a pressure zone? | [A collective housing example](docs/collective.md) |
 | How are different building uses combined? | [Home and office Bbio](docs/parts.md) |
