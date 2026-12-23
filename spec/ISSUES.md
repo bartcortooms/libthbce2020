@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 20 |
-| Contradictions | Two places in the text disagree | 85 |
-| Gaps | The text does not say what to do, or leaves something undefined | 74 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 31 |
+| Contradictions | Two places in the text disagree | 98 |
+| Gaps | The text does not say what to do, or leaves something undefined | 90 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 37 |
 
 ## Errors
 
@@ -822,6 +822,150 @@ Status: No official answer known.
 In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
 
 Status: No official answer known. The choice changes no result that both options give.
+
+### Is the hour that ends at midnight hour 24 or hour 0?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `midnight` · Table 33, pp. 180 and 182, against p. 31
+
+- `twenty-four` **(chosen)**: Hour 24, as this sheet counts. With an end at 24 the day lasts until midnight.
+- `zero`: Hour 0, as p. 31 counts. The last hour before midnight can then never belong to the day, because no day starts before 1.
+
+In 2012: Table 39, p. 250, also counts the hour from 1 to 24, and p. 41 has the same sentence as p. 31.
+
+Status: No official answer known. No effect unless the day ends at 24.
+
+### Is the table of the automatic control conventional, or does the project give it?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `own-table` · p. 185, p. 194 and the empty Figures 48 and 51, pp. 206 and 209, against §5.9.3.3.2, p. 205
+
+- `conventional` **(chosen)**: Conventional. Figures 44 and 45 print it.
+- `own`: The project gives it. The caller then replaces the values of M_Rprot1_auto. The formulas stay the same.
+
+In 2012: Pages 265 and 276 leave the table to the user, and no conventional one follows the manual ones (pp. 267 to 274). Figures 44 and 45 are new in 2020.
+
+Status: No official answer known.
+
+### Is the light compared with Eclim_auto taken before or after the buffer space?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `which-light` · Figures 32, 48 and 51, pp. 194, 206 and 209, against Figures 44 and 45, p. 205, and Eqs. 186 to 191
+
+- `after` **(chosen)**: After it, Etp**, as Figures 44 and 45 and the equations print.
+- `before`: Before it, Etp*, as the three empty figures print.
+
+In 2012: The empty figures print Etp* (pp. 265, 276 and 279), Eqs. 364 and 365 (p. 276) Etp**.
+
+Status: No official answer known. No effect without a buffer space.
+
+### Which operative temperature decides?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `which-temperature` · §5.9.3.2.8, p. 193, and Figures 44 and 45, p. 205, against p. 206 and Table 33, p. 181
+
+- `end-of-the-previous-hour` **(chosen)**: The one at the end of the previous hour.
+- `mean-of-the-previous-hour`: Its mean over the previous hour, as Table 33 describes the two limits. The caller gives it as theta_op_1. The formulas stay the same.
+- `mean-of-this-hour`: Its mean over the present hour, as p. 206 says. It depends on how far the shutter is closed, so the two would have to be solved together. Not calculated here.
+
+In 2012: Page 264 says the same as p. 193, and p. 275 the same as p. 206.
+
+Status: No official answer known.
+
+### Is a manual roller blind on the outside raised in strong wind when the zone is empty?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `wind-in-an-empty-zone` · Eq. 193, p. 212, against the sentences on pp. 209 and 211
+
+- `as-the-equation` **(chosen)**: No. Eq. 193 has no condition on the wind. In an occupied zone Eq. 192 raises both shares.
+- `always`: Yes. Both sentences say that the blinds are raised above the limit, without an exception.
+
+In 2012: Page 282 prints Eqs. 370 and 371 with the same difference, and pp. 279 and 281 the same sentences.
+
+Status: No official answer known. The previous official text has the same contradiction.
+
+### With automatic control, does one wind limit raise all blinds?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `one-wind-limit-or-two` · The paragraph below Figure 51, p. 209, against Eqs. 190 and 191, and Table 33, p. 181
+
+- `two` **(chosen)**: No. People raise theirs from Vventlim_manu_se and the control raises the others from Vventlim_auto.
+- `one`: Yes. The paragraph has one conventional limit and sets both ratios to 0. The caller then gives 10 m/s as Vventlim_auto. The formulas stay the same.
+
+In 2012: Page 279 has the same paragraph, and Table 39, p. 251, the same two limits.
+
+Status: No official answer known.
+
+### Does strong wind also open shutters?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `shutters-in-the-wind` · The paragraph below Figure 51, p. 209, and Table 33, p. 181, against Eqs. 186 to 189, pp. 206 to 208
+
+- `never` **(chosen)**: No. The equations for shutters have no condition on the wind.
+- `like-blinds`: Yes. The paragraph says movable protections, and Table 33 lists Vventlim_auto for shutters and blinds together.
+
+In 2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
+
+Status: No official answer known.
+
+### Is the limit compared with the corrected wind speed?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `which-wind-speed` · The paragraph below Figure 51, p. 209, against Eqs. 190 to 192, Table 33, p. 180, and p. 206
+
+- `corrected` **(chosen)**: Yes, V_ventc.
+- `not-corrected`: No, with the real speed. The caller then gives the speed before the correction. The formulas stay the same.
+
+In 2012: Page 279 has the same word, and Table 39, p. 250, and p. 275 the corrected speed.
+
+Status: No official answer known.
+
+### Is the blind raised when the wind is exactly at the limit?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `exactly-at-the-wind-limit` · Eqs. 190 to 192, pp. 209 and 211, against the sentences on the same pages
+
+- `raised` **(chosen)**: Yes. The equations print ≥.
+- `not-raised`: No. The sentences say above the limit.
+
+In 2012: Pages 279 to 282 have the same sentences and the same sign.
+
+Status: No official answer known.
+
+### Was a day hot if its highest temperature was exactly 26.5 °C?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `exactly-at-the-temperature-limit` · Figure 32, p. 194, and the first paragraph of p. 216, against Figures 35 to 40-3, pp. 197 to 202, and Eqs. 201, 203 and 204
+
+- `hot` **(chosen)**: Yes. The tables with the values print <= and the equations ≥.
+- `not-hot`: No. The text on p. 216 says above the limit.
+
+In 2012: Figure 27, p. 265, is the same general view, and Figures 30 to 41 include the limit. The paragraph on summer comfort is new.
+
+Status: No official answer known.
+
+### Is 26.5 °C compared with the highest or with the mean temperature of the day before?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `highest-or-mean` · Table 33, p. 181, against §5.9.3.2.1 and Eq. 175, p. 187, and Table 33, p. 183
+
+- `highest` **(chosen)**: The highest.
+- `mean`: The mean, as the table describes the limit. The caller then gives the mean as Topj_1_max. The formulas stay the same.
+
+In 2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353, p. 257, calculates the maximum.
+
+Status: No official answer known.
+
+### Does a presence detector still matter after a hot day in the summer comfort calculation?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `detector-after-a-hot-day` · The last aim listed on p. 216, against Table 34, p. 218, and the first paragraph of p. 216
+
+- `through-the-ordinary-values` **(chosen)**: Yes, where an ordinary value is still used: in the light limits, and at night where that value lies below the maximum. For the blinds of a restaurant on a summer night that is 20 % without a detector and 15 % with it.
+- `not-at-all`: No, as the list says. Both cases would then need one row, and no page says which. Not calculated here.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### After a hot day in the summer comfort calculation, do the ratios at night and in empty rooms change too?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `only-the-ratio-in-the-dark` · The first paragraph of p. 216, against Table 34, p. 218
+
+- `all-of-the-table` **(chosen)**: Yes. Table 34 prints values for empty rooms and for the night.
+- `occupied-by-day-only`: No. The paragraph says that only the values Rprot0 change.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
 
 ### Is the limit that of sheet 4.5?
 
@@ -1779,6 +1923,156 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54
 
 Status: No official answer known.
 
+### Does the clock look at the legal time at the start or at the end of the hour?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `start-or-end-of-the-hour` · Eq. 182, p. 191, and Table 33, p. 180, with p. 31
+
+- `end` **(chosen)**: At the end. A day from 8 to 18 lasts from 8 to 18 h.
+- `start`: At the start. It then lasts from 9 to 19 h.
+
+In 2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
+
+Status: No official answer known.
+
+### What if the day ends before it starts, for example from 7 to 1 h?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `a-day-past-midnight` · Eq. 182, p. 191
+
+- `always-night` **(chosen)**: The condition is then never met, so it is always night.
+- `past-midnight`: The day runs past midnight and ends on the next morning. If both times are equal, it lasts 24 hours.
+
+In 2012: Page 262 prints the same condition.
+
+Status: No official answer known.
+
+### What happens when the temperature is exactly at one of the two limits?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `exactly-at-a-limit` · §5.9.3.2.8 and Figure 31, p. 193
+
+- `keep` **(chosen)**: The control keeps what it had, as between the limits.
+- `switch`: It changes at the limit itself, where Figure 31 draws the vertical line.
+
+In 2012: Page 264 has the same conditions and the same figure.
+
+Status: No official answer known.
+
+### Between the two temperatures, does the control keep the column or the ratio?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `what-is-remembered` · §5.9.3.2.8 and Figure 31, p. 193
+
+- `the-column` **(chosen)**: The column, warm or cool. When night falls, or people leave, the ratio changes to that of the same column in the new situation.
+- `the-ratio`: The ratio itself. The shutter then does not move until the room gets warmer or cooler than the limits.
+
+In 2012: Page 264 is the same.
+
+Status: No official answer known.
+
+### Does the control go on watching the temperature while the wind holds the blind up?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `while-the-wind-blows` · §5.9.3.2.8, p. 193, and Eqs. 190 and 191, pp. 209 and 210
+
+- `goes-on` **(chosen)**: Yes. branche follows the temperature in every hour.
+- `stops`: No. After the wind the control takes up what it had before. In such an hour the caller passes branche_previous on instead of branche. The formulas stay the same.
+
+Status: No official answer known. No effect on shutters and on blinds indoors.
+
+### Does the automatic control follow another table in Th-D after a hot day?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `table-in-th-d` · Eqs. 202 to 204, pp. 216 and 217, and Table 34, p. 218
+
+- `same-table` **(chosen)**: No. Figures 44 and 45 hold in Th-D too.
+- `table-34`: Yes, that of Table 34, in the adaptive period when the day before reached its limit. That table has no row for an automatic control, so this cannot be calculated.
+
+Status: No official answer known.
+
+### What does branche_previous hold in the first hour of the year?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `first-hour` · §5.9.3.2.8, p. 193
+
+- `cool` **(chosen)**: 0. The room counts as cool until it gets warmer than the upper limit.
+- `warm`: 1. It counts as warm until it gets cooler than the lower limit.
+
+In 2012: Page 264 says nothing either.
+
+Status: No official answer known.
+
+### What if the two indicators of occupancy disagree?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `two-indicators-of-occupancy` · Eqs. 183 and 188 to 193, pp. 192 and 208 to 212, with Table 33, p. 180
+
+- `each-as-printed` **(chosen)**: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
+- `only-gpm`: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+
+In 2012: Pages 262, 278 and 282 use the two in the same places.
+
+Status: No official answer known. No effect if the scenarios agree.
+
+### Who decides between day and night where someone overrules the automatic control?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `day-of-an-overruled-window` · Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
+
+- `the-clock` **(chosen)**: The clock of the automatic control (Eq. 182), as for the other windows.
+- `the-light`: The light on the window and the occupancy (Eq. 183), as for manual management.
+
+In 2012: Pages 262 and 276 are the same.
+
+Status: No official answer known.
+
+### After a hot day in the summer comfort calculation, which column holds for a window with a second protection?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `second-protection-switched-off` · Eq. 201 and the paragraph above it, p. 216, against Eqs. 186 to 192, pp. 206 to 212
+
+- `as-without` **(chosen)**: The column for a window without one, with the light. Is_PM2_active takes the place of PM2.
+- `as-present`: The column for a window with one, as the equations test PM2 itself. Table 34 then changes nothing for occupied rooms by day.
+
+In 2012: Page 287 has a simpler rule for summer comfort (Th-E): the first protection is closed for 90 or 100 %, and the second counts for nothing.
+
+Status: No official answer known.
+
+### Does Table 34 also apply when the group is not in its cooling season?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `hot-days-outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
+
+- `whenever-hot` **(chosen)**: Yes. Only the adaptive comfort period and the day before count. The ordinary value inside max and min (valeur Th-BC) and the light limit Eclman are those of the season.
+- `with-the-hot-summer-row`: Yes, and the ordinary values and the light limit are then those of a hot day in summer, whatever the season.
+- `cooling-season`: No. Only the summer rows of the tables distinguish hot days.
+
+In 2012: Page 287 has another rule for summer comfort, without seasons or hot days.
+
+Status: No official answer known.
+
+### Does strong wind still raise the blinds when Table 34 applies?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `wind-after-a-hot-day` · §5.9.3.6, pp. 216 to 218
+
+- `raised` **(chosen)**: Yes, as in the other calculations.
+- `not-raised`: No. Table 34 gives the ratio. An automatic control still raises its own blinds.
+
+In 2012: Page 287 does not mention the wind for summer comfort either.
+
+Status: No official answer known.
+
+### Is the 50 % for roller blinds at night a value or a maximum?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `a-ratio-or-a-maximum` · Table 34, p. 218
+
+- `value` **(chosen)**: A value. Homes, offices and teaching print 50 % alone. The blinds are then closed further than the 10 to 20 % of an ordinary night.
+- `maximum`: A maximum, as for the shutters of the same families. The blinds then stay as on an ordinary night.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### What holds for the uses that Figure 34 does not list?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `uses-without-a-row` · Table 33, p. 182, against §5.9.3.3.1 and Figure 34, pp. 195 and 196
+
+- `refuse` **(chosen)**: Table 33 admits the numbers 1 to 31. Figure 34 has 28 rows. The other numbers have no values and are refused here.
+
+In 2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and speaks of 34 uses.
+
+Status: No official answer known.
+
 ### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000 and 1001
@@ -1926,6 +2220,28 @@ Status: No official answer known.
 - `not-in-summer-comfort`: In Th-D the window is treated as if it led outdoors. This component does not know which calculation is running, so a caller follows this option by giving other_side outdoors and the three factors 1.
 
 In 2012: The same section, p. 297, ends with a sentence that leaves buffer spaces out of the calculation of summer comfort. It is absent in 2020. We do not know whether it was dropped on purpose.
+
+Status: No official answer known.
+
+### Does the day change at midnight UTC or at midnight legal time?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
+
+- `utc` **(chosen)**: At midnight UTC.
+- `legal`: At midnight legal time, one or two hours earlier. The caller then gives j_leg as j and h_jour as IHJ. The formulas stay the same. The last hour then falls on day 366, which the domain must allow.
+
+In 2012: Eq. 353, p. 257, prints the same condition, and Table 39, p. 250, lists the number at the same place.
+
+Status: No official answer known.
+
+### What do the state inputs hold in the first hour of the year?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `first-hour` · Eq. 175 and its note, p. 187
+
+- `start-again-at-zero` **(chosen)**: Topjmax_previous is 0 °C, as at the start of every other day, and theta_op_1 is the temperature with which the group starts.
+- `only-the-year`: The same, but theta_op_1 is 0 °C, so that the start does not count as a temperature of day 1.
+
+In 2012: The note on p. 257 gives the same start for the day before, and says that it has little effect. The text of 2020 says none.
 
 Status: No official answer known.
 
@@ -2218,6 +2534,48 @@ In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
 
 Status: No official answer known. It follows from the signs in the equation.
 
+### In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `the-wind-and-in-all-cases` · Eq. 192, pp. 211 and 212
+
+- `raised` **(chosen)**: Yes. The equation gives 0 for both shares above the limit.
+- `overwritten`: No. The value from the table follows "dans tous les cas", which taken literally replaces that 0.
+
+In 2012: Page 282 prints Eq. 370 with the same words.
+
+Status: The text itself. The only reading in which every line has an effect.
+
+### Can the season be 2 and 4 at the same time?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `season-two-and-four` · Eq. 181, p. 191
+
+- `either` **(chosen)**: No. Seasons 2 and 4 both count as between seasons.
+
+In 2012: Eq. 359, p. 261, prints the same.
+
+Status: The text itself. The only reading with a meaning.
+
+### Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `motor-in-table-34` · Table 34, p. 218, with Table 33, p. 182, and Eq. 180, p. 190
+
+- `with-a-motor` **(chosen)**: With a motor. That is type-GPM 3.
+- `by-hand`: Moved by hand. That is type-GPM-manu 3, the number by which the other tables are read.
+
+In 2012: The method has no such table.
+
+Status: The text itself, by the name.
+
+### Which values hold in the summer comfort calculation when Table 34 does not apply?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `same-values-as-which-section` · Eqs. 202 to 204, pp. 216 and 217
+
+- `ordinary` **(chosen)**: Those of the other calculations, §5.9.3.4. Table 34 has rows for operation by hand only, so an automatic control keeps its own values.
+
+In 2012: The method has no such rule.
+
+Status: The text itself, read as a whole.
+
 ### In which uses does the limit stop adapting at night?
 
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `uses-with-a-night` · The sentence in bold and Table 340, p. 1401, with Table 4, p. 57
@@ -2273,6 +2631,28 @@ Status: No official answer known.
 In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
 
 Status: No official answer known for 2020. The previous official text has one name.
+
+### What is the highest temperature of a day that stays below 0 °C?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `day-below-zero` · Eq. 175, p. 187
+
+- `zero` **(chosen)**: 0 °C, because the maximum starts again at 0 every day, as printed.
+- `real-maximum`: The real one. The first value of the day then starts the maximum.
+
+In 2012: Eq. 353, p. 257, prints the same 0.
+
+Status: The text itself.
+
+### To which day does the temperature at midnight belong?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `last-hour-of-the-day` · Eq. 175, p. 187
+
+- `old-day` **(chosen)**: To the day that ends. The maximum is taken first and handed over after that.
+- `new-day`: To the day that starts. The handover then comes first.
+
+In 2012: Eq. 353, p. 257, has the same order.
+
+Status: The text itself.
 
 ### Must the inlets of all groups first be added up and then shared out?
 

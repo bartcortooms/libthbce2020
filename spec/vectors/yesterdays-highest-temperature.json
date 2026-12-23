@@ -1,0 +1,647 @@
+{
+ "component": "yesterdays-highest-temperature",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-manual-winter-day",
+   "why": "Within a day",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "given": {
+    "j": 195,
+    "IHJ": 14,
+    "theta_op_1": 20.3,
+    "Topjmax_previous": 20.9,
+    "Topj_1_max_previous": 21.4
+   },
+   "expect": {
+    "Topj_1_max": 21.4,
+    "Topjmax": 20.9
+   }
+  },
+  {
+   "id": "reader-manual-summer-both-limits",
+   "why": "Within a day",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "given": {
+    "j": 195,
+    "IHJ": 14,
+    "theta_op_1": 25.7,
+    "Topjmax_previous": 26.2,
+    "Topj_1_max_previous": 26.5
+   },
+   "expect": {
+    "Topj_1_max": 26.5,
+    "Topjmax": 26.2
+   }
+  },
+  {
+   "id": "reader-manual-summer-below-limit",
+   "why": "Within a day",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "given": {
+    "j": 195,
+    "IHJ": 14,
+    "theta_op_1": 25.7,
+    "Topjmax_previous": 26.2,
+    "Topj_1_max_previous": 26.4
+   },
+   "expect": {
+    "Topj_1_max": 26.4,
+    "Topjmax": 26.2
+   }
+  },
+  {
+   "id": "reader-manual-empty-day-dark",
+   "why": "Within a day",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "given": {
+    "j": 195,
+    "IHJ": 14,
+    "theta_op_1": 25.7,
+    "Topjmax_previous": 26.2,
+    "Topj_1_max_previous": 27.1
+   },
+   "expect": {
+    "Topj_1_max": 27.1,
+    "Topjmax": 26.2
+   }
+  },
+  {
+   "id": "reader-day-change-order-a",
+   "why": "First step of a new day; last hour of the old day was its hottest (26.8); Topjmax before 26.1",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "given": {
+    "j": 195,
+    "IHJ": 1,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.1,
+    "Topj_1_max_previous": 25.2
+   },
+   "expect": {
+    "Topj_1_max": 26.8,
+    "Topjmax": 0.0
+   }
+  },
+  {
+   "id": "reader-day-change-order-b",
+   "why": "First step of a new day; last hour of the old day was its hottest (26.8); Topjmax before 26.1",
+   "origin": "independent-reading",
+   "note": "The author of this component had seen this case before drafting it.",
+   "readings": {
+    "last-hour-of-the-day": "new-day"
+   },
+   "given": {
+    "j": 195,
+    "IHJ": 1,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.1,
+    "Topj_1_max_previous": 25.2
+   },
+   "expect": {
+    "Topj_1_max": 26.1,
+    "Topjmax": 26.8
+   }
+  },
+  {
+   "id": "afternoon-that-gets-warmer",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 16,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27,
+    "Topjmax": 26.8
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 26.8
+   }
+  },
+  {
+   "id": "evening-that-cools-down",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 22,
+    "theta_op_1": 25.1,
+    "Topjmax_previous": 27.3,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27,
+    "Topjmax": 27.3
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 27.3
+   }
+  },
+  {
+   "id": "last-hour-of-the-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 24,
+    "theta_op_1": 24.8,
+    "Topjmax_previous": 27.3,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27,
+    "Topjmax": 27.3
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 27.3
+   }
+  },
+  {
+   "id": "change-of-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 196,
+    "IHJ": 1,
+    "theta_op_1": 24.6,
+    "Topjmax_previous": 27.3,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27.3,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 27.3
+   }
+  },
+  {
+   "id": "hottest-at-midnight",
+   "origin": "evaluator",
+   "given": {
+    "j": 196,
+    "IHJ": 1,
+    "theta_op_1": 27.5,
+    "Topjmax_previous": 27.3,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27.5,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 27.5
+   }
+  },
+  {
+   "id": "second-hour-of-the-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 2,
+    "theta_op_1": 24.3,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 27
+   },
+   "expect": {
+    "Topj_1_max": 27,
+    "Topjmax": 24.3
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 24.3
+   }
+  },
+  {
+   "id": "first-hour-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "IHJ": 1,
+    "theta_op_1": 18,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 0
+   },
+   "expect": {
+    "Topj_1_max": 0,
+    "Topjmax": 18
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 18
+   }
+  },
+  {
+   "id": "first-day-ignores-what-it-is-given",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "IHJ": 9,
+    "theta_op_1": 19,
+    "Topjmax_previous": 18.5,
+    "Topj_1_max_previous": 30
+   },
+   "expect": {
+    "Topj_1_max": 0,
+    "Topjmax": 19
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 19
+   }
+  },
+  {
+   "id": "second-day-gets-the-first",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 1,
+    "theta_op_1": 18.7,
+    "Topjmax_previous": 19.4,
+    "Topj_1_max_previous": 0
+   },
+   "expect": {
+    "Topj_1_max": 19.4,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 19.4
+   }
+  },
+  {
+   "id": "day-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "j": 20,
+    "IHJ": 1,
+    "theta_op_1": -3,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 1
+   },
+   "expect": {
+    "Topj_1_max": 0,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 0
+   }
+  },
+  {
+   "id": "last-hour-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "IHJ": 24,
+    "theta_op_1": 19,
+    "Topjmax_previous": 20,
+    "Topj_1_max_previous": 19.5
+   },
+   "expect": {
+    "Topj_1_max": 19.5,
+    "Topjmax": 20
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 20
+   }
+  },
+  {
+   "id": "day-below-zero-goes-on",
+   "origin": "evaluator",
+   "given": {
+    "j": 20,
+    "IHJ": 2,
+    "theta_op_1": -4,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 1
+   },
+   "expect": {
+    "Topj_1_max": 1,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 0
+   }
+  },
+  {
+   "id": "refused-day-366",
+   "origin": "evaluator",
+   "given": {
+    "j": 366,
+    "IHJ": 1,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-day-0",
+   "origin": "evaluator",
+   "given": {
+    "j": 0,
+    "IHJ": 16,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-0",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 0,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-25",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 25,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "j": 195,
+    "IHJ": 7.5,
+    "theta_op_1": 26.8,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 27
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "IHJ": 1,
+    "theta_op_1": 21.4,
+    "Topjmax_previous": 31.1,
+    "Topj_1_max_previous": 30.2
+   },
+   "expect": {
+    "Topj_1_max": 31.1,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 31.1
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "j": 188,
+    "IHJ": 10,
+    "theta_op_1": 15.4,
+    "Topjmax_previous": 17.7,
+    "Topj_1_max_previous": 29.7
+   },
+   "expect": {
+    "Topj_1_max": 29.7,
+    "Topjmax": 17.7
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 17.7
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "j": 162,
+    "IHJ": 24,
+    "theta_op_1": 25.6,
+    "Topjmax_previous": 22.8,
+    "Topj_1_max_previous": 28.7
+   },
+   "expect": {
+    "Topj_1_max": 28.7,
+    "Topjmax": 25.6
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 25.6
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "IHJ": 1,
+    "theta_op_1": 31.2,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 19.7
+   },
+   "expect": {
+    "Topj_1_max": 0,
+    "Topjmax": 31.2
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 31.2
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "j": 319,
+    "IHJ": 1,
+    "theta_op_1": 22.8,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 17.4
+   },
+   "expect": {
+    "Topj_1_max": 22.8,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 22.8
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 8,
+    "theta_op_1": 15.7,
+    "Topjmax_previous": 20.5,
+    "Topj_1_max_previous": 25
+   },
+   "expect": {
+    "Topj_1_max": 25,
+    "Topjmax": 20.5
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 20.5
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 1,
+    "theta_op_1": 22.9,
+    "Topjmax_previous": 26.4,
+    "Topj_1_max_previous": 21.7
+   },
+   "expect": {
+    "Topj_1_max": 26.4,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 26.4
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "j": 155,
+    "IHJ": 1,
+    "theta_op_1": 21.6,
+    "Topjmax_previous": 24.6,
+    "Topj_1_max_previous": 17.8
+   },
+   "expect": {
+    "Topj_1_max": 24.6,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 24.6
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "IHJ": 1,
+    "theta_op_1": 18.7,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 18.7
+   },
+   "expect": {
+    "Topj_1_max": 18.7,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 18.7
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 24,
+    "theta_op_1": 23.4,
+    "Topjmax_previous": 20.5,
+    "Topj_1_max_previous": 29
+   },
+   "expect": {
+    "Topj_1_max": 29,
+    "Topjmax": 23.4
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 23.4
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 1,
+    "theta_op_1": 26.4,
+    "Topjmax_previous": 0,
+    "Topj_1_max_previous": 30.7
+   },
+   "expect": {
+    "Topj_1_max": 26.4,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 26.4
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "IHJ": 1,
+    "theta_op_1": 31.4,
+    "Topjmax_previous": 15.3,
+    "Topj_1_max_previous": 17.3
+   },
+   "expect": {
+    "Topj_1_max": 31.4,
+    "Topjmax": 0
+   },
+   "intermediate": {
+    "jour_nouveau": 1,
+    "Topj_cumul": 31.4
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "j": 91,
+    "IHJ": 3,
+    "theta_op_1": 20.5,
+    "Topjmax_previous": 29.9,
+    "Topj_1_max_previous": 27.1
+   },
+   "expect": {
+    "Topj_1_max": 27.1,
+    "Topjmax": 29.9
+   },
+   "intermediate": {
+    "jour_nouveau": 0,
+    "Topj_cumul": 29.9
+   }
+  }
+ ]
+}
