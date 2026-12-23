@@ -321,6 +321,50 @@ interface SeasonView {
   /** Other days than those of the warm season, in the order they are read. */
   days?: number[] | undefined
 }
+/** The same in words, for who cannot see it. */
+function seasonWords(shown: number[], dh: number[]) {
+  const hot = dh.filter(value => value > 0).length,
+    many = hot > 1 ? 's' : '',
+    most = Math.max(...dh),
+    [first, last, worst] = [shown[0], shown.at(-1)!, shown[dh.indexOf(most)]].map(dayLabel)
+  return L(
+    `Jour par jour, du ${first} au ${last} : ` +
+      (hot ? `${hot} jour${many} de degrés-heures, au plus ${n(most, 0)} °C·h le ${worst}.` : 'aucun degré-heure.'),
+    `Day by day, ${first} to ${last}: ` +
+      (hot ? `${hot} day${many} of degree-hours, at most ${n(most, 0)} °C·h on ${worst}.` : 'no degree-hour.')
+  )
+}
+/** What the lines and the colours mean. */
+function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compared: boolean) {
+  const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
+    s('tspan.key', { fill: colour, dx }, mark),
+    s('tspan.keyName', name)
+  ]
+  if (narrow)
+    return [
+      s(
+        'text.laneTitle',
+        { x: left, y: 12 },
+        key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
+        key(palette.ink, L('limite', 'limit'), '┅ '),
+        key(palette.cooling, L('dehors', 'outside')),
+        key(palette.excess, L('compté', 'counted'), '■ ')
+      )
+    ]
+  return [
+    s(
+      'text.laneTitle',
+      { x: left + 4, y: 13 },
+      s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
+      key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
+      key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
+      key(palette.cooling, L('dehors', 'outside')),
+      key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
+      compared ? key(palette.mark, L('maison de départ', 'starting house')) : ''
+    ),
+    text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
+  ]
+}
 export function season({ W, H, run, before, hour, onPick, narrow, days }: SeasonView) {
   const [first, last] = warmDays(run, before),
     shown = days ?? Array.from({ length: last - first }, (_, i) => first + i),
@@ -355,47 +399,76 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
   // What a day adds keeps the scale of the year, so that a mild month does not look like the heatwave.
   const most = days ? mostInADay(run, before) : Math.max(...dh, ...(dhWas ?? []))
   const yd = linear(0, Math.max(most, 1), low, mid + 8)
-  const hot = dh.filter(value => value > 0).length,
-    total = dh.reduce((p, q) => p + q, 0)
+  const total = dh.reduce((p, q) => p + q, 0)
+  /** Days on which nothing can count are grey, as in the three days and the hour. */
+  const uncounted = () =>
+    shown.flatMap((day, i) =>
+      Array.from({ length: 24 }, (_, c) => run.curves.summer.counted[rowOf(day, c)]).some(Boolean)
+        ? []
+        : s('rect.void', { x: x(i) - band / 2, y: top - 4, width: band + 0.3, height: low - top + 4 })
+    )
+  function dates() {
+    // A few weeks can hold no first of a month: they are dated through.
+    const step = Math.ceil(count / (narrow ? 4 : 8)),
+      dated = days && count <= 45,
+      name = (i: number, word: string) => text(x(i) - band / 2 + 5, low + 16, word, 'axis')
+    return [
+      ...(dated ? shown.flatMap((day, i) => (i % step ? [] : name(i, dayLabel(day)))) : []),
+      ...months().flatMap((word, m) => {
+        const i = shown.indexOf(monthStart(m) / 24)
+        if (i < 0) return []
+        const line = s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: top - 4, y2: low })
+        return count - i > 12 && !dated ? [line, name(i, word)] : line
+      })
+    ]
+  }
+  function brace() {
+    // In a mild part of the year no run of days stands out: a brace over a hundredth of the figure says nothing.
+    if (total < (days ? Math.max(1, run.report.dh.value / 10) : 1)) return []
+    // The longest-lasting contribution: the run of days around the worst one.
+    const best = dh.indexOf(Math.max(...dh))
+    let a = best,
+      b = best
+    while (a > 0 && dh[a - 1] > 0) a--
+    while (b < count - 1 && dh[b + 1] > 0) b++
+    const share = n((100 * dh.slice(a, b + 1).reduce((p, q) => p + q, 0)) / (days ? run.report.dh.value : total), 0),
+      long = b - a + 1,
+      whole = days ? L('de l’année', 'of the year') : L('du total', 'of the total')
+    const words =
+      long === 1
+        ? L(`1 jour fait ${share} % ${whole}`, `1 day makes ${share}% ${whole}`)
+        : L(`${long} jours de suite font ${share} % ${whole}`, `${long} days in a row make ${share}% ${whole}`)
+    const centre = (x(a) + x(b)) / 2,
+      half = words.length * 3.4,
+      anchor = centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + 210) ? 'start' : 'middle'
+    return [
+      s('path.brace', { d: `M${x(a) - band / 2} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
+      text(
+        anchor === 'middle'
+          ? centre
+          : anchor === 'end'
+            ? Math.max(x(b) + band / 2, centre)
+            : Math.max(x(a), narrow ? left : left + 210),
+        mid - 9,
+        words,
+        'note',
+        anchor
+      )
+    ]
+  }
   const svg = s('svg.lanes.season', {
     viewBox: `0 0 ${W} ${H}`,
     style: { 'max-width': W + 'px' },
     role: 'img',
-    'aria-label': L(
-      `Jour par jour, du ${dayLabel(shown[0])} au ${dayLabel(shown.at(-1)!)} : ` +
-        (hot
-          ? `${hot} jour${hot > 1 ? 's' : ''} de degrés-heures, au plus ${n(Math.max(...dh), 0)} °C·h le ${dayLabel(shown[dh.indexOf(Math.max(...dh))])}.`
-          : 'aucun degré-heure.'),
-      `Day by day, ${dayLabel(shown[0])} to ${dayLabel(shown.at(-1)!)}: ` +
-        (hot
-          ? `${hot} day${hot > 1 ? 's' : ''} of degree-hours, at most ${n(Math.max(...dh), 0)} °C·h on ${dayLabel(shown[dh.indexOf(Math.max(...dh))])}.`
-          : 'no degree-hour.')
-    )
+    'aria-label': seasonWords(shown, dh)
   })
-  // Days on which nothing can count are grey, as in the three days and the hour.
-  if (days)
-    shown.forEach((day, i) => {
-      if (Array.from({ length: 24 }, (_, c) => run.curves.summer.counted[rowOf(day, c)]).some(Boolean)) return
-      svg.append(s('rect.void', { x: x(i) - band / 2, y: top - 4, width: band + 0.3, height: low - top + 4 }))
-    })
+  if (days) svg.append(...uncounted())
   for (const mark of ticks(lo, hi, 4))
     svg.append(
       s('line.grid', { x1: left, x2: W - right, y1: y(mark), y2: y(mark) }),
       text(left - 6, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
-  // A few weeks can hold no first of a month: they are dated through.
-  const step = Math.ceil(count / (narrow ? 4 : 8)),
-    dated = days && count <= 45
-  if (dated)
-    for (let i = 0; i < count; i += step) svg.append(text(x(i) - band / 2 + 5, low + 16, dayLabel(shown[i]), 'axis'))
-  months().forEach((name, m) => {
-    const i = shown.indexOf(monthStart(m) / 24)
-    if (i >= 0)
-      svg.append(
-        s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: top - 4, y2: low }),
-        count - i > 12 && !dated ? text(x(i) - band / 2 + 5, low + 16, name, 'axis') : ''
-      )
-  })
+  svg.append(...dates())
   // The excess is filled at the hour of the day that counts most. The lines are daily maxima, empty hours included.
   worst.forEach((r, i) => {
     if (dh[i] <= 0) return
@@ -434,68 +507,8 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
       )
   })
   svg.append(s('line.base', { x1: left, x2: W - right, y1: low, y2: low }))
-  const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
-    s('tspan.key', { fill: colour, dx }, mark),
-    s('tspan.keyName', name)
-  ]
-  if (narrow)
-    svg.append(
-      s(
-        'text.laneTitle',
-        { x: left, y: 12 },
-        key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
-        key(palette.ink, L('limite', 'limit'), '┅ '),
-        key(palette.cooling, L('dehors', 'outside')),
-        key(palette.excess, L('compté', 'counted'), '■ ')
-      )
-    )
-  else
-    svg.append(
-      s(
-        'text.laneTitle',
-        { x: left + 4, y: 13 },
-        s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
-        key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
-        key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
-        key(palette.cooling, L('dehors', 'outside')),
-        key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
-        before ? key(palette.mark, L('maison de départ', 'starting house')) : ''
-      ),
-      text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
-    )
-  // In a mild part of the year no run of days stands out: a brace over a hundredth of the figure says nothing.
-  if (total >= (days ? Math.max(1, run.report.dh.value / 10) : 1)) {
-    // The longest-lasting contribution: the run of days around the worst one.
-    const best = dh.indexOf(Math.max(...dh))
-    let a = best,
-      b = best
-    while (a > 0 && dh[a - 1] > 0) a--
-    while (b < count - 1 && dh[b + 1] > 0) b++
-    const share = n((100 * dh.slice(a, b + 1).reduce((p, q) => p + q, 0)) / (days ? run.report.dh.value : total), 0),
-      long = b - a + 1,
-      whole = days ? L('de l’année', 'of the year') : L('du total', 'of the total')
-    const words =
-      long === 1
-        ? L(`1 jour fait ${share} % ${whole}`, `1 day makes ${share}% ${whole}`)
-        : L(`${long} jours de suite font ${share} % ${whole}`, `${long} days in a row make ${share}% ${whole}`)
-    const centre = (x(a) + x(b)) / 2,
-      half = words.length * 3.4,
-      anchor = centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + 210) ? 'start' : 'middle'
-    svg.append(
-      s('path.brace', { d: `M${x(a) - band / 2} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
-      text(
-        anchor === 'middle'
-          ? centre
-          : anchor === 'end'
-            ? Math.max(x(b) + band / 2, centre)
-            : Math.max(x(a), narrow ? left : left + 210),
-        mid - 9,
-        words,
-        'note',
-        anchor
-      )
-    )
-  }
+  svg.append(...seasonKeys(W, left, mid, narrow, Boolean(before)))
+  svg.append(...brace())
   const veil = s('rect.unread', { x: W, y: top - 6, width: 0, height: low - top + 6 }),
     today = hour === undefined ? -1 : shown.indexOf(legal(hour)[0])
   svg.append(veil)

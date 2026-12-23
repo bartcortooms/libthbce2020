@@ -25,6 +25,35 @@ const carrierNames = () => ({
   wood: L('bois', 'wood')
 })
 
+/** The columns of the purchases. Beside a comparison and a second sum there is no width left for the operation. */
+function useHeadings({
+  area,
+  compared,
+  both,
+  hour,
+  hide
+}: {
+  area: number
+  compared: boolean
+  both: boolean
+  hour: boolean
+  hide: string
+}): Cell[] {
+  return [
+    L('Usage', 'Use'),
+    [hour ? L('Wh achetés', 'Wh bought') : L('kWh achetés', 'kWh bought'), '.wrap'],
+    ...(both && compared
+      ? []
+      : [
+          [`${L('par m²', 'per m²')} (÷\u00a0${n(area, 1)})`, '.wrap' + hide],
+          [L('coef.', 'factor'), hide || '.op']
+        ]),
+    ...(compared ? [[L('Cep avant', 'Cep before'), '.wrap']] : []),
+    both || compared ? 'Cep' : 'kWhep/m²',
+    ...(compared ? [L('écart', 'change')] : []),
+    ...(both ? ['Cep,nr'] : [])
+  ]
+}
 /** What is bought, per square metre, times the factor of its energy. */
 function purchases(
   run: EnergyRun,
@@ -66,20 +95,6 @@ function purchases(
     ...(old ? [fixed(value - was!, last, true)] : []),
     ...(both ? [fixed(nr, last)] : [])
   ]
-  const head = [
-    L('Usage', 'Use'),
-    [hour ? L('Wh achetés', 'Wh bought') : L('kWh achetés', 'kWh bought'), '.wrap'],
-    ...(folded
-      ? []
-      : [
-          [`${L('par m²', 'per m²')} (÷\u00a0${n(now.area, 1)})`, '.wrap' + hide],
-          [L('coef.', 'factor'), hide || '.op']
-        ]),
-    ...(old ? [[L('Cep avant', 'Cep before'), '.wrap']] : []),
-    both || old ? 'Cep' : 'kWhep/m²',
-    ...(old ? [L('écart', 'change')] : []),
-    ...(both ? ['Cep,nr'] : [])
-  ]
   const blank = ['', hide || '.op'],
     lines = list.map(item => {
       const op = `${fixed(item.perM2, digits)} × ${n(item.factor!, 1)}`,
@@ -110,7 +125,7 @@ function purchases(
     })
   return table(
     words.caption,
-    head,
+    useHeadings({ area: now.area, compared: Boolean(old), both: Boolean(both), hour: Boolean(hour), hide }),
     [
       lines.length ? lines : row(line([L('Rien d’acheté', 'Nothing bought'), '0'], [blank, blank], 0, 0, 0)),
       totalRow(line([words.total, amount(now.kwh)], [blank, blank], old?.total, now.total, now.nr)),

@@ -129,10 +129,78 @@ const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
   ...(open ? { air: L('Air et ouvertures', 'Air and openings') } : {})
 })
 
+/** Said of a loss that brings heat in, and of a gain that takes it out. */
+const wayOf = (id: Path, left: boolean) =>
+  left
+    ? ['air', 'walls', 'roof', 'floor', 'windows', 'bridges'].includes(id)
+      ? L(' (entre)', ' (coming in)')
+      : ''
+    : ['sun', 'internal'].includes(id)
+      ? L(' (sort)', ' (going out)')
+      : ''
+
 let azimuth = -34,
   drawn = 0
 /** How thick the heat of the fullest season is drawn, in pixels. */
 export const thickness = (height: number) => height * 0.494
+/** Where the columns of words end and the bands begin. */
+function columns(W: number, H: number, form: Form, narrow: boolean) {
+  const upright = form === 'upright',
+    small = form !== 'wide',
+    tight = !small && W < 960,
+    // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
+    stepped = narrow || W < 440,
+    from = upright ? 50 : form === 'row' ? 76 : tight ? 190 : 218,
+    to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
+    mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6)
+  return { upright, small, tight, across: upright ? W : H, stepped, from, to, mid, tip: small ? 9 : 12 }
+}
+/** The room of the house between them. */
+function houseBox(
+  W: number,
+  H: number,
+  form: Form,
+  narrow: boolean,
+  { from, to, mid }: { from: number; to: number; mid: number }
+) {
+  if (form === 'upright') {
+    const height = narrow ? H - 199 : (to - from) * 0.74
+    return { width: height * 1.518, height, x: (W - height * 1.518) / 2, y: mid - height / 2 }
+  }
+  const row = form === 'row',
+    height = row ? Math.min(H * 0.6, (to - from) * 0.46) : Math.min(H * 0.77, (to - from) * 0.66 * 0.659)
+  return { width: height * 1.518, height, x: mid - height * 0.759, y: (H - height) / 2 + (row ? 4 : 11) }
+}
+/** Behind the house the flows fade out, so a long thin house does not show where they meet. */
+function fading(id: string, W: number, H: number, upright: boolean, mid: number, reach: number) {
+  const stop = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
+    near = mid - reach,
+    far = mid + reach
+  return s(
+    'defs',
+    s(
+      'linearGradient',
+      {
+        id: id + 'fade',
+        gradientUnits: 'userSpaceOnUse',
+        x1: upright ? 0 : near,
+        x2: upright ? 0 : far,
+        y1: upright ? near : 0,
+        y2: upright ? far : 0
+      },
+      stop(0, true),
+      stop(0.45),
+      stop(0.55),
+      stop(1, true)
+    ),
+    s(
+      'mask',
+      { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H },
+      s('rect', { width: W, height: H, fill: `url(#${id}fade)` })
+    )
+  )
+}
+
 export function flowPicture({
   W,
   H,
@@ -161,12 +229,8 @@ export function flowPicture({
   onLight?: (part: Path | undefined) => void
   onTurn?: (azimuth: number) => void
 }) {
-  const upright = form === 'upright',
-    small = form !== 'wide',
-    tight = !small && W < 960,
-    across = upright ? W : H,
-    // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
-    stepped = narrow || W < 440,
+  const { upright, small, tight, across, stepped, from, to, mid, tip } = columns(W, H, form, narrow),
+    house = houseBox(W, H, form, narrow, { from, to, mid }),
     ends = `behind${++drawn}`
   const svg = s('svg.flow' + (small ? '.small' : ''), {
     viewBox: `0 0 ${W} ${H}`,
@@ -174,56 +238,10 @@ export function flowPicture({
     style: { 'max-width': W + 'px' }
   })
   const pt = (a: number, c: number) => (upright ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
-  const from = upright ? 50 : form === 'row' ? 76 : tight ? 190 : 218,
-    to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
-    mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6),
-    tip = small ? 9 : 12
   const bands = s('g'),
     labels = s('g'),
     top = s('g')
-  // Behind the house the flows fade out, so a long thin house does not show where they meet.
-  const tall = upright
-      ? narrow
-        ? H - 199
-        : (to - from) * 0.74
-      : form === 'row'
-        ? Math.min(H * 0.6, (to - from) * 0.46)
-        : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
-    house = {
-      width: tall * 1.518,
-      height: tall,
-      x: upright ? (W - tall * 1.518) / 2 : mid - tall * 0.759,
-      y: upright ? mid - tall / 2 : (H - tall) / 2 + (form === 'row' ? 4 : 11)
-    }
-  const reach = tall * (upright ? 0.28 : 0.35),
-    stop0 = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
-    near = mid - reach,
-    far = mid + reach
-  svg.append(
-    s(
-      'defs',
-      s(
-        'linearGradient',
-        {
-          id: ends + 'fade',
-          gradientUnits: 'userSpaceOnUse',
-          x1: upright ? 0 : near,
-          x2: upright ? 0 : far,
-          y1: upright ? near : 0,
-          y2: upright ? far : 0
-        },
-        stop0(0, true),
-        stop0(0.45),
-        stop0(0.55),
-        stop0(1, true)
-      ),
-      s(
-        'mask',
-        { id: ends, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H },
-        s('rect', { width: W, height: H, fill: `url(#${ends}fade)` })
-      )
-    )
-  )
+  svg.append(fading(ends, W, H, upright, mid, house.height * (upright ? 0.28 : 0.35)))
   bands.setAttribute('mask', `url(#${ends})`)
   svg.append(bands, top, labels)
   let run: NeedRun,
@@ -335,10 +353,9 @@ export function flowPicture({
       .querySelectorAll<SVGElement>('[data-part]')
       .forEach(node => node.classList.toggle('on', node.dataset.part === part))
   }
-  function paint(values: Balance) {
-    const words = tight ? { ...pathNames(false, open()), ...briefNames(open()) } : pathNames(small, open()),
-      full = pathNames(false, open()),
-      sides: Record<Side, Stream[]> = { left: [], right: [] }
+  /** What comes in and what goes out, with the thickness of each. */
+  function streams(values: Balance) {
+    const sides: Record<Side, Stream[]> = { left: [], right: [] }
     for (const side of ['left', 'right'] as const)
       for (const id of order[side]) {
         const sign = side === 'left' ? 1 : -1,
@@ -349,110 +366,124 @@ export function flowPicture({
         if (size || there > scale.least)
           sides[side].push({ id, value, size, room: Math.max(size, there * scale.k) } as Stream)
       }
+    return sides
+  }
+  /** Gives each stream of a side its place at the outer end and against the house. */
+  function place(list: Stream[], left: boolean) {
+    const whole = list.reduce((acc, item) => acc + item.size, 0)
+    if (upright) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.room + 4)
+    else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
+    // In a row the name of the season stands over the left column.
+    const low = form === 'row' && left ? 38 : 2
+    let inner = (upright ? W / 2 : H / 2 + (form === 'row' ? 4 : 8)) - whole / 2,
+      outer = Math.max(low, (across - list.reduce((acc, item) => acc + item.room, 0)) / 2)
+    for (const item of list) {
+      item.at = Math.max(item.room / 2, outer + item.room / 2)
+      outer += item.room
+      item.inner = inner
+      inner += item.size
+    }
+    spread(list, low, across - 2)
+  }
+  const isNeed = ({ id }: Stream) => id === 'heating' || id === 'cooling'
+  /** The band of a stream, from its name to the house or from the house to its name. */
+  function ribbon(item: Stream, left: boolean) {
+    const w = item.size,
+      c0 = item.at - w / 2,
+      c1 = item.inner,
+      [a, b] = left ? [from, mid] : [mid, to],
+      [y0, y1] = left ? [c0, c1] : [c1, c0],
+      m = a + (b - a) * (left ? 0.5 : 0.62),
+      end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`,
+      part = settings[item.id],
+      act = part && canPick(part)
+    const node = s(
+      'g.stream' + (isNeed(item) ? '.strong' : '') + (act ? '.act' : ''),
+      { 'data-part': item.id },
+      s('path', {
+        fill: palette[tones[item.id] ?? 'flow-loss'],
+        d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}Z`
+      })
+    )
+    node.addEventListener('pointerenter', () => light(item.id))
+    node.addEventListener('pointermove', event =>
+      tooltip(
+        event,
+        h(
+          'div',
+          h('b', pathNames(false, open())[item.id]),
+          h(
+            'div',
+            n(item.value, 0) +
+              ' kWh · ' +
+              n((100 * item.value) / scale.sum, 0) +
+              L(' % de la chaleur échangée', '% of the heat exchanged')
+          )
+        )
+      )
+    )
+    node.addEventListener('pointerleave', event => {
+      light()
+      tooltip(event)
+    })
+    if (act) node.addEventListener('click', () => pick(item.id))
+    return node
+  }
+  /** What a stream has more than in the starting house, when that is worth saying. */
+  function changeOf(item: Stream, left: boolean) {
+    if (!before || growing) return
+    const change = item.value - Math.max(0, (left ? 1 : -1) * (before[item.id] ?? 0))
+    return Math.abs(change) >= 1 ? signed(change, 0) : undefined
+  }
+  /** The name above or under a band. When many share a narrow width, every other one steps up a line. */
+  function nameAcross(item: Stream, left: boolean, name: string, stepsUp: boolean) {
+    if (stepsUp && item.size < 3) return []
+    const x = Math.min(W - 26, Math.max(26, item.at)),
+      y = (left ? 14 : to + 26) + (stepsUp && !left ? 13 : 0),
+      change = changeOf(item, left)
+    return [
+      text(x, y, name, 'word', 'middle'),
+      text(x, y + 14, n(item.value, 0), 'val', 'middle'),
+      change ? text(x, y + 28, change, 'change', 'middle') : ''
+    ]
+  }
+  /** The name beside a band. What goes the other way than one expects says so, where there is room. */
+  function nameBeside(item: Stream, left: boolean, name: string) {
+    const x = left ? from - (small ? 7 : 12) : to + (small ? 14 : 22),
+      anchor = left ? 'end' : 'start',
+      change = changeOf(item, left)
+    return [
+      text(x, item.at - 2, name + (small ? '' : wayOf(item.id, left)), 'word', anchor),
+      s(
+        'text.val',
+        { x, y: item.at + (small ? 11 : 14), 'text-anchor': anchor },
+        n(item.value, 0) + (small ? '' : ' kWh'),
+        change ? s('tspan.change', { dx: small ? 4 : 7 }, change) : ''
+      )
+    ]
+  }
+  function paint(values: Balance) {
+    const full = pathNames(false, open()),
+      words = tight ? { ...full, ...briefNames(open()) } : pathNames(small, open()),
+      sides = streams(values)
     bands.replaceChildren()
     labels.replaceChildren()
     for (const [side, list] of Object.entries(sides)) {
       const left = side === 'left',
-        whole = list.reduce((acc, item) => acc + item.size, 0)
-      if (upright) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.room + 4)
-      else
-        for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
-      // In a row the name of the season stands over the left column.
-      const low = form === 'row' && left ? 38 : 2
-      let inner = (upright ? W / 2 : H / 2 + (form === 'row' ? 4 : 8)) - whole / 2,
-        outer = Math.max(low, (across - list.reduce((acc, item) => acc + item.room, 0)) / 2)
-      for (const item of list) {
-        item.at = Math.max(item.room / 2, outer + item.room / 2)
-        outer += item.room
-        item.inner = inner
-        inner += item.size
-      }
-      spread(list, low, across - 2)
-      const close = upright && stepped && list.length > 6
+        close = upright && stepped && list.length > 6
+      place(list, left)
       list.forEach((item, rank) => {
-        const strong = item.id === 'heating' || item.id === 'cooling',
-          w = item.size,
-          c0 = item.at - w / 2,
-          c1 = item.inner
         // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
-        if (!w && !strong) return
-        const [a, b] = left ? [from, mid] : [mid, to],
-          [y0, y1] = left ? [c0, c1] : [c1, c0],
-          m = a + (b - a) * (left ? 0.5 : 0.62)
-        const end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`,
-          part = settings[item.id],
-          act = part && canPick(part)
-        const node = s(
-          'g.stream' + (strong ? '.strong' : '') + (act ? '.act' : ''),
-          { 'data-part': item.id },
-          s('path', {
-            fill: palette[tones[item.id] ?? 'flow-loss'],
-            d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}Z`
-          })
-        )
-        node.addEventListener('pointerenter', () => light(item.id))
-        node.addEventListener('pointermove', event =>
-          tooltip(
-            event,
-            h(
-              'div',
-              h('b', full[item.id]),
-              h(
-                'div',
-                n(item.value, 0) +
-                  ' kWh · ' +
-                  n((100 * item.value) / scale.sum, 0) +
-                  L(' % de la chaleur échangée', '% of the heat exchanged')
-              )
-            )
+        if (!item.size && !isNeed(item)) return
+        if (item.size) bands.append(ribbon(item, left))
+        const name = words[item.id]
+        labels.append(
+          s(
+            'g.name' + (isNeed(item) && item.size ? '.strong' : ''),
+            { 'data-part': item.id },
+            ...(upright ? nameAcross(item, left, name, close && rank % 2 === 1) : nameBeside(item, left, name))
           )
         )
-        node.addEventListener('pointerleave', event => {
-          light()
-          tooltip(event)
-        })
-        if (act) node.addEventListener('click', () => pick(item.id))
-        if (w) bands.append(node)
-        const change =
-          before && !growing
-            ? item.value - (left ? Math.max(0, before[item.id] ?? 0) : Math.max(0, -(before[item.id] ?? 0)))
-            : 0
-        const label = s('g.name' + (strong && w ? '.strong' : ''), { 'data-part': item.id }),
-          value = n(item.value, 0) + (small ? '' : ' kWh')
-        const entering = left && ['air', 'walls', 'roof', 'floor', 'windows', 'bridges'].includes(item.id),
-          leaving = !left && ['sun', 'internal'].includes(item.id)
-        if (upright) {
-          // When many names share a narrow width, every other one steps up a line.
-          const x = Math.min(W - 26, Math.max(26, item.at)),
-            y = left ? 14 : to + 26,
-            up = close && rank % 2 ? (left ? 0 : 13) : 0
-          if (!(close && item.size < 3 && rank % 2))
-            label.append(
-              text(x, y + up, words[item.id], 'word', 'middle'),
-              text(x, y + 14 + up, value, 'val', 'middle'),
-              Math.abs(change) >= 1 ? text(x, y + 28 + up, signed(change, 0), 'change', 'middle') : ''
-            )
-        } else {
-          const x = left ? from - (small ? 7 : 12) : to + (small ? 14 : 22),
-            anchor = left ? 'end' : 'start'
-          label.append(
-            text(
-              x,
-              item.at - 2,
-              words[item.id] +
-                (small ? '' : entering ? L(' (entre)', ' (coming in)') : leaving ? L(' (sort)', ' (going out)') : ''),
-              'word',
-              anchor
-            ),
-            s(
-              'text.val',
-              { x, y: item.at + (small ? 11 : 14), 'text-anchor': anchor },
-              value,
-              Math.abs(change) >= 1 ? s('tspan.change', { dx: small ? 4 : 7 }, signed(change, 0)) : ''
-            )
-          )
-        }
-        labels.append(label)
       })
     }
     const say = (list: Stream[]) =>
