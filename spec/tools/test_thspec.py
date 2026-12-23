@@ -1,8 +1,11 @@
 """python3 -m unittest discover -s spec/tools"""
 import random
+import subprocess
+import sys
 import unittest
-from types import SimpleNamespace
 from fractions import Fraction
+from pathlib import Path
+from types import SimpleNamespace
 
 import yaml
 
@@ -284,6 +287,13 @@ class Replay(unittest.TestCase):
         same = Replayed(original.data, original)
         same.run(given)
         self.assertEqual((same.now.keys(), same.reached), ({'end'}, set()))
+
+
+    def test_several_processes_find_what_one_finds(self):
+        tool = str(Path(__file__).with_name('mutate.py'))
+        one, three = (subprocess.run([sys.executable, tool, 'tank-draw', '--jobs', n], capture_output=True, text=True, check=True).stdout for n in '13')
+        self.assertIn('total', one)
+        self.assertEqual(one, three)
 
 
 class AtALimit(unittest.TestCase):

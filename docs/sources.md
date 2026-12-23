@@ -84,6 +84,10 @@ The ministry publishes numbered answers. The [FAQ contents page](https://rt-re-b
 
 The [RE2020 guide](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/2026-09-11_guide-re2020-cerema.pdf) by Cerema and the ministry, edition of 11 September 2026, explains the regulation and its indicators. See the [announcement](https://rt-re-batiment.developpement-durable.gouv.fr/re2020-guide-cerema-mise-a-jour-du-17-septembre-a1245.html). No calculation in this library relies on it. It is useful background and settles none of the [interpretation choices](decisions.md#how-to-read-the-annotations).
 
+## Preparatory report
+
+The [report of expert group GE7](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/ge7_correction_et_mise_a_jour_de_la_methode_de_calcul_energetique_rapport_final.pdf), version 4 of 11 March 2019, lists unclear points of Th-BCE 2012 and proposes changes for the RE2020. It is older than the method and holds proposals only, so it can show what was intended, never what the rule is. The [specification](../spec/README.md) cites it in that way.
+
 ## Weather
 
 The conventional years are described on the [ministry's weather page](https://rt-re-batiment.developpement-durable.gouv.fr/documents-complementaires-a706.html). They are not part of this repository. See [weather preparation](climate.md).

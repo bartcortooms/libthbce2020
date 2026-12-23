@@ -1,6 +1,6 @@
 """Plant every small error of a few kinds in a component, one at a time, and report which ones the checks catch.
 
-python3 spec/tools/mutate.py component [--list] [--comparisons] [--sample N]
+python3 spec/tools/mutate.py component [--comparisons] [--sample N] [--jobs N]
 
 An error counts as caught by "units" if check() reports it, and by "properties" if a property breaks on random inputs.
 "crash" counts errors that leave no result for any random input, so that the first run shows them.
@@ -11,12 +11,15 @@ a reading of the official text, or a test case from another source, can find tho
 A "comparison" error swaps < and <=, or > and >=, in a formula or in the domain. It shows only exactly at the limit, so all
 cases in the file are tried, also those of the evaluator, and no random inputs. Without a case that notices it, it is missed. Where
 no case can tell the two forms apart, AT_THE_LIMIT in the sampler says why, and the error counts as silent.
---comparisons tries this kind only, which is much faster, and always lists what is missed.
+--comparisons tries this kind only, which is much faster.
 --sample N tries one in N of the wrong names, by far the largest kind, for a quick look at a draft.
+--jobs N shares the errors over N processes. The result is the same.
+What is missed is listed below the table.
 """
 import ast
 import functools
 import json
+import multiprocessing
 import random
 import sys
 from collections import Counter
@@ -288,14 +291,28 @@ def judge(component, changed, draws, independent=()):
     return 'missed' if seen['differs'] or seen['crashes'] else 'silent'
 
 
-if __name__ == '__main__':
+def share(work, jobs):
+    """The results of `work(k)` for k below `jobs`, each in a process of its own."""
+    if jobs == 1:
+        return [work(0)]
+    with multiprocessing.get_context('fork').Pool(jobs) as pool:
+        return pool.map(work, range(jobs), chunksize=1)
+
+
+def option(name, default):
+    return int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
+def main():
     component = Replayed(Component.load(sys.argv[1]).data)
     only = '--comparisons' in sys.argv
+    jobs, every = option('--jobs', 1), option('--sample', 1)
     path = ROOT / 'vectors' / f'{component.id}.json'
     cases_on_file = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
-    counts, missed = Counter(), []
+    counts, missed, labels = Counter(), [], set()
+    draws, independent = [], []
     if not only:
-        rng, draws = random.Random(7), []
+        rng = random.Random(7)
         while len(draws) < 12:
             given = samples.of(component.id).draw(rng)
             try:
@@ -304,27 +321,39 @@ if __name__ == '__main__':
             except SpecError:
                 pass
         independent = [(case, not notices(case, component)) for case in cases_on_file if case['origin'] != 'evaluator']
-        every = int(sys.argv[sys.argv.index('--sample') + 1]) if '--sample' in sys.argv else 1
-        names_tried = 0
-        for kind, label, changed in mutants(component):
-            names_tried += kind == 'wrong name'
-            if kind == 'wrong name' and names_tried % every:
-                continue
-            verdict = judge(component, changed, draws, independent)
-            counts[kind, verdict] += 1
-            if verdict == 'missed':
-                missed.append(f'{kind}: {label}')
     # A case with readings follows other formulas than the chosen ones.
     chosen_cases = [(case, not notices(case, component)) for case in cases_on_file if not case.get('readings')]
-    reasons, labels = getattr(samples.of(component.id), 'AT_THE_LIMIT', {}), set()
-    for label, changed in comparisons(component):
-        reason = reasons.get(label)
-        labels.add(label)
-        found = first(chosen_cases, lambda case, fits, changed=changed: notices(case, changed, fits))
-        verdict = 'cases' if found else 'silent' if reason else 'missed'
-        counts['comparison', verdict] += 1
-        if verdict == 'missed' or (found and reason):
-            missed.append(f'comparison: {label}' + (' is noticed, but AT_THE_LIMIT says that no case can' if found else ''))
+    reasons = getattr(samples.of(component.id), 'AT_THE_LIMIT', {})
+
+    def errors():
+        names_tried = 0
+        for kind, label, changed in () if only else mutants(component):
+            names_tried += kind == 'wrong name'
+            if kind != 'wrong name' or not names_tried % every:
+                yield kind, label, changed
+        for label, changed in comparisons(component):
+            yield 'comparison', label, changed
+
+    global one_share
+
+    def one_share(k):
+        """The verdict on every error whose place in the list, divided by `jobs`, leaves k."""
+        found = []
+        for place, (kind, label, changed) in enumerate(errors()):
+            if place % jobs != k:
+                continue
+            if kind != 'comparison':
+                found.append((place, kind, label, judge(component, changed, draws, independent), False))
+                continue
+            noticed = first(chosen_cases, lambda case, fits: notices(case, changed, fits))
+            found.append((place, kind, label, 'cases' if noticed else 'silent' if label in reasons else 'missed', noticed and label in reasons))
+        return found
+
+    for _, kind, label, verdict, against in sorted(row for rows in share(run_share, jobs) for row in rows):
+        counts[kind, verdict] += 1
+        labels |= {label} if kind == 'comparison' else set()
+        if verdict == 'missed' or against:
+            missed.append(f'{kind}: {label}' + (' is noticed, but AT_THE_LIMIT says that no case can' if against else ''))
     missed += [f'comparison: AT_THE_LIMIT names an unknown one: {label}' for label in reasons if label not in labels]
     verdicts = ('units', 'crash', 'properties', 'cases', 'missed', 'silent')
     if '--sample' in sys.argv:
@@ -333,5 +362,13 @@ if __name__ == '__main__':
     for kind in sorted({k for k, _ in counts}):
         print(f'{kind:14}' + ''.join(f'{counts[kind, v]:12}' for v in verdicts))
     print(f'{"total":14}' + ''.join(f'{sum(n for (_, w), n in counts.items() if w == v):12}' for v in verdicts))
-    if only or '--list' in sys.argv:
-        print('\n'.join(missed))
+    print('\n'.join(missed))
+
+
+def run_share(k):
+    """A process that was forked inside `main` finds its work here."""
+    return one_share(k)
+
+
+if __name__ == '__main__':
+    main()
