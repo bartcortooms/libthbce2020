@@ -1,0 +1,648 @@
+id: lifts
+title: Electricity of one lift in one hour, and the share of each zone
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 10.1, Eqs. 2274 to 2310
+  sheet: 10.1 C_Bat_Ascenseurs
+summary: >
+  A lift uses electricity while it moves and while it waits. This component estimates how often the people of a building take it in a year, what a mean trip costs,
+  and what the light, the doors and the controls use between trips. It spreads the use of the year over the hours and over the zones that the lift serves.
+how_to_use: >
+  Run it once per hour for each lift. The page has tables for all lifts and all zones together. The format of this specification has no such double lists, so one run is one lift and the zones are a list.
+  Q_autres then stands for the other lifts. The sum over the lifts in Eq. 2309 is left to you: add W_cef_ascenseurs of all lifts, zone by zone, and give it to energy-use-of-a-zone-or-building under the same name.
+  Only Uk changes from hour to hour. All results but Pcab and W_cef_ascenseurs are the same all year.
+  Give all zones of the building or only those that the lift serves: a zone with C = 0 changes nothing. Two lifts side by side are two runs, each with the other in Q_autres.
+  The light and the ventilation of the shaft are not counted (p. 1295). A lift that serves only two levels has one floor above the lowest, and Table 309 (p. 1297) starts at two. The component refuses it: see the reading two-levels.
+  Above nine floors the page makes the mean trip longer than the height H (Eq. 2286). Follow it.
+  Th-BCE 2012 has no sheet on lifts, and a search of its text for the French word finds nothing. So no reading here has an in_2012.
+
+indexes:
+  zone: 'one zone of the building, printed z'
+
+constants:
+  g: { unit: m/s**2, value: '9.81', section: 10.1.3.2, page: 1300, meaning: gravity }
+  Eporte: { unit: J, value: '1188', section: 10.1.3.2, page: 1300, meaning: energy to open and close the doors once }
+  deco: { unit: '1', value: '1.2', section: 10.1.3.2, page: 1300, meaning: 'mass of the empty cabin as a multiple of the load it may carry' }
+  Mpass_liste: { unit: kg, value: '75', section: 10.1.3.2, page: 1300, meaning: 'mass of one person in the list of constants. See the reading three-constants. The names of the four are ours' }
+  Mpass_tableau: { unit: kg, value: '120', table: '309', page: 1298, meaning: the same in the table of symbols }
+  Pveilleporte_liste: { unit: W, value: '13', section: 10.1.3.2, page: 1300, meaning: power of the waiting door drive in the list of constants }
+  Pveilleporte_tableau: { unit: W, value: '75', table: '309', page: 1299, meaning: the same in the table of symbols }
+  Cf: { unit: m/s**2, value: '0.45', section: 10.1.3.2, page: 1300, meaning: friction as a force for each kg that moves }
+  Cor_Ch: { unit: '1', value: '1.1', section: 10.1.3.2, page: 1300, meaning: factor on the mean height of a trip }
+  Cor_Emobcab: { unit: '1', value: '0.9', section: 10.1.3.2, page: 1300, meaning: factor on the energy of the motor }
+  Pman: { unit: W, value: '75', table: '316', page: 1303, meaning: controls of a lift that waits }
+  Pboutonpal: { unit: W, value: '0', table: '316', page: 1303, meaning: the buttons on one floor }
+  Pindpal: { unit: W, value: '2', table: '316', page: 1303, meaning: the display on one floor }
+  Pindcab: { unit: W, value: '5', table: '316', page: 1303, meaning: 'buttons and display in the cabin. Eq. 2274 prints Pincab' }
+  Pfrein: { unit: W, value: '0', table: '316', page: 1303, meaning: the brake }
+  Palarm: { unit: W, value: '10', table: '316', page: 1303, meaning: alarm and remote watch }
+  Pec_petite: { unit: W, value: '140', table: '315', page: 1303, meaning: light of a cabin for at most 630 kg. The names in this table are ours }
+  Pec_moyenne: { unit: W, value: '210', table: '315', page: 1303, meaning: light of a cabin for more than 630 and at most 1275 kg }
+  Pec_grande: { unit: W, value: '280', table: '315', page: 1303, meaning: light of a larger cabin }
+  Q_1: { unit: kg, value: '630', table: '315', page: 1303, meaning: first limit of the table }
+  Q_2: { unit: kg, value: '1275', table: '315', page: 1303, meaning: second limit }
+  Q_min: { unit: kg, value: '75', table: '309', page: 1296, meaning: smallest load of a lift }
+  V_1: { unit: m/s, value: '1', table: '312', page: 1302, meaning: first limit of the speeds. The names in this table are ours }
+  V_2: { unit: m/s, value: '2', table: '312', page: 1302, meaning: second limit }
+  V_max: { unit: m/s, value: '2.5', table: '312', page: 1302, meaning: highest speed }
+  Ac_1: { unit: m/s**2, value: '0.5', table: '312', page: 1302, meaning: 'acceleration of a slow lift, electric or hydraulic' }
+  Ac_2: { unit: m/s**2, value: '0.8', table: '312', page: 1302, meaning: the same above the first limit }
+  Ac_3: { unit: m/s**2, value: '1.2', table: '312', page: 1302, meaning: the same above the second limit }
+  T_defaut: { unit: s, value: '86400', eq: '2276, 2278', page: 1304, meaning: time before a step of the standby if nothing is known. The name is ours }
+  X_moyen: { unit: '1', value: '0.2', eq: '2283, 2284', page: 1305, meaning: mean load of a trip as a share of Q. The name is ours. See the reading mean-load }
+  s_par_h: { unit: s/h, value: '3600', eq: '2302, 2303', page: 1307, meaning: the printed factor 3600 }
+  jours_par_an: { unit: '1', value: '365', eq: '2292', page: 1306, meaning: days in a year }
+  h_par_jour: { unit: h, value: '24', eq: '2293', page: 1306, meaning: hours in a day }
+  h_nuit_habitation: { unit: h, value: '8', eq: '2294', page: 1306, meaning: length of a night in homes. The names of the five are ours }
+  h_nuit_autre: { unit: h, value: '12', eq: '2295', page: 1306, meaning: length of a night elsewhere }
+  semaines: { unit: '1', value: '52', eq: '2295', page: 1306, meaning: number of weekends }
+  h_weekend: { unit: h, value: '48', eq: '2295', page: 1306, meaning: length of a weekend }
+  jours_feries: { unit: '1', value: '9', eq: '2295', page: 1306, meaning: 'printed 9, each of 24 hours. We take them for public holidays' }
+  une_seconde: { unit: s, value: '1', basis: 'Eq. 2303, p. 1307, has no duration in four of its terms. This makes the printed number an energy', meaning: one second }
+  one_hour: { unit: h, value: '1', eq: '2310', page: 1308, meaning: length of a time step }
+
+tables:
+  Bv_310:
+    unit: '1'
+    by: [Usage]
+    table: '310'
+    page: 1300 and 1301
+    meaning: trips that one person makes in a year
+    values: {
+      '2': '1582.4', '3': '1731.9', '4': '804', '5': '1206', '6': '1608', '7': '1608', '8': '2920', '9': '2920', '10': '2920', '11': '2920', '12': '924', '13': '2190', '14': '510', '15': '1460',
+      '16': '1248', '17': '4158', '18': '402', '19': '2190', '20': '4380', '21': '2920', '22': '7665', '23': '2190', '24': '1040', '25': '2680', '26': '402', '27': '1206', '28': '2680' }
+  Rg_311:
+    unit: '1'
+    by: [TechMac]
+    table: '311'
+    page: 1302
+    meaning: efficiency from the electricity to the cabin
+    values: { geared: '0.6', gearless: '0.8', hydraulic: '0.29', other: '0.6' }
+  alpha_313:
+    unit: '1'
+    by: [TechMac]
+    table: '313'
+    page: 1302
+    meaning: inertia of the turning parts as a multiple of the hanging masses
+    values: { geared: '6', gearless: '0', hydraulic: '0', other: '6' }
+  Cp_314:
+    unit: '1'
+    by: [TechMac]
+    table: '314'
+    page: 1302
+    meaning: 'balance: which share of the full load the counterweight carries'
+    values: { geared: '0.5', gearless: '0.5', hydraulic: '-1.2', other: '0.5' }
+  S_317:
+    unit: '1'
+    by: [direction, X]
+    table: '317'
+    page: 1303 and 1304
+    meaning: share of the trips in one direction that carry the load X
+    values:
+      bas: { '1': '0', '0.75': '0.1', '0.5': '0.1', '0.25': '0.3', '0': '0.5' }
+      haut: { '1': '0', '0.75': '0.1', '0.5': '0.1', '0.25': '0.3', '0': '0.5' }
+
+inputs:
+  TechMac: { unit: choice, one_of: [geared, gearless, hydraulic, other], meaning: 'kind of lift. The page numbers them 0 to 3: traction with a gear, traction without one, hydraulic, other. See the reading default-of-the-kind' }
+  Q: { unit: kg, meaning: 'load that the cabin may carry, as in EN 81-1' }
+  V: { unit: m/s, meaning: nominal speed }
+  H: { unit: m, meaning: 'height between the lowest and the highest stop, with basements. Table 309 prints m². See the reading units-of-the-table' }
+  netage: { unit: '1', meaning: 'number of floors served, without the lowest stop: 4 for a ground floor and four floors above it, 5 if there is a basement stop too (p. 1295)' }
+  Cp_connu: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the balance of the lift is known. Not used for a hydraulic lift. The name is ours. See the reading default-of-the-balance' }
+  Cp_saisi: { unit: '1', meaning: 'balance of the machine, Cp, as the user gives it. Used if it is known and the lift is not hydraulic. The name is ours' }
+  veille_connue: { unit: choice, one_of: [nothing, power, first-step, both-steps], meaning: 'what is known of the standby (p. 1304). nothing: all five numbers below take their default. power: only Pti counts. first-step: also dP1 and T1. both-steps: all five. The name is ours. The page has ScVeille, which is 1 if the standby is known' }
+  Pti_saisi: { unit: W, meaning: 'power of the whole lift just after the doors have closed, measured. The names of the five are ours: the page has no _saisi' }
+  dP1_saisi: { unit: W, meaning: how much the power falls at the first step of the standby }
+  T1_saisi: { unit: s, meaning: time from the closing of the doors to the first step }
+  dP2_saisi: { unit: W, meaning: how much it falls at the second step }
+  T2_saisi: { unit: s, meaning: time from the first step to the second }
+  C: { unit: '1', per: zone, meaning: '1 if the lift serves the zone, otherwise 0. Printed C(i,z)' }
+  Q_autres: { unit: kg, per: zone, meaning: 'load Q of all other lifts that serve the zone, added up. 0 if there is none. The name is ours' }
+  Usage: { unit: choice, per: zone, one_of: ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 310, the same as Usage_number of zone-schedules: 2 flats, 3 offices. See the reading lift-in-a-house' }
+  NB: { unit: '1', per: zone, meaning: 'the most people in the zone at any hour of the year (Eq. 2280, p. 1305). Take N_occ of occupants-and-internal-gains, add it over the groups of the zone, and keep the largest of all hours. See the reading number-of-people' }
+  Uk: { unit: '1', per: zone, from: zone-schedules, meaning: 'how much the lifts of the zone are used in this hour. Table 309 has Uk, Eq. 2305 U with the index z' }
+  Uk_annuel: { unit: '1', per: zone, meaning: 'the sum of Uk over all hours of the year. The name is ours. It gives the sum in Eq. 2306 without a list of 8,760 hours' }
+
+functions:
+  F: { unit: kg, of: { X: '1', P: kg, Q: kg }, eq: '2298', page: 1306, is: P + X * Q, meaning: mass of the cabin with the load X }
+  Emoybas:
+    unit: J
+    of: { FX: kg, G: kg, Mi: kg, V: m/s, a: m/s**2, d: m, s: '1' }
+    eq: '2299'
+    page: 1306
+    is: >
+      max(0, (G + FX) * Cf * V**2 / (2 * a) + (G + s * FX) * g * V**2 / (2 * a) + (G + FX + Mi) * V**2 / 2)
+      + max(0, (G + FX) * Cf * d + (G - FX) * g * d)
+      + max(0, (G + FX) * Cf * V**2 / (2 * a) + (G - FX) * g * V**2 / (2 * a) - (G + FX + Mi) * V**2 / 2)
+    meaning: >
+      work of the motor for one trip down with the mass FX: speeding up, steady speed, braking. Energy that comes back is lost. d is the distance at steady speed, printed z − V²/2a. s is the sign printed before F(X) in the first line.
+      The end of the first line is cut off on the page. The text layer of the PDF has it
+  Emoyhaut:
+    unit: J
+    of: { FX: kg, G: kg, Mi: kg, V: m/s, a: m/s**2, d: m, s: '1', s_frein: '1' }
+    eq: '2300'
+    page: 1307
+    is: >
+      max(0, (G + FX) * Cf * V**2 / (2 * a) - (G + s * FX) * g * V**2 / (2 * a) + (G + FX + Mi) * V**2 / 2)
+      + max(0, (G + FX) * Cf * d - (G - FX) * g * d)
+      + max(0, (G + FX) * Cf * V**2 / (2 * a) + s_frein * (G - FX) * g * V**2 / (2 * a) - (G + FX + Mi) * V**2 / 2)
+    meaning: the same for one trip up. s_frein is the sign printed before the weight in the last line. The first line is cut off here too
+
+equations:
+  Mpass: { unit: kg, basis: 'The list on p. 1300. Table 309 has another value', is: Mpass_liste, meaning: mass of one person. See the reading three-constants }
+  Pveilleporte: { unit: W, basis: 'The list on p. 1300. Table 309 has another value', is: Pveilleporte_liste, meaning: power of the door drive while the lift waits }
+  Pec: { unit: W, table: '315', basis: 'Table 315, p. 1303', is: Pec_petite if Q <= Q_1 else (Pec_moyenne if Q <= Q_2 else Pec_grande), meaning: light of the cabin }
+  Pti_defaut: { unit: W, eq: '2274', page: 1304, is: Pman + (netage + 1) * (Pboutonpal + Pindpal) + Pfrein + Pveilleporte + Pindcab + Pec + Palarm, meaning: power of a waiting lift if it was not measured. The name is ours }
+  Pti: { unit: W, basis: 'The rules on p. 1304', is: "Pti_defaut if veille_connue == 'nothing' else Pti_saisi", meaning: power of the lift just after the doors have closed }
+  dP1: { unit: W, eq: '2275', page: 1304, is: "dP1_saisi if veille_connue == 'first-step' or veille_connue == 'both-steps' else 0 * dP1_saisi", meaning: 'first fall of the power, 0 if it is not known' }
+  T1: { unit: s, eq: '2276', page: 1304, is: "T1_saisi if veille_connue == 'first-step' or veille_connue == 'both-steps' else T_defaut", meaning: time before it }
+  dP2: { unit: W, eq: '2277', page: 1304, is: "dP2_saisi if veille_connue == 'both-steps' else 0 * dP2_saisi", meaning: 'second fall of the power, 0 if it is not known' }
+  T2: { unit: s, eq: '2278', page: 1304, is: "T2_saisi if veille_connue == 'both-steps' else T_defaut", meaning: time between the two }
+
+  Q_z: { unit: kg, per: zone, eq: '2279', page: 1305, is: C * Q + Q_autres, meaning: 'load of all lifts that serve the zone. The page sums over all lifts. Q_autres holds the others' }
+  part: { unit: '1', per: zone, eq: '2282, 2296, 2305', page: '1305, 1306, 1308', is: C * Q / Q_z, meaning: 'the factor C(i,z) · Q / Qz that the three equations share: which part of the trips of the zone this lift makes. The name is ours. See the reading zone-without-a-lift' }
+  BV: { unit: '1', per: zone, eq: '2281', page: 1305, is: 'Bv_310[Usage]', meaning: trips that one person of the zone makes in a year }
+  BVNB: { unit: '1', eq: '2282', page: 1305, is: 'sum_over(zone, part * BV * NB)', meaning: trips of persons in a year with this lift }
+  Ndem: { unit: '1', eq: '2283', page: 1305, is: BVNB * Mpass / (Q * X_moyen), meaning: 'number of starts in a year. The table of results writes NDem' }
+
+  a: { unit: m/s**2, eq: '2285', table: '312', page: '1305, 1302', is: Ac_1 if V <= V_1 else (Ac_2 if V <= V_2 else Ac_3), meaning: acceleration when it starts and brakes }
+  Ch: { unit: '1', eq: '2286', page: 1305, is: (netage + 1) / (netage + 2) * Cor_Ch, meaning: height of a mean trip as a share of H }
+  rg: { unit: '1', eq: '2287', page: 1305, is: 'Rg_311[TechMac]', meaning: efficiency from the electricity to the cabin }
+  P: { unit: kg, eq: '2288', page: 1305, is: deco * Q, meaning: mass of the empty cabin }
+  Cp: { unit: '1', table: '314', basis: 'Table 314 and the note under it, p. 1302', is: "Cp_314[TechMac] if TechMac == 'hydraulic' or Cp_connu == 'no' else Cp_saisi", meaning: 'balance of the machine. For a hydraulic lift −1.2 is compulsory. It makes the counterweight 0' }
+  G: { unit: kg, eq: '2289', page: 1305, is: P + Cp * Q, meaning: mass of the counterweight }
+  Mi: { unit: kg, eq: '2290', page: 1305, is: 'alpha_313[TechMac] * (G + P)', meaning: inertia of the turning parts as a mass }
+
+  Tmob: { unit: s, eq: '2291', page: 1306, is: (Ch * H / V + V / a) * Ndem, meaning: time in motion in a year }
+  Tmobh: { unit: h, eq: '2292', page: 1306, is: Tmob / (jours_par_an * s_par_h), meaning: time in motion per day on average }
+  Timmob: { unit: s, eq: '2293', page: 1306, is: h_par_jour * jours_par_an * s_par_h - Tmob, meaning: time standing still in a year }
+  h_nuits_autre: { unit: h, eq: '2295', page: 1306, is: h_nuit_autre * jours_par_an + semaines * h_weekend + jours_feries * h_par_jour, meaning: 'the bracket of the equation: hours of the year that count as night where nobody lives. The name is ours. See the reading nights-at-the-weekend' }
+  habitation: { unit: '1', per: zone, basis: 'The words above Eq. 2294, p. 1306. The name is ours', is: "1 if Usage == '2' else 0", meaning: 1 if the zone is homes. See the reading what-counts-as-homes }
+  Timmob_n_z: { unit: s, per: zone, eq: '2294, 2295', page: 1306, is: h_nuit_habitation * jours_par_an * s_par_h if habitation == 1 else h_nuits_autre * s_par_h, meaning: standstill by night in a year for a lift of this zone }
+  Timmob_n: { unit: s, eq: '2296', page: 1306, is: 'sum_over(zone, part * Timmob_n_z)', meaning: standstill by night of this lift. See the reading mean-night }
+  Timmob_nuit: { unit: s, basis: 'Eqs. 2297 and 2303 take Timmob_n as it is. The name is ours', is: Timmob_n, meaning: standstill by night that the energy uses. See the reading lift-that-moves-at-night }
+  Timmob_j: { unit: s, eq: '2297', page: 1306, is: 'max(0, Timmob - Timmob_nuit)', meaning: standstill by day. See the reading lift-that-moves-at-night }
+
+  s_depart: { unit: '1', basis: 'The sign before F(X) in the first line of Eqs. 2299 and 2300, pp. 1306 and 1307. The name is ours', is: 1, meaning: sign of the weight of the cabin while the lift speeds up. See the reading weight-at-the-start }
+  s_frein: { unit: '1', basis: 'The sign before (G − F(X)) in the last line of Eq. 2300, p. 1307. The name is ours', is: 1, meaning: sign of the weight while the lift brakes on its way up. See the reading weight-when-braking }
+  Z: { unit: m, eq: '2301', page: 1307, is: Ch * H, meaning: height of a mean trip }
+  d_vitesse: { unit: m, eq: '2299, 2300', page: '1306, 1307', is: Z - V**2 / (2 * a), meaning: distance at steady speed. The name is ours. See the reading distance-at-steady-speed }
+  Emoy_bas:
+    unit: J
+    eq: '2301'
+    page: 1307
+    is: >
+      S_317['bas', '0'] * Emoybas(F(0, P, Q), G, Mi, V, a, d_vitesse, s_depart) + S_317['bas', '0.25'] * Emoybas(F(0.25, P, Q), G, Mi, V, a, d_vitesse, s_depart)
+      + S_317['bas', '0.5'] * Emoybas(F(0.5, P, Q), G, Mi, V, a, d_vitesse, s_depart) + S_317['bas', '0.75'] * Emoybas(F(0.75, P, Q), G, Mi, V, a, d_vitesse, s_depart)
+      + S_317['bas', '1'] * Emoybas(F(1, P, Q), G, Mi, V, a, d_vitesse, s_depart)
+    meaning: 'work for a mean trip down: the second half of the sum, named here'
+  Emoy_haut:
+    unit: J
+    eq: '2301'
+    page: 1307
+    is: >
+      S_317['haut', '0'] * Emoyhaut(F(0, P, Q), G, Mi, V, a, d_vitesse, s_depart, s_frein) + S_317['haut', '0.25'] * Emoyhaut(F(0.25, P, Q), G, Mi, V, a, d_vitesse, s_depart, s_frein)
+      + S_317['haut', '0.5'] * Emoyhaut(F(0.5, P, Q), G, Mi, V, a, d_vitesse, s_depart, s_frein) + S_317['haut', '0.75'] * Emoyhaut(F(0.75, P, Q), G, Mi, V, a, d_vitesse, s_depart, s_frein)
+      + S_317['haut', '1'] * Emoyhaut(F(1, P, Q), G, Mi, V, a, d_vitesse, s_depart, s_frein)
+    meaning: 'work for a mean trip up: the first half of the sum, named here'
+  Emoy: { unit: J, eq: '2301', page: 1307, is: (Emoy_haut + Emoy_bas) / rg, meaning: 'electricity of the motor for a mean trip up and one down. See the reading unit-of-the-motor-energy. The right end of the equation is cut off on the page' }
+
+  Etm: { unit: Wh, eq: '2302', page: 1307, is: (Emoy * Cor_Emobcab * Ndem / 2 + Eporte * Ndem + Pti * Tmob) / s_par_h, meaning: 'electricity in motion in a year: motor, doors and the rest. The rest counts with the power of a waiting lift. Table 309 names powers for a moving one, and no table gives them' }
+  t1_j: { unit: s, eq: '2303', page: 1307, is: 'une_seconde * min(1, T1 / (Timmob_j / Ndem))', meaning: 'time by day in a year before the first step of the standby. The names of the four are ours. The page has the minimum without a time: see the reading standby-without-a-time' }
+  t2_j: { unit: s, eq: '2303', page: 1307, is: 'une_seconde * min(1, (T1 + T2) / (Timmob_j / Ndem))', meaning: the same before the second step }
+  t1_n: { unit: s, eq: '2303', page: 1307, is: 'une_seconde * min(1, T1 / (Timmob_nuit / jours_par_an))', meaning: 'the same as t1_j by night, with one long stop each night' }
+  t2_n: { unit: s, eq: '2303', page: 1307, is: 'une_seconde * min(1, (T1 + T2) / (Timmob_nuit / jours_par_an))', meaning: the same as t2_j by night }
+  Eti:
+    unit: Wh
+    eq: '2303'
+    page: 1307
+    is: >
+      dP1 * t1_j / s_par_h + dP2 * t2_j / s_par_h + (Pti - dP1 - dP2) * Timmob_j / s_par_h
+      + dP1 * t1_n / s_par_h + dP2 * t2_n / s_par_h + (Pti - dP1 - dP2) * Timmob_nuit / s_par_h
+    meaning: electricity standing still in a year
+  Etot: { unit: Wh, eq: '2304', page: 1307, is: Etm + Eti, meaning: electricity of the lift in a year }
+
+  U: { unit: '1', eq: '2305', page: 1308, is: 'sum_over(zone, part * Uk)', meaning: 'how much this lift is used in this hour. The zones count by the part of their trips that this lift makes, not by their number of trips' }
+  U_annuel: { unit: '1', eq: '2306', page: 1308, is: 'sum_over(zone, part * Uk_annuel)', meaning: 'the sum of U over the year. part is the same in every hour, so the sum over the hours can be taken first. The name is ours' }
+  Fmob: { unit: '1', eq: '2306', page: 1308, is: U / U_annuel, meaning: share of the motion of the year that falls in this hour }
+  Fimob: { unit: '1', eq: '2307', page: 1308, is: (one_hour / (jours_par_an * Tmobh) - Fmob) / (h_par_jour / Tmobh - 1), meaning: 'share of the standstill of the year that falls in this hour. See the reading more-than-an-hour-of-motion' }
+  Pcab: { unit: W, eq: '2308', page: 1308, is: (Fimob * Eti + Fmob * Etm) / one_hour, meaning: 'mean power of the lift in this hour. The page leaves out the hour' }
+  Q_desservi: { unit: kg, eq: '2309', page: 1308, is: 'sum_over(zone, C * Q_z)', meaning: the sum below the line. The name is ours }
+  Pcab_z: { unit: W, per: zone, eq: '2309', page: 1308, is: Pcab * C * Q_z / Q_desservi, meaning: 'the part of the zone in the power of this lift. The page adds this up over the lifts. It shares by the load of the lifts and not by the trips' }
+  W_cef_ascenseurs: { unit: Wh, per: zone, eq: '2310', page: 1308, is: Pcab_z * one_hour, meaning: 'electricity of this lift in this hour for the zone. Add it up over the lifts. The page prints Wef_ascenseurs' }
+
+outputs: [Pti, Ndem, Tmobh, Emoy, Etm, Eti, Etot, Pcab, W_cef_ascenseurs]
+
+readings:
+  weight-at-the-start:
+    kind: error
+    question: Which weight does the motor lift while the lift speeds up?
+    where: The first lines of Eq. 2299, p. 1306, and Eq. 2300, p. 1307
+    options:
+      as-printed:
+        says: The cabin and the counterweight together, G + F(X). It costs energy on the way down and gives it back on the way up.
+      difference:
+        says: The difference between them, G − F(X), as in the lines for steady speed.
+        sets:
+          s_depart: '-1'
+    chosen: difference
+    because: >
+      The two hang on either side, so when one falls the other rises, and only the difference takes work. The second line of both equations has the difference. As printed, a lift
+      in perfect balance would pay for the weight of both sides while it speeds up on the way down.
+    status: Mechanics, with the second lines of the same equations. No official answer known.
+  weight-when-braking:
+    kind: error
+    question: Does a heavy cabin help or hinder while the lift brakes on its way up?
+    where: The last line of Eq. 2300, p. 1307
+    options:
+      as-printed:
+        says: 'It helps: the term is + (G − F(X)), as on the way down.'
+      hinders:
+        says: 'It hinders: the term is − (G − F(X)), as at steady speed on the way up.'
+        sets:
+          s_frein: '-1'
+    chosen: hinders
+    because: >
+      The direction of motion does not change while the lift brakes, so the weight must have the same sign as in the line for steady speed just above. The two differ in Eq. 2300 and agree in Eq. 2299.
+    status: Mechanics, with the line above. No official answer known.
+  distance-at-steady-speed:
+    kind: error
+    question: How long is the part of a trip at steady speed?
+    where: The second lines of Eq. 2299, p. 1306, and Eq. 2300, p. 1307, against Eq. 2291, p. 1306
+    options:
+      as-printed:
+        says: The trip less V²/2a.
+      less-both-ends:
+        says: The trip less V²/a, which is V²/2a for speeding up and the same again for braking.
+        sets:
+          d_vitesse: Z - V**2 / a
+    chosen: less-both-ends
+    because: >
+      Speeding up and braking have a line each, and each covers V²/2a. With the printed second line the three parts add up to more than the trip, Z + V²/2a. Eq. 2291 agrees with the other option: V²/a less at steady speed, plus twice V/a, gives the
+      printed time Z/V + V/a. Against it, the text applies a factor of 0.9 to this energy and does not explain it, so the factor may have been fitted to the printed formula.
+    status: Algebra, with Eq. 2291. No official answer known.
+  short-trips:
+    kind: gap
+    question: What if the mean trip is too short to reach the nominal speed?
+    where: Eqs. 2299 to 2301, pp. 1306 and 1307
+    options:
+      same-formula:
+        says: The same formula. The distance at steady speed is then negative.
+      refuse:
+        says: The method does not cover such a lift. Refuse it.
+    chosen: same-formula
+    because: >
+      The page has no condition. It happens when Z is less than V²/a, which is 2 m for a lift of 1 m/s and 5.2 m for one of 2.5 m/s. The second line can then give a small amount for
+      the direction that needs no work. Such a lift is unusual.
+    status: No official answer known.
+  standby-without-a-time:
+    kind: error
+    question: How long does the lift keep the power dP1 before the first step of its standby?
+    where: Four terms of Eq. 2303, p. 1307
+    options:
+      as-printed:
+        says: 'A share of one second in the whole year: the share is not multiplied by a time.'
+      share-of-the-standstill:
+        says: The share times the standstill. By day that is T1 at every stop, but not more than the stop lasts. By night the same for one stop a night.
+        sets:
+          t1_j: min(Timmob_j, T1 * Ndem)
+          t2_j: min(Timmob_j, (T1 + T2) * Ndem)
+          t1_n: min(Timmob_nuit, T1 * jours_par_an)
+          t2_n: min(Timmob_nuit, (T1 + T2) * jours_par_an)
+    chosen: share-of-the-standstill
+    because: >
+      As printed, these terms are a power divided by 3600, and the result is in Wh. The share is T1 over the mean length of a stop, so it can only be a share of the standstill. With the time, a step that never comes changes nothing: dP1 is subtracted in one term and
+      added back in the other. As printed, it would be saved all the same. The new formulas are the printed share times the standstill, written so that no standstill gives 0.
+    status: Units and algebra. No official answer known.
+  mean-night:
+    kind: error
+    question: How long are the nights of a lift that serves several zones, or that shares a zone with another lift?
+    where: Eq. 2296, p. 1306, and the sentence above it
+    options:
+      as-printed:
+        says: 'The sum of the nights of its zones, each times the part of the trips of that zone that this lift makes.'
+      weighted-mean:
+        says: The mean of the nights of its zones, with these parts as weights.
+        sets:
+          Timmob_n: 'sum_over(zone, part * Timmob_n_z) / sum_over(zone, part)'
+      weighted-by-load:
+        says: The mean with C(i,z) · Qz as weights, the shares of Eq. 2309.
+        sets:
+          Timmob_n: 'sum_over(zone, C * Q_z * Timmob_n_z) / sum_over(zone, C * Q_z)'
+    chosen: weighted-mean
+    because: >
+      The sentence asks for a mean, and the printed weights do not add up to 1. One lift for two zones of offices would stand still for 14,184 hours of night in a year of 8,760. Two equal lifts in one
+      block of flats would each have nights of 4 hours. For one lift in one zone both options are equal. Against it, Eq. 2297 guards against a night longer than the standstill, which hardly happens with a mean, so the authors may have met it. The third option
+      is a mean too. We keep the printed weights.
+    status: Algebra, with the word for mean on p. 1306. The weights are our choice. No official answer known.
+  lift-that-moves-at-night:
+    kind: gap
+    question: What if a lift moves so much that its nights are longer than its whole standstill?
+    where: Eq. 2297, p. 1306
+    options:
+      as-printed:
+        says: The standstill by day is 0 and the night keeps its length. The two together are then longer than the standstill.
+      shorter-night:
+        says: The night is cut to the standstill.
+        sets:
+          Timmob_nuit: min(Timmob, Timmob_n)
+    chosen: as-printed
+    because: The page guards against a negative time by day and says nothing about the night. It takes more than 1,668 hours of motion a year in offices, about 4.6 hours a day.
+    status: No official answer known.
+  mean-load:
+    kind: contradiction
+    question: Is the mean load of a trip 0.2 or 0.4 of the full load?
+    where: Eqs. 2283 and 2284, p. 1305, against Table 317, pp. 1303 and 1304
+    options:
+      one-direction:
+        says: 0.2, the printed number. Table 317 gives it for each direction.
+      both-directions:
+        says: '0.4, which is the printed sum over the loads and both directions.'
+        sets:
+          Ndem: BVNB * Mpass / (Q * (2 * X_moyen))
+    chosen: one-direction
+    because: >
+      The shares in Table 317 add up to 1 in each direction, so the sum over the loads is a mean for one direction, 0.2 in both. Adding the two directions doubles it. Eq. 2283 divides by the load of one start, which is a trip in one direction.
+      Both equations print 0.2.
+    status: Settled by Table 317 and Eq. 2283.
+  three-constants:
+    kind: contradiction
+    question: Which of the numbers 13, 75 and 120 belongs to the person, the door drive and the light?
+    where: The list on p. 1300, against Table 309, pp. 1298 and 1299
+    options:
+      list:
+        says: 'A person weighs 75 kg, a waiting door drive takes 13 W, and the light stays on for 120 s.'
+      table:
+        says: 'A person weighs 120 kg, the door drive takes 75 W, and the light stays on for 13 s.'
+        sets:
+          Mpass: Mpass_tableau
+          Pveilleporte: Pveilleporte_tableau
+    chosen: list
+    because: >
+      The two places have the same three numbers in another order. A person of 75 kg is also what Table 309 gives as the smallest load of a lift. In the table each number stands one or two rows away from where the list has it.
+    status: No official answer known.
+  timer-of-the-light:
+    kind: gap
+    question: Does the light of the cabin go out while the lift waits?
+    where: Tempec, p. 1300, and Eqs. 2274 to 2276, p. 1304
+    options:
+      always-on:
+        says: Not by default. The light is a part of Pti, and Pti does not fall if nothing is known.
+      timer:
+        says: 'Yes, after Tempec. To calculate it, take first-step with Pti as by default, dP1 = Pec and T1 = 120 s.'
+    chosen: always-on
+    because: >
+      The page defines a time for the light and no formula uses it. The note below Eq. 2275 says that by default the power does not fall.
+    status: Settled by the note on p. 1304. What the time is for is not known.
+  default-of-the-kind:
+    kind: contradiction
+    question: May the kind of lift be left unknown?
+    where: Page 1295 against p. 1304
+    options:
+      other:
+        says: 'Yes. Then it is other.'
+      must-be-given:
+        says: No. Refuse a lift of unknown kind.
+    chosen: other
+    because: >
+      Page 1295 calls the kind Autre the one by default, and Tables 311, 313 and 314 have values for it. Against it, p. 1304 lists TechMax, which must be the same thing, among the parameters without a default.
+      The component has no value for unknown: give other.
+    status: No official answer known.
+  default-of-the-balance:
+    kind: contradiction
+    question: May Cp be left unknown?
+    where: §10.1.3.3, p. 1304, against pp. 1295 and 1302
+    options:
+      table:
+        says: Yes. Then it is that of Table 314.
+      must-be-given:
+        says: No. Refuse a lift without it, unless it is hydraulic.
+    chosen: table
+    because: >
+      Page 1295 says that a default exists, and Table 314 can serve for nothing else: its note makes only the hydraulic value compulsory. Against it, p. 1304 lists Cp among the parameters without a default.
+    status: No official answer known.
+  two-levels:
+    kind: gap
+    question: What about a lift between two levels only?
+    where: Table 309, p. 1297
+    options:
+      not-covered:
+        says: Refuse it. The table starts at two floors above the lowest stop.
+      count-as-two:
+        says: 'It counts as a lift with one stop more. To calculate it, give netage = 2.'
+      count-as-one:
+        says: 'Calculate with netage = 1, below the limit of the table. The component does not do this.'
+    chosen: not-covered
+    because: >
+      The limit is printed. All equations work with 1, and such lifts are common, in a building with one floor above the ground. Against it, Eq. 2286 then gives a mean trip of 0.73 times the height, though every trip has the whole height. With 2 it is 0.83.
+    status: No official answer known.
+  number-of-people:
+    kind: wording
+    question: Which number of people counts for a zone?
+    where: Eq. 2280, p. 1305, against Table 309, p. 1296
+    options:
+      peak:
+        says: The most people that the timetables put in the zone at one moment.
+      nominal:
+        says: 'The nominal density times the area, whatever the timetables. To calculate it, give that number as NB.'
+    chosen: peak
+    because: >
+      The equation takes the largest value in the year of a sum over the rooms, of the number of people that the scenarios give. The table of symbols takes the nominal density from the same chapter, which goes into that number. The two are the same if all rooms are full at one moment.
+    status: Settled by the equation.
+  what-counts-as-homes:
+    kind: gap
+    question: Which zones have the short nights of 8 hours?
+    where: The sentences above Eqs. 2294 and 2295, p. 1306
+    options:
+      flats:
+        says: Flats only, use 2.
+      all-lodging:
+        says: 'All uses in which people stay the night: also hotels, homes for the elderly and hospital wards.'
+        sets:
+          habitation: "1 if Usage == '2' or Usage == '8' or Usage == '9' or Usage == '19' or Usage == '20' else 0"
+    chosen: flats
+    because: >
+      The page says habitation. Table 4 (p. 57) has another word, hébergement, for the wider group. Against it, the weekends and holidays of Eq. 2295 do not fit a hotel or a hospital. It matters if the standby has steps, or if the night is longer than the standstill.
+    status: No official answer known.
+  nights-at-the-weekend:
+    kind: gap
+    question: Are the nights of weekends and holidays counted twice?
+    where: Eq. 2295, p. 1306
+    options:
+      as-printed:
+        says: 'Yes: 12 hours on each of 365 days, and weekends and nine days in full. Together 7,092 hours.'
+      once:
+        says: 'No: weekends and the nine days add only the 12 hours that are not yet counted. Together 5,736 hours.'
+        sets:
+          h_nuits_autre: h_nuit_autre * jours_par_an + semaines * (h_weekend - 2 * h_nuit_autre) + jours_feries * (h_par_jour - h_nuit_autre)
+    chosen: as-printed
+    because: >
+      The page does not say what the three terms are. If they are nights, weekends and holidays, the nights of the last two are in the first term already. But the number is a convention, and the hours that remain, 1,668, are possible. It matters if the standby has steps, or if the night is longer than the standstill.
+    status: No official answer known.
+  zone-without-a-lift:
+    kind: gap
+    question: What does a zone that no lift serves add?
+    where: Eqs. 2282, 2296 and 2305, pp. 1305, 1306 and 1308
+    options:
+      as-printed:
+        says: Zero divided by zero. Leave such zones out.
+      nothing:
+        says: Nothing.
+        sets:
+          part: C * Q / Q_z if C == 1 else 0
+    chosen: nothing
+    because: The sums run over all zones of the building (p. 1305), and C(i,z) is there to take out those that the lift does not serve.
+    status: Settled by the meaning of C(i,z).
+  lift-in-a-house:
+    kind: gap
+    question: What about a lift in a house?
+    where: Table 310, pp. 1300 and 1301
+    options:
+      not-covered:
+        says: The method has no number of trips for it. The component does not accept the use 1.
+      as-a-flat:
+        says: It counts as a lift in a block of flats. To calculate it, give the use 2.
+    chosen: not-covered
+    because: The table starts at use 2, and nothing on the pages names houses.
+    status: No official answer known.
+  flag-of-the-standby:
+    kind: gap
+    question: What does ScVeille decide?
+    where: Pages 1295 and 1296, and the rules on p. 1304
+    options:
+      the-rules-decide:
+        says: 'Nothing. What is known of the five numbers decides, by the rules of p. 1304.'
+      all-or-nothing:
+        says: 'With 0 all five numbers take their default, also those that are known. To calculate it, give nothing for veille_connue.'
+    chosen: the-rules-decide
+    because: No rule and no equation uses ScVeille. The rules of p. 1304 name each case. Page 1295 says that by default there is no standby, which the defaults of the steps give already.
+    status: Settled by p. 1304, unless somebody gives 0 together with known numbers.
+  lift-without-passengers:
+    kind: gap
+    question: What does a lift use if its zones have no people?
+    where: Eq. 2307, p. 1308
+    options:
+      as-printed:
+        says: Nothing can be calculated. The equation divides by Tmobh, which is 0.
+      standby-only:
+        says: 'The standstill, spread evenly over the year.'
+        sets:
+          Fimob: (one_hour / jours_par_an - Tmobh * Fmob) / (h_par_jour - Tmobh)
+    chosen: standby-only
+    because: >
+      Multiplying Eq. 2307 above and below the line by Tmobh changes no result where Tmobh is above 0, and gives 1/8760 at 0. The lift still waits and uses its standby.
+    status: Algebra.
+  more-than-an-hour-of-motion:
+    kind: gap
+    question: What if the timetable puts more than one hour of motion in an hour?
+    where: Eq. 2307, p. 1308
+    options:
+      as-printed:
+        says: The share of the standstill becomes negative. The total of the year stays right.
+      at-least-zero:
+        says: The share is never below 0. The total of the year is then too high.
+        sets:
+          Fimob: max(0, (one_hour / jours_par_an - Tmobh * Fmob) / (h_par_jour - Tmobh))
+    chosen: as-printed
+    because: >
+      The page has no limit, and only without one do the hours add up to Eti. No lift moves for more than an hour in an hour: the timetable then asks more than the lift can do. The power stays positive, but a longer wait before the standby then lowers the power of such an hour.
+    status: No official answer known.
+  load-in-steps:
+    kind: contradiction
+    question: Is X only 0 or 1, or has it five values?
+    where: The line below Eq. 2298, p. 1306, against Table 317, pp. 1303 and 1304, and Eq. 2301, p. 1307
+    options:
+      five:
+        says: 'Five: 0, 0.25, 0.5, 0.75 and 1.'
+      two:
+        says: Two, the empty and the full cabin.
+    chosen: five
+    because: The line calls X boolean. The table and the sum in Eq. 2301 have five values, and with two of them the shares do not add up to 1.
+    status: Settled by Eq. 2301.
+  unit-of-the-motor-energy:
+    kind: contradiction
+    question: Is Emoy the energy of a year in Wh, or that of one trip up and down in J?
+    where: Table 309, p. 1298, against Eqs. 2301 and 2302, p. 1307
+    options:
+      one-round-trip:
+        says: One trip up and one down, in J.
+      year:
+        says: The whole year, in Wh, as the table has it.
+    chosen: one-round-trip
+    because: Eq. 2302 multiplies it by half the number of starts and divides by 3600. The sentence above Eq. 2301 speaks of a mean trip up and down.
+    status: Settled by Eq. 2302.
+  units-of-the-table:
+    kind: wording
+    question: What are the units of the height, of gravity and of the acceleration?
+    where: Table 309, pp. 1297 to 1299, against pp. 1300 and 1302
+    options:
+      list:
+        says: m for the height, m/s² for the two others.
+      table:
+        says: m² for the height and m²/s for the two others.
+    chosen: list
+    because: Pages 1300 and 1302 have m/s² for both, and a height divided by a speed must give a time in Eq. 2291.
+    status: Settled by pp. 1300 and 1302.
+
+domain:
+  - { require: Q >= Q_min, because: 'Tables 309 (p. 1296) and 315 (p. 1303) start at 75 kg' }
+  - { require: V > 0 and V <= V_max, because: 'Table 312 (p. 1302) ends at 2.5 m/s, and Eq. 2291 divides by the speed' }
+  - { require: H > 0, because: a lift goes up }
+  - { require: netage >= 2 and netage == floor(netage), because: 'it is a number of floors, and Table 309 (p. 1297) starts at 2' }
+  - { require: Cp_saisi >= -1.2 and Cp_saisi <= 0.5, because: 'Table 309 (p. 1296) has these limits. Below the first the counterweight would be negative' }
+  - { require: Pti_saisi >= 0 and dP1_saisi >= 0 and dP2_saisi >= 0 and T1_saisi >= 0 and T2_saisi >= 0, because: 'Table 309 (pp. 1296 and 1297) starts them at 0' }
+  - { require: dP1 + dP2 <= Pti, because: the power cannot fall below zero }
+  - { require: C == 0 or C == 1, per: zone, because: the lift serves the zone or it does not }
+  - { require: 'sum_over(zone, C) >= 1', because: 'a lift serves at least one zone (Table 309, p. 1297)' }
+  - { require: Q_autres >= 0, per: zone, because: a load is not negative }
+  - { require: NB >= 0, per: zone, because: a number of people is not negative }
+  - { require: Uk >= 0 and Uk_annuel >= Uk, per: zone, because: 'the hour is one of those that the total adds up, and none is negative' }
+  - { require: U_annuel > 0, because: 'Eq. 2306 divides by it. A lift that nobody uses has no timetable' }
+  - { require: Tmobh < h_par_jour, because: 'Eq. 2307 divides by the rest of the day. At 24 hours more people take the lift than it can carry' }
+
+properties:
+  - name: motion and standstill together fill the hour
+    zero: Fimob * Timmob + Fmob * Tmob - s_par_h * one_hour
+  - name: the zones share the whole electricity of the lift, and only those that it serves
+    zero: 'Pcab * one_hour - sum_over(zone, C * W_cef_ascenseurs)'
+  - name: a zone that the lift does not serve gets nothing
+    per: zone
+    when: C == 0
+    zero: W_cef_ascenseurs
+  - name: gravity gives nothing back over a trip up and down, so the motor must at least overcome friction
+    true: Emoy * rg >= 2 * Cf * Z * (G + P + X_moyen * Q)
+  - name: without a counterweight the motor lifts the whole mass on the way up and does nothing on the way down
+    when: G == 0 * G and Z >= V**2 / a
+    zero: Emoy * rg - (P + X_moyen * Q) * (g + Cf) * Z
+  - name: a hydraulic lift has no counterweight
+    when: "TechMac == 'hydraulic'"
+    zero: G
+  - name: standing still never takes more than the full waiting power, and never less than the lowest
+    true: Eti <= Pti * (Timmob_j + Timmob_nuit) / s_par_h and Eti >= (Pti - dP1 - dP2) * (Timmob_j + Timmob_nuit) / s_par_h
+  - name: day and night together are the standstill
+    when: Timmob_n <= Timmob
+    zero: Timmob_j + Timmob_n - Timmob
+  - name: a night is as long as those of the zones
+    true: 'Timmob_n >= min_over(zone, Timmob_n_z) and Timmob_n <= max_over(zone, Timmob_n_z)'
+  - name: a lift without a standby always takes its full waiting power
+    when: dP1 + dP2 == 0 * Pti and Timmob_n <= Timmob
+    zero: Eti + Pti * Tmob / s_par_h - Pti * h_par_jour * jours_par_an
+  - name: alone in its zones, the lift makes all trips
+    when: 'sum_over(zone, C * Q_autres) == 0 * Q'
+    zero: 'Ndem * X_moyen * Q - Mpass * sum_over(zone, C * BV * NB)'
+  - name: a longer wait before the standby never saves electricity
+    rises: { by: '60', of: [T1_saisi, T2_saisi], outputs: [Eti, Etot] }
+  - name: nor in an hour in which the lift stands still for a while
+    when: Fimob >= 0
+    rises: { by: '60', of: [T1_saisi, T2_saisi], outputs: [Pcab, W_cef_ascenseurs] }
+  - name: more people never take fewer trips
+    rises: { by: '1', of: [NB], outputs: [Ndem, Tmobh, Etm] }
+  - name: only the shape of the timetable counts
+    scale: { by: '2', of: [Uk, Uk_annuel], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums and products. Eq. 2307 loses digits only if the lift moves almost all day.

@@ -1,0 +1,710 @@
+id: ceiling-fans
+title: Ceiling fans of a group in one hour
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.32, Eqs. 1646 to 1666
+  sheet: 8.32 C_BAT_Fonctionnement/gestion/régulation des brasseurs d'air
+summary: >
+  Moving air makes a warm room feel cooler. This component decides for each type of ceiling fan in a group whether it is off, at its
+  middle speed or at full speed in this hour. From that follow how much warmer a room people accept, the electricity used, and the heat that this gives to the room.
+how_to_use: >
+  Run it once per group and per hour, before the heat balance of the hour: it needs only the temperatures of the hour before. Pass
+  position back in the next hour as position_previous. Pass dtheta_op_BA to summer-comfort-limit as dtheta_corr_syst, and phi_th_BA_vc to recovered-losses.
+  W_abs_BA is electricity for the energy use of the group. One type is one model of fan with one use and one control, and a closed room may hold only one type (p. 989).
+  The sheet counts fans fixed to the ceiling only, and says that its model is valid for ceilings below 3 m (p. 989). That is not checked: Vol / A_gr is only the
+  mean height of the group, and the rooms with fans may be lower or higher.
+  In Th-B fans are accepted and do nothing: every output is 0, so the same input serves all three calculations.
+  The heading of the last part (p. 1001) promises the use of the zone and of the building too, and no equation gives it: add up the groups.
+  The previous method, Th-BCE 2012, has no sheet on fans, and a search of its text for the French word finds nothing. So no reading here has an in_2012.
+
+indexes:
+  fan: types of ceiling fan in the group, printed p
+
+constants:
+  c_P_justifiee: { unit: '1', value: '1.1', section: 8.32.3.2.1, page: 993, meaning: factor on a power that is justified but not certified. The name is ours }
+  c_P_declaree: { unit: '1', value: '1.2', section: 8.32.3.2.1, page: 993, meaning: factor on a power that is only declared. The name is ours }
+  c_Qv_justifie: { unit: '1', value: '0.9', section: 8.32.3.2.1, page: 993, meaning: factor on a flow that is justified but not certified. The name is ours }
+  c_Qv_declare: { unit: '1', value: '0.8', section: 8.32.3.2.1, page: 993, meaning: factor on a flow that is only declared. The name is ours }
+  part_P_int: { unit: '1', value: '0.6', section: 8.32.3.2.1, page: 993, meaning: power at the middle speed as a share of the highest. The name is ours }
+  part_Qv_int: { unit: '1', value: '0.6', section: 8.32.3.2.1, page: 993, meaning: flow at the middle speed as a share of the highest. The name is ours }
+  A_max_br: { unit: m**2, value: '15', section: 8.32.3.2.3, page: 997, meaning: largest area that one fan can serve. The name is ours }
+  Rat_Us_jour_et_nuit: { unit: '1', value: '1', section: 8.32.3.2.3, page: 996, meaning: share of the group that is occupied where day and night rooms are not told apart. The name is ours }
+  Dtheta_op_1_br_man: { unit: K, value: '2', table: '258', page: 998, meaning: 'control by hand: how far below the start a fan stops, the same by day and by night' }
+  Dtheta_op_2_br_man: { unit: K, value: '4', table: '258', page: 998, meaning: 'control by hand: how far above the start it goes to full speed, the same by day and by night' }
+  Dtheta_op_3_br_man: { unit: K, value: '1', table: '258', page: 998, meaning: 'control by hand: how far above the comfort limit it starts' }
+  h_reveil: { unit: h, value: '6', eq: '1652, 1653, 1661', page: '999, 1001', meaning: legal time at which the night ends. The name is ours }
+  h_coucher: { unit: h, value: '22', eq: '1652, 1653, 1661', page: '999, 1001', meaning: legal time at which the night starts. The name is ours }
+  h_blocage: { unit: h, value: '23', section: 8.32.3.3.3.2, page: 1000, meaning: legal time after which people asleep no longer touch the fan. The name is ours }
+  k_v: { unit: m*h/s, value: '0.0032', eq: '1658', page: 1001, meaning: 'air speed for each room volume moved per hour. The name is ours. The page prints no unit: this one follows from m/s and volumes per hour' }
+  v_seuil: { unit: m/s, value: '0.2', eq: '1659', page: 1001, meaning: air speed up to which nobody feels anything. The name is ours }
+  un_m_s: { unit: m/s, value: '1', basis: 'Eq. 1659, p. 1001, takes the logarithm of a speed in m/s', meaning: one metre per second. The name is ours }
+  a_1: { unit: K, value: '1.8322', eq: '1659', page: 1001, meaning: first coefficient of the formula. The names of the four are ours }
+  b_1: { unit: 1/K, value: '0.0361', eq: '1659', page: 1001, meaning: first exponent }
+  a_2: { unit: K, value: '3.0498', eq: '1659', page: 1001, meaning: second coefficient }
+  b_2: { unit: 1/K, value: '0.0368', eq: '1659', page: 1001, meaning: second exponent }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: hours in a day }
+
+tables:
+  Rat_Us_jour_257:
+    unit: '1'
+    by: [Usage_number]
+    table: '257'
+    page: 995 and 996
+    meaning: 'share of the useful area that is occupied by day, for each use of a zone'
+    values: {
+      '1': '0.6', '2': '0.54', '3': '0.7', '4': '0.85', '5': '0.75', '6': '0.75', '7': '0.75', '8': '0.728', '9': '0.728', '10': '0.5179', '11': '0.79', '12': '0.728', '13': '0.7', '14': '0.7',
+      '15': '0.7', '16': '0.7', '17': '0.93', '18': '0.75', '19': '0.6', '20': '0.75', '21': '0.65', '22': '1', '23': '0.7', '24': '0.7', '25': '0.75', '26': '0.7', '27': '0.7', '28': '0.75' }
+  Rat_Us_nuit_257:
+    unit: '1'
+    by: [Usage_number]
+    table: '257'
+    page: 995 and 996
+    meaning: 'the same by night. 0 where nobody stays the night'
+    values: {
+      '1': '0.4', '2': '0.36', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0.728', '9': '0.728', '10': '0', '11': '0', '12': '0', '13': '0.7', '14': '0',
+      '15': '0', '16': '0', '17': '0', '18': '0', '19': '0.5', '20': '0.45', '21': '0', '22': '0', '23': '0.6', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
+
+inputs:
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort. Fans exist in the last two only (p. 993). In Th-B nothing is refused and all results are 0' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 257 and in Table 4 (p. 57): 1 houses, 2 flats, 3 offices' }
+  i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 in a use where people stay the night: homes, hotels and health establishments with beds (Table 4, p. 57)' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0' }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour. 0 and 24 both mean midnight and give the same' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, from the same component as Hleg and not calculated here. Always give it: the domain checks that it fits Hleg. Only one option of the reading start-or-end-of-the-hour uses it' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. That component gives a list of days: take the day of this hour' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 if the group is in its cooling season. In Th-C take the season for i_clim = 0, since the group has no cooling: it is 0 all year (p. 90). See the reading energy-use-without-a-cooling-season' }
+  is_climatise_gr: { unit: '1', meaning: '1 if the group has cooling, otherwise 0. See the reading cooled-groups' }
+  theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. The input of the same name of zone-schedules' }
+  dtheta_conf_adapt: { unit: K, from: summer-comfort-limit, meaning: 'gap between the comfort limit and that setpoint (Eq. 2546, p. 1402). It leaves the fans out, so nothing goes round in a circle. The equation holds for Th-D only. For Th-C that component gives 0, see its reading gap-in-other-modes' }
+  A_gr: { unit: m**2, meaning: useful floor area of the group (p. 993) }
+  Vol: { unit: m**3, meaning: 'volume of the group (Table 256, p. 990). See the reading which-volume' }
+  N_br_p: { unit: '1', per: fan, meaning: number of fans of this type }
+  Rat_br_p_fourni: { unit: '1', per: fan, meaning: 'area of the closed rooms that have fans of this type, as a share of the useful area of the group. Only occupied rooms count. Page 996 has the user give the area itself, and Table 256 (p. 991) the share: divide by A_gr. Printed Ratbr_p, before the limit of 15 m² per fan' }
+  Us_p: { unit: choice, per: fan, one_of: [night, day, day-and-night], meaning: 'when the fans are used. The page numbers them 0, 1 and 2 (p. 994), though Table 256 (p. 991) prints 1 as the highest. The third is for a studio or another place where day and night rooms are not told apart' }
+  mode_gestion_br_p: { unit: choice, per: fan, one_of: [manual, thermostat, automatic], meaning: 'who sets the speed. The page numbers them 1, 2 and 3 (p. 997): by hand, automatic with a thermostat, fully automatic' }
+  Dtheta_op_1_br_p: { unit: K, per: fan, meaning: 'automatic control: how far below the start a fan stops. The setting of the product, printed with th_aut or aut. By hand the conventional value is used instead' }
+  Dtheta_op_2_br_p: { unit: K, per: fan, meaning: 'automatic control: how far above the start it goes to full speed. Not used by hand' }
+  Dtheta_op_3_br_p: { unit: K, per: fan, meaning: 'automatic control: how far the start lies above the comfort limit, or above theta_op_dec_br_p_aut if fully automatic, where the default is 0 (p. 998). Not used by hand' }
+  theta_op_dec_br_p_aut: { unit: degC, per: fan, meaning: 'fully automatic control: temperature at which the fan is set to start. Not used by the other two' }
+  type_P_elec_br_p_max: { unit: choice, per: fan, one_of: [certified, justified, declared], meaning: how well the power is proven }
+  P_elec_br_p_max: { unit: W, per: fan, meaning: electric power of one fan at full speed }
+  type_Qv_air_br_p_max: { unit: choice, per: fan, one_of: [certified, justified, declared], meaning: how well the flow is proven }
+  Qv_air_br_p_max: { unit: m**3/h, per: fan, meaning: air moved by one fan at full speed }
+
+state:
+  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. It decides nothing while the fans are not allowed }
+  theta_i_1: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi(h−1). See the reading end-or-mean', initial: The same }
+  theta_rm_1: { unit: degC, from: group-heat-balance.theta_rm_end, run: real-power, meaning: 'mean radiant temperature of the group at the end of the previous hour, θrm(h−1). It is not the running mean of the outdoor temperature, which has the same symbol', initial: The same }
+  position_previous: { unit: '1', per: fan, from: ceiling-fans.position, meaning: 'position of the previous hour: 0 off, 1 middle, 2 full speed', initial: 'Not stated. 0, off. It matters only if fans are allowed in the first hour of the year' }
+
+equations:
+  hleg: { unit: h, basis: 'Table 256, p. 990, says only legal time at step h', is: Hleg, meaning: legal time that the conditions on the hour use. See the reading start-or-end-of-the-hour }
+  nuit: { unit: '1', eq: '1652, 1653', page: 999, is: 1 if hleg > h_coucher or hleg <= h_reveil else 0, meaning: '1 in the hours of the night, from 22 to 6 h. The name is ours' }
+  bloque: { unit: '1', basis: 'The last condition on p. 1000, which has no number. The name is ours', is: 1 if hleg > h_blocage or hleg <= h_reveil else 0, meaning: '1 in the hours in which a fan set by hand is left as it is, from 23 to 6 h' }
+  autorise_saison: { unit: '1', section: 8.32.3.3.2, basis: 'The condition on p. 999, which has no number. The name is ours', is: 1 if Aut_fr_pro == 1 else 0, meaning: 1 if fans may run at this time of the year. See the reading when-fans-may-run }
+  autorise: { unit: '1', basis: 'Page 993: fans are modelled in Th-D and Th-C. The name is ours', is: "0 if calculation == 'Th-B' else autorise_saison", meaning: 1 if fans may run in this calculation and at this time of the year }
+
+  P_elec_br_p_max_corr:
+    unit: W
+    per: fan
+    basis: Printed without a number in §8.32.3.2.1, p. 993
+    is: "P_elec_br_p_max if type_P_elec_br_p_max == 'certified' else (c_P_justifiee * P_elec_br_p_max if type_P_elec_br_p_max == 'justified' else c_P_declaree * P_elec_br_p_max)"
+    meaning: power of one fan at full speed, raised if it is not certified
+  P_elec_br_p_int: { unit: W, per: fan, basis: 'Printed without a number in §8.32.3.2.1, p. 993', is: part_P_int * P_elec_br_p_max_corr, meaning: power of one fan at the middle speed }
+  Qv_air_br_p_max_corr:
+    unit: m**3/h
+    per: fan
+    basis: Printed without a number in §8.32.3.2.1, p. 993
+    is: "Qv_air_br_p_max if type_Qv_air_br_p_max == 'certified' else (c_Qv_justifie * Qv_air_br_p_max if type_Qv_air_br_p_max == 'justified' else c_Qv_declare * Qv_air_br_p_max)"
+    meaning: flow of one fan at full speed, lowered if it is not certified
+  Qv_air_br_p_int: { unit: m**3/h, per: fan, basis: 'Printed without a number in §8.32.3.2.1, p. 993', is: part_Qv_int * Qv_air_br_p_max_corr, meaning: flow of one fan at the middle speed }
+
+  Rat_br_p: { unit: '1', per: fan, basis: 'Printed without a number in §8.32.3.2.3, p. 997, with the same name on both sides', is: 'min(A_max_br * N_br_p / A_gr, Rat_br_p_fourni)', meaning: share of the group that the fans of this type really serve }
+  Rat_teste: { unit: '1', per: fan, basis: 'The three tests on p. 997. The name is ours', is: Rat_br_p, meaning: share that the tests add up. See the reading which-share-is-tested }
+  Rat_Us_nuit: { unit: '1', table: '257', basis: 'Table 257, pp. 995 and 996', is: 'Rat_Us_nuit_257[Usage_number]', meaning: 'share of the group that is occupied by night. All fans of one use have the same (p. 994), so the minimum over them in the tests and in Eq. 1660 is this number' }
+  Rat_Us_jour: { unit: '1', table: '257', basis: 'Table 257, pp. 995 and 996', is: 'Rat_Us_jour_257[Usage_number]', meaning: the same by day }
+  n_nuit: { unit: '1', basis: A count. The name is ours, is: "sum_over(fan, 1 if Us_p == 'night' else 0)", meaning: number of types used by night only }
+  n_jour: { unit: '1', basis: A count. The name is ours, is: "sum_over(fan, 1 if Us_p == 'day' else 0)", meaning: number of types used by day only }
+  n_jour_et_nuit: { unit: '1', basis: A count. The name is ours, is: "sum_over(fan, 1 if Us_p == 'day-and-night' else 0)", meaning: number of types used by day and by night }
+  coherent_nuit: { unit: '1', basis: 'First test on p. 997, without a number. The name is ours', is: "1 if sum_over(fan, Rat_teste if Us_p == 'night' else 0) < Rat_Us_nuit else 0", meaning: 1 if the fans for the night do not serve more than the rooms used by night. See the reading fans-in-every-occupied-room }
+  coherent_jour: { unit: '1', basis: 'Second test on p. 997, without a number. The name is ours', is: "1 if sum_over(fan, Rat_teste if Us_p == 'day' else 0) < Rat_Us_jour else 0", meaning: the same for the day }
+  coherent_jour_et_nuit: { unit: '1', basis: 'Third test on p. 997, without a number. The name is ours', is: "1 if sum_over(fan, Rat_teste if Us_p == 'day-and-night' else 0) < Rat_Us_jour_et_nuit else 0", meaning: the same for fans used by day and by night }
+
+  usages_compatibles: { unit: '1', basis: 'The remark on p. 994, which has no formula. The name is ours', is: 1 if n_jour_et_nuit == 0 or n_jour + n_nuit == 0 else 0, meaning: 1 if fans used by day and by night have no others beside them. See the reading other-fans-in-a-studio }
+
+  arret_force:
+    unit: '1'
+    per: fan
+    eq: '1651, 1652, 1653'
+    page: 999
+    is: "1 if autorise == 0 or i_occ_zone == 0 or (Us_p == 'day' and nuit == 1) or (Us_p == 'night' and nuit == 0) else 0"
+    meaning: '1 if the fan must be off, whatever the temperature: at the wrong time of the year, in an empty zone or outside its hours. The name is ours'
+  theta_V1:
+    unit: degC
+    per: fan
+    eq: '1646 to 1650'
+    page: '998, 999'
+    is: "theta_op_dec_br_p_aut + Dtheta_op_3_br_p if mode_gestion_br_p == 'automatic' else theta_iifr_plus + dtheta_conf_adapt + (Dtheta_op_3_br_man if mode_gestion_br_p == 'manual' else Dtheta_op_3_br_p)"
+    meaning: temperature at which the fan starts, at its middle speed. For the first two controls the page calls it θop_dec too
+  theta_V2: { unit: degC, per: fan, eq: '1648 to 1650', page: '998, 999', is: "theta_V1 + (Dtheta_op_2_br_man if mode_gestion_br_p == 'manual' else Dtheta_op_2_br_p)", meaning: temperature at which it goes to full speed }
+  theta_arr: { unit: degC, per: fan, eq: '1648 to 1650', page: '998, 999', is: "theta_V1 - (Dtheta_op_1_br_man if mode_gestion_br_p == 'manual' else Dtheta_op_1_br_p)", meaning: temperature below which it stops }
+  Qv_air_br_p_1: { unit: m**3/h, per: fan, basis: 'Qvair_br_p(h−1) of p. 1000. The three positions are ours: see the meaning of position', is: 0 * Qv_air_br_p_int if position_previous == 0 else (Qv_air_br_p_int if position_previous == 1 else Qv_air_br_p_max_corr), meaning: flow of one fan in the previous hour }
+  Qv_hysteresis:
+    unit: m**3/h
+    per: fan
+    eq: '1654'
+    page: 1000
+    is: >
+      0 * Qv_air_br_p_int if theta_op_1 < theta_arr else (Qv_air_br_p_1 if theta_op_1 < theta_V1
+      else (max(Qv_air_br_p_int, Qv_air_br_p_1) if theta_op_1 < theta_V2 else Qv_air_br_p_max_corr))
+    meaning: flow that the temperature asks for. Between two limits a fan stays as it was, as Figure 178 (p. 989) draws it. The name is ours
+  nuit_calme: { unit: '1', per: fan, basis: 'The conditions on p. 1000 above the minimum, which have no number. The name is ours', is: "1 if Us_p != 'day' and i_hebergement == 1 and nuit == 1 else 0", meaning: 1 if people sleep near the fan }
+  Qv_plafonne: { unit: m**3/h, per: fan, basis: 'Printed without a number on p. 1000. The name is ours', is: 'min(Qv_hysteresis, Qv_air_br_p_int) if nuit_calme == 1 else Qv_hysteresis', meaning: 'the same, without full speed where people sleep, because of the noise' }
+  tenu: { unit: '1', per: fan, basis: 'The last condition on p. 1000, which has no number. The name is ours', is: "1 if nuit_calme == 1 and mode_gestion_br_p == 'manual' and bloque == 1 else 0", meaning: 1 if a sleeping person leaves the fan as it is. See the reading held-in-other-uses }
+  Qv_regle: { unit: m**3/h, per: fan, basis: 'Printed without a number on p. 1000. The name is ours', is: Qv_air_br_p_1 if tenu == 1 else Qv_plafonne, meaning: flow of one fan if nothing forces it to be off }
+  Qv_air_br_p: { unit: m**3/h, per: fan, eq: '1651 to 1654', page: '999, 1000', is: 0 * Qv_regle if arret_force == 1 else Qv_regle, meaning: flow of one fan in this hour. See the reading held-in-an-empty-zone }
+  position:
+    unit: '1'
+    per: fan
+    basis: 'The three values of p. 989. The number is ours: a flow passed on as a rounded number could miss the equalities of Eq. 1662'
+    is: 0 if Qv_air_br_p == 0 * Qv_air_br_p_int else (1 if Qv_air_br_p == Qv_air_br_p_int else 2)
+    meaning: '0 off, 1 middle, 2 full speed'
+
+  Qv_air_br_p_tot: { unit: m**3/h, per: fan, eq: '1656', page: 1000, is: Qv_air_br_p * N_br_p, meaning: flow of all fans of the type }
+  tau_br_p: { unit: 1/h, per: fan, eq: '1657', page: 1000, is: Qv_air_br_p_tot / (Vol * Rat_br_p), meaning: how often in an hour they move the air of the part that they serve }
+  v_br_p: { unit: m/s, per: fan, eq: '1658', page: 1001, is: k_v * tau_br_p, meaning: mean speed of the air in that part }
+  dtheta_op_BA_p:
+    unit: K
+    per: fan
+    eq: '1659'
+    page: 1001
+    is: >
+      0 if v_br_p <= v_seuil else a_1 * exp(b_1 * (theta_rm_1 - theta_i_1)) * log(v_br_p / un_m_s) + a_2 * exp(b_2 * (theta_rm_1 - theta_i_1))
+    meaning: 'how much cooler people feel in that part, as a positive number. It jumps from 0 to about 0.1 K where the speed passes the threshold. Just above it the formula would give a negative number if the surfaces were more than about 48 K colder than the air, which no room is'
+  terme_nuit: { unit: K, eq: '1660', page: 1001, is: "sum_over(fan, Rat_br_p * dtheta_op_BA_p if Us_p == 'night' else 0) / Rat_Us_nuit", meaning: 'the first fraction for the night, named here: fans used by night only' }
+  terme_jour: { unit: K, eq: '1660', page: 1001, is: "sum_over(fan, Rat_br_p * dtheta_op_BA_p if Us_p == 'day' else 0) / Rat_Us_jour", meaning: 'the first fraction for the day, named here: fans used by day only' }
+  terme_jour_et_nuit: { unit: K, eq: '1660', page: 1001, is: "sum_over(fan, Rat_br_p * dtheta_op_BA_p if Us_p == 'day-and-night' else 0) / Rat_Us_jour_et_nuit", meaning: 'the second fraction of both, named here: fans used by day and by night' }
+  dtheta_op_BA_nuit: { unit: K, eq: '1660', page: 1001, is: terme_nuit + terme_jour_et_nuit, meaning: effect of the fans on average over the rooms used by night }
+  dtheta_op_BA_jour: { unit: K, eq: '1660', page: 1001, is: terme_jour + terme_jour_et_nuit, meaning: effect of the fans on average over the rooms used by day }
+  nuit_1661: { unit: '1', eq: '1661', page: 1001, is: 1 if h_coucher < hleg and hleg <= h_reveil else 0, meaning: 'the condition for the night in this equation, named here. See the reading night-that-never-comes' }
+  dtheta_op_BA:
+    unit: K
+    eq: '1661'
+    page: 1001
+    is: dtheta_op_BA_jour if h_reveil < hleg and hleg <= h_coucher else (dtheta_op_BA_nuit if nuit_1661 == 1 else 0)
+    meaning: 'effect of all fans of the group in this hour, as a positive number that raises the comfort limit. The last 0 is ours, for an hour that is neither day nor night'
+
+  P_elec_br_p: { unit: W, per: fan, eq: '1662', page: '1001, 1002', is: 0 * P_elec_br_p_int if Qv_air_br_p == 0 * Qv_air_br_p_int else (P_elec_br_p_int if Qv_air_br_p == Qv_air_br_p_int else P_elec_br_p_max_corr), meaning: electric power of one fan in this hour }
+  W_abs_BA_p: { unit: Wh, per: fan, eq: '1663', page: 1002, is: P_elec_br_p * one_hour, meaning: 'electricity used by the fans of this type. The page leaves out the hour. See the reading one-fan-or-all' }
+  phi_th_BA_vc_p: { unit: Wh, per: fan, eq: '1664', page: 1002, is: P_elec_br_p * one_hour, meaning: 'heat that they give to the room, all of the electricity. Printed Φth_BA_p in the sum' }
+  W_abs_BA: { unit: Wh, eq: '1665', page: 1002, is: 'sum_over(fan, W_abs_BA_p)', meaning: electricity used by all fans of the group in this hour }
+  phi_th_BA_vc: { unit: Wh, eq: '1666', page: 1002, is: 'sum_over(fan, phi_th_BA_vc_p)', meaning: heat that all fans give to the room in this hour }
+
+outputs: [position, Qv_air_br_p, dtheta_op_BA, W_abs_BA, phi_th_BA_vc]
+
+readings:
+  when-fans-may-run:
+    kind: contradiction
+    question: At what time of the year may fans run in the summer comfort calculation?
+    where: §8.32.3.1, p. 993, against §8.32.3.3.2, p. 999, and p. 989, with pp. 90 and 1399
+    options:
+      by-calculation:
+        says: 'In Th-D on the days of the adaptive comfort period, in Th-C in the cooling season of the group.'
+        sets:
+          autorise_saison: "is_confort_adaptatif if calculation == 'Th-D' else Aut_fr_pro"
+      cooling-season-only:
+        says: In the cooling season of the group, in both calculations.
+      both-conditions:
+        says: In Th-D only when both hold, in Th-C in the cooling season.
+        sets:
+          autorise_saison: "is_confort_adaptatif * Aut_fr_pro if calculation == 'Th-D' else Aut_fr_pro"
+    chosen: by-calculation
+    because: >
+      Page 993 names each calculation and gives it its own rule. Page 999 names none, and runs the formulas in the cooling season only. Page 989 also has fans run in the cooling period only.
+      For a group without a cooling system that season never opens (p. 90), so with either of the other options its fans would never run, although p. 993 allows fans in such groups.
+      For a group with a system, which p. 1399 sets to not cooled in Th-D, the three may nearly agree: on p. 90 the season in Th-D opens at the latest on the first day of the comfort period and does not close within
+      it. But p. 1399 changes Isclimatisé and does not say whether iclim changes too. season-of-the-day takes it that it does, in cooling-season-in-summer-comfort, and then this season is 0 as well.
+    status: No official answer known.
+  energy-use-without-a-cooling-season:
+    kind: contradiction
+    question: Do fans ever use electricity in the energy calculation (Th-C)?
+    where: §8.32.3.1, p. 993, with p. 90 and §8.32.3.3.2, p. 999
+    options:
+      as-printed:
+        says: 'No. They need the cooling season of the group, and a group without cooling has none. The component takes Aut_fr_pro as season-of-the-day gives it.'
+      season-as-if-cooled:
+        says: 'Yes, in the season that the group would have with cooling. It is a matter of which number is passed: run season-of-the-day with i_clim = 1 for this purpose.'
+      comfort-period:
+        says: Yes, on the days of the adaptive comfort period, as in Th-D.
+        sets:
+          autorise_saison: is_confort_adaptatif
+    chosen: as-printed
+    because: >
+      Each of the two pages is clear: only groups without cooling may have fans and in Th-C they need Autfr,pro = 1 (p. 993), and Autfr,pro is zero all year without a cooling system (p. 90).
+      Together they leave nothing to calculate in Th-C, although p. 993 says that fans are modelled there and p. 1002 calculates their electricity. The authors can hardly
+      have meant that. Page 999 says that the season resembles summer in the scenarios, which suggests a season for every group. But no page says how to find it,
+      so the other two options are guesses.
+    status: No official answer known. Uncertain.
+  cooled-groups:
+    kind: wording
+    question: Can a group with cooling have fans in the summer comfort calculation?
+    where: §8.32.3.1, p. 993, with §13.5.3.1, p. 1399
+    options:
+      indicator-of-this-calculation:
+        says: Yes, in Th-D only. Pass is_climatise_gr = 0 there for every group. In Th-C a cooled group with fans is refused.
+      indicator-of-the-project:
+        says: No. Pass the value of the project in every calculation. Such a group is always refused if it has fans.
+    chosen: indicator-of-this-calculation
+    because: >
+      Page 993 tests the indicator Isclimatisé, and p. 1399 sets the same indicator to 0 for this calculation. Against it, p. 993 speaks of introducing fans, which can mean what may be entered at all. No page says
+      whether a program must refuse such fans or ignore them. We refuse, as p. 994 does with another wrong entry, so that nobody takes a result without them for one with them. The
+      formulas are the same: it is a matter of which number is passed.
+    status: No official answer known.
+  start-or-end-of-the-hour:
+    kind: gap
+    question: Is hlég in this sheet the legal time at the start or at the end of the hour?
+    where: Table 256, p. 990, Eqs. 1652, 1653 and 1661, pp. 999 and 1001, and p. 1000, with pp. 31, 56, 462 and 1112
+    options:
+      end:
+        says: At the end. The night runs from 22 to 6 h.
+      start:
+        says: At the start. The night runs from 23 to 7 h.
+        sets:
+          hleg: Hleg_deb
+    chosen: end
+    because: >
+      Table 256 says only legal time at step h. The formula of p. 31 gives the end of the hour, as the table of p. 56 shows, and the form 6 < hlég ≤ 22 fits it: the hours that
+      end after 6 and not after 22 are those between the two times. The component summer-comfort-limit, whose limit these fans raise, has the same condition and the same choice. The position held at night, that of 23 h, fits both: the last free hour
+      ends at 23 h with one option and starts then with the other. Against it, p. 462 defines hlég at the start of the hour, and p. 1112, on a heat pump, says that hour 4
+      runs from 4 to 5 h.
+    status: No official answer known.
+  night-that-never-comes:
+    kind: error
+    question: When does the night value of the effect count?
+    where: Eq. 1661, p. 1001, against Eqs. 1652 and 1653, p. 999
+    options:
+      as-printed:
+        says: When hlég is above 22 and at most 6. No number is both, so never.
+      after-22-or-before-6:
+        says: When hlég is above 22 or at most 6.
+        sets:
+          nuit_1661: 1 if h_coucher < hleg or hleg <= h_reveil else 0
+    chosen: after-22-or-before-6
+    because: >
+      The printed condition cannot be met, so Δθop^BA_nuit would be calculated for nothing and have no value to give in eight hours of each day. Eq. 1652 writes the same night with an « ou ». The new
+      condition is exactly what the one for the day leaves over.
+    status: Algebra, with Eq. 1652. No other meaning found.
+  one-fan-or-all:
+    kind: contradiction
+    question: Does the electricity count one fan of each type, or all of them?
+    where: Eqs. 1663 to 1666, p. 1002, against Table 256, pp. 990 and 991
+    options:
+      as-printed:
+        says: One. The power of one fan is taken as the use of the type.
+      all-of-them:
+        says: All. The power is multiplied by the number of fans of the type.
+        sets:
+          W_abs_BA_p: P_elec_br_p * N_br_p * one_hour
+          phi_th_BA_vc_p: P_elec_br_p * N_br_p * one_hour
+    chosen: all-of-them
+    because: >
+      Table 256 defines Wabs-BA-p and Φth-BA-vc-p for all fans of type p together (p. 990), and Pelec_br_p for one fan (p. 991). The equations set them equal, which is right
+      only for one fan. The air is multiplied by the number of fans (Eq. 1656). As printed, ten fans would move ten times the air with the electricity of one.
+    status: The definitions on pp. 990 and 991. No official answer known.
+  which-share-is-tested:
+    kind: wording
+    question: Do the tests on the areas use the share that the user gives, or the one after the limit of 15 m² per fan?
+    where: §8.32.3.2.3, p. 997
+    options:
+      given-by-the-user:
+        says: The share as given.
+        sets:
+          Rat_teste: Rat_br_p_fourni
+      after-the-limit:
+        says: The share after the limit.
+    chosen: given-by-the-user
+    because: >
+      The sentence above the tests says that they check the value given by the user, and rooms that are larger than the occupied area are an error of input, however few fans hang there. Against
+      it, the page has just given the symbol Ratbr_p its new value, and the tests use that symbol. The choice only decides which inputs are refused.
+    status: No official answer known.
+  share-after-the-limit:
+    kind: wording
+    question: Do the later equations use the share as given, or the one after the limit of 15 m² per fan?
+    where: §8.32.3.2.3, p. 997, with Eqs. 1657 and 1660, pp. 1000 and 1001
+    options:
+      after:
+        says: The one after the limit.
+      as-given:
+        says: The share as given. The limit then has no effect.
+        sets:
+          Rat_br_p: Rat_br_p_fourni
+    chosen: after
+    because: >
+      The page prints the same name on both sides of the limit, which makes sense only as a new value that replaces the first. Otherwise the limit would do nothing. Where it applies, the same air is
+      moved in a smaller part of the group, so it is faster there, and the effect counts for a smaller area.
+    status: Algebra.
+  fans-in-every-occupied-room:
+    kind: contradiction
+    question: May the fans serve all of the occupied area?
+    where: The three tests on p. 997, against the sentence above them
+    options:
+      strictly-less:
+        says: 'No. The sum must be below the occupied share, as the tests print. Where no fan has the use, there is nothing to test.'
+        sets:
+          coherent_nuit: "1 if n_nuit == 0 or sum_over(fan, Rat_teste if Us_p == 'night' else 0) < Rat_Us_nuit else 0"
+          coherent_jour: "1 if n_jour == 0 or sum_over(fan, Rat_teste if Us_p == 'day' else 0) < Rat_Us_jour else 0"
+      at-most:
+        says: Yes. The sum may be equal to the occupied share.
+        sets:
+          coherent_nuit: "1 if sum_over(fan, Rat_teste if Us_p == 'night' else 0) <= Rat_Us_nuit else 0"
+          coherent_jour: "1 if sum_over(fan, Rat_teste if Us_p == 'day' else 0) <= Rat_Us_jour else 0"
+          coherent_jour_et_nuit: "1 if sum_over(fan, Rat_teste if Us_p == 'day-and-night' else 0) <= Rat_Us_jour_et_nuit else 0"
+    chosen: at-most
+    because: >
+      The sentence says that the area served cannot be larger than the occupied one, which allows it to be equal. The tests print < three times. With < a studio with a fan in its only room, a share of 1,
+      would be an error, although p. 994 names a studio as the example for fans used by day and by night. The choice only decides whether that one value is refused.
+    status: The sentence on p. 997. No official answer known.
+  other-fans-in-a-studio:
+    kind: contradiction
+    question: May a group have fans used by day and by night and also others?
+    where: The remark on p. 994 against Eq. 1660, p. 1001
+    options:
+      refused:
+        says: No. It is an error.
+      added:
+        says: Yes. Eq. 1660 adds the two effects, each over its own share.
+        sets:
+          usages_compatibles: '1'
+    chosen: refused
+    because: >
+      Page 994 says that an error appears. Eq. 1660 has a fraction for each kind and adds them, which also works if one of them is empty. The remark speaks of places that do not tell day and night rooms apart, but p. 994 allows
+      the third use only there. If they were added, the area could be served twice, since the tests on p. 997 look at each use alone.
+    status: The remark on p. 994. No official answer known.
+  no-fans-of-a-use:
+    kind: gap
+    question: What is a fraction of Eq. 1660 if the group has no fan of that use?
+    where: Eq. 1660, p. 1001
+    options:
+      as-printed:
+        says: 'The minimum is taken over no fans and has no value. With the share of Table 257 in its place it is 0 divided by 0 in the uses without a night.'
+      zero:
+        says: 0. Fans that are not there have no effect.
+        sets:
+          terme_nuit: "0 if n_nuit == 0 else sum_over(fan, Rat_br_p * dtheta_op_BA_p if Us_p == 'night' else 0) / Rat_Us_nuit"
+    chosen: zero
+    because: The sum above the line is empty. The other two shares are never 0, so there the formula gives 0 by itself.
+    status: Algebra.
+  which-volume:
+    kind: gap
+    question: Which volume of the group counts?
+    where: Table 256, p. 990, and Eq. 1657, p. 1000
+    options:
+      air-inside:
+        says: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
+      another-volume:
+        says: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+    chosen: air-inside
+    because: >
+      The table says only volume of the group. Eq. 1657 counts how often the fans move the air of the part that they serve, so it needs the air that is there. A larger
+      volume gives slower air and a smaller effect. water-balance-of-a-group makes the same choice.
+    status: No official answer known.
+  own-shares:
+    kind: wording
+    question: Are the occupied shares of Table 257 fixed, or defaults that a project can replace?
+    where: The title of Table 257, p. 996, and Table 256, p. 991, against p. 995
+    options:
+      table:
+        says: They are fixed for each use of a zone.
+      own-value:
+        says: A project can give its own. No page says under which conditions, so this option is not calculated.
+    chosen: table
+    because: >
+      Page 995 says that the values of the table are used, and that they follow from the conventional scenarios. Against it, the title calls them defaults, and Table 256
+      lists the share among the parameters of a project. A smaller share would give the same fans a larger effect.
+    status: No official answer known.
+  end-or-mean:
+    kind: gap
+    question: Are the air and radiant temperatures of Eq. 1659 those at the end of the previous hour, or its means?
+    where: Eq. 1659, p. 1001, and Table 256, p. 990, with Table 52, p. 311
+    options:
+      end:
+        says: Those at the end.
+      mean:
+        says: Its means. To calculate it, pass theta_i_mean and theta_rm_mean of group-heat-balance as theta_i_1 and theta_rm_1.
+    chosen: end
+    because: >
+      Table 52 marks the means of these temperatures with « moy » and leaves the values at the end without a mark, and Eq. 1659 has no mark. Against it, this sheet writes « fin » with the operative temperature
+      and not with these two. The effect depends on their difference only, by about 4 % per kelvin.
+    status: No official answer known.
+  felt-temperature:
+    kind: wording
+    question: Does the control see the room as warm as it is, or as cool as the fans make it feel?
+    where: §8.32.1, p. 989, against Table 256, p. 990, and Eq. 1654, p. 1000
+    options:
+      without-the-fans:
+        says: As warm as it is. The operative temperature of the heat balance decides.
+      with-the-fans:
+        says: 'As cool as it feels. No formula changes: take dtheta_op_BA of the previous hour off theta_op_1. A fan can then switch itself off.'
+    chosen: without-the-fans
+    because: >
+      Table 256 calls the quantity the operative temperature of the group at the end of the hour, and no equation of the sheet takes the effect off it. The effect goes to the comfort limit instead (Eq. 2547, p. 1403).
+      Against it, the introduction says that the control follows the temperature that people feel, or that a sensor perceives. A sensor would not notice the fan.
+    status: The equations. No official answer known.
+  homes-as-lodging:
+    kind: gap
+    question: Do homes count as lodging in the rules for the night?
+    where: The condition with ihergement, p. 1000, with Table 4, p. 57, and Table 75, p. 462
+    options:
+      homes-too:
+        says: Yes. The indicator is ihebergement of Table 4, which is 1 for houses and flats too.
+      lodging-proper:
+        says: 'No. Only hotels and establishments with beds. No formula changes: pass i_hebergement = 0 for a home.'
+    chosen: homes-too
+    because: >
+      This sheet does not define ihergement. The sentence above it names residential use and lodging together, Table 4 gives ihebergement = 1 to uses 1, 2, 8, 9, 19 and 20, and Table 75 describes it as lodging or dwelling.
+    status: Pages 57, 462 and 1000 agree.
+  change-of-the-setpoint:
+    kind: contradiction
+    question: Does this sheet give the change of the cooling setpoint that the sheet on emitters takes from it?
+    where: The paragraph below Eq. 800, p. 521, against Table 256, p. 990
+    options:
+      not-given:
+        says: No. There is no such change, and nothing is passed on.
+      same-as-the-effect:
+        says: 'Yes. It is dtheta_op_BA under another name. No formula changes here: the other sheet would add it to its setpoint.'
+    chosen: not-given
+    because: >
+      Page 521 says that δθconsfr^BA is calculated in this sheet when a group has fans. This sheet has no quantity of that name, and Eq. 800 just above that sentence does not
+      contain it either. Only groups without cooling may have fans (p. 993), so there is no cooling whose setpoint could change. The two names may have meant the same effect once, but no page says so.
+    status: No official answer known. heating-and-cooling-need has the same question for the Bbio.
+  this-hour-or-the-previous:
+    kind: contradiction
+    question: Do these two temperatures belong to this hour or to the previous one?
+    where: Table 256, p. 990, against Eq. 1659, p. 1001
+    options:
+      previous:
+        says: To the previous one, h−1, as the equation prints.
+      this-hour:
+        says: To this one, h, as the table lists them. To calculate it, pass the results of this hour, and run this step after the heat balance.
+    chosen: previous
+    because: >
+      The equation is explicit, twice. The table lists θi(h) and θrm(h), and also a θop,fin(h−2) that no formula uses, so it does not follow the formulas closely.
+    status: The equation. No official answer known.
+  held-in-an-empty-zone:
+    kind: wording
+    question: Does a fan that is left alone at night run on in an empty zone or out of season?
+    where: The last lines before §8.32.3.4, p. 1000, against §8.32.3.3.3.1, p. 999
+    options:
+      off:
+        says: No. What forces it to be off comes first. When people come back in the same night it stays off, because it was off in the hour before.
+      runs-on:
+        says: Yes. The line that keeps the flow of the previous hour is printed last and replaces everything above it.
+        sets:
+          Qv_air_br_p: "Qv_regle if tenu == 1 and Us_p != 'day' else (0 * Qv_regle if arret_force == 1 else Qv_regle)"
+      back-to-23-h:
+        says: 'No, but afterwards it goes back to its position of 23 h. No formula changes: for the hours after the gap, pass that position as position_previous.'
+    chosen: 'off'
+    because: >
+      Page 999 has the fans off in an empty zone in all cases, and says that the control by temperature is modelled only if none of those conditions holds. The lines on the night belong to that control.
+      Read as the last word, they would keep a fan running through a holiday night. For the third option speaks the
+      sentence above the lines, which holds the fan in its position of 23 h. But the formula prints h−1, and without a gap the two are the same.
+    status: The words of p. 999 for the gap itself. No official answer known for the hours after it.
+  held-in-other-uses:
+    kind: wording
+    question: Is a fan set by hand also left alone at night where nobody sleeps, such as in a restaurant or a workshop with a night shift?
+    where: The lines before §8.32.3.4, p. 1000
+    options:
+      lodging-only:
+        says: No. Only in homes, hotels and other uses where people stay the night.
+      every-use:
+        says: Yes, in every use.
+        sets:
+          tenu: "1 if Us_p != 'day' and mode_gestion_br_p == 'manual' and bloque == 1 else 0"
+    chosen: lodging-only
+    because: >
+      The sentence above names both rules, no full speed and a fan left as it is, for homes and lodging. The condition with ihergement stands above both lines. The second condition repeats the hours
+      and not the use, so it could be read alone. Only uses 13 and 23 have night hours without lodging in Table 257.
+    status: The sentence on p. 1000.
+  what-is-remembered:
+    kind: wording
+    question: What is the flow of the previous hour if the fan was forced to be off then, or kept from full speed?
+    where: Eq. 1654, p. 1000, with Eqs. 1651 to 1653, p. 999, and the minimum below Eq. 1654
+    options:
+      real-flow:
+        says: 'The flow that it really had: 0 if it was forced off, the middle one if the night kept it from full speed. A fan that was off starts again only when the start temperature is reached.'
+      last-setting:
+        says: 'The setting before it was forced off, as if somebody had cut the power. It is a matter of which number is passed as position_previous.'
+      before-the-limit-of-the-night:
+        says: The flow that the temperature asked for. A studio fan could then go back to full speed at 6 h between two limits. The control and the fan left alone at night would need two memories, so this option is not calculated.
+    chosen: real-flow
+    because: >
+      Eqs. 1651 to 1653 set Qvair_br_p(h) itself to 0, the minimum on p. 1000 replaces it too, and Eq. 1654 takes the same symbol at h−1. In a room 1 °C below the start temperature, a fan that ran before
+      an absence is therefore off after it.
+    status: The equations.
+
+domain:
+  - { require: Hleg >= 0 and Hleg <= one_day and Hleg / one_hour == floor(Hleg / one_hour), because: the time step is one hour and legal time differs from UTC by whole hours }
+  - { require: Hleg_deb >= 0 and Hleg_deb < one_day and (Hleg == Hleg_deb + one_hour or Hleg == 0 and Hleg_deb == one_day - one_hour), because: the end of an hour is one hour after its start }
+  - { require: i_hebergement == 0 or i_hebergement == 1, because: it is an indicator }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is an indicator }
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }
+  - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
+  - { require: is_climatise_gr == 0 or is_climatise_gr == 1, because: it is an indicator }
+  - { require: is_climatise_gr == 0 or count(fan) == 0, because: 'only a group without cooling may have fans (p. 993)' }
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: Vol > 0, because: a group has a volume }
+  - { require: N_br_p >= 1 and N_br_p == floor(N_br_p), per: fan, because: 'fans are counted. Leave out a type without any: Table 256 allows 0, and Eq. 1657 would divide 0 by 0' }
+  - { require: Rat_br_p_fourni > 0 and Rat_br_p_fourni <= 1, per: fan, because: 'it is a share of the group. With 0 the air would be moved in no volume' }
+  - { require: Dtheta_op_1_br_p >= 0 and Dtheta_op_2_br_p >= 0 and Dtheta_op_3_br_p >= 0, per: fan, because: 'Table 256 (p. 991) sets this limit. Otherwise the three temperatures would be out of order' }
+  - { require: P_elec_br_p_max >= 0, per: fan, because: a fan uses electricity }
+  - { require: Qv_air_br_p_max > 0, per: fan, because: a fan moves air. With 0 its three positions could not be told apart }
+  - { require: position_previous == 0 or position_previous == 1 or position_previous == 2, per: fan, because: a fan has three positions }
+  - { require: usages_compatibles == 1, because: 'beside fans used by day and by night no others are allowed (p. 994)' }
+  - { require: coherent_nuit == 1, because: 'fans cannot serve more than the rooms used by night (p. 997). In a use with a share of 0 by night, such as an office, this refuses every fan for the night' }
+  - { require: coherent_jour == 1, because: 'fans cannot serve more than the rooms used by day (p. 997)' }
+  - { require: coherent_jour_et_nuit == 1, because: 'fans cannot serve more than the whole group (p. 997)' }
+
+properties:
+  - name: without fans there is no effect, no electricity and no heat
+    when: count(fan) == 0
+    true: dtheta_op_BA == 0 * dtheta_op_BA and W_abs_BA == 0 * W_abs_BA and phi_th_BA_vc == 0 * phi_th_BA_vc
+  - name: nothing runs in an empty zone or in the Bbio
+    per: fan
+    when: i_occ_zone == 0 or calculation == 'Th-B'
+    true: position == 0
+  - name: in the summer comfort calculation nothing runs outside the comfort period
+    per: fan
+    when: calculation == 'Th-D' and is_confort_adaptatif == 0
+    true: position == 0
+  - name: in the energy calculation nothing runs outside the cooling season
+    per: fan
+    when: calculation == 'Th-C' and Aut_fr_pro == 0
+    true: position == 0
+  - name: fans for the day are off in the eight hours from 22 to 6 h
+    per: fan
+    when: Us_p == 'day' and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6)
+    true: position == 0
+  - name: fans for the night are off in the sixteen others
+    per: fan
+    when: Us_p == 'night' and Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22
+    true: position == 0
+  - name: nobody sleeps beside a fan at full speed
+    per: fan
+    when: i_hebergement == 1 and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6) and position_previous <= 1
+    true: position <= 1
+  - name: a fan that people control stays as it is while they sleep, if the zone is occupied in the season
+    per: fan
+    when: >
+      i_hebergement == 1 and mode_gestion_br_p == 'manual' and Us_p != 'day' and (Hleg_deb / one_hour >= 23 or Hleg_deb / one_hour < 6)
+      and i_occ_zone == 1 and calculation == 'Th-D' and is_confort_adaptatif == 1
+    true: position == position_previous
+  - name: by day in the comfort period, or at night where nobody sleeps, a fan set by hand is off below 1 °C under the limit, as before up to 1 °C over it, on up to 5 °C over it and at full speed above
+    per: fan
+    when: >
+      mode_gestion_br_p == 'manual' and (Us_p != 'night' and Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22
+      or Us_p != 'day' and i_hebergement == 0 and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6)) and i_occ_zone == 1 and calculation == 'Th-D' and is_confort_adaptatif == 1
+    true: >
+      position == (0 if (theta_op_1 - theta_iifr_plus - dtheta_conf_adapt) / Dtheta_op_3_br_man < -1
+      else (position_previous if (theta_op_1 - theta_iifr_plus - dtheta_conf_adapt) / Dtheta_op_3_br_man < 1
+      else (max(1, position_previous) if (theta_op_1 - theta_iifr_plus - dtheta_conf_adapt) / Dtheta_op_3_br_man < 5 else 2)))
+  - name: a thermostat does the same with its own three differences
+    per: fan
+    when: >
+      mode_gestion_br_p == 'thermostat' and (Us_p != 'night' and Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22
+      or Us_p != 'day' and i_hebergement == 0 and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6)) and i_occ_zone == 1 and (calculation == 'Th-D' and is_confort_adaptatif == 1 or calculation == 'Th-C' and Aut_fr_pro == 1)
+    true: >
+      position == (2 if theta_op_1 - Dtheta_op_2_br_p >= theta_iifr_plus + dtheta_conf_adapt + Dtheta_op_3_br_p
+      else (max(1, position_previous) if theta_op_1 >= theta_iifr_plus + dtheta_conf_adapt + Dtheta_op_3_br_p
+      else (position_previous if theta_op_1 + Dtheta_op_1_br_p >= theta_iifr_plus + dtheta_conf_adapt + Dtheta_op_3_br_p else 0)))
+  - name: a fully automatic fan does so around its own temperature, whatever the comfort limit
+    per: fan
+    when: >
+      mode_gestion_br_p == 'automatic' and (Us_p != 'night' and Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22
+      or Us_p != 'day' and i_hebergement == 0 and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6)) and i_occ_zone == 1 and (calculation == 'Th-D' and is_confort_adaptatif == 1 or calculation == 'Th-C' and Aut_fr_pro == 1)
+    true: >
+      position == (2 if theta_op_1 - Dtheta_op_2_br_p >= theta_op_dec_br_p_aut + Dtheta_op_3_br_p
+      else (max(1, position_previous) if theta_op_1 >= theta_op_dec_br_p_aut + Dtheta_op_3_br_p
+      else (position_previous if theta_op_1 + Dtheta_op_1_br_p >= theta_op_dec_br_p_aut + Dtheta_op_3_br_p else 0)))
+  - name: by night, with an automatic control in a home, it does the same without full speed
+    per: fan
+    when: >
+      mode_gestion_br_p == 'thermostat' and Us_p != 'day' and (Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6) and i_hebergement == 1
+      and i_occ_zone == 1 and calculation == 'Th-D' and is_confort_adaptatif == 1
+    true: >
+      position == (1 if theta_op_1 >= theta_iifr_plus + dtheta_conf_adapt + Dtheta_op_3_br_p
+      else (min(1, position_previous) if theta_op_1 + Dtheta_op_1_br_p >= theta_iifr_plus + dtheta_conf_adapt + Dtheta_op_3_br_p else 0))
+  - name: the middle speed moves six tenths of the air and uses six tenths of the power
+    per: fan
+    true: >
+      Qv_air_br_p * 5 == Qv_air_br_p_max_corr * (0 if position == 0 else (3 if position == 1 else 5))
+      and P_elec_br_p * 5 == P_elec_br_p_max_corr * (0 if position == 0 else (3 if position == 1 else 5))
+  - name: each step away from a certified number costs a tenth of it, in power and in flow
+    per: fan
+    true: >
+      10 * (P_elec_br_p_max_corr - P_elec_br_p_max) == P_elec_br_p_max * (0 if type_P_elec_br_p_max == 'certified' else (1 if type_P_elec_br_p_max == 'justified' else 2))
+      and 10 * (Qv_air_br_p_max - Qv_air_br_p_max_corr) == Qv_air_br_p_max * (0 if type_Qv_air_br_p_max == 'certified' else (1 if type_Qv_air_br_p_max == 'justified' else 2))
+  - name: by hand, a fan stops 1 °C under the comfort limit, starts 1 °C over it and reaches full speed 5 °C over it
+    per: fan
+    when: mode_gestion_br_p == 'manual'
+    true: >
+      (theta_iifr_plus + dtheta_conf_adapt - theta_arr) / Dtheta_op_3_br_man == 1 and (theta_V1 - theta_iifr_plus - dtheta_conf_adapt) / Dtheta_op_3_br_man == 1
+      and (theta_V2 - theta_iifr_plus - dtheta_conf_adapt) / Dtheta_op_3_br_man == 5
+  - name: with an automatic control, the settings are the distances between the three temperatures
+    per: fan
+    when: mode_gestion_br_p != 'manual'
+    true: theta_V1 - theta_arr == Dtheta_op_1_br_p and theta_V2 - theta_V1 == Dtheta_op_2_br_p
+  - name: a thermostat follows the comfort limit and a fully automatic fan its own temperature
+    per: fan
+    when: mode_gestion_br_p != 'manual'
+    zero: theta_V1 - Dtheta_op_3_br_p - (theta_iifr_plus + dtheta_conf_adapt if mode_gestion_br_p == 'thermostat' else theta_op_dec_br_p_aut)
+  - name: all electricity becomes heat in the room
+    zero: W_abs_BA - phi_th_BA_vc
+  - name: air that moves faster than the threshold always cools
+    per: fan
+    when: abs(theta_rm_1 - theta_i_1) / Dtheta_op_3_br_man < 20 and v_br_p > v_seuil
+    true: dtheta_op_BA_p > 0
+  - name: no room gains more than the best served one, and the mean over all rooms not more either
+    when: count(fan) > 0 and abs(theta_rm_1 - theta_i_1) / Dtheta_op_3_br_man < 20
+    true: dtheta_op_BA >= 0 and dtheta_op_BA <= 1.000001 * max_over(fan, dtheta_op_BA_p)
+  - name: the fans of a type move the air of the rooms that they serve as often as their flow says, with at most 15 m² for each fan
+    per: fan
+    zero: tau_br_p * Vol * min(A_max_br * N_br_p, Rat_br_p_fourni * A_gr) - N_br_p * Qv_air_br_p * A_gr
+  - name: 'by day, what all occupied rooms gain is what the served rooms gain, and there are no others'
+    when: Hleg_deb / one_hour >= 6 and Hleg_deb / one_hour < 22
+    zero: >
+      dtheta_op_BA * A_gr * (1 if n_jour_et_nuit > 0 else Rat_Us_jour_257[Usage_number])
+      - sum_over(fan, min(A_max_br * N_br_p, Rat_br_p_fourni * A_gr) * dtheta_op_BA_p)
+  - name: the same by night
+    when: Hleg_deb / one_hour >= 22 or Hleg_deb / one_hour < 6
+    zero: >
+      dtheta_op_BA * A_gr * (1 if n_jour_et_nuit > 0 else Rat_Us_nuit_257[Usage_number])
+      - sum_over(fan, min(A_max_br * N_br_p, Rat_br_p_fourni * A_gr) * dtheta_op_BA_p)
+  - name: the electricity is that of every single fan
+    zero: W_abs_BA - sum_over(fan, N_br_p * P_elec_br_p) * one_hour
+  - name: only the difference between radiant and air temperature matters to the effect
+    shift: { by: '2.5', of: [theta_i_1, theta_rm_1], outputs: [] }
+  - name: warmer surfaces never make moving air less welcome, as the formula has it
+    when: abs(theta_rm_1 - theta_i_1) / Dtheta_op_3_br_man < 20
+    rises: { by: '0.6', of: [theta_rm_1], outputs: [dtheta_op_BA] }
+  - name: stronger fans never cool less
+    when: abs(theta_rm_1 - theta_i_1) / Dtheta_op_3_br_man < 20
+    rises: { by: '700', of: [Qv_air_br_p_max], outputs: [dtheta_op_BA, Qv_air_br_p] }
+  - name: one degree more on every thermometer and in every setting changes nothing
+    shift: { by: '1.5', of: [theta_op_1, theta_i_1, theta_rm_1, theta_iifr_plus, theta_op_dec_br_p_aut], outputs: [] }
+  - name: two equal groups together have the same effect and use twice the electricity
+    scale: { by: '2', of: [A_gr, Vol, N_br_p], grows: [W_abs_BA, phi_th_BA_vc] }
+  - name: twice the air in twice the height feels the same
+    scale: { by: '2', of: [Vol, Qv_air_br_p_max], grows: [Qv_air_br_p] }
+  - name: fans of twice the power use twice the electricity and feel the same
+    scale: { by: '2', of: [P_elec_br_p_max], grows: [W_abs_BA, phi_th_BA_vc] }
+  - name: a warmer room never slows a fan down
+    rises: { by: '0.8', of: [theta_op_1], outputs: [position, Qv_air_br_p, W_abs_BA, phi_th_BA_vc] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Closed formulas, so rounding only. The results jump where a temperature reaches one of its limits, where the air speed reaches 0.2 m/s, and at 6, 22 and 23 h.

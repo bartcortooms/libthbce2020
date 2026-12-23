@@ -1,0 +1,2350 @@
+{
+ "component": "emitter-shares-of-linked-emitters",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-m15",
+   "why": "Base + backup, ratio 0.29: not a base; no value printed.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2c",
+    "P_syst_1": 1740,
+    "P_requise": 6000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-m16a",
+   "why": "Base + backup, ratio 0.4, midway.",
+   "origin": "independent-reading",
+   "readings": {
+    "halfway-between-two-columns": "higher-ratio"
+   },
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1b",
+    "P_syst_1": 2400,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m16b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1b",
+    "P_syst_1": 2400,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m17a",
+   "why": "Base + backup, ratio 0.6, midway, H3.",
+   "origin": "independent-reading",
+   "readings": {
+    "halfway-between-two-columns": "higher-ratio"
+   },
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3600,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m17b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3600,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m18a",
+   "why": "Base + backup, ratio 0.8, midway, H2d (counts as \"other than H3\", unlike the air table).",
+   "origin": "independent-reading",
+   "readings": {
+    "halfway-between-two-columns": "higher-ratio"
+   },
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2d",
+    "P_syst_1": 4800,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m18b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2d",
+    "P_syst_1": 4800,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m19",
+   "why": "Base + backup, ratio 1.1: nearest column is 0.9, though \"base\" should stay under the need.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2a",
+    "P_syst_1": 6600,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m20",
+   "why": "Complement in cold weather, ratio exactly 0.5 (allowed); both take the variations of emitter 1.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3000,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m21",
+   "why": "Complement in cold weather, ratio 0.49: no value printed.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 2940,
+    "P_requise": 6000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-m22a",
+   "why": "Complement in cold weather, ratio 0.6, midway.",
+   "origin": "independent-reading",
+   "readings": {
+    "halfway-between-two-columns": "higher-ratio"
+   },
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1c",
+    "P_syst_1": 3600,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m22b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1c",
+    "P_syst_1": 3600,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.97,
+    "Rat_t_2": 0.03,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m23a",
+   "why": "Complement in cold weather, ratio 0.8, midway, H3.",
+   "origin": "independent-reading",
+   "readings": {
+    "halfway-between-two-columns": "higher-ratio"
+   },
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 4800,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m23b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 4800,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.98,
+    "Rat_t_2": 0.02,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m24a",
+   "why": "Two-pipe two-wire fan coil, ratio 0.7.",
+   "origin": "independent-reading",
+   "readings": {
+    "air-as-the-first-system": "always-the-convention"
+   },
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 4200,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   }
+  },
+  {
+   "id": "reader-m24b",
+   "why": "Same.",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 4200,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   }
+  },
+  {
+   "id": "reader-m25",
+   "why": "Alternating systems: each keeps its own variations; emitter 1 is the cold-weather one (figure 91).",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H2b",
+    "P_syst_1": 3000,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   }
+  },
+  {
+   "id": "reader-m26",
+   "why": "Alternating systems: each keeps its own variations; emitter 1 is the cold-weather one (figure 91).",
+   "origin": "independent-reading",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3000,
+    "P_requise": 6000
+   },
+   "expect": {
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   }
+  },
+  {
+   "id": "base-1800-W-of-2000-W-in-H1a",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.9,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "base-1400-W-of-2000-W-in-H1a",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "base-1000-W-of-2000-W-in-H1a",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1000,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "base-650-W-of-2000-W-in-H1a",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 650,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.325,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "base-1800-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.9,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "base-1400-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "base-1000-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1000,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "base-650-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 650,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.39,
+    "Rat_t_2": 0.61,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.325,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "cold-weather-1800-W-of-2000-W-in-H2b",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2b",
+    "P_syst_1": 1800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.9,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "cold-weather-1400-W-of-2000-W-in-H2b",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2b",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "cold-weather-1050-W-of-2000-W-in-H2b",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2b",
+    "P_syst_1": 1050,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.97,
+    "Rat_t_2": 0.03,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.525,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "cold-weather-1800-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.9,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "cold-weather-1400-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.98,
+    "Rat_t_2": 0.02,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "cold-weather-1050-W-of-2000-W-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1050,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.525,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "alternating",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "alternating-in-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "alternating-with-warm-air",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "alternating-with-little-power",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 0,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "zone-H2d-is-not-H3",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2d",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "warm-air-with-help-in-cold-weather",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "fan-coil-with-electric-coil",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "fan-coil-as-a-base",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "warm-air-below-half",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1a",
+    "P_syst_1": 800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.4,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "halfway-0.8",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1600,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.8,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "halfway-0.6",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1200,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.6,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "halfway-0.4",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 800,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.4,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "just-above-0.8",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1601,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.8005,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "just-above-0.6",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1201,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.6005,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "just-above-0.4",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 801,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.4005,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "halfway-0.6-in-cold-weather",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1200,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.6,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "more-power-than-needed",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 2600,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.3,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "lowest-base",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 600,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.3,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "lowest-with-help-in-cold-weather",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1000,
+    "P_requise": 2000
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.97,
+    "Rat_t_2": 0.03,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "refused-too-little-for-a-base",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 599,
+    "P_requise": 2000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-too-little-with-help-in-cold-weather",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 999,
+    "P_requise": 2000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": -1,
+    "P_requise": 2000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-need",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1400,
+    "P_requise": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1324,
+    "P_requise": 1815
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.98,
+    "Rat_t_2": 0.02,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.7294765840220385,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H2b",
+    "P_syst_1": 2197,
+    "P_requise": 3095
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7098546042003231,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H2d",
+    "P_syst_1": 1380,
+    "P_requise": 1891
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7297726070861977,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1493,
+    "P_requise": 2334
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.98,
+    "Rat_t_2": 0.02,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.6396743787489289,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 3080,
+    "P_requise": 5312
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5798192771084337,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3810,
+    "P_requise": 3888
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.9799382716049383,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 2501,
+    "P_requise": 4169
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5999040537299113,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 2324,
+    "P_requise": 2094
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.1098376313276026,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 5367,
+    "P_requise": 5834
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.9199520054850874,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H2b",
+    "P_syst_1": 1256,
+    "P_requise": 2618
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.479755538579068,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H2c",
+    "P_syst_1": 441,
+    "P_requise": 1225
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.36,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 1827,
+    "P_requise": 3515
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5197724039829303,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1802,
+    "P_requise": 1897
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.9499209277807064,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 6697,
+    "P_requise": 5875
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.1399148936170214,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 1223,
+    "P_requise": 1165
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.049785407725322,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1c",
+    "P_syst_1": 4017,
+    "P_requise": 5022
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7998805256869773,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 713,
+    "P_requise": 1399
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.509649749821301,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H2a",
+    "P_syst_1": 2728,
+    "P_requise": 2624
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.0396341463414633,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2a",
+    "P_syst_1": 1390,
+    "P_requise": 1276
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.0893416927899686,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 5091,
+    "P_requise": 4427
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.1499887056697538,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 4435,
+    "P_requise": 5158
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.8598293912369135,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2a",
+    "P_syst_1": 2750,
+    "P_requise": 3236
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.8498145859085291,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3293,
+    "P_requise": 4222
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.98,
+    "Rat_t_2": 0.02,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.779962103268593,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H2b",
+    "P_syst_1": 1886,
+    "P_requise": 3197
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5899280575539568,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H2a",
+    "P_syst_1": 1068,
+    "P_requise": 3340
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.3197604790419162,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 5752,
+    "P_requise": 5696
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.0098314606741574,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1a",
+    "P_syst_1": 2157,
+    "P_requise": 3371
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.6398694749332542,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1b",
+    "P_syst_1": 4457,
+    "P_requise": 3945
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.1297845373891002,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 2659,
+    "P_requise": 2582
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.0298218435321456,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 2249,
+    "P_requise": 4591
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.69,
+    "Rat_t_2": 0.31,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.489871487693313,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H2a",
+    "P_syst_1": 2000,
+    "P_requise": 3334
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5998800239952009,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 2336,
+    "P_requise": 5563
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.4199173108035233,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 5166,
+    "P_requise": 5741
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.8998432328862568,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H1b",
+    "P_syst_1": 4809,
+    "P_requise": 4412
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.0899818676337263,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 1860,
+    "P_requise": 3264
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5698529411764706,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 4898,
+    "P_requise": 5443
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.8998713944515891,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 2863,
+    "P_requise": 4545
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.6299229922992299,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 785,
+    "P_requise": 1455
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5395189003436426,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2a",
+    "P_syst_1": 1249,
+    "P_requise": 2232
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.97,
+    "Rat_t_2": 0.03,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5595878136200717,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H1a",
+    "P_syst_1": 3225,
+    "P_requise": 2932
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.099931787175989,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 2668,
+    "P_requise": 4681
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.59,
+    "Rat_t_2": 0.41,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5699636829737236,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H2c",
+    "P_syst_1": 3483,
+    "P_requise": 5711
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.75,
+    "Rat_t_2": 0.25,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.6098756785151462,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H2a",
+    "P_syst_1": 1122,
+    "P_requise": 1039
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.76,
+    "Rat_t_2": 0.24,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 1.0798845043310876,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2b",
+    "P_syst_1": 2528,
+    "P_requise": 3612
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.6998892580287929,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 467,
+    "P_requise": 1374
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.3398835516739447,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H2c",
+    "P_syst_1": 1554,
+    "P_requise": 2776
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.97,
+    "Rat_t_2": 0.03,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.5597982708933718,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H1a",
+    "P_syst_1": 518,
+    "P_requise": 1400
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.5,
+    "Rat_t_2": 0.5,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.37,
+    "colonne": "at-30",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "warm-air",
+    "zone_climatique": "H3",
+    "P_syst_1": 2983,
+    "P_requise": 2688
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 1.1097470238095237,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H1b",
+    "P_syst_1": 4046,
+    "P_requise": 5620
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.99,
+    "Rat_t_2": 0.01,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.7199288256227758,
+    "colonne": "at-70",
+    "colonne_froid": "at-70"
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "backup-for-cold-weather",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 3186,
+    "P_requise": 5794
+   },
+   "expect": {
+    "configuration": "backup-for-cold-weather",
+    "Rat_t_1": 0.95,
+    "Rat_t_2": 0.05,
+    "variations": "first"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.5498791853641698,
+    "colonne": "at-50",
+    "colonne_froid": "at-50"
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "base-and-backup",
+    "systeme_1": "other",
+    "zone_climatique": "H3",
+    "P_syst_1": 1122,
+    "P_requise": 1233
+   },
+   "expect": {
+    "configuration": "base-and-backup",
+    "Rat_t_1": 0.67,
+    "Rat_t_2": 0.33,
+    "variations": "second"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.9099756690997567,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "other",
+    "zone_climatique": "H2a",
+    "P_syst_1": 1407,
+    "P_requise": 1676
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.77,
+    "Rat_t_2": 0.23,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "other",
+    "rapport": 0.8394988066825776,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "fonctionnement": "alternating",
+    "systeme_1": "fan-coil-with-electric-coil",
+    "zone_climatique": "H3",
+    "P_syst_1": 2616,
+    "P_requise": 3008
+   },
+   "expect": {
+    "configuration": "alternating",
+    "Rat_t_1": 0.64,
+    "Rat_t_2": 0.36,
+    "variations": "own"
+   },
+   "intermediate": {
+    "zone": "H3",
+    "rapport": 0.8696808510638298,
+    "colonne": "at-90",
+    "colonne_froid": "at-90"
+   }
+  }
+ ]
+}

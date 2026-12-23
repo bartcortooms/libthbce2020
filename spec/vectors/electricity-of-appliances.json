@@ -1,0 +1,4749 @@
+{
+ "component": "electricity-of-appliances",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-b01-z1-hour-1",
+   "why": "one hour, one zone, two rooms",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     62.4,
+     7.8
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.6,
+     0.25
+    ],
+    "SREF_zn": 62.4,
+    "SREF_bat": 62.4
+   },
+   "expect": {
+    "W_cef_mobilier": 215.631
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     213.408,
+     2.223
+    ]
+   }
+  },
+  {
+   "id": "reader-b02-z1-hour-1",
+   "why": "one hour, annual ratio strictly between 0 and 1 (Table 12 allows it, p. 59 says 0 or 1)",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     62.4,
+     7.8
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     0.5,
+     0.75
+    ],
+    "t_s_ch": [
+     0.6,
+     0.25
+    ],
+    "SREF_zn": 62.4,
+    "SREF_bat": 62.4
+   },
+   "expect": {
+    "W_cef_mobilier": 108.37125
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     106.704,
+     1.66725
+    ]
+   }
+  },
+  {
+   "id": "reader-b03-z1-hour-1",
+   "why": "limits: ratios at 1 in one room and annual ratio 0 in the other",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     62.4,
+     7.8
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     0
+    ],
+    "t_s_ch": [
+     1,
+     1
+    ],
+    "SREF_zn": 62.4,
+    "SREF_bat": 62.4
+   },
+   "expect": {
+    "W_cef_mobilier": 355.68
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     355.68,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b04-z1-hour-1",
+   "why": "limits: a room with zero area and a room with zero gain beside an ordinary room",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     0,
+     14.2,
+     31.7
+    ],
+    "Q_max_proc": [
+     9.3,
+     0,
+     4.4
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.8,
+     0.8,
+     0.45
+    ],
+    "SREF_zn": 45.9,
+    "SREF_bat": 45.9
+   },
+   "expect": {
+    "W_cef_mobilier": 62.766
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     62.766
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z1-hour-1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.2,
+     0.1
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 84.0294
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     83.106,
+     0.9234
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z1-hour-2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.55,
+     0.1
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 229.4649
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     228.5415,
+     0.9234
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z1-hour-3",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     1,
+     0.4
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 419.2236
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     415.53,
+     3.6936
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z1-hour-4",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.35,
+     0
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 145.4355
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     145.4355,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6a-z1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed",
+    "area-of-the-year": "as-printed"
+   },
+   "given": {
+    "A_l": [
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.2,
+     0.1,
+     0.55,
+     0.1,
+     1,
+     0.4,
+     0.35,
+     0
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 878.1534
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     83.106,
+     0.9234,
+     228.5415,
+     0.9234,
+     415.53,
+     3.6936,
+     145.4355,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z2-hour-1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0,
+     0.3
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 9.99375
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     9.99375
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z2-hour-2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     1,
+     0.3
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 897.99375
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     888,
+     9.99375
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z2-hour-3",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0.85,
+     1
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 788.1125
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     754.8,
+     33.3125
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-z2-hour-4",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0.1,
+     0.05
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "W_cef_mobilier": 90.465625
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     88.8,
+     1.665625
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6a-z2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed",
+    "area-of-the-year": "as-printed"
+   },
+   "given": {
+    "A_l": [
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0,
+     0.3,
+     1,
+     0.3,
+     0.85,
+     1,
+     0.1,
+     0.05
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 1786.565625
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     9.99375,
+     888,
+     9.99375,
+     754.8,
+     33.3125,
+     88.8,
+     1.665625
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6b-z1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "area-of-the-year": "as-printed"
+   },
+   "given": {
+    "A_l": [
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.2,
+     0.1,
+     0.55,
+     0.1,
+     1,
+     0.4,
+     0.35,
+     0
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.8781534
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     83.106,
+     0.9234,
+     228.5415,
+     0.9234,
+     415.53,
+     3.6936,
+     145.4355,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6b-z2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "area-of-the-year": "as-printed"
+   },
+   "given": {
+    "A_l": [
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0,
+     0.3,
+     1,
+     0.3,
+     0.85,
+     1,
+     0.1,
+     0.05
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 1.786565625
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     9.99375,
+     888,
+     9.99375,
+     754.8,
+     33.3125,
+     88.8,
+     1.665625
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6c-z1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.2,
+     0.1,
+     0.55,
+     0.1,
+     1,
+     0.4,
+     0.35,
+     0
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.012046
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     83.106,
+     0.9234,
+     228.5415,
+     0.9234,
+     415.53,
+     3.6936,
+     145.4355,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6c-z2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0,
+     0.3,
+     1,
+     0.3,
+     0.85,
+     1,
+     0.1,
+     0.05
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.0235074424342105
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     9.99375,
+     888,
+     9.99375,
+     754.8,
+     33.3125,
+     88.8,
+     1.665625
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6d-z1",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "area-of-the-year": "building"
+   },
+   "given": {
+    "A_l": [
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1,
+     72.9,
+     8.1
+    ],
+    "Q_max_proc": [
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14,
+     5.7,
+     1.14
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.2,
+     0.1,
+     0.55,
+     0.1,
+     1,
+     0.4,
+     0.35,
+     0
+    ],
+    "SREF_zn": 72.9,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.00589760510409671
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     83.106,
+     0.9234,
+     228.5415,
+     0.9234,
+     415.53,
+     3.6936,
+     145.4355,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-b06-b6d-z2",
+   "why": "annual sum over a short list, two zones of a building, SREF different from the sum of the rooms in zone 1",
+   "origin": "independent-reading",
+   "readings": {
+    "area-of-the-year": "building"
+   },
+   "given": {
+    "A_l": [
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5,
+     55.5,
+     20.5
+    ],
+    "Q_max_proc": [
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25,
+     16,
+     3.25
+    ],
+    "t_a_ch": [
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5,
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0,
+     0.3,
+     1,
+     0.3,
+     0.85,
+     1,
+     0.1,
+     0.05
+    ],
+    "SREF_zn": 76,
+    "SREF_bat": 148.9
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.0119984259570181
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     9.99375,
+     888,
+     9.99375,
+     754.8,
+     33.3125,
+     88.8,
+     1.665625
+    ]
+   }
+  },
+  {
+   "id": "reader-b07-z1-hour-1",
+   "why": "annual sum, one zone alone in its building, SREF equal to the sum of the rooms: B6c, B6d and B7e coincide",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     33.6,
+     11.4
+    ],
+    "Q_max_proc": [
+     8.2,
+     2.5
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.7,
+     0.2
+    ],
+    "SREF_zn": 45,
+    "SREF_bat": 45
+   },
+   "expect": {
+    "W_cef_mobilier": 198.564
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     192.864,
+     5.7
+    ]
+   }
+  },
+  {
+   "id": "reader-b07-z1-hour-2",
+   "why": "annual sum, one zone alone in its building, SREF equal to the sum of the rooms: B6c, B6d and B7e coincide",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     33.6,
+     11.4
+    ],
+    "Q_max_proc": [
+     8.2,
+     2.5
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.15,
+     0.9
+    ],
+    "SREF_zn": 45,
+    "SREF_bat": 45
+   },
+   "expect": {
+    "W_cef_mobilier": 66.978
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     41.328,
+     25.65
+    ]
+   }
+  },
+  {
+   "id": "reader-b07-z1-hour-3",
+   "why": "annual sum, one zone alone in its building, SREF equal to the sum of the rooms: B6c, B6d and B7e coincide",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     33.6,
+     11.4
+    ],
+    "Q_max_proc": [
+     8.2,
+     2.5
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.5,
+     0.6
+    ],
+    "SREF_zn": 45,
+    "SREF_bat": 45
+   },
+   "expect": {
+    "W_cef_mobilier": 154.86
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     137.76,
+     17.1
+    ]
+   }
+  },
+  {
+   "id": "reader-b07-b6a-z1",
+   "why": "annual sum, one zone alone in its building, SREF equal to the sum of the rooms: B6c, B6d and B7e coincide",
+   "origin": "independent-reading",
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed",
+    "area-of-the-year": "as-printed"
+   },
+   "given": {
+    "A_l": [
+     33.6,
+     11.4,
+     33.6,
+     11.4,
+     33.6,
+     11.4
+    ],
+    "Q_max_proc": [
+     8.2,
+     2.5,
+     8.2,
+     2.5,
+     8.2,
+     2.5
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.7,
+     0.2,
+     0.15,
+     0.9,
+     0.5,
+     0.6
+    ],
+    "SREF_zn": 45,
+    "SREF_bat": 45
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 420.402
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     192.864,
+     5.7,
+     41.328,
+     25.65,
+     137.76,
+     17.1
+    ]
+   }
+  },
+  {
+   "id": "reader-b07-b6c-z1",
+   "why": "annual sum, one zone alone in its building, SREF equal to the sum of the rooms: B6c, B6d and B7e coincide",
+   "origin": "independent-reading",
+   "given": {
+    "A_l": [
+     33.6,
+     11.4,
+     33.6,
+     11.4,
+     33.6,
+     11.4
+    ],
+    "Q_max_proc": [
+     8.2,
+     2.5,
+     8.2,
+     2.5,
+     8.2,
+     2.5
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.7,
+     0.2,
+     0.15,
+     0.9,
+     0.5,
+     0.6
+    ],
+    "SREF_zn": 45,
+    "SREF_bat": 45
+   },
+   "expect": {
+    "C_ef_us_mob_annuel": 0.00934226666666667
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     192.864,
+     5.7,
+     41.328,
+     25.65,
+     137.76,
+     17.1
+    ]
+   }
+  },
+  {
+   "id": "one-room",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0.5
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 270,
+    "C_ef_us_mob_annuel": 0.0027
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     270
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "full-use",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 540,
+    "C_ef_us_mob_annuel": 0.0054
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     540
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "two-kinds-of-room",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     450,
+     50
+    ],
+    "Q_max_proc": [
+     12,
+     2
+    ],
+    "t_a_ch": [
+     0.5,
+     1
+    ],
+    "t_s_ch": [
+     0.8,
+     0.3
+    ],
+    "SREF_zn": 500,
+    "SREF_bat": 500
+   },
+   "expect": {
+    "W_cef_mobilier": 2190,
+    "C_ef_us_mob_annuel": 0.00438
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     2160,
+     30
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 500
+   }
+  },
+  {
+   "id": "three-hours-of-one-room",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90,
+     90,
+     90
+    ],
+    "Q_max_proc": [
+     6,
+     6,
+     6
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     0.5
+    ],
+    "t_s_ch": [
+     0.2,
+     1,
+     0.4
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 756,
+    "C_ef_us_mob_annuel": 0.00756
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     108,
+     540,
+     108
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "half-a-week",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     0.5
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 270,
+    "C_ef_us_mob_annuel": 0.0027
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     270
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "holidays",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     0
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "devices-off",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "room-without-devices",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     0
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "kind-of-room-that-the-zone-lacks",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     0,
+     90
+    ],
+    "Q_max_proc": [
+     6,
+     5
+    ],
+    "t_a_ch": [
+     1,
+     1
+    ],
+    "t_s_ch": [
+     1,
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "W_cef_mobilier": 450,
+    "C_ef_us_mob_annuel": 0.0045
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     450
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 100
+   }
+  },
+  {
+   "id": "zone-of-a-larger-building",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 80,
+    "SREF_bat": 300
+   },
+   "expect": {
+    "W_cef_mobilier": 540,
+    "C_ef_us_mob_annuel": 0.00675
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     540
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 80
+   }
+  },
+  {
+   "id": "reference-area-is-not-the-useful-area",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 80,
+    "SREF_bat": 80
+   },
+   "expect": {
+    "W_cef_mobilier": 540,
+    "C_ef_us_mob_annuel": 0.00675
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     540
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 80
+   }
+  },
+  {
+   "id": "refused-no-room",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [],
+    "Q_max_proc": [],
+    "t_a_ch": [],
+    "t_s_ch": [],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     -1
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     -0.1
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-factor-of-the-week-above-1",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1.1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-factor-of-the-hour-above-1",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1.1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-factor-of-the-week",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     -0.1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-factor-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     -0.1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-reference-area",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 0,
+    "SREF_bat": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-zone-larger-than-the-building",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     90
+    ],
+    "Q_max_proc": [
+     6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 100,
+    "SREF_bat": 99
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     741.4,
+     811.7,
+     341,
+     73.4
+    ],
+    "Q_max_proc": [
+     11.8,
+     26.4,
+     13.2,
+     11.8
+    ],
+    "t_a_ch": [
+     0.08,
+     0.04,
+     1,
+     0
+    ],
+    "t_s_ch": [
+     0.61,
+     1,
+     1,
+     0.67
+    ],
+    "SREF_zn": 1926,
+    "SREF_bat": 1926
+   },
+   "expect": {
+    "W_cef_mobilier": 5785.282976,
+    "C_ef_us_mob_annuel": 0.0030037813997923156
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     426.927776,
+     857.1552,
+     4501.2,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1926
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     438.2,
+     495,
+     381,
+     787.3,
+     314.1,
+     202.4
+    ],
+    "Q_max_proc": [
+     2.3,
+     23.6,
+     2.6,
+     18.1,
+     24.1,
+     8.6
+    ],
+    "t_a_ch": [
+     0.15,
+     0.17,
+     0.98,
+     0,
+     0.62,
+     0.62
+    ],
+    "t_s_ch": [
+     0,
+     0.5,
+     0,
+     0.71,
+     0.87,
+     0
+    ],
+    "SREF_zn": 8.1,
+    "SREF_bat": 8.1
+   },
+   "expect": {
+    "W_cef_mobilier": 5076.125514,
+    "C_ef_us_mob_annuel": 0.6266821622222222
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     992.97,
+     0,
+     0,
+     4083.155514,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 8.1
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     721.8
+    ],
+    "Q_max_proc": [
+     15.9
+    ],
+    "t_a_ch": [
+     0.59
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 1020.5,
+    "SREF_bat": 1020.5
+   },
+   "expect": {
+    "W_cef_mobilier": 6771.2058,
+    "C_ef_us_mob_annuel": 0.006635184517393434
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     6771.2058
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1020.5
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     171.6,
+     564.9,
+     133.8,
+     245.3,
+     626.1,
+     324.2
+    ],
+    "Q_max_proc": [
+     11.4,
+     12.2,
+     3.3,
+     7.6,
+     22.2,
+     11.8
+    ],
+    "t_a_ch": [
+     0.78,
+     0.26,
+     1,
+     0,
+     0.25,
+     0
+    ],
+    "t_s_ch": [
+     1,
+     0.74,
+     0,
+     0,
+     1,
+     0.08
+    ],
+    "SREF_zn": 2098.7,
+    "SREF_bat": 2098.7
+   },
+   "expect": {
+    "W_cef_mobilier": 6326.700672,
+    "C_ef_us_mob_annuel": 0.003014580774765331
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1525.8672,
+     1325.978472,
+     0,
+     0,
+     3474.855,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2098.7
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     357.5,
+     339.4,
+     43.4,
+     691.7,
+     216
+    ],
+    "Q_max_proc": [
+     16.5,
+     10,
+     19.1,
+     27,
+     19.6
+    ],
+    "t_a_ch": [
+     0,
+     0.89,
+     0.07,
+     0,
+     0.69
+    ],
+    "t_s_ch": [
+     0.96,
+     0.45,
+     0.3,
+     0.95,
+     0.64
+    ],
+    "SREF_zn": 35.2,
+    "SREF_bat": 584.2
+   },
+   "expect": {
+    "W_cef_mobilier": 3246.2625,
+    "C_ef_us_mob_annuel": 0.09222336647727272
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     1359.297,
+     17.40774,
+     0,
+     1869.55776
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 35.2
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     121.3,
+     547.5
+    ],
+    "Q_max_proc": [
+     11.5,
+     29.1
+    ],
+    "t_a_ch": [
+     0,
+     0.72
+    ],
+    "t_s_ch": [
+     0.34,
+     0
+    ],
+    "SREF_zn": 2233.4,
+    "SREF_bat": 4287.4
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2233.4
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     540.6,
+     619.7,
+     593.8,
+     744.9
+    ],
+    "Q_max_proc": [
+     16.3,
+     24.2,
+     17.5,
+     20.5
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     0,
+     0.15
+    ],
+    "t_s_ch": [
+     1,
+     0.74,
+     0.43,
+     0
+    ],
+    "SREF_zn": 1965.6,
+    "SREF_bat": 1965.6
+   },
+   "expect": {
+    "W_cef_mobilier": 19909.3676,
+    "C_ef_us_mob_annuel": 0.010128900895400895
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     8811.78,
+     11097.5876,
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1965.6
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     600.5
+    ],
+    "Q_max_proc": [
+     28.9
+    ],
+    "t_a_ch": [
+     0
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 473,
+    "SREF_bat": 603
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 473
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     35.5,
+     414.9
+    ],
+    "Q_max_proc": [
+     4,
+     0.7
+    ],
+    "t_a_ch": [
+     0.11,
+     1
+    ],
+    "t_s_ch": [
+     0.73,
+     0
+    ],
+    "SREF_zn": 2351.9,
+    "SREF_bat": 2351.9
+   },
+   "expect": {
+    "W_cef_mobilier": 11.4026,
+    "C_ef_us_mob_annuel": 4.84825035078022e-06
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     11.4026,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2351.9
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     822.3,
+     844.2,
+     825.3
+    ],
+    "Q_max_proc": [
+     4.7,
+     3.5,
+     11.8
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     0.53
+    ],
+    "t_s_ch": [
+     1,
+     1,
+     0
+    ],
+    "SREF_zn": 2988.5,
+    "SREF_bat": 2988.5
+   },
+   "expect": {
+    "W_cef_mobilier": 6819.51,
+    "C_ef_us_mob_annuel": 0.0022819173498410572
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     3864.81,
+     2954.7,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2988.5
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     339.8,
+     484.3,
+     674.2,
+     531,
+     612.5
+    ],
+    "Q_max_proc": [
+     27.2,
+     0.7,
+     8,
+     21.6,
+     25.4
+    ],
+    "t_a_ch": [
+     0.47,
+     0.46,
+     0.91,
+     1,
+     0.43
+    ],
+    "t_s_ch": [
+     1,
+     0.63,
+     0.88,
+     0,
+     1
+    ],
+    "SREF_zn": 1162.5,
+    "SREF_bat": 3598.5
+   },
+   "expect": {
+    "W_cef_mobilier": 15451.168178,
+    "C_ef_us_mob_annuel": 0.013291327464946236
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     4344.0032,
+     98.245098,
+     4319.19488,
+     0,
+     6689.725
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1162.5
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     399.2,
+     206.5
+    ],
+    "Q_max_proc": [
+     26.5,
+     25.8
+    ],
+    "t_a_ch": [
+     0.69,
+     0
+    ],
+    "t_s_ch": [
+     0.05,
+     0
+    ],
+    "SREF_zn": 2934.3,
+    "SREF_bat": 3965.3
+   },
+   "expect": {
+    "W_cef_mobilier": 364.9686,
+    "C_ef_us_mob_annuel": 0.00012438012473162254
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     364.9686,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2934.3
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     129.2,
+     837.9,
+     157.1,
+     260.2,
+     153.6
+    ],
+    "Q_max_proc": [
+     28.5,
+     8.1,
+     22.2,
+     2.8,
+     22.5
+    ],
+    "t_a_ch": [
+     0,
+     0.36,
+     0.64,
+     0.76,
+     0.55
+    ],
+    "t_s_ch": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "SREF_zn": 1037.4,
+    "SREF_bat": 1037.4
+   },
+   "expect": {
+    "W_cef_mobilier": 4132.8768,
+    "C_ef_us_mob_annuel": 0.00398387969924812
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     2232.0768,
+     0,
+     1900.8
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1037.4
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     416,
+     725.7
+    ],
+    "Q_max_proc": [
+     24.4,
+     14.3
+    ],
+    "t_a_ch": [
+     0.72,
+     1
+    ],
+    "t_s_ch": [
+     1,
+     1
+    ],
+    "SREF_zn": 22,
+    "SREF_bat": 22
+   },
+   "expect": {
+    "W_cef_mobilier": 17685.798,
+    "C_ef_us_mob_annuel": 0.8038999090909091
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     7308.288,
+     10377.51
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 22
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     422.7,
+     451.8,
+     713.2,
+     562.7,
+     215.2
+    ],
+    "Q_max_proc": [
+     16.7,
+     23.9,
+     1.6,
+     9.5,
+     26.9
+    ],
+    "t_a_ch": [
+     0.92,
+     0,
+     0,
+     0.55,
+     0.84
+    ],
+    "t_s_ch": [
+     0.15,
+     0,
+     0.56,
+     0.32,
+     0.34
+    ],
+    "SREF_zn": 2997.9,
+    "SREF_bat": 2997.9
+   },
+   "expect": {
+    "W_cef_mobilier": 3568.292948,
+    "C_ef_us_mob_annuel": 0.0011902641675839755
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     974.15442,
+     0,
+     0,
+     940.8344,
+     1653.304128
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2997.9
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     25.5,
+     505.5,
+     19.7,
+     207.1,
+     288.2
+    ],
+    "Q_max_proc": [
+     14.8,
+     15.4,
+     27.9,
+     19.7,
+     25.7
+    ],
+    "t_a_ch": [
+     1,
+     0.26,
+     1,
+     1,
+     0.55
+    ],
+    "t_s_ch": [
+     0,
+     1,
+     0.5,
+     0,
+     1
+    ],
+    "SREF_zn": 907.3,
+    "SREF_bat": 907.3
+   },
+   "expect": {
+    "W_cef_mobilier": 6372.544,
+    "C_ef_us_mob_annuel": 0.007023634960872919
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     2024.022,
+     274.815,
+     0,
+     4073.707
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 907.3
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     464.8
+    ],
+    "Q_max_proc": [
+     24.2
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 936.1,
+    "SREF_bat": 1533.1
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 936.1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     146.1,
+     504,
+     672.6
+    ],
+    "Q_max_proc": [
+     15.4,
+     9.6,
+     21.9
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     0.85
+    ],
+    "t_s_ch": [
+     0,
+     0.78,
+     0
+    ],
+    "SREF_zn": 1306.9,
+    "SREF_bat": 4277.9
+   },
+   "expect": {
+    "W_cef_mobilier": 3773.952,
+    "C_ef_us_mob_annuel": 0.0028877129084092126
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     3773.952,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1306.9
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     349.7
+    ],
+    "Q_max_proc": [
+     29.9
+    ],
+    "t_a_ch": [
+     0.56
+    ],
+    "t_s_ch": [
+     0.21
+    ],
+    "SREF_zn": 825.2,
+    "SREF_bat": 2010.2
+   },
+   "expect": {
+    "W_cef_mobilier": 1229.629128,
+    "C_ef_us_mob_annuel": 0.0014900983131362095
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1229.629128
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 825.2
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     406.2,
+     254.8
+    ],
+    "Q_max_proc": [
+     21.1,
+     19.9
+    ],
+    "t_a_ch": [
+     0.55,
+     0
+    ],
+    "t_s_ch": [
+     0.8,
+     0
+    ],
+    "SREF_zn": 297.6,
+    "SREF_bat": 297.6
+   },
+   "expect": {
+    "W_cef_mobilier": 3771.1608,
+    "C_ef_us_mob_annuel": 0.012671911290322581
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     3771.1608,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 297.6
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     520.5,
+     284.2,
+     875.4,
+     371.6
+    ],
+    "Q_max_proc": [
+     13.1,
+     17.7,
+     6,
+     20.7
+    ],
+    "t_a_ch": [
+     0.9,
+     1,
+     0,
+     0.39
+    ],
+    "t_s_ch": [
+     1,
+     1,
+     0,
+     0.03
+    ],
+    "SREF_zn": 1288.3,
+    "SREF_bat": 2868.3
+   },
+   "expect": {
+    "W_cef_mobilier": 11257.032804,
+    "C_ef_us_mob_annuel": 0.008737897076767833
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     6136.695,
+     5030.34,
+     0,
+     89.997804
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1288.3
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     110.8
+    ],
+    "Q_max_proc": [
+     5.3
+    ],
+    "t_a_ch": [
+     0.39
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 1195.1,
+    "SREF_bat": 1195.1
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1195.1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     310.7
+    ],
+    "Q_max_proc": [
+     22.6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 1060.5,
+    "SREF_bat": 3652.5
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1060.5
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     878.7,
+     705.1,
+     143.5,
+     764.5,
+     481.3,
+     377.7
+    ],
+    "Q_max_proc": [
+     22.1,
+     10.8,
+     12.6,
+     3.7,
+     10.4,
+     4.4
+    ],
+    "t_a_ch": [
+     0,
+     0,
+     0,
+     1,
+     0.59,
+     0.81
+    ],
+    "t_s_ch": [
+     0,
+     0,
+     0.06,
+     1,
+     1,
+     1
+    ],
+    "SREF_zn": 797.8,
+    "SREF_bat": 2224.8
+   },
+   "expect": {
+    "W_cef_mobilier": 7128.0296,
+    "C_ef_us_mob_annuel": 0.00893460716971672
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     0,
+     2828.65,
+     2953.2568,
+     1346.1228
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 797.8
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     226.1,
+     94.7,
+     223.1,
+     612,
+     523.5,
+     721.7
+    ],
+    "Q_max_proc": [
+     12.3,
+     18.7,
+     22.2,
+     8.4,
+     11.3,
+     7.7
+    ],
+    "t_a_ch": [
+     0.81,
+     0,
+     0,
+     0.43,
+     1,
+     0.94
+    ],
+    "t_s_ch": [
+     1,
+     0.38,
+     0.02,
+     1,
+     1,
+     0
+    ],
+    "SREF_zn": 153.5,
+    "SREF_bat": 1619.5
+   },
+   "expect": {
+    "W_cef_mobilier": 10378.7283,
+    "C_ef_us_mob_annuel": 0.0676138651465798
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     2252.6343,
+     0,
+     0,
+     2210.544,
+     5915.55,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 153.5
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     795.3,
+     596.7,
+     786.2,
+     368.8
+    ],
+    "Q_max_proc": [
+     22.8,
+     16.2,
+     12.6,
+     4.1
+    ],
+    "t_a_ch": [
+     0.53,
+     0,
+     0.14,
+     0.5
+    ],
+    "t_s_ch": [
+     0.09,
+     0.12,
+     1,
+     0.92
+    ],
+    "SREF_zn": 1231.4,
+    "SREF_bat": 1231.4
+   },
+   "expect": {
+    "W_cef_mobilier": 2947.350068,
+    "C_ef_us_mob_annuel": 0.002393495263927237
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     864.936468,
+     0,
+     1386.8568,
+     695.5568
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1231.4
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     805.4,
+     467.2,
+     77.9
+    ],
+    "Q_max_proc": [
+     20.4,
+     5.4,
+     24.6
+    ],
+    "t_a_ch": [
+     0.71,
+     0,
+     0.48
+    ],
+    "t_s_ch": [
+     0.67,
+     0,
+     1
+    ],
+    "SREF_zn": 2502,
+    "SREF_bat": 2502
+   },
+   "expect": {
+    "W_cef_mobilier": 8735.670312,
+    "C_ef_us_mob_annuel": 0.003491474944844125
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     7815.827112,
+     0,
+     919.8432
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2502
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     737.9,
+     359.2,
+     331.8,
+     646.3
+    ],
+    "Q_max_proc": [
+     23.4,
+     2.6,
+     1.5,
+     6.2
+    ],
+    "t_a_ch": [
+     1,
+     0.1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0.94,
+     0,
+     0.19,
+     0.5
+    ],
+    "SREF_zn": 832.6,
+    "SREF_bat": 832.6
+   },
+   "expect": {
+    "W_cef_mobilier": 18328.9414,
+    "C_ef_us_mob_annuel": 0.022014102089839057
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     16230.8484,
+     0,
+     94.563,
+     2003.53
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 832.6
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     195.1,
+     687.4,
+     830.7,
+     633,
+     754.7
+    ],
+    "Q_max_proc": [
+     19.7,
+     3.4,
+     18,
+     23.5,
+     2.1
+    ],
+    "t_a_ch": [
+     0.91,
+     0,
+     0,
+     0,
+     0.88
+    ],
+    "t_s_ch": [
+     0,
+     0,
+     0.82,
+     0,
+     0.88
+    ],
+    "SREF_zn": 1272.4,
+    "SREF_bat": 1272.4
+   },
+   "expect": {
+    "W_cef_mobilier": 1227.323328,
+    "C_ef_us_mob_annuel": 0.000964573505187048
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     0,
+     0,
+     1227.323328
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1272.4
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     795.4,
+     773.1,
+     113.7,
+     567.8,
+     868.5,
+     374.3
+    ],
+    "Q_max_proc": [
+     24.1,
+     28.9,
+     23.5,
+     11,
+     8.1,
+     11.7
+    ],
+    "t_a_ch": [
+     0.98,
+     1,
+     0.87,
+     0.29,
+     0.61,
+     0
+    ],
+    "t_s_ch": [
+     0.23,
+     0.28,
+     0.25,
+     0.06,
+     0.71,
+     0
+    ],
+    "SREF_zn": 1808.5,
+    "SREF_bat": 1808.5
+   },
+   "expect": {
+    "W_cef_mobilier": 14313.268936,
+    "C_ef_us_mob_annuel": 0.007914442320154825
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     4320.724156,
+     6255.9252,
+     581.149125,
+     108.67692,
+     3046.793535,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1808.5
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     613.5,
+     503.2,
+     329.3,
+     66.3,
+     648.8,
+     234.6
+    ],
+    "Q_max_proc": [
+     11.2,
+     1.6,
+     14.4,
+     27,
+     19.8,
+     8.6
+    ],
+    "t_a_ch": [
+     1,
+     1,
+     0.62,
+     0,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     0,
+     0,
+     0.42,
+     0.37,
+     0.39,
+     0
+    ],
+    "SREF_zn": 2072.2,
+    "SREF_bat": 3720.2
+   },
+   "expect": {
+    "W_cef_mobilier": 6244.829568,
+    "C_ef_us_mob_annuel": 0.003013622993919506
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     1234.795968,
+     0,
+     5010.0336,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2072.2
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     473.6,
+     813.4
+    ],
+    "Q_max_proc": [
+     1.4,
+     29.5
+    ],
+    "t_a_ch": [
+     1,
+     0.58
+    ],
+    "t_s_ch": [
+     0.96,
+     0.16
+    ],
+    "SREF_zn": 639.1,
+    "SREF_bat": 1902.1
+   },
+   "expect": {
+    "W_cef_mobilier": 2863.28224,
+    "C_ef_us_mob_annuel": 0.004480178751369113
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     636.5184,
+     2226.76384
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 639.1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     374.9,
+     664.3,
+     892.8
+    ],
+    "Q_max_proc": [
+     15,
+     3.6,
+     19
+    ],
+    "t_a_ch": [
+     0.28,
+     0,
+     0.32
+    ],
+    "t_s_ch": [
+     0.32,
+     0.44,
+     1
+    ],
+    "SREF_zn": 949.3,
+    "SREF_bat": 949.3
+   },
+   "expect": {
+    "W_cef_mobilier": 5932.0896,
+    "C_ef_us_mob_annuel": 0.006248909301590646
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     503.8656,
+     0,
+     5428.224
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 949.3
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     49.9
+    ],
+    "Q_max_proc": [
+     21.9
+    ],
+    "t_a_ch": [
+     0
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 38,
+    "SREF_bat": 1295
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 38
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     82.5,
+     281.6
+    ],
+    "Q_max_proc": [
+     8.5,
+     2.5
+    ],
+    "t_a_ch": [
+     0.79,
+     1
+    ],
+    "t_s_ch": [
+     0.89,
+     0.09
+    ],
+    "SREF_zn": 2258.2,
+    "SREF_bat": 2666.2
+   },
+   "expect": {
+    "W_cef_mobilier": 556.408875,
+    "C_ef_us_mob_annuel": 0.0002463948609512001
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     493.048875,
+     63.36
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2258.2
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     182.4,
+     232.1
+    ],
+    "Q_max_proc": [
+     10.8,
+     8.5
+    ],
+    "t_a_ch": [
+     0,
+     0
+    ],
+    "t_s_ch": [
+     0,
+     0.11
+    ],
+    "SREF_zn": 1334.7,
+    "SREF_bat": 2372.7
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1334.7
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     200.2,
+     257.8,
+     172.9,
+     199.1,
+     717.8
+    ],
+    "Q_max_proc": [
+     22.1,
+     8.1,
+     14.4,
+     7.5,
+     29.7
+    ],
+    "t_a_ch": [
+     0.89,
+     0.64,
+     1,
+     1,
+     0.42
+    ],
+    "t_s_ch": [
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "SREF_zn": 2540.2,
+    "SREF_bat": 2540.2
+   },
+   "expect": {
+    "W_cef_mobilier": 14228.0062,
+    "C_ef_us_mob_annuel": 0.005601136209747264
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     3937.7338,
+     1336.4352,
+     0,
+     0,
+     8953.8372
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2540.2
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     98,
+     668.8
+    ],
+    "Q_max_proc": [
+     6.2,
+     26
+    ],
+    "t_a_ch": [
+     0.05,
+     0.57
+    ],
+    "t_s_ch": [
+     0.28,
+     1
+    ],
+    "SREF_zn": 2968,
+    "SREF_bat": 4567
+   },
+   "expect": {
+    "W_cef_mobilier": 9920.1224,
+    "C_ef_us_mob_annuel": 0.003342359299191375
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     8.5064,
+     9911.616
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2968
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     281.6,
+     58.1,
+     112.1,
+     160,
+     194.5,
+     180.7
+    ],
+    "Q_max_proc": [
+     25,
+     23.4,
+     4.3,
+     3.4,
+     9.8,
+     11.1
+    ],
+    "t_a_ch": [
+     0,
+     1,
+     0.5,
+     0,
+     0.26,
+     0
+    ],
+    "t_s_ch": [
+     0,
+     0.53,
+     0.67,
+     0.74,
+     0.81,
+     0.01
+    ],
+    "SREF_zn": 1725.2,
+    "SREF_bat": 4372.2
+   },
+   "expect": {
+    "W_cef_mobilier": 1283.46091,
+    "C_ef_us_mob_annuel": 0.0007439490551820079
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     720.5562,
+     161.48005,
+     0,
+     401.42466,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1725.2
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     387.8
+    ],
+    "Q_max_proc": [
+     14.2
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0.64
+    ],
+    "SREF_zn": 2820.2,
+    "SREF_bat": 2820.2
+   },
+   "expect": {
+    "W_cef_mobilier": 3524.3264,
+    "C_ef_us_mob_annuel": 0.0012496725054960641
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     3524.3264
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2820.2
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     484.9
+    ],
+    "Q_max_proc": [
+     1.6
+    ],
+    "t_a_ch": [
+     1
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 922.7,
+    "SREF_bat": 2714.7
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 922.7
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     622.1,
+     140.8,
+     802
+    ],
+    "Q_max_proc": [
+     16.2,
+     11.3,
+     3.6
+    ],
+    "t_a_ch": [
+     0,
+     1,
+     0.17
+    ],
+    "t_s_ch": [
+     0,
+     0.4,
+     0.61
+    ],
+    "SREF_zn": 2930.7,
+    "SREF_bat": 4597.7
+   },
+   "expect": {
+    "W_cef_mobilier": 935.81864,
+    "C_ef_us_mob_annuel": 0.00031931574026683045
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     636.416,
+     299.40264
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2930.7
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     411
+    ],
+    "Q_max_proc": [
+     22.2
+    ],
+    "t_a_ch": [
+     0.56
+    ],
+    "t_s_ch": [
+     1
+    ],
+    "SREF_zn": 2001.1,
+    "SREF_bat": 2332.1
+   },
+   "expect": {
+    "W_cef_mobilier": 5109.552,
+    "C_ef_us_mob_annuel": 0.0025533716455949226
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     5109.552
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2001.1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     127.2,
+     732.3
+    ],
+    "Q_max_proc": [
+     21.1,
+     14.3
+    ],
+    "t_a_ch": [
+     0.45,
+     0.82
+    ],
+    "t_s_ch": [
+     1,
+     1
+    ],
+    "SREF_zn": 1386,
+    "SREF_bat": 1386
+   },
+   "expect": {
+    "W_cef_mobilier": 9794.7138,
+    "C_ef_us_mob_annuel": 0.007066893073593074
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1207.764,
+     8586.9498
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1386
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     254.7,
+     800.9,
+     212.4,
+     590.8
+    ],
+    "Q_max_proc": [
+     28.2,
+     8.4,
+     17.9,
+     21.3
+    ],
+    "t_a_ch": [
+     0.02,
+     1,
+     0,
+     0
+    ],
+    "t_s_ch": [
+     0,
+     0.09,
+     0.38,
+     0.28
+    ],
+    "SREF_zn": 1643.9,
+    "SREF_bat": 3124.9
+   },
+   "expect": {
+    "W_cef_mobilier": 605.4804,
+    "C_ef_us_mob_annuel": 0.00036831948415353734
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     605.4804,
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1643.9
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     115.1,
+     572.1,
+     550.4,
+     652.5,
+     680.3
+    ],
+    "Q_max_proc": [
+     22.2,
+     12.6,
+     21.8,
+     19.1,
+     19
+    ],
+    "t_a_ch": [
+     0.9,
+     0.31,
+     0.86,
+     0.89,
+     0.66
+    ],
+    "t_s_ch": [
+     0,
+     0.71,
+     1,
+     0.32,
+     0
+    ],
+    "SREF_zn": 2090.7,
+    "SREF_bat": 2252.7
+   },
+   "expect": {
+    "W_cef_mobilier": 15454.872446,
+    "C_ef_us_mob_annuel": 0.007392199955038982
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     1586.582046,
+     10318.8992,
+     3549.3912,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2090.7
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     421.3,
+     854.4
+    ],
+    "Q_max_proc": [
+     22,
+     21.9
+    ],
+    "t_a_ch": [
+     0.9,
+     1
+    ],
+    "t_s_ch": [
+     0.92,
+     1
+    ],
+    "SREF_zn": 2978.3,
+    "SREF_bat": 2978.3
+   },
+   "expect": {
+    "W_cef_mobilier": 26385.7608,
+    "C_ef_us_mob_annuel": 0.0088593361313501
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     7674.4008,
+     18711.36
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2978.3
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     689.1,
+     614.8
+    ],
+    "Q_max_proc": [
+     2.6,
+     20.6
+    ],
+    "t_a_ch": [
+     0.65,
+     0
+    ],
+    "t_s_ch": [
+     0.07,
+     0.41
+    ],
+    "SREF_zn": 2687.5,
+    "SREF_bat": 2687.5
+   },
+   "expect": {
+    "W_cef_mobilier": 81.52053,
+    "C_ef_us_mob_annuel": 3.033322046511628e-05
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     81.52053,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2687.5
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     450.6,
+     488,
+     242.3,
+     162.3,
+     8.8,
+     734.9
+    ],
+    "Q_max_proc": [
+     7.8,
+     7.6,
+     27,
+     25.4,
+     18.7,
+     17.3
+    ],
+    "t_a_ch": [
+     0.47,
+     0.22,
+     0.94,
+     0.19,
+     0.29,
+     0
+    ],
+    "t_s_ch": [
+     0.55,
+     0.49,
+     0,
+     0.7,
+     1,
+     0
+    ],
+    "SREF_zn": 636.9,
+    "SREF_bat": 3635.9
+   },
+   "expect": {
+    "W_cef_mobilier": 1904.35768,
+    "C_ef_us_mob_annuel": 0.0029900418904066574
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     908.54478,
+     399.80864,
+     0,
+     548.28186,
+     47.7224,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 636.9
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     422.8,
+     608.8,
+     400.8,
+     894.3
+    ],
+    "Q_max_proc": [
+     16.7,
+     18.5,
+     2.7,
+     7.2
+    ],
+    "t_a_ch": [
+     0,
+     0.37,
+     1,
+     0
+    ],
+    "t_s_ch": [
+     0,
+     0.48,
+     0,
+     0
+    ],
+    "SREF_zn": 2167.2,
+    "SREF_bat": 3048.2
+   },
+   "expect": {
+    "W_cef_mobilier": 2000.27328,
+    "C_ef_us_mob_annuel": 0.0009229758582502769
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     2000.27328,
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2167.2
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     3.9,
+     31
+    ],
+    "Q_max_proc": [
+     19.8,
+     25
+    ],
+    "t_a_ch": [
+     0,
+     0.07
+    ],
+    "t_s_ch": [
+     0.35,
+     0.28
+    ],
+    "SREF_zn": 2999.5,
+    "SREF_bat": 4549.5
+   },
+   "expect": {
+    "W_cef_mobilier": 15.19,
+    "C_ef_us_mob_annuel": 5.064177362893816e-06
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     15.19
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2999.5
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     226.7,
+     446.1,
+     351.7,
+     29.9,
+     763.1,
+     640.5
+    ],
+    "Q_max_proc": [
+     13.3,
+     20.2,
+     24.3,
+     13.1,
+     29.2,
+     24.2
+    ],
+    "t_a_ch": [
+     1,
+     0.79,
+     0.57,
+     0.36,
+     0,
+     1
+    ],
+    "t_s_ch": [
+     0.4,
+     0,
+     0.01,
+     0,
+     0,
+     1
+    ],
+    "SREF_zn": 2984.2,
+    "SREF_bat": 2984.2
+   },
+   "expect": {
+    "W_cef_mobilier": 16754.857967,
+    "C_ef_us_mob_annuel": 0.005614522474029891
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1206.044,
+     0,
+     48.713967,
+     0,
+     0,
+     15500.1
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2984.2
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     743.1
+    ],
+    "Q_max_proc": [
+     6.2
+    ],
+    "t_a_ch": [
+     0.42
+    ],
+    "t_s_ch": [
+     0
+    ],
+    "SREF_zn": 2852.6,
+    "SREF_bat": 4720.6
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2852.6
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     142.1,
+     430,
+     888.7,
+     190.2,
+     726.5,
+     402.2
+    ],
+    "Q_max_proc": [
+     14.5,
+     19.5,
+     21.5,
+     13.5,
+     25.8,
+     29.2
+    ],
+    "t_a_ch": [
+     0,
+     1,
+     1,
+     0,
+     0.87,
+     1
+    ],
+    "t_s_ch": [
+     0,
+     0.51,
+     1,
+     1,
+     0.55,
+     1
+    ],
+    "SREF_zn": 937.2,
+    "SREF_bat": 937.2
+   },
+   "expect": {
+    "W_cef_mobilier": 44096.50045,
+    "C_ef_us_mob_annuel": 0.047051323570209136
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     4276.35,
+     19107.05,
+     0,
+     8968.86045,
+     11744.24
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 937.2
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     799.5,
+     401.3,
+     819.4,
+     237.8
+    ],
+    "Q_max_proc": [
+     28,
+     16.2,
+     15.5,
+     18.7
+    ],
+    "t_a_ch": [
+     0,
+     0,
+     1,
+     0.65
+    ],
+    "t_s_ch": [
+     0.44,
+     0.44,
+     0.13,
+     0
+    ],
+    "SREF_zn": 2378.4,
+    "SREF_bat": 5053.4
+   },
+   "expect": {
+    "W_cef_mobilier": 1651.091,
+    "C_ef_us_mob_annuel": 0.0006942024049781365
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     1651.091,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2378.4
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     343.2,
+     332.1,
+     598.1
+    ],
+    "Q_max_proc": [
+     6.4,
+     13.4,
+     17.2
+    ],
+    "t_a_ch": [
+     1,
+     0,
+     1
+    ],
+    "t_s_ch": [
+     0.95,
+     0.72,
+     0
+    ],
+    "SREF_zn": 862.4,
+    "SREF_bat": 862.4
+   },
+   "expect": {
+    "W_cef_mobilier": 2086.656,
+    "C_ef_us_mob_annuel": 0.0024195918367346937
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     2086.656,
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 862.4
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     11.5,
+     425.6,
+     322.5,
+     408.2,
+     836.3,
+     470.7
+    ],
+    "Q_max_proc": [
+     14.2,
+     2.3,
+     25.9,
+     3,
+     14.2,
+     21
+    ],
+    "t_a_ch": [
+     1,
+     0.92,
+     1,
+     0,
+     0,
+     0
+    ],
+    "t_s_ch": [
+     0.6,
+     0,
+     0,
+     0.47,
+     0.98,
+     0.67
+    ],
+    "SREF_zn": 569.6,
+    "SREF_bat": 569.6
+   },
+   "expect": {
+    "W_cef_mobilier": 97.98,
+    "C_ef_us_mob_annuel": 0.00017201544943820226
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     97.98,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 569.6
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     127.2,
+     175.7
+    ],
+    "Q_max_proc": [
+     0.5,
+     26.6
+    ],
+    "t_a_ch": [
+     0.07,
+     0.79
+    ],
+    "t_s_ch": [
+     0.61,
+     0.68
+    ],
+    "SREF_zn": 1429.9,
+    "SREF_bat": 1614.9
+   },
+   "expect": {
+    "W_cef_mobilier": 2513.384384,
+    "C_ef_us_mob_annuel": 0.0017577343758304776
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     2.71572,
+     2510.668664
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1429.9
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     356.2,
+     260,
+     404.1,
+     750.9,
+     66.8,
+     379.2
+    ],
+    "Q_max_proc": [
+     6.9,
+     9.1,
+     16.2,
+     26.1,
+     29.9,
+     28.2
+    ],
+    "t_a_ch": [
+     0.97,
+     1,
+     0,
+     1,
+     0.1,
+     0
+    ],
+    "t_s_ch": [
+     0.79,
+     0.05,
+     1,
+     0,
+     0.51,
+     0
+    ],
+    "SREF_zn": 68.6,
+    "SREF_bat": 1882.6
+   },
+   "expect": {
+    "W_cef_mobilier": 2103.560134,
+    "C_ef_us_mob_annuel": 0.030664141895043732
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1883.396814,
+     118.3,
+     0,
+     0,
+     101.86332,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 68.6
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     347.3,
+     67.9,
+     711.6,
+     638.2,
+     511.9,
+     847.7
+    ],
+    "Q_max_proc": [
+     11.9,
+     22.8,
+     19.2,
+     10.7,
+     13.4,
+     4.2
+    ],
+    "t_a_ch": [
+     0.45,
+     0.36,
+     0.39,
+     0,
+     1,
+     0.08
+    ],
+    "t_s_ch": [
+     0.54,
+     1,
+     0,
+     1,
+     0,
+     0.03
+    ],
+    "SREF_zn": 1337.4,
+    "SREF_bat": 1337.4
+   },
+   "expect": {
+    "W_cef_mobilier": 1570.155426,
+    "C_ef_us_mob_annuel": 0.0011740357604306864
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1004.28741,
+     557.3232,
+     0,
+     0,
+     0,
+     8.544816
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1337.4
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     769.4,
+     618.5,
+     377.8,
+     241,
+     457.4
+    ],
+    "Q_max_proc": [
+     20.4,
+     11,
+     2.7,
+     26.8,
+     17.6
+    ],
+    "t_a_ch": [
+     0,
+     1,
+     0.23,
+     0.39,
+     0.25
+    ],
+    "t_s_ch": [
+     0.8,
+     0,
+     0.22,
+     0.17,
+     0.29
+    ],
+    "SREF_zn": 2256.4,
+    "SREF_bat": 2256.4
+   },
+   "expect": {
+    "W_cef_mobilier": 1063.475876,
+    "C_ef_us_mob_annuel": 0.0004713153146605212
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     51.615036,
+     428.21844,
+     583.6424
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2256.4
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     854.2,
+     243.9,
+     546.3,
+     677.6,
+     844.5
+    ],
+    "Q_max_proc": [
+     3.7,
+     0,
+     13.9,
+     15.4,
+     24
+    ],
+    "t_a_ch": [
+     0.47,
+     0,
+     0.6,
+     0.29,
+     0
+    ],
+    "t_s_ch": [
+     1,
+     0.59,
+     0.21,
+     0.53,
+     0.43
+    ],
+    "SREF_zn": 807.7,
+    "SREF_bat": 1705.7
+   },
+   "expect": {
+    "W_cef_mobilier": 4046.109268,
+    "C_ef_us_mob_annuel": 0.00500942090875325
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1485.4538,
+     0,
+     956.78982,
+     1603.865648,
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 807.7
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     536.4,
+     830.7,
+     91.9,
+     330.6,
+     598.2
+    ],
+    "Q_max_proc": [
+     19.4,
+     21.1,
+     30,
+     22.5,
+     29
+    ],
+    "t_a_ch": [
+     0.43,
+     0.38,
+     0.7,
+     0.2,
+     0.09
+    ],
+    "t_s_ch": [
+     0,
+     0.41,
+     0.67,
+     0.35,
+     0.17
+    ],
+    "SREF_zn": 192.8,
+    "SREF_bat": 192.8
+   },
+   "expect": {
+    "W_cef_mobilier": 4809.975906,
+    "C_ef_us_mob_annuel": 0.02494800781120332
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     2730.826566,
+     1293.033,
+     520.695,
+     265.42134
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 192.8
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     644.2,
+     533.8,
+     624.4,
+     490.8
+    ],
+    "Q_max_proc": [
+     24.6,
+     8,
+     27.7,
+     1.7
+    ],
+    "t_a_ch": [
+     1,
+     0,
+     0.47,
+     0.85
+    ],
+    "t_s_ch": [
+     1,
+     0.61,
+     1,
+     0.8
+    ],
+    "SREF_zn": 1378.9,
+    "SREF_bat": 2446.9
+   },
+   "expect": {
+    "W_cef_mobilier": 24543.7484,
+    "C_ef_us_mob_annuel": 0.017799512945101167
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     15847.32,
+     0,
+     8129.0636,
+     567.3648
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1378.9
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     728.4,
+     825.2,
+     811.2
+    ],
+    "Q_max_proc": [
+     24.3,
+     11.3,
+     1.3
+    ],
+    "t_a_ch": [
+     1,
+     0.38,
+     1
+    ],
+    "t_s_ch": [
+     0,
+     0,
+     0.15
+    ],
+    "SREF_zn": 742,
+    "SREF_bat": 1105
+   },
+   "expect": {
+    "W_cef_mobilier": 158.184,
+    "C_ef_us_mob_annuel": 0.00021318598382749325
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     158.184
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 742
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     514
+    ],
+    "Q_max_proc": [
+     18.9
+    ],
+    "t_a_ch": [
+     0
+    ],
+    "t_s_ch": [
+     0.1
+    ],
+    "SREF_zn": 2826,
+    "SREF_bat": 2826
+   },
+   "expect": {
+    "W_cef_mobilier": 0,
+    "C_ef_us_mob_annuel": 0
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2826
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     653.1,
+     769,
+     64.2
+    ],
+    "Q_max_proc": [
+     4.4,
+     20.6,
+     15.1
+    ],
+    "t_a_ch": [
+     0,
+     0.17,
+     0.85
+    ],
+    "t_s_ch": [
+     0.23,
+     0,
+     0.16
+    ],
+    "SREF_zn": 933.1,
+    "SREF_bat": 3110.1
+   },
+   "expect": {
+    "W_cef_mobilier": 131.84112,
+    "C_ef_us_mob_annuel": 0.0001412936662737113
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     0,
+     0,
+     131.84112
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 933.1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     60.6,
+     335.9,
+     487.9,
+     320.5
+    ],
+    "Q_max_proc": [
+     24.3,
+     21.8,
+     26.5,
+     25.6
+    ],
+    "t_a_ch": [
+     0.73,
+     0.1,
+     1,
+     1
+    ],
+    "t_s_ch": [
+     1,
+     0.61,
+     0,
+     1
+    ],
+    "SREF_zn": 2520.6,
+    "SREF_bat": 2559.6
+   },
+   "expect": {
+    "W_cef_mobilier": 9726.46322,
+    "C_ef_us_mob_annuel": 0.0038587888677299054
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     1074.9834,
+     446.67982,
+     0,
+     8204.8
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2520.6
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     250.6,
+     418.9,
+     307.1
+    ],
+    "Q_max_proc": [
+     14.3,
+     22.9,
+     5
+    ],
+    "t_a_ch": [
+     0.13,
+     1,
+     0.85
+    ],
+    "t_s_ch": [
+     0.03,
+     0.79,
+     0.86
+    ],
+    "SREF_zn": 1049.8,
+    "SREF_bat": 1821.8
+   },
+   "expect": {
+    "W_cef_mobilier": 8714.746362,
+    "C_ef_us_mob_annuel": 0.008301339647551914
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     13.975962,
+     7578.3199,
+     1122.4505
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 1049.8
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "A_l": [
+     524.9,
+     875,
+     853.6,
+     133.1
+    ],
+    "Q_max_proc": [
+     19.4,
+     15.3,
+     22.2,
+     28.5
+    ],
+    "t_a_ch": [
+     1,
+     0,
+     0.16,
+     0.98
+    ],
+    "t_s_ch": [
+     1,
+     0,
+     0,
+     0.32
+    ],
+    "SREF_zn": 2025,
+    "SREF_bat": 2651
+   },
+   "expect": {
+    "W_cef_mobilier": 11372.65456,
+    "C_ef_us_mob_annuel": 0.005616125708641975
+   },
+   "intermediate": {
+    "C_ef_us_mob_loc": [
+     10183.06,
+     0,
+     0,
+     1189.59456
+    ],
+    "Wh_par_unite": 1000,
+    "surface_annuel": 2025
+   }
+  }
+ ]
+}

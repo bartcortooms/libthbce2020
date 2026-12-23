@@ -1,6 +1,6 @@
 id: air-around-the-generation
 title: Temperature of the air around the heaters and tanks
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,6 +17,7 @@ how_to_use: >
   Run it once per generation and per hour. A generation is a set of heaters that work together for one or more services (p. 653). theta_amb goes to tank-losses: Table 281 (p. 1087) says that the temperature around a tank is found at the level of the
   generation. Page 670 itself speaks only of heaters that burn fuel. An electric heater without a tank does not need it.
   A tank and its heaters stand where their generation stands (p. 1156).
+  For solar collectors shared by the tanks of several homes, sheet 9.16 prints other formulas. See the reading shared-solar-loop.
 
 constants:
   theta_amb_ch: { unit: degC, value: '20', table: '110', page: 663, meaning: 'indoor temperature by convention in the heating season. The table says “when a heater is asked for heating”, which could mean single hours. The cases on p. 670 use the season' }
@@ -87,6 +88,34 @@ readings:
     chosen: one
     because: Table 110 describes b_therm only for an unheated space, and p. 670 uses it for every place outside the heated volume. With 1 the formula gives the outdoor temperature, which is the air around it. The input decides, so no formula changes.
     in_2012: The same description (p. 633), and b_therm is used in the same way (p. 649).
+    status: No official answer known.
+  shared-solar-loop:
+    kind: contradiction
+    question: Which temperature surrounds the tanks, the pipes and the backup heaters if several homes share solar collectors?
+    where: Eq. 1978, p. 1178 (sheet 9.16), against p. 670
+    options:
+      as-any-generation:
+        says: That of p. 670, as for any other generation.
+      as-printed-in-9-16:
+        says: Outside the heated volume, that of the outdoor air. Inside it, a mixture of the outdoor air and 20 °C, by b_therm.
+        sets:
+          theta_amb_vc: theta_amb_ch
+          theta_amb: "theta_ext if position == 'outside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_ch"
+      as-in-2012:
+        says: Outside the heated volume, that of the outdoor air. Inside it, 20 °C all year.
+        sets:
+          theta_amb_vc: theta_amb_ch
+          theta_amb: "theta_amb_vc if position == 'inside' else theta_ext"
+      formula-on-the-other-line:
+        says: The formula with b_therm belongs outside the heated volume. Inside it, 20 °C all year.
+        sets:
+          theta_amb_vc: theta_amb_ch
+          theta_amb: "theta_amb_vc if position == 'inside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_ch"
+    chosen: as-any-generation
+    because: >
+      Eq. 1978 cannot be followed inside the heated volume. The sentence above it says that the temperature is constant there, but the formula follows the outdoor air. And b_therm describes the space around a generation outside the heated volume (Table 110, p. 656). So the formula seems to stand on the wrong line. On the other line it gives what p. 670 gives in the heating season.
+      Against the choice, sheet 9.16 is the special sheet for this installation. It names only 20 °C, and calls the temperature inside constant, while p. 670 gives 23 °C outside the heating season. The line for outside can be followed as it is. The reading counts only for shared collectors. For every other generation only p. 670 applies.
+    in_2012: Eq. 1621, p. 1074, prints the outdoor temperature outside the heated volume and 20 °C inside it, under the same sentence. The formula with b_therm is new in 2020.
     status: No official answer known.
 
 domain:

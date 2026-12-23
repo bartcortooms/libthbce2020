@@ -1,6 +1,6 @@
 {
  "component": "air-around-the-generation",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -122,6 +122,114 @@
    },
    "expect": {
     "theta_amb": 13.97
+   }
+  },
+  {
+   "id": "reader-int-ordinary-hour-1",
+   "why": "backup in the tank, some sun, some draw",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "inside",
+    "b_therm": 0.3,
+    "theta_ext": 7
+   },
+   "expect": {
+    "theta_amb": 16.1
+   },
+   "readings": {
+    "shared-solar-loop": "as-printed-in-9-16"
+   }
+  },
+  {
+   "id": "reader-int-ordinary--amb=swapped-hour-1",
+   "why": "backup in the tank, some sun, some draw",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "inside",
+    "b_therm": 0.3,
+    "theta_ext": 7
+   },
+   "expect": {
+    "theta_amb": 20
+   },
+   "readings": {
+    "shared-solar-loop": "formula-on-the-other-line"
+   }
+  },
+  {
+   "id": "reader-int-outside-volume-hour-1",
+   "why": "outside the heated volume: ambient = outdoor or b formula; Is_sto_vc=0",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "outside",
+    "b_therm": 0.3,
+    "theta_ext": 7
+   },
+   "expect": {
+    "theta_amb": 7
+   },
+   "readings": {
+    "shared-solar-loop": "as-printed-in-9-16"
+   }
+  },
+  {
+   "id": "reader-int-outside-volume--amb=swapped-hour-1",
+   "why": "outside the heated volume: ambient = outdoor or b formula; Is_sto_vc=0",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "outside",
+    "b_therm": 0.3,
+    "theta_ext": 7
+   },
+   "expect": {
+    "theta_amb": 16.1
+   },
+   "readings": {
+    "shared-solar-loop": "formula-on-the-other-line"
+   }
+  },
+  {
+   "id": "reader-int-two-sets-heating-hour-1",
+   "why": "two sets of tanks, two groups, backup heaters that also heat the rooms",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "inside",
+    "b_therm": 0.3,
+    "theta_ext": 2
+   },
+   "expect": {
+    "theta_amb": 14.6
+   },
+   "readings": {
+    "shared-solar-loop": "as-printed-in-9-16"
+   }
+  },
+  {
+   "id": "reader-sep-heating-after-water-hour-1",
+   "why": "separate mixed heater: hot water first, heating with the rest of its power",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "position": "inside",
+    "b_therm": 0.3,
+    "theta_ext": -3
+   },
+   "expect": {
+    "theta_amb": 13.1
+   },
+   "readings": {
+    "shared-solar-loop": "as-printed-in-9-16"
    }
   },
   {

@@ -1,0 +1,330 @@
+id: car-park-fans
+title: Electricity of the fans of a car park in one hour, and the share of each zone
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 10.3, Eqs. 2326 to 2346
+  sheet: 10.3 C_VEN_Calcul des consommations de ventilation des parcs de stationnement fermés
+summary: >
+  A closed car park needs fans to remove exhaust gas. For offices and shops this component estimates how many cars move in this hour, how much carbon monoxide they give off,
+  how much air keeps it below a limit, and the power of the fans for that air. For homes the fans have a fixed power for each parking space, all day or by the number of cars that move in the hour.
+how_to_use: >
+  Run it once per hour for each car park, and give W_cef_vent_park, added over the car parks of the building, to energy-use-of-a-zone-or-building.
+  A car park that serves homes, offices and shops counts as one car park for each of these uses (p. 1323). Give each space to its use. If that is not known, share the spaces by reference area.
+  Npl counts each space for a car as 1, each space for a motorcycle as 0.33 and each space for a bicycle as 0, and is rounded up (p. 1323). See the reading rounding-up. Round before you give Npl: the component does not. See also less-than-one-space. After sharing it over uses it need not be whole.
+  The defaults of Eq. 2326 come as a set. If only some of the numbers are known, no rule says what to do. Figure 211 (p. 1332) asks for them in two groups: Pvent600 for homes, the four others for the rest.
+  An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318).
+  Give Typeusage to car-park-light.
+  Table 320 lists the total of the year too, Event (Eq. 2346): add Pvent over all hours.
+  Th-BCE 2012 has no sheet on this: a search of its text for car parks finds only their light, in two lists of lighting that it leaves out (pp. 19 and 480 of its PDF). So no reading here has an in_2012.
+
+indexes:
+  zone: 'one zone of the buildings that share the car park, printed z'
+
+constants:
+  Effvent: { unit: '1', value: '0.5', table: '320', page: 1322, meaning: 'how well the air reaches the places where the gas is. A half means that twice the air is needed. See the reading mean-or-maximum' }
+  CCOlim: { unit: '1', value: '0.00005', table: '320', page: 1322, meaning: 'highest share of carbon monoxide in the air: 50 parts in a million' }
+  ProdCOveh: { unit: m**3/h, value: '0.35', table: '320', page: 1322, meaning: carbon monoxide from one running engine }
+  Rutil: { unit: '1', value: '1', table: '320', page: 1322, meaning: share of the spaces that is used }
+  Dfix: { unit: h, value: '0.01', table: '320', page: 1322, meaning: time that an engine runs while the car stands still }
+  Vmoy: { unit: m/h, value: '10000', table: '320', page: 1322, meaning: speed of a car in the car park }
+  Rl: { unit: '1', value: '2', table: '320', page: 1322, meaning: length of a floor divided by its width }
+  Spl: { unit: m**2, value: '12', table: '320', page: 1322, meaning: area of one space }
+  d_vent2: { unit: m**3/h, value: '900', eq: '2326', page: 1324, meaning: default air for each space at the second speed. The names of the five are ours }
+  d_vent1: { unit: m**3/h, value: '450', eq: '2326', page: 1324, meaning: the same at the first speed }
+  p_vent2: { unit: W, value: '40', eq: '2326', page: 1324, meaning: default power for each space at the second speed }
+  p_vent1: { unit: W, value: '5', eq: '2326', page: 1324, meaning: the same at the first speed }
+  p_vent600: { unit: W, value: '40', eq: '2326', page: 1324, meaning: 'the same in homes, for 600 m³/h' }
+  D_min: { unit: m**3/h, value: '1', table: '320', page: 1321, meaning: smallest flow of the fans }
+  P_min: { unit: W, value: '1', table: '320', page: 1321, meaning: smallest power of the fans }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+tables:
+  T_typeusage:
+    unit: '1'
+    by: [Usage_number]
+    table: 'without a number, in §10.3.1'
+    page: 1319 and 1320
+    meaning: 'kind of car park for each use of a zone: 0 offices, 1 shops, 2 homes'
+    values: { '1': '2', '2': '2', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '2', '9': '2', '10': '2', '11': '2', '12': '0', '13': '1', '14': '0', '15': '1', '16': '1', '17': '1', '18': '0', '19': '0', '20': '1', '21': '1', '22': '1', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '1' }
+  T321:
+    unit: '1'
+    by: [Typeusage, h_jour]
+    table: '321'
+    page: 1324
+    meaning: 'cars that come or go in the hour, for each space. The hour is counted by its end in legal time. The table starts at 8. The line above it gives 0 before that'
+    values:
+      '0': { '1': '0', '2': '0', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0', '9': '0.308', '10': '0.308', '11': '0.308', '12': '0.154', '13': '0', '14': '0.154', '15': '0.154', '16': '0', '17': '0.308', '18': '0.308', '19': '0', '20': '0', '21': '0', '22': '0', '23': '0', '24': '0' }
+      '1': { '1': '0', '2': '0', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0.278', '9': '0.556', '10': '0.556', '11': '0.556', '12': '0.556', '13': '0.556', '14': '0.556', '15': '0.556', '16': '0.556', '17': '0.556', '18': '0.556', '19': '0.556', '20': '0.556', '21': '0.278', '22': '0.278', '23': '0', '24': '0' }
+      '2': { '1': '0', '2': '0', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0.19', '9': '0.19', '10': '0.19', '11': '0.095', '12': '0.095', '13': '0.095', '14': '0.095', '15': '0.095', '16': '0.095', '17': '0.19', '18': '0.19', '19': '0.19', '20': '0.095', '21': '0.095', '22': '0.095', '23': '0', '24': '0' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zones that this car park serves, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 17 shops' }
+  Type: { unit: choice, one_of: [int, ext], meaning: 'int for a closed car park, ext for an open one' }
+  Vent: { unit: choice, one_of: ['yes', 'no'], meaning: whether it has fans }
+  IsParamVentilationDefaut: { unit: '1', meaning: '1 if the flows and powers of the fans are not known and take their default, otherwise 0. See the reading default-flag' }
+  Dvent1_saisi: { unit: m**3/h, meaning: 'air of all fans at the first speed. Not used in homes or with the default. The names of the five are ours: the page has no _saisi' }
+  Dvent2_saisi: { unit: m**3/h, meaning: the same at the second speed }
+  Pvent1_saisi: { unit: W, meaning: electric power of all fans at the first speed }
+  Pvent2_saisi: { unit: W, meaning: the same at the second speed }
+  Pvent600_saisi: { unit: W, meaning: 'power of the fans for each space when they move 600 m³/h for it. Used in homes only. The page has W for each space' }
+  Reg: { unit: '1', meaning: '1 if the fans of a car park for homes follow the traffic, 0 if they always run. See the reading time-for-each-movement' }
+  Net: { unit: '1', meaning: number of floors of the car park }
+  Npl: { unit: '1', meaning: number of parking spaces. It need not be whole (p. 1323) }
+  NbjO: { unit: '1', meaning: '1 on a day on which the car park is open, otherwise 0. Page 1331 gives 1 for every day and every use' }
+  h_jour: { unit: '1', from: legal-time, meaning: 'number of the hour in legal time, 1 to 24. It is the time at which the hour ends, with 24 for midnight' }
+  SREF_z: { unit: m**2, per: zone, meaning: 'reference area of the zone: SREF_gr of monthly-needs-of-a-group, added over its groups. Printed S_RT. See the readings which-area and which-zones' }
+
+equations:
+  Typeusage: { unit: '1', basis: 'The table on pp. 1319 and 1320', is: 'T_typeusage[Usage_number]', meaning: 'kind of car park: 0 offices, 1 shops, 2 homes' }
+  par_defaut: { unit: '1', table: '320', basis: 'Table 320, p. 1321: 1 means yes. The name is ours', is: 1 if IsParamVentilationDefaut == 1 else 0, meaning: 1 if the default applies }
+  Dvent1: { unit: m**3/h, eq: '2326', page: 1324, is: d_vent1 * Npl if par_defaut == 1 else Dvent1_saisi, meaning: air at the first speed }
+  Dvent2: { unit: m**3/h, eq: '2326', page: 1324, is: d_vent2 * Npl if par_defaut == 1 else Dvent2_saisi, meaning: air at the second speed }
+  Pvent1: { unit: W, eq: '2326', page: 1324, is: p_vent1 * Npl if par_defaut == 1 else Pvent1_saisi, meaning: power at the first speed }
+  Pvent2: { unit: W, eq: '2326', page: 1324, is: p_vent2 * Npl if par_defaut == 1 else Pvent2_saisi, meaning: power at the second speed }
+  Pvent600: { unit: W, eq: '2326', page: 1324, is: p_vent600 if par_defaut == 1 else Pvent600_saisi, meaning: power for each space in homes }
+
+  Larg: { unit: m, eq: '2327', page: 1324, is: (Spl * Npl / Net / Rl) ** (1/2), meaning: width of one floor }
+  Long: { unit: m, eq: '2328', page: 1324, is: Rl * Larg, meaning: length of one floor }
+  Peri: { unit: m, eq: '2329', page: 1324, is: 2 * Long + 2 * Larg, meaning: way round one floor }
+  Lmoytraj: { unit: m, eq: '2330', page: 1324, is: Peri * (Net / 4 + 1 / 4), meaning: 'way that a car drives on average to come or to go. The page does not derive it. With one floor it is half the way round' }
+  Dtraj: { unit: h, eq: '2331', page: 1324, is: Lmoytraj / Vmoy, meaning: time that this takes }
+  Dmvmt: { unit: h, eq: '2332', page: 1324, is: Dfix + Dtraj, meaning: time that the engine runs for one movement. The equation prints Dmvmvt }
+  heure: { unit: '1', basis: 'The text above Table 321, p. 1324, numbers the hours by their end. The name is ours', is: h_jour, meaning: column of the table. See the reading start-or-end-of-the-hour }
+  Rmvtpl: { unit: '1', table: '321', basis: 'Table 321, p. 1324, and the line above it', is: 'T321[Typeusage, heure]', meaning: cars that come or go in this hour for each space. See the reading eighth-hour }
+
+  Nveh: { unit: 1/h, eq: '2335', page: 1325, is: Npl * Rutil * Rmvtpl / one_hour, meaning: 'cars that come or go in an hour. The page leaves out the hour' }
+  ProdCO: { unit: m**3/h, eq: '2336', page: 1325, is: ProdCOveh * Nveh * Dmvmt, meaning: carbon monoxide that they give off }
+  Dreq: { unit: m**3/h, eq: '2337, 2338', page: 1325, is: ProdCO / (CCOlim * Effvent) if NbjO == 1 else 0 * ProdCO, meaning: air that keeps it below the limit }
+  Pvent_2: { unit: W, eq: '2342', page: 1325, is: Dreq * Pvent2 / Dvent2, meaning: 'power at the second speed for the part of the hour that gives this air. The name is ours. A mix of both speeds would use less between the two flows, and the page has none. See the reading more-air-than-the-fans-give' }
+  Pvent_autres: { unit: W, eq: '2339 to 2342', page: 1325, is: 0 * Pvent_2 if Dreq == 0 * Dreq else (Dreq * Pvent1 / Dvent1 if Dvent1 > Dreq else Pvent_2), meaning: 'power of the fans for offices and shops. At exactly the flow of the first speed the second is used. The name is ours' }
+  Pvent_habitat: { unit: W, eq: '2343, 2344, 2345', page: 1326, is: (Pvent600 * Npl * Rutil * Rmvtpl if NbjO == 1 else 0 * Pvent600) if Reg == 1 else Pvent600 * Npl * Rutil, meaning: 'power of the fans for homes. The name is ours. See the reading closed-days-in-homes' }
+  Pvent: { unit: W, eq: '2333, 2334, 2339 to 2345', page: '1324, 1325, 1326', is: "0 * Pvent_2 if Type == 'ext' or Vent == 'no' else (Pvent_habitat if Typeusage == 2 else Pvent_autres)", meaning: mean power of the fans in this hour }
+  SREF_total: { unit: m**2, basis: 'The same sentence as the next. The name is ours', is: 'sum_over(zone, SREF_z)', meaning: area of all these zones }
+  W_cef_vent_park: { unit: Wh, per: zone, basis: 'The sentence in §10.3.3.8, p. 1326: shared by floor area. The sheet adds the light to it under the name Cef_park, Table 337 (p. 1386) keeps them apart', is: Pvent * SREF_z / SREF_total * one_hour, meaning: electricity of the fans in this hour for the zone }
+
+outputs: [Typeusage, Rmvtpl, Pvent, W_cef_vent_park]
+
+readings:
+  start-or-end-of-the-hour:
+    kind: contradiction
+    question: Is an hour of Table 321 named after its start or after its end?
+    where: Table 321 and the text above it, p. 1324, with p. 1331
+    options:
+      end:
+        says: After its end. Column 9 is the hour from 8 to 9.
+      start:
+        says: After its start. Column 9 is the hour from 9 to 10, and column 24 the one from midnight to 1.
+        sets:
+          heure: 24 if h_jour == 1 else h_jour - 1
+    chosen: end
+    because: >
+      The text above the table says that its number is that of the end of the hour. The columns for shops, 8 to 22, are then the hours from 7 to 22 h, which are their opening hours on p. 1331.
+      Two things speak for the start. The same text says that nothing moves from 0 to 8 h, which fits only if column 8 begins at 8. And the columns for offices, 9 to 18, are then their opening hours, 9 to 19 h. The total of a day is the same either way.
+    status: No official answer known.
+  rounding-up:
+    kind: gap
+    question: What is rounded up when there are spaces for motorcycles?
+    where: Page 1323
+    options:
+      motorcycles:
+        says: Only the number that the motorcycles give. Then add the spaces for cars.
+      total:
+        says: The sum of all spaces.
+    chosen: motorcycles
+    because: >
+      The rule stands in the line on motorcycles, before the line on other spaces. It makes no difference while the spaces for cars are whole. They need not be after sharing them over several uses, and the page does not say whether to round before or after that.
+      It is a matter of which Npl is given.
+    status: No official answer known.
+  default-flag:
+    kind: contradiction
+    question: Does IsParamVentilationDefaut = 1 mean that the defaults apply?
+    where: Table 320, p. 1321, against §10.3.3.1, p. 1323
+    options:
+      one-is-default:
+        says: Yes, 1 is yes and 0 is no.
+      zero-is-default:
+        says: 'No, the defaults apply with 0.'
+        sets:
+          par_defaut: 1 if IsParamVentilationDefaut == 0 else 0
+    chosen: one-is-default
+    because: >
+      The table says that the flag is a setting by default and that 1 is yes. The name of the flag says the same. The sentence above the defaults prints 0.
+    status: No official answer known.
+  eighth-hour:
+    kind: contradiction
+    question: Do cars move in the hour that ends at 8?
+    where: Table 321, p. 1324, against the line above it
+    options:
+      table:
+        says: Yes, in homes and shops, as the first column has it.
+      line:
+        says: 'No. From 0 to 8 h there are none, whatever the use.'
+        sets:
+          Rmvtpl: 'T321[Typeusage, heure] if heure > 8 else 0'
+    chosen: table
+    because: >
+      The sentence above the table says that its hours are counted by their end, so column 8 is the hour from 7 to 8. With it the columns add up to 2 movements a day in homes, as in offices, and 7.5 in shops. Without it they give 1.8 and 7.2. Page 1318 says that
+      the hours were scaled to a number of movements a day. The line may mean the hours before the first column. It also fits if the columns name the start of the hour: see start-or-end-of-the-hour.
+    status: No official answer known.
+  more-air-than-the-fans-give:
+    kind: gap
+    question: What if the car park needs more air than the fans give at their second speed?
+    where: Eq. 2342, p. 1325
+    options:
+      as-printed:
+        says: The power goes on rising with the air, above that of the second speed.
+      full-speed:
+        says: The fans run at their second speed all hour, and no more.
+        sets:
+          Pvent_2: min(Dreq / Dvent2, 1) * Pvent2
+    chosen: as-printed
+    because: >
+      The page has no limit. The formula is the power of the second speed for a part of the hour, and above Dvent2 this part would be more than 1. With the default flows the air needed never comes near it in an ordinary car park.
+    status: No official answer known.
+  closed-days-in-homes:
+    kind: contradiction
+    question: Do the fans of a car park for homes stop on closed days if they have no control?
+    where: Eq. 2345, p. 1326, against p. 1319
+    options:
+      as-printed:
+        says: No. They always run.
+      stop:
+        says: Yes, as those with a control.
+        sets:
+          Pvent_habitat: Pvent600 * Npl * Rutil * (Rmvtpl if Reg == 1 else 1) if NbjO == 1 else 0 * Pvent600
+    chosen: as-printed
+    because: >
+      The words above the equation say whatever the hour. Page 1319 says that in all cases the closed days are taken over from the sheet on light. That sheet opens car parks for homes every day (p. 1331), so nothing changes unless somebody gives other days.
+    status: No official answer known. No effect with NbjO = 1.
+  days-without-light:
+    kind: contradiction
+    question: Do the fans run on days on which the sheet on light keeps the car park closed?
+    where: Table 321 and the text above it, p. 1324, against pp. 1319, 1331 and 1332
+    options:
+      every-day:
+        says: Yes. Cars move in the same way on every day of the week.
+      only-when-open:
+        says: 'No. Not at weekends for offices, nor on Sundays for shops. To calculate it, give NbjO = 0 on these days.'
+    chosen: every-day
+    because: >
+      The text above Table 321 says whatever the day, and lists all seven. The equations take only NbjO from the sheet on light, which is 1 on every day.
+      Against it, p. 1319 says that in all cases the closed days are taken over from that sheet, and p. 1331 says there that car parks of shops are closed on Sunday. It closes them by its opening hours, which this sheet does not mention.
+    status: No official answer known.
+  which-area:
+    kind: contradiction
+    question: By which area is the electricity shared over the zones?
+    where: §10.3.3.7 and §10.3.3.8, p. 1326, against pp. 1323, 1327 and 1333
+    options:
+      SREF:
+        says: The reference area of the 2020 method.
+      SRT:
+        says: 'S_RT, the area of the 2012 method. To calculate it, give that area.'
+    chosen: SREF
+    because: >
+      The page prints S_RT and its table of symbols does not have it. The sheet on light shares by SREF in the same sentence (p. 1333), and p. 1323 shares the parking spaces by reference area.
+    status: No official answer known.
+  which-zones:
+    kind: gap
+    question: Which zones pay for the car park?
+    where: §10.3.3.8, p. 1326, with pp. 1323 and 1327
+    options:
+      all-zones:
+        says: All zones of the buildings that share it.
+      zones-of-its-use:
+        says: 'Only those of the use that the car park serves. To calculate it, give only these.'
+    chosen: all-zones
+    because: >
+      Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
+      The total over all zones is the same either way. Do the same for the light and the fans.
+    status: No official answer known.
+  time-for-each-movement:
+    kind: wording
+    question: How long do the fans of homes run for each car that moves, if they have a control?
+    where: Eq. 2343, p. 1326, with p. 1319
+    options:
+      whole-hour:
+        says: 'One hour at 600 m³/h for each movement.'
+      while-it-moves:
+        says: Only as long as the engine runs, about a minute.
+        sets:
+          Pvent_habitat: (Pvent600 * Npl * Rutil * Rmvtpl * Dmvmt / one_hour if NbjO == 1 else 0 * Pvent600) if Reg == 1 else Pvent600 * Npl * Rutil
+    chosen: whole-hour
+    because: The equation multiplies by the movements in the hour and by no time. Page 1319 says that the cars that move in the hour are counted to switch on the power for each space. It does not speak of minutes.
+    status: Settled by Eq. 2343.
+  mean-or-maximum:
+    kind: wording
+    question: What is the ratio Effvent of 0.5?
+    where: Table 320, p. 1322, with Eq. 2337, p. 1325
+    options:
+      mean-over-maximum:
+        says: The mean amount of gas in the car park divided by the highest.
+      maximum-over-mean:
+        says: The highest divided by the mean, as the table says.
+    chosen: mean-over-maximum
+    because: >
+      A maximum cannot be half of the mean. The table has the two words in the wrong order. Eq. 2337 divides by 0.5, so it asks for twice the air, which keeps the highest value below the limit when the mean is half of it. The result is the same: the number and the equation are printed.
+    status: Settled by the number. No effect on the result.
+  less-than-one-space:
+    kind: contradiction
+    question: May a car park have less than one space?
+    where: Table 320, p. 1321, and Table 322, p. 1328, against pp. 1323 and 1330
+    options:
+      refuse:
+        says: No. Npl starts at 1.
+      take-one:
+        says: 'It counts as one space. To calculate it, give Npl = 1.'
+    chosen: refuse
+    because: >
+      Sharing the spaces over kinds of use by floor area can leave a small shop with 0.6 of a space, and the page allows numbers that are not whole. But both tables start at 1. A refusal shows the problem, and the user then decides.
+    status: No official answer known.
+
+domain:
+  - { require: IsParamVentilationDefaut == 0 or IsParamVentilationDefaut == 1, because: 'it is a flag (Table 320, p. 1321)' }
+  - { require: Reg == 0 or Reg == 1, because: 'it is a flag (Table 320, p. 1321)' }
+  - { require: NbjO == 0 or NbjO == 1, because: 'the day is open or closed (Table 322, p. 1328)' }
+  - { require: Net >= 1 and Net == floor(Net), because: 'it is a number of floors (Table 320, p. 1321)' }
+  - { require: Npl >= 1, because: 'Table 320 (p. 1321) starts it at 1' }
+  - { require: h_jour >= 1 and h_jour <= 24 and h_jour == floor(h_jour), because: 'it is the number of an hour of the day. Midnight is 24 here, not 0' }
+  - { require: Dvent1 >= D_min and Dvent2 >= Dvent1, because: 'Table 320 (p. 1321). It must hold for homes too, which do not use the flows: give 1 for them there. With the default the given values may be anything' }
+  - { require: Pvent1 >= P_min and Pvent2 >= Pvent1, because: 'Table 320 (p. 1321), in the same way' }
+  - { require: Pvent600 >= P_min, because: 'Table 320 (p. 1321). Offices and shops do not use it: give 1 there' }
+  - { require: SREF_z > 0, per: zone, because: a zone has a floor }
+  - { require: count(zone) >= 1, because: somebody must pay for the car park }
+
+properties:
+  - name: the zones share the whole electricity
+    zero: 'Pvent * one_hour - sum_over(zone, W_cef_vent_park)'
+  - name: an open car park and one without fans use nothing
+    when: Type == 'ext' or Vent == 'no'
+    zero: Pvent
+  - name: the floors have room for all spaces
+    zero: Long * Larg * Net - Spl * Npl
+  - name: with one floor a car drives half the way round
+    when: Net == 1
+    zero: Lmoytraj - (Long + Larg)
+  - name: the air dilutes the gas to half the limit
+    when: NbjO == 1 and Rmvtpl > 0
+    zero: ProdCO / Dreq - CCOlim / 2
+  - name: at the first speed the fans never use its full power
+    when: Dreq < Dvent1
+    true: Pvent_autres <= Pvent1 * Dreq / Dvent1
+  - name: the second speed costs its power for each cubic metre
+    when: Dreq >= Dvent1
+    zero: Pvent_autres * Dvent2 - Dreq * Pvent2
+  - name: nothing moves, so controlled fans stand still
+    when: Rmvtpl == 0 and (Typeusage != 2 or Reg == 1)
+    zero: Pvent
+  - name: a control never costs electricity
+    true: Pvent_habitat <= Pvent600 * Npl
+  - name: nobody comes or goes from midnight to seven
+    when: h_jour <= 7
+    zero: Rmvtpl
+  - name: only the shares of the floor area count
+    scale: { by: '2', of: [SREF_z], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of a few products and one square root. Beside Dreq = Dvent1 the power jumps, because the second speed costs more for each cubic metre.

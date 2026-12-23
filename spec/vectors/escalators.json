@@ -1,0 +1,10205 @@
+{
+ "component": "escalators",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-shop-both-ways-hour-12",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.23778558521,
+    "W_cef_escalators": [
+     2660.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1209.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-shop-both-ways-hour-9",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 2660.1188927926,
+    "W_cef_escalators": [
+     2660.1188927926
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.20737114989,
+    "Pesc_d": 1209.91152164271,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-shop-both-ways-hour-3",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-shop-both-ways-mass-m-t-h-hour-12",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W. mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5083.14254610656,
+    "W_cef_escalators": [
+     5083.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 5083.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-shop-both-ways-s3600-no-hour-12",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W. s3600: no",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "mass-on-the-escalator": "without-the-hour"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 3516.02810675387,
+    "W_cef_escalators": [
+     3516.02810675387
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 2943.07227922187,
+    "Pesc_d": 572.955827532001,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-shop-both-ways-mass-m-t-h-direction-m-2-each-way-hour-12",
+   "why": "one shop zone, up and down, no low speed, default standby 88 W. mass: M.T(h), direction: M/2 each way",
+   "origin": "independent-reading",
+   "readings": {
+    "up-and-down": "half-each-way"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 3701.50086321721,
+    "W_cef_escalators": [
+     3701.50086321721
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 39504.0983606557,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 3266.57127305328,
+    "Pesc_d": 434.929590163934,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-two-zones-hour-12",
+   "why": "two served zones of different usage and one not served (C=0)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     1,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.000309320437010864,
+    "Pesc": 2660.2032096326,
+    "W_cef_escalators": [
+     2280.28699536822,
+     379.91621426438,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 7.70773563202818,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.3544354057,
+    "Pesc_d": 1209.8487742269,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-two-zones-hour-9",
+   "why": "two served zones of different usage and one not served (C=0)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     0.5,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.000176747976500431,
+    "Pesc": 2660.11611548113,
+    "W_cef_escalators": [
+     2280.21233954485,
+     379.903775936288,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 4.40425692374606,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.20252700198,
+    "Pesc_d": 1209.91358847916,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-two-zones-hour-3",
+   "why": "two served zones of different usage and one not served (C=0)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     0,
+     0,
+     0
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     0,
+     0,
+     0
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     120.005937213962,
+     19.9940627860377,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-two-zones-mass-m-t-h-hour-12",
+   "why": "two served zones of different usage and one not served (C=0). mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     1,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.000309320437010864,
+    "Pesc": 4554.85415396744,
+    "W_cef_escalators": [
+     3904.35386871266,
+     650.500285254782,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 67519.7641365669,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 4554.85415396744,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-two-zones-s3600-no-hour-12",
+   "why": "two served zones of different usage and one not served (C=0). s3600: no",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "mass-on-the-escalator": "without-the-hour"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     1,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.000309320437010864,
+    "Pesc": 3391.55467737315,
+    "W_cef_escalators": [
+     2907.19069764688,
+     484.363979726275,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 7.70773563202818,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 2725.96746053456,
+    "Pesc_d": 665.587216838586,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-two-zones-mass-m-t-h-direction-m-2-each-way-hour-12",
+   "why": "two served zones of different usage and one not served (C=0). mass: M.T(h), direction: M/2 each way",
+   "origin": "independent-reading",
+   "readings": {
+    "up-and-down": "half-each-way"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "17",
+     "3",
+     "3"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     600,
+     240,
+     100
+    ],
+    "Uk": [
+     1,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     2500,
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.000309320437010864,
+    "Pesc": 3550.058190804,
+    "W_cef_escalators": [
+     3043.05757393955,
+     507.000616864446,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9,
+     1731.9
+    ],
+    "BVNB": 2910456,
+    "M": 218284200,
+    "M_h": 24918.2876712329,
+    "masse_sens": 33759.8820682834,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 3002.42707698372,
+    "Pesc_d": 547.631113820279,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-low-speed-hour-12",
+   "why": "Slowspeed=1: one Pslowspeed for two directions",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 960.237785585209,
+    "W_cef_escalators": [
+     960.237785585209
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 480,
+    "P_vide_d": 480,
+    "Pesc_m": 480.414742299784,
+    "Pesc_d": 479.823043285426,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-low-speed-hour-9",
+   "why": "Slowspeed=1: one Pslowspeed for two directions",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 960.118892792605,
+    "W_cef_escalators": [
+     960.118892792605
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 480,
+    "P_vide_d": 480,
+    "Pesc_m": 480.207371149892,
+    "Pesc_d": 479.911521642713,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-low-speed-hour-3",
+   "why": "Slowspeed=1: one Pslowspeed for two directions",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     140
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 480,
+    "P_vide_d": 480,
+    "Pesc_m": 480,
+    "Pesc_d": 480,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-low-speed-slow-pslowspeed-shared-by-both-hour-12",
+   "why": "Slowspeed=1: one Pslowspeed for two directions. slow: Pslowspeed shared by both",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 240.0,
+    "Pslowspeed_d": 240.0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 480.237785585209,
+    "W_cef_escalators": [
+     480.237785585209
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 240,
+    "P_vide_d": 240,
+    "Pesc_m": 240.414742299784,
+    "Pesc_d": 239.823043285426,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-low-speed-mass-m-t-h-hour-12",
+   "why": "Slowspeed=1: one Pslowspeed for two directions. mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 4113.14254610656,
+    "W_cef_escalators": [
+     4113.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 480,
+    "P_vide_d": 480,
+    "Pesc_m": 4113.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-low-speed-mass-m-t-h-slow-pslowspeed-shared-by-both-hour-12",
+   "why": "Slowspeed=1: one Pslowspeed for two directions. mass: M.T(h), slow: Pslowspeed shared by both",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 240.0,
+    "Pslowspeed_d": 240.0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 3873.14254610656,
+    "W_cef_escalators": [
+     3873.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 240,
+    "P_vide_d": 240,
+    "Pesc_m": 3873.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-hour-12",
+   "why": "no machine going down: Pnoload_d = 0, H_d = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 1450.41474229978,
+    "W_cef_escalators": [
+     1450.41474229978
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 0,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-hour-9",
+   "why": "no machine going down: Pnoload_d = 0, H_d = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 1450.20737114989,
+    "W_cef_escalators": [
+     1450.20737114989
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 0,
+    "Pesc_m": 1450.20737114989,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-hour-3",
+   "why": "no machine going down: Pnoload_d = 0, H_d = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 0,
+    "Pesc_m": 1450,
+    "Pesc_d": 0,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-up-only-mass-m-t-h-hour-12",
+   "why": "no machine going down: Pnoload_d = 0, H_d = 0. mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5083.14254610656,
+    "W_cef_escalators": [
+     5083.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 1450,
+    "P_vide_d": 0,
+    "Pesc_m": 5083.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-low-speed-hour-12",
+   "why": "up only with low speed; no Pslowspeed for the absent direction",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 480.414742299784,
+    "W_cef_escalators": [
+     480.414742299784
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 480,
+    "P_vide_d": 0,
+    "Pesc_m": 480.414742299784,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-low-speed-hour-9",
+   "why": "up only with low speed; no Pslowspeed for the absent direction",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 480.207371149892,
+    "W_cef_escalators": [
+     480.207371149892
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 480,
+    "P_vide_d": 0,
+    "Pesc_m": 480.207371149892,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-up-only-low-speed-hour-3",
+   "why": "up only with low speed; no Pslowspeed for the absent direction",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 480,
+    "P_vide_d": 0,
+    "Pesc_m": 480,
+    "Pesc_d": 0,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-up-only-low-speed-mass-m-t-h-hour-12",
+   "why": "up only with low speed; no Pslowspeed for the absent direction. mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 0,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 4113.14254610656,
+    "W_cef_escalators": [
+     4113.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 480,
+    "P_vide_d": 0,
+    "Pesc_m": 4113.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-braked-hour-12",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0.000195694716242661,
+    "Pesc": 2952.29134471319,
+    "W_cef_escalators": [
+     2952.29134471319
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 115.582191780822,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 1455.31497485017,
+    "Pesc_d": 1496.97636986301,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-braked-hour-9",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0.000195694716242661,
+    "Pesc": 2952.29134471319,
+    "W_cef_escalators": [
+     2952.29134471319
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 115.582191780822,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 1455.31497485017,
+    "Pesc_d": 1496.97636986301,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-braked-hour-3",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 1450,
+    "Pesc_d": 1500,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-down-braked-mass-m-t-h-hour-12",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h). mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0.000195694716242661,
+    "Pesc": 48009.1796875,
+    "W_cef_escalators": [
+     48009.1796875
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 1012500,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 48009.1796875,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-braked-s3600-no-hour-12",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h). s3600: no",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "mass-on-the-escalator": "without-the-hour"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0.000195694716242661,
+    "Pesc": 20583.9094606164,
+    "W_cef_escalators": [
+     20583.9094606164
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 115.582191780822,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 20583.9094606164,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-braked-mass-m-t-h-direction-m-2-each-way-hour-12",
+   "why": "heavy traffic: the way down is clipped at 0 only when the hourly mass is M.T(h). mass: M.T(h), direction: M/2 each way",
+   "origin": "independent-reading",
+   "readings": {
+    "up-and-down": "half-each-way"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1500,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 12,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     5110
+    ]
+   },
+   "expect": {
+    "T_h": 0.000195694716242661,
+    "Pesc": 24729.58984375,
+    "W_cef_escalators": [
+     24729.58984375
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "BVNB": 68985000,
+    "M": 5173875000,
+    "M_h": 590625,
+    "masse_sens": 506250,
+    "P_vide_m": 1450,
+    "P_vide_d": 1500,
+    "Pesc_m": 24729.58984375,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-limit-reached-hour-12",
+   "why": "Pnoload_d equal to the gain of the way down at hour 12 (fraction given exactly)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1550.140819672131,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 3000.37860525734,
+    "W_cef_escalators": [
+     3000.37860525734
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1550.14081967213,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1549.96386295756,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-limit-reached-hour-9",
+   "why": "Pnoload_d equal to the gain of the way down at hour 12 (fraction given exactly)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1550.140819672131,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 3000.25971246474,
+    "W_cef_escalators": [
+     3000.25971246474
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 1550.14081967213,
+    "Pesc_m": 1450.20737114989,
+    "Pesc_d": 1550.05234131484,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-down-limit-reached-hour-3",
+   "why": "Pnoload_d equal to the gain of the way down at hour 12 (fraction given exactly)",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1550.140819672131,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1550.14081967213,
+    "Pesc_m": 1450,
+    "Pesc_d": 1550.14081967213,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-down-limit-reached-mass-m-t-h-hour-12",
+   "why": "Pnoload_d equal to the gain of the way down at hour 12 (fraction given exactly). mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1550.140819672131,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5083.14254610656,
+    "W_cef_escalators": [
+     5083.14254610656
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 1450,
+    "P_vide_d": 1550.14081967213,
+    "Pesc_m": 5083.14254610656,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-moving-walk-hour-12",
+   "why": "H_m = H_d = 0: Pesc = Pnoload; night value not clear in Eq. 2325",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-moving-walk-hour-9",
+   "why": "H_m = H_d = 0: Pesc = Pnoload; night value not clear in Eq. 2325",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-moving-walk-hour-3",
+   "why": "H_m = H_d = 0: Pesc = Pnoload; night value not clear in Eq. 2325",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     140
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-moving-walk-walk-all-hours-hour-12",
+   "why": "H_m = H_d = 0: Pesc = Pnoload; night value not clear in Eq. 2325. walk: all hours",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 2660,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-moving-walk-walk-all-hours-hour-3",
+   "why": "H_m = H_d = 0: Pesc = Pnoload; night value not clear in Eq. 2325. walk: all hours",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 2660,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-hour-12",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.23778558521,
+    "W_cef_escalators": [
+     2660.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1209.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-hour-8",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     140
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-hour-21",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     140
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-occ-zone-occupied-hour-12",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies. occ: zone occupied",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "when-closed": "nobody-in-the-zones"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.23778558521,
+    "W_cef_escalators": [
+     2660.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1209.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-occ-zone-occupied-hour-8",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies. occ: zone occupied",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "when-closed": "nobody-in-the-zones"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-occupied-without-mobility-occ-zone-occupied-hour-21",
+   "why": "hours with occupants but U = 0 (hour 21) : which case applies. occ: zone occupied",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed",
+    "when-closed": "nobody-in-the-zones"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 2660,
+    "W_cef_escalators": [
+     2660
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-hour-12",
+   "why": "four machines (cumulated Pnoload), one standby value for the building or per machine; ScVeille 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5320.23778558521,
+    "W_cef_escalators": [
+     5320.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.41474229978,
+    "Pesc_d": 2419.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-hour-9",
+   "why": "four machines (cumulated Pnoload), one standby value for the building or per machine; ScVeille 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 5320.11889279261,
+    "W_cef_escalators": [
+     5320.11889279261
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.20737114989,
+    "Pesc_d": 2419.91152164271,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-hour-3",
+   "why": "four machines (cumulated Pnoload), one standby value for the building or per machine; ScVeille 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900,
+    "Pesc_d": 2420,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-several-machines-standby-per-machine-hour-12",
+   "why": "four machines (cumulated Pnoload), one standby value for the building or per machine; ScVeille 0. standby: per machine",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 352,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5320.23778558521,
+    "W_cef_escalators": [
+     5320.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.41474229978,
+    "Pesc_d": 2419.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-standby-per-machine-hour-3",
+   "why": "four machines (cumulated Pnoload), one standby value for the building or per machine; ScVeille 0. standby: per machine",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 352,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 352,
+    "W_cef_escalators": [
+     352
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900,
+    "Pesc_d": 2420,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-several-machines-declared-hour-12",
+   "why": "same, declared Pstandby",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5320.23778558521,
+    "W_cef_escalators": [
+     5320.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.41474229978,
+    "Pesc_d": 2419.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-declared-hour-9",
+   "why": "same, declared Pstandby",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 5320.11889279261,
+    "W_cef_escalators": [
+     5320.11889279261
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.20737114989,
+    "Pesc_d": 2419.91152164271,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-declared-hour-3",
+   "why": "same, declared Pstandby",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 140,
+    "W_cef_escalators": [
+     140
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900,
+    "Pesc_d": 2420,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-several-machines-declared-standby-per-machine-hour-12",
+   "why": "same, declared Pstandby. standby: per machine",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 560,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 5320.23778558521,
+    "W_cef_escalators": [
+     5320.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900.41474229978,
+    "Pesc_d": 2419.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-several-machines-declared-standby-per-machine-hour-3",
+   "why": "same, declared Pstandby. standby: per machine",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2900,
+    "Pnoload_d": 2420,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 560,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 560,
+    "W_cef_escalators": [
+     560
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 2900,
+    "P_vide_d": 2420,
+    "Pesc_m": 2900,
+    "Pesc_d": 2420,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-heights-swapped-hswap-tableau-318-hour-12",
+   "why": "Tableau 318 gives H_d to the way up and H_m to the way down. Hswap: Tableau 318",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 9,
+    "H_d": 13.5,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.01105979466,
+    "W_cef_escalators": [
+     2660.01105979466
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.27649486652,
+    "Pesc_d": 1209.73456492814,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-heights-swapped-hswap-tableau-318-mass-m-t-h-hour-12",
+   "why": "Tableau 318 gives H_d to the way up and H_m to the way down. Hswap: Tableau 318, mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 9,
+    "H_d": 13.5,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 3872.0950307377,
+    "W_cef_escalators": [
+     3872.0950307377
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 79008.1967213115,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 3872.0950307377,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-standby-zero-hour-12",
+   "why": "declared Pstandby = 0 with ScVeille = 1; with ScVeille = 0 it is replaced by 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.23778558521,
+    "W_cef_escalators": [
+     2660.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1209.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-standby-zero-hour-9",
+   "why": "declared Pstandby = 0 with ScVeille = 1; with ScVeille = 0 it is replaced by 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 2660.1188927926,
+    "W_cef_escalators": [
+     2660.1188927926
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.20737114989,
+    "Pesc_d": 1209.91152164271,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-standby-zero-hour-3",
+   "why": "declared Pstandby = 0 with ScVeille = 1; with ScVeille = 0 it is replaced by 88 W",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 0,
+    "W_cef_escalators": [
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-standby-unknown-hour-12",
+   "why": "as above with ScVeille = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 2660.23778558521,
+    "W_cef_escalators": [
+     2660.23778558521
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 9.0192005389625,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.41474229978,
+    "Pesc_d": 1209.82304328543,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-standby-unknown-hour-9",
+   "why": "as above with ScVeille = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0.5
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00014903129657228,
+    "Pesc": 2660.1188927926,
+    "W_cef_escalators": [
+     2660.1188927926
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 4.50960026948125,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450.20737114989,
+    "Pesc_d": 1209.91152164271,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "reader-standby-unknown-hour-3",
+   "why": "as above with ScVeille = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "mass-of-an-hour": "as-printed"
+   },
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 0,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "NB": [
+     850
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "BVNB": 3534300,
+    "M": 265072500,
+    "M_h": 30259.4178082192,
+    "masse_sens": 0,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 1450,
+    "Pesc_d": 1210,
+    "ouvert": 0
+   }
+  },
+  {
+   "id": "reader-all-uses-mass-m-t-h-hour-12",
+   "why": "one zone of every use, each with another number of people (calculated with the program of the reader for one more input). mass: M.T(h)",
+   "origin": "independent-reading",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1450,
+    "Pnoload_d": 1210,
+    "Pslowspeed_m": 480,
+    "Pslowspeed_d": 480,
+    "Pstandby": 140,
+    "H_m": 13.5,
+    "H_d": 9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15",
+     "16",
+     "17",
+     "18",
+     "19",
+     "20",
+     "21",
+     "22",
+     "23",
+     "24",
+     "25",
+     "26",
+     "27",
+     "28"
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "NB": [
+     114,
+     121,
+     128,
+     135,
+     142,
+     149,
+     156,
+     163,
+     170,
+     177,
+     184,
+     191,
+     198,
+     205,
+     212,
+     219,
+     226,
+     233,
+     240,
+     247,
+     254,
+     261,
+     268,
+     275,
+     282,
+     289,
+     296
+    ],
+    "Uk": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Uk_annuel": [
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355,
+     3355
+    ]
+   },
+   "expect": {
+    "T_h": 0.00029806259314456,
+    "Pesc": 14191.6955078125,
+    "W_cef_escalators": [
+     206.541446715563,
+     239.935368658138,
+     117.828977105574,
+     186.409123936552,
+     261.433042952992,
+     274.320587323914,
+     521.547104818981,
+     544.949859522397,
+     568.352614225813,
+     591.755368929229,
+     194.659625423481,
+     478.920658752045,
+     115.61693590758,
+     342.683193871446,
+     302.925989648285,
+     1042.59272203717,
+     104.020893851014,
+     584.233054917416,
+     1203.57024188996,
+     825.782915963387,
+     2229.11238550036,
+     654.441319027664,
+     319.120146327596,
+     843.827310000854,
+     129.795982592859,
+     399.053606056768,
+     908.265031855465
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1582.4,
+     1731.9,
+     804,
+     1206,
+     1608,
+     1608,
+     2920,
+     2920,
+     2920,
+     2920,
+     924,
+     2190,
+     510,
+     1460,
+     1248,
+     4158,
+     402,
+     2190,
+     4380,
+     2920,
+     7665,
+     2190,
+     1040,
+     2680,
+     402,
+     1206,
+     2680
+    ],
+    "BVNB": 12395047.5,
+    "M": 929628562.5,
+    "M_h": 106121.982020548,
+    "masse_sens": 277087.5,
+    "P_vide_m": 1450,
+    "P_vide_d": 1210,
+    "Pesc_m": 14191.6955078125,
+    "Pesc_d": 0,
+    "ouvert": 1
+   }
+  },
+  {
+   "id": "shops",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208
+    ]
+   }
+  },
+  {
+   "id": "shops-and-offices",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     150
+    ],
+    "Uk": [
+     0.8,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": {
+    "T_h": 0.0003066707713620534,
+    "Pesc": 8036.512403329568,
+    "W_cef_escalators": [
+     6950.822512509321,
+     1085.6898908202465
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9
+    ],
+    "NBV": [
+     1663200,
+     259785
+    ],
+    "BVNB": 1922985,
+    "M": 144223875,
+    "M_h": 16463.912671232876,
+    "masse_h": 44229.24699507437,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 44229.24699507437,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1807.8704709236647,
+    "P_charge_d": 771.358067594097,
+    "Pesc_m": 5807.8704709236645,
+    "Pesc_d": 2228.641932405903,
+    "ouvert": 1,
+    "Pesc_z": [
+     6950.822512509321,
+     1085.6898908202465
+    ]
+   }
+  },
+  {
+   "id": "offices-out-of-reach",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     150
+    ],
+    "Uk": [
+     0.8,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9
+    ],
+    "NBV": [
+     1663200,
+     259785
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208,
+     0
+    ]
+   }
+  },
+  {
+   "id": "machines-that-slow-down",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 3635.450208,
+    "W_cef_escalators": [
+     3635.450208
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 1500,
+    "P_vide_d": 1200,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 3131.5992,
+    "Pesc_d": 503.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     3635.450208
+    ]
+   }
+  },
+  {
+   "id": "only-machines-up",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 5631.5992,
+    "W_cef_escalators": [
+     5631.5992
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 0,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 0,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 0,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     5631.5992
+    ]
+   }
+  },
+  {
+   "id": "closed-with-a-known-standby",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 250,
+    "W_cef_escalators": [
+     250
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 0,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 0,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4000,
+    "Pesc_d": 3000,
+    "ouvert": 0,
+    "Pesc_z": [
+     250
+    ]
+   }
+  },
+  {
+   "id": "closed-with-an-unknown-standby",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 0,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 0,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4000,
+    "Pesc_d": 3000,
+    "ouvert": 0,
+    "Pesc_z": [
+     88
+    ]
+   }
+  },
+  {
+   "id": "open-with-an-unknown-standby",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208
+    ]
+   }
+  },
+  {
+   "id": "closed-machines-that-slow-down",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 250,
+    "W_cef_escalators": [
+     250
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 0,
+    "P_vide_m": 1500,
+    "P_vide_d": 1200,
+    "masse_sens": 0,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 1500,
+    "Pesc_d": 1200,
+    "ouvert": 0,
+    "Pesc_z": [
+     250
+    ]
+   }
+  },
+  {
+   "id": "only-people-out-of-reach-move",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     150
+    ],
+    "Uk": [
+     0,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 250,
+    "W_cef_escalators": [
+     250,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9
+    ],
+    "NBV": [
+     1663200,
+     259785
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 0,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 0,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4000,
+    "Pesc_d": 3000,
+    "ouvert": 0,
+    "Pesc_z": [
+     250,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-of-two-zones-is-closed",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     150
+    ],
+    "Uk": [
+     0,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": {
+    "T_h": 2.2215381063244378e-05,
+    "Pesc": 7075.085466784054,
+    "W_cef_escalators": [
+     6119.2792186913775,
+     955.8062480926765
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9
+    ],
+    "NBV": [
+     1663200,
+     259785
+    ],
+    "BVNB": 1922985,
+    "M": 144223875,
+    "M_h": 16463.912671232876,
+    "masse_h": 3203.988341542724,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 3203.988341542724,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 130.96302346055884,
+    "P_charge_d": 55.87755667650511,
+    "Pesc_m": 4130.963023460559,
+    "Pesc_d": 2944.1224433234947,
+    "ouvert": 1,
+    "Pesc_z": [
+     6119.2792186913775,
+     955.8062480926765
+    ]
+   }
+  },
+  {
+   "id": "so-many-people-that-the-way-down-is-free",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 20,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     9000
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 38210.982,
+    "W_cef_escalators": [
+     38210.982
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     37422000
+    ],
+    "BVNB": 37422000,
+    "M": 2806650000,
+    "M_h": 320393.83561643836,
+    "masse_h": 898128,
+    "P_vide_m": 1500,
+    "P_vide_d": 1200,
+    "masse_sens": 898128,
+    "montee": 15,
+    "descente": 16,
+    "P_charge_m": 36710.982,
+    "P_charge_d": 39158.3808,
+    "Pesc_m": 38210.982,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     38210.982
+    ]
+   }
+  },
+  {
+   "id": "moving-walkway",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 0,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7000,
+    "W_cef_escalators": [
+     7000
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4000,
+    "Pesc_d": 3000,
+    "ouvert": 1,
+    "Pesc_z": [
+     7000
+    ]
+   }
+  },
+  {
+   "id": "moving-walkway-in-a-closed-hour",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 0,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 250,
+    "W_cef_escalators": [
+     250
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 0,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 0,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4000,
+    "Pesc_d": 3000,
+    "ouvert": 0,
+    "Pesc_z": [
+     250
+    ]
+   }
+  },
+  {
+   "id": "zone-without-people",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     0
+    ],
+    "Uk": [
+     0.8,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158,
+     1731.9
+    ],
+    "NBV": [
+     1663200,
+     0
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208,
+     0
+    ]
+   }
+  },
+  {
+   "id": "machines-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 0,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 0,
+    "Pslowspeed_d": 0,
+    "Pstandby": 0,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 1631.5992,
+    "W_cef_escalators": [
+     1631.5992
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 0,
+    "P_vide_d": 0,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 1631.5992,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     1631.5992
+    ]
+   }
+  },
+  {
+   "id": "all-traffic-in-one-hour",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     3
+    ],
+    "Uk": [
+     1
+    ],
+    "Uk_annuel": [
+     1
+    ]
+   },
+   "expect": {
+    "T_h": 1,
+    "Pesc": 42240.60625,
+    "W_cef_escalators": [
+     42240.60625
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     12474
+    ],
+    "BVNB": 12474,
+    "M": 935550,
+    "M_h": 106.79794520547945,
+    "masse_h": 935550,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 935550,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 38240.60625,
+    "P_charge_d": 16315.992,
+    "Pesc_m": 42240.60625,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     42240.60625
+    ]
+   }
+  },
+  {
+   "id": "limits-of-the-table",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 90,
+    "Vnom": 2.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208
+    ]
+   }
+  },
+  {
+   "id": "speed-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": {
+    "T_h": 0.00032,
+    "Pesc": 7935.450208,
+    "W_cef_escalators": [
+     7935.450208
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1663200
+    ],
+    "BVNB": 1663200,
+    "M": 124740000,
+    "M_h": 14239.72602739726,
+    "masse_h": 39916.8,
+    "P_vide_m": 4000,
+    "P_vide_d": 3000,
+    "masse_sens": 39916.8,
+    "montee": 15,
+    "descente": 6.4,
+    "P_charge_m": 1631.5992,
+    "P_charge_d": 696.148992,
+    "Pesc_m": 5631.5992,
+    "Pesc_d": 2303.851008,
+    "ouvert": 1,
+    "Pesc_z": [
+     7935.450208
+    ]
+   }
+  },
+  {
+   "id": "refused-too-steep",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 91,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-slope",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": -1,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-too-fast",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 2.6,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-speed",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": -0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-height-up",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": -1,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-height-down",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": -1,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-up",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": -1,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-down",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": -1,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-slow-power-up",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": -1,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-slow-power-down",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": -1,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-standby",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": -1,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-connected",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     0.5
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-occupied",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0.5
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-people",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "17",
+     "3"
+    ],
+    "NB": [
+     400,
+     -1
+    ],
+    "Uk": [
+     0.8,
+     0.4
+    ],
+    "Uk_annuel": [
+     2500,
+     2000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-traffic",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     -0.1
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-above-the-year",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     2
+    ],
+    "Uk_annuel": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-zone-within-reach",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     0
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0.8
+    ],
+    "Uk_annuel": [
+     2500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-timetable",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4000,
+    "Pnoload_d": 3000,
+    "Pslowspeed_m": 1500,
+    "Pslowspeed_d": 1200,
+    "Pstandby": 250,
+    "H_m": 12,
+    "H_d": 8,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     400
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 3551,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2365,
+    "Pslowspeed_d": 1010,
+    "Pstandby": 687,
+    "H_m": 24.3,
+    "H_d": 12.2,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     0,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "3",
+     "14",
+     "24"
+    ],
+    "NB": [
+     304,
+     449,
+     736
+    ],
+    "Uk": [
+     0,
+     0,
+     0.74
+    ],
+    "Uk_annuel": [
+     3504,
+     2343,
+     3971
+    ]
+   },
+   "expect": {
+    "T_h": 0.00015839261977888613,
+    "Pesc": 4038.621226386573,
+    "W_cef_escalators": [
+     0,
+     929.9838848689817,
+     3108.6373415175917
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9,
+     510,
+     1040
+    ],
+    "NBV": [
+     526497.6,
+     228990,
+     765440
+    ],
+    "BVNB": 994430,
+    "M": 74582250,
+    "M_h": 8513.955479452055,
+    "masse_h": 11813.277966503829,
+    "P_vide_m": 2365,
+    "P_vide_d": 1010,
+    "masse_sens": 11813.277966503829,
+    "montee": 30.375,
+    "descente": 9.76,
+    "P_charge_m": 977.8071671837091,
+    "P_charge_d": 314.18594079713586,
+    "Pesc_m": 3342.807167183709,
+    "Pesc_d": 695.8140592028642,
+    "ouvert": 1,
+    "Pesc_z": [
+     0,
+     929.9838848689817,
+     3108.6373415175917
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 6110,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 676,
+    "Pslowspeed_d": 1735,
+    "Pstandby": 810,
+    "H_m": 11.3,
+    "H_d": 19.5,
+    "theta": 27.3,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "22"
+    ],
+    "NB": [
+     285
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3554
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665
+    ],
+    "NBV": [
+     2184525
+    ],
+    "BVNB": 2184525,
+    "M": 163839375,
+    "M_h": 18703.125,
+    "masse_h": 0,
+    "P_vide_m": 6110,
+    "P_vide_d": 0,
+    "masse_sens": 0,
+    "montee": 14.125,
+    "descente": 15.6,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 6110,
+    "Pesc_d": 0,
+    "ouvert": 0,
+    "Pesc_z": [
+     88
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1597,
+    "Pnoload_d": 5705,
+    "Pslowspeed_m": 2678,
+    "Pslowspeed_d": 1036,
+    "Pstandby": 449,
+    "H_m": 13.7,
+    "H_d": 17,
+    "theta": 27.3,
+    "Vnom": 0.65,
+    "C": [
+     0,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "11",
+     "5",
+     "22"
+    ],
+    "NB": [
+     873,
+     114,
+     109
+    ],
+    "Uk": [
+     0.32,
+     0.24,
+     0.49
+    ],
+    "Uk_annuel": [
+     1392,
+     999,
+     5938
+    ]
+   },
+   "expect": {
+    "T_h": 8.676818458399752e-05,
+    "Pesc": 7362.819998575539,
+    "W_cef_escalators": [
+     0,
+     1040.3928025293296,
+     6322.427196046209
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     1206,
+     7665
+    ],
+    "NBV": [
+     2549160,
+     137484,
+     835485
+    ],
+    "BVNB": 972969,
+    "M": 72972675,
+    "M_h": 8330.214041095891,
+    "masse_h": 6331.706533988062,
+    "P_vide_m": 1597,
+    "P_vide_d": 5705,
+    "masse_sens": 6331.706533988062,
+    "montee": 17.125,
+    "descente": 13.6,
+    "P_charge_m": 295.4730427251366,
+    "P_charge_d": 234.65304414959755,
+    "Pesc_m": 1892.4730427251366,
+    "Pesc_d": 5470.346955850402,
+    "ouvert": 1,
+    "Pesc_z": [
+     0,
+     1040.3928025293296,
+     6322.427196046209
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 8604,
+    "Pnoload_d": 2294,
+    "Pslowspeed_m": 2339,
+    "Pslowspeed_d": 1755,
+    "Pstandby": 103,
+    "H_m": 10.4,
+    "H_d": 17.4,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "17"
+    ],
+    "NB": [
+     340
+    ],
+    "Uk": [
+     0.71
+    ],
+    "Uk_annuel": [
+     2327
+    ]
+   },
+   "expect": {
+    "T_h": 0.00030511388053287494,
+    "Pesc": 4012.8962444649765,
+    "W_cef_escalators": [
+     4012.8962444649765
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     4158
+    ],
+    "NBV": [
+     1413720
+    ],
+    "BVNB": 1413720,
+    "M": 106029000,
+    "M_h": 12103.767123287671,
+    "masse_h": 32350.919639020198,
+    "P_vide_m": 2339,
+    "P_vide_d": 1755,
+    "masse_sens": 32350.919639020198,
+    "montee": 13,
+    "descente": 13.92,
+    "P_charge_m": 1146.0313282122904,
+    "P_charge_d": 1227.1350837473142,
+    "Pesc_m": 3485.0313282122906,
+    "Pesc_d": 527.8649162526858,
+    "ouvert": 1,
+    "Pesc_z": [
+     4012.8962444649765
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 7890,
+    "Pnoload_d": 3776,
+    "Pslowspeed_m": 2184,
+    "Pslowspeed_d": 876,
+    "Pstandby": 368,
+    "H_m": 20.9,
+    "H_d": 5,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "23"
+    ],
+    "NB": [
+     466
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2408
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190
+    ],
+    "NBV": [
+     1020540
+    ],
+    "BVNB": 1020540,
+    "M": 76540500,
+    "M_h": 8737.5,
+    "masse_h": 0,
+    "P_vide_m": 2184,
+    "P_vide_d": 876,
+    "masse_sens": 0,
+    "montee": 26.125,
+    "descente": 4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 2184,
+    "Pesc_d": 876,
+    "ouvert": 0,
+    "Pesc_z": [
+     88
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 6940,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1081,
+    "Pslowspeed_d": 78,
+    "Pstandby": 731,
+    "H_m": 10.6,
+    "H_d": 19,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "12"
+    ],
+    "NB": [
+     247
+    ],
+    "Uk": [
+     0.26
+    ],
+    "Uk_annuel": [
+     3451
+    ]
+   },
+   "expect": {
+    "T_h": 7.53404810199942e-05,
+    "Pesc": 6986.563000836714,
+    "W_cef_escalators": [
+     6986.563000836714
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     924
+    ],
+    "NBV": [
+     228228
+    ],
+    "BVNB": 228228,
+    "M": 17117100,
+    "M_h": 1954.0068493150684,
+    "masse_h": 1289.6105476673429,
+    "P_vide_m": 6940,
+    "P_vide_d": 0,
+    "masse_sens": 1289.6105476673429,
+    "montee": 13.25,
+    "descente": 15.2,
+    "P_charge_m": 46.563000836714,
+    "P_charge_d": 53.41566888438134,
+    "Pesc_m": 6986.563000836714,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     6986.563000836714
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3080,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 530,
+    "Pslowspeed_d": 1735,
+    "Pstandby": 580,
+    "H_m": 23.2,
+    "H_d": 14,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "3"
+    ],
+    "NB": [
+     244
+    ],
+    "Uk": [
+     0.26
+    ],
+    "Uk_annuel": [
+     2367
+    ]
+   },
+   "expect": {
+    "T_h": 0.00010984368398817068,
+    "Pesc": 3355.1145100570343,
+    "W_cef_escalators": [
+     3355.1145100570343
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9
+    ],
+    "NBV": [
+     422583.6
+    ],
+    "BVNB": 422583.6,
+    "M": 31693770,
+    "M_h": 3618.0102739726026,
+    "masse_h": 3481.360456273764,
+    "P_vide_m": 3080,
+    "P_vide_d": 0,
+    "masse_sens": 3481.360456273764,
+    "montee": 29,
+    "descente": 11.2,
+    "P_charge_m": 275.11451005703424,
+    "P_charge_d": 106.25112112547528,
+    "Pesc_m": 3355.1145100570343,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     3355.1145100570343
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 4972,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1679,
+    "Pslowspeed_d": 1825,
+    "Pstandby": 900,
+    "H_m": 15.8,
+    "H_d": 0.3,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "8"
+    ],
+    "NB": [
+     436
+    ],
+    "Uk": [
+     0.14
+    ],
+    "Uk_annuel": [
+     3077
+    ]
+   },
+   "expect": {
+    "T_h": 4.5498862528436786e-05,
+    "Pesc": 3734.969651758206,
+    "W_cef_escalators": [
+     3734.969651758206
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     1273120
+    ],
+    "BVNB": 1273120,
+    "M": 95484000,
+    "M_h": 10900,
+    "masse_h": 4344.413389665258,
+    "P_vide_m": 1679,
+    "P_vide_d": 1825,
+    "masse_sens": 4344.413389665258,
+    "montee": 19.75,
+    "descente": 0.24,
+    "P_charge_m": 233.81089811504714,
+    "P_charge_d": 2.841246356841079,
+    "Pesc_m": 1912.8108981150472,
+    "Pesc_d": 1822.158753643159,
+    "ouvert": 1,
+    "Pesc_z": [
+     3734.969651758206
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 3545,
+    "Pnoload_d": 2899,
+    "Pslowspeed_m": 553,
+    "Pslowspeed_d": 1811,
+    "Pstandby": 500,
+    "H_m": 9.6,
+    "H_d": 18.5,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     0,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1
+    ],
+    "Usage": [
+     "3",
+     "17"
+    ],
+    "NB": [
+     559,
+     331
+    ],
+    "Uk": [
+     0.54,
+     0.37
+    ],
+    "Uk_annuel": [
+     2961,
+     2961
+    ]
+   },
+   "expect": {
+    "T_h": 0.00012495778453225261,
+    "Pesc": 6345.5849320212765,
+    "W_cef_escalators": [
+     0,
+     6345.5849320212765
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9,
+     4158
+    ],
+    "NBV": [
+     968132.1,
+     1376298
+    ],
+    "BVNB": 1376298,
+    "M": 103222350,
+    "M_h": 11783.373287671233,
+    "masse_h": 12898.436170212766,
+    "P_vide_m": 3545,
+    "P_vide_d": 2899,
+    "masse_sens": 12898.436170212766,
+    "montee": 12,
+    "descente": 14.8,
+    "P_charge_m": 421.77886276595746,
+    "P_charge_d": 520.1939307446809,
+    "Pesc_m": 3966.7788627659575,
+    "Pesc_d": 2378.806069255319,
+    "ouvert": 1,
+    "Pesc_z": [
+     0,
+     6345.5849320212765
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3196,
+    "Pnoload_d": 6267,
+    "Pslowspeed_m": 2508,
+    "Pslowspeed_d": 1979,
+    "Pstandby": 874,
+    "H_m": 4.1,
+    "H_d": 17.8,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "15"
+    ],
+    "NB": [
+     418
+    ],
+    "Uk": [
+     0.68
+    ],
+    "Uk_annuel": [
+     2345
+    ]
+   },
+   "expect": {
+    "T_h": 0.00028997867803837955,
+    "Pesc": 9133.3298344371,
+    "W_cef_escalators": [
+     9133.3298344371
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1460
+    ],
+    "NBV": [
+     610280
+    ],
+    "BVNB": 610280,
+    "M": 45771000,
+    "M_h": 5225,
+    "masse_h": 13272.614072494669,
+    "P_vide_m": 3196,
+    "P_vide_d": 6267,
+    "masse_sens": 13272.614072494669,
+    "montee": 5.125,
+    "descente": 14.24,
+    "P_charge_m": 185.36035090618336,
+    "P_charge_d": 515.0305164690832,
+    "Pesc_m": 3381.360350906183,
+    "Pesc_d": 5751.9694835309165,
+    "ouvert": 1,
+    "Pesc_z": [
+     9133.3298344371
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 6555,
+    "Pnoload_d": 5288,
+    "Pslowspeed_m": 2616,
+    "Pslowspeed_d": 1763,
+    "Pstandby": 52,
+    "H_m": 10.2,
+    "H_d": 0.1,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     0
+    ],
+    "Usage": [
+     "11",
+     "25"
+    ],
+    "NB": [
+     261,
+     815
+    ],
+    "Uk": [
+     0.76,
+     0.96
+    ],
+    "Uk_annuel": [
+     1826,
+     5130
+    ]
+   },
+   "expect": {
+    "T_h": 0.00041621029572836804,
+    "Pesc": 12664.373264857612,
+    "W_cef_escalators": [
+     12664.373264857612,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     2680
+    ],
+    "NBV": [
+     762120,
+     2184200
+    ],
+    "BVNB": 762120,
+    "M": 57159000,
+    "M_h": 6525,
+    "masse_h": 23790.164293537786,
+    "P_vide_m": 6555,
+    "P_vide_d": 5288,
+    "masse_sens": 23790.164293537786,
+    "montee": 12.75,
+    "descente": 0.08,
+    "P_charge_m": 826.5595206736035,
+    "P_charge_d": 5.186255815991237,
+    "Pesc_m": 7381.559520673603,
+    "Pesc_d": 5282.813744184009,
+    "ouvert": 1,
+    "Pesc_z": [
+     12664.373264857612,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 7952,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2617,
+    "Pslowspeed_d": 194,
+    "Pstandby": 510,
+    "H_m": 6.7,
+    "H_d": 19.8,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "21"
+    ],
+    "NB": [
+     295
+    ],
+    "Uk": [
+     0.39
+    ],
+    "Uk_annuel": [
+     1885
+    ]
+   },
+   "expect": {
+    "T_h": 0.00020689655172413793,
+    "Pesc": 8257.04977262931,
+    "W_cef_escalators": [
+     8257.04977262931
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     861400
+    ],
+    "BVNB": 861400,
+    "M": 64605000,
+    "M_h": 7375,
+    "masse_h": 13366.551724137931,
+    "P_vide_m": 7952,
+    "P_vide_d": 0,
+    "masse_sens": 13366.551724137931,
+    "montee": 8.375,
+    "descente": 15.84,
+    "P_charge_m": 305.0497726293103,
+    "P_charge_d": 576.9538386206897,
+    "Pesc_m": 8257.04977262931,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     8257.04977262931
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 7936,
+    "Pnoload_d": 3363,
+    "Pslowspeed_m": 1067,
+    "Pslowspeed_d": 972,
+    "Pstandby": 244,
+    "H_m": 8.2,
+    "H_d": 12,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "6"
+    ],
+    "NB": [
+     247
+    ],
+    "Uk": [
+     0.42
+    ],
+    "Uk_annuel": [
+     954
+    ]
+   },
+   "expect": {
+    "T_h": 0.000440251572327044,
+    "Pesc": 2062.228707216981,
+    "W_cef_escalators": [
+     2062.228707216981
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1608
+    ],
+    "NBV": [
+     397176
+    ],
+    "BVNB": 397176,
+    "M": 29788200,
+    "M_h": 3400.4794520547944,
+    "masse_h": 13114.301886792453,
+    "P_vide_m": 1067,
+    "P_vide_d": 972,
+    "masse_sens": 13114.301886792453,
+    "montee": 10.25,
+    "descente": 9.6,
+    "P_charge_m": 366.2988445754717,
+    "P_charge_d": 343.07013735849057,
+    "Pesc_m": 1433.2988445754718,
+    "Pesc_d": 628.9298626415094,
+    "ouvert": 1,
+    "Pesc_z": [
+     2062.228707216981
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3911,
+    "Pnoload_d": 977,
+    "Pslowspeed_m": 2132,
+    "Pslowspeed_d": 1630,
+    "Pstandby": 273,
+    "H_m": 10.3,
+    "H_d": 16.6,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     0,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     0,
+     0
+    ],
+    "Usage": [
+     "26",
+     "26",
+     "27"
+    ],
+    "NB": [
+     385,
+     441,
+     356
+    ],
+    "Uk": [
+     0.2,
+     0.94,
+     0.65
+    ],
+    "Uk_annuel": [
+     3746,
+     4024,
+     1258
+    ]
+   },
+   "expect": {
+    "T_h": 0.0002768370789380541,
+    "Pesc": 4874.615605811202,
+    "W_cef_escalators": [
+     1291.6221667152877,
+     0,
+     3582.9934390959147
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     402,
+     402,
+     1206
+    ],
+    "NBV": [
+     154770,
+     177282,
+     429336
+    ],
+    "BVNB": 584106,
+    "M": 43807950,
+    "M_h": 5000.907534246576,
+    "masse_h": 12127.664912264328,
+    "P_vide_m": 3911,
+    "P_vide_d": 977,
+    "masse_sens": 12127.664912264328,
+    "montee": 12.875,
+    "descente": 13.28,
+    "P_charge_m": 425.49154365622377,
+    "P_charge_d": 438.8759378450215,
+    "Pesc_m": 4336.491543656224,
+    "Pesc_d": 538.1240621549786,
+    "ouvert": 1,
+    "Pesc_z": [
+     1291.6221667152877,
+     0,
+     3582.9934390959147
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3591,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 303,
+    "Pslowspeed_d": 53,
+    "Pstandby": 97,
+    "H_m": 7.6,
+    "H_d": 4.7,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "27",
+     "9"
+    ],
+    "NB": [
+     464,
+     306
+    ],
+    "Uk": [
+     0.76,
+     0.49
+    ],
+    "Uk_annuel": [
+     3103,
+     5114
+    ]
+   },
+   "expect": {
+    "T_h": 0.00024492426683854333,
+    "Pesc": 3857.1022093457946,
+    "W_cef_escalators": [
+     3857.1022093457946,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1206,
+     2920
+    ],
+    "NBV": [
+     559584,
+     893520
+    ],
+    "BVNB": 559584,
+    "M": 41968800,
+    "M_h": 4790.958904109589,
+    "masse_h": 10279.177570093458,
+    "P_vide_m": 3591,
+    "P_vide_d": 0,
+    "masse_sens": 10279.177570093458,
+    "montee": 9.5,
+    "descente": 3.76,
+    "P_charge_m": 266.1022093457944,
+    "P_charge_d": 105.32045338317756,
+    "Pesc_m": 3857.1022093457946,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     3857.1022093457946,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 1006,
+    "Pnoload_d": 503,
+    "Pslowspeed_m": 2761,
+    "Pslowspeed_d": 754,
+    "Pstandby": 257,
+    "H_m": 15.2,
+    "H_d": 14,
+    "theta": 35,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "6"
+    ],
+    "NB": [
+     717
+    ],
+    "Uk": [
+     0.53
+    ],
+    "Uk_annuel": [
+     4077
+    ]
+   },
+   "expect": {
+    "T_h": 0.00012999754721609025,
+    "Pesc": 3753.9256250993376,
+    "W_cef_escalators": [
+     3753.9256250993376
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1608
+    ],
+    "NBV": [
+     1152936
+    ],
+    "BVNB": 1152936,
+    "M": 86470200,
+    "M_h": 9871.027397260274,
+    "masse_h": 11240.913907284768,
+    "P_vide_m": 2761,
+    "P_vide_d": 754,
+    "masse_sens": 11240.913907284768,
+    "montee": 19,
+    "descente": 11.2,
+    "P_charge_m": 581.9983175496689,
+    "P_charge_d": 343.07269245033115,
+    "Pesc_m": 3342.998317549669,
+    "Pesc_d": 410.92730754966885,
+    "ouvert": 1,
+    "Pesc_z": [
+     3753.9256250993376
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2464,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2817,
+    "Pslowspeed_d": 2366,
+    "Pstandby": 497,
+    "H_m": 6.2,
+    "H_d": 4.7,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "10"
+    ],
+    "NB": [
+     753
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     1180
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 88,
+    "W_cef_escalators": [
+     88
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     2198760
+    ],
+    "BVNB": 2198760,
+    "M": 164907000,
+    "M_h": 18825,
+    "masse_h": 0,
+    "P_vide_m": 2464,
+    "P_vide_d": 0,
+    "masse_sens": 0,
+    "montee": 7.75,
+    "descente": 3.76,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 2464,
+    "Pesc_d": 0,
+    "ouvert": 0,
+    "Pesc_z": [
+     88
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 5760,
+    "Pnoload_d": 6054,
+    "Pslowspeed_m": 1526,
+    "Pslowspeed_d": 2483,
+    "Pstandby": 364,
+    "H_m": 11.1,
+    "H_d": 13.8,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1,
+     0
+    ],
+    "Usage": [
+     "9",
+     "14",
+     "13"
+    ],
+    "NB": [
+     703,
+     529,
+     419
+    ],
+    "Uk": [
+     0.89,
+     0.98,
+     0.11
+    ],
+    "Uk_annuel": [
+     2754,
+     4444,
+     2577
+    ]
+   },
+   "expect": {
+    "T_h": 0.00023785446917368332,
+    "Pesc": 12260.538187839249,
+    "W_cef_escalators": [
+     7767.499867435219,
+     1020.8664379836648,
+     3472.1718824203663
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     510,
+     2190
+    ],
+    "NBV": [
+     2052760,
+     269790,
+     917610
+    ],
+    "BVNB": 3240160,
+    "M": 243012000,
+    "M_h": 27741.095890410958,
+    "masse_h": 57801.490262835134,
+    "P_vide_m": 5760,
+    "P_vide_d": 6054,
+    "masse_sens": 57801.490262835134,
+    "montee": 13.875,
+    "descente": 11.04,
+    "P_charge_m": 2185.438220906382,
+    "P_charge_d": 1738.9000330671322,
+    "Pesc_m": 7945.438220906382,
+    "Pesc_d": 4315.099966932868,
+    "ouvert": 1,
+    "Pesc_z": [
+     7767.499867435219,
+     1020.8664379836648,
+     3472.1718824203663
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3673,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2866,
+    "Pslowspeed_d": 1840,
+    "Pstandby": 538,
+    "H_m": 14.6,
+    "H_d": 7.7,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "3"
+    ],
+    "NB": [
+     165
+    ],
+    "Uk": [
+     0.64
+    ],
+    "Uk_annuel": [
+     1499
+    ]
+   },
+   "expect": {
+    "T_h": 0.0004269513008672448,
+    "Pesc": 4128.067412174783,
+    "W_cef_escalators": [
+     4128.067412174783
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9
+    ],
+    "NBV": [
+     285763.5
+    ],
+    "BVNB": 285763.5,
+    "M": 21432262.5,
+    "M_h": 2446.605308219178,
+    "masse_h": 9150.53235490327,
+    "P_vide_m": 3673,
+    "P_vide_d": 0,
+    "masse_sens": 9150.53235490327,
+    "montee": 18.25,
+    "descente": 6.16,
+    "P_charge_m": 455.0674121747832,
+    "P_charge_d": 153.60083610940626,
+    "Pesc_m": 4128.067412174783,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     4128.067412174783
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 5744,
+    "Pnoload_d": 7860,
+    "Pslowspeed_m": 2203,
+    "Pslowspeed_d": 299,
+    "Pstandby": 698,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "18"
+    ],
+    "NB": [
+     384
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     4406
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 698,
+    "W_cef_escalators": [
+     698
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     402
+    ],
+    "NBV": [
+     154368
+    ],
+    "BVNB": 154368,
+    "M": 11577600,
+    "M_h": 1321.6438356164383,
+    "masse_h": 0,
+    "P_vide_m": 5744,
+    "P_vide_d": 7860,
+    "masse_sens": 0,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 5744,
+    "Pesc_d": 7860,
+    "ouvert": 0,
+    "Pesc_z": [
+     698
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 1166,
+    "Pnoload_d": 6970,
+    "Pslowspeed_m": 1738,
+    "Pslowspeed_d": 1329,
+    "Pstandby": 273,
+    "H_m": 22.3,
+    "H_d": 19.7,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "23",
+     "11",
+     "28"
+    ],
+    "NB": [
+     871,
+     350,
+     699
+    ],
+    "Uk": [
+     0.96,
+     0.14,
+     0.37
+    ],
+    "Uk_annuel": [
+     3611,
+     1049,
+     4846
+    ]
+   },
+   "expect": {
+    "T_h": 0.00015655464027537462,
+    "Pesc": 9997.712176742116,
+    "W_cef_escalators": [
+     3970.7038171432596,
+     2127.434115576182,
+     3899.5742440226745
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190,
+     2920,
+     2680
+    ],
+    "NBV": [
+     1907490,
+     1022000,
+     1873320
+    ],
+    "BVNB": 4802810,
+    "M": 360210750,
+    "M_h": 41119.94863013698,
+    "masse_h": 56392.6643895729,
+    "P_vide_m": 1166,
+    "P_vide_d": 6970,
+    "masse_sens": 56392.6643895729,
+    "montee": 27.875,
+    "descente": 15.76,
+    "P_charge_m": 4283.5515416167145,
+    "P_charge_d": 2421.839364874598,
+    "Pesc_m": 5449.5515416167145,
+    "Pesc_d": 4548.160635125402,
+    "ouvert": 1,
+    "Pesc_z": [
+     3970.7038171432596,
+     2127.434115576182,
+     3899.5742440226745
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 3518,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1722,
+    "Pslowspeed_d": 1498,
+    "Pstandby": 513,
+    "H_m": 11.3,
+    "H_d": 17.6,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "8",
+     "17",
+     "14"
+    ],
+    "NB": [
+     889,
+     636,
+     10
+    ],
+    "Uk": [
+     0.85,
+     0,
+     0.76
+    ],
+    "Uk_annuel": [
+     4172,
+     3266,
+     3555
+    ]
+   },
+   "expect": {
+    "T_h": 0.00011334608801828053,
+    "Pesc": 3436.685787492379,
+    "W_cef_escalators": [
+     1702.4040872770227,
+     1734.2817002153563,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     4158,
+     510
+    ],
+    "NBV": [
+     2595880,
+     2644488,
+     5100
+    ],
+    "BVNB": 5240368,
+    "M": 393027600,
+    "M_h": 44866.16438356164,
+    "masse_h": 44548.14094321355,
+    "P_vide_m": 1722,
+    "P_vide_d": 1498,
+    "masse_sens": 44548.14094321355,
+    "montee": 14.125,
+    "descente": 14.08,
+    "P_charge_m": 1714.685787492379,
+    "P_charge_d": 1709.2230717092175,
+    "Pesc_m": 3436.685787492379,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     1702.4040872770227,
+     1734.2817002153563,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 8973,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2438,
+    "Pslowspeed_d": 480,
+    "Pstandby": 6,
+    "H_m": 11,
+    "H_d": 0.5,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "23"
+    ],
+    "NB": [
+     764
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     4428
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 6,
+    "W_cef_escalators": [
+     6
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190
+    ],
+    "NBV": [
+     1673160
+    ],
+    "BVNB": 1673160,
+    "M": 125487000,
+    "M_h": 14325,
+    "masse_h": 0,
+    "P_vide_m": 8973,
+    "P_vide_d": 0,
+    "masse_sens": 0,
+    "montee": 13.75,
+    "descente": 0.4,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 8973,
+    "Pesc_d": 0,
+    "ouvert": 0,
+    "Pesc_z": [
+     6
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 7893,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 444,
+    "Pslowspeed_d": 1626,
+    "Pstandby": 695,
+    "H_m": 7.5,
+    "H_d": 9.1,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1,
+     1
+    ],
+    "Usage": [
+     "18",
+     "16",
+     "17"
+    ],
+    "NB": [
+     68,
+     860,
+     42
+    ],
+    "Uk": [
+     0,
+     0,
+     0.86
+    ],
+    "Uk_annuel": [
+     3908,
+     1324,
+     5319
+    ]
+   },
+   "expect": {
+    "T_h": 6.113260568730792e-05,
+    "Pesc": 8042.371577328632,
+    "W_cef_escalators": [
+     172.39437337707017,
+     6768.635976666003,
+     1101.3412272855585
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     402,
+     1248,
+     4158
+    ],
+    "NBV": [
+     27336,
+     1073280,
+     174636
+    ],
+    "BVNB": 1275252,
+    "M": 95643900,
+    "M_h": 10918.253424657534,
+    "masse_h": 5846.96082509631,
+    "P_vide_m": 7893,
+    "P_vide_d": 0,
+    "masse_sens": 5846.96082509631,
+    "montee": 9.375,
+    "descente": 7.28,
+    "P_charge_m": 149.3715773286323,
+    "P_charge_d": 115.9920088482606,
+    "Pesc_m": 8042.371577328632,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     172.39437337707017,
+     6768.635976666003,
+     1101.3412272855585
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 5971,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2076,
+    "Pslowspeed_d": 535,
+    "Pstandby": 195,
+    "H_m": 15.8,
+    "H_d": 16.1,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     0,
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     0
+    ],
+    "Usage": [
+     "25",
+     "18",
+     "10"
+    ],
+    "NB": [
+     512,
+     286,
+     826
+    ],
+    "Uk": [
+     0.88,
+     0,
+     0.67
+    ],
+    "Uk_annuel": [
+     5389,
+     2821,
+     3598
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 195,
+    "W_cef_escalators": [
+     0,
+     195,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2680,
+     402,
+     2920
+    ],
+    "NBV": [
+     1372160,
+     114972,
+     2411920
+    ],
+    "BVNB": 114972,
+    "M": 8622900,
+    "M_h": 984.3493150684932,
+    "masse_h": 0,
+    "P_vide_m": 5971,
+    "P_vide_d": 0,
+    "masse_sens": 0,
+    "montee": 19.75,
+    "descente": 12.88,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 5971,
+    "Pesc_d": 0,
+    "ouvert": 0,
+    "Pesc_z": [
+     0,
+     195,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4987,
+    "Pnoload_d": 582,
+    "Pslowspeed_m": 853,
+    "Pslowspeed_d": 1906,
+    "Pstandby": 469,
+    "H_m": 22.5,
+    "H_d": 10.8,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "27"
+    ],
+    "NB": [
+     292
+    ],
+    "Uk": [
+     0.81
+    ],
+    "Uk_annuel": [
+     5397
+    ]
+   },
+   "expect": {
+    "T_h": 0.00015008337965536408,
+    "Pesc": 5779.470358205531,
+    "W_cef_escalators": [
+     5779.470358205531
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1206
+    ],
+    "NBV": [
+     352152
+    ],
+    "BVNB": 352152,
+    "M": 26411400,
+    "M_h": 3015,
+    "masse_h": 3963.912173429683,
+    "P_vide_m": 4987,
+    "P_vide_d": 582,
+    "masse_sens": 3963.912173429683,
+    "montee": 28.125,
+    "descente": 8.64,
+    "P_charge_m": 303.7967064167593,
+    "P_charge_d": 93.32634821122846,
+    "Pesc_m": 5290.79670641676,
+    "Pesc_d": 488.67365178877156,
+    "ouvert": 1,
+    "Pesc_z": [
+     5779.470358205531
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 7608,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 464,
+    "Pslowspeed_d": 102,
+    "Pstandby": 476,
+    "H_m": 21.8,
+    "H_d": 3.4,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     0,
+     1
+    ],
+    "Usage": [
+     "21",
+     "17",
+     "17"
+    ],
+    "NB": [
+     301,
+     267,
+     568
+    ],
+    "Uk": [
+     0.52,
+     0.89,
+     0
+    ],
+    "Uk_annuel": [
+     2435,
+     3632,
+     3154
+    ]
+   },
+   "expect": {
+    "T_h": 0.00010609143537352506,
+    "Pesc": 10178.684107719855,
+    "W_cef_escalators": [
+     2056.2071861721583,
+     2597.247111441,
+     5525.229810106697
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     4158,
+     4158
+    ],
+    "NBV": [
+     878920,
+     1110186,
+     2361744
+    ],
+    "BVNB": 4350850,
+    "M": 326313750,
+    "M_h": 37250.42808219178,
+    "masse_h": 34619.09411961761,
+    "P_vide_m": 7608,
+    "P_vide_d": 0,
+    "masse_sens": 34619.09411961761,
+    "montee": 27.25,
+    "descente": 2.72,
+    "P_charge_m": 2570.6841077198555,
+    "P_charge_d": 256.59672561460576,
+    "Pesc_m": 10178.684107719855,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     2056.2071861721583,
+     2597.247111441,
+     5525.229810106697
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 5863,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 904,
+    "Pslowspeed_d": 1160,
+    "Pstandby": 645,
+    "H_m": 15.7,
+    "H_d": 9.9,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1,
+     1
+    ],
+    "Usage": [
+     "7",
+     "14",
+     "4"
+    ],
+    "NB": [
+     379,
+     502,
+     640
+    ],
+    "Uk": [
+     0,
+     0.38,
+     0.91
+    ],
+    "Uk_annuel": [
+     1154,
+     5374,
+     4855
+    ]
+   },
+   "expect": {
+    "T_h": 0.00012355190503666788,
+    "Pesc": 6546.864003521091,
+    "W_cef_escalators": [
+     2891.1838617300905,
+     1214.5750342616368,
+     2441.105107529364
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1608,
+     510,
+     804
+    ],
+    "NBV": [
+     609432,
+     256020,
+     514560
+    ],
+    "BVNB": 1380012,
+    "M": 103500900,
+    "M_h": 11815.171232876712,
+    "masse_h": 12787.733368009658,
+    "P_vide_m": 5863,
+    "P_vide_d": 0,
+    "masse_sens": 12787.733368009658,
+    "montee": 19.625,
+    "descente": 7.92,
+    "P_charge_m": 683.8640035210915,
+    "P_charge_d": 275.98486154838446,
+    "Pesc_m": 6546.864003521091,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     2891.1838617300905,
+     1214.5750342616368,
+     2441.105107529364
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2313,
+    "Pnoload_d": 7970,
+    "Pslowspeed_m": 2018,
+    "Pslowspeed_d": 148,
+    "Pstandby": 304,
+    "H_m": 3.3,
+    "H_d": 13,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "6",
+     "16"
+    ],
+    "NB": [
+     502,
+     426
+    ],
+    "Uk": [
+     0.15,
+     0.98
+    ],
+    "Uk_annuel": [
+     3108,
+     1671
+    ]
+   },
+   "expect": {
+    "T_h": 0.0001890072221875585,
+    "Pesc": 9958.46886866323,
+    "W_cef_escalators": [
+     6004.07166544687,
+     3954.39720321636
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1608,
+     1248
+    ],
+    "NBV": [
+     807216,
+     531648
+    ],
+    "BVNB": 1338864,
+    "M": 100414800,
+    "M_h": 11462.876712328767,
+    "masse_h": 18979.12241451925,
+    "P_vide_m": 2313,
+    "P_vide_d": 7970,
+    "masse_sens": 18979.12241451925,
+    "montee": 4.125,
+    "descente": 10.4,
+    "P_charge_m": 213.33719789070543,
+    "P_charge_d": 537.8683292274756,
+    "Pesc_m": 2526.3371978907053,
+    "Pesc_d": 7432.131670772525,
+    "ouvert": 1,
+    "Pesc_z": [
+     6004.07166544687,
+     3954.39720321636
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 3115,
+    "Pnoload_d": 3355,
+    "Pslowspeed_m": 2207,
+    "Pslowspeed_d": 2251,
+    "Pstandby": 700,
+    "H_m": 11.6,
+    "H_d": 1.3,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "28"
+    ],
+    "NB": [
+     222
+    ],
+    "Uk": [
+     0.25
+    ],
+    "Uk_annuel": [
+     5819
+    ]
+   },
+   "expect": {
+    "T_h": 4.296270836913559e-05,
+    "Pesc": 6540.31569114109,
+    "W_cef_escalators": [
+     6540.31569114109
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2680
+    ],
+    "NBV": [
+     594960
+    ],
+    "BVNB": 594960,
+    "M": 44622000,
+    "M_h": 5093.835616438356,
+    "masse_h": 1917.0819728475683,
+    "P_vide_m": 3115,
+    "P_vide_d": 3355,
+    "masse_sens": 1917.0819728475683,
+    "montee": 14.5,
+    "descente": 1.04,
+    "P_charge_m": 75.74870145213954,
+    "P_charge_d": 5.433010311050008,
+    "Pesc_m": 3190.7487014521394,
+    "Pesc_d": 3349.56698968895,
+    "ouvert": 1,
+    "Pesc_z": [
+     6540.31569114109
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 5023,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 599,
+    "Pslowspeed_d": 712,
+    "Pstandby": 167,
+    "H_m": 16.9,
+    "H_d": 8.5,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "26"
+    ],
+    "NB": [
+     855
+    ],
+    "Uk": [
+     0.46
+    ],
+    "Uk_annuel": [
+     3860
+    ]
+   },
+   "expect": {
+    "T_h": 0.00011917098445595855,
+    "Pesc": 1430.9181984642164,
+    "W_cef_escalators": [
+     1430.9181984642164
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     402
+    ],
+    "NBV": [
+     343710
+    ],
+    "BVNB": 343710,
+    "M": 25778250,
+    "M_h": 2942.722602739726,
+    "masse_h": 3072.0194300518133,
+    "P_vide_m": 599,
+    "P_vide_d": 712,
+    "masse_sens": 3072.0194300518133,
+    "montee": 21.125,
+    "descente": 6.8,
+    "P_charge_m": 176.8427185030764,
+    "P_charge_d": 56.9245200388601,
+    "Pesc_m": 775.8427185030764,
+    "Pesc_d": 655.0754799611399,
+    "ouvert": 1,
+    "Pesc_z": [
+     1430.9181984642164
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2336,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1718,
+    "Pslowspeed_d": 2031,
+    "Pstandby": 725,
+    "H_m": 15.4,
+    "H_d": 12.4,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "13",
+     "13"
+    ],
+    "NB": [
+     108,
+     811
+    ],
+    "Uk": [
+     0.18,
+     0.26
+    ],
+    "Uk_annuel": [
+     3978,
+     2146
+    ]
+   },
+   "expect": {
+    "T_h": 0.00010612756505670429,
+    "Pesc": 3176.323154076283,
+    "W_cef_escalators": [
+     373.2784555388885,
+     2803.044698537394
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190,
+     2190
+    ],
+    "NBV": [
+     236520,
+     1776090
+    ],
+    "BVNB": 2012610,
+    "M": 150945750,
+    "M_h": 17231.25,
+    "masse_h": 16019.50490315802,
+    "P_vide_m": 2336,
+    "P_vide_d": 0,
+    "masse_sens": 16019.50490315802,
+    "montee": 19.25,
+    "descente": 9.92,
+    "P_charge_m": 840.3231540762829,
+    "P_charge_d": 433.0392565421676,
+    "Pesc_m": 3176.323154076283,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     373.2784555388885,
+     2803.044698537394
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 8605,
+    "Pnoload_d": 4505,
+    "Pslowspeed_m": 2743,
+    "Pslowspeed_d": 159,
+    "Pstandby": 721,
+    "H_m": 19.8,
+    "H_d": 0.2,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "18",
+     "26"
+    ],
+    "NB": [
+     254,
+     330
+    ],
+    "Uk": [
+     0,
+     0.4
+    ],
+    "Uk_annuel": [
+     4445,
+     2571
+    ]
+   },
+   "expect": {
+    "T_h": 6.675229840300183e-05,
+    "Pesc": 13188.757409492378,
+    "W_cef_escalators": [
+     5736.206133580589,
+     7452.551275911789
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     402,
+     402
+    ],
+    "NBV": [
+     102108,
+     132660
+    ],
+    "BVNB": 234768,
+    "M": 17607600,
+    "M_h": 2010,
+    "masse_h": 1175.347769360695,
+    "P_vide_m": 8605,
+    "P_vide_d": 4505,
+    "masse_sens": 1175.347769360695,
+    "montee": 24.75,
+    "descente": 0.16,
+    "P_charge_m": 79.26986111982038,
+    "P_charge_d": 0.512451627441263,
+    "Pesc_m": 8684.269861119821,
+    "Pesc_d": 4504.487548372559,
+    "ouvert": 1,
+    "Pesc_z": [
+     5736.206133580589,
+     7452.551275911789
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 8143,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2184,
+    "Pslowspeed_d": 628,
+    "Pstandby": 482,
+    "H_m": 15.9,
+    "H_d": 1.5,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "23",
+     "21"
+    ],
+    "NB": [
+     844,
+     357
+    ],
+    "Uk": [
+     0,
+     0.78
+    ],
+    "Uk_annuel": [
+     2536,
+     3239
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 482,
+    "W_cef_escalators": [
+     482,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190,
+     2920
+    ],
+    "NBV": [
+     1848360,
+     1042440
+    ],
+    "BVNB": 1848360,
+    "M": 138627000,
+    "M_h": 15825,
+    "masse_h": 0,
+    "P_vide_m": 2184,
+    "P_vide_d": 628,
+    "masse_sens": 0,
+    "montee": 19.875,
+    "descente": 1.2,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 2184,
+    "Pesc_d": 628,
+    "ouvert": 0,
+    "Pesc_z": [
+     482,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 4783,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2206,
+    "Pslowspeed_d": 527,
+    "Pstandby": 501,
+    "H_m": 21.5,
+    "H_d": 11.5,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "21"
+    ],
+    "NB": [
+     83
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     2851
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 501,
+    "W_cef_escalators": [
+     501
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     242360
+    ],
+    "BVNB": 242360,
+    "M": 18177000,
+    "M_h": 2075,
+    "masse_h": 0,
+    "P_vide_m": 4783,
+    "P_vide_d": 0,
+    "masse_sens": 0,
+    "montee": 26.875,
+    "descente": 9.2,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4783,
+    "Pesc_d": 0,
+    "ouvert": 0,
+    "Pesc_z": [
+     501
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 8869,
+    "Pnoload_d": 1264,
+    "Pslowspeed_m": 502,
+    "Pslowspeed_d": 2144,
+    "Pstandby": 769,
+    "H_m": 21.1,
+    "H_d": 1,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "3"
+    ],
+    "NB": [
+     464
+    ],
+    "Uk": [
+     0.12
+    ],
+    "Uk_annuel": [
+     3803
+    ]
+   },
+   "expect": {
+    "T_h": 3.155403628714173e-05,
+    "Pesc": 10265.537607234552,
+    "W_cef_escalators": [
+     10265.537607234552
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9
+    ],
+    "NBV": [
+     803601.6
+    ],
+    "BVNB": 803601.6,
+    "M": 60270120,
+    "M_h": 6880.1506849315065,
+    "masse_h": 1901.7655535103866,
+    "P_vide_m": 8869,
+    "P_vide_d": 1264,
+    "masse_sens": 1901.7655535103866,
+    "montee": 26.375,
+    "descente": 0.8,
+    "P_charge_m": 136.68345614120432,
+    "P_charge_d": 4.145848906652643,
+    "Pesc_m": 9005.683456141205,
+    "Pesc_d": 1259.8541510933474,
+    "ouvert": 1,
+    "Pesc_z": [
+     10265.537607234552
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 6206,
+    "Pnoload_d": 1891,
+    "Pslowspeed_m": 2236,
+    "Pslowspeed_d": 1418,
+    "Pstandby": 416,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 35,
+    "Vnom": 0.65,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1
+    ],
+    "Usage": [
+     "14",
+     "23"
+    ],
+    "NB": [
+     178,
+     615
+    ],
+    "Uk": [
+     0.17,
+     0
+    ],
+    "Uk_annuel": [
+     3515,
+     2145
+    ]
+   },
+   "expect": {
+    "T_h": 4.81053346171522e-06,
+    "Pesc": 3654,
+    "W_cef_escalators": [
+     230.73399970785252,
+     3423.2660002921475
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     510,
+     2190
+    ],
+    "NBV": [
+     90780,
+     1346850
+    ],
+    "BVNB": 1437630,
+    "M": 107822250,
+    "M_h": 12308.47602739726,
+    "masse_h": 518.6825415424239,
+    "P_vide_m": 2236,
+    "P_vide_d": 1418,
+    "masse_sens": 518.6825415424239,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 2236,
+    "Pesc_d": 1418,
+    "ouvert": 1,
+    "Pesc_z": [
+     230.73399970785252,
+     3423.2660002921475
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 6742,
+    "Pnoload_d": 5876,
+    "Pslowspeed_m": 2223,
+    "Pslowspeed_d": 761,
+    "Pstandby": 811,
+    "H_m": 17.6,
+    "H_d": 11.2,
+    "theta": 27.3,
+    "Vnom": 0.65,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "3",
+     "12",
+     "9"
+    ],
+    "NB": [
+     187,
+     364,
+     206
+    ],
+    "Uk": [
+     0.12,
+     0.7,
+     0.66
+    ],
+    "Uk_annuel": [
+     3511,
+     3460,
+     975
+    ]
+   },
+   "expect": {
+    "T_h": 0.00023250207890740081,
+    "Pesc": 13399.799946937172,
+    "W_cef_escalators": [
+     3439.531558795743,
+     3571.97355307631,
+     6388.2948350651195
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9,
+     924,
+     2920
+    ],
+    "NBV": [
+     323865.3,
+     336336,
+     601520
+    ],
+    "BVNB": 1261721.3,
+    "M": 94629097.5,
+    "M_h": 10802.40839041096,
+    "masse_h": 22001.461893881125,
+    "P_vide_m": 6742,
+    "P_vide_d": 5876,
+    "masse_sens": 22001.461893881125,
+    "montee": 22,
+    "descente": 8.96,
+    "P_charge_m": 1318.9876405381735,
+    "P_charge_d": 537.1876936010016,
+    "Pesc_m": 8060.987640538174,
+    "Pesc_d": 5338.812306398999,
+    "ouvert": 1,
+    "Pesc_z": [
+     3439.531558795743,
+     3571.97355307631,
+     6388.2948350651195
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 6162,
+    "Pnoload_d": 4904,
+    "Pslowspeed_m": 648,
+    "Pslowspeed_d": 1343,
+    "Pstandby": 55,
+    "H_m": 4.3,
+    "H_d": 18.3,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1
+    ],
+    "Usage": [
+     "22",
+     "20"
+    ],
+    "NB": [
+     715,
+     104
+    ],
+    "Uk": [
+     0.27,
+     0.5
+    ],
+    "Uk_annuel": [
+     2050,
+     2267
+    ]
+   },
+   "expect": {
+    "T_h": 0.00013918639489251492,
+    "Pesc": 1555.604313476021,
+    "W_cef_escalators": [
+     1436.229402130139,
+     119.3749113458817
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     7665,
+     4380
+    ],
+    "NBV": [
+     5480475,
+     455520
+    ],
+    "BVNB": 5935995,
+    "M": 445199625,
+    "M_h": 50821.875,
+    "masse_h": 61965.73081124956,
+    "P_vide_m": 648,
+    "P_vide_d": 1343,
+    "masse_sens": 61965.73081124956,
+    "montee": 5.375,
+    "descente": 14.64,
+    "P_charge_m": 907.6043134760208,
+    "P_charge_d": 2472.0608649839896,
+    "Pesc_m": 1555.604313476021,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     1436.229402130139,
+     119.3749113458817
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 7403,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 308,
+    "Pslowspeed_d": 304,
+    "Pstandby": 359,
+    "H_m": 17.3,
+    "H_d": 5.1,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "21"
+    ],
+    "NB": [
+     594
+    ],
+    "Uk": [
+     0.48
+    ],
+    "Uk_annuel": [
+     2480
+    ]
+   },
+   "expect": {
+    "T_h": 0.0001935483870967742,
+    "Pesc": 8886.688529435483,
+    "W_cef_escalators": [
+     8886.688529435483
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     1734480
+    ],
+    "BVNB": 1734480,
+    "M": 130086000,
+    "M_h": 14850,
+    "masse_h": 25177.935483870966,
+    "P_vide_m": 7403,
+    "P_vide_d": 0,
+    "masse_sens": 25177.935483870966,
+    "montee": 21.625,
+    "descente": 4.08,
+    "P_charge_m": 1483.6885294354838,
+    "P_charge_d": 279.9282867096774,
+    "Pesc_m": 8886.688529435483,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     8886.688529435483
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 7525,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1477,
+    "Pslowspeed_d": 1475,
+    "Pstandby": 869,
+    "H_m": 3.1,
+    "H_d": 10.3,
+    "theta": 35,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1
+    ],
+    "Usage": [
+     "3",
+     "2"
+    ],
+    "NB": [
+     569,
+     76
+    ],
+    "Uk": [
+     0.11,
+     0.61
+    ],
+    "Uk_annuel": [
+     3026,
+     5102
+    ]
+   },
+   "expect": {
+    "T_h": 5.0551235065273715e-05,
+    "Pesc": 7569.266364891545,
+    "W_cef_escalators": [
+     6745.998728852795,
+     823.2676360387504
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9,
+     1582.4
+    ],
+    "NBV": [
+     985451.1,
+     120262.4
+    ],
+    "BVNB": 1105713.5,
+    "M": 82928512.5,
+    "M_h": 9466.725171232876,
+    "masse_h": 4192.13872900099,
+    "P_vide_m": 7525,
+    "P_vide_d": 0,
+    "masse_sens": 4192.13872900099,
+    "montee": 3.875,
+    "descente": 8.24,
+    "P_charge_m": 44.266364891544825,
+    "P_charge_d": 94.13028302098822,
+    "Pesc_m": 7569.266364891545,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     6745.998728852795,
+     823.2676360387504
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2302,
+    "Pnoload_d": 7270,
+    "Pslowspeed_m": 1783,
+    "Pslowspeed_d": 2143,
+    "Pstandby": 891,
+    "H_m": 22.9,
+    "H_d": 0.9,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "21"
+    ],
+    "NB": [
+     111
+    ],
+    "Uk": [
+     0.85
+    ],
+    "Uk_annuel": [
+     2575
+    ]
+   },
+   "expect": {
+    "T_h": 0.0003300970873786408,
+    "Pesc": 10182.179087953884,
+    "W_cef_escalators": [
+     10182.179087953884
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     324120
+    ],
+    "BVNB": 324120,
+    "M": 24309000,
+    "M_h": 2775,
+    "masse_h": 8024.330097087379,
+    "P_vide_m": 2302,
+    "P_vide_d": 7270,
+    "masse_sens": 8024.330097087379,
+    "montee": 28.625,
+    "descente": 0.72,
+    "P_charge_m": 625.9228236043689,
+    "P_charge_d": 15.743735650485437,
+    "Pesc_m": 2927.922823604369,
+    "Pesc_d": 7254.256264349515,
+    "ouvert": 1,
+    "Pesc_z": [
+     10182.179087953884
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "no",
+    "Pnoload_m": 6607,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 1376,
+    "Pslowspeed_d": 879,
+    "Pstandby": 350,
+    "H_m": 4.9,
+    "H_d": 9.6,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     0,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     0,
+     1
+    ],
+    "Usage": [
+     "13",
+     "5",
+     "3"
+    ],
+    "NB": [
+     188,
+     285,
+     427
+    ],
+    "Uk": [
+     0,
+     0.98,
+     0.97
+    ],
+    "Uk_annuel": [
+     1412,
+     2601,
+     3755
+    ]
+   },
+   "expect": {
+    "T_h": 0.00028717036785796875,
+    "Pesc": 2156.1403682613827,
+    "W_cef_escalators": [
+     0,
+     684.144749117866,
+     1471.9956191435167
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2190,
+     1206,
+     1731.9
+    ],
+    "NBV": [
+     411720,
+     343710,
+     739521.3
+    ],
+    "BVNB": 1083231.3,
+    "M": 81242347.5,
+    "M_h": 9274.24058219178,
+    "masse_h": 23330.394817219927,
+    "P_vide_m": 1376,
+    "P_vide_d": 879,
+    "masse_sens": 23330.394817219927,
+    "montee": 6.125,
+    "descente": 7.68,
+    "P_charge_m": 389.39887099616135,
+    "P_charge_d": 488.25850273477863,
+    "Pesc_m": 1765.3988709961613,
+    "Pesc_d": 390.74149726522137,
+    "ouvert": 1,
+    "Pesc_z": [
+     0,
+     684.144749117866,
+     1471.9956191435167
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2892,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2487,
+    "Pslowspeed_d": 1924,
+    "Pstandby": 274,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "3",
+     "18",
+     "26"
+    ],
+    "NB": [
+     317,
+     246,
+     777
+    ],
+    "Uk": [
+     0.58,
+     0.96,
+     0.66
+    ],
+    "Uk_annuel": [
+     1469,
+     4630,
+     1929
+    ]
+   },
+   "expect": {
+    "T_h": 0.0003318426958824982,
+    "Pesc": 2892,
+    "W_cef_escalators": [
+     1653.4546711025564,
+     297.8320145735788,
+     940.7133143238648
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1731.9,
+     402,
+     402
+    ],
+    "NBV": [
+     549012.3,
+     98892,
+     312354
+    ],
+    "BVNB": 960258.3,
+    "M": 72019372.5,
+    "M_h": 8221.389554794521,
+    "masse_h": 23899.102726165853,
+    "P_vide_m": 2892,
+    "P_vide_d": 0,
+    "masse_sens": 23899.102726165853,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 2892,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     1653.4546711025564,
+     297.8320145735788,
+     940.7133143238648
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 8771,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2383,
+    "Pslowspeed_d": 1669,
+    "Pstandby": 323,
+    "H_m": 4.1,
+    "H_d": 13.5,
+    "theta": 30,
+    "Vnom": 0.5,
+    "C": [
+     1,
+     1,
+     1
+    ],
+    "i_occ_zone": [
+     0,
+     1,
+     0
+    ],
+    "Usage": [
+     "2",
+     "4",
+     "11"
+    ],
+    "NB": [
+     36,
+     636,
+     627
+    ],
+    "Uk": [
+     0.74,
+     0.93,
+     0.46
+    ],
+    "Uk_annuel": [
+     5606,
+     5256,
+     1632
+    ]
+   },
+   "expect": {
+    "T_h": 0.00022684106643300662,
+    "Pesc": 9341.03404480108,
+    "W_cef_escalators": [
+     221.79730033171586,
+     1990.9054941302402,
+     7128.3312503391235
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1582.4,
+     804,
+     2920
+    ],
+    "NBV": [
+     56966.4,
+     511344,
+     1830840
+    ],
+    "BVNB": 2399150.4,
+    "M": 179936280,
+    "M_h": 20540.671232876713,
+    "masse_h": 40816.93764518808,
+    "P_vide_m": 8771,
+    "P_vide_d": 0,
+    "masse_sens": 40816.93764518808,
+    "montee": 5.125,
+    "descente": 10.8,
+    "P_charge_m": 570.0340448010799,
+    "P_charge_d": 1201.2424748978854,
+    "Pesc_m": 9341.03404480108,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     221.79730033171586,
+     1990.9054941302402,
+     7128.3312503391235
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "yes",
+    "ScVeille": "yes",
+    "Pnoload_m": 2208,
+    "Pnoload_d": 6657,
+    "Pslowspeed_m": 1964,
+    "Pslowspeed_d": 20,
+    "Pstandby": 270,
+    "H_m": 15,
+    "H_d": 4.1,
+    "theta": 35,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "12"
+    ],
+    "NB": [
+     699
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     4867
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 270,
+    "W_cef_escalators": [
+     270
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     924
+    ],
+    "NBV": [
+     645876
+    ],
+    "BVNB": 645876,
+    "M": 48440700,
+    "M_h": 5529.760273972603,
+    "masse_h": 0,
+    "P_vide_m": 1964,
+    "P_vide_d": 20,
+    "masse_sens": 0,
+    "montee": 18.75,
+    "descente": 3.28,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 1964,
+    "Pesc_d": 20,
+    "ouvert": 0,
+    "Pesc_z": [
+     270
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 8960,
+    "Pnoload_d": 6155,
+    "Pslowspeed_m": 2921,
+    "Pslowspeed_d": 2198,
+    "Pstandby": 419,
+    "H_m": 24.9,
+    "H_d": 3.3,
+    "theta": 27.3,
+    "Vnom": 0.5,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "9"
+    ],
+    "NB": [
+     830
+    ],
+    "Uk": [
+     0.67
+    ],
+    "Uk_annuel": [
+     3242
+    ]
+   },
+   "expect": {
+    "T_h": 0.00020666255397902529,
+    "Pesc": 18030.860413352097,
+    "W_cef_escalators": [
+     18030.860413352097
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     2423600
+    ],
+    "BVNB": 2423600,
+    "M": 181770000,
+    "M_h": 20750,
+    "masse_h": 37565.05243676743,
+    "P_vide_m": 8960,
+    "P_vide_d": 6155,
+    "masse_sens": 37565.05243676743,
+    "montee": 31.125,
+    "descente": 2.64,
+    "P_charge_m": 3186.1034005822025,
+    "P_charge_d": 270.24298723010486,
+    "Pesc_m": 12146.103400582202,
+    "Pesc_d": 5884.7570127698955,
+    "ouvert": 1,
+    "Pesc_z": [
+     18030.860413352097
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 2771,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2336,
+    "Pslowspeed_d": 1483,
+    "Pstandby": 842,
+    "H_m": 12.4,
+    "H_d": 5.5,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     0
+    ],
+    "Usage": [
+     "25",
+     "12"
+    ],
+    "NB": [
+     233,
+     369
+    ],
+    "Uk": [
+     0.99,
+     0.87
+    ],
+    "Uk_annuel": [
+     1902,
+     4114
+    ]
+   },
+   "expect": {
+    "T_h": 0.0005205047318611988,
+    "Pesc": 3800.615010055205,
+    "W_cef_escalators": [
+     3800.615010055205,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2680,
+     924
+    ],
+    "NBV": [
+     624440,
+     340956
+    ],
+    "BVNB": 624440,
+    "M": 46833000,
+    "M_h": 5346.232876712329,
+    "masse_h": 24376.79810725552,
+    "P_vide_m": 2771,
+    "P_vide_d": 0,
+    "masse_sens": 24376.79810725552,
+    "montee": 15.5,
+    "descente": 4.4,
+    "P_charge_m": 1029.615010055205,
+    "P_charge_d": 292.2778093059937,
+    "Pesc_m": 3800.615010055205,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     3800.615010055205,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 6872,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 351,
+    "Pslowspeed_d": 1364,
+    "Pstandby": 530,
+    "H_m": 18.3,
+    "H_d": 11.9,
+    "theta": 27.3,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "16"
+    ],
+    "NB": [
+     197
+    ],
+    "Uk": [
+     0.14
+    ],
+    "Uk_annuel": [
+     3396
+    ]
+   },
+   "expect": {
+    "T_h": 4.122497055359246e-05,
+    "Pesc": 6919.383816563604,
+    "W_cef_escalators": [
+     6919.383816563604
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     1248
+    ],
+    "NBV": [
+     245856
+    ],
+    "BVNB": 245856,
+    "M": 18439200,
+    "M_h": 2104.931506849315,
+    "masse_h": 760.1554770318021,
+    "P_vide_m": 6872,
+    "P_vide_d": 0,
+    "masse_sens": 760.1554770318021,
+    "montee": 22.875,
+    "descente": 9.52,
+    "P_charge_m": 47.38381656360424,
+    "P_charge_d": 19.71995338515901,
+    "Pesc_m": 6919.383816563604,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     6919.383816563604
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 1906,
+    "Pnoload_d": 0,
+    "Pslowspeed_m": 2696,
+    "Pslowspeed_d": 920,
+    "Pstandby": 625,
+    "H_m": 11.3,
+    "H_d": 8,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     1,
+     0
+    ],
+    "i_occ_zone": [
+     1,
+     1,
+     1
+    ],
+    "Usage": [
+     "21",
+     "22",
+     "13"
+    ],
+    "NB": [
+     862,
+     386,
+     338
+    ],
+    "Uk": [
+     0.19,
+     0.79,
+     0.1
+    ],
+    "Uk_annuel": [
+     5062,
+     1052,
+     1526
+    ]
+   },
+   "expect": {
+    "T_h": 0.00017759798857439234,
+    "Pesc": 4713.348281567506,
+    "W_cef_escalators": [
+     2166.5944373876496,
+     2546.753844179856,
+     0
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     7665,
+     2190
+    ],
+    "NBV": [
+     2517040,
+     2958690,
+     740220
+    ],
+    "BVNB": 5475730,
+    "M": 410679750,
+    "M_h": 46881.25,
+    "masse_h": 72935.89754823431,
+    "P_vide_m": 1906,
+    "P_vide_d": 0,
+    "masse_sens": 72935.89754823431,
+    "montee": 14.125,
+    "descente": 6.4,
+    "P_charge_m": 2807.348281567506,
+    "P_charge_d": 1272.0020532412063,
+    "Pesc_m": 4713.348281567506,
+    "Pesc_d": 0,
+    "ouvert": 1,
+    "Pesc_z": [
+     2166.5944373876496,
+     2546.753844179856,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 2314,
+    "Pnoload_d": 6712,
+    "Pslowspeed_m": 2875,
+    "Pslowspeed_d": 289,
+    "Pstandby": 372,
+    "H_m": 18.5,
+    "H_d": 9.7,
+    "theta": 35,
+    "Vnom": 0.75,
+    "C": [
+     1,
+     0,
+     1
+    ],
+    "i_occ_zone": [
+     1,
+     0,
+     0
+    ],
+    "Usage": [
+     "9",
+     "22",
+     "27"
+    ],
+    "NB": [
+     891,
+     424,
+     804
+    ],
+    "Uk": [
+     0.95,
+     0.84,
+     0.2
+    ],
+    "Uk_annuel": [
+     2710,
+     3257,
+     3555
+    ]
+   },
+   "expect": {
+    "T_h": 0.0002539189793817307,
+    "Pesc": 11873.653757148568,
+    "W_cef_escalators": [
+     8649.943117506622,
+     0,
+     3223.710639641945
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920,
+     7665,
+     1206
+    ],
+    "NBV": [
+     2601720,
+     3249960,
+     969624
+    ],
+    "BVNB": 3571344,
+    "M": 267850800,
+    "M_h": 30576.575342465752,
+    "masse_h": 68012.40176258008,
+    "P_vide_m": 2314,
+    "P_vide_d": 6712,
+    "masse_sens": 68012.40176258008,
+    "montee": 23.125,
+    "descente": 7.76,
+    "P_charge_m": 4285.8440048200855,
+    "P_charge_d": 1438.1902476715184,
+    "Pesc_m": 6599.8440048200855,
+    "Pesc_d": 5273.809752328481,
+    "ouvert": 1,
+    "Pesc_z": [
+     8649.943117506622,
+     0,
+     3223.710639641945
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "no",
+    "Pnoload_m": 4154,
+    "Pnoload_d": 658,
+    "Pslowspeed_m": 1989,
+    "Pslowspeed_d": 531,
+    "Pstandby": 872,
+    "H_m": 0,
+    "H_d": 0,
+    "theta": 30,
+    "Vnom": 0.75,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     0
+    ],
+    "Usage": [
+     "10"
+    ],
+    "NB": [
+     396
+    ],
+    "Uk": [
+     0.34
+    ],
+    "Uk_annuel": [
+     4348
+    ]
+   },
+   "expect": {
+    "T_h": 7.8196872125115e-05,
+    "Pesc": 4812,
+    "W_cef_escalators": [
+     4812
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     1156320
+    ],
+    "BVNB": 1156320,
+    "M": 86724000,
+    "M_h": 9900,
+    "masse_h": 6781.545538178473,
+    "P_vide_m": 4154,
+    "P_vide_d": 658,
+    "masse_sens": 6781.545538178473,
+    "montee": 0,
+    "descente": 0,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 4154,
+    "Pesc_d": 658,
+    "ouvert": 1,
+    "Pesc_z": [
+     4812
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Slowspeed": "no",
+    "ScVeille": "yes",
+    "Pnoload_m": 3495,
+    "Pnoload_d": 6618,
+    "Pslowspeed_m": 2197,
+    "Pslowspeed_d": 1107,
+    "Pstandby": 249,
+    "H_m": 19.1,
+    "H_d": 9.1,
+    "theta": 30,
+    "Vnom": 0.65,
+    "C": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "Usage": [
+     "8"
+    ],
+    "NB": [
+     369
+    ],
+    "Uk": [
+     0
+    ],
+    "Uk_annuel": [
+     3538
+    ]
+   },
+   "expect": {
+    "T_h": 0,
+    "Pesc": 249,
+    "W_cef_escalators": [
+     249
+    ]
+   },
+   "intermediate": {
+    "BV": [
+     2920
+    ],
+    "NBV": [
+     1077480
+    ],
+    "BVNB": 1077480,
+    "M": 80811000,
+    "M_h": 9225,
+    "masse_h": 0,
+    "P_vide_m": 3495,
+    "P_vide_d": 6618,
+    "masse_sens": 0,
+    "montee": 23.875,
+    "descente": 7.28,
+    "P_charge_m": 0,
+    "P_charge_d": 0,
+    "Pesc_m": 3495,
+    "Pesc_d": 6618,
+    "ouvert": 0,
+    "Pesc_z": [
+     249
+    ]
+   }
+  }
+ ]
+}

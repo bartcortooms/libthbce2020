@@ -1,0 +1,2780 @@
+{
+ "component": "cep-per-occupant",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-c01-c5a",
+   "why": "two residential zones",
+   "origin": "independent-reading",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     9,
+     14
+    ],
+    "Cep_annuel_bat": 68.4,
+    "SREF_bat": 742.5
+   },
+   "expect": {
+    "N_occ_bat": 23,
+    "Cep_annuel_par_occ_bat": 2208.13043478261
+   }
+  },
+  {
+   "id": "reader-c01-c5b",
+   "why": "two residential zones",
+   "origin": "independent-reading",
+   "readings": {
+    "with-or-without-the-area": "cep-itself"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     9,
+     14
+    ],
+    "Cep_annuel_bat": 68.4,
+    "SREF_bat": 742.5
+   },
+   "expect": {
+    "N_occ_bat": 23,
+    "Cep_annuel_par_occ_bat": 2.97391304347826
+   }
+  },
+  {
+   "id": "reader-c02",
+   "why": "limit: no occupants in any zone, value 0 by convention",
+   "origin": "independent-reading",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0,
+     0
+    ],
+    "Cep_annuel_bat": 68.4,
+    "SREF_bat": 742.5
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   }
+  },
+  {
+   "id": "reader-c03",
+   "why": "just above the limit: 0 < Nocc < 1, value jumps",
+   "origin": "independent-reading",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0,
+     0.5
+    ],
+    "Cep_annuel_bat": 68.4,
+    "SREF_bat": 742.5
+   },
+   "expect": {
+    "N_occ_bat": 0.5,
+    "Cep_annuel_par_occ_bat": 101574
+   }
+  },
+  {
+   "id": "reader-c04-c4a",
+   "why": "number of occupants entered for one zone only (null = not entered)",
+   "origin": "independent-reading",
+   "readings": {
+    "zone-without-a-number": "count-as-zero"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     12,
+     0
+    ],
+    "Cep_annuel_bat": 81.3,
+    "SREF_bat": 1180.6
+   },
+   "expect": {
+    "N_occ_bat": 12,
+    "Cep_annuel_par_occ_bat": 7998.565
+   }
+  },
+  {
+   "id": "reader-c05",
+   "why": "occupants from Table 342, first and last rows present, two zones",
+   "origin": "independent-reading",
+   "given": {
+    "pieces": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ],
+    "n_logements": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 59.7,
+    "SREF_bat": 1040.8
+   },
+   "expect": {
+    "N_occ_bat": 22,
+    "Cep_annuel_par_occ_bat": 2824.35272727273
+   }
+  },
+  {
+   "id": "reader-c06-c1a",
+   "why": "dwellings with more than 7 main rooms",
+   "origin": "independent-reading",
+   "given": {
+    "pieces": [
+     8,
+     3,
+     9,
+     6
+    ],
+    "n_logements": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 63.2,
+    "SREF_bat": 655.4
+   },
+   "expect": {
+    "N_occ_bat": 26,
+    "Cep_annuel_par_occ_bat": 1593.12615384615
+   }
+  },
+  {
+   "id": "reader-c06-c1b",
+   "why": "dwellings with more than 7 main rooms",
+   "origin": "independent-reading",
+   "readings": {
+    "more-than-seven-rooms": "seven-at-most"
+   },
+   "given": {
+    "pieces": [
+     8,
+     3,
+     9,
+     6
+    ],
+    "n_logements": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 63.2,
+    "SREF_bat": 655.4
+   },
+   "expect": {
+    "N_occ_bat": 23,
+    "Cep_annuel_par_occ_bat": 1800.9252173913
+   }
+  },
+  {
+   "id": "reader-c07-c3a",
+   "why": "office zone (occupants from the scenarios, five invented hours for the year) beside a residential zone of 11 occupants. The people of the offices are the result of the reader",
+   "origin": "independent-reading",
+   "readings": {
+    "people-in-other-buildings": "nominal"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     78.01,
+     11
+    ],
+    "Cep_annuel_bat": 92.6,
+    "SREF_bat": 1130.4
+   },
+   "expect": {
+    "N_occ_bat": 89.01,
+    "Cep_annuel_par_occ_bat": 1175.99191102123
+   }
+  },
+  {
+   "id": "reader-c07-c3b",
+   "why": "office zone (occupants from the scenarios, five invented hours for the year) beside a residential zone of 11 occupants. The people of the offices are the result of the reader",
+   "origin": "independent-reading",
+   "readings": {
+    "people-in-other-buildings": "largest-of-the-timetable"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     55.425,
+     11
+    ],
+    "Cep_annuel_bat": 92.6,
+    "SREF_bat": 1130.4
+   },
+   "expect": {
+    "N_occ_bat": 66.425,
+    "Cep_annuel_par_occ_bat": 1575.83801279639
+   }
+  },
+  {
+   "id": "reader-c07-c3c",
+   "why": "office zone (occupants from the scenarios, five invented hours for the year) beside a residential zone of 11 occupants. The people of the offices are the result of the reader",
+   "origin": "independent-reading",
+   "readings": {
+    "people-in-other-buildings": "mean-of-the-timetable"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     45.8466666666667,
+     11
+    ],
+    "Cep_annuel_bat": 92.6,
+    "SREF_bat": 1130.4
+   },
+   "expect": {
+    "N_occ_bat": 56.8466666666667,
+    "Cep_annuel_par_occ_bat": 1841.35757007154
+   }
+  },
+  {
+   "id": "reader-c07-c3d",
+   "why": "office zone (occupants from the scenarios, five invented hours for the year) beside a residential zone of 11 occupants. The people of the offices are the result of the reader",
+   "origin": "independent-reading",
+   "readings": {
+    "people-in-other-buildings": "mean-of-the-timetable"
+   },
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     27.508,
+     11
+    ],
+    "Cep_annuel_bat": 92.6,
+    "SREF_bat": 1130.4
+   },
+   "expect": {
+    "N_occ_bat": 38.508,
+    "Cep_annuel_par_occ_bat": 2718.2673730134
+   }
+  },
+  {
+   "id": "house-with-four-rooms",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "N_occ_bat": 4,
+    "Cep_annuel_par_occ_bat": 1750
+   },
+   "intermediate": {
+    "occ_logement": [
+     4
+    ],
+    "N_occ_logements": 4
+   }
+  },
+  {
+   "id": "one-room",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 22.5
+   },
+   "expect": {
+    "N_occ_bat": 1,
+    "Cep_annuel_par_occ_bat": 1575
+   },
+   "intermediate": {
+    "occ_logement": [
+     1
+    ],
+    "N_occ_logements": 1
+   }
+  },
+  {
+   "id": "seven-rooms",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     7
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 210
+   },
+   "expect": {
+    "N_occ_bat": 7,
+    "Cep_annuel_par_occ_bat": 2100
+   },
+   "intermediate": {
+    "occ_logement": [
+     7
+    ],
+    "N_occ_logements": 7
+   }
+  },
+  {
+   "id": "eight-rooms",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     8
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 240
+   },
+   "expect": {
+    "N_occ_bat": 8,
+    "Cep_annuel_par_occ_bat": 2100
+   },
+   "intermediate": {
+    "occ_logement": [
+     8
+    ],
+    "N_occ_logements": 8
+   }
+  },
+  {
+   "id": "block-of-flats",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "n_logements": [
+     4,
+     10,
+     12,
+     6,
+     2
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 78.4,
+    "SREF_bat": 2150
+   },
+   "expect": {
+    "N_occ_bat": 94,
+    "Cep_annuel_par_occ_bat": 1793.1914893617022
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "N_occ_logements": 94
+   }
+  },
+  {
+   "id": "flats-above-an-office",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     3
+    ],
+    "n_logements": [
+     6,
+     6
+    ],
+    "N_occ_zn": [
+     18
+    ],
+    "Cep_annuel_bat": 81,
+    "SREF_bat": 1130
+   },
+   "expect": {
+    "N_occ_bat": 48,
+    "Cep_annuel_par_occ_bat": 1906.875
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     3
+    ],
+    "N_occ_logements": 30
+   }
+  },
+  {
+   "id": "two-other-zones",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     120,
+     35
+    ],
+    "Cep_annuel_bat": 95.5,
+    "SREF_bat": 3200
+   },
+   "expect": {
+    "N_occ_bat": 155,
+    "Cep_annuel_par_occ_bat": 1971.6129032258063
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "people-need-not-be-whole",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     12.4
+    ],
+    "Cep_annuel_bat": 90,
+    "SREF_bat": 310
+   },
+   "expect": {
+    "N_occ_bat": 12.4,
+    "Cep_annuel_par_occ_bat": 2250
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "zone-with-nobody",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3
+    ],
+    "n_logements": [
+     2
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 190
+   },
+   "expect": {
+    "N_occ_bat": 6,
+    "Cep_annuel_par_occ_bat": 2216.6666666666665
+   },
+   "intermediate": {
+    "occ_logement": [
+     3
+    ],
+    "N_occ_logements": 6
+   }
+  },
+  {
+   "id": "same-size-given-twice",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     3
+    ],
+    "n_logements": [
+     2,
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 190
+   },
+   "expect": {
+    "N_occ_bat": 9,
+    "Cep_annuel_par_occ_bat": 1477.7777777777778
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     3
+    ],
+    "N_occ_logements": 9
+   }
+  },
+  {
+   "id": "no-such-home",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     5
+    ],
+    "n_logements": [
+     2,
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 130
+   },
+   "expect": {
+    "N_occ_bat": 6,
+    "Cep_annuel_par_occ_bat": 1516.6666666666667
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     5
+    ],
+    "N_occ_logements": 6
+   }
+  },
+  {
+   "id": "nobody",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [
+     3
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "empty-lists",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "no-energy",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 0,
+    "SREF_bat": 100
+   },
+   "expect": {
+    "N_occ_bat": 4,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [
+     4
+    ],
+    "N_occ_logements": 4
+   }
+  },
+  {
+   "id": "refused-no-room",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     0
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-room",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2.5
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-home",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1.5
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-homes",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     3
+    ],
+    "n_logements": [
+     -1,
+     4
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-people",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [
+     -1
+    ],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cep",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": -1,
+    "SREF_bat": 100
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 70,
+    "SREF_bat": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     186,
+     78.2,
+     364
+    ],
+    "Cep_annuel_bat": 154,
+    "SREF_bat": 1455.8
+   },
+   "expect": {
+    "N_occ_bat": 628.2,
+    "Cep_annuel_par_occ_bat": 356.88188475007956
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 58.7,
+    "SREF_bat": 4494.1
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     10
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     157,
+     0
+    ],
+    "Cep_annuel_bat": 99.6,
+    "SREF_bat": 7959
+   },
+   "expect": {
+    "N_occ_bat": 157,
+    "Cep_annuel_par_occ_bat": 5049.149044585987
+   },
+   "intermediate": {
+    "occ_logement": [
+     10
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     3,
+     8,
+     9
+    ],
+    "n_logements": [
+     29,
+     8,
+     19,
+     2
+    ],
+    "N_occ_zn": [
+     11.2
+    ],
+    "Cep_annuel_bat": 140.1,
+    "SREF_bat": 8966.6
+   },
+   "expect": {
+    "N_occ_bat": 263.2,
+    "Cep_annuel_par_occ_bat": 4772.874848024316
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     3,
+     8,
+     9
+    ],
+    "N_occ_logements": 252
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6,
+     7,
+     8,
+     10
+    ],
+    "n_logements": [
+     19,
+     1,
+     1,
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 103.2,
+    "SREF_bat": 2779.2
+   },
+   "expect": {
+    "N_occ_bat": 129,
+    "Cep_annuel_par_occ_bat": 2223.36
+   },
+   "intermediate": {
+    "occ_logement": [
+     6,
+     7,
+     8,
+     10
+    ],
+    "N_occ_logements": 129
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     4,
+     7,
+     8
+    ],
+    "n_logements": [
+     1,
+     1,
+     1,
+     15
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 61,
+    "SREF_bat": 7161.9
+   },
+   "expect": {
+    "N_occ_bat": 132,
+    "Cep_annuel_par_occ_bat": 3309.6659090909093
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     4,
+     7,
+     8
+    ],
+    "N_occ_logements": 132
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 137,
+    "SREF_bat": 2178
+   },
+   "expect": {
+    "N_occ_bat": 2,
+    "Cep_annuel_par_occ_bat": 149193
+   },
+   "intermediate": {
+    "occ_logement": [
+     2
+    ],
+    "N_occ_logements": 2
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     3,
+     10
+    ],
+    "n_logements": [
+     0,
+     1,
+     21
+    ],
+    "N_occ_zn": [
+     86.8,
+     0
+    ],
+    "Cep_annuel_bat": 154.6,
+    "SREF_bat": 2496
+   },
+   "expect": {
+    "N_occ_bat": 299.8,
+    "Cep_annuel_par_occ_bat": 1287.130086724483
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     3,
+     10
+    ],
+    "N_occ_logements": 213
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     5
+    ],
+    "n_logements": [
+     1,
+     1
+    ],
+    "N_occ_zn": [
+     5.3,
+     0
+    ],
+    "Cep_annuel_bat": 63,
+    "SREF_bat": 3187.3
+   },
+   "expect": {
+    "N_occ_bat": 11.3,
+    "Cep_annuel_par_occ_bat": 17769.902654867255
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     5
+    ],
+    "N_occ_logements": 6
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4,
+     6,
+     7,
+     8
+    ],
+    "n_logements": [
+     13,
+     0,
+     0,
+     29
+    ],
+    "N_occ_zn": [
+     208,
+     0
+    ],
+    "Cep_annuel_bat": 20.8,
+    "SREF_bat": 1890.7
+   },
+   "expect": {
+    "N_occ_bat": 492,
+    "Cep_annuel_par_occ_bat": 79.93203252032521
+   },
+   "intermediate": {
+    "occ_logement": [
+     4,
+     6,
+     7,
+     8
+    ],
+    "N_occ_logements": 284
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     5
+    ],
+    "n_logements": [
+     1,
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     40,
+     71.5
+    ],
+    "Cep_annuel_bat": 189.7,
+    "SREF_bat": 6017.4
+   },
+   "expect": {
+    "N_occ_bat": 112.5,
+    "Cep_annuel_par_occ_bat": 10146.6736
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     5
+    ],
+    "N_occ_logements": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     0,
+     77.6
+    ],
+    "Cep_annuel_bat": 112,
+    "SREF_bat": 2036.7
+   },
+   "expect": {
+    "N_occ_bat": 77.6,
+    "Cep_annuel_par_occ_bat": 2939.5670103092784
+   },
+   "intermediate": {
+    "occ_logement": [
+     1
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 142.9,
+    "SREF_bat": 1984
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     82,
+     5.5,
+     0
+    ],
+    "Cep_annuel_bat": 180.9,
+    "SREF_bat": 3328.6
+   },
+   "expect": {
+    "N_occ_bat": 87.5,
+    "Cep_annuel_par_occ_bat": 6881.642742857143
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     9
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [
+     54.4,
+     66.9
+    ],
+    "Cep_annuel_bat": 75.8,
+    "SREF_bat": 8281.3
+   },
+   "expect": {
+    "N_occ_bat": 130.3,
+    "Cep_annuel_par_occ_bat": 4817.517574827321
+   },
+   "intermediate": {
+    "occ_logement": [
+     9
+    ],
+    "N_occ_logements": 9
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     6,
+     7
+    ],
+    "n_logements": [
+     1,
+     0,
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 39.9,
+    "SREF_bat": 6496.6
+   },
+   "expect": {
+    "N_occ_bat": 3,
+    "Cep_annuel_par_occ_bat": 86404.78
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     6,
+     7
+    ],
+    "N_occ_logements": 3
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     6
+    ],
+    "n_logements": [
+     1,
+     1
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 126.6,
+    "SREF_bat": 3889.2
+   },
+   "expect": {
+    "N_occ_bat": 8,
+    "Cep_annuel_par_occ_bat": 61546.59
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     6
+    ],
+    "N_occ_logements": 8
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     16
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 81.7,
+    "SREF_bat": 391.6
+   },
+   "expect": {
+    "N_occ_bat": 32,
+    "Cep_annuel_par_occ_bat": 999.80375
+   },
+   "intermediate": {
+    "occ_logement": [
+     2
+    ],
+    "N_occ_logements": 32
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     357,
+     21.9,
+     27.2
+    ],
+    "Cep_annuel_bat": 6.8,
+    "SREF_bat": 8437.3
+   },
+   "expect": {
+    "N_occ_bat": 406.1,
+    "Cep_annuel_par_occ_bat": 141.27958630879093
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     368,
+     0
+    ],
+    "Cep_annuel_bat": 60.8,
+    "SREF_bat": 3914.2
+   },
+   "expect": {
+    "N_occ_bat": 368,
+    "Cep_annuel_par_occ_bat": 646.6939130434782
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     4,
+     10
+    ],
+    "n_logements": [
+     20,
+     1,
+     25
+    ],
+    "N_occ_zn": [
+     238,
+     49
+    ],
+    "Cep_annuel_bat": 24.8,
+    "SREF_bat": 2858.1
+   },
+   "expect": {
+    "N_occ_bat": 561,
+    "Cep_annuel_par_occ_bat": 126.34737967914438
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     4,
+     10
+    ],
+    "N_occ_logements": 274
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     9,
+     10
+    ],
+    "n_logements": [
+     1,
+     20
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 179.5,
+    "SREF_bat": 5771.7
+   },
+   "expect": {
+    "N_occ_bat": 209,
+    "Cep_annuel_par_occ_bat": 4957.034210526316
+   },
+   "intermediate": {
+    "occ_logement": [
+     9,
+     10
+    ],
+    "N_occ_logements": 209
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [
+     0,
+     151,
+     0
+    ],
+    "Cep_annuel_bat": 112.6,
+    "SREF_bat": 3934.4
+   },
+   "expect": {
+    "N_occ_bat": 154,
+    "Cep_annuel_par_occ_bat": 2876.7106493506494
+   },
+   "intermediate": {
+    "occ_logement": [
+     3
+    ],
+    "N_occ_logements": 3
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6,
+     8
+    ],
+    "n_logements": [
+     23,
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     63.7
+    ],
+    "Cep_annuel_bat": 176.8,
+    "SREF_bat": 8625.7
+   },
+   "expect": {
+    "N_occ_bat": 201.7,
+    "Cep_annuel_par_occ_bat": 7560.851561725334
+   },
+   "intermediate": {
+    "occ_logement": [
+     6,
+     8
+    ],
+    "N_occ_logements": 138
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     4,
+     5,
+     7
+    ],
+    "n_logements": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 172.5,
+    "SREF_bat": 2538.4
+   },
+   "expect": {
+    "N_occ_bat": 1,
+    "Cep_annuel_par_occ_bat": 437874
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     4,
+     5,
+     7
+    ],
+    "N_occ_logements": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     8
+    ],
+    "n_logements": [
+     6,
+     1
+    ],
+    "N_occ_zn": [
+     0,
+     71.1
+    ],
+    "Cep_annuel_bat": 137.1,
+    "SREF_bat": 6555.5
+   },
+   "expect": {
+    "N_occ_bat": 97.1,
+    "Cep_annuel_par_occ_bat": 9256.014933058703
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     8
+    ],
+    "N_occ_logements": 26
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     8
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     208,
+     17.8,
+     5.2
+    ],
+    "Cep_annuel_bat": 67.4,
+    "SREF_bat": 6525
+   },
+   "expect": {
+    "N_occ_bat": 231,
+    "Cep_annuel_par_occ_bat": 1903.8311688311687
+   },
+   "intermediate": {
+    "occ_logement": [
+     8
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     6,
+     7,
+     10
+    ],
+    "n_logements": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 107.6,
+    "SREF_bat": 7040.9
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     6,
+     7,
+     10
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     5
+    ],
+    "n_logements": [
+     1,
+     11
+    ],
+    "N_occ_zn": [
+     54.5
+    ],
+    "Cep_annuel_bat": 167.5,
+    "SREF_bat": 7977
+   },
+   "expect": {
+    "N_occ_bat": 111.5,
+    "Cep_annuel_par_occ_bat": 11983.385650224216
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     5
+    ],
+    "N_occ_logements": 57
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     8,
+     10
+    ],
+    "n_logements": [
+     0,
+     20,
+     14
+    ],
+    "N_occ_zn": [
+     0,
+     0,
+     34
+    ],
+    "Cep_annuel_bat": 17.6,
+    "SREF_bat": 2679.4
+   },
+   "expect": {
+    "N_occ_bat": 334,
+    "Cep_annuel_par_occ_bat": 141.18994011976048
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     8,
+     10
+    ],
+    "N_occ_logements": 300
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     5,
+     9,
+     10
+    ],
+    "n_logements": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "N_occ_zn": [
+     168,
+     14.2,
+     0
+    ],
+    "Cep_annuel_bat": 136.1,
+    "SREF_bat": 8419.1
+   },
+   "expect": {
+    "N_occ_bat": 192.2,
+    "Cep_annuel_par_occ_bat": 5961.704006243496
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     5,
+     9,
+     10
+    ],
+    "N_occ_logements": 10
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     10
+    ],
+    "n_logements": [
+     15,
+     28
+    ],
+    "N_occ_zn": [
+     20.7,
+     264,
+     0
+    ],
+    "Cep_annuel_bat": 188.9,
+    "SREF_bat": 4819.3
+   },
+   "expect": {
+    "N_occ_bat": 594.7,
+    "Cep_annuel_par_occ_bat": 1530.7983352951069
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     10
+    ],
+    "N_occ_logements": 310
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     5,
+     8,
+     9,
+     10
+    ],
+    "n_logements": [
+     1,
+     7,
+     0,
+     13
+    ],
+    "N_occ_zn": [
+     89,
+     79.2,
+     2.7
+    ],
+    "Cep_annuel_bat": 12.6,
+    "SREF_bat": 5647.3
+   },
+   "expect": {
+    "N_occ_bat": 361.9,
+    "Cep_annuel_par_occ_bat": 196.61779497098647
+   },
+   "intermediate": {
+    "occ_logement": [
+     5,
+     8,
+     9,
+     10
+    ],
+    "N_occ_logements": 191
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     4
+    ],
+    "n_logements": [
+     0,
+     1
+    ],
+    "N_occ_zn": [
+     277
+    ],
+    "Cep_annuel_bat": 95.4,
+    "SREF_bat": 2836.4
+   },
+   "expect": {
+    "N_occ_bat": 281,
+    "Cep_annuel_par_occ_bat": 962.962846975089
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     4
+    ],
+    "N_occ_logements": 4
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2
+    ],
+    "n_logements": [
+     1
+    ],
+    "N_occ_zn": [
+     88.7
+    ],
+    "Cep_annuel_bat": 194.7,
+    "SREF_bat": 2670.8
+   },
+   "expect": {
+    "N_occ_bat": 90.7,
+    "Cep_annuel_par_occ_bat": 5733.238809261301
+   },
+   "intermediate": {
+    "occ_logement": [
+     2
+    ],
+    "N_occ_logements": 2
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     10
+    ],
+    "n_logements": [
+     8
+    ],
+    "N_occ_zn": [
+     23.6,
+     0
+    ],
+    "Cep_annuel_bat": 54.1,
+    "SREF_bat": 6364.5
+   },
+   "expect": {
+    "N_occ_bat": 103.6,
+    "Cep_annuel_par_occ_bat": 3323.5468146718144
+   },
+   "intermediate": {
+    "occ_logement": [
+     10
+    ],
+    "N_occ_logements": 80
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     6,
+     7,
+     10
+    ],
+    "n_logements": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "N_occ_zn": [
+     26.2
+    ],
+    "Cep_annuel_bat": 115.7,
+    "SREF_bat": 782.1
+   },
+   "expect": {
+    "N_occ_bat": 43.2,
+    "Cep_annuel_par_occ_bat": 2094.6520833333334
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     6,
+     7,
+     10
+    ],
+    "N_occ_logements": 17
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     65.2,
+     232
+    ],
+    "Cep_annuel_bat": 31.8,
+    "SREF_bat": 7590.5
+   },
+   "expect": {
+    "N_occ_bat": 297.2,
+    "Cep_annuel_par_occ_bat": 812.1732839838493
+   },
+   "intermediate": {
+    "occ_logement": [
+     6
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     8
+    ],
+    "n_logements": [
+     11,
+     0
+    ],
+    "N_occ_zn": [
+     343
+    ],
+    "Cep_annuel_bat": 157,
+    "SREF_bat": 2754.4
+   },
+   "expect": {
+    "N_occ_bat": 354,
+    "Cep_annuel_par_occ_bat": 1221.5841807909605
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     8
+    ],
+    "N_occ_logements": 11
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     4,
+     8
+    ],
+    "n_logements": [
+     1,
+     0,
+     0
+    ],
+    "N_occ_zn": [
+     143,
+     343
+    ],
+    "Cep_annuel_bat": 79.7,
+    "SREF_bat": 6813
+   },
+   "expect": {
+    "N_occ_bat": 488,
+    "Cep_annuel_par_occ_bat": 1112.696926229508
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     4,
+     8
+    ],
+    "N_occ_logements": 2
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6,
+     7,
+     8,
+     10
+    ],
+    "n_logements": [
+     1,
+     18,
+     15,
+     16
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 12.3,
+    "SREF_bat": 558.7
+   },
+   "expect": {
+    "N_occ_bat": 412,
+    "Cep_annuel_par_occ_bat": 16.679635922330096
+   },
+   "intermediate": {
+    "occ_logement": [
+     6,
+     7,
+     8,
+     10
+    ],
+    "N_occ_logements": 412
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 88.7,
+    "SREF_bat": 7062.1
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     4
+    ],
+    "n_logements": [
+     4,
+     21
+    ],
+    "N_occ_zn": [
+     15.3,
+     0
+    ],
+    "Cep_annuel_bat": 148.8,
+    "SREF_bat": 259.8
+   },
+   "expect": {
+    "N_occ_bat": 103.3,
+    "Cep_annuel_par_occ_bat": 374.232720232333
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     4
+    ],
+    "N_occ_logements": 88
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     7,
+     8
+    ],
+    "n_logements": [
+     1,
+     28,
+     0
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 14.3,
+    "SREF_bat": 4718.4
+   },
+   "expect": {
+    "N_occ_bat": 197,
+    "Cep_annuel_par_occ_bat": 342.50314720812185
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     7,
+     8
+    ],
+    "N_occ_logements": 197
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6,
+     8
+    ],
+    "n_logements": [
+     0,
+     13
+    ],
+    "N_occ_zn": [
+     145
+    ],
+    "Cep_annuel_bat": 65.4,
+    "SREF_bat": 3153.7
+   },
+   "expect": {
+    "N_occ_bat": 249,
+    "Cep_annuel_par_occ_bat": 828.3212048192771
+   },
+   "intermediate": {
+    "occ_logement": [
+     6,
+     8
+    ],
+    "N_occ_logements": 104
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     7
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 182.8,
+    "SREF_bat": 4380.1
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [
+     7
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0,
+     217,
+     7.1
+    ],
+    "Cep_annuel_bat": 184.2,
+    "SREF_bat": 4705.2
+   },
+   "expect": {
+    "N_occ_bat": 224.1,
+    "Cep_annuel_par_occ_bat": 3867.4602409638555
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4,
+     6
+    ],
+    "n_logements": [
+     12,
+     17
+    ],
+    "N_occ_zn": [
+     72,
+     63.1
+    ],
+    "Cep_annuel_bat": 177.5,
+    "SREF_bat": 3122.6
+   },
+   "expect": {
+    "N_occ_bat": 285.1,
+    "Cep_annuel_par_occ_bat": 1944.095054366889
+   },
+   "intermediate": {
+    "occ_logement": [
+     4,
+     6
+    ],
+    "N_occ_logements": 150
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     1,
+     8,
+     9
+    ],
+    "n_logements": [
+     0,
+     0,
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     175
+    ],
+    "Cep_annuel_bat": 2.8,
+    "SREF_bat": 2147.9
+   },
+   "expect": {
+    "N_occ_bat": 175,
+    "Cep_annuel_par_occ_bat": 34.3664
+   },
+   "intermediate": {
+    "occ_logement": [
+     1,
+     8,
+     9
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     2,
+     4
+    ],
+    "n_logements": [
+     1,
+     23
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 83.1,
+    "SREF_bat": 8866.8
+   },
+   "expect": {
+    "N_occ_bat": 94,
+    "Cep_annuel_par_occ_bat": 7838.6285106382975
+   },
+   "intermediate": {
+    "occ_logement": [
+     2,
+     4
+    ],
+    "N_occ_logements": 94
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "n_logements": [
+     0,
+     0,
+     6,
+     1
+    ],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 40.9,
+    "SREF_bat": 7961
+   },
+   "expect": {
+    "N_occ_bat": 43,
+    "Cep_annuel_par_occ_bat": 7572.206976744186
+   },
+   "intermediate": {
+    "occ_logement": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "N_occ_logements": 43
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     5,
+     6,
+     7,
+     10
+    ],
+    "n_logements": [
+     13,
+     13,
+     10,
+     21
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 165.1,
+    "SREF_bat": 4066.5
+   },
+   "expect": {
+    "N_occ_bat": 423,
+    "Cep_annuel_par_occ_bat": 1587.1847517730496
+   },
+   "intermediate": {
+    "occ_logement": [
+     5,
+     6,
+     7,
+     10
+    ],
+    "N_occ_logements": 423
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4,
+     6,
+     7,
+     9
+    ],
+    "n_logements": [
+     25,
+     0,
+     20,
+     2
+    ],
+    "N_occ_zn": [
+     306,
+     88,
+     0
+    ],
+    "Cep_annuel_bat": 172.2,
+    "SREF_bat": 2856.7
+   },
+   "expect": {
+    "N_occ_bat": 652,
+    "Cep_annuel_par_occ_bat": 754.484263803681
+   },
+   "intermediate": {
+    "occ_logement": [
+     4,
+     6,
+     7,
+     9
+    ],
+    "N_occ_logements": 258
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     252,
+     0,
+     0
+    ],
+    "Cep_annuel_bat": 143.4,
+    "SREF_bat": 6419.8
+   },
+   "expect": {
+    "N_occ_bat": 252,
+    "Cep_annuel_par_occ_bat": 3653.171904761905
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     311,
+     34,
+     41.2
+    ],
+    "Cep_annuel_bat": 141.5,
+    "SREF_bat": 6564.6
+   },
+   "expect": {
+    "N_occ_bat": 386.2,
+    "Cep_annuel_par_occ_bat": 2405.2068876229932
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     5,
+     9
+    ],
+    "n_logements": [
+     1,
+     19
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 75.9,
+    "SREF_bat": 8484.4
+   },
+   "expect": {
+    "N_occ_bat": 176,
+    "Cep_annuel_par_occ_bat": 3658.8975
+   },
+   "intermediate": {
+    "occ_logement": [
+     5,
+     9
+    ],
+    "N_occ_logements": 176
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6
+    ],
+    "n_logements": [
+     0
+    ],
+    "N_occ_zn": [
+     41.5
+    ],
+    "Cep_annuel_bat": 36.8,
+    "SREF_bat": 2260.1
+   },
+   "expect": {
+    "N_occ_bat": 41.5,
+    "Cep_annuel_par_occ_bat": 2004.1368674698795
+   },
+   "intermediate": {
+    "occ_logement": [
+     6
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     5,
+     7,
+     9,
+     10
+    ],
+    "n_logements": [
+     1,
+     3,
+     0,
+     12
+    ],
+    "N_occ_zn": [
+     0.6
+    ],
+    "Cep_annuel_bat": 78,
+    "SREF_bat": 2134.3
+   },
+   "expect": {
+    "N_occ_bat": 146.6,
+    "Cep_annuel_par_occ_bat": 1135.5757162346522
+   },
+   "intermediate": {
+    "occ_logement": [
+     5,
+     7,
+     9,
+     10
+    ],
+    "N_occ_logements": 146
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 131.9,
+    "SREF_bat": 6740.1
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 13.1,
+    "SREF_bat": 906.3
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     6,
+     7
+    ],
+    "n_logements": [
+     6,
+     1
+    ],
+    "N_occ_zn": [
+     0,
+     38,
+     7.1
+    ],
+    "Cep_annuel_bat": 89,
+    "SREF_bat": 7108.5
+   },
+   "expect": {
+    "N_occ_bat": 88.1,
+    "Cep_annuel_par_occ_bat": 7181.118047673099
+   },
+   "intermediate": {
+    "occ_logement": [
+     6,
+     7
+    ],
+    "N_occ_logements": 43
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     4
+    ],
+    "n_logements": [
+     11
+    ],
+    "N_occ_zn": [
+     48.2
+    ],
+    "Cep_annuel_bat": 190.2,
+    "SREF_bat": 1569.8
+   },
+   "expect": {
+    "N_occ_bat": 92.2,
+    "Cep_annuel_par_occ_bat": 3238.3509761388286
+   },
+   "intermediate": {
+    "occ_logement": [
+     4
+    ],
+    "N_occ_logements": 44
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     148,
+     63
+    ],
+    "Cep_annuel_bat": 105.4,
+    "SREF_bat": 641.4
+   },
+   "expect": {
+    "N_occ_bat": 211,
+    "Cep_annuel_par_occ_bat": 320.396018957346
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0
+    ],
+    "Cep_annuel_bat": 89.4,
+    "SREF_bat": 92.7
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     7,
+     8
+    ],
+    "n_logements": [
+     0,
+     0
+    ],
+    "N_occ_zn": [],
+    "Cep_annuel_bat": 184.1,
+    "SREF_bat": 4103.5
+   },
+   "expect": {
+    "N_occ_bat": 0,
+    "Cep_annuel_par_occ_bat": 0
+   },
+   "intermediate": {
+    "occ_logement": [
+     7,
+     8
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     3,
+     4
+    ],
+    "n_logements": [
+     0,
+     0
+    ],
+    "N_occ_zn": [
+     0,
+     84.3,
+     353
+    ],
+    "Cep_annuel_bat": 113.6,
+    "SREF_bat": 311.8
+   },
+   "expect": {
+    "N_occ_bat": 437.3,
+    "Cep_annuel_par_occ_bat": 80.99812485707753
+   },
+   "intermediate": {
+    "occ_logement": [
+     3,
+     4
+    ],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     191,
+     0
+    ],
+    "Cep_annuel_bat": 115.9,
+    "SREF_bat": 7999.2
+   },
+   "expect": {
+    "N_occ_bat": 191,
+    "Cep_annuel_par_occ_bat": 4853.964816753927
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [
+     5,
+     6,
+     8
+    ],
+    "n_logements": [
+     1,
+     0,
+     6
+    ],
+    "N_occ_zn": [
+     0,
+     66,
+     23
+    ],
+    "Cep_annuel_bat": 123.8,
+    "SREF_bat": 6451.7
+   },
+   "expect": {
+    "N_occ_bat": 142,
+    "Cep_annuel_par_occ_bat": 5624.791971830986
+   },
+   "intermediate": {
+    "occ_logement": [
+     5,
+     6,
+     8
+    ],
+    "N_occ_logements": 53
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "pieces": [],
+    "n_logements": [],
+    "N_occ_zn": [
+     0,
+     8.6
+    ],
+    "Cep_annuel_bat": 61.4,
+    "SREF_bat": 6862.4
+   },
+   "expect": {
+    "N_occ_bat": 8.6,
+    "Cep_annuel_par_occ_bat": 48994.34418604651
+   },
+   "intermediate": {
+    "occ_logement": [],
+    "N_occ_logements": 0
+   }
+  }
+ ]
+}

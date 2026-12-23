@@ -1,0 +1,3326 @@
+{
+ "component": "tank-draw-with-a-separate-backup",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-sep-ordinary-hour-1-draw-1",
+   "why": "separate instant backup, tank warm but under the network temperature",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 24.5670065102567,
+    "Q_w_sto_unit_report": 142.857142857143,
+    "boucle": "left",
+    "V_p_h": 24.5670065102567,
+    "Q_rest_ECS": 142.857142857143
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200,
+    "Q_w_sto_unit_h": 1200
+   }
+  },
+  {
+   "id": "reader-sep-ordinary--vol2=faux-hour-1-draw-1",
+   "why": "separate instant backup, tank warm but under the network temperature",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 80,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 24.5670065102567,
+    "Q_w_sto_unit_report": 142.857142857143,
+    "boucle": "left",
+    "V_p_h": 24.5670065102567,
+    "Q_rest_ECS": 142.857142857143
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200,
+    "Q_w_sto_unit_h": 1200
+   }
+  },
+  {
+   "id": "reader-sep-hot-tank-hour-1-draw-1",
+   "why": "tank above the network temperature: backup does nothing",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1700,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 66
+   },
+   "expect": {
+    "V_p": 26.5770343156414,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "goes-on",
+    "V_p_h": 26.5770343156414,
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1700,
+    "Q_w_sto_unit_h": 1700
+   }
+  },
+  {
+   "id": "reader-sep-hot-then-warm-hour-1-draw-1",
+   "why": "first iteration above, second under the network temperature",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 6500,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 801.3,
+    "boucle": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 6500,
+    "Q_w_sto_unit_h": 6500
+   }
+  },
+  {
+   "id": "reader-sep-hot-then-warm-hour-1-draw-2",
+   "why": "first iteration above, second under the network temperature",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 6500,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 801.3,
+    "V_p_before": 100,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 38
+   },
+   "expect": {
+    "V_p": 16.4046185972239,
+    "Q_w_sto_unit_report": 286.178571428571,
+    "boucle": "left",
+    "V_p_h": 116.404618597224,
+    "Q_rest_ECS": 286.178571428571
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 801.3
+   }
+  },
+  {
+   "id": "reader-sep-large-draw-warm-hour-1-draw-1",
+   "why": "warm tank, draw larger than one zone: the text leaves the loop after the first zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 8800,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 4496.9,
+    "boucle": "left",
+    "V_p_h": 100,
+    "Q_rest_ECS": 4496.9
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 8800,
+    "Q_w_sto_unit_h": 8800
+   }
+  },
+  {
+   "id": "reader-sep-large-draw-warm--exit2=continue-hour-1-draw-1",
+   "why": "warm tank, draw larger than one zone: the text leaves the loop after the first zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 8800,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 4496.9,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "leaving-the-loop": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 8800,
+    "Q_w_sto_unit_h": 8800
+   }
+  },
+  {
+   "id": "reader-sep-large-draw-warm--exit2=continue-hour-1-draw-2",
+   "why": "warm tank, draw larger than one zone: the text leaves the loop after the first zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 8800,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 4496.9,
+    "V_p_before": 100,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 43
+   },
+   "expect": {
+    "V_p": 92.0628096466446,
+    "Q_w_sto_unit_report": 1070.69047619048,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "leaving-the-loop": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 4496.9
+   }
+  },
+  {
+   "id": "reader-sep-large-draw-warm--exit2=continue-hour-1-draw-3",
+   "why": "warm tank, draw larger than one zone: the text leaves the loop after the first zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 8800,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 1070.69047619048,
+    "V_p_before": 192.062809646645,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 36.5556033247349
+   },
+   "expect": {
+    "V_p": 21.9197165825344,
+    "Q_w_sto_unit_report": 419.210926354874,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "leaving-the-loop": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1070.69047619048
+   }
+  },
+  {
+   "id": "reader-sep-large-draw-warm--exit2=continue-hour-1-draw-4",
+   "why": "warm tank, draw larger than one zone: the text leaves the loop after the first zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 8800,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 419.210926354874,
+    "V_p_before": 213.982526229179,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 34.6176250249082
+   },
+   "expect": {
+    "V_p": 8.58229796410911,
+    "Q_w_sto_unit_report": 183.478391474068,
+    "boucle": "goes-on",
+    "V_p_h": 222.564824193288,
+    "Q_rest_ECS": 183.478391474068
+   },
+   "readings": {
+    "leaving-the-loop": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 419.210926354874
+   }
+  },
+  {
+   "id": "reader-sep-network-limit-hour-1-draw-1",
+   "why": "top exactly at the network temperature, draw larger than one zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 7000,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 2115.4,
+    "boucle": "left",
+    "V_p_h": 100,
+    "Q_rest_ECS": 2115.4
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 7000,
+    "Q_w_sto_unit_h": 7000
+   }
+  },
+  {
+   "id": "reader-sep-network-limit--draw2eq=1801-hour-1-draw-1",
+   "why": "top exactly at the network temperature, draw larger than one zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 7000,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 2115.4,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "exactly-at-a-limit": "sheet-9-10-for-both"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 7000,
+    "Q_w_sto_unit_h": 7000
+   }
+  },
+  {
+   "id": "reader-sep-network-limit--draw2eq=1801-hour-1-draw-2",
+   "why": "top exactly at the network temperature, draw larger than one zone",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 7000,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 2115.4,
+    "V_p_before": 100,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 43.3075379764976,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "goes-on",
+    "V_p_h": 143.307537976498,
+    "Q_rest_ECS": 0
+   },
+   "readings": {
+    "exactly-at-a-limit": "sheet-9-10-for-both"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 2115.4
+   }
+  },
+  {
+   "id": "reader-sep-cold-limit-hour-1-draw-1",
+   "why": "top exactly at the cold water temperature, bottom equal: water moves without heat",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 11
+   },
+   "expect": {
+    "V_p": 24.5670065102567,
+    "Q_w_sto_unit_report": 1200,
+    "boucle": "left",
+    "V_p_h": 24.5670065102567,
+    "Q_rest_ECS": 1200
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200,
+    "Q_w_sto_unit_h": 1200
+   }
+  },
+  {
+   "id": "reader-sep-cold-limit--draw2cw=1803-hour-1-draw-1",
+   "why": "top exactly at the cold water temperature, bottom equal: water moves without heat",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 11
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1200,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "exactly-at-a-limit": "sheet-9-10-for-both"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200,
+    "Q_w_sto_unit_h": 1200
+   }
+  },
+  {
+   "id": "reader-sep-cold-limit--draw2cw=1803-hour-1-draw-2",
+   "why": "top exactly at the cold water temperature, bottom equal: water moves without heat",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 1200,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 11
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1200,
+    "boucle": "goes-on"
+   },
+   "readings": {
+    "exactly-at-a-limit": "sheet-9-10-for-both"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200
+   }
+  },
+  {
+   "id": "reader-sep-tank-colder-than-mains-hour-1-draw-1",
+   "why": "top colder than the mains: everything from the backup",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1200,
+    "boucle": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200,
+    "Q_w_sto_unit_h": 1200
+   }
+  },
+  {
+   "id": "reader-sep-tank-colder-than-mains-hour-1-draw-2",
+   "why": "top colder than the mains: everything from the backup",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 1200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 1200,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1200,
+    "boucle": "goes-on"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1200
+   }
+  },
+  {
+   "id": "reader-sep-no-draw-hour-1-draw-1",
+   "why": "separate backup, no draw, sun",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "left",
+    "V_p_h": 0,
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_h": 0
+   }
+  },
+  {
+   "id": "reader-sep-three-tanks-hour-1-draw-1",
+   "why": "three tanks: meaning of nb_assembl in 2010",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4500,
+    "Nb_assembl": 3,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 30.7087581378209,
+    "Q_w_sto_unit_report": 178.571428571429,
+    "boucle": "left",
+    "V_p_h": 30.7087581378209,
+    "Q_rest_ECS": 178.571428571429
+   },
+   "readings": {
+    "two-names-for-the-number": "one-heater"
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1500,
+    "Q_w_sto_unit_h": 1500
+   }
+  },
+  {
+   "id": "reader-sep-three-tanks--nbass=nb_sto-hour-1-draw-1",
+   "why": "three tanks: meaning of nb_assembl in 2010",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4500,
+    "Nb_assembl": 3,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 30.7087581378209,
+    "Q_w_sto_unit_report": 178.571428571429,
+    "boucle": "left",
+    "V_p_h": 30.7087581378209,
+    "Q_rest_ECS": 535.714285714286
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 1500,
+    "Q_w_sto_unit_h": 1500
+   }
+  },
+  {
+   "id": "reader-sep-weak-backup-hour-1-draw-1",
+   "why": "separate backup too small: where the rest goes; three hours",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 5200,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 100,
+    "Q_w_sto_unit_report": 896.9,
+    "boucle": "left",
+    "V_p_h": 100,
+    "Q_rest_ECS": 896.9
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 5200,
+    "Q_w_sto_unit_h": 5200
+   }
+  },
+  {
+   "id": "reader-sep-weak-backup-hour-2-draw-1",
+   "why": "separate backup too small: where the rest goes; three hours",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 300,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 42.7805674978504
+   },
+   "expect": {
+    "V_p": 6.14175162756418,
+    "Q_w_sto_unit_report": 72.9959464439258,
+    "boucle": "left",
+    "V_p_h": 6.14175162756418,
+    "Q_rest_ECS": 72.9959464439258
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 300,
+    "Q_w_sto_unit_h": 300
+   }
+  },
+  {
+   "id": "reader-sep-weak-backup-hour-3-draw-1",
+   "why": "separate backup too small: where the rest goes; three hours",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 42.1692279971352
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "left",
+    "V_p_h": 0,
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_h": 0
+   }
+  },
+  {
+   "id": "reader-sep-weak-backup--rest2=tank-hour-2-draw-1",
+   "why": "separate backup too small: where the rest goes; three hours",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 796.9,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 42.7805674978504
+   },
+   "expect": {
+    "V_p": 16.314539573353,
+    "Q_w_sto_unit_report": 193.901565737215,
+    "boucle": "left",
+    "V_p_h": 16.314539573353,
+    "Q_rest_ECS": 193.901565737215
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 796.9,
+    "Q_w_sto_unit_h": 796.9
+   }
+  },
+  {
+   "id": "reader-sep-weak-backup--rest2=tank-hour-3-draw-1",
+   "why": "separate backup too small: where the rest goes; three hours",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 41.4606316501977
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "left",
+    "V_p_h": 0,
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_h": 0
+   }
+  },
+  {
+   "id": "reader-sep-heating-after-water-hour-2-draw-1",
+   "why": "separate mixed heater: hot water first, heating with the rest of its power",
+   "origin": "independent-reading",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 11,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 42.7599312123818
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "boucle": "left",
+    "V_p_h": 0,
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_h": 0
+   }
+  },
+  {
+   "id": "warm-tank",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 25.8,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 25.8,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "lukewarm-tank",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 40
+   },
+   "expect": {
+    "V_p": 30,
+    "Q_w_sto_unit_report": 453.57,
+    "V_p_h": 30,
+    "boucle": "left",
+    "Q_rest_ECS": 453.57
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "lukewarm-tank-with-too-small-a-zone",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4000.72,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 40
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 2256.22,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 2256.22
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000.72,
+    "Q_w_sto_unit": 4000.72,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "warm-tank-that-needs-a-second-pass",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 4000,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "second-pass-with-warm-water",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 58
+   },
+   "expect": {
+    "V_p": 19.57043565491545,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 69.57043565491544,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "second-pass-with-lukewarm-water",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 35
+   },
+   "expect": {
+    "V_p": 21.846067707812594,
+    "Q_w_sto_unit_report": 457.3255813953488,
+    "V_p_h": 71.8460677078126,
+    "boucle": "left",
+    "Q_rest_ECS": 457.3255813953488
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "second-pass-after-the-loop-was-left",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "left",
+    "theta_b4_before": 35
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "warm-water-after-the-loop-was-left",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "left",
+    "theta_b4_before": 58
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "later-pass-with-nothing-left",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 58
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "first-pass-forgets-the-hour-before",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 900,
+    "V_p_before": 70,
+    "boucle_before": "left",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 25.8,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 25.8,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "hour-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 0,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "first-hour-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 50
+   },
+   "expect": {
+    "V_p": 30,
+    "Q_w_sto_unit_report": 104.67,
+    "V_p_h": 30,
+    "boucle": "left",
+    "Q_rest_ECS": 104.67
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "top-exactly-at-the-temperature-to-deliver",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 1499.55,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1499.55
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 4000,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "top-exactly-as-cold-as-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1500.27,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1500.27
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "later-pass-exactly-at-the-temperature-to-deliver",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 21.846067707812594,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 71.8460677078126,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "later-pass-exactly-as-cold-as-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "later-pass-of-a-shared-loop-exactly-as-cold-as-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 21.846067707812594,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 71.8460677078126,
+    "boucle": "left",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "shared-loop-with-a-warm-tank",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 25.8,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 25.8,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "shared-loop-with-a-lukewarm-tank",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 40
+   },
+   "expect": {
+    "V_p": 30,
+    "Q_w_sto_unit_report": 453.57,
+    "V_p_h": 30,
+    "boucle": "left",
+    "Q_rest_ECS": 453.57
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "shared-loop-exactly-at-the-temperature-to-deliver",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 1499.55,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 1499.55
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 4000,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "shared-loop-exactly-as-cold-as-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 10
+   },
+   "expect": {
+    "V_p": 30,
+    "Q_w_sto_unit_report": 1500.27,
+    "V_p_h": 30,
+    "boucle": "left",
+    "Q_rest_ECS": 1500.27
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "top-colder-than-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 18,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 16
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1500.27,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1500.27
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "later-pass-with-a-top-colder-than-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 18,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 16
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1092.5,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 1092.5
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4000,
+    "Q_w_sto_unit": 1092.5,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "draw-of-exactly-one-warm-zone",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2907.5,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 50,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2907.5,
+    "Q_w_sto_unit": 2907.5,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "draw-of-exactly-one-lukewarm-zone",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2500.45,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 40
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 755.95,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 755.95
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2500.45,
+    "Q_w_sto_unit": 2500.45,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "twenty-tanks",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 30005.4,
+    "Nb_assembl": 20,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 40
+   },
+   "expect": {
+    "V_p": 30,
+    "Q_w_sto_unit_report": 453.57,
+    "V_p_h": 30,
+    "boucle": "left",
+    "Q_rest_ECS": 9071.4
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1500.27,
+    "Q_w_sto_unit": 1500.27,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "refused-empty-zone",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 0,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": -1,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-tank",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 0,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-tank-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1.5,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-entering-water-as-warm-as-the-water-to-deliver",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1500.27,
+    "Nb_assembl": 1,
+    "theta_entrant": 53,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest-of-a-pass",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": -1,
+    "V_p_before": 50,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-water",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4000,
+    "Nb_assembl": 1,
+    "theta_entrant": 10,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1092.5,
+    "V_p_before": -1,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1860,
+    "Nb_assembl": 12,
+    "theta_entrant": 16,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 75,
+    "Q_report_before": 2789,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 24.5
+   },
+   "expect": {
+    "V_p": 4.164875322441961,
+    "Q_w_sto_unit_report": 113.828125,
+    "V_p_h": 4.164875322441961,
+    "boucle": "left",
+    "Q_rest_ECS": 1365.9375
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 155,
+    "Q_w_sto_unit": 155,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 3388,
+    "Nb_assembl": 12,
+    "theta_entrant": 8.6,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 57.4,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 60.4
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 57.4,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 282.3333333333333,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 3507,
+    "Nb_assembl": 1,
+    "theta_entrant": 6,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 7,
+    "Q_report_before": 407,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 16.3
+   },
+   "expect": {
+    "V_p": 7,
+    "Q_w_sto_unit_report": 3423.1477,
+    "V_p_h": 7,
+    "boucle": "left",
+    "Q_rest_ECS": 3423.1477
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 3507,
+    "Q_w_sto_unit": 3507,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2702,
+    "Nb_assembl": 1,
+    "theta_entrant": 14.1,
+    "theta_depart_aval_ECS": 49,
+    "V_z": 75,
+    "Q_report_before": 304,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 72.6
+   },
+   "expect": {
+    "V_p": 39.71456078076886,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 39.71456078076886,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2702,
+    "Q_w_sto_unit": 2702,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 2169,
+    "Nb_assembl": 12,
+    "theta_entrant": 13,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 2664,
+    "V_p_before": 114.1,
+    "boucle_before": "left",
+    "theta_b4_before": 56.1
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 2664,
+    "V_p_h": 114.1,
+    "boucle": "left",
+    "Q_rest_ECS": 31968
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 180.75,
+    "Q_w_sto_unit": 2664,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1680,
+    "Nb_assembl": 1,
+    "theta_entrant": 7.9,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 3755,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 68.6
+   },
+   "expect": {
+    "V_p": 23.798022780940617,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 23.798022780940617,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1680,
+    "Q_w_sto_unit": 1680,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 10.9,
+    "theta_depart_aval_ECS": 49,
+    "V_z": 50,
+    "Q_report_before": 2960,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 52.1
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 0,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 671,
+    "Nb_assembl": 12,
+    "theta_entrant": 13.6,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 71,
+    "Q_report_before": 1857,
+    "V_p_before": 128.2,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 54.6
+   },
+   "expect": {
+    "V_p": 38.94469727156429,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 167.1446972715643,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 55.916666666666664,
+    "Q_w_sto_unit": 1857,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1589,
+    "Nb_assembl": 1,
+    "theta_entrant": 5.8,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 646,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 28.94690820059169,
+    "Q_w_sto_unit_report": 168.32627118644066,
+    "V_p_h": 28.94690820059169,
+    "boucle": "left",
+    "Q_rest_ECS": 168.32627118644066
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1589,
+    "Q_w_sto_unit": 1589,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 4501,
+    "Nb_assembl": 2,
+    "theta_entrant": 19.4,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 3290,
+    "V_p_before": 102.5,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 21.7
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 3156.255,
+    "V_p_h": 152.5,
+    "boucle": "left",
+    "Q_rest_ECS": 6312.51
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2250.5,
+    "Q_w_sto_unit": 3290,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 433,
+    "Nb_assembl": 1,
+    "theta_entrant": 8.5,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 0,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 24.5
+   },
+   "expect": {
+    "V_p": 9.425645156023814,
+    "Q_w_sto_unit_report": 257.60759493670884,
+    "V_p_h": 9.425645156023814,
+    "boucle": "left",
+    "Q_rest_ECS": 257.60759493670884
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 433,
+    "Q_w_sto_unit": 433,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 5400,
+    "Nb_assembl": 1,
+    "theta_entrant": 11.9,
+    "theta_depart_aval_ECS": 51,
+    "V_z": 92,
+    "Q_report_before": 1831,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 56.3
+   },
+   "expect": {
+    "V_p": 92,
+    "Q_w_sto_unit_report": 649.3776,
+    "V_p_h": 92,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 649.3776
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5400,
+    "Q_w_sto_unit": 5400,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 5629,
+    "Nb_assembl": 2,
+    "theta_entrant": 19,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 1581,
+    "V_p_before": 114.4,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53.2
+   },
+   "expect": {
+    "V_p": 39.74898553348117,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 154.14898553348115,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2814.5,
+    "Q_w_sto_unit": 1581,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 569,
+    "Nb_assembl": 1,
+    "theta_entrant": 16.4,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 8,
+    "Q_report_before": 1293,
+    "V_p_before": 132.3,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 71.8
+   },
+   "expect": {
+    "V_p": 8,
+    "Q_w_sto_unit_report": 777.5584,
+    "V_p_h": 140.3,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 777.5584
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 569,
+    "Q_w_sto_unit": 1293,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 920,
+    "Nb_assembl": 1,
+    "theta_entrant": 10.5,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 498,
+    "V_p_before": 40,
+    "boucle_before": "left",
+    "theta_b4_before": 30.1
+   },
+   "expect": {
+    "V_p": 21.09486959014044,
+    "Q_w_sto_unit_report": 439.14666666666665,
+    "V_p_h": 21.09486959014044,
+    "boucle": "left",
+    "Q_rest_ECS": 439.14666666666665
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 920,
+    "Q_w_sto_unit": 920,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 2242,
+    "Nb_assembl": 12,
+    "theta_entrant": 12.4,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 285,
+    "V_p_before": 23.4,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 41.1
+   },
+   "expect": {
+    "V_p": 6.035859358123419,
+    "Q_w_sto_unit_report": 83.53448275862068,
+    "V_p_h": 29.43585935812342,
+    "boucle": "left",
+    "Q_rest_ECS": 1002.4137931034483
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 186.83333333333334,
+    "Q_w_sto_unit": 285,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4823,
+    "Nb_assembl": 12,
+    "theta_entrant": 18.7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 25,
+    "Q_report_before": 2988,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 55.9
+   },
+   "expect": {
+    "V_p": 9.28994967285817,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 9.28994967285817,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 401.9166666666667,
+    "Q_w_sto_unit": 401.9166666666667,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 5469,
+    "Nb_assembl": 1,
+    "theta_entrant": 12.2,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 11,
+    "Q_report_before": 0,
+    "V_p_before": 10.4,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 56.4
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 10.4,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5469,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 5170,
+    "Nb_assembl": 1,
+    "theta_entrant": 4.7,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 73,
+    "Q_report_before": 2662,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 38.4
+   },
+   "expect": {
+    "V_p": 73,
+    "Q_w_sto_unit_report": 2308.9037,
+    "V_p_h": 73,
+    "boucle": "left",
+    "Q_rest_ECS": 2308.9037
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5170,
+    "Q_w_sto_unit": 5170,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 3862,
+    "Nb_assembl": 1,
+    "theta_entrant": 18.7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2483,
+    "V_p_before": 20.3,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 29.6
+   },
+   "expect": {
+    "V_p": 62.24477261731372,
+    "Q_w_sto_unit_report": 1693.941690962099,
+    "V_p_h": 82.54477261731373,
+    "boucle": "left",
+    "Q_rest_ECS": 1693.941690962099
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 3862,
+    "Q_w_sto_unit": 2483,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 391,
+    "Nb_assembl": 1,
+    "theta_entrant": 19.5,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2930,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 56.4
+   },
+   "expect": {
+    "V_p": 9.111097129887893,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 9.111097129887893,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 391,
+    "Q_w_sto_unit": 391,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 5004,
+    "Nb_assembl": 1,
+    "theta_entrant": 18.5,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 94,
+    "Q_report_before": 3705,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 79.7
+   },
+   "expect": {
+    "V_p": 70.30499216023469,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 70.30499216023469,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5004,
+    "Q_w_sto_unit": 5004,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 2548,
+    "Nb_assembl": 2,
+    "theta_entrant": 5.8,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 75,
+    "Q_report_before": 1168,
+    "V_p_before": 93.5,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 59.3
+   },
+   "expect": {
+    "V_p": 18.771948152136353,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 112.27194815213636,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1274,
+    "Q_w_sto_unit": 1168,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 5493,
+    "Nb_assembl": 2,
+    "theta_entrant": 6.1,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 19,
+    "Q_report_before": 2522,
+    "V_p_before": 0,
+    "boucle_before": "left",
+    "theta_b4_before": 84.6
+   },
+   "expect": {
+    "V_p": 19,
+    "Q_w_sto_unit_report": 1011.8855,
+    "V_p_h": 19,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 2023.771
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2746.5,
+    "Q_w_sto_unit": 2746.5,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 2380,
+    "Nb_assembl": 2,
+    "theta_entrant": 17.9,
+    "theta_depart_aval_ECS": 57,
+    "V_z": 75,
+    "Q_report_before": 3039,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 53.6
+   },
+   "expect": {
+    "V_p": 26.1692025870126,
+    "Q_w_sto_unit_report": 103.47826086956522,
+    "V_p_h": 26.1692025870126,
+    "boucle": "left",
+    "Q_rest_ECS": 206.95652173913044
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1190,
+    "Q_w_sto_unit": 1190,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4685,
+    "Nb_assembl": 1,
+    "theta_entrant": 17.5,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 2569,
+    "V_p_before": 40,
+    "boucle_before": "left",
+    "theta_b4_before": 4.1
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 4685,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 4685
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4685,
+    "Q_w_sto_unit": 4685,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 1347,
+    "Nb_assembl": 2,
+    "theta_entrant": 14.8,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1638,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 29.2
+   },
+   "expect": {
+    "V_p": 15.159836674424781,
+    "Q_w_sto_unit_report": 419.6151832460733,
+    "V_p_h": 15.159836674424781,
+    "boucle": "left",
+    "Q_rest_ECS": 839.2303664921466
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 673.5,
+    "Q_w_sto_unit": 673.5,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 5680,
+    "Nb_assembl": 12,
+    "theta_entrant": 14.2,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 566,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 59.7
+   },
+   "expect": {
+    "V_p": 8.944910062708859,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 8.944910062708859,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 473.3333333333333,
+    "Q_w_sto_unit": 473.3333333333333,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 5536,
+    "Nb_assembl": 1,
+    "theta_entrant": 10.2,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 3318,
+    "V_p_before": 0,
+    "boucle_before": "left",
+    "theta_b4_before": 19.9
+   },
+   "expect": {
+    "V_p": 75,
+    "Q_w_sto_unit_report": 4689.9175,
+    "V_p_h": 75,
+    "boucle": "left",
+    "Q_rest_ECS": 4689.9175
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5536,
+    "Q_w_sto_unit": 5536,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 2,
+    "theta_entrant": 5.5,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 75,
+    "Q_report_before": 3712,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48.8
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 0,
+    "Q_w_sto_unit": 0,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 5178,
+    "Nb_assembl": 2,
+    "theta_entrant": 17.6,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2313,
+    "V_p_before": 84.1,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 56.3
+   },
+   "expect": {
+    "V_p": 51.39074966506029,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 135.4907496650603,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2589,
+    "Q_w_sto_unit": 2313,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 4772,
+    "Nb_assembl": 1,
+    "theta_entrant": 7.8,
+    "theta_depart_aval_ECS": 55,
+    "V_z": 75,
+    "Q_report_before": 1534,
+    "V_p_before": 137.6,
+    "boucle_before": "left",
+    "theta_b4_before": 18.9
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 1534,
+    "V_p_h": 137.6,
+    "boucle": "left",
+    "Q_rest_ECS": 1534
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4772,
+    "Q_w_sto_unit": 1534,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 5609,
+    "Nb_assembl": 2,
+    "theta_entrant": 13.6,
+    "theta_depart_aval_ECS": 44,
+    "V_z": 50,
+    "Q_report_before": 855,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 28.8
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 1920.62,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 3841.24
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2804.5,
+    "Q_w_sto_unit": 2804.5,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 963,
+    "Nb_assembl": 12,
+    "theta_entrant": 18.2,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 100,
+    "Q_report_before": 2990,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 63.9
+   },
+   "expect": {
+    "V_p": 1.5099032721156145,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 1.5099032721156145,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 80.25,
+    "Q_w_sto_unit": 80.25,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 5411,
+    "Nb_assembl": 1,
+    "theta_entrant": 9.6,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 29,
+    "Q_report_before": 0,
+    "V_p_before": 80.4,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 16.4
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 80.4,
+    "boucle": "left",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5411,
+    "Q_w_sto_unit": 0,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 1496,
+    "Nb_assembl": 2,
+    "theta_entrant": 7.9,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 1285,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 18.3
+   },
+   "expect": {
+    "V_p": 14.26084768156366,
+    "Q_w_sto_unit_report": 575.5121951219512,
+    "V_p_h": 14.26084768156366,
+    "boucle": "left",
+    "Q_rest_ECS": 1151.0243902439024
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 748,
+    "Q_w_sto_unit": 748,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 2770,
+    "Nb_assembl": 2,
+    "theta_entrant": 15,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 3916,
+    "V_p_before": 27,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 78.4
+   },
+   "expect": {
+    "V_p": 53.10968315923954,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 80.10968315923954,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1385,
+    "Q_w_sto_unit": 3916,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 1297,
+    "Nb_assembl": 2,
+    "theta_entrant": 5.7,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 80,
+    "Q_report_before": 2786,
+    "V_p_before": 107.7,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 62.9
+   },
+   "expect": {
+    "V_p": 41.87987421005478,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 149.57987421005478,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 648.5,
+    "Q_w_sto_unit": 2786,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 3801,
+    "Nb_assembl": 1,
+    "theta_entrant": 18.7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 70,
+    "Q_report_before": 223,
+    "V_p_before": 0,
+    "boucle_before": "left",
+    "theta_b4_before": 65.6
+   },
+   "expect": {
+    "V_p": 69.68596398916851,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 69.68596398916851,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 3801,
+    "Q_w_sto_unit": 3801,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4273,
+    "Nb_assembl": 1,
+    "theta_entrant": 7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 1769,
+    "V_p_before": 0,
+    "boucle_before": "left",
+    "theta_b4_before": 13.9
+   },
+   "expect": {
+    "V_p": 75,
+    "Q_w_sto_unit_report": 3671.1475,
+    "V_p_h": 75,
+    "boucle": "left",
+    "Q_rest_ECS": 3671.1475
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4273,
+    "Q_w_sto_unit": 4273,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4958,
+    "Nb_assembl": 2,
+    "theta_entrant": 11.4,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 1378,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48.3
+   },
+   "expect": {
+    "V_p": 50,
+    "Q_w_sto_unit_report": 333.265,
+    "V_p_h": 50,
+    "boucle": "left",
+    "Q_rest_ECS": 666.53
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2479,
+    "Q_w_sto_unit": 2479,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4091,
+    "Nb_assembl": 12,
+    "theta_entrant": 10.8,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 3773,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 7.4
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 340.9166666666667,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 4091
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 340.9166666666667,
+    "Q_w_sto_unit": 340.9166666666667,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 370,
+    "Nb_assembl": 1,
+    "theta_entrant": 9.8,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 1625,
+    "V_p_before": 100.9,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 39.8
+   },
+   "expect": {
+    "V_p": 32.343715168306744,
+    "Q_w_sto_unit_report": 496.52777777777777,
+    "V_p_h": 133.24371516830675,
+    "boucle": "left",
+    "Q_rest_ECS": 496.52777777777777
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 370,
+    "Q_w_sto_unit": 1625,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 2976,
+    "Nb_assembl": 1,
+    "theta_entrant": 18.1,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 50,
+    "Q_report_before": 2115,
+    "V_p_before": 54.6,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 75.8
+   },
+   "expect": {
+    "V_p": 31.517723690151715,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 86.11772369015172,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2976,
+    "Q_w_sto_unit": 2115,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 0,
+    "Nb_assembl": 1,
+    "theta_entrant": 6.9,
+    "theta_depart_aval_ECS": 60,
+    "V_z": 75,
+    "Q_report_before": 667,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 21.4
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 0,
+    "boucle": "left",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 0,
+    "Q_w_sto_unit": 0,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 985,
+    "Nb_assembl": 2,
+    "theta_entrant": 14.6,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2115,
+    "V_p_before": 38.1,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 52.5
+   },
+   "expect": {
+    "V_p": 47.358662940670676,
+    "Q_w_sto_unit_report": 27.5390625,
+    "V_p_h": 85.45866294067068,
+    "boucle": "left",
+    "Q_rest_ECS": 55.078125
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 492.5,
+    "Q_w_sto_unit": 2115,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 1562,
+    "Nb_assembl": 2,
+    "theta_entrant": 10.1,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 54,
+    "Q_report_before": 860,
+    "V_p_before": 96.9,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 61.2
+   },
+   "expect": {
+    "V_p": 14.470976437548481,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 111.37097643754848,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 781,
+    "Q_w_sto_unit": 860,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4543,
+    "Nb_assembl": 1,
+    "theta_entrant": 4.5,
+    "theta_depart_aval_ECS": 46,
+    "V_z": 71,
+    "Q_report_before": 0,
+    "V_p_before": 124.6,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 30.1
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 124.6,
+    "boucle": "left",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4543,
+    "Q_w_sto_unit": 0,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 4529,
+    "Nb_assembl": 1,
+    "theta_entrant": 6.7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2480,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 35.3
+   },
+   "expect": {
+    "V_p": 75,
+    "Q_w_sto_unit_report": 2034.365,
+    "V_p_h": 75,
+    "boucle": "left",
+    "Q_rest_ECS": 2034.365
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4529,
+    "Q_w_sto_unit": 4529,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "later",
+    "Q_req_ECS": 5737,
+    "Nb_assembl": 1,
+    "theta_entrant": 8.7,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 2320,
+    "V_p_before": 122.3,
+    "boucle_before": "left",
+    "theta_b4_before": 77.1
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 2320,
+    "V_p_h": 122.3,
+    "boucle": "left",
+    "Q_rest_ECS": 2320
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 5737,
+    "Q_w_sto_unit": 2320,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 5870,
+    "Nb_assembl": 12,
+    "theta_entrant": 8.8,
+    "theta_depart_aval_ECS": 43,
+    "V_z": 50,
+    "Q_report_before": 3520,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 8.2
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 489.1666666666667,
+    "V_p_h": 0,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 5870
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 489.1666666666667,
+    "Q_w_sto_unit": 489.1666666666667,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2266,
+    "Nb_assembl": 1,
+    "theta_entrant": 12.5,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 50,
+    "Q_report_before": 3762,
+    "V_p_before": 40,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 43.6
+   },
+   "expect": {
+    "V_p": 48.1088712673694,
+    "Q_w_sto_unit_report": 525.9358024691358,
+    "V_p_h": 48.1088712673694,
+    "boucle": "left",
+    "Q_rest_ECS": 525.9358024691358
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2266,
+    "Q_w_sto_unit": 2266,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 3388,
+    "Nb_assembl": 1,
+    "theta_entrant": 17.4,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 75,
+    "Q_report_before": 556,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 75
+   },
+   "expect": {
+    "V_p": 50.57561861087227,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 50.57561861087227,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 3388,
+    "Q_w_sto_unit": 3388,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "later",
+    "Q_req_ECS": 4552,
+    "Nb_assembl": 1,
+    "theta_entrant": 19.9,
+    "theta_depart_aval_ECS": 53,
+    "V_z": 95,
+    "Q_report_before": 2120,
+    "V_p_before": 23.5,
+    "boucle_before": "left",
+    "theta_b4_before": 10.3
+   },
+   "expect": {
+    "V_p": 0,
+    "Q_w_sto_unit_report": 2120,
+    "V_p_h": 23.5,
+    "boucle": "left",
+    "Q_rest_ECS": 2120
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4552,
+    "Q_w_sto_unit": 2120,
+    "eau": "not-drawn"
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2789,
+    "Nb_assembl": 2,
+    "theta_entrant": 7.2,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 75,
+    "Q_report_before": 1091,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 48
+   },
+   "expect": {
+    "V_p": 29.388582604150862,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 29.388582604150862,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 1394.5,
+    "Q_w_sto_unit": 1394.5,
+    "eau": "warm"
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "installation": "shared-loop",
+    "passage": "first",
+    "Q_req_ECS": 4772,
+    "Nb_assembl": 1,
+    "theta_entrant": 8.3,
+    "theta_depart_aval_ECS": 52,
+    "V_z": 34,
+    "Q_report_before": 3886,
+    "V_p_before": 40,
+    "boucle_before": "left",
+    "theta_b4_before": 48.2
+   },
+   "expect": {
+    "V_p": 34,
+    "Q_w_sto_unit_report": 3194.2742,
+    "V_p_h": 34,
+    "boucle": "left",
+    "Q_rest_ECS": 3194.2742
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 4772,
+    "Q_w_sto_unit": 4772,
+    "eau": "lukewarm"
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "installation": "one-tank",
+    "passage": "first",
+    "Q_req_ECS": 2347,
+    "Nb_assembl": 1,
+    "theta_entrant": 11.4,
+    "theta_depart_aval_ECS": 48,
+    "V_z": 75,
+    "Q_report_before": 1519,
+    "V_p_before": 0,
+    "boucle_before": "goes-on",
+    "theta_b4_before": 57.7
+   },
+   "expect": {
+    "V_p": 43.586538872247054,
+    "Q_w_sto_unit_report": 0,
+    "V_p_h": 43.586538872247054,
+    "boucle": "goes-on",
+    "Q_rest_ECS": 0
+   },
+   "intermediate": {
+    "Q_w_sto_unit_h": 2347,
+    "Q_w_sto_unit": 2347,
+    "eau": "warm"
+   }
+  }
+ ]
+}

@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Sixty-nine trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Seventy-seven trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -122,8 +122,16 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | lifts and escalators | 5 | 5 | – |
 | boiler-performance and combustion-boiler | 5 | 4 | A deleted reading: a table of defaults does not separate condensing boilers from others. Neither the review nor the reviewer's own list had it |
 | tank-draw-with-a-separate-backup and shared-solar-loop | 5 | 5 | – |
+| hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations | 5 | 4 | The deleted reading on short pipes that lose heat without a flow: on the reviewer's own list, but not reported as missing |
+| ceiling-fans | 5 | 4 | The deleted reading on the felt temperature: on the reviewer's own list, but not reported as missing |
+| central-solar-tank | 5 | 4 | The deleted reading on which volume Eq. 2077 means: on the reviewer's own list, but judged to have no effect |
+| light-of-common-parts, electricity-of-appliances and cep-per-occupant | 5 | 5 | – |
+| tank-thermostat-of-a-backup | 5 | 5 | – |
+| tank-temperature-at-the-exchanger | 5 | 5 | – |
+| cooling-coils-of-the-emitters, cooling-need-with-drying, emitter-shares-with-an-air-unit and emitter-shares-of-linked-emitters | 5 | 5 | – |
+| heat-pump-at-full-load and heat-pump-in-an-hour | 5 | 4 | The deleted reading on the performance at the smallest load: on the reviewer's own list, but judged to have no effect |
 
-Of the 136 readings deleted in these trials, 119 were noticed. Ten of the seventeen others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the 152 readings deleted in these trials, 131 were noticed. Fourteen of the twenty-one others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
@@ -178,3 +186,5 @@ No step had looked at what the component upstream can deliver. The domain said "
 With 104 components the work grew faster in breadth than in coherence. Only the Bbio of one house has been calculated as a whole year, nobody has rebuilt that year from its corrected text, and the format has never been translated mechanically into another language. There are 958 named readings, too many to settle one by one without knowing which of them matter.
 
 The parts already begun are finished. New parts wait until three things are done: a mechanical translation of the components into another language, tested against their cases; the effect of the readings on a whole house; and the summer comfort and energy use of the same house.
+
+In two trials in a row the missed question stood in the reviewer's own list and was lost on the way to the report. From now on each item of that list is one numbered question, and a script checks that the report has a verdict for every number. Scores before and after this change are not directly comparable. The heat pump was the first trial with this script. It cannot see a wrong verdict: twice a reviewer wrote “no effect” about a question that does change results. That verdict now needs a calculation of both answers.
