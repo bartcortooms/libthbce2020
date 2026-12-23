@@ -1,0 +1,5337 @@
+{
+ "component": "heat-pump-ground-water-exchanger",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-exchanger-counter-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.13129847933549,
+    "T_depart_amont": 5.57636746247295
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 5.57636746247295
+   },
+   "expect": {
+    "T_retour_amont": 7.55410597479977,
+    "T_depart_amont": 4.11346553875821
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-counter-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.34,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ],
+    "T_depart_amont_previous": 4.11346553875821
+   },
+   "expect": {
+    "T_retour_amont": 7.11515726252413,
+    "T_depart_amont": 3.12946487621856
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.00386024465181,
+    "T_depart_amont": 5.44892922778926
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.558650576683244
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 5.44892922778926
+   },
+   "expect": {
+    "T_retour_amont": 7.09862134215474,
+    "T_depart_amont": 3.65798090611318
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.558650576683244
+   }
+  },
+  {
+   "id": "reader-exchanger-parallel-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.34,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ],
+    "T_depart_amont_previous": 3.65798090611318
+   },
+   "expect": {
+    "T_retour_amont": 6.3081873331929,
+    "T_depart_amont": 2.32249494688733
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.558650576683244
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-1",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.05432027516095,
+    "T_depart_amont": 5.4993892582984
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.614597687896328
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-2",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 5.4993892582984
+   },
+   "expect": {
+    "T_retour_amont": 7.28328026968971,
+    "T_depart_amont": 3.84263983364815
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.614597687896328
+   }
+  },
+  {
+   "id": "reader-exchanger-cross-3",
+   "why": "Type 4, heating, on/off, C_inter < C_nappe so that both readings of (1422) agree. Three hours Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.34,
+    "phi_rejet_gnr_previous": [
+     -4000.0,
+     -7700.0
+    ],
+    "T_depart_amont_previous": 3.84263983364815
+   },
+   "expect": {
+    "T_retour_amont": 6.64476521085307,
+    "T_depart_amont": 2.6590728245475
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.614597687896328
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-1",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.5980762113533,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.56,
+    "phi_rejet_gnr_previous": [
+     4000.0,
+     6500.0
+    ],
+    "T_depart_amont_previous": 18.0
+   },
+   "expect": {
+    "T_retour_amont": 14.9188884594195,
+    "T_depart_amont": 18.4957918830271
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-2",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.5980762113533,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.0,
+    "phi_rejet_gnr_previous": [
+     4300.0,
+     7800.0
+    ],
+    "T_depart_amont_previous": 18.4957918830271
+   },
+   "expect": {
+    "T_retour_amont": 15.067652505104,
+    "T_depart_amont": 19.1896078789756
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-cooling-permanent-3",
+   "why": "Cooling, permanent pumps, with an hour without load Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.5980762113533,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.24,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 19.1896078789756
+   },
+   "expect": {
+    "T_retour_amont": 15.2758343613453,
+    "T_depart_amont": 15.2758343613453
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1",
+   "why": "Counter-flow with C exactly 1: (1418)",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1000.0,
+    "C_pe_inter": 4180.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.00000039455893,
+    "T_depart_amont": 6.20574202135319
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 4180.0,
+    "C": 1.0,
+    "NUT": 1.24401913875598,
+    "epsilon": 0.554371002132196
+   }
+  },
+  {
+   "id": "reader-exchanger-C-just-below-1",
+   "why": "C = 0.9999: (1419), close to the case with C = 1",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1000.0,
+    "C_pe_inter": 4179.582,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.00003653763747,
+    "T_depart_amont": 6.20559872065003
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 4179.582,
+    "C": 0.9999,
+    "NUT": 1.24414355311129,
+    "epsilon": 0.554411075449911
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1-parallel",
+   "why": "C exactly 1, no special branch",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1000.0,
+    "C_pe_inter": 4180.0,
+    "UA": 5200.0,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 7.91349923944346,
+    "T_depart_amont": 6.11924086623772
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 4180.0,
+    "C": 1.0,
+    "NUT": 1.24401913875598,
+    "epsilon": 0.458463613720523
+   }
+  },
+  {
+   "id": "reader-exchanger-C-equals-1-cross",
+   "why": "C exactly 1, no special branch",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1000.0,
+    "C_pe_inter": 4180.0,
+    "UA": 5200.0,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 7.94960755283361,
+    "T_depart_amont": 6.15534917962787
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 4180.0,
+    "C": 1.0,
+    "NUT": 1.24401913875598,
+    "epsilon": 0.498498385887166
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-outside-1",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 7.97878954177128,
+    "T_depart_amont": 6.06259127912437
+   },
+   "intermediate": {
+    "C_nappe": 3135.0,
+    "C_inter": 3914.0,
+    "C": 0.800970873786408,
+    "NUT": 1.65869218500797,
+    "epsilon": 0.662762747849647
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-outside-2",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 6.06259127912437
+   },
+   "expect": {
+    "T_retour_amont": 7.30443449734732,
+    "T_depart_amont": 4.72395417031615
+   },
+   "intermediate": {
+    "C_nappe": 3135.0,
+    "C_inter": 3914.0,
+    "C": 0.800970873786408,
+    "NUT": 1.65869218500797,
+    "epsilon": 0.662762747849647
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-printed-1",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "place-of-the-bracket": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 9.0870796679502,
+    "T_depart_amont": 7.17088140530329
+   },
+   "intermediate": {
+    "C_nappe": 3135.0,
+    "C_inter": 3914.0,
+    "C": 0.800970873786408,
+    "NUT": 1.65869218500797,
+    "epsilon": 0.662762747849647
+   }
+  },
+  {
+   "id": "reader-exchanger-bracket-printed-2",
+   "why": "C_inter > C_nappe: the place of the bracket in (1422) matters Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "place-of-the-bracket": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 7.17088140530329
+   },
+   "expect": {
+    "T_retour_amont": 8.93267488291992,
+    "T_depart_amont": 6.35219455588875
+   },
+   "intermediate": {
+    "C_nappe": 3135.0,
+    "C_inter": 3914.0,
+    "C": 0.800970873786408,
+    "NUT": 1.65869218500797,
+    "epsilon": 0.662762747849647
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-1",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.24836704348627,
+    "T_depart_amont": 4.0038848703114
+   },
+   "intermediate": {
+    "C_nappe": 2591.6,
+    "C_inter": 1767.0,
+    "C": 0.681818181818182,
+    "NUT": 2.94284097340125,
+    "epsilon": 0.829745320953533
+   }
+  },
+  {
+   "id": "reader-exchanger-density-water-2",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.2,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 4.0038848703114
+   },
+   "expect": {
+    "T_retour_amont": 8.1777798077691,
+    "T_depart_amont": -3.63508568930692
+   },
+   "intermediate": {
+    "C_nappe": 1254.0,
+    "C_inter": 855.0,
+    "C": 0.681818181818182,
+    "NUT": 6.08187134502924,
+    "epsilon": 0.949035471254443
+   }
+  },
+  {
+   "id": "reader-exchanger-density-inter-1",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.23807602051893,
+    "T_depart_amont": 4.11721954170837
+   },
+   "intermediate": {
+    "C_nappe": 2591.6,
+    "C_inter": 1820.01,
+    "C": 0.702272727272727,
+    "NUT": 2.85712715864199,
+    "epsilon": 0.818335240526687
+   }
+  },
+  {
+   "id": "reader-exchanger-density-inter-2",
+   "why": "Variable speed: density in the intermediate circuit in (1413); load 0.62, then 0.2 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.2,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 4.11721954170837
+   },
+   "expect": {
+    "T_retour_amont": 8.1517204150326,
+    "T_depart_amont": -3.31708103843927
+   },
+   "intermediate": {
+    "C_nappe": 1254.0,
+    "C_inter": 880.65,
+    "C": 0.702272727272727,
+    "NUT": 5.90472946119344,
+    "epsilon": 0.941605450646244
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-1",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.296,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.3559576677939,
+    "T_depart_amont": -0.415972156767505
+   },
+   "intermediate": {
+    "C_nappe": 1254.0,
+    "C_inter": 855.0,
+    "C": 0.681818181818182,
+    "NUT": 6.08187134502924,
+    "epsilon": 0.949035471254443
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-2",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -1200.0,
+     -3500.0
+    ],
+    "T_depart_amont_previous": -0.415972156767505
+   },
+   "expect": {
+    "T_retour_amont": 7.95252387726129,
+    "T_depart_amont": 2.45544785386948
+   },
+   "intermediate": {
+    "C_nappe": 1254.0,
+    "C_inter": 855.0,
+    "C": 0.681818181818182,
+    "NUT": 6.08187134502924,
+    "epsilon": 0.949035471254443
+   }
+  },
+  {
+   "id": "reader-exchanger-pump-inter-3",
+   "why": "Variable speed: intermediate pump in (1447); load below, at and above 0.3 Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.305,
+    "phi_rejet_gnr_previous": [
+     -1900.0,
+     -2900.0
+    ],
+    "T_depart_amont_previous": 2.45544785386948
+   },
+   "expect": {
+    "T_retour_amont": 8.08799111809971,
+    "T_depart_amont": 2.56598939247417
+   },
+   "intermediate": {
+    "C_nappe": 1274.9,
+    "C_inter": 869.25,
+    "C": 0.681818181818182,
+    "NUT": 5.98216853609433,
+    "epsilon": 0.947206938363111
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-1",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.9,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.13129847933549,
+    "T_depart_amont": 5.57636746247295
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-2",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.16,
+    "phi_rejet_gnr_previous": [
+     -5800.0,
+     -8700.0
+    ],
+    "T_depart_amont_previous": 5.57636746247295
+   },
+   "expect": {
+    "T_retour_amont": 7.55410597479977,
+    "T_depart_amont": 2.61457267553219
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-hminus1-3",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.5,
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     -1900.0
+    ],
+    "T_depart_amont_previous": 2.61457267553219
+   },
+   "expect": {
+    "T_retour_amont": 6.6654093460804,
+    "T_depart_amont": 5.77969992690139
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-h-1",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 1. The heat is that of this hour.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.9,
+    "phi_rejet_gnr_previous": [
+     -5800.0,
+     -8700.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.13129847933549,
+    "T_depart_amont": 3.19176518006791
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-h-2",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 2. The heat is that of this hour.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.16,
+    "phi_rejet_gnr_previous": [
+     -700.0,
+     -1900.0
+    ],
+    "T_depart_amont_previous": 3.19176518006791
+   },
+   "expect": {
+    "T_retour_amont": 6.83859792591203,
+    "T_depart_amont": 5.95288850673301
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-departure-h-3",
+   "why": "Heat used in (1424) for the next hour: previous or current hour, with a strong change Hour 3. The heat is that of this hour.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.5,
+    "phi_rejet_gnr_previous": [
+     -3100.0,
+     -4900.0
+    ],
+    "T_depart_amont_previous": 5.95288850673301
+   },
+   "expect": {
+    "T_retour_amont": 7.66708239847072,
+    "T_depart_amont": 4.94182264715067
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-1",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.62,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.89989317785429,
+    "T_depart_amont": 6.34496216099175
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-hold-4",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 4.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.52,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 6.34496216099175
+   },
+   "expect": {
+    "T_retour_amont": 8.55332013434165,
+    "T_depart_amont": 8.55332013434165
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-depart-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 6.34496216099175
+   },
+   "expect": {
+    "T_retour_amont": 6.34496216099175,
+    "T_depart_amont": 6.34496216099175
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-depart-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 6.34496216099175
+   },
+   "expect": {
+    "T_retour_amont": 6.34496216099175,
+    "T_depart_amont": 6.34496216099175
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-ground-2",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "return-while-the-pumps-rest": "ground-water"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.0,
+    "phi_rejet_gnr_previous": [
+     -3300.0,
+     -6800.0
+    ],
+    "T_depart_amont_previous": 6.34496216099175
+   },
+   "expect": {
+    "T_retour_amont": 9.5,
+    "T_depart_amont": 6.34496216099175
+   }
+  },
+  {
+   "id": "reader-exchanger-stop-ground-3",
+   "why": "Work, two hours without flow, restart: theta_f without flow, and Tdepart kept by (1414) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "return-while-the-pumps-rest": "ground-water"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.0,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 6.34496216099175
+   },
+   "expect": {
+    "T_retour_amont": 9.5,
+    "T_depart_amont": 6.34496216099175
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-1",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.86,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.17812809514315,
+    "T_depart_amont": 5.11815257494731
+   },
+   "intermediate": {
+    "C_nappe": 3594.8,
+    "C_inter": 2451.0,
+    "C": 0.681818181818182,
+    "NUT": 2.12158302733578,
+    "epsilon": 0.751868510044141
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-h-3",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 3.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.44,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 5.11815257494731
+   },
+   "expect": {
+    "T_retour_amont": 8.06040829215328,
+    "T_depart_amont": 8.06040829215328
+   },
+   "intermediate": {
+    "C_nappe": 1839.2,
+    "C_inter": 1254.0,
+    "C": 0.681818181818182,
+    "NUT": 4.14673046251994,
+    "epsilon": 0.895998998021343
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-hminus1-1",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 8.25473598082188,
+    "T_depart_amont": 3.86877106854118
+   },
+   "intermediate": {
+    "C_nappe": 2508.0,
+    "C_inter": 1710.0,
+    "C": 0.681818181818182,
+    "NUT": 3.04093567251462,
+    "epsilon": 0.836806823727692
+   }
+  },
+  {
+   "id": "reader-exchanger-load-hour-hminus1-2",
+   "why": "Which load sets the flow: variable speed, work, stop, restart (the energy always uses hour h) Hour 2.",
+   "origin": "independent-reading",
+   "readings": {
+    "density-at-variable-speed": "as-printed"
+   },
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.86,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8500.0
+    ],
+    "T_depart_amont_previous": 3.86877106854118
+   },
+   "expect": {
+    "T_retour_amont": 7.27710585000945,
+    "T_depart_amont": 1.76914991365694
+   },
+   "intermediate": {
+    "C_nappe": 3594.8,
+    "C_inter": 2451.0,
+    "C": 0.681818181818182,
+    "NUT": 2.12158302733578,
+    "epsilon": 0.751868510044141
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-1",
+   "why": "First three hours of the season: where the 12 degC applies Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.86,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 12.0
+   },
+   "expect": {
+    "T_retour_amont": 9.48153882916334,
+    "T_depart_amont": 9.48153882916334
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-2",
+   "why": "First three hours of the season: where the 12 degC applies Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.76,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ],
+    "T_depart_amont_previous": 9.48153882916334
+   },
+   "expect": {
+    "T_retour_amont": 8.72586596419926,
+    "T_depart_amont": 4.26325312141268
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-entering-3",
+   "why": "First three hours of the season: where the 12 degC applies Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -4400.0,
+     -7300.0
+    ],
+    "T_depart_amont_previous": 4.26325312141268
+   },
+   "expect": {
+    "T_retour_amont": 7.16010153763596,
+    "T_depart_amont": 3.17440915133039
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-leaving-1",
+   "why": "First three hours of the season: where the 12 degC applies Hour 1.",
+   "origin": "independent-reading",
+   "readings": {
+    "where-the-12-degrees-apply": "for-the-second-hour"
+   },
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.86,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 12.0
+   },
+   "expect": {
+    "T_retour_amont": 9.48153882916334,
+    "T_depart_amont": 12.0
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-leaving-2",
+   "why": "First three hours of the season: where the 12 degC applies Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.76,
+    "phi_rejet_gnr_previous": [
+     -5000.0,
+     -8100.0
+    ],
+    "T_depart_amont_previous": 12.0
+   },
+   "expect": {
+    "T_retour_amont": 9.48153882916334,
+    "T_depart_amont": 5.01892598637676
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-first-hours-leaving-3",
+   "why": "First three hours of the season: where the 12 degC applies Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.40192378864668,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     -4400.0,
+     -7300.0
+    ],
+    "T_depart_amont_previous": 5.01892598637676
+   },
+   "expect": {
+    "T_retour_amont": 7.38684375842363,
+    "T_depart_amont": 3.40115137211806
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-1",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 11.0,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.26,
+    "phi_rejet_gnr_previous": [
+     -3000.0,
+     -4500.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 9.94981306124501,
+    "T_depart_amont": 7.39488204438247
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-2",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 11.0,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.36,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 12.0
+   },
+   "expect": {
+    "T_retour_amont": 11.3000534110729,
+    "T_depart_amont": 11.3000534110729
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-3",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 11.0,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.4,
+    "phi_rejet_gnr_previous": [
+     2700.0,
+     5400.0
+    ],
+    "T_depart_amont_previous": 11.3000534110729
+   },
+   "expect": {
+    "T_retour_amont": 11.0900320494965,
+    "T_depart_amont": 13.849357547708
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "reader-exchanger-heating-hot-water",
+   "why": "Hot water machine (id_fougen 3) after a stop",
+   "origin": "independent-reading",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12.5,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030.0,
+    "C_pe_inter": 3800.0,
+    "UA": 5200.0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.2,
+    "phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ],
+    "T_depart_amont_previous": 7.5
+   },
+   "expect": {
+    "T_retour_amont": 10.9997329446357,
+    "T_depart_amont": 10.9997329446357
+   },
+   "intermediate": {
+    "C_nappe": 4180.0,
+    "C_inter": 2935.5,
+    "C": 0.702272727272727,
+    "NUT": 1.77141883835803,
+    "epsilon": 0.699946588927146
+   }
+  },
+  {
+   "id": "pumps-that-always-run",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 9.570503382233868,
+    "T_depart_amont": 7.117769606045825
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.42916666666666664,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 1630.8333333333333,
+    "C_min": 1630.8333333333333,
+    "C": 0.7022727272727273,
+    "NUT": 0.9197751660705161,
+    "epsilon": 0.5141006764467736,
+    "rapport_min": 1,
+    "T_retour_marche": 9.570503382233868
+   }
+  },
+  {
+   "id": "pumps-that-always-run-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     0
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 9.570503382233868,
+    "T_depart_amont": 9.570503382233868
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.42916666666666664,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 1630.8333333333333,
+    "C_min": 1630.8333333333333,
+    "C": 0.7022727272727273,
+    "NUT": 0.9197751660705161,
+    "epsilon": 0.5141006764467736,
+    "rapport_min": 1,
+    "T_retour_marche": 9.570503382233868
+   }
+  },
+  {
+   "id": "on-demand",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 9.570503382233868,
+    "T_depart_amont": 7.117769606045825
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.42916666666666664,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 1630.8333333333333,
+    "C_min": 1630.8333333333333,
+    "C": 0.7022727272727273,
+    "NUT": 0.9197751660705161,
+    "epsilon": 0.5141006764467736,
+    "rapport_min": 1,
+    "T_retour_marche": 9.570503382233868
+   }
+  },
+  {
+   "id": "on-demand-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     0
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 7,
+    "T_depart_amont": 7
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 7,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 7
+   }
+  },
+  {
+   "id": "variable-speed",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 10.300865518838215,
+    "T_depart_amont": 6.212975891858143
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 0.6,
+    "Q_m_nappe_reel": 0.3333333333333333,
+    "Q_m_inter_reel": 0.2575,
+    "C_nappe": 1393.3333333333333,
+    "C_inter": 978.5,
+    "C_min": 978.5,
+    "C": 0.7022727272727273,
+    "NUT": 1.5329586101175268,
+    "epsilon": 0.6601731037676429,
+    "rapport_min": 1,
+    "T_retour_marche": 10.300865518838215
+   }
+  },
+  {
+   "id": "variable-speed-exactly-at-its-least",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 11.167910303242614,
+    "T_depart_amont": 2.99213104928247
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.12875,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 489.25,
+    "C_min": 489.25,
+    "C": 0.7022727272727273,
+    "NUT": 3.0659172202350535,
+    "epsilon": 0.8335820606485227,
+    "rapport_min": 1,
+    "T_retour_marche": 11.167910303242614
+   }
+  },
+  {
+   "id": "variable-speed-below-its-least",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.1,
+    "phi_rejet_gnr_previous": [
+     -1000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 11.167910303242614,
+    "T_depart_amont": 9.123965489752578
+   },
+   "intermediate": {
+    "phi_rejet": -1000,
+    "T_dep": 7,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.12875,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 489.25,
+    "C_min": 489.25,
+    "C": 0.7022727272727273,
+    "NUT": 3.0659172202350535,
+    "epsilon": 0.8335820606485227,
+    "rapport_min": 1,
+    "T_retour_marche": 11.167910303242614
+   }
+  },
+  {
+   "id": "variable-speed-after-an-hour-of-rest",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     0
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 7,
+    "T_depart_amont": 7
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 7,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 7
+   }
+  },
+  {
+   "id": "variable-speed-with-water",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 10.166306954247567,
+    "T_depart_amont": 6.3385557580753185
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 0.6,
+    "Q_m_nappe_reel": 0.3333333333333333,
+    "Q_m_inter_reel": 0.25,
+    "C_nappe": 1393.3333333333333,
+    "C_inter": 1045,
+    "C_min": 1045,
+    "C": 0.75,
+    "NUT": 1.4354066985645932,
+    "epsilon": 0.6332613908495134,
+    "rapport_min": 1,
+    "T_retour_marche": 10.166306954247567
+   }
+  },
+  {
+   "id": "variable-speed-with-more-than-full-load",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 1.2,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 9.31325128496528,
+    "T_depart_amont": 7.269306471475245
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1.2,
+    "Q_m_nappe_reel": 0.6666666666666666,
+    "Q_m_inter_reel": 0.515,
+    "C_nappe": 2786.6666666666665,
+    "C_inter": 1957,
+    "C_min": 1957,
+    "C": 0.7022727272727273,
+    "NUT": 0.7664793050587634,
+    "epsilon": 0.4626502569930562,
+    "rapport_min": 1,
+    "T_retour_marche": 9.31325128496528
+   }
+  },
+  {
+   "id": "less-ground-water-than-in-the-second-circuit",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.706766942243679,
+    "T_depart_amont": 6.867216610102646
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2777777777777778,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 1161.111111111111,
+    "C_inter": 2174.4444444444443,
+    "C_min": 1161.111111111111,
+    "C": 0.5339805825242718,
+    "NUT": 1.291866028708134,
+    "epsilon": 0.6392618001858139,
+    "rapport_min": 0.5339805825242718,
+    "T_retour_marche": 8.706766942243679
+   }
+  },
+  {
+   "id": "less-ground-water-side-by-side",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.50060350535074,
+    "T_depart_amont": 6.661053173209708
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2777777777777778,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 1161.111111111111,
+    "C_inter": 2174.4444444444443,
+    "C_min": 1161.111111111111,
+    "C": 0.5339805825242718,
+    "NUT": 1.291866028708134,
+    "epsilon": 0.5620442220040953,
+    "rapport_min": 0.5339805825242718,
+    "T_retour_marche": 8.50060350535074
+   }
+  },
+  {
+   "id": "less-ground-water-crossed",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.59274022737722,
+    "T_depart_amont": 6.753189895236188
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2777777777777778,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 1161.111111111111,
+    "C_inter": 2174.4444444444443,
+    "C_min": 1161.111111111111,
+    "C": 0.5339805825242718,
+    "NUT": 1.291866028708134,
+    "epsilon": 0.5965536124358316,
+    "rapport_min": 0.5339805825242718,
+    "T_retour_marche": 8.59274022737722
+   }
+  },
+  {
+   "id": "equal-flows",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.962209302325581,
+    "T_depart_amont": 7.239721264048069
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 0.645933014354067,
+    "epsilon": 0.39244186046511625,
+    "rapport_min": 1,
+    "T_retour_marche": 8.962209302325581
+   }
+  },
+  {
+   "id": "equal-flows-side-by-side",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1500,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.813106002842106,
+    "T_depart_amont": 7.0906179645645935
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 0.645933014354067,
+    "epsilon": 0.3626212005684212,
+    "rapport_min": 1,
+    "T_retour_marche": 8.813106002842106
+   }
+  },
+  {
+   "id": "equal-flows-crossed",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1500,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 8.883194915854919,
+    "T_depart_amont": 7.160706877577406
+   },
+   "intermediate": {
+    "phi_rejet": -4000,
+    "T_dep": 7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 0.645933014354067,
+    "epsilon": 0.3766389831709836,
+    "rapport_min": 1,
+    "T_retour_marche": 8.883194915854919
+   }
+  },
+  {
+   "id": "first-hour-of-a-season",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.42916666666666664,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 1630.8333333333333,
+    "C_min": 1630.8333333333333,
+    "C": 0.7022727272727273,
+    "NUT": 0.9197751660705161,
+    "epsilon": 0.5141006764467736,
+    "rapport_min": 1,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "first-hour-on-demand",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     0
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "machine-that-cools-rooms",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     5000
+    ],
+    "T_depart_amont_previous": 20
+   },
+   "expect": {
+    "T_retour_amont": 15.88719458842581,
+    "T_depart_amont": 18.953111808660864
+   },
+   "intermediate": {
+    "phi_rejet": 5000,
+    "T_dep": 20,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.42916666666666664,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 1630.8333333333333,
+    "C_min": 1630.8333333333333,
+    "C": 0.7022727272727273,
+    "NUT": 0.9197751660705161,
+    "epsilon": 0.5141006764467736,
+    "rapport_min": 1,
+    "T_retour_marche": 15.88719458842581
+   }
+  },
+  {
+   "id": "two-machines",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000,
+     -2500
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": {
+    "T_retour_amont": 10.300865518838215,
+    "T_depart_amont": 3.6580448749955985
+   },
+   "intermediate": {
+    "phi_rejet": -6500,
+    "T_dep": 7,
+    "part_du_debit": 0.6,
+    "Q_m_nappe_reel": 0.3333333333333333,
+    "Q_m_inter_reel": 0.2575,
+    "C_nappe": 1393.3333333333333,
+    "C_inter": 978.5,
+    "C_min": 978.5,
+    "C": 0.7022727272727273,
+    "NUT": 1.5329586101175268,
+    "epsilon": 0.6601731037676429,
+    "rapport_min": 1,
+    "T_retour_marche": 10.300865518838215
+   }
+  },
+  {
+   "id": "ground-water-as-warm-as-the-other-side",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     0
+    ],
+    "T_depart_amont_previous": 12
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2777777777777778,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 1161.111111111111,
+    "C_inter": 2174.4444444444443,
+    "C_min": 1161.111111111111,
+    "C": 0.5339805825242718,
+    "NUT": 1.291866028708134,
+    "epsilon": 0.6392618001858139,
+    "rapport_min": 0.5339805825242718,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "refused-no-ground-water",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-second-circuit",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 0,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-density",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 0,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-specific-heat",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 0,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 0,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.6,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": -0.1,
+    "phi_rejet_gnr_previous": [
+     -4000
+    ],
+    "T_depart_amont_previous": 7
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.1,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 700,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -1300
+    ],
+    "T_depart_amont_previous": 21
+   },
+   "expect": {
+    "T_retour_amont": 21,
+    "T_depart_amont": 21
+   },
+   "intermediate": {
+    "phi_rejet": -1300,
+    "T_dep": 21,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 21
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 11.1,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 4200,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.57,
+    "phi_rejet_gnr_previous": [
+     -1400,
+     -6300
+    ],
+    "T_depart_amont_previous": 19
+   },
+   "expect": {
+    "T_retour_amont": 14.093500198210737,
+    "T_depart_amont": 7.660751660199041
+   },
+   "intermediate": {
+    "phi_rejet": -7700,
+    "T_dep": 19,
+    "part_du_debit": 0.57,
+    "Q_m_nappe_reel": 0.19,
+    "Q_m_inter_reel": 0.3325,
+    "C_nappe": 794.2,
+    "C_inter": 1197,
+    "C_min": 794.2,
+    "C": 0.6634920634920635,
+    "NUT": 5.28834046839587,
+    "epsilon": 0.9360713691258058,
+    "rapport_min": 0.6634920634920635,
+    "T_retour_marche": 14.093500198210737
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.3,
+    "Qv_inter_nom": 1,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 5300,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.36,
+    "phi_rejet_gnr_previous": [
+     -7900,
+     -3000
+    ],
+    "T_depart_amont_previous": 11.5
+   },
+   "expect": {
+    "T_retour_amont": 11.827786342519635,
+    "T_depart_amont": 1.446833961567254
+   },
+   "intermediate": {
+    "phi_rejet": -10900,
+    "T_dep": 11.5,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.3611111111111111,
+    "Q_m_inter_reel": 0.2916666666666667,
+    "C_nappe": 1509.4444444444443,
+    "C_inter": 1050,
+    "C_min": 1050,
+    "C": 0.6956201693043799,
+    "NUT": 5.0476190476190474,
+    "epsilon": 0.6555726850392701,
+    "rapport_min": 1,
+    "T_retour_marche": 11.827786342519635
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 16.4,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 2.2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 3900,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -200,
+     -2100
+    ],
+    "T_depart_amont_previous": 10.3
+   },
+   "expect": {
+    "T_retour_amont": 13.751577582513807,
+    "T_depart_amont": 12.851186107959654
+   },
+   "intermediate": {
+    "phi_rejet": -2300,
+    "T_dep": 10.3,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.75,
+    "Q_m_inter_reel": 0.6111111111111112,
+    "C_nappe": 3135,
+    "C_inter": 2554.4444444444443,
+    "C_min": 2554.4444444444443,
+    "C": 0.8148148148148148,
+    "NUT": 1.526750761200522,
+    "epsilon": 0.565832390576034,
+    "rapport_min": 1,
+    "T_retour_marche": 13.751577582513807
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 2500,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.61,
+    "phi_rejet_gnr_previous": [
+     -4300
+    ],
+    "T_depart_amont_previous": 5.9
+   },
+   "expect": {
+    "T_retour_amont": 6.839203552706801,
+    "T_depart_amont": 3.482451015626395
+   },
+   "intermediate": {
+    "phi_rejet": -4300,
+    "T_dep": 5.9,
+    "part_du_debit": 0.61,
+    "Q_m_nappe_reel": 0.25416666666666665,
+    "Q_m_inter_reel": 0.35583333333333333,
+    "C_nappe": 1062.4166666666667,
+    "C_inter": 1281,
+    "C_min": 1062.4166666666667,
+    "C": 0.8293650793650794,
+    "NUT": 2.3531257353517923,
+    "epsilon": 0.5392556283484023,
+    "rapport_min": 0.8293650793650794,
+    "T_retour_marche": 6.839203552706801
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 10.6,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.7,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 800,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -7700
+    ],
+    "T_depart_amont_previous": 18.1
+   },
+   "expect": {
+    "T_retour_amont": 16.27699530297598,
+    "T_depart_amont": 11.855942671397031
+   },
+   "intermediate": {
+    "phi_rejet": -7700,
+    "T_dep": 18.1,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.19444444444444445,
+    "Q_m_inter_reel": 0.4166666666666667,
+    "C_nappe": 812.7777777777778,
+    "C_inter": 1741.6666666666667,
+    "C_min": 812.7777777777778,
+    "C": 0.4666666666666667,
+    "NUT": 0.9842788790157211,
+    "epsilon": 0.5208584848640061,
+    "rapport_min": 0.4666666666666667,
+    "T_retour_marche": 16.27699530297598
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 0.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 5500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     4000
+    ],
+    "T_depart_amont_previous": 18.5
+   },
+   "expect": {
+    "T_retour_amont": 18.5,
+    "T_depart_amont": 18.5
+   },
+   "intermediate": {
+    "phi_rejet": 4000,
+    "T_dep": 18.5,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 18.5
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.4,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1400,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.05,
+    "phi_rejet_gnr_previous": [
+     -600
+    ],
+    "T_depart_amont_previous": 21.1
+   },
+   "expect": {
+    "T_retour_amont": 18.046351387402407,
+    "T_depart_amont": 17.77041883758125
+   },
+   "intermediate": {
+    "phi_rejet": -600,
+    "T_dep": 21.1,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2174.4444444444443,
+    "C_min": 2174.4444444444443,
+    "C": 0.9363636363636364,
+    "NUT": 0.6438426162493612,
+    "epsilon": 0.39657774189579154,
+    "rapport_min": 1,
+    "T_retour_marche": 18.046351387402407
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.5,
+    "Qv_inter_nom": 1.3,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 4700,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.35,
+    "phi_rejet_gnr_previous": [
+     4100
+    ],
+    "T_depart_amont_previous": 18.4
+   },
+   "expect": {
+    "T_retour_amont": 14.095772288666863,
+    "T_depart_amont": 22.383856202708877
+   },
+   "intermediate": {
+    "phi_rejet": 4100,
+    "T_dep": 18.4,
+    "part_du_debit": 0.35,
+    "Q_m_nappe_reel": 0.24305555555555555,
+    "Q_m_inter_reel": 0.13018055555555555,
+    "C_nappe": 1015.9722222222222,
+    "C_inter": 494.68611111111113,
+    "C_min": 494.68611111111113,
+    "C": 0.4869090909090909,
+    "NUT": 9.50097424292621,
+    "epsilon": 0.6725355798958026,
+    "rapport_min": 1,
+    "T_retour_marche": 14.095772288666863
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 4600,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     7800
+    ],
+    "T_depart_amont_previous": 5.6
+   },
+   "expect": {
+    "T_retour_amont": 5.6,
+    "T_depart_amont": 5.6
+   },
+   "intermediate": {
+    "phi_rejet": 7800,
+    "T_dep": 5.6,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 5.6
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 15.6,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.9,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1900,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -5200
+    ],
+    "T_depart_amont_previous": 21.9
+   },
+   "expect": {
+    "T_retour_amont": 20.582928058332108,
+    "T_depart_amont": 19.09010509182493
+   },
+   "intermediate": {
+    "phi_rejet": -5200,
+    "T_dep": 21.9,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.25,
+    "Q_m_inter_reel": 0.8333333333333334,
+    "C_nappe": 1045,
+    "C_inter": 3483.3333333333335,
+    "C_min": 1045,
+    "C": 0.3,
+    "NUT": 1.8181818181818181,
+    "epsilon": 0.6968634611999431,
+    "rapport_min": 0.3,
+    "T_retour_marche": 20.582928058332108
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.9,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.8,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1600,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     800
+    ],
+    "T_depart_amont_previous": 16.4
+   },
+   "expect": {
+    "T_retour_amont": 17.567065014252663,
+    "T_depart_amont": 19.098165492721563
+   },
+   "intermediate": {
+    "phi_rejet": 800,
+    "T_dep": 16.4,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.31666666666666665,
+    "Q_m_inter_reel": 0.125,
+    "C_nappe": 1323.6666666666667,
+    "C_inter": 522.5,
+    "C_min": 522.5,
+    "C": 0.39473684210526316,
+    "NUT": 3.062200956937799,
+    "epsilon": 0.7780433428351086,
+    "rapport_min": 1,
+    "T_retour_marche": 17.567065014252663
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 0.8,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1900,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.32,
+    "phi_rejet_gnr_previous": [
+     -1800,
+     -5500
+    ],
+    "T_depart_amont_previous": 15.1
+   },
+   "expect": {
+    "T_retour_amont": 14.214400754995586,
+    "T_depart_amont": 4.39083616169415
+   },
+   "intermediate": {
+    "phi_rejet": -7300,
+    "T_dep": 15.1,
+    "part_du_debit": 0.32,
+    "Q_m_nappe_reel": 0.07111111111111111,
+    "Q_m_inter_reel": 0.17777777777777778,
+    "C_nappe": 297.24444444444447,
+    "C_inter": 743.1111111111111,
+    "C_min": 297.24444444444447,
+    "C": 0.4,
+    "NUT": 6.392045454545454,
+    "epsilon": 0.7141929395196895,
+    "rapport_min": 0.4,
+    "T_retour_marche": 14.214400754995586
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.3,
+    "Qv_inter_nom": 2.2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1900,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -4200
+    ],
+    "T_depart_amont_previous": 23.8
+   },
+   "expect": {
+    "T_retour_amont": 18.398696379961507,
+    "T_depart_amont": 16.75450325251479
+   },
+   "intermediate": {
+    "phi_rejet": -4200,
+    "T_dep": 23.8,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.9166666666666666,
+    "Q_m_inter_reel": 0.6111111111111112,
+    "C_nappe": 3831.6666666666665,
+    "C_inter": 2554.4444444444443,
+    "C_min": 2554.4444444444443,
+    "C": 0.6666666666666666,
+    "NUT": 0.743801652892562,
+    "epsilon": 0.45773759491851645,
+    "rapport_min": 1,
+    "T_retour_marche": 18.398696379961507
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.1,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 2500,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     2900,
+     3200
+    ],
+    "T_depart_amont_previous": 7.3
+   },
+   "expect": {
+    "T_retour_amont": 7.3,
+    "T_depart_amont": 7.3
+   },
+   "intermediate": {
+    "phi_rejet": 6100,
+    "T_dep": 7.3,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 7.3
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12.3,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.2,
+    "Qv_inter_nom": 3.3,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 3000,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     1600
+    ],
+    "T_depart_amont_previous": 22.5
+   },
+   "expect": {
+    "T_retour_amont": 17.503496510060835,
+    "T_depart_amont": 18.89540603594165
+   },
+   "intermediate": {
+    "phi_rejet": 1600,
+    "T_dep": 22.5,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.26666666666666666,
+    "Q_m_inter_reel": 0.275,
+    "C_nappe": 1114.6666666666667,
+    "C_inter": 1149.5,
+    "C_min": 1114.6666666666667,
+    "C": 0.9696969696969697,
+    "NUT": 2.6913875598086126,
+    "epsilon": 0.5051611984313495,
+    "rapport_min": 0.9696969696969697,
+    "T_retour_marche": 17.503496510060835
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 8.6,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.7,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 4200,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -100,
+     -7400
+    ],
+    "T_depart_amont_previous": 7.4
+   },
+   "expect": {
+    "T_retour_amont": 11.357854566668019,
+    "T_depart_amont": 11.357854566668019
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.19444444444444445,
+    "Q_m_inter_reel": 0.8333333333333334,
+    "C_nappe": 812.7777777777778,
+    "C_inter": 3483.3333333333335,
+    "C_min": 812.7777777777778,
+    "C": 0.23333333333333334,
+    "NUT": 5.167464114832536,
+    "epsilon": 0.8094270168050172,
+    "rapport_min": 0.23333333333333334,
+    "T_retour_marche": 11.357854566668019
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.9,
+    "Qv_inter_nom": 3.7,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 5800,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     2200,
+     4700
+    ],
+    "T_depart_amont_previous": 12.7
+   },
+   "expect": {
+    "T_retour_amont": 12.369948967891395,
+    "T_depart_amont": 14.146010743953171
+   },
+   "intermediate": {
+    "phi_rejet": 6900,
+    "T_dep": 12.7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5277777777777778,
+    "Q_m_inter_reel": 1.0791666666666666,
+    "C_nappe": 2206.1111111111113,
+    "C_inter": 3885,
+    "C_min": 2206.1111111111113,
+    "C": 0.5678535678535679,
+    "NUT": 2.629060690002518,
+    "epsilon": 0.8303222892885834,
+    "rapport_min": 0.5678535678535679,
+    "T_retour_marche": 12.369948967891395
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.3,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 3000,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.7,
+    "phi_rejet_gnr_previous": [
+     6500,
+     700
+    ],
+    "T_depart_amont_previous": 21.6
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.6388888888888888,
+    "Q_m_inter_reel": 0.4375,
+    "C_nappe": 2670.5555555555557,
+    "C_inter": 1575,
+    "C_min": 1575,
+    "C": 0.5897649261493655,
+    "NUT": 1.9047619047619047,
+    "epsilon": 0.7427612403483673,
+    "rapport_min": 1,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 4000,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -700
+    ],
+    "T_depart_amont_previous": 9.7
+   },
+   "expect": {
+    "T_retour_amont": 11.155184534270651,
+    "T_depart_amont": 10.853749127572085
+   },
+   "intermediate": {
+    "phi_rejet": -700,
+    "T_dep": 9.7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 1.722488038277512,
+    "epsilon": 0.632688927943761,
+    "rapport_min": 1,
+    "T_retour_marche": 11.155184534270651
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.4,
+    "Qv_inter_nom": 4,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 2200,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -3700
+    ],
+    "T_depart_amont_previous": 4.6
+   },
+   "expect": {
+    "T_retour_amont": 6.482301146611743,
+    "T_depart_amont": 5.631509117996515
+   },
+   "intermediate": {
+    "phi_rejet": -3700,
+    "T_dep": 4.6,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.3888888888888889,
+    "Q_m_inter_reel": 1.1444444444444444,
+    "C_nappe": 1625.5555555555557,
+    "C_inter": 4348.888888888889,
+    "C_min": 1625.5555555555557,
+    "C": 0.3737864077669903,
+    "NUT": 1.3533834586466165,
+    "epsilon": 0.6805090140435572,
+    "rapport_min": 0.3737864077669903,
+    "T_retour_marche": 6.482301146611743
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 15.1,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 2.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 5800,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.83,
+    "phi_rejet_gnr_previous": [
+     -3900
+    ],
+    "T_depart_amont_previous": 9.1
+   },
+   "expect": {
+    "T_retour_amont": 11.970088834318846,
+    "T_depart_amont": 10.574637369989329
+   },
+   "intermediate": {
+    "phi_rejet": -3900,
+    "T_dep": 9.1,
+    "part_du_debit": 0.83,
+    "Q_m_nappe_reel": 0.3458333333333333,
+    "Q_m_inter_reel": 0.6686111111111112,
+    "C_nappe": 1445.5833333333333,
+    "C_inter": 2794.7944444444443,
+    "C_min": 1445.5833333333333,
+    "C": 0.5172413793103449,
+    "NUT": 4.012221133337176,
+    "epsilon": 0.9248064021694059,
+    "rapport_min": 0.5172413793103449,
+    "T_retour_marche": 11.970088834318846
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.6,
+    "Qv_inter_nom": 2.7,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 5900,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -1600
+    ],
+    "T_depart_amont_previous": 4.3
+   },
+   "expect": {
+    "T_retour_amont": 8.203910621886985,
+    "T_depart_amont": 6.387070787673619
+   },
+   "intermediate": {
+    "phi_rejet": -1600,
+    "T_dep": 4.3,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.21666666666666667,
+    "Q_m_inter_reel": 0.23175,
+    "C_nappe": 905.6666666666666,
+    "C_inter": 880.65,
+    "C_min": 880.65,
+    "C": 0.9723776223776224,
+    "NUT": 6.699596888661784,
+    "epsilon": 0.5070013794658421,
+    "rapport_min": 1,
+    "T_retour_marche": 8.203910621886985
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 0.6,
+    "Qv_inter_nom": 0.7,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 5800,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -1000
+    ],
+    "T_depart_amont_previous": 15.7
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.05,
+    "Q_m_inter_reel": 0.06125,
+    "C_nappe": 209,
+    "C_inter": 220.5,
+    "C_min": 209,
+    "C": 0.9478458049886621,
+    "NUT": 27.751196172248804,
+    "epsilon": 0.5133876600698487,
+    "rapport_min": 0.9478458049886621,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 11.9,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.3,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 2200,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -2400,
+     -2500
+    ],
+    "T_depart_amont_previous": 5.8
+   },
+   "expect": {
+    "T_retour_amont": 5.8,
+    "T_depart_amont": 5.8
+   },
+   "intermediate": {
+    "phi_rejet": -4900,
+    "T_dep": 5.8,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 5.8
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.8,
+    "Qv_inter_nom": 2.3,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 4900,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -4400
+    ],
+    "T_depart_amont_previous": 7.9
+   },
+   "expect": {
+    "T_retour_amont": 7.9,
+    "T_depart_amont": 7.9
+   },
+   "intermediate": {
+    "phi_rejet": -4400,
+    "T_dep": 7.9,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 7.9
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12.9,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 4500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -6900
+    ],
+    "T_depart_amont_previous": 6
+   },
+   "expect": {
+    "T_retour_amont": 10.751771990385665,
+    "T_depart_amont": 7.5785476674423835
+   },
+   "intermediate": {
+    "phi_rejet": -6900,
+    "T_dep": 6,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2174.4444444444443,
+    "C_min": 2174.4444444444443,
+    "C": 0.9363636363636364,
+    "NUT": 2.0694941236586613,
+    "epsilon": 0.6886626073022701,
+    "rapport_min": 1,
+    "T_retour_marche": 10.751771990385665
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 7,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.1,
+    "Qv_inter_nom": 2.3,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 4700,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.44,
+    "phi_rejet_gnr_previous": [
+     500
+    ],
+    "T_depart_amont_previous": 21.2
+   },
+   "expect": {
+    "T_retour_amont": 12.33084864075122,
+    "T_depart_amont": 12.530799763810029
+   },
+   "intermediate": {
+    "phi_rejet": 500,
+    "T_dep": 21.2,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.8611111111111112,
+    "Q_m_inter_reel": 0.6580555555555555,
+    "C_nappe": 3599.4444444444443,
+    "C_inter": 2500.6111111111113,
+    "C_min": 2500.6111111111113,
+    "C": 0.6947214076246334,
+    "NUT": 1.8795405567527939,
+    "epsilon": 0.6245881238907591,
+    "rapport_min": 1,
+    "T_retour_marche": 12.33084864075122
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 2.2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 2800,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -5600
+    ],
+    "T_depart_amont_previous": 10.5
+   },
+   "expect": {
+    "T_retour_amont": 11.09274518112244,
+    "T_depart_amont": 8.751499303852036
+   },
+   "intermediate": {
+    "phi_rejet": -5600,
+    "T_dep": 10.5,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.4166666666666667,
+    "Q_m_inter_reel": 0.6294444444444445,
+    "C_nappe": 1741.6666666666667,
+    "C_inter": 2391.8888888888887,
+    "C_min": 1741.6666666666667,
+    "C": 0.7281553398058253,
+    "NUT": 1.6076555023923444,
+    "epsilon": 0.5426911436054347,
+    "rapport_min": 0.7281553398058253,
+    "T_retour_marche": 11.09274518112244
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 9.4,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.2,
+    "Qv_inter_nom": 3.4,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 3300,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.7,
+    "phi_rejet_gnr_previous": [
+     -4900
+    ],
+    "T_depart_amont_previous": 21.2
+   },
+   "expect": {
+    "T_retour_amont": 17.917449996129445,
+    "T_depart_amont": 15.956665682403953
+   },
+   "intermediate": {
+    "phi_rejet": -4900,
+    "T_dep": 21.2,
+    "part_du_debit": 0.7,
+    "Q_m_nappe_reel": 0.23333333333333334,
+    "Q_m_inter_reel": 0.6941666666666667,
+    "C_nappe": 975.3333333333334,
+    "C_inter": 2499,
+    "C_min": 975.3333333333334,
+    "C": 0.3902894491129785,
+    "NUT": 3.3834586466165413,
+    "epsilon": 0.712758708568925,
+    "rapport_min": 0.3902894491129785,
+    "T_retour_marche": 17.917449996129445
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 700,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.57,
+    "phi_rejet_gnr_previous": [
+     -5200
+    ],
+    "T_depart_amont_previous": 9.3
+   },
+   "expect": {
+    "T_retour_amont": 9.946788279711898,
+    "T_depart_amont": 7.555372847928555
+   },
+   "intermediate": {
+    "phi_rejet": -5200,
+    "T_dep": 9.3,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2174.4444444444443,
+    "C_min": 2174.4444444444443,
+    "C": 0.9363636363636364,
+    "NUT": 0.3219213081246806,
+    "epsilon": 0.23955121470811014,
+    "rapport_min": 1,
+    "T_retour_marche": 9.946788279711898
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 7.4,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.3,
+    "Qv_inter_nom": 2.2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1100,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.91,
+    "phi_rejet_gnr_previous": [
+     -800,
+     -5500
+    ],
+    "T_depart_amont_previous": 19
+   },
+   "expect": {
+    "T_retour_amont": 10.547396590148729,
+    "T_depart_amont": 10.547396590148729
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 0.91,
+    "Q_m_nappe_reel": 0.5813888888888888,
+    "Q_m_inter_reel": 0.5561111111111111,
+    "C_nappe": 2430.2055555555557,
+    "C_inter": 2324.5444444444443,
+    "C_min": 2324.5444444444443,
+    "C": 0.9565217391304348,
+    "NUT": 0.473210999526789,
+    "epsilon": 0.31578334996766777,
+    "rapport_min": 1,
+    "T_retour_marche": 10.547396590148729
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.8,
+    "Qv_inter_nom": 3.6,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 5100,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.78,
+    "phi_rejet_gnr_previous": [
+     -6900
+    ],
+    "T_depart_amont_previous": 18.2
+   },
+   "expect": {
+    "T_retour_amont": 16.059551906137514,
+    "T_depart_amont": 13.799420621989878
+   },
+   "intermediate": {
+    "phi_rejet": -6900,
+    "T_dep": 18.2,
+    "part_du_debit": 0.78,
+    "Q_m_nappe_reel": 0.39,
+    "Q_m_inter_reel": 0.8034,
+    "C_nappe": 1630.2,
+    "C_inter": 3052.92,
+    "C_min": 1630.2,
+    "C": 0.5339805825242718,
+    "NUT": 3.1284504968715496,
+    "epsilon": 0.6465283098763525,
+    "rapport_min": 0.5339805825242718,
+    "T_retour_marche": 16.059551906137514
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 13.8,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 1.7,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1000,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     0,
+     7300
+    ],
+    "T_depart_amont_previous": 24.6
+   },
+   "expect": {
+    "T_retour_amont": 21.048894039177355,
+    "T_depart_amont": 24.747177180184956
+   },
+   "intermediate": {
+    "phi_rejet": 7300,
+    "T_dep": 24.6,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.4166666666666667,
+    "Q_m_inter_reel": 0.4722222222222222,
+    "C_nappe": 1741.6666666666667,
+    "C_inter": 1973.888888888889,
+    "C_min": 1741.6666666666667,
+    "C": 0.8823529411764706,
+    "NUT": 0.5741626794258373,
+    "epsilon": 0.37264692181472203,
+    "rapport_min": 0.8823529411764706,
+    "T_retour_marche": 21.048894039177355
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.6,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.7,
+    "Qv_inter_nom": 0.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1400,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.79,
+    "phi_rejet_gnr_previous": [
+     700
+    ],
+    "T_depart_amont_previous": 8.7
+   },
+   "expect": {
+    "T_retour_amont": 8.64732343054393,
+    "T_depart_amont": 9.317179889874074
+   },
+   "intermediate": {
+    "phi_rejet": 700,
+    "T_dep": 8.7,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.19444444444444445,
+    "Q_m_inter_reel": 0.25,
+    "C_nappe": 812.7777777777778,
+    "C_inter": 1045,
+    "C_min": 812.7777777777778,
+    "C": 0.7777777777777778,
+    "NUT": 1.722488038277512,
+    "epsilon": 0.6772701787209,
+    "rapport_min": 0.7777777777777778,
+    "T_retour_marche": 8.64732343054393
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.4,
+    "Qv_inter_nom": 2.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 5700,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -8000
+    ],
+    "T_depart_amont_previous": 16.5
+   },
+   "expect": {
+    "T_retour_amont": 14.295921830519601,
+    "T_depart_amont": 5.109318959706204
+   },
+   "intermediate": {
+    "phi_rejet": -8000,
+    "T_dep": 16.5,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.2,
+    "Q_m_inter_reel": 0.20833333333333334,
+    "C_nappe": 836,
+    "C_inter": 870.8333333333334,
+    "C_min": 836,
+    "C": 0.96,
+    "NUT": 6.818181818181818,
+    "epsilon": 0.5102032799723145,
+    "rapport_min": 0.96,
+    "T_retour_marche": 14.295921830519601
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.7,
+    "Qv_inter_nom": 1.4,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 4200,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.35,
+    "phi_rejet_gnr_previous": [
+     5300
+    ],
+    "T_depart_amont_previous": 2.1
+   },
+   "expect": {
+    "T_retour_amont": 8.175507906642752,
+    "T_depart_amont": 11.435931693382328
+   },
+   "intermediate": {
+    "phi_rejet": 5300,
+    "T_dep": 2.1,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.4722222222222222,
+    "Q_m_inter_reel": 0.3888888888888889,
+    "C_nappe": 1973.888888888889,
+    "C_inter": 1625.5555555555557,
+    "C_min": 1625.5555555555557,
+    "C": 0.8235294117647058,
+    "NUT": 2.583732057416268,
+    "epsilon": 0.6136876673376516,
+    "rapport_min": 1,
+    "T_retour_marche": 8.175507906642752
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 10.9,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1700,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.78,
+    "phi_rejet_gnr_previous": [
+     -800
+    ],
+    "T_depart_amont_previous": 18
+   },
+   "expect": {
+    "T_retour_amont": 15.271053317866247,
+    "T_depart_amont": 14.926555710210746
+   },
+   "intermediate": {
+    "phi_rejet": -800,
+    "T_dep": 18,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 0.7320574162679426,
+    "epsilon": 0.3843586876244721,
+    "rapport_min": 1,
+    "T_retour_marche": 15.271053317866247
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12.8,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.8,
+    "Qv_inter_nom": 1.4,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 500,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.58,
+    "phi_rejet_gnr_previous": [
+     -500
+    ],
+    "T_depart_amont_previous": 10.6
+   },
+   "expect": {
+    "T_retour_amont": 11.09282972343955,
+    "T_depart_amont": 10.76433859270008
+   },
+   "intermediate": {
+    "phi_rejet": -500,
+    "T_dep": 10.6,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2222222222222222,
+    "Q_m_inter_reel": 0.40055555555555555,
+    "C_nappe": 928.8888888888889,
+    "C_inter": 1522.111111111111,
+    "C_min": 928.8888888888889,
+    "C": 0.6102635228848821,
+    "NUT": 0.5382775119617225,
+    "epsilon": 0.36707668450404535,
+    "rapport_min": 0.6102635228848821,
+    "T_retour_marche": 11.09282972343955
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 15.6,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 2200,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.66,
+    "phi_rejet_gnr_previous": [
+     -6000,
+     -3800
+    ],
+    "T_depart_amont_previous": 17.9
+   },
+   "expect": {
+    "T_retour_amont": 13.713029595354477,
+    "T_depart_amont": 13.713029595354477
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 0.66,
+    "Q_m_nappe_reel": 0.495,
+    "Q_m_inter_reel": 0.55,
+    "C_nappe": 2069.1,
+    "C_inter": 2299,
+    "C_min": 2069.1,
+    "C": 0.9,
+    "NUT": 1.063264221158958,
+    "epsilon": 0.5287128380723698,
+    "rapport_min": 0.9,
+    "T_retour_marche": 13.713029595354477
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.5,
+    "Qv_inter_nom": 2.6,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 6000,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -6000
+    ],
+    "T_depart_amont_previous": 5.9
+   },
+   "expect": {
+    "T_retour_amont": 8.39375306326138,
+    "T_depart_amont": 6.406266865248866
+   },
+   "intermediate": {
+    "phi_rejet": -6000,
+    "T_dep": 5.9,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.4166666666666667,
+    "Q_m_inter_reel": 0.7222222222222222,
+    "C_nappe": 1741.6666666666667,
+    "C_inter": 3018.8888888888887,
+    "C_min": 1741.6666666666667,
+    "C": 0.5769230769230769,
+    "NUT": 3.444976076555024,
+    "epsilon": 0.7086074278119768,
+    "rapport_min": 0.5769230769230769,
+    "T_retour_marche": 8.39375306326138
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 11.9,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 3.8,
+    "Qv_inter_nom": 2.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 5100,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.69,
+    "phi_rejet_gnr_previous": [
+     3400
+    ],
+    "T_depart_amont_previous": 14.3
+   },
+   "expect": {
+    "T_retour_amont": 12.931019147129215,
+    "T_depart_amont": 14.102311013157923
+   },
+   "intermediate": {
+    "phi_rejet": 3400,
+    "T_dep": 14.3,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 1.0555555555555556,
+    "Q_m_inter_reel": 0.6944444444444444,
+    "C_nappe": 4412.222222222223,
+    "C_inter": 2902.777777777778,
+    "C_min": 2902.777777777778,
+    "C": 0.6578947368421053,
+    "NUT": 1.7569377990430621,
+    "epsilon": 0.5704086886961608,
+    "rapport_min": 1,
+    "T_retour_marche": 12.931019147129215
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 6.7,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.8,
+    "Qv_inter_nom": 2.4,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 5100,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.51,
+    "phi_rejet_gnr_previous": [
+     7800
+    ],
+    "T_depart_amont_previous": 12.4
+   },
+   "expect": {
+    "T_retour_amont": 10.340843419054677,
+    "T_depart_amont": 13.436081514292772
+   },
+   "intermediate": {
+    "phi_rejet": 7800,
+    "T_dep": 12.4,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2222222222222222,
+    "Q_m_inter_reel": 0.7,
+    "C_nappe": 928.8888888888889,
+    "C_inter": 2520,
+    "C_min": 928.8888888888889,
+    "C": 0.36860670194003525,
+    "NUT": 5.490430622009569,
+    "epsilon": 0.9800568969999149,
+    "rapport_min": 0.36860670194003525,
+    "T_retour_marche": 10.340843419054677
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.1,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1,
+    "Qv_inter_nom": 3.2,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 4600,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -4800,
+     -3700
+    ],
+    "T_depart_amont_previous": 4.3
+   },
+   "expect": {
+    "T_retour_amont": 7.571382550710742,
+    "T_depart_amont": 5.041620645948837
+   },
+   "intermediate": {
+    "phi_rejet": -8500,
+    "T_dep": 4.3,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.2777777777777778,
+    "Q_m_inter_reel": 0.9333333333333333,
+    "C_nappe": 1161.111111111111,
+    "C_inter": 3360,
+    "C_min": 1161.111111111111,
+    "C": 0.3455687830687831,
+    "NUT": 3.9617224880382773,
+    "epsilon": 0.73958289723006,
+    "rapport_min": 0.3455687830687831,
+    "T_retour_marche": 7.571382550710742
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 0.6,
+    "Qv_inter_nom": 1.2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 2400,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -3400
+    ],
+    "T_depart_amont_previous": 3.8
+   },
+   "expect": {
+    "T_retour_amont": 6.833864336140761,
+    "T_depart_amont": 4.393672948580952
+   },
+   "intermediate": {
+    "phi_rejet": -3400,
+    "T_dep": 3.8,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.3333333333333333,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 1393.3333333333333,
+    "C_min": 696.6666666666666,
+    "C": 0.5,
+    "NUT": 3.444976076555024,
+    "epsilon": 0.7399669112538441,
+    "rapport_min": 0.5,
+    "T_retour_marche": 6.833864336140761
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.3,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 0.6,
+    "Qv_inter_nom": 0.5,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 5300,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.55,
+    "phi_rejet_gnr_previous": [
+     -4200,
+     -7800
+    ],
+    "T_depart_amont_previous": 16.4
+   },
+   "expect": {
+    "T_retour_amont": 16.890909064467785,
+    "T_depart_amont": -3.778947394862359
+   },
+   "intermediate": {
+    "phi_rejet": -12000,
+    "T_dep": 16.4,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.1388888888888889,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 580.5555555555555,
+    "C_min": 580.5555555555555,
+    "C": 0.8333333333333334,
+    "NUT": 9.129186602870814,
+    "epsilon": 0.5454545160753165,
+    "rapport_min": 1,
+    "T_retour_marche": 16.890909064467785
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.7,
+    "Qv_inter_nom": 2.1,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 3500,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -200,
+     -4900
+    ],
+    "T_depart_amont_previous": 23.9
+   },
+   "expect": {
+    "T_retour_amont": 15.930924197706187,
+    "T_depart_amont": 13.61799902763816
+   },
+   "intermediate": {
+    "phi_rejet": -5100,
+    "T_dep": 23.9,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.75,
+    "Q_m_inter_reel": 0.6125,
+    "C_nappe": 3135,
+    "C_inter": 2205,
+    "C_min": 2205,
+    "C": 0.7033492822966507,
+    "NUT": 1.5873015873015872,
+    "epsilon": 0.669670235486875,
+    "rapport_min": 1,
+    "T_retour_marche": 15.930924197706187
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "yes",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 2100,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -6500
+    ],
+    "T_depart_amont_previous": 7.3
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 12
+   },
+   "intermediate": {
+    "phi_rejet": 0,
+    "T_dep": 12,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2174.4444444444443,
+    "C_min": 2174.4444444444443,
+    "C": 0.9363636363636364,
+    "NUT": 0.9657639243740419,
+    "epsilon": 0.4368431284512068,
+    "rapport_min": 1,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2.9,
+    "Qv_inter_nom": 0.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 3100,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.34,
+    "phi_rejet_gnr_previous": [
+     -6300,
+     -600
+    ],
+    "T_depart_amont_previous": 10.1
+   },
+   "expect": {
+    "T_retour_amont": 11.549984290151107,
+    "T_depart_amont": -7.870223984546333
+   },
+   "intermediate": {
+    "phi_rejet": -6900,
+    "T_dep": 10.1,
+    "part_du_debit": 0.34,
+    "Q_m_nappe_reel": 0.2738888888888889,
+    "Q_m_inter_reel": 0.085,
+    "C_nappe": 1144.8555555555556,
+    "C_inter": 355.3,
+    "C_min": 355.3,
+    "C": 0.3103448275862069,
+    "NUT": 8.725021108922038,
+    "epsilon": 0.7631496263953191,
+    "rapport_min": 1,
+    "T_retour_marche": 11.549984290151107
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12.2,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1900,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -1500
+    ],
+    "T_depart_amont_previous": 8.3
+   },
+   "expect": {
+    "T_retour_amont": 10.14578589451927,
+    "T_depart_amont": 9.455954519966381
+   },
+   "intermediate": {
+    "phi_rejet": -1500,
+    "T_dep": 8.3,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5722222222222222,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2174.4444444444443,
+    "C_min": 2174.4444444444443,
+    "C": 0.9363636363636364,
+    "NUT": 0.8737864077669902,
+    "epsilon": 0.47327843449212015,
+    "rapport_min": 1,
+    "T_retour_marche": 10.14578589451927
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 1800,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.17,
+    "phi_rejet_gnr_previous": [
+     -5200
+    ],
+    "T_depart_amont_previous": 7.8
+   },
+   "expect": {
+    "T_retour_amont": 9.958643530459591,
+    "T_depart_amont": 1.987258757848451
+   },
+   "intermediate": {
+    "phi_rejet": -5200,
+    "T_dep": 7.8,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.17166666666666666,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 652.3333333333334,
+    "C_min": 652.3333333333334,
+    "C": 0.9363636363636364,
+    "NUT": 2.7593254982115485,
+    "epsilon": 0.5139627453475215,
+    "rapport_min": 1,
+    "T_retour_marche": 9.958643530459591
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.5,
+    "Qv_inter_nom": 1,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 6000,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.09,
+    "phi_rejet_gnr_previous": [
+     7200,
+     3000
+    ],
+    "T_depart_amont_previous": 12.6
+   },
+   "expect": {
+    "T_retour_amont": 12.000001943961703,
+    "T_depart_amont": 41.2822985946794
+   },
+   "intermediate": {
+    "phi_rejet": 10200,
+    "T_dep": 12.6,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.2916666666666667,
+    "Q_m_inter_reel": 0.08333333333333333,
+    "C_nappe": 1219.1666666666667,
+    "C_inter": 348.3333333333333,
+    "C_min": 348.3333333333333,
+    "C": 0.2857142857142857,
+    "NUT": 17.22488038277512,
+    "epsilon": 0.999996760063828,
+    "rapport_min": 1,
+    "T_retour_marche": 12.000001943961703
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 6.1,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 1.8,
+    "Qv_inter_nom": 0.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 4000,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.75,
+    "phi_rejet_gnr_previous": [
+     -3600
+    ],
+    "T_depart_amont_previous": 15.4
+   },
+   "expect": {
+    "T_retour_amont": 9.202935278032243,
+    "T_depart_amont": 4.609633842625544
+   },
+   "intermediate": {
+    "phi_rejet": -3600,
+    "T_dep": 15.4,
+    "part_du_debit": 0.75,
+    "Q_m_nappe_reel": 0.375,
+    "Q_m_inter_reel": 0.1875,
+    "C_nappe": 1567.5,
+    "C_inter": 783.75,
+    "C_min": 783.75,
+    "C": 0.5,
+    "NUT": 5.103668261562999,
+    "epsilon": 0.6663510453728771,
+    "rapport_min": 1,
+    "T_retour_marche": 9.202935278032243
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 0.6,
+    "Qv_inter_nom": 4,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 4000,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.36,
+    "phi_rejet_gnr_previous": [
+     3100
+    ],
+    "T_depart_amont_previous": 11.3
+   },
+   "expect": {
+    "T_retour_amont": 11.404999884377178,
+    "T_depart_amont": 13.259066870023112
+   },
+   "intermediate": {
+    "phi_rejet": 3100,
+    "T_dep": 11.3,
+    "part_du_debit": 0.36,
+    "Q_m_nappe_reel": 0.06,
+    "Q_m_inter_reel": 0.4,
+    "C_nappe": 250.8,
+    "C_inter": 1672,
+    "C_min": 250.8,
+    "C": 0.15,
+    "NUT": 15.94896331738437,
+    "epsilon": 0.9999988988302729,
+    "rapport_min": 0.15,
+    "T_retour_marche": 11.404999884377178
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.7,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.3,
+    "Qv_inter_nom": 2.9,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 400,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     -3000,
+     -7500
+    ],
+    "T_depart_amont_previous": 11.1
+   },
+   "expect": {
+    "T_retour_amont": 11.1,
+    "T_depart_amont": 11.1
+   },
+   "intermediate": {
+    "phi_rejet": -10500,
+    "T_dep": 11.1,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 11.1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 3900,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.72,
+    "phi_rejet_gnr_previous": [
+     7600,
+     3300
+    ],
+    "T_depart_amont_previous": 12
+   },
+   "expect": {
+    "T_retour_amont": 12,
+    "T_depart_amont": 18.519138755980862
+   },
+   "intermediate": {
+    "phi_rejet": 10900,
+    "T_dep": 12,
+    "part_du_debit": 0.72,
+    "Q_m_nappe_reel": 0.4,
+    "Q_m_inter_reel": 0.4,
+    "C_nappe": 1672,
+    "C_inter": 1672,
+    "C_min": 1672,
+    "C": 1,
+    "NUT": 2.3325358851674642,
+    "epsilon": 0.6999282124910265,
+    "rapport_min": 1,
+    "T_retour_marche": 12
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 8.6,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.2,
+    "Qv_inter_nom": 1.5,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 3500,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     1100
+    ],
+    "T_depart_amont_previous": 21
+   },
+   "expect": {
+    "T_retour_amont": 14.479513959209564,
+    "T_depart_amont": 15.177926657622264
+   },
+   "intermediate": {
+    "phi_rejet": 1100,
+    "T_dep": 21,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.3333333333333333,
+    "Q_m_inter_reel": 0.4375,
+    "C_nappe": 1393.3333333333333,
+    "C_inter": 1575,
+    "C_min": 1393.3333333333333,
+    "C": 0.8846560846560847,
+    "NUT": 2.511961722488038,
+    "epsilon": 0.5944068633804369,
+    "rapport_min": 0.8846560846560847,
+    "T_retour_marche": 14.479513959209564
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 16,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 1800,
+    "type_echangeur": "crossed",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     700
+    ],
+    "T_depart_amont_previous": 16.2
+   },
+   "expect": {
+    "T_retour_amont": 16.087404832088353,
+    "T_depart_amont": 17.09218952108357
+   },
+   "intermediate": {
+    "phi_rejet": 700,
+    "T_dep": 16.2,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.16666666666666666,
+    "Q_m_inter_reel": 0.16666666666666666,
+    "C_nappe": 696.6666666666666,
+    "C_inter": 696.6666666666666,
+    "C_min": 696.6666666666666,
+    "C": 1,
+    "NUT": 2.583732057416268,
+    "epsilon": 0.5629758395582377,
+    "rapport_min": 1,
+    "T_retour_marche": 16.087404832088353
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.3,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2,
+    "Qv_inter_nom": 2,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 2600,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.3,
+    "phi_rejet_gnr_previous": [
+     -1500,
+     -2300
+    ],
+    "T_depart_amont_previous": 10.5
+   },
+   "expect": {
+    "T_retour_amont": 14.091873589164786,
+    "T_depart_amont": 12.45550995280115
+   },
+   "intermediate": {
+    "phi_rejet": -3800,
+    "T_dep": 10.5,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.5555555555555556,
+    "Q_m_inter_reel": 0.5555555555555556,
+    "C_nappe": 2322.222222222222,
+    "C_inter": 2322.222222222222,
+    "C_min": 2322.222222222222,
+    "C": 1,
+    "NUT": 1.1196172248803828,
+    "epsilon": 0.5282167042889391,
+    "rapport_min": 1,
+    "T_retour_marche": 14.091873589164786
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "variable-speed",
+    "Qv_nappe_nom": 3.6,
+    "Qv_inter_nom": 3.7,
+    "rho_inter": 1050,
+    "C_pe_inter": 3600,
+    "UA": 4700,
+    "type_echangeur": "counter-current",
+    "tau_charge_previous": 0.1,
+    "phi_rejet_gnr_previous": [
+     100
+    ],
+    "T_depart_amont_previous": 23.8
+   },
+   "expect": {
+    "T_retour_amont": 14.082972657969576,
+    "T_depart_amont": 14.168772743769662
+   },
+   "intermediate": {
+    "phi_rejet": 100,
+    "T_dep": 23.8,
+    "part_du_debit": 0.3,
+    "Q_m_nappe_reel": 0.3,
+    "Q_m_inter_reel": 0.32375,
+    "C_nappe": 1254,
+    "C_inter": 1165.5,
+    "C_min": 1165.5,
+    "C": 0.9294258373205742,
+    "NUT": 4.032604032604032,
+    "epsilon": 0.8234768933924089,
+    "rapport_min": 1,
+    "T_retour_marche": 14.082972657969576
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 17.1,
+    "id_gest_captage": "on-demand",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 1.6,
+    "Qv_inter_nom": 3,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 3600,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0,
+    "phi_rejet_gnr_previous": [
+     1200
+    ],
+    "T_depart_amont_previous": 12.7
+   },
+   "expect": {
+    "T_retour_amont": 12.7,
+    "T_depart_amont": 12.7
+   },
+   "intermediate": {
+    "phi_rejet": 1200,
+    "T_dep": 12.7,
+    "part_du_debit": 0,
+    "Q_m_nappe_reel": 0,
+    "Q_m_inter_reel": 0,
+    "C_nappe": 0,
+    "C_inter": 0,
+    "C_min": 0,
+    "C": 0,
+    "NUT": 0,
+    "epsilon": 0,
+    "rapport_min": 1,
+    "T_retour_marche": 12.7
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 14.7,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.4,
+    "Qv_inter_nom": 3.1,
+    "rho_inter": 1000,
+    "C_pe_inter": 4180,
+    "UA": 6000,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 1,
+    "phi_rejet_gnr_previous": [
+     -7500
+    ],
+    "T_depart_amont_previous": 3.9
+   },
+   "expect": {
+    "T_retour_amont": 8.509391036352032,
+    "T_depart_amont": 6.425736151338913
+   },
+   "intermediate": {
+    "phi_rejet": -7500,
+    "T_dep": 3.9,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.6666666666666666,
+    "Q_m_inter_reel": 0.8611111111111112,
+    "C_nappe": 2786.6666666666665,
+    "C_inter": 3599.4444444444443,
+    "C_min": 2786.6666666666665,
+    "C": 0.7741935483870968,
+    "NUT": 2.15311004784689,
+    "epsilon": 0.5512774773414852,
+    "rapport_min": 0.7741935483870968,
+    "T_retour_marche": 8.509391036352032
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "premier_pas": "no",
+    "theta_b": 12,
+    "id_gest_captage": "permanent",
+    "id_gest_pompe_captage_cont_var": "on-off",
+    "Qv_nappe_nom": 2.3,
+    "Qv_inter_nom": 1.6,
+    "rho_inter": 1030,
+    "C_pe_inter": 3800,
+    "UA": 4200,
+    "type_echangeur": "parallel",
+    "tau_charge_previous": 0.58,
+    "phi_rejet_gnr_previous": [
+     -6400
+    ],
+    "T_depart_amont_previous": 14
+   },
+   "expect": {
+    "T_retour_amont": 12.811364021980078,
+    "T_depart_amont": 9.132263357698013
+   },
+   "intermediate": {
+    "phi_rejet": -6400,
+    "T_dep": 14,
+    "part_du_debit": 1,
+    "Q_m_nappe_reel": 0.6388888888888888,
+    "Q_m_inter_reel": 0.4577777777777778,
+    "C_nappe": 2670.5555555555557,
+    "C_inter": 1739.5555555555557,
+    "C_min": 1739.5555555555557,
+    "C": 0.6513833992094862,
+    "NUT": 2.414409810935105,
+    "epsilon": 0.5943179890099615,
+    "rapport_min": 1,
+    "T_retour_marche": 12.811364021980078
+   }
+  }
+ ]
+}

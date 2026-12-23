@@ -1,0 +1,3913 @@
+{
+ "component": "boiler-performance",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-chauffage-cycles",
+   "why": "Heating between zero and the 30 % point: (1092)-(1094)",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 88.2,
+    "R_pint": 97.6,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-22-defaut-gaz-condensation",
+   "why": "All defaults, gas condensing boiler of 24 kW; P_int = 0.3 P_ngen is mine, the sheet has no default",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.9281182357762,
+    "R_pint": 94.0362263438843,
+    "Q_po_30": 269.269234907088,
+    "Wveille": 20.0,
+    "Waux_nom": 206.877809837949,
+    "Waux_int": 38.6910804287062
+   }
+  },
+  {
+   "id": "reader-22-defaut-gaz-condensation-a",
+   "why": "All defaults, gas condensing boiler of 24 kW; P_int = 0.3 P_ngen is mine, the sheet has no default. P2 default yields left as a fraction in (1078)-(1088)",
+   "origin": "independent-reading",
+   "readings": {
+    "percent-or-fraction": "as-printed"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 0.859281182357762,
+    "R_pint": 0.940362263438843,
+    "Q_po_30": 269.269234907088,
+    "Wveille": 20.0,
+    "Waux_nom": 206.877809837949,
+    "Waux_int": 38.6910804287062
+   }
+  },
+  {
+   "id": "reader-22-defaut-gaz-condensation-b",
+   "why": "All defaults, gas condensing boiler of 24 kW; P_int = 0.3 P_ngen is mine, the sheet has no default. P3 natural logarithm",
+   "origin": "independent-reading",
+   "readings": {
+    "base-of-the-logarithm": "natural"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.5477962435567,
+    "R_pint": 95.6559043516648,
+    "Q_po_30": 269.269234907088,
+    "Wveille": 20.0,
+    "Waux_nom": 206.877809837949,
+    "Waux_int": 38.6910804287062
+   }
+  },
+  {
+   "id": "reader-22-defaut-gaz-condensation-c",
+   "why": "All defaults, gas condensing boiler of 24 kW; P_int = 0.3 P_ngen is mine, the sheet has no default. P4 (1074) as printed, factor 1000",
+   "origin": "independent-reading",
+   "readings": {
+    "default-loss-while-idle": "as-printed"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.9281182357762,
+    "R_pint": 94.0362263438843,
+    "Q_po_30": 26926.9234907088,
+    "Wveille": 20.0,
+    "Waux_nom": 206.877809837949,
+    "Waux_int": 38.6910804287062
+   }
+  },
+  {
+   "id": "reader-23-defaut-400-kw",
+   "why": "Defaults exactly at 400 kW: left column",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 400.0,
+    "P_int": 120.0,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.0288828750702,
+    "R_pint": 95.1369909831784,
+    "Q_po_30": 1456.45136242086,
+    "Wveille": 20.0,
+    "Waux_nom": 798.364669493841,
+    "Waux_int": 149.313218575834
+   }
+  },
+  {
+   "id": "reader-23-defaut-400-kw-a",
+   "why": "Defaults exactly at 400 kW: left column. P3 natural logarithm",
+   "origin": "independent-reading",
+   "readings": {
+    "base-of-the-logarithm": "natural"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 400.0,
+    "P_int": 120.0,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 90.0824004928901,
+    "R_pint": 98.1905086009982,
+    "Q_po_30": 1456.45136242086,
+    "Wveille": 20.0,
+    "Waux_nom": 798.364669493841,
+    "Waux_int": 149.313218575834
+   }
+  },
+  {
+   "id": "reader-24-defaut-401-kw",
+   "why": "Defaults just above 400 kW: yields go on, Q_po_30 is 11 times larger",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 401.0,
+    "P_int": 120.3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.027027027027,
+    "R_pint": 95.1351351351351,
+    "Q_po_30": 16040.0,
+    "Wveille": 20.0,
+    "Waux_nom": 799.322085160336,
+    "Waux_int": 149.492278121105
+   }
+  },
+  {
+   "id": "reader-24-defaut-401-kw-a",
+   "why": "Defaults just above 400 kW: yields go on, Q_po_30 is 11 times larger. P4 (1074) as printed, factor 1000",
+   "origin": "independent-reading",
+   "readings": {
+    "default-loss-while-idle": "as-printed"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 401.0,
+    "P_int": 120.3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.027027027027,
+    "R_pint": 95.1351351351351,
+    "Q_po_30": 1604000.0,
+    "Wveille": 20.0,
+    "Waux_nom": 799.322085160336,
+    "Waux_int": 149.492278121105
+   }
+  },
+  {
+   "id": "reader-25-gpl",
+   "why": "LPG, same boiler as 01, PCSI 1.09",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.2,
+    "R_pint": 97.6,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-26-justifiee",
+   "why": "Justified yields (reduction of 10 %)",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 79.38,
+    "R_pint": 87.84,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-26-justifiee-a",
+   "why": "Justified yields (reduction of 10 %). P7 reduction of 10 points",
+   "origin": "independent-reading",
+   "readings": {
+    "reduction-in-points": "points"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 78.2,
+    "R_pint": 87.6,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-27-declaree",
+   "why": "Declared yields (reduction of 20 %)",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 70.56,
+    "R_pint": 78.08,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-27-declaree-a",
+   "why": "Declared yields (reduction of 20 %). P7 reduction of 20 points",
+   "origin": "independent-reading",
+   "readings": {
+    "reduction-in-points": "points"
+   },
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24.0,
+    "P_int": 7.8,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 4.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 46.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 18.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 68.2,
+    "R_pint": 77.6,
+    "Q_po_30": 62.0,
+    "Wveille": 4.0,
+    "Waux_nom": 46.0,
+    "Waux_int": 18.0
+   }
+  },
+  {
+   "id": "reader-28-fioul-classique",
+   "why": "Oil boiler, not condensing; water at 35 degC raised to 40 degC",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 28.0,
+    "P_int": 8.4,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 86.5,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 88.1,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 210.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 9.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 160.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 95.0
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 86.5,
+    "R_pint": 88.1,
+    "Q_po_30": 210.0,
+    "Wveille": 9.0,
+    "Waux_nom": 160.0,
+    "Waux_int": 95.0
+   }
+  },
+  {
+   "id": "reader-29-gaz-classique",
+   "why": "Gas boiler, not condensing, modulating at 60 degC",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 28.0,
+    "P_int": 8.4,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 86.5,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 88.1,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 210.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 9.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 160.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 95.0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 86.5,
+    "R_pint": 88.1,
+    "Q_po_30": 210.0,
+    "Wveille": 9.0,
+    "Waux_nom": 160.0,
+    "Waux_int": 95.0
+   }
+  },
+  {
+   "id": "reader-30-fioul-condensation",
+   "why": "Oil condensing boiler",
+   "origin": "independent-reading",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 28.0,
+    "P_int": 8.4,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 90.4,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 95.7,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 210.0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 9.0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 160.0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 95.0
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 90.4,
+    "R_pint": 95.7,
+    "Q_po_30": 210.0,
+    "Wveille": 9.0,
+    "Waux_nom": 160.0,
+    "Waux_int": 95.0
+   }
+  },
+  {
+   "id": "certified-gas-boiler",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 88.2,
+    "R_pint": 97.6,
+    "Q_po_30": 62,
+    "Wveille": 3,
+    "Waux_nom": 105,
+    "Waux_int": 28
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "gas-boiler-about-which-nothing-is-known",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 22,
+    "P_int": 6.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.89407448722721,
+    "R_pint": 94.00218259533533,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 37.108410151303026
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 85.89407448722721,
+    "R_pint_def": 94.00218259533533,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 37.108410151303026
+   }
+  },
+  {
+   "id": "values-of-a-laboratory",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 79.38,
+    "R_pint": 87.84,
+    "Q_po_30": 62,
+    "Wveille": 3,
+    "Waux_nom": 105,
+    "Waux_int": 28
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "values-of-the-maker",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 70.56,
+    "R_pint": 78.08,
+    "Q_po_30": 62,
+    "Wveille": 3,
+    "Waux_nom": 105,
+    "Waux_int": 28
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "certified-efficiency-and-default-losses",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 88.2,
+    "R_pint": 97.6,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 38.691080428706215
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "ten-kilowatts",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.58558558558559,
+    "R_pint": 93.69369369369369,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 25.41613223205758
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 25.41613223205758
+   }
+  },
+  {
+   "id": "one-kilowatt-has-a-logarithm-of-0",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 1,
+    "P_int": 0.3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 84.68468468468468,
+    "R_pint": 92.7927927927928,
+    "Q_po_30": 40,
+    "Wveille": 20,
+    "Waux_nom": 45,
+    "Waux_int": 8.416072369751058
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0,
+    "R_pn_def": 84.68468468468468,
+    "R_pint_def": 92.7927927927928,
+    "Q_po_30_def": 40,
+    "Waux_nom_def": 45,
+    "Waux_int_def": 8.416072369751058
+   }
+  },
+  {
+   "id": "default-with-lpg",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 22,
+    "P_int": 6.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.47011255121303,
+    "R_pint": 95.72699328515799,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 37.108410151303026
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 87.47011255121303,
+    "R_pint_def": 95.72699328515799,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 37.108410151303026
+   }
+  },
+  {
+   "id": "default-with-oil",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 22,
+    "P_int": 6.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 89.10506792600206,
+    "R_pint": 97.51628287927309,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 37.108410151303026
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 89.10506792600206,
+    "R_pint_def": 97.51628287927309,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 37.108410151303026
+   }
+  },
+  {
+   "id": "exactly-400-kW",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 400,
+    "P_int": 120,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02888287507024,
+    "R_pint": 95.13699098317835,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 149.31321857583447
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 87.02888287507024,
+    "R_pint_def": 95.13699098317835,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "above-400-kW",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 500,
+    "P_int": 150,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 95.13513513513513,
+    "Q_po_30": 20000,
+    "Wveille": 20,
+    "Waux_nom": 888.624158262208,
+    "Waux_int": 166.19389389875244
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.6989700043360187,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 20000,
+    "Waux_nom_def": 888.624158262208,
+    "Waux_int_def": 166.19389389875244
+   }
+  },
+  {
+   "id": "measured-loss-of-0",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 0,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 0,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 0,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 0
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 88.2,
+    "R_pint": 97.6,
+    "Q_po_30": 0,
+    "Wveille": 0,
+    "Waux_nom": 0,
+    "Waux_int": 0
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "entered-value-above-100-does-not-count-with-a-default",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 22,
+    "P_int": 6.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 105,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "default",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "default",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "default",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "default",
+    "Waux_int_saisi": 28
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.89407448722721,
+    "R_pint": 94.00218259533533,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 37.108410151303026
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 85.89407448722721,
+    "R_pint_def": 94.00218259533533,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 37.108410151303026
+   }
+  },
+  {
+   "id": "refused-efficiency-of-exactly-100",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 100,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-full-load-efficiency-of-exactly-100",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 100,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-on-the-lower-heating-value",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 108.3,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-of-0",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 0,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-part-load-efficiency-of-0",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 0,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-part-load-power-equal-to-full-power",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 24,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-part-load-power-of-0",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 0,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-boiler-without-power",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 0,
+    "P_int": 0,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": 62,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 88.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 97.6,
+    "statut_Q_po_30": "measured",
+    "Q_po_30_saisi": -5,
+    "statut_Wveille": "measured",
+    "Wveille_saisi": 3,
+    "statut_Waux_nom": "measured",
+    "Waux_nom_saisi": 105,
+    "statut_Waux_int": "measured",
+    "Waux_int_saisi": 28
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 164,
+    "P_int": 65.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 98.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 80.4,
+    "Q_po_30_saisi": 163,
+    "Wveille_saisi": 24,
+    "Waux_nom_saisi": 115,
+    "Waux_int_saisi": 76,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 89.92041481125953,
+    "R_pint": 98.33162976453056,
+    "Q_po_30": 853.0339187835673,
+    "Wveille": 24,
+    "Waux_nom": 115,
+    "Waux_int": 111.7390827443213
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.214843848047698,
+    "R_pn_def": 89.92041481125953,
+    "R_pint_def": 98.33162976453056,
+    "Q_po_30_def": 853.0339187835673,
+    "Waux_nom_def": 520.4003270650419,
+    "Waux_int_def": 111.7390827443213
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 600,
+    "P_int": 120,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 81.3,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 76.1,
+    "Q_po_30_saisi": 160,
+    "Wveille_saisi": 19,
+    "Waux_nom_saisi": 189,
+    "Waux_int_saisi": 21,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 73.17,
+    "R_pint": 76.1,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 149.31321857583447
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 88.62385321100918,
+    "R_pint_def": 96.88073394495413,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 600,
+    "P_int": 120,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 77.6,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 90,
+    "Q_po_30_saisi": 205,
+    "Wveille_saisi": 29,
+    "Waux_nom_saisi": 134,
+    "Waux_int_saisi": 59,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 95.13513513513513,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 149.31321857583447
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 96.2,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 83.1,
+    "Q_po_30_saisi": 164,
+    "Wveille_saisi": 13,
+    "Waux_nom_saisi": 111,
+    "Waux_int_saisi": 92,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 76.96,
+    "R_pint": 74.79,
+    "Q_po_30": 164,
+    "Wveille": 13,
+    "Waux_nom": 111,
+    "Waux_int": 92
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 88.50371028442619,
+    "R_pint_def": 96.91492523769722,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 600,
+    "P_int": 240,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 95.9,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 92.8,
+    "Q_po_30_saisi": 193,
+    "Wveille_saisi": 17,
+    "Waux_nom_saisi": 67,
+    "Waux_int_saisi": 90,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 86.31,
+    "R_pint": 74.24,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 208.25366591103884
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 88.62385321100918,
+    "R_pint_def": 96.88073394495413,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 208.25366591103884
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 600,
+    "P_int": 120,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 91.3,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 96.6,
+    "Q_po_30_saisi": 77,
+    "Wveille_saisi": 18,
+    "Waux_nom_saisi": 148,
+    "Waux_int_saisi": 17,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 77.28,
+    "Q_po_30": 24000,
+    "Wveille": 18,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 149.31321857583447
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 24,
+    "P_int": 4.8,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 82.4,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 79,
+    "Q_po_30_saisi": 268,
+    "Wveille_saisi": 1,
+    "Waux_nom_saisi": 102,
+    "Waux_int_saisi": 88,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 65.92,
+    "R_pint": 71.1,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 31.84835848319598
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 89.14038433804824,
+    "R_pint_def": 97.55159929131926,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 31.84835848319598
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 400,
+    "P_int": 80,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 92.4,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 77.6,
+    "Q_po_30_saisi": 326,
+    "Wveille_saisi": 3,
+    "Waux_nom_saisi": 179,
+    "Waux_int_saisi": 93,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.62574311131006,
+    "R_pint": 96.88262384525501,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 122.90638717741251
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 88.62574311131006,
+    "R_pint_def": 96.88262384525501,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 122.90638717741251
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 24,
+    "P_int": 4.8,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 85,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 90.7,
+    "Q_po_30_saisi": 372,
+    "Wveille_saisi": 29,
+    "Waux_nom_saisi": 58,
+    "Waux_int_saisi": 65,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.50478095569872,
+    "R_pint": 95.76166168964367,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 31.84835848319598
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 87.50478095569872,
+    "R_pint_def": 95.76166168964367,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 31.84835848319598
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 400,
+    "P_int": 80,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 90.4,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 93.8,
+    "Q_po_30_saisi": 37,
+    "Wveille_saisi": 4,
+    "Waux_nom_saisi": 135,
+    "Waux_int_saisi": 40,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 90.4,
+    "R_pint": 93.8,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 122.90638717741251
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 88.62574311131006,
+    "R_pint_def": 96.88262384525501,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 122.90638717741251
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 5,
+    "P_int": 1,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 97.5,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 75.5,
+    "Q_po_30_saisi": 64,
+    "Wveille_saisi": 6,
+    "Waux_nom_saisi": 110,
+    "Waux_int_saisi": 61,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.75,
+    "R_pint": 75.5,
+    "Q_po_30": 64,
+    "Wveille": 6,
+    "Waux_nom": 110,
+    "Waux_int": 61
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 86.87978899480369,
+    "R_pint_def": 95.13666972874864,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 15
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 30,
+    "P_int": 9,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 83.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 94.5,
+    "Q_po_30_saisi": 22,
+    "Wveille_saisi": 11,
+    "Waux_nom_saisi": 221,
+    "Waux_int_saisi": 62,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 74.88,
+    "R_pint": 94.1235326619096,
+    "Q_po_30": 22,
+    "Wveille": 11,
+    "Waux_nom": 221,
+    "Waux_int": 62
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 86.0154245538015,
+    "R_pint_def": 94.1235326619096,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 43.06531850916242
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 24,
+    "P_int": 9.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 77.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 89.2,
+    "Q_po_30_saisi": 180,
+    "Wveille_saisi": 18,
+    "Waux_nom_saisi": 36,
+    "Waux_int_saisi": 70,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.50478095569872,
+    "R_pint": 95.76166168964367,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 44.420296278094796
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 87.50478095569872,
+    "R_pint_def": 95.76166168964367,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 44.420296278094796
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 10,
+    "P_int": 4,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 82.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 77.8,
+    "Q_po_30_saisi": 72,
+    "Wveille_saisi": 15,
+    "Waux_nom_saisi": 67,
+    "Waux_int_saisi": 20,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 65.76,
+    "R_pint": 77.8,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 29.179648422368565
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 88.78504672897196,
+    "R_pint_def": 97.19626168224299,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 29.179648422368565
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 41.9,
+    "P_int": 16.76,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 86.1,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 82.2,
+    "Q_po_30_saisi": 27,
+    "Wveille_saisi": 2,
+    "Waux_nom_saisi": 198,
+    "Waux_int_saisi": 74,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.72680185593238,
+    "R_pint": 95.98368258987733,
+    "Q_po_30": 376.1736794873218,
+    "Wveille": 20,
+    "Waux_nom": 270.3181738025791,
+    "Waux_int": 58.04205573845661
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.6222140229662954,
+    "R_pn_def": 87.72680185593238,
+    "R_pint_def": 95.98368258987733,
+    "Q_po_30_def": 376.1736794873218,
+    "Waux_nom_def": 270.3181738025791,
+    "Waux_int_def": 58.04205573845661
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 22,
+    "P_int": 4.4,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 75.7,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 82.9,
+    "Q_po_30_saisi": 169,
+    "Wveille_saisi": 29,
+    "Waux_nom_saisi": 64,
+    "Waux_int_saisi": 45,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.89407448722721,
+    "R_pint": 94.00218259533533,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 30.545591804237112
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 85.89407448722721,
+    "R_pint_def": 94.00218259533533,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 30.545591804237112
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 22,
+    "P_int": 4.4,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.1,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 91,
+    "Q_po_30_saisi": 400,
+    "Wveille_saisi": 20,
+    "Waux_nom_saisi": 148,
+    "Waux_int_saisi": 23,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 89.10506792600206,
+    "R_pint": 97.51628287927309,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 30.545591804237112
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 89.10506792600206,
+    "R_pint_def": 97.51628287927309,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 30.545591804237112
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 365,
+    "P_int": 73,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 77.5,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88.8,
+    "Q_po_30_saisi": 55,
+    "Wveille_saisi": 24,
+    "Waux_nom_saisi": 54,
+    "Waux_int_saisi": 74,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.58925950867567,
+    "R_pint": 96.84614024262062,
+    "Q_po_30": 1378.591860510286,
+    "Wveille": 20,
+    "Waux_nom": 764.0347095555011,
+    "Waux_int": 117.62136955427329
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.5622928644564746,
+    "R_pn_def": 88.58925950867567,
+    "R_pint_def": 96.84614024262062,
+    "Q_po_30_def": 1378.591860510286,
+    "Waux_nom_def": 764.0347095555011,
+    "Waux_int_def": 117.62136955427329
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 76.7,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 86.6,
+    "Q_po_30_saisi": 69,
+    "Wveille_saisi": 2,
+    "Waux_nom_saisi": 89,
+    "Waux_int_saisi": 66,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 61.36,
+    "R_pint": 69.28,
+    "Q_po_30": 105.06111217615069,
+    "Wveille": 20,
+    "Waux_nom": 89,
+    "Waux_int": 66
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 88.50371028442619,
+    "R_pint_def": 96.91492523769722,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 22,
+    "P_int": 8.8,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 97.8,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 96.9,
+    "Q_po_30_saisi": 352,
+    "Wveille_saisi": 18,
+    "Waux_nom_saisi": 62,
+    "Waux_int_saisi": 72,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 78.24,
+    "R_pint": 96.9,
+    "Q_po_30": 352,
+    "Wveille": 20,
+    "Waux_nom": 62,
+    "Waux_int": 72
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 85.89407448722721,
+    "R_pint_def": 94.00218259533533,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 42.60327070388457
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 600,
+    "P_int": 180,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 76.2,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 79.8,
+    "Q_po_30_saisi": 76,
+    "Wveille_saisi": 17,
+    "Waux_nom_saisi": 160,
+    "Waux_int_saisi": 31,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 76.2,
+    "R_pint": 71.82,
+    "Q_po_30": 24000,
+    "Wveille": 17,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 181.39364237672547
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 90.2803738317757,
+    "R_pint_def": 98.69158878504673,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 181.39364237672547
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 400,
+    "P_int": 160,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 80.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 83.9,
+    "Q_po_30_saisi": 357,
+    "Wveille_saisi": 24,
+    "Waux_nom_saisi": 161,
+    "Waux_int_saisi": 36,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02888287507024,
+    "R_pint": 95.13699098317835,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 171.4229050697068
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 87.02888287507024,
+    "R_pint_def": 95.13699098317835,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 171.4229050697068
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 379,
+    "P_int": 151.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 95.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 85.6,
+    "Q_po_30_saisi": 207,
+    "Wveille_saisi": 5,
+    "Waux_nom_saisi": 230,
+    "Waux_int_saisi": 66,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.60425615593401,
+    "R_pint": 85.6,
+    "Q_po_30": 207,
+    "Wveille": 5,
+    "Waux_nom": 230,
+    "Waux_int": 66
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.578639209968072,
+    "R_pn_def": 88.60425615593401,
+    "R_pint_def": 96.86113688987896,
+    "Q_po_30_def": 1410.0792354718112,
+    "Waux_nom_def": 777.9637025032554,
+    "Waux_int_def": 167.04245943954808
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 600,
+    "P_int": 240,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 79.5,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 87.1,
+    "Q_po_30_saisi": 279,
+    "Wveille_saisi": 27,
+    "Waux_nom_saisi": 155,
+    "Waux_int_saisi": 80,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 95.13513513513513,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 208.25366591103884
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 208.25366591103884
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 88.6,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.2,
+    "Q_po_30_saisi": 93,
+    "Wveille_saisi": 21,
+    "Waux_nom_saisi": 48,
+    "Waux_int_saisi": 36,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.58558558558559,
+    "R_pint": 93.69369369369369,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 20.92115499525608
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 20.92115499525608
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 30,
+    "P_int": 12,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 82.7,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88,
+    "Q_po_30_saisi": 327,
+    "Wveille_saisi": 21,
+    "Waux_nom_saisi": 177,
+    "Waux_int_saisi": 28,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 89.23095444366324,
+    "R_pint": 97.64216939693426,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 49.44225351919132
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 89.23095444366324,
+    "R_pint_def": 97.64216939693426,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 49.44225351919132
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 24,
+    "P_int": 9.6,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 84.6,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 82,
+    "Q_po_30_saisi": 12,
+    "Wveille_saisi": 8,
+    "Waux_nom_saisi": 149,
+    "Waux_int_saisi": 18,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 76.14,
+    "R_pint": 73.8,
+    "Q_po_30": 12,
+    "Wveille": 8,
+    "Waux_nom": 149,
+    "Waux_int": 18
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 89.14038433804824,
+    "R_pint_def": 97.55159929131926,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 44.420296278094796
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 30,
+    "P_int": 9,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 92.9,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 94,
+    "Q_po_30_saisi": 232,
+    "Wveille_saisi": 18,
+    "Waux_nom_saisi": 130,
+    "Waux_int_saisi": 11,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 74.32,
+    "R_pint": 75.2,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 18,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 11
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 87.59368922451345,
+    "R_pint_def": 95.85056995845841,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 43.06531850916242
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 30,
+    "P_int": 9,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 81.9,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 81.4,
+    "Q_po_30_saisi": 68,
+    "Wveille_saisi": 14,
+    "Waux_nom_saisi": 133,
+    "Waux_int_saisi": 97,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 65.52,
+    "R_pint": 73.26,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 43.06531850916242
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 86.0154245538015,
+    "R_pint_def": 94.1235326619096,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 43.06531850916242
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 600,
+    "P_int": 120,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 85.1,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88.5,
+    "Q_po_30_saisi": 95,
+    "Wveille_saisi": 26,
+    "Waux_nom_saisi": 210,
+    "Waux_int_saisi": 57,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.62385321100918,
+    "R_pint": 96.88073394495413,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 149.31321857583447
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 88.62385321100918,
+    "R_pint_def": 96.88073394495413,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 22,
+    "P_int": 4.4,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 98.1,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88.9,
+    "Q_po_30_saisi": 375,
+    "Wveille_saisi": 0,
+    "Waux_nom_saisi": 173,
+    "Waux_int_saisi": 70,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 78.48,
+    "R_pint": 94.00218259533533,
+    "Q_po_30": 255.57219315935873,
+    "Wveille": 20,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 30.545591804237112
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 85.89407448722721,
+    "R_pint_def": 94.00218259533533,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 30.545591804237112
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 22,
+    "P_int": 8.8,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 80.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 79.6,
+    "Q_po_30_saisi": 249,
+    "Wveille_saisi": 21,
+    "Waux_nom_saisi": 208,
+    "Waux_int_saisi": 69,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 64.16,
+    "R_pint": 63.68,
+    "Q_po_30": 249,
+    "Wveille": 21,
+    "Waux_nom": 208,
+    "Waux_int": 69
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 89.10506792600206,
+    "R_pint_def": 97.51628287927309,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 42.60327070388457
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 30,
+    "P_int": 6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 87.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 85.9,
+    "Q_po_30_saisi": 138,
+    "Wveille_saisi": 28,
+    "Waux_nom_saisi": 116,
+    "Waux_int_saisi": 22,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.59368922451345,
+    "R_pint": 95.85056995845841,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 35.4489894537867
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 87.59368922451345,
+    "R_pint_def": 95.85056995845841,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 35.4489894537867
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 76.5,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 88.5,
+    "Q_po_30_saisi": 141,
+    "Wveille_saisi": 26,
+    "Waux_nom_saisi": 209,
+    "Waux_int_saisi": 65,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.58558558558559,
+    "R_pint": 88.5,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 26,
+    "Waux_nom": 209,
+    "Waux_int": 20.92115499525608
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 20.92115499525608
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 756,
+    "P_int": 151.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 94.5,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 75.9,
+    "Q_po_30_saisi": 190,
+    "Wveille_saisi": 7,
+    "Waux_nom_saisi": 199,
+    "Waux_int_saisi": 42,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 75.9,
+    "Q_po_30": 30240,
+    "Wveille": 20,
+    "Waux_nom": 1083.6847843167766,
+    "Waux_int": 166.83075638097986
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.8785217955012063,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 30240,
+    "Waux_nom_def": 1083.6847843167766,
+    "Waux_int_def": 166.83075638097986
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 9.9,
+    "P_int": 3.96,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 90.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 78.2,
+    "Q_po_30_saisi": 303,
+    "Wveille_saisi": 14,
+    "Waux_nom_saisi": 247,
+    "Waux_int_saisi": 20,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.1519588941262,
+    "R_pint": 95.40883962807115,
+    "Q_po_30": 158.2854911261791,
+    "Wveille": 20,
+    "Waux_nom": 135.2438131939858,
+    "Waux_int": 29.03922009113485
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.9956351945975499,
+    "R_pn_def": 87.1519588941262,
+    "R_pint_def": 95.40883962807115,
+    "Q_po_30_def": 158.2854911261791,
+    "Waux_nom_def": 135.2438131939858,
+    "Waux_int_def": 29.03922009113485
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 600,
+    "P_int": 240,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 85.6,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 75.1,
+    "Q_po_30_saisi": 317,
+    "Wveille_saisi": 26,
+    "Waux_nom_saisi": 41,
+    "Waux_int_saisi": 69,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 85.6,
+    "R_pint": 67.59,
+    "Q_po_30": 317,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 208.25366591103884
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 88.62385321100918,
+    "R_pint_def": 96.88073394495413,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 208.25366591103884
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 11,
+    "P_int": 2.2,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 86.2,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 91.4,
+    "Q_po_30_saisi": 79,
+    "Wveille_saisi": 15,
+    "Waux_nom_saisi": 173,
+    "Waux_int_saisi": 80,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 86.2,
+    "R_pint": 91.4,
+    "Q_po_30": 79,
+    "Wveille": 20,
+    "Waux_nom": 142.25940982255025,
+    "Waux_int": 80
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.0413926851582251,
+    "R_pn_def": 87.19393824326443,
+    "R_pint_def": 95.45081897720938,
+    "Q_po_30_def": 168.614765323676,
+    "Waux_nom_def": 142.25940982255025,
+    "Waux_int_def": 21.900505835717528
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 400,
+    "P_int": 80,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 89.4,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 98.4,
+    "Q_po_30_saisi": 361,
+    "Wveille_saisi": 23,
+    "Waux_nom_saisi": 101,
+    "Waux_int_saisi": 53,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.62574311131006,
+    "R_pint": 96.88262384525501,
+    "Q_po_30": 361,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 122.90638717741251
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 88.62574311131006,
+    "R_pint_def": 96.88262384525501,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 122.90638717741251
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 22,
+    "P_int": 6.6,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 83.7,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 91.4,
+    "Q_po_30_saisi": 390,
+    "Wveille_saisi": 12,
+    "Waux_nom_saisi": 114,
+    "Waux_int_saisi": 57,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 66.96,
+    "R_pint": 73.12,
+    "Q_po_30": 390,
+    "Wveille": 12,
+    "Waux_nom": 114,
+    "Waux_int": 57
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 87.47011255121303,
+    "R_pint_def": 95.72699328515799,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 37.108410151303026
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 9.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 85.8,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 81.4,
+    "Q_po_30_saisi": 271,
+    "Wveille_saisi": 27,
+    "Waux_nom_saisi": 121,
+    "Waux_int_saisi": 45,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.92811823577622,
+    "R_pint": 65.12,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 45
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 44.420296278094796
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 22,
+    "P_int": 8.8,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 95.4,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 78.9,
+    "Q_po_30_saisi": 310,
+    "Wveille_saisi": 17,
+    "Waux_nom_saisi": 242,
+    "Waux_int_saisi": 14,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 85.86,
+    "R_pint": 95.72699328515799,
+    "Q_po_30": 310,
+    "Wveille": 17,
+    "Waux_nom": 198.41541082874863,
+    "Waux_int": 14
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.3424226808222062,
+    "R_pn_def": 87.47011255121303,
+    "R_pint_def": 95.72699328515799,
+    "Q_po_30_def": 255.57219315935873,
+    "Waux_nom_def": 198.41541082874863,
+    "Waux_int_def": 42.60327070388457
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 5,
+    "P_int": 1,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 91,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 78.2,
+    "Q_po_30_saisi": 160,
+    "Wveille_saisi": 16,
+    "Waux_nom_saisi": 80,
+    "Waux_int_saisi": 65,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 86.87978899480369,
+    "R_pint": 70.38,
+    "Q_po_30": 160,
+    "Wveille": 16,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 15
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 86.87978899480369,
+    "R_pint_def": 95.13666972874864,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 15
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 53.1,
+    "P_int": 15.93,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 93,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 92.7,
+    "Q_po_30_saisi": 259,
+    "Wveille_saisi": 14,
+    "Waux_nom_saisi": 96,
+    "Waux_int_saisi": 55,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 86.2388238928662,
+    "R_pint": 94.34693200097429,
+    "Q_po_30": 433.6273874472847,
+    "Wveille": 20,
+    "Waux_nom": 302.8711341865107,
+    "Waux_int": 56.64411964493905
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.725094521081469,
+    "R_pn_def": 86.2388238928662,
+    "R_pint_def": 94.34693200097429,
+    "Q_po_30_def": 433.6273874472847,
+    "Waux_nom_def": 302.8711341865107,
+    "Waux_int_def": 56.64411964493905
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 97.2,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 94.1,
+    "Q_po_30_saisi": 144,
+    "Wveille_saisi": 21,
+    "Waux_nom_saisi": 137,
+    "Waux_int_saisi": 32,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 88.50371028442619,
+    "R_pint": 96.91492523769722,
+    "Q_po_30": 105.06111217615069,
+    "Wveille": 20,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 18.222798099211595
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 88.50371028442619,
+    "R_pint_def": 96.91492523769722,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 30,
+    "P_int": 9,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 80.6,
+    "statut_R_pint": "certified",
+    "R_pint_saisi": 82.4,
+    "Q_po_30_saisi": 334,
+    "Wveille_saisi": 5,
+    "Waux_nom_saisi": 75,
+    "Waux_int_saisi": 79,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 80.6,
+    "R_pint": 82.4,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 43.06531850916242
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 87.59368922451345,
+    "R_pint_def": 95.85056995845841,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 43.06531850916242
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 5,
+    "P_int": 1,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 94.5,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 91.7,
+    "Q_po_30_saisi": 362,
+    "Wveille_saisi": 28,
+    "Waux_nom_saisi": 157,
+    "Waux_int_saisi": 18,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 88.50371028442619,
+    "R_pint": 96.91492523769722,
+    "Q_po_30": 105.06111217615069,
+    "Wveille": 20,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 18
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 88.50371028442619,
+    "R_pint_def": 96.91492523769722,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 15
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 600,
+    "P_int": 240,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 85.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 75.1,
+    "Q_po_30_saisi": 316,
+    "Wveille_saisi": 16,
+    "Waux_nom_saisi": 204,
+    "Waux_int_saisi": 83,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 87.02702702702703,
+    "R_pint": 95.13513513513513,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 208.25366591103884
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 208.25366591103884
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 94.7,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 92.7,
+    "Q_po_30_saisi": 51,
+    "Wveille_saisi": 29,
+    "Waux_nom_saisi": 175,
+    "Waux_int_saisi": 57,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 75.76,
+    "R_pint": 74.16,
+    "Q_po_30": 51,
+    "Wveille": 20,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 57
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 85.3143873912937,
+    "R_pint_def": 93.42249549940182,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 16.4,
+    "P_int": 6.56,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 91.3,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 81.5,
+    "Q_po_30_saisi": 323,
+    "Wveille_saisi": 3,
+    "Waux_nom_saisi": 90,
+    "Waux_int_saisi": 31,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 73.04,
+    "R_pint": 65.2,
+    "Q_po_30": 323,
+    "Wveille": 3,
+    "Waux_nom": 90,
+    "Waux_int": 31
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.214843848047698,
+    "R_pn_def": 88.98583537200719,
+    "R_pint_def": 97.39705032527823,
+    "Q_po_30_def": 214.27243262098878,
+    "Waux_nom_def": 172.32074392095453,
+    "Waux_int_def": 37.000287782563156
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 704,
+    "P_int": 281.6,
+    "statut_R_pn": "certified",
+    "R_pn_saisi": 93,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 89.8,
+    "Q_po_30_saisi": 124,
+    "Wveille_saisi": 21,
+    "Waux_nom_saisi": 113,
+    "Waux_int_saisi": 88,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 93,
+    "R_pint": 98.69158878504673,
+    "Q_po_30": 28160,
+    "Wveille": 20,
+    "Waux_nom": 1047.2428168311503,
+    "Waux_int": 224.8614108742991
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.847572659142112,
+    "R_pn_def": 90.2803738317757,
+    "R_pint_def": 98.69158878504673,
+    "Q_po_30_def": 28160,
+    "Waux_nom_def": 1047.2428168311503,
+    "Waux_int_def": 224.8614108742991
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 400,
+    "P_int": 160,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 89,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 89.1,
+    "Q_po_30_saisi": 100,
+    "Wveille_saisi": 9,
+    "Waux_nom_saisi": 63,
+    "Waux_int_saisi": 72,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 90.28229905731585,
+    "R_pint": 98.69351401058688,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 171.4229050697068
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 90.28229905731585,
+    "R_pint_def": 98.69351401058688,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 171.4229050697068
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 600,
+    "P_int": 120,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 85.5,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 80.9,
+    "Q_po_30_saisi": 97,
+    "Wveille_saisi": 10,
+    "Waux_nom_saisi": 237,
+    "Waux_int_saisi": 93,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 68.4,
+    "R_pint": 72.81,
+    "Q_po_30": 97,
+    "Wveille": 10,
+    "Waux_nom": 237,
+    "Waux_int": 93
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 87.02702702702703,
+    "R_pint_def": 95.13513513513513,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 149.31321857583447
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 30,
+    "P_int": 6,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 95.4,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 98.5,
+    "Q_po_30_saisi": 307,
+    "Wveille_saisi": 16,
+    "Waux_nom_saisi": 164,
+    "Waux_int_saisi": 59,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 76.32,
+    "R_pint": 95.85056995845841,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 35.4489894537867
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 87.59368922451345,
+    "R_pint_def": 95.85056995845841,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 35.4489894537867
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 10,
+    "P_int": 4,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 75.4,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 87.2,
+    "Q_po_30_saisi": 55,
+    "Wveille_saisi": 5,
+    "Waux_nom_saisi": 224,
+    "Waux_int_saisi": 73,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 88.78504672897196,
+    "R_pint": 97.19626168224299,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 29.179648422368565
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 88.78504672897196,
+    "R_pint_def": 97.19626168224299,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 29.179648422368565
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 77,
+    "statut_R_pint": "tested",
+    "R_pint_saisi": 91.3,
+    "Q_po_30_saisi": 269,
+    "Wveille_saisi": 11,
+    "Waux_nom_saisi": 192,
+    "Waux_int_saisi": 94,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.58558558558559,
+    "R_pint": 82.17,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 11,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 94
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 20.92115499525608
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 600,
+    "P_int": 180,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 85.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 97.2,
+    "Q_po_30_saisi": 261,
+    "Wveille_saisi": 20,
+    "Waux_nom_saisi": 59,
+    "Waux_int_saisi": 38,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 88.62385321100918,
+    "R_pint": 96.88073394495413,
+    "Q_po_30": 24000,
+    "Wveille": 20,
+    "Waux_nom": 969.895878782004,
+    "Waux_int": 181.39364237672547
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.7781512503836434,
+    "R_pn_def": 88.62385321100918,
+    "R_pint_def": 96.88073394495413,
+    "Q_po_30_def": 24000,
+    "Waux_nom_def": 969.895878782004,
+    "Waux_int_def": 181.39364237672547
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 171,
+    "P_int": 51.3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 93.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 78.3,
+    "Q_po_30_saisi": 38,
+    "Wveille_saisi": 29,
+    "Waux_nom_saisi": 92,
+    "Waux_int_saisi": 19,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 86.69639289224519,
+    "R_pint": 94.8045010003533,
+    "Q_po_30": 874.6970414107343,
+    "Wveille": 20,
+    "Waux_nom": 530.9463587795485,
+    "Waux_int": 99.29962177654423
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.2329961103921536,
+    "R_pn_def": 86.69639289224519,
+    "R_pint_def": 94.8045010003533,
+    "Q_po_30_def": 874.6970414107343,
+    "Waux_nom_def": 530.9463587795485,
+    "Waux_int_def": 99.29962177654423
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 75.3,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88.7,
+    "Q_po_30_saisi": 378,
+    "Wveille_saisi": 2,
+    "Waux_nom_saisi": 30,
+    "Waux_int_saisi": 93,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 86.87978899480369,
+    "R_pint": 95.13666972874864,
+    "Q_po_30": 105.06111217615069,
+    "Wveille": 20,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 18.222798099211595
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 86.87978899480369,
+    "R_pint_def": 95.13666972874864,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 3,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 87.6,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 85.6,
+    "Q_po_30_saisi": 385,
+    "Wveille_saisi": 15,
+    "Waux_nom_saisi": 197,
+    "Waux_int_saisi": 36,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.58558558558559,
+    "R_pint": 93.69369369369369,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 135.89782741809074,
+    "Waux_int": 25.41613223205758
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 25.41613223205758
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 30,
+    "P_int": 6,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 82.2,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 98.7,
+    "Q_po_30_saisi": 377,
+    "Wveille_saisi": 17,
+    "Waux_nom_saisi": 158,
+    "Waux_int_saisi": 70,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 65.76,
+    "R_pint": 78.96,
+    "Q_po_30": 307.84545362904316,
+    "Wveille": 20,
+    "Waux_nom": 230.26647678050227,
+    "Waux_int": 35.4489894537867
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.4771212547196624,
+    "R_pn_def": 87.59368922451345,
+    "R_pint_def": 95.85056995845841,
+    "Q_po_30_def": 307.84545362904316,
+    "Waux_nom_def": 230.26647678050227,
+    "Waux_int_def": 35.4489894537867
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 24,
+    "P_int": 9.6,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 86.9,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 77.6,
+    "Q_po_30_saisi": 226,
+    "Wveille_saisi": 23,
+    "Waux_nom_saisi": 161,
+    "Waux_int_saisi": 49,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.92811823577622,
+    "R_pint": 94.03622634388432,
+    "Q_po_30": 269.2692349070879,
+    "Wveille": 20,
+    "Waux_nom": 206.8778098379494,
+    "Waux_int": 44.420296278094796
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 85.92811823577622,
+    "R_pint_def": 94.03622634388432,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 44.420296278094796
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 10,
+    "P_int": 3,
+    "statut_R_pn": "tested",
+    "R_pn_saisi": 83.1,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 84.7,
+    "Q_po_30_saisi": 311,
+    "Wveille_saisi": 23,
+    "Waux_nom_saisi": 113,
+    "Waux_int_saisi": 17,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 74.79,
+    "R_pint": 93.69369369369369,
+    "Q_po_30": 159.2428682213989,
+    "Wveille": 20,
+    "Waux_nom": 113,
+    "Waux_int": 25.41613223205758
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1,
+    "R_pn_def": 85.58558558558559,
+    "R_pint_def": 93.69369369369369,
+    "Q_po_30_def": 159.2428682213989,
+    "Waux_nom_def": 135.89782741809074,
+    "Waux_int_def": 25.41613223205758
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "lpg",
+    "P_ngen": 24,
+    "P_int": 7.2,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 81,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 77.5,
+    "Q_po_30_saisi": 304,
+    "Wveille_saisi": 19,
+    "Waux_nom_saisi": 59,
+    "Waux_int_saisi": 64,
+    "statut_Q_po_30": "measured",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "measured",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.09,
+    "R_pn": 87.50478095569872,
+    "R_pint": 95.76166168964367,
+    "Q_po_30": 304,
+    "Wveille": 19,
+    "Waux_nom": 59,
+    "Waux_int": 64
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.380211241711606,
+    "R_pn_def": 87.50478095569872,
+    "R_pint_def": 95.76166168964367,
+    "Q_po_30_def": 269.2692349070879,
+    "Waux_nom_def": 206.8778098379494,
+    "Waux_int_def": 38.691080428706215
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 53,
+    "P_int": 15.9,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 84.8,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 94.1,
+    "Q_po_30_saisi": 25,
+    "Wveille_saisi": 19,
+    "Waux_nom_saisi": 96,
+    "Waux_int_saisi": 18,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "measured",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "measured"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 67.84,
+    "R_pint": 97.8731550183185,
+    "Q_po_30": 433.1372282880042,
+    "Wveille": 19,
+    "Waux_nom": 302.59721818710636,
+    "Waux_int": 18
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 1.724275869600789,
+    "R_pn_def": 89.46194006504747,
+    "R_pint_def": 97.8731550183185,
+    "Q_po_30_def": 433.1372282880042,
+    "Waux_nom_def": 302.59721818710636,
+    "Waux_int_def": 56.59289082551196
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 400,
+    "P_int": 160,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 77.9,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 88.3,
+    "Q_po_30_saisi": 373,
+    "Wveille_saisi": 24,
+    "Waux_nom_saisi": 68,
+    "Waux_int_saisi": 27,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 90.28229905731585,
+    "R_pint": 98.69351401058688,
+    "Q_po_30": 1456.4513624208641,
+    "Wveille": 20,
+    "Waux_nom": 798.3646694938411,
+    "Waux_int": 171.4229050697068
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 2.6020599913279625,
+    "R_pn_def": 90.28229905731585,
+    "R_pint_def": 98.69351401058688,
+    "Q_po_30_def": 1456.4513624208641,
+    "Waux_nom_def": 798.3646694938411,
+    "Waux_int_def": 171.4229050697068
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "oil",
+    "P_ngen": 493,
+    "P_int": 98.6,
+    "statut_R_pn": "declared",
+    "R_pn_saisi": 86.6,
+    "statut_R_pint": "declared",
+    "R_pint_saisi": 82.9,
+    "Q_po_30_saisi": 34,
+    "Wveille_saisi": 7,
+    "Waux_nom_saisi": 227,
+    "Waux_int_saisi": 73,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.07,
+    "R_pn": 69.28,
+    "R_pint": 66.32,
+    "Q_po_30": 19720,
+    "Wveille": 20,
+    "Waux_nom": 882.6307119034864,
+    "Waux_int": 135.8789487524059
+   },
+   "intermediate": {
+    "colonne": "above-400-kW",
+    "log_P": 2.69284691927723,
+    "R_pn_def": 90.2803738317757,
+    "R_pint_def": 98.69158878504673,
+    "Q_po_30_def": 19720,
+    "Waux_nom_def": 882.6307119034864,
+    "Waux_int_def": 135.8789487524059
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_combustible": "natural-gas",
+    "P_ngen": 5,
+    "P_int": 1.5,
+    "statut_R_pn": "default",
+    "R_pn_saisi": 82.5,
+    "statut_R_pint": "default",
+    "R_pint_saisi": 77.4,
+    "Q_po_30_saisi": 372,
+    "Wveille_saisi": 7,
+    "Waux_nom_saisi": 247,
+    "Waux_int_saisi": 65,
+    "statut_Q_po_30": "default",
+    "statut_Wveille": "default",
+    "statut_Waux_nom": "default",
+    "statut_Waux_int": "default"
+   },
+   "expect": {
+    "PCSI": 1.11,
+    "R_pn": 85.3143873912937,
+    "R_pint": 93.42249549940182,
+    "Q_po_30": 105.06111217615069,
+    "Wveille": 20,
+    "Waux_nom": 97.4357014100602,
+    "Waux_int": 18.222798099211595
+   },
+   "intermediate": {
+    "colonne": "up-to-400-kW",
+    "log_P": 0.6989700043360189,
+    "R_pn_def": 85.3143873912937,
+    "R_pint_def": 93.42249549940182,
+    "Q_po_30_def": 105.06111217615069,
+    "Waux_nom_def": 97.4357014100602,
+    "Waux_int_def": 18.222798099211595
+   }
+  }
+ ]
+}

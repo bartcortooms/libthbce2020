@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 86 |
-| Contradictions | Two places in the text disagree | 368 |
-| Gaps | The text does not say what to do, or leaves something undefined | 475 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 194 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 94 |
+| Contradictions | Two places in the text disagree | 388 |
+| Gaps | The text does not say what to do, or leaves something undefined | 506 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 219 |
 
 ## Errors
 
@@ -114,6 +114,29 @@ In 2012: Eq. 521, p. 368, is the same. The table on p. 365 does not have the mas
 
 Status: No official answer known. It does not touch the Bbio, because H_vent is only reported.
 
+### Is the default efficiency a percentage or a number below 1?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `percent-or-fraction` · Eqs. 1072 and 1073, p. 701, against Table 114, pp. 695–696, and Eqs. 1078, 1079 and 1087, pp. 703 and 705
+
+- `percent` **(chosen)**: A percentage. Do not divide by 100. A gas boiler of 22 kW has 85.9 %.
+- `as-printed`: A number below 1. The same boiler has 0.859.
+
+In 2012: Eqs. 1186 and 1187, p. 700, give percent, without the 100. They are on PCI, so they have no PCSI either.
+
+Status: No official answer known. The table and three equations agree.
+
+### Is c5 in the default loss a percentage?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `default-loss-while-idle` · Eq. 1074 and Table 118, p. 701
+
+- `percent` **(chosen)**: Yes. Divide by 100. A boiler of 22 kW loses 256 W while idle.
+- `as-printed`: No, as the equation stands. The same boiler loses 25.6 kW while idle, more than it can give.
+- `law-of-2012`: Take the default of the 2012 method, P_ngen × (E + F × log P_ngen) / 100. It is 223 W for this boiler if it has a fan (E = 1.75, F = −0.55). Not calculated here, because it needs to know whether there is a fan.
+
+In 2012: Eq. 1190, p. 702, is the same formula for wood boilers, with c5 / 100, and its table gives c5 in %. For gas and oil Eq. 1188, p. 700, and Table 122, p. 701, hold the other law.
+
+Status: No official answer known. The 2012 text agrees on the percentage.
+
 ### By what is the temperature of each group weighted?
 
 [What an unheated space sees of the heated rooms beside it](components/buffer-space-heated-side.yaml), `weight-of-a-group` · Eq. 108, p. 123
@@ -175,6 +198,31 @@ Status: Shown from the units. The level and the area are settled by p. 1395.
 - `as-the-other-energies` **(chosen)**: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
 
 Status: Shown from the equations. The share of each zone has no official answer known.
+
+### Which two electric powers does a boiler between part load and full load lie between?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-when-modulating` · Eq. 1096, p. 706, against Eqs. 1093, 1095 and 1097, pp. 705–706
+
+- `part-load-to-full-load` **(chosen)**: Waux_int and Waux_nom.
+- `as-printed`: Wveille and Waux_min, as in Eq. 1093.
+- `standby-to-full-load`: Wveille and Waux_nom. The value at full load is right then, but the electricity still falls back to standby just above part load.
+- `one-line-from-standby`: Wveille and Waux_nom, by the load, over both ranges. This is the formula of the other combustion heaters (Eq. 1137, p. 721).
+
+In 2012: Eq. 1148, p. 692, is the formula of the last option.
+
+Status: No official answer known.
+
+### What is left over with several equal boilers, the demand less the heat of one or of all?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-of-several-boilers` · Eqs. 1085 and 1103, pp. 704 and 706, with R_dim on p. 708
+
+- `heat-of-all` **(chosen)**: Of all.
+- `as-printed`: Of one, and the result is then multiplied by their number, as p. 708 asks for every energy.
+- `heat-of-one`: Of one, and the result is not multiplied.
+
+In 2012: Eqs. 1182 and 1184, p. 698, multiply the heat first and then take it off the demand.
+
+Status: No official answer known. The 2012 text agrees.
 
 ### Does half of a gap that is too warm count, or the whole gap?
 
@@ -457,6 +505,51 @@ Status: Shown from the equation. No official correction known.
 - `by-amount` **(chosen)**: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
 
 In 2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
+
+Status: Shown from the equations. No official correction known.
+
+### Does the ratio of the two flows multiply the whole difference of temperature?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `place-of-the-bracket` · Eq. 1422, p. 922
+
+- `whole-difference` **(chosen)**: Yes. The exchange is ε times the smaller flow times the difference between the ground water and the water from the machine.
+- `as-printed`: No. It multiplies the temperature of the water from the machine only.
+
+In 2012: Eq. 1268 (p. 874) has the same misplaced bracket.
+
+Status: Shown from the equation. No official correction known.
+
+### Which density has the fluid of the second circuit if the pumps have a variable speed?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `density-at-variable-speed` · Eq. 1413, p. 921, second line, against Eqs. 1411 and 1412
+
+- `of-its-own-fluid` **(chosen)**: Its own, ρinter, as for the other pumps.
+- `as-printed`: That of water, ρeau.
+
+In 2012: Eq. 1259 (p. 873) prints ρinter.
+
+Status: No official correction known for 2020. The previous official text prints the density of the fluid.
+
+### What does the second pump use if it has a variable speed?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `second-pump-at-variable-speed` · Eq. 1447, p. 927, last line
+
+- `its-own-power` **(chosen)**: Its own power times the load, or times 0.3 if the load is smaller.
+- `power-of-the-first-pump`: The same formula with the power of the first pump, which the page prints. The name before the equals sign is then a slip.
+- `nothing-new`: Nothing. The line repeats the first pump, name and all, and the second one has no value. We then take 0.
+
+In 2012: Eq. 1293 (p. 879) prints the second pump on both sides.
+
+Status: No official correction known for 2020. The previous official text prints our option.
+
+### How is the electricity divided if one machine heated and another cooled in the hour before?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `heat-in-both-directions` · Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
+
+- `as-printed`: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+- `by-amount` **(chosen)**: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
+
+In 2012: Eq. 1298 (p. 880) is the same.
 
 Status: Shown from the equations. No official correction known.
 
@@ -1247,6 +1340,29 @@ In 2012: Page 373 also has only true and false.
 
 Status: No official answer known.
 
+### Does the default loss jump at 400 kW?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `loss-above-400-kW` · c5 and c6 in Table 118, p. 701, against c1 to c4
+
+- `as-printed` **(chosen)**: Yes. It is 0.36 % of the power at 400 kW and 4 % just above, 1.5 kW and 16 kW.
+- `value-at-400-kW`: No. Above 400 kW the percentage stays that of 400 kW, as the efficiencies do.
+- `misplaced-point`: No. c5 should be 0.4 there. The loss is 1.6 kW just above 400 kW.
+
+In 2012: Page 700 keeps the values of 400 kW for larger boilers. Eq. 1190, p. 702, limits only the power under the exponent.
+
+Status: No official answer known.
+
+### Is an entered efficiency of exactly 100 % refused?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `efficiency-of-exactly-100` · p. 700, the sentence against the message
+
+- `refused` **(chosen)**: Yes, as the message says.
+- `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+
+In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the first tests the efficiency at the lowest water temperature. See the reading efficiency-above-100 of combustion-boiler.
+
+Status: No official answer known.
+
 ### Does the conductance of a window follow its shutters from hour to hour?
 
 [What an unheated space sees of the heated rooms beside it](components/buffer-space-heated-side.yaml), `shutters-of-the-window` · Eq. 106 and the sentence under Eq. 107, p. 123, against Table 14, p. 104
@@ -1540,6 +1656,86 @@ Status: Settled by Annexe II.
 
 Status: Annexe II. No official answer known on which number of the timetable is meant.
 
+### Does each service count its losses and electricity over the whole hour, also when the boiler serves both?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-counted-twice` · Eqs. 1092 to 1097, pp. 705–706, and 1104 to 1109, p. 707, against Rfonctecs in Table 114, p. 698, and p. 667, Eq. 1104, and sheet 8.20, pp. 721–724
+
+- `as-printed` **(chosen)**: Yes. Hot water counts the rest of its hour at standby, and heating does so again. The ranges of heating are also those of a whole hour, whatever the hot water has used.
+- `hot-water-at-full-load`: No. Hot water runs at full load during its part of the hour, Rfonct,ecs, and heating has the rest. Outside the heating season the rest is standby.
+- `heating-in-the-time-left`: Half. Hot water counts its whole hour as printed, and heating only the part of the hour that is left.
+
+In 2012: Boilers make hot water at full load during Rfonctecs, and heating has the rest. See Eqs. 1129 and 1131 (p. 686), 1148 and 1149 (p. 692), 1157 (p. 693), 1159 (p. 694) and 1166 to 1169 (p. 695).
+
+Status: No official answer known for 2020. The previous official text shares the hour.
+
+### What does heating use in an hour that hot water takes completely?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-taken-by-hot-water` · Eqs. 1102 and 1109, pp. 706–707, against pp. 677 and 686
+
+- `nothing` **(chosen)**: Nothing. The boiler is not called for heating, so the load, the losses and the electricity of heating are 0.
+- `standby`: The electricity of an hour at rest, as Eq. 1109 gives when the boiler sheet is read alone. The load is 0.
+- `as-printed`: The load is zero divided by zero. There is no result.
+
+In 2012: Page 657 has the same condition as p. 677, and Eq. 1169, p. 695, gives 0 too.
+
+Status: No official answer known. Sheet 8.17 answers it.
+
+### Are the losses at rest divided by PCSI to find the fuel?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `fuel-for-losses-at-rest` · Eqs. 1090 and 1108, pp. 705 and 707, against Eq. 1098, p. 706
+
+- `not-divided` **(chosen)**: No, as printed.
+- `divided`: Yes, as in an hour in which the boiler works.
+- `by-the-efficiency`: By the efficiency at full load on the lower heating value, as sheet 8.20 does. A default gas boiler of 22 kW then uses 5 % more than printed.
+
+In 2012: Eqs. 1164, 1167 and 1174, pp. 695–696, do not divide either. But there Eq. 1119, p. 683, divides the loss by the efficiency on PCI first.
+
+Status: No official answer known.
+
+### Can a boiler that does not condense work with water of 30 °C?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `lowest-temperature-of-a-classic-boiler` · §8.19.3.1.2, p. 699, against the default of θfonct_min in Table 114, p. 696
+
+- `by-kind` **(chosen)**: No. Its water is at least at 40 °C.
+- `thirty-for-all`: Yes, as the default in the table says.
+
+In 2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
+
+Status: The text itself settles it.
+
+### Does warmer water make the boiler better or worse?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `figure-of-the-correction` · Figure 113 against Eqs. 1078 and 1079, p. 703
+
+- `worse` **(chosen)**: Worse, as the equations say.
+- `better`: Better, as the rising line of the figure shows. The sign of the correction changes.
+
+In 2012: Eqs. 1122 and 1123, p. 685, have the same sign, without a figure.
+
+Status: The text itself settles it.
+
+### Is the load of heating multiplied by the part of the hour that is left once or twice?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `load-weighted-again` · Eq. 1114, p. 707, against the sums after each call on pp. 677 and 686
+
+- `once` **(chosen)**: Once, in Eq. 1114. The result is the load of the whole hour.
+- `again`: Twice. The sums multiply the result of Eq. 1114 by Rpui,dispo and add it to the load of hot water.
+
+In 2012: Page 657 has the same sum, but there the boiler returned the load of one service (Eq. 1127, p. 686).
+
+Status: No official answer known.
+
+### Does all electricity of the boiler warm the house?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `electricity-in-the-heat` · Eq. 1118 against the sentences of §8.19.3.6, p. 708
+
+- `all` **(chosen)**: Yes, as printed, at any load.
+- `nothing`: No. Only the losses through the walls do.
+
+In 2012: The same sentences and Eq. 1177, p. 697.
+
+Status: No official answer known. The equation is clear.
+
 ### Which of the gaps is the cold one?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `descriptions-in-table-7` · Table 7, p. 73, against Eqs. 60 and 61, p. 77
@@ -1650,6 +1846,25 @@ Status: The text itself settles it.
 In 2012: Eq. 1317, p. 886, and Table 193, pp. 882–883, are the same.
 
 Status: No official answer known. The equation is clear.
+
+### Does each terminal have a flow of its own?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `flow-of-the-system-or-of-the-terminal` · Eqs. 758 and 759, p. 465, against Table 75, p. 462, and the sentence above the equations
+
+- `each-terminal` **(chosen)**: Yes. The project gives a flow for each terminal.
+- `same-at-every-terminal`: No. The system has one value, and every terminal takes it. No formula changes. The caller then gives the same number for each terminal.
+- `shared`: No. The value is that of the whole system, to be divided over the terminals. The sheet gives no rule for that, so it is not calculated here.
+
+Status: Two other places on these pages support the choice. No official answer known.
+
+### Which ordinary flow is compared with the extra flow in a flat with balanced ventilation?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `highest-ordinary-flow` · Eqs. 760 and 761, p. 465, against Eqs. 426 and 427, p. 340
+
+- `high-flow` **(chosen)**: The high flow of the terminal, q_max of Eqs. 387 and 388.
+- `active-flow`: The highest flow while heating or cooling air, qCH,max. A home has no such flow, so it is not calculated here.
+
+Status: The equations of this sheet support the choice. No official answer known.
 
 ### Does the equipment of a trade, such as machines in a workshop, count too?
 
@@ -1850,6 +2065,54 @@ Status: No official answer known.
 - `d-is-up`: H_d.
 
 Status: Settled by p. 1316.
+
+### When may a summer-only function run in a home without a cooling system?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `season-of-an-uncooled-group` · Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
+
+- `never` **(chosen)**: Never. The component takes Aut_fr_pro as season-of-the-day gives it, and that is 0 all year without a cooling system. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
+- `season-as-if-cooled`: In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.
+- `comfort-period`: On the days of the adaptive comfort period, for Th-D. No formula changes here. The caller then gives is_confort_adaptatif of adaptive-comfort-period for each group.
+
+Status: No official answer known. Uncertain.
+
+### Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `memory-of-the-thermostat` · Eq. 774, p. 468, against Table 75, p. 464
+
+- `call-of-the-rooms` **(chosen)**: If the rooms called for cooling. The call is remembered also while the clock, the season or the outdoor air keep the function off.
+- `really-ran`: Only if the function ran.
+
+Status: The equation and the figure agree. No official answer known.
+
+### Which temperature must be low enough, that of the outdoor air or that of the air behind a ground duct?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `fresh-air-or-outdoor-air` · Eq. 773, p. 468, against Figure 81, p. 467, and Table 75, p. 463
+
+- `fresh-air` **(chosen)**: That of the fresh air as it reaches the system, θan.
+- `outdoor-air`: That of the outdoor air. No formula changes. The caller then gives theta_ext in any case.
+
+Status: The equation supports the choice. No official answer known.
+
+### Does the air go past the exchanger if that has no bypass?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
+
+- `always-past-it`: Yes, by convention. Every exchanger is out of use while the function runs.
+- `only-with-a-bypass` **(chosen)**: No. The exchanger then goes on exchanging heat, and warms the fresh air.
+
+In 2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
+
+Status: Page 377 supports the choice. No official answer known.
+
+### Which power does the supply fan have?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `power-of-the-supply-fan` · Eq. 779, p. 469, against Eq. 457, p. 372
+
+- `its-own` **(chosen)**: Its own, Pvent_rafnoc_souf.
+- `that-of-the-extract-fan`: That of the extract fan, as Eq. 457 prints it.
+
+Status: Three other places on these pages support the choice. No official answer known.
 
 ### Does Cvent_g include the fan of a ground duct?
 
@@ -2403,6 +2666,17 @@ Status: The order of the calculation settles it.
 
 Status: The symbol settles it. No official correction known.
 
+### Which heat changes the temperature for the next hour?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `heat-of-which-hour` · Eq. 1424, p. 922, and the sentence above it
+
+- `hour-before` **(chosen)**: That of the hour before, φrejet(h−1), as printed.
+- `this-hour`: That of this hour. Run the last equation again after the machines, with that heat.
+
+In 2012: Eq. 1270 (p. 874) is the same.
+
+Status: No official answer known.
+
 ### Which number of Statut_taux stands for a certified value?
 
 [What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `numbers-of-the-status` · Page 808 against Figure 225, p. 1690, and Table 143, p. 752
@@ -2480,6 +2754,35 @@ Status: The equations settle it. No official answer known.
 In 2012: The general text lists declared as one of the origins of the pivot, without a condition (p. 719). The equations use it only where nothing was measured (p. 724).
 
 Status: The equation settles it. No official answer known.
+
+### Between which two places does R_b lie?
+
+[Temperature of the soil that a heat pump draws on through its own refrigerant pipes](components/heat-pump-soil-source.yaml), `what-the-resistance-covers` · Table 244, p. 931, against Eq. 1463, p. 934, and Table 243, p. 916
+
+- `soil-around-the-pipes` **(chosen)**: Between the undisturbed soil and the soil next to the pipes.
+- `fluid-to-evaporator`: Between the upstream fluid and the evaporator or condenser, as in Table 244.
+
+Status: No official answer known.
+
+### May the machine also cool rooms and give their heat to the soil?
+
+[Temperature of the soil that a heat pump draws on through its own refrigerant pipes](components/heat-pump-soil-source.yaml), `machine-that-cools` · p. 930, against Table 244, p. 931
+
+- `heating-only` **(chosen)**: No. A machine that gave heat to the soil is refused.
+- `cooling-too`: Yes, with the same formulas. Not calculated here.
+
+Status: The introduction on p. 930 settles it.
+
+### Does a pump count if a machine on soil has one outside its casing?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `pump-of-a-machine-on-soil` · Eq. 1465, p. 934, and p. 930, against pp. 912 and 913
+
+- `never` **(chosen)**: No. The electricity is 0 for every machine on soil.
+- `if-not-built-in`: Yes. Page 913 asks to count it. Add its electricity outside this component, because no equation gives it.
+
+In 2012: Page 865 has the same sentence. We found no sheet for soil in that edition.
+
+Status: The equation settles it for refrigerant pipes. A machine with water in its pipes belongs to the source probes, where the pump counts.
 
 ### Does a building without a cooling system have a cooling need in Bbio?
 
@@ -5202,6 +5505,28 @@ In 2012: The sheet has no such table on pp. 373 to 378.
 
 Status: The formula as printed. No official answer known.
 
+### What if the power at part load is not known?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `unknown-intermediate-power` · Pint in Table 114, p. 696, with pp. 700–701
+
+- `must-be-given` **(chosen)**: There is no result.
+- `thirty-percent`: Pass 0.3 × P_ngen.
+
+In 2012: Table 110, p. 678, has a dash too and does not say 30 %. Page 685 says that the partial load is generally 30 %.
+
+Status: No official answer known.
+
+### May the default be used when a declared value, lowered by 20 %, is worse?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `default-better-than-declared` · The four statuses, p. 700
+
+- `as-the-status-says` **(chosen)**: No. The status follows from what is known. A declared 88 % becomes 70.4 %, below the default of 85.9 % for a gas boiler of 22 kW.
+- `best-of-both`: Yes. Pass the status default then.
+
+In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.
+
+Status: No official answer known.
+
 ### What is rounded up when there are spaces for motorcycles?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `rounding-up` · Page 1323
@@ -5361,6 +5686,117 @@ Status: The sentence and Annexe II. No official answer known.
 
 Status: No official answer known.
 
+### What is Waux_min?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `undefined-electric-power` · Eqs. 1093 and 1096, pp. 705–706, against Table 114, p. 696
+
+- `at-part-load` **(chosen)**: Waux_int, the electric power at the power P_int.
+- `at-full-load`: Waux_nom.
+
+In 2012: Eq. 1148, p. 692, has one straight line from Wveille to Waux,nom, and no value at part load.
+
+Status: No official answer known.
+
+### What does a boiler use for a service that it is not called for?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `hour-without-a-call` · p. 705, where a boiler without a hot water demand is described only for iECS_seule = 1, with pp. 667, 668, 674, 675 and 677
+
+- `nothing` **(chosen)**: Nothing. In the heating season an hour without hot water demand counts under heating alone. Outside the season heating counts nothing, and on a day without hot water neither does hot water.
+- `always-standby`: The losses and electricity at rest. The boiler then counts them twice in each hour of the season without hot water.
+
+In 2012: Page 696 says that the losses of a combined boiler count under heating in the season, and under hot water outside it.
+
+Status: The text itself settles it.
+
+### What if the correction for cool water brings an efficiency above 100 % of the higher heating value?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `efficiency-above-100` · Eqs. 1078, 1079, 1087 and 1088, pp. 703 and 705, with the test on p. 700
+
+- `as-printed` **(chosen)**: Nothing happens. The losses are then negative.
+- `at-most-100`: The corrected efficiency is at most 100 %, for the losses and for the power.
+- `refused`: Such a boiler is refused before the calculation.
+
+In 2012: Eq. 1115, p. 682, refuses a boiler that would exceed 100 % at its lowest temperature.
+
+Status: No official answer known.
+
+### What does the boiler do if the water should be hotter than 100 °C?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-above-the-highest-temperature` · §8.19.3.1.2, p. 699, with Eq. 1083, p. 704
+
+- `refused` **(chosen)**: Such an installation is refused.
+- `limited`: The boiler works at 100 °C. The domain excludes this.
+
+In 2012: Eq. 1114, p. 682, has a lower limit only too. The default for the highest temperature was 70 °C.
+
+Status: The text itself settles it.
+
+### Does a boiler that is always connected to the pipes lose heat in every hour of rest?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `boiler-that-stays-connected` · idraccord_gnr in Table 114, p. 695, with §8.19.3.4.3, p. 707, and sheet 8.20, pp. 723–724
+
+- `no-effect` **(chosen)**: The input has no effect. A boiler loses heat only in the first hour without work.
+- `always-losses`: Yes. In the later hours of rest it loses the heat of a boiler at the temperature of the water of that hour, as Eq. 1150 of sheet 8.20 gives. This option covers the heating season only.
+
+In 2012: Eqs. 1163 to 1175, pp. 695–696, have both cases for boilers too.
+
+Status: No official answer known.
+
+### What does the boiler lose in the first hour after the season if it heated the rooms just before?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour-after-the-heating-season` · Eq. 1089 and the sentence above it, p. 705
+
+- `as-printed` **(chosen)**: Only the part that belongs to hot water. Without hot water in the hour before, nothing.
+- `warm-from-heating`: The loss of a boiler that is still warm from heating, as Eq. 1105 gives in the season. Not calculated here.
+
+In 2012: Eq. 1173, p. 696, multiplies by the same part and so gives the same.
+
+Status: No official answer known.
+
+### Is a low-temperature boiler a classic one?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `low-temperature-boiler` · Table 115, p. 699, and Table 120, p. 703, against type 101 in Table 111, p. 666
+
+- `classic` **(chosen)**: Yes.
+- `refused`: No. The sheet has no values for it.
+
+In 2012: The low-temperature boiler has exactly the values of the classic one of 2020, 40 °C as the lowest temperature (p. 682) and the slopes and temperatures of Tables 113 and 114 (p. 685).
+
+Status: No official answer known for 2020. The previous official text agrees.
+
+### What if the correction for the temperature makes the power at part load larger than that at full load?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `part-load-power-above-full-power` · Eqs. 1082, 1086 and 1100, pp. 704–706
+
+- `as-printed` **(chosen)**: Nothing special. The boiler cycles at every load, and never reaches the losses or the electricity of full load.
+- `refused`: Such a boiler is refused.
+
+In 2012: Page 686 has no test either. It compares the load with P_int itself.
+
+Status: No official answer known.
+
+### What did the boiler do before the first hour of the calculation?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `first-hour` · Eqs. 1089 and 1104 to 1107, pp. 705 and 707
+
+- `nothing` **(chosen)**: Nothing. It is cold and loses nothing. Pass 0 for the heat and the part of the hour.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+In 2012: Table 110, pp. 677–680, has no first values either.
+
+Status: No official answer known.
+
+### Which part of the losses goes through the walls if the boiler has both a fan and a damper in the flue?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `fan-and-damper` · Table 121, p. 708
+
+- `damper` **(chosen)**: 1, that of the damper.
+- `fan`: 0.75, that of the fan.
+
+In 2012: Table 117, p. 697, is the same.
+
+Status: No official answer known.
+
 ### Which cooling setpoint does a group without a cooling system have?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
@@ -5492,6 +5928,26 @@ Status: No official answer known.
 In 2012: Eq. 1307, p. 884, divides by it too.
 
 Status: Page 677 settles it.
+
+### Do the default ducts of a house grow with the extra flow?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `ducts-of-a-house` · Eqs. 760 and 761, p. 465, against Eq. 421, p. 339, and Table 60, p. 340
+
+- `as-printed`: Yes. Equations 760 and 761 replace the area by living area, with the 0.05 m² per m³/h of other buildings.
+- `by-living-area` **(chosen)**: No. The area stays 0.05 m² per m² of living area.
+- `in-proportion`: Yes. The area by living area grows as that of Eqs. 760 and 761 does compared with that of Eqs. 424 and 425.
+
+Status: No official answer known.
+
+### Do Eqs. 760 and 761 also replace an area that the project gives?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `ducts-given-by-the-project` · p. 465, against p. 339
+
+- `always`: Yes. The sentence above the equations has no condition on the source of the area.
+- `where-the-extra-flow-is-larger`: For the terminals whose extra flow is above their high flow. This needs the area of the ducts of each terminal, so it is not calculated here.
+- `keep-the-area` **(chosen)**: No. An area given by the project stays.
+
+Status: No official answer known.
 
 ### At which outdoor temperature does the power of the first system count?
 
@@ -6094,6 +6550,71 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `other-conditions` · The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
+
+- `no-other-condition` **(chosen)**: No. Only the four factors of Eq. 766 count.
+- `empty-rooms-only`: It runs only in hours without occupation. This needs the occupation of the zone, so it is not calculated here.
+- `not-while-cooling`: It stops while the cooling system runs. This needs the state of the cooling, so it is not calculated here.
+- `not-in-the-heating-season`: With codes 2 and 4 it stops while the groups are in their heating season. This needs that season, so it is not calculated here.
+
+Status: No official answer known.
+
+### Which hours must pass the test of Eq. 767?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `hours-that-are-tested` · Eq. 767, pp. 466 and 467
+
+- `those-in-use` **(chosen)**: With code 1 the pair for the cooling season, with code 2 both pairs, otherwise none.
+- `both-pairs`: With codes 1 and 2 both pairs. This is a matter of the domain, and no formula changes.
+
+Status: No official answer known. It decides only which inputs are refused.
+
+### Which temperature do the indoor settings refer to?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `temperature-of-the-sensor` · Table 75, p. 463, against Eqs. 771 to 774, p. 468
+
+- `operative` **(chosen)**: The operative temperature. The settings are compared with it as they are.
+- `as-the-sensor-sees-it`: That of a sensor, which may follow the air more than the walls. The sheet gives no conversion, so it is not calculated here.
+
+Status: The equations support the choice. No official answer known.
+
+### Do the ducts of a side without extra flow leak while the other side runs faster?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
+
+- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
+- `none`: No. Ducts in which no air moves have no pressure.
+
+Status: No official answer known.
+
+### Do ducts leak at the extra flow if they carry no air in other hours?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
+
+- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
+- `at-the-usual-pressure`: Yes. No formula changes here. The caller then calculates q_rep_fuites or q_souf_fuites by Eq. 419 or 420 with the pressure of Table 60.
+
+Status: The pages lead to the choice. No official answer known.
+
+### May the temperature at which the function stops lie above the one at which it starts?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `stop-above-start` · Eq. 774 and Figure 81, pp. 467 and 468
+
+- `accept` **(chosen)**: Yes. The lower setting then has no effect. The function is on while the coldest group is at or above the upper one.
+- `refuse`: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+
+Status: No official answer known. Such settings are probably a mistake of the project.
+
+### Did the rooms call for cooling before the first hour of the year?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `first-hour` · Eq. 774, p. 468
+
+- `False`: No. The value is 0.
+- `True`: Yes. The value is 1. A state input changes, no formula.
+
+Status: No official answer known.
+
 ### Which calculations use this sheet?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
@@ -6539,6 +7060,17 @@ Status: Algebra.
 
 Status: No official answer known. The formula is ours.
 
+### Is the month that of the calendar, or that of the scenarios of use?
+
+[Temperature of the ground, the ground water or the water loop in a month](components/ground-temperature-of-the-month.yaml), `which-month` · idmois(j) in Eqs. 1408, p. 920, 1437, p. 925, and 1461, p. 933
+
+- `calendar` **(chosen)**: That of the calendar. Pass IMOIS of legal-time.
+- `scenarios`: That of the scenarios, which ends on other days. Pass m of legal-time.
+
+In 2012: Eq. 1254 (p. 872) has the same symbol.
+
+Status: No official answer known. It matters on a few days around the end of a month.
+
 ### Is a mass flow that of dry air or of moist air?
 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
@@ -6851,6 +7383,51 @@ Status: No official answer known for other products.
 
 Status: No official answer known.
 
+### The flow depends on the load of the machine, and the load depends on the temperature that follows from the flow. Which load counts?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `load-of-which-hour` · Eqs. 1412 and 1413, p. 921, with Eq. 1008, p. 671, and p. 687
+
+- `hour-before` **(chosen)**: That of the hour before.
+- `this-hour`: That of this hour. Pass it as tau_charge_previous, and repeat the hour until load and temperature agree.
+
+In 2012: Eqs. 1258 and 1259 (p. 873) are written the same way.
+
+Status: No official answer known.
+
+### What temperature does the machine see if the pumps did not run?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `return-while-the-pumps-rest` · Eq. 1414, p. 921, with Eqs. 1422 and 1423, p. 922
+
+- `as-it-left` **(chosen)**: That of the water that left the machine last, because nothing has warmed it since.
+- `ground-water`: That of the ground water.
+- `last-return`: The last temperature behind the exchanger. Not calculated here, because the sheet keeps no such value and gives none for the first hour of a season.
+
+In 2012: Page 873 has the same gap.
+
+Status: No official answer known. No effect on pumps that always run.
+
+### In the first hour of a season, does the water at 12 °C go into the exchanger, or is it the result for the second hour?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `where-the-12-degrees-apply` · Note on p. 922, with Eqs. 1422 and 1424
+
+- `into-the-exchanger` **(chosen)**: It goes into the exchanger in the first hour. Eq. 1424 then gives the temperature for the second.
+- `for-the-second-hour`: It is what the first hour leaves for the second, in place of Eqs. 1414 and 1424. The first hour itself has no value then, and we use 12 °C there too.
+
+In 2012: Page 874 has the same note.
+
+Status: No official answer known. It matters for a few hours in a season.
+
+### When does the water start again at 12 °C for a machine that also makes hot water, or makes nothing else?
+
+[Exchanger between ground water and a heat pump](components/heat-pump-ground-water-exchanger.yaml), `first-hour-of-a-season` · Note on p. 922
+
+- `heating-and-cooling-seasons` **(chosen)**: At the first hour of each heating or cooling season, for every machine. For a machine that only makes hot water, at the first hour of the year.
+- `after-every-stop`: At the first hour after any period in which the source was not used.
+
+In 2012: Page 874 has the same note.
+
+Status: No official answer known.
+
 ### What holds if Statut_fonct_part says that nothing is known, but the compressor can slow down?
 
 [What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `nothing-known-about-part-load` · Section 8.23.3.6.3, pp. 809 and 810, against Figure 224, p. 1690
@@ -6926,6 +7503,61 @@ Status: No official answer known.
 - `the-larger-class`: The one of the machines above 100 kW, 0.60.
 
 In 2012: The same gap (pp. 724, 730 and 731).
+
+Status: No official answer known.
+
+### What is the temperature of the bath for soil below −5 °C or above 10 °C?
+
+[Temperature of the soil that a heat pump draws on through its own refrigerant pipes](components/heat-pump-soil-source.yaml), `outside-the-table` · Table 245, p. 934
+
+- `edge` **(chosen)**: That of the nearest column, −4 °C or 6.5 °C.
+- `extend-the-lines`: On the first or last line, drawn further.
+
+Status: No official answer known.
+
+### Do pumps that always run also run in summer, for a machine that makes hot water?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `hours-of-a-machine-for-hot-water` · Eq. 1444, p. 926, and the note on p. 927, against p. 687
+
+- `while-the-machine-may-run` **(chosen)**: Yes, in every hour in which the machine may be called. For hot water that is the whole year.
+- `heating-and-cooling-seasons`: No. Only in the heating season and the cooling season. Do not run this component in other hours.
+- `only-with-a-load-in-summer`: Outside those seasons they run only in hours with a load. Pass on-demand then.
+
+In 2012: The same note (p. 879).
+
+Status: No official answer known. No effect on a machine that only heats rooms.
+
+### Which difference applies if no heat was exchanged in the hour before?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `difference-after-an-hour-of-rest` · The two lines below Eq. 1427, p. 923, and below Eq. 1439, p. 925
+
+- `none` **(chosen)**: None. The upstream temperature is then that of the water that comes in.
+- `as-in-heating`: That of a machine that heats. Use this for a machine that heats rooms or water.
+- `as-in-cooling`: That of a machine that cools.
+
+In 2012: Page 875 has the same two lines and says nothing about 0.
+
+Status: No official answer known.
+
+### Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `sign-for-several-modes` · The two lines below Eq. 1427, p. 923, with Eqs. 1404, p. 919, and 1440, p. 926
+
+- `sum-of-the-hour-before` **(chosen)**: That of the heat of all machines in the hour before, as printed. All machines get the same temperature.
+- `own-mode-of-this-hour`: Each machine gets the sign of what it does in this hour. Not calculated here, because Eq. 1440 gives one temperature to all.
+
+In 2012: Page 875 has the same two lines.
+
+Status: The equations settle it as printed. No official answer known on whether these cases were meant. No effect on a machine that only heats.
+
+### Which kind of source is the water of the sea or of a lake?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `sea-and-lake` · p. 912, against idamont-eau-type in Table 243, pp. 914 and 915
+
+- `as-ground-water` **(chosen)**: As ground water, with or without an exchanger, if the water itself is pumped. As probes if a closed pipe lies in it.
+- `as-probes`: Always as probes, number 1 in the table.
+
+In 2012: Page 864 has the same sentence.
 
 Status: No official answer known.
 
@@ -10024,6 +10656,39 @@ In 2012: The sheet has no such floor on pp. 373 to 378.
 
 Status: The formula as printed.
 
+### Is log the decimal or the natural logarithm?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `base-of-the-logarithm` · Eqs. 1072 and 1073, p. 701
+
+- `decimal` **(chosen)**: Decimal. log(10) is 1.
+- `natural`: Natural. log(10) is 2.303.
+
+In 2012: Eqs. 1186 and 1187, p. 700, print Log.
+
+Status: The text itself settles it.
+
+### Does a boiler that does not condense get the same default efficiencies as one that does?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `same-defaults-for-all` · Table 118, p. 701, with Tables 115, p. 699, and 120, p. 703
+
+- `same` **(chosen)**: Yes. Only the size of a gas or oil boiler counts. They still differ in combustion-boiler, through the temperature of the water.
+- `condensing-only`: No. The defaults are for condensing boilers, and the others have none. The caller must then refuse them.
+
+In 2012: Table 121, p. 701, has three rows. 84 and 80 for a standard boiler, 87.5 and 87.5 for a low-temperature one, 91 and 97 for a condensing one.
+
+Status: The text itself settles it.
+
+### Is the reduction of 10 % or 20 % a part of the entered efficiency, or a number of points?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `reduction-in-points` · The statuses justifiée and déclarée, p. 700
+
+- `part-of-the-value` **(chosen)**: A part. A declared 90 % becomes 72 %.
+- `points`: Points. A declared 90 % becomes 70 %.
+
+In 2012: Page 684 multiplies a declared value by 0.8.
+
+Status: The text itself settles it.
+
 ### How long do the fans of homes run for each car that moves, if they have a control?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `time-for-each-movement` · Eq. 2343, p. 1326, with p. 1319
@@ -10183,6 +10848,81 @@ Status: Settled by Annexe II.
 
 Status: Settled by p. 1371.
 
+### What is the loss at rest if the air is warmer than the water?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `water-colder-than-the-air` · Eq. 1080, p. 704
+
+- `no-loss` **(chosen)**: 0. Take the larger of 0 and the difference before raising it to the power 1.25.
+- `as-printed`: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
+
+In 2012: Eq. 1119, p. 683, takes the larger inside the power. So does Eq. 1127, p. 718, of the other 2020 sheet.
+
+Status: The text itself settles it.
+
+### Which temperature of the air counts for the losses of a boiler that worked in the hour before?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `air-of-which-hour` · Eqs. 1089, 1105 and 1106, pp. 705 and 707, with Eq. 1080, p. 704
+
+- `this-hour` **(chosen)**: That of this hour. Only the temperature of the water is that of the hour before.
+- `hour-before`: That of the hour before, as the water. Not calculated here.
+
+In 2012: Eq. 1178, p. 697, keeps the whole loss of the last hour of work, so with the air of that hour.
+
+Status: The text itself settles it.
+
+### Is the electricity in the heat for the house multiplied twice by the number of boilers?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `heat-of-several-boilers` · The two sentences on R_dim, p. 708, on either side of Eq. 1118
+
+- `once` **(chosen)**: No. The heat is that of one boiler times their number.
+- `electricity-twice`: Yes. Waux,pro is multiplied as an output, goes into Eq. 1118, and the result is multiplied again.
+
+In 2012: Eq. 1183, p. 698, multiplies the heat of one boiler once. Eq. 1180 does the same for the electricity.
+
+Status: No official answer known.
+
+### Does a boiler at rest lose less after an hour with hot water than after an hour with heating?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-after-hot-water` · Eqs. 1089 and 1106 against Eq. 1105, pp. 705 and 707
+
+- `as-printed` **(chosen)**: Yes. After hot water the loss counts only for the part of the hour before in which hot water ran, Rfonct,ecs. After heating it counts for the whole hour.
+- `whole-hour`: No. It counts for the whole hour after hot water too.
+
+In 2012: Eq. 1166, p. 695, is the same.
+
+Status: The text itself settles it.
+
+### Are the slopes of Table 120 points of an efficiency on the higher or on the lower heating value?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `slopes-on-which-heating-value` · Table 120 with Eqs. 1078 and 1079, p. 703
+
+- `higher` **(chosen)**: The higher (PCS), as the efficiencies to which they are added.
+- `lower`: The lower (PCI). Divide them by PCSI. A condensing gas boiler then gains 7.2 points at 30 °C instead of 8.
+
+In 2012: Tables 113 and 114, p. 685, have the same slopes, for efficiencies on PCI (Eq. 1115, p. 682, divides them by PCSI).
+
+Status: The text itself settles it.
+
+### Does the reduction for an efficiency without a certificate also lower the power of the boiler?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `reduced-efficiency-and-power` · Eqs. 1082, 1086 and 1100, pp. 704–706, with the statuses on p. 700
+
+- `False` **(chosen)**: No. The reduced efficiency stands above and below the line. Only the fuel rises.
+- `True`: Yes. The efficiency as entered stands below the line. Not calculated here.
+
+In 2012: Page 684 gives the name Rpn to the lowered value too, and Eq. 1124, p. 686, divides by it.
+
+Status: The text itself settles it.
+
+### Is Pmax the power of one boiler or of all equal boilers?
+
+[Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `greatest-power-of-several-boilers` · Eq. 1115, p. 707, with the sentence on R_dim, p. 708
+
+- `one` **(chosen)**: Of one.
+- `all`: Of all.
+
+Status: The text itself settles it.
+
 ### Which operative temperature is θop,moy(0;0)?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `which-temperature` · Table 7, p. 72, and pp. 75 and 79, with Table 52, p. 311, and §5.21.3.14, p. 319
@@ -10258,6 +10998,33 @@ Status: The text itself settles it.
 In 2012: Page 887 has the same sentence.
 
 Status: Eq. 994 settles it.
+
+### What does the maximum in the area of the ducts contain?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `bracket-of-the-maximum` · Eqs. 760 and 761, p. 465
+
+- `both-flows` **(chosen)**: The two flows. The larger one is multiplied by Ratdebcond.
+- `flow-and-area`: The normal flow and the product of the other flow with Ratdebcond. It would compare m³/h with m², so it cannot be calculated here.
+
+Status: The units settle it.
+
+### Is the larger flow taken for each terminal, or for all terminals of the group together?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `area-for-each-terminal` · Eqs. 760 and 761, p. 465
+
+- `each-terminal` **(chosen)**: For each terminal. Then the areas are added.
+- `group-totals`: For the two sums.
+
+Status: The marks in the equations support the choice.
+
+### Do the larger ducts also leak and lose heat in the hours with the normal flow?
+
+[Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `when-the-larger-ducts-count` · The sentence above Eq. 760, p. 465
+
+- `all-year` **(chosen)**: Yes. There is one area for the whole year.
+- `only-while-it-runs`: No. In other hours the area of sheet 6.2 counts. No formula changes here. The caller then uses A_cond only in the hours with the extra flow.
+
+Status: The sentence on p. 465.
 
 ### In the alternating configuration, which system heats in cold weather?
 
@@ -10429,6 +11196,42 @@ Status: Settled by the two tables.
 
 Status: Settled by that sentence.
 
+### Does the function still run in the hour that begins at the end time?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `last-hour-of-the-period` · Eqs. 768 and 769, p. 467, and Table 75, p. 463
+
+- `True`: Yes. A period from 22 to 6 has nine hours and ends at 7 h.
+- `False`: No. It ends at 6 h, after eight hours. A period with equal start and end is then empty.
+
+Status: The equations and the table settle it. Someone who enters the time on a clock at which the system stops must subtract an hour.
+
+### May the period start and end with the same hour?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `start-equal-to-end` · The sentence above Eq. 767, p. 466, against Eqs. 767 and 768, p. 467
+
+- `one-hour` **(chosen)**: Yes. The function may then run in that one hour.
+- `refuse`: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+
+Status: The equations support the choice.
+
+### Does an extra flow that is lower than the normal one replace it?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `extra-flow-below-the-normal-flow` · Eq. 775, p. 468, against p. 461
+
+- `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
+- `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
+
+Status: The equation supports the choice.
+
+### Do the supply ducts still exchange heat with their surroundings while the function runs?
+
+[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `ducts-after-the-fan` · Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
+
+- `True`: Yes. Equation 562 follows as in any hour. No formula changes here.
+- `False`: No. The air reaches the rooms with the temperature behind the fan. No formula changes here. The caller then leaves Eq. 562 out.
+
+Status: The definitions support the choice.
+
 ### Is Dugd in Eq. 640 one number for the system or one for each outlet?
 
 [Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `hours-at-the-high-flow` · Eq. 640, p. 407, which prints Dugd with the index s of the system and takes the largest over the outlets
@@ -10552,6 +11355,28 @@ Status: Settled by section 1.1.
 
 Status: The text itself.
 
+### Whose lowest and highest temperature do the formulas for water sources use?
+
+[Temperature of the ground, the ground water or the water loop in a month](components/ground-temperature-of-the-month.yaml), `names-of-the-two-temperatures` · Eqs. 1409, p. 920, and 1438, p. 925, against Table 243, p. 916
+
+- `of-the-source-in-hand` **(chosen)**: Those of the source for which the formula is used, the ground or ground water in Eq. 1409 and the loop in Eq. 1438.
+- `of-the-soil`: θmin_sol and θmax_sol, as both equations print. Table 243 does not have these names.
+
+In 2012: Eq. 1255 (p. 872) prints the index source, and Eq. 1284 (p. 877) the index boucle.
+
+Status: The text around the equations settles it.
+
+### Does the temperature change from day to day, or from month to month?
+
+[Temperature of the ground, the ground water or the water loop in a month](components/ground-temperature-of-the-month.yaml), `one-value-for-a-month` · θb(j) in Eq. 1408, p. 920, with the sentences above it
+
+- `by-month` **(chosen)**: From month to month. All days of a month have the same value.
+- `by-day`: From day to day, along a smooth curve through the year. Not calculated here.
+
+In 2012: The same sentence and formula (p. 872).
+
+Status: The text settles it.
+
 ### Which area does Eq. 317 multiply?
 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `area-of-the-heavy-surface` · Eq. 317, p. 313, against Eqs. 313 and 320, pp. 312–313, and Table 52, p. 308
@@ -10625,6 +11450,70 @@ Status: The text itself settles it. No official answer known.
 In 2012: The same formula (p. 724).
 
 Status: The equation settles it. No official answer known.
+
+### The text speaks of three ways to control the pumps, and gives two numbers. What is the third?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `three-ways-of-control` · p. 912, and idgest_captage in Table 243, p. 915, with a greatest value of 3
+
+- `variable-speed-is-the-third` **(chosen)**: Always, on demand at full speed, and on demand in proportion to the load. The second and third are both number 2, and the second choice tells them apart.
+- `a-third-number`: There is a number 3 with formulas of its own, which are missing.
+
+In 2012: The same three ways (p. 864) and the same equations (p. 878).
+
+Status: The equations settle it.
+
+### Is it the whole power of a pump that counts, or only a part?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `part-of-the-pump-in-the-tests` · Table 243, p. 915, with pp. 912 and 913
+
+- `only-what-the-tests-leave-out` **(chosen)**: Only what the tested performance of the machine does not contain. That is the part for the pipes, if the tests contain the part for the exchanger of the machine.
+- `always-the-whole-pump`: The whole power of every pump.
+
+Status: The pages settle it.
+
+### Is the electricity of this hour divided by the heat of the hour before, or by what the machines do in this hour?
+
+[Pumps that bring water from the ground to a heat pump](components/heat-pump-source-pumps.yaml), `how-machines-share-the-pumps` · Eq. 1452, p. 928, with p. 687
+
+- `heat-of-the-hour-before` **(chosen)**: By that heat, and by nominal power only if no machine exchanged any.
+- `load-of-this-hour`: By what each gives in this hour, its nominal power times its load, or by nominal power if none has a load.
+
+In 2012: Eq. 1298 (p. 880) is the same.
+
+Status: The equation settles it.
+
+### Which difference is ΔθCond_CH, which Table 243 does not list?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `name-of-the-difference` · Below Eqs. 1427, p. 923, and 1439, p. 925, against Table 243, p. 915
+
+- `evaporator-in-heating` **(chosen)**: The same as ΔθEvap_CH, the difference over the evaporator when the machine heats.
+- `condenser-in-heating`: The difference on the side of the rooms, over the condenser. Not calculated here.
+
+In 2012: Pages 875 and 877 print ΔθCond_CH too.
+
+Status: The page settles it.
+
+### Is the difference always 5 K, or may the project give another one?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `difference-of-5-K` · p. 923, below Eq. 1427
+
+- `may-be-given` **(chosen)**: It may be given. 5 K is the value without better knowledge.
+- `always`: Always 5 K. Pass 5 for both.
+
+In 2012: Page 875 says that both are fixed at 5 K by convention.
+
+Status: The word on p. 923 settles it.
+
+### Is L the length of one probe or of all?
+
+[Temperature of the water that a heat pump draws on](components/heat-pump-water-source.yaml), `length-of-several-probes` · Eq. 1410, p. 920, with Table 243, p. 916
+
+- `all-probes` **(chosen)**: Of all probes on the source together.
+- `one-probe`: Of one probe.
+
+In 2012: Eq. 1256 (p. 872) is the same.
+
+Status: The equation settles it.
 
 ### Is the extra heating before people come back part of Bbio?
 

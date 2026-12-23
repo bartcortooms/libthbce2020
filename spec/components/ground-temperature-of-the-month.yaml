@@ -1,0 +1,100 @@
+id: ground-temperature-of-the-month
+title: Temperature of the ground, the ground water or the water loop in a month
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.3.2.1, 8.26.3.3.2.3 and 8.27.3.2
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques, and 8.27 C_Gen_Sources amont des générateurs thermodynamiques de type sol
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Deep in the ground it is never very cold and never very hot. The method lets the temperature there go up and down once a year, along a sine curve between a lowest and a highest value that the project gives. It takes one value for each month.
+how_to_use: >
+  Run it once per source and per month, or per hour with the month of that hour. theta_b then goes to heat-pump-water-source, heat-pump-ground-water-exchanger or heat-pump-soil-source. The sheets print the same formula three times: for probes and ground water (Eqs. 1408 and 1409, p. 920), for a water loop
+  (Eqs. 1437 and 1438, p. 925) and for refrigerant pipes in the soil (Eqs. 1461 and 1462, pp. 933 and 934). For a temperature that never changes give the same number twice (note on p. 920).
+
+inputs:
+  IMOIS: { unit: '1', from: legal-time, meaning: 'number of the month, 1 to 12, printed idmois(j) (Tables 243 and 244, pp. 914 and 931). See the reading which-month' }
+  id_mois_mini: { unit: '1', meaning: 'number of the month in which the source is coldest, 1 to 12, from the project. Printed idmois_mini and idmois_mini_sol' }
+  theta_min_source: { unit: degC, meaning: 'lowest temperature of the year, from the project: that of the natural ground around the probes, of the ground water, of the loop (printed θmin_boucle) or of the soil around the refrigerant pipes (printed θmin_sol). It has no default. See the reading names-of-the-two-temperatures' }
+  theta_max_source: { unit: degC, meaning: highest temperature of the year in the same place }
+
+equations:
+  A: { unit: degC, eq: '1409, 1438, 1462', page: '920, 925, 933', is: (theta_min_source + theta_max_source) / 2, meaning: mean of the two }
+  B: { unit: K, eq: '1409, 1438, 1462', page: '920, 925, 933', is: (theta_max_source - theta_min_source) / 2, meaning: how far the temperature goes above and below the mean }
+  phi: { unit: '1', eq: '1409, 1438, 1462', page: '920, 925, 934', is: pi() * (3 / 2 - id_mois_mini / 6), meaning: 'shift in radians that puts the lowest point in the coldest month' }
+  theta_b: { unit: degC, eq: '1408, 1437, 1461', page: '920, 925, 933', is: A + B * sin(2 * pi() * IMOIS / 12 + phi), meaning: 'temperature of the source in this month, before the heat pump changes it. For a loop it is printed θbe' }
+
+outputs: [theta_b]
+
+readings:
+  names-of-the-two-temperatures:
+    kind: wording
+    question: Whose lowest and highest temperature do the formulas for water sources use?
+    where: Eqs. 1409, p. 920, and 1438, p. 925, against Table 243, p. 916
+    options:
+      of-the-source-in-hand:
+        says: Those of the source for which the formula is used, the ground or ground water in Eq. 1409 and the loop in Eq. 1438.
+      of-the-soil:
+        says: θmin_sol and θmax_sol, as both equations print. Table 243 does not have these names.
+    chosen: of-the-source-in-hand
+    because: 'Table 243 lists one pair with the index source and one with the index boucle, and the sentences above both equations describe these pairs. The index sol is in the table of the next sheet (Table 244, p. 931). The note below Eq. 1409 uses the index source. The input decides, so no formula changes.'
+    in_2012: Eq. 1255 (p. 872) prints the index source, and Eq. 1284 (p. 877) the index boucle.
+    status: The text around the equations settles it.
+  which-month:
+    kind: gap
+    question: Is the month that of the calendar, or that of the scenarios of use?
+    where: idmois(j) in Eqs. 1408, p. 920, 1437, p. 925, and 1461, p. 933
+    options:
+      calendar:
+        says: That of the calendar. Pass IMOIS of legal-time.
+      scenarios:
+        says: That of the scenarios, which ends on other days. Pass m of legal-time.
+    chosen: calendar
+    because: Tables 243 and 244 describe it as the number of the month of the year, and the ground does not follow the use of the building. The sheets do not say more, nor how a day belongs to a month. The input decides, so no formula changes.
+    in_2012: Eq. 1254 (p. 872) has the same symbol.
+    status: No official answer known. It matters on a few days around the end of a month.
+  one-value-for-a-month:
+    kind: wording
+    question: Does the temperature change from day to day, or from month to month?
+    where: θb(j) in Eq. 1408, p. 920, with the sentences above it
+    options:
+      by-month:
+        says: From month to month. All days of a month have the same value.
+      by-day:
+        says: From day to day, along a smooth curve through the year. Not calculated here.
+    chosen: by-month
+    because: The symbol has the day as its argument, but the formula takes only the number of the month, and pp. 920, 925 and 933 say that it is calculated month by month.
+    in_2012: The same sentence and formula (p. 872).
+    status: The text settles it.
+
+domain:
+  - { require: IMOIS >= 1 and IMOIS <= 12 and IMOIS == floor(IMOIS), because: 'it is the number of a month' }
+  - { require: id_mois_mini >= 1 and id_mois_mini <= 12 and id_mois_mini == floor(id_mois_mini), because: 'Tables 243 (p. 915) and 244 (p. 931) ask for a whole number from 1 to 12' }
+  - { require: theta_min_source <= theta_max_source, because: 'the lowest value of a year is not above the highest. They may be equal (note on p. 920)' }
+
+properties:
+  - name: the coldest month has the lowest temperature
+    when: IMOIS == id_mois_mini
+    zero: theta_b - theta_min_source
+  - name: half a year later it is warmest
+    when: abs(IMOIS - id_mois_mini) == 6
+    zero: theta_b - theta_max_source
+  - name: a quarter of a year from the coldest month the temperature is the mean
+    when: abs(IMOIS - id_mois_mini) == 3 or abs(IMOIS - id_mois_mini) == 9
+    zero: 2 * theta_b - theta_min_source - theta_max_source
+  - name: two months from the coldest month a quarter of the way up is done
+    when: abs(IMOIS - id_mois_mini) == 2 or abs(IMOIS - id_mois_mini) == 10
+    zero: 4 * theta_b - 3 * theta_min_source - theta_max_source
+  - name: the temperature stays between the lowest and the highest
+    zero: max(0, theta_min_source - theta_b) + max(0, theta_b - theta_max_source)
+  - name: on another scale of temperature the source is warmer by as much
+    shift: { by: '7', of: [theta_min_source, theta_max_source], outputs: [theta_b] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

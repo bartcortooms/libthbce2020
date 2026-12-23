@@ -1,0 +1,309 @@
+id: boiler-performance
+title: Efficiencies, losses and electric power of a gas or oil boiler
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.19.3.1
+  sheet: 8.19 C_GEN_Chaudières_gaz_fioul_bois
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A boiler is described by two efficiencies, a loss while it is idle and three electric powers. This component says which values the calculation uses.
+  A value measured by an independent laboratory or declared by the maker is lowered, and a value that nobody knows is replaced by a default.
+how_to_use: >
+  Run it once per boiler, before the first hour. Give the results to combustion-boiler, with the same P_ngen and P_int.
+  It covers boilers for natural gas, LPG and fuel oil, condensing or not: the types 100, 101, 102, 200 and 201 of Table 111 (pp. 665–666). Table 115 (p. 699) numbers them 0 to 3 instead. The defaults do not depend on whether the boiler condenses: see the reading same-defaults-for-all.
+  Each of the six values has its own status, so a boiler can have a certified efficiency and a default standby loss.
+  Efficiencies are in percent of the higher heating value (PCS), as Table 114 (pp. 695–696) says: 88 and not 0.88, which would be accepted and would mean 0.88 %. A value on the lower heating value (PCI), which can be above 100, must first be divided by PCSI.
+  Left out: wood boilers. They have the PCSI 1.08 (p. 699), columns of their own in Tables 118 and 119 (p. 701) and two more inputs, the kind of wood and the way of loading (pp. 695, 696 and 702).
+  Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728). Which test standard each value must follow is in Table 117 (p. 700).
+
+constants:
+  one_kW: { unit: kW, value: '1', eq: '1072, 1077', page: 701, meaning: 'the formulas take the number of kilowatts. The name is ours' }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1074', page: 701, meaning: the printed factor 1000 }
+  cent: { unit: '1', value: '100', eq: '1072, 1073', page: 701, meaning: 'the printed 100. See the reading percent-or-fraction' }
+  P_limite: { unit: kW, value: '400', table: '118', page: 701, meaning: 'power at which the column of the table changes. The name is ours' }
+  Wveille_def: { unit: W, value: '20', eq: '1075', page: 701, meaning: default electric power without load }
+  c7: { unit: W, value: '0', table: '119', page: 701, meaning: 'coefficient of Eq. 1076' }
+  c8: { unit: W, value: '45', table: '119', page: 701, meaning: 'coefficient of Eq. 1076, for a power of 1 kW' }
+  c9: { unit: W, value: '0', table: '119', page: 701, meaning: 'coefficient of Eq. 1077' }
+  c10: { unit: W, value: '15', table: '119', page: 701, meaning: 'coefficient of Eq. 1077, for a power of 1 kW' }
+  n: { unit: '1', value: '0.48', table: '119', page: 701, meaning: exponent of Eqs. 1076 and 1077 }
+
+inputs:
+  type_combustible: { unit: choice, one_of: [natural-gas, lpg, oil], meaning: 'fuel. LPG is butane or propane' }
+  P_ngen: { unit: kW, meaning: 'useful nominal power of one boiler, in high-temperature operation (Table 114, p. 695, printed Pn_gen). The text names no smallest power. Not of all equal boilers together' }
+  P_int: { unit: kW, meaning: 'useful power of one boiler at 30 % load, in low-temperature operation (Table 114, p. 696). See the reading unknown-intermediate-power' }
+  statut_R_pn: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where R_pn comes from (p. 700): certified by an accredited body, measured by an independent accredited laboratory (justifiée), declared by the maker, or unknown. The name is ours, as are those of the other statuses' }
+  R_pn_saisi: { unit: '1', meaning: 'efficiency at nominal power as entered, in percent on PCS. No effect with the status default' }
+  statut_R_pint: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'the same for R_pint' }
+  R_pint_saisi: { unit: '1', meaning: 'efficiency at the power P_int as entered, in percent on PCS. No effect with the status default' }
+  statut_Q_po_30: { unit: choice, one_of: [measured, default], meaning: 'where Q_po_30 comes from (pp. 700–701). A known value needs no certificate and is not lowered' }
+  Q_po_30_saisi: { unit: W, meaning: 'loss while idle as entered, with water 30 K warmer than the air. Table 114 (p. 696) and Eq. 1074 say W, p. 700 says Wh. We take W. Over an hour the number of Wh is the same. No effect with the status default' }
+  statut_Wveille: { unit: choice, one_of: [measured, default], meaning: where Wveille comes from (p. 701) }
+  Wveille_saisi: { unit: W, meaning: 'electric power without load as entered. No effect with the status default' }
+  statut_Waux_nom: { unit: choice, one_of: [measured, default], meaning: where Waux_nom comes from (p. 701) }
+  Waux_nom_saisi: { unit: W, meaning: 'electric power at full load as entered. No effect with the status default' }
+  statut_Waux_int: { unit: choice, one_of: [measured, default], meaning: 'where Waux_int comes from (p. 701, which prints Waut_int)' }
+  Waux_int_saisi: { unit: W, meaning: 'electric power at the power P_int as entered. No effect with the status default' }
+
+tables:
+  T116:
+    unit: '1'
+    by: [type_combustible]
+    table: '116'
+    page: 699
+    meaning: 'PCSI, the higher heating value divided by the lower one. The words are ours'
+    values: { natural-gas: '1.11', lpg: '1.09', oil: '1.07' }
+  T118:
+    unit: '1'
+    by: [coefficient, colonne]
+    table: '118'
+    page: 701
+    meaning: 'coefficients of the defaults for gas and oil. The words for the columns are ours'
+    values:
+      c1: { up-to-400-kW: '94.0', above-400-kW: '96.6' }
+      c2: { up-to-400-kW: '1.0', above-400-kW: '0' }
+      c3: { up-to-400-kW: '103.0', above-400-kW: '105.6' }
+      c4: { up-to-400-kW: '1.0', above-400-kW: '0' }
+      c5: { up-to-400-kW: '4.0', above-400-kW: '4.0' }
+      c6: { up-to-400-kW: '-0.4', above-400-kW: '0' }
+  retenue:
+    unit: '1'
+    by: [statut]
+    table: 'none. The list of statuses in §8.19.3.1.3'
+    page: 700
+    meaning: 'part of the entered efficiency that is kept: a reduction of 10 % for a tested value and of 20 % for a declared one. The name is ours'
+    values: { certified: '1', tested: '0.9', declared: '0.8' }
+
+equations:
+  PCSI: { unit: '1', basis: 'Table 116, p. 699', is: 'T116[type_combustible]', meaning: higher heating value of the fuel divided by the lower one }
+  colonne: { unit: choice, one_of: [up-to-400-kW, above-400-kW], basis: 'The headings of Table 118, p. 701', is: "'up-to-400-kW' if P_ngen <= P_limite else 'above-400-kW'", meaning: 'column of Table 118. The name is ours' }
+  log_P: { unit: '1', eq: '1072, 1073', page: 701, is: log(P_ngen / one_kW) / log(10), meaning: 'the printed log(P_ngen). The name is ours. See the reading base-of-the-logarithm' }
+  R_pn_def: { unit: '1', eq: '1072', page: 701, is: "(T118['c1', colonne] + T118['c2', colonne] * log_P) / (cent * PCSI)", meaning: 'default efficiency at nominal power, printed R_pn. The name is ours. See the reading percent-or-fraction' }
+  R_pint_def: { unit: '1', eq: '1073', page: 701, is: "(T118['c3', colonne] + T118['c4', colonne] * log_P) / (cent * PCSI)", meaning: 'default efficiency at the power P_int, printed R_pint. It follows from the nominal power too' }
+  Q_po_30_def: { unit: W, eq: '1074', page: 701, is: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen", meaning: 'default loss while idle, printed Q_po_30. See the reading default-loss-while-idle' }
+  Waux_nom_def: { unit: W, eq: '1076', page: 701, is: c7 + c8 * (P_ngen / one_kW) ** n, meaning: 'default electric power at full load, printed Waux_nom' }
+  Waux_int_def: { unit: W, eq: '1077', page: 701, is: c9 + c10 * (P_int / one_kW) ** n, meaning: 'default electric power at the power P_int, printed Waux_int' }
+  R_pn: { unit: '1', basis: 'The four statuses on p. 700. The page gives no formula', is: "R_pn_def if statut_R_pn == 'default' else retenue[statut_R_pn] * R_pn_saisi", meaning: 'efficiency at nominal power, in percent on PCS' }
+  R_pint: { unit: '1', basis: 'The same statuses, p. 700', is: "R_pint_def if statut_R_pint == 'default' else retenue[statut_R_pint] * R_pint_saisi", meaning: 'efficiency at the power P_int, in percent on PCS' }
+  Q_po_30: { unit: W, basis: 'The two statuses on pp. 700–701', is: "Q_po_30_def if statut_Q_po_30 == 'default' else Q_po_30_saisi", meaning: loss while idle with water 30 K warmer than the air }
+  Wveille: { unit: W, basis: 'The two statuses, p. 701', is: "Wveille_def if statut_Wveille == 'default' else Wveille_saisi", meaning: electric power without load }
+  Waux_nom: { unit: W, basis: 'The two statuses, p. 701', is: "Waux_nom_def if statut_Waux_nom == 'default' else Waux_nom_saisi", meaning: electric power at full load }
+  Waux_int: { unit: W, basis: 'The two statuses, p. 701', is: "Waux_int_def if statut_Waux_int == 'default' else Waux_int_saisi", meaning: electric power at the power P_int }
+
+outputs: [PCSI, R_pn, R_pint, Q_po_30, Wveille, Waux_nom, Waux_int]
+
+readings:
+  percent-or-fraction:
+    kind: error
+    question: Is the default efficiency a percentage or a number below 1?
+    where: Eqs. 1072 and 1073, p. 701, against Table 114, pp. 695–696, and Eqs. 1078, 1079 and 1087, pp. 703 and 705
+    options:
+      percent:
+        says: A percentage. Do not divide by 100. A gas boiler of 22 kW has 85.9 %.
+        sets:
+          R_pn_def: "(T118['c1', colonne] + T118['c2', colonne] * log_P) / PCSI"
+          R_pint_def: "(T118['c3', colonne] + T118['c4', colonne] * log_P) / PCSI"
+      as-printed:
+        says: A number below 1. The same boiler has 0.859.
+    chosen: percent
+    because: >
+      Table 114 gives both efficiencies in percent. Eqs. 1078 and 1079 add a correction in percent to them, and Eqs. 1087 and 1088 divide 100 % by the result. With 0.859 and condensing, water of 35 °C would give 0.859 + 7 = 7.859, so the boiler would have nine times its nominal power (Eq. 1082, p. 704).
+      Dividing by 100 and correcting with a hundredth of the printed slope would give the same results as the chosen option.
+    in_2012: Eqs. 1186 and 1187, p. 700, give percent, without the 100. They are on PCI, so they have no PCSI either.
+    status: No official answer known. The table and three equations agree.
+  default-loss-while-idle:
+    kind: error
+    question: Is c5 in the default loss a percentage?
+    where: Eq. 1074 and Table 118, p. 701
+    options:
+      percent:
+        says: Yes. Divide by 100. A boiler of 22 kW loses 256 W while idle.
+        sets:
+          Q_po_30_def: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen / cent"
+      as-printed:
+        says: No, as the equation stands. The same boiler loses 25.6 kW while idle, more than it can give.
+      law-of-2012:
+        says: Take the default of the 2012 method, P_ngen × (E + F × log P_ngen) / 100. It is 223 W for this boiler if it has a fan (E = 1.75, F = −0.55). Not calculated here, because it needs to know whether there is a fan.
+    chosen: percent
+    because: >
+      As printed, an idle boiler of up to 32 kW would lose more than its nominal power, with water at 50 °C in a room at 20 °C. The factor 1000 only turns kW into W, so nothing on the page makes c5 a share of the power. Divided by 100 the loss is 1.2 % of 22 kW, close to the older formula.
+      The other combustion sheet has the same kind of formula with / 100 printed (Eq. 1123, p. 716). Table 114 (p. 698) also limits QParrêt, a coefficient for the losses that no equation uses, to 1000 W. As printed even a boiler of 1 kW is above that.
+      Against it, the page says nothing of a percentage, and Eqs. 1072 and 1073 do print a 100. The 2012 text shows what such a formula looked like for wood boilers, but had another one for gas.
+    in_2012: Eq. 1190, p. 702, is the same formula for wood boilers, with c5 / 100, and its table gives c5 in %. For gas and oil Eq. 1188, p. 700, and Table 122, p. 701, hold the other law.
+    status: No official answer known. The 2012 text agrees on the percentage.
+  loss-above-400-kW:
+    kind: contradiction
+    question: Does the default loss jump at 400 kW?
+    where: c5 and c6 in Table 118, p. 701, against c1 to c4
+    options:
+      as-printed:
+        says: Yes. It is 0.36 % of the power at 400 kW and 4 % just above, 1.5 kW and 16 kW.
+      value-at-400-kW:
+        says: No. Above 400 kW the percentage stays that of 400 kW, as the efficiencies do.
+        sets:
+          Q_po_30_def: "W_per_kW * T118['c5', 'up-to-400-kW'] * (min(P_ngen, P_limite) / one_kW) ** T118['c6', 'up-to-400-kW'] * P_ngen / cent"
+      misplaced-point:
+        says: No. c5 should be 0.4 there. The loss is 1.6 kW just above 400 kW.
+        sets:
+          Q_po_30_def: "W_per_kW * T118['c5', colonne] * (P_ngen / one_kW) ** T118['c6', colonne] * P_ngen / cent / (1 if P_ngen <= P_limite else 10)"
+    chosen: as-printed
+    because: >
+      The table prints 4.0 and 0, and we cannot show that a large boiler does not lose 4 %. But a misprint is likelier. The coefficients of the efficiencies above 400 kW are the values at 400 kW (94 + log 400 = 96.6). For the loss that would be 0.36, and 0.4 rounded. It does not matter for a house.
+    in_2012: Page 700 keeps the values of 400 kW for larger boilers. Eq. 1190, p. 702, limits only the power under the exponent.
+    status: No official answer known.
+  base-of-the-logarithm:
+    kind: wording
+    question: Is log the decimal or the natural logarithm?
+    where: Eqs. 1072 and 1073, p. 701
+    options:
+      decimal:
+        says: Decimal. log(10) is 1.
+      natural:
+        says: Natural. log(10) is 2.303.
+        sets:
+          log_P: log(P_ngen / one_kW)
+    chosen: decimal
+    because: The two columns of Table 118 meet only with the decimal one. At 400 kW it gives 94 + 2.60 = 96.6 and 103 + 2.60 = 105.6, the values printed for larger boilers. The natural one gives 99.99 and 108.99.
+    in_2012: Eqs. 1186 and 1187, p. 700, print Log.
+    status: The text itself settles it.
+  same-defaults-for-all:
+    kind: wording
+    question: Does a boiler that does not condense get the same default efficiencies as one that does?
+    where: Table 118, p. 701, with Tables 115, p. 699, and 120, p. 703
+    options:
+      same:
+        says: Yes. Only the size of a gas or oil boiler counts. They still differ in combustion-boiler, through the temperature of the water.
+      condensing-only:
+        says: No. The defaults are for condensing boilers, and the others have none. The caller must then refuse them.
+    chosen: same
+    because: >
+      The heading of the column says gas or oil boiler and names no kind, while other tables of the sheet keep the two apart. Against it, 103 % of the lower heating value at part load is more than an ordinary boiler can reach without condensing. A classic boiler with unknown data then does better than it should.
+    in_2012: Table 121, p. 701, has three rows. 84 and 80 for a standard boiler, 87.5 and 87.5 for a low-temperature one, 91 and 97 for a condensing one.
+    status: The text itself settles it.
+  efficiency-of-exactly-100:
+    kind: contradiction
+    question: Is an entered efficiency of exactly 100 % refused?
+    where: p. 700, the sentence against the message
+    options:
+      refused:
+        says: Yes, as the message says.
+      accepted:
+        says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+    chosen: refused
+    because: The message covers values equal to or above one. The other combustion sheet tests for that too (Eq. 1120, p. 716). A boiler without any loss does not exist.
+    in_2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the first tests the efficiency at the lowest water temperature. See the reading efficiency-above-100 of combustion-boiler.
+    status: No official answer known.
+  reduction-in-points:
+    kind: wording
+    question: Is the reduction of 10 % or 20 % a part of the entered efficiency, or a number of points?
+    where: The statuses justifiée and déclarée, p. 700
+    options:
+      part-of-the-value:
+        says: A part. A declared 90 % becomes 72 %.
+      points:
+        says: Points. A declared 90 % becomes 70 %.
+        sets:
+          R_pn: "R_pn_def if statut_R_pn == 'default' else R_pn_saisi - cent * (1 - retenue[statut_R_pn])"
+          R_pint: "R_pint_def if statut_R_pint == 'default' else R_pint_saisi - cent * (1 - retenue[statut_R_pint])"
+    chosen: part-of-the-value
+    because: The page speaks of a reduction of 10 % and 20 % of the entered value.
+    in_2012: Page 684 multiplies a declared value by 0.8.
+    status: The text itself settles it.
+  unknown-intermediate-power:
+    kind: gap
+    question: What if the power at part load is not known?
+    where: Pint in Table 114, p. 696, with pp. 700–701
+    options:
+      must-be-given:
+        says: There is no result.
+      thirty-percent:
+        says: Pass 0.3 × P_ngen.
+    chosen: must-be-given
+    because: >
+      The table has a dash in the column for defaults, and §8.19.3.1.4 has no formula. Against it, the table describes the value as the power at 30 % load, so 0.3 × P_ngen is the natural estimate. The input decides, so no formula changes.
+    in_2012: Table 110, p. 678, has a dash too and does not say 30 %. Page 685 says that the partial load is generally 30 %.
+    status: No official answer known.
+  default-better-than-declared:
+    kind: gap
+    question: May the default be used when a declared value, lowered by 20 %, is worse?
+    where: The four statuses, p. 700
+    options:
+      as-the-status-says:
+        says: No. The status follows from what is known. A declared 88 % becomes 70.4 %, below the default of 85.9 % for a gas boiler of 22 kW.
+      best-of-both:
+        says: Yes. Pass the status default then.
+    chosen: as-the-status-says
+    because: The page gives the default to a value about which there is no information. It does not say what to do if the information makes the result worse, and nothing in the calculation checks it. The input decides, so no formula changes.
+    in_2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.
+    status: No official answer known.
+
+domain:
+  - { require: P_ngen > 0, because: 'the default of 0 kW would be a logarithm of 0, and a boiler without power is no boiler' }
+  - { require: P_int > 0, because: combustion-boiler divides by it }
+  - { require: P_int < P_ngen, because: it is the power at part load }
+  - { require: "statut_R_pn == 'default' or (R_pn_saisi > 0 and R_pn_saisi < 100)", because: 'page 700 refuses 100 % and more, before the reduction. See the reading efficiency-of-exactly-100. At 0 the boiler would give no heat' }
+  - { require: "statut_R_pint == 'default' or (R_pint_saisi > 0 and R_pint_saisi < 100)", because: the same }
+  - { require: Q_po_30_saisi >= 0, because: 'an idle boiler is warmer than the air here, and loses heat' }
+  - { require: Wveille_saisi >= 0 and Waux_nom_saisi >= 0 and Waux_int_saisi >= 0, because: the boiler uses electricity and makes none }
+
+properties:
+  - name: a certified value is used as it is
+    when: "statut_R_pn == 'certified'"
+    zero: R_pn - R_pn_saisi
+  - name: a certified value at part load is used as it is
+    when: "statut_R_pint == 'certified'"
+    zero: R_pint - R_pint_saisi
+  - name: a weaker proof never gives a better efficiency
+    when: "statut_R_pn == 'tested' or statut_R_pn == 'declared'"
+    true: R_pn < R_pn_saisi and R_pn > 0
+  - name: the same at part load
+    when: "statut_R_pint == 'tested' or statut_R_pint == 'declared'"
+    true: R_pint < R_pint_saisi and R_pint > 0
+  - name: a measured loss is used as it is
+    when: "statut_Q_po_30 == 'measured'"
+    zero: Q_po_30 - Q_po_30_saisi
+  - name: a measured electric power without load is used as it is
+    when: "statut_Wveille == 'measured'"
+    zero: Wveille - Wveille_saisi
+  - name: a measured electric power at full load is used as it is
+    when: "statut_Waux_nom == 'measured'"
+    zero: Waux_nom - Waux_nom_saisi
+  - name: a measured electric power at part load is used as it is
+    when: "statut_Waux_int == 'measured'"
+    zero: Waux_int - Waux_int_saisi
+  - name: an entered loss has no effect when the default is used
+    when: "statut_Q_po_30 == 'default'"
+    scale: { by: '0.5', of: [Q_po_30_saisi] }
+  - name: an entered electric power without load has no effect when the default is used
+    when: "statut_Wveille == 'default'"
+    scale: { by: '0.5', of: [Wveille_saisi] }
+  - name: an entered electric power at full load has no effect when the default is used
+    when: "statut_Waux_nom == 'default'"
+    scale: { by: '0.5', of: [Waux_nom_saisi] }
+  - name: an entered electric power at part load has no effect when the default is used
+    when: "statut_Waux_int == 'default'"
+    scale: { by: '0.5', of: [Waux_int_saisi] }
+  - name: what is entered has no effect when every value is a default
+    when: "statut_R_pn == 'default' and statut_R_pint == 'default' and statut_Q_po_30 == 'default' and statut_Wveille == 'default' and statut_Waux_nom == 'default' and statut_Waux_int == 'default'"
+    scale: { by: '0.5', of: [R_pn_saisi, R_pint_saisi, Q_po_30_saisi, Wveille_saisi, Waux_nom_saisi, Waux_int_saisi] }
+  - name: no boiler gives more heat than its fuel holds
+    true: R_pn > 0 and R_pn < 100 and R_pint > 0 and R_pint < 100
+  - name: an idle boiler loses a small part of its power
+    when: "statut_Q_po_30 == 'default' and P_ngen >= 4 * one_kW"
+    true: Q_po_30 > 0 and Q_po_30 < P_ngen * W_per_kW / 20
+  - name: the fan of a default boiler works harder at full load
+    when: "statut_Waux_nom == 'default' and statut_Waux_int == 'default'"
+    true: Waux_nom > Waux_int
+  - name: a larger boiler has no lower default, except that the efficiencies printed above 400 kW are rounded
+    when: P_ngen + 7 * one_kW <= P_limite or P_ngen > P_limite
+    rises: { by: '7', of: [P_ngen, P_int], outputs: [R_pn, R_pint, Q_po_30, Waux_nom, Waux_int] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

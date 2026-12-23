@@ -1,0 +1,259 @@
+id: heat-pump-source-pumps
+title: Pumps that bring water from the ground to a heat pump
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.1, 8.26.3.2, 8.26.3.4, 8.26.3.4.2, 8.26.3.4.4, 8.27.3.1, 8.27.3.2.2 and 8.27.3.2.3
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques, and 8.27 C_Gen_Sources amont des générateurs thermodynamiques de type sol
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Water from the ground does not come by itself. One pump moves it through the probes, the well or the loop, and with an exchanger a second pump moves the water between the exchanger and the machine. This component gives the electricity of these pumps in one hour, and the part of each heat pump if several share them.
+  Pumps can run in every hour of the season, or only when the machine works, at full or at variable speed.
+how_to_use: >
+  Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). It takes the place of heat-pump-air-source-fans. Then add W_aux_am_gnr to the electricity of each machine (Eqs. 1054 and 1055, p. 687). Keep tau_charge for the next hour of heat-pump-ground-water-exchanger.
+  For refrigerant pipes in the soil the result is 0 (Eq. 1465, p. 934). The pump and the fan of a cooling tower are not here (Eqs. 1449 to 1451, p. 928): p. 927 says that towers serve machines that only cool.
+
+indexes:
+  generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 1444 sets an energy in Wh equal to a power in W' }
+  charge_min: { unit: '1', value: '0.3', eq: '1445, 1447', page: 927, meaning: 'smallest part of its power that a pump with variable speed uses while it runs. The name is ours' }
+
+inputs:
+  source: { unit: choice, one_of: [probes, water-loop, ground-water, ground-water-with-exchanger, soil], meaning: 'where the heat comes from. The first four are printed idamont-eau-type: 1, 3, 5 and 4 (Table 243, pp. 914 and 915), as in heat-pump-water-source. The last is refrigerant pipes in the soil, idfluide-amont 3 (Table 244, p. 931)' }
+  id_gest_captage: { unit: choice, one_of: [permanent, on-demand], meaning: 'how the pumps are controlled (Table 243, p. 915): 1, they run in every hour of the season, or 2, they run when the machine is asked for heat. See the reading three-ways-of-control' }
+  id_gest_pompe_captage_cont_var: { unit: choice, one_of: [on-off, variable-speed], meaning: '1 or 2 (Table 243, p. 915). No effect on pumps that always run' }
+  P_pompes_captage: { unit: W, meaning: 'electric power of the pump in the probes, the well or the loop, for all machines on the source together (Table 243, p. 915). See the reading part-of-the-pump-in-the-tests. No effect on soil' }
+  P_pompes_inter: { unit: W, meaning: 'the same for the pump between the exchanger and the machine. No effect without an exchanger' }
+  P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine, or of all equal ones together. See the readings equal-machines and power-of-a-reversible-machine of heat-pump-air-source-fans' }
+  tau_charge_gnr: { unit: '1', per: generator, from: heat-pump-in-an-hour.tau_charge, meaning: 'load of the machine: the part of its full power that it gives in this hour, for all its services together (Eq. 1331, p. 820, and p. 675). The link is for a machine with one service' }
+
+state:
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: heat-pump-in-an-hour.phi_rejet
+    meaning: 'heat that the machine gave to the source in the hour before, in W. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    initial: 'The text gives none for most sources. With 0 for all, Eq. 1452 divides by nominal power'
+
+equations:
+  P_ngen_tot: { unit: W, basis: 'The sum in Eqs. 1402, p. 919, and 1458, p. 933. The name is ours', is: 'sum_over(generator, P_ngen)', meaning: nominal power of all machines on the source }
+  Rat_Pngen: { unit: '1', per: generator, eq: '1402, 1458', page: '919, 933', is: P_ngen / P_ngen_tot, meaning: 'share of the machine in the nominal power. The page prints the unit Wh, but it is a ratio' }
+  phi_rejet: { unit: W, eq: '1404, 1460', page: '919, 933', is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the source by all machines }
+  phi_rejet_abs: { unit: W, basis: 'Ours, for the reading heat-in-both-directions', is: 'sum_over(generator, abs(phi_rejet_gnr_previous))', meaning: 'the same without regard to the sign' }
+  Rat_Phirejet:
+    unit: '1'
+    per: generator
+    eq: '1403, 1459'
+    page: '919, 933'
+    is: phi_rejet_gnr_previous / phi_rejet if phi_rejet != 0 else 0
+    meaning: 'share of the machine in that heat. The page gives none if the sum is 0. The 0 is ours, and Eq. 1452 does not use it'
+  tau_charge: { unit: '1', eq: '1441', page: 926, is: 'sum_over(generator, tau_charge_gnr * Rat_Pngen)', meaning: 'mean load of the machines. The page sets no upper limit'}
+  W_pompes_captage:
+    unit: Wh
+    eq: '1444, 1445'
+    page: '926, 927'
+    is: >
+      0 if source == 'soil'
+      else (P_pompes_captage * one_hour if id_gest_captage == 'permanent'
+      else (0 if tau_charge == 0
+      else (P_pompes_captage * one_hour if id_gest_pompe_captage_cont_var == 'on-off' else P_pompes_captage * max(tau_charge, charge_min) * one_hour)))
+    meaning: 'electricity of the first pump. A pump that switches on and off counts for the whole hour, however small the load'
+  W_pompes_inter:
+    unit: Wh
+    eq: '1446, 1447'
+    page: 927
+    is: >
+      0 if source != 'ground-water-with-exchanger'
+      else (P_pompes_inter * one_hour if id_gest_captage == 'permanent'
+      else (0 if tau_charge == 0
+      else (P_pompes_inter * one_hour if id_gest_pompe_captage_cont_var == 'on-off' else P_pompes_captage * max(tau_charge, charge_min) * one_hour)))
+    meaning: 'electricity of the second pump. See the reading second-pump-at-variable-speed'
+  W_aux_am: { unit: Wh, eq: '1448, 1465', page: '927, 934', is: W_pompes_captage + W_pompes_inter, meaning: electricity of the pumps in this hour }
+  W_aux_am_gnr:
+    unit: Wh
+    per: generator
+    eq: '1452, 1466'
+    page: '928, 934'
+    is: W_aux_am * (Rat_Phirejet if phi_rejet != 0 else Rat_Pngen)
+    meaning: 'the part of each machine. See the reading how-machines-share-the-pumps'
+
+outputs: [tau_charge, W_aux_am, W_aux_am_gnr]
+
+readings:
+  second-pump-at-variable-speed:
+    kind: error
+    question: What does the second pump use if it has a variable speed?
+    where: Eq. 1447, p. 927, last line
+    options:
+      its-own-power:
+        says: Its own power times the load, or times 0.3 if the load is smaller.
+        sets:
+          W_pompes_inter: >
+            0 if source != 'ground-water-with-exchanger'
+            else (P_pompes_inter * one_hour if id_gest_captage == 'permanent'
+            else (0 if tau_charge == 0
+            else (P_pompes_inter * one_hour if id_gest_pompe_captage_cont_var == 'on-off' else P_pompes_inter * max(tau_charge, charge_min) * one_hour)))
+      power-of-the-first-pump:
+        says: The same formula with the power of the first pump, which the page prints. The name before the equals sign is then a slip.
+      nothing-new:
+        says: Nothing. The line repeats the first pump, name and all, and the second one has no value. We then take 0.
+        sets:
+          W_pompes_inter: >
+            0 if source != 'ground-water-with-exchanger'
+            else (P_pompes_inter * one_hour if id_gest_captage == 'permanent'
+            else (P_pompes_inter * one_hour if id_gest_pompe_captage_cont_var == 'on-off' and tau_charge != 0 else 0))
+    chosen: its-own-power
+    because: The line stands under the heading of the second pump and repeats the last line of Eq. 1445, for the first. The other lines of Eq. 1447 give the second pump, with its own power. Without this line Eq. 1448 has no value to add.
+    in_2012: Eq. 1293 (p. 879) prints the second pump on both sides.
+    status: No official correction known for 2020. The previous official text prints our option.
+  three-ways-of-control:
+    kind: wording
+    question: The text speaks of three ways to control the pumps, and gives two numbers. What is the third?
+    where: p. 912, and idgest_captage in Table 243, p. 915, with a greatest value of 3
+    options:
+      variable-speed-is-the-third:
+        says: Always, on demand at full speed, and on demand in proportion to the load. The second and third are both number 2, and the second choice tells them apart.
+      a-third-number:
+        says: There is a number 3 with formulas of its own, which are missing.
+    chosen: variable-speed-is-the-third
+    because: Page 912 describes the third way as running in proportion to the demand, and that is what Eqs. 1413 and 1445 do for number 2 with variable speed, above three tenths of the load.
+    in_2012: The same three ways (p. 864) and the same equations (p. 878).
+    status: The equations settle it.
+  part-of-the-pump-in-the-tests:
+    kind: wording
+    question: Is it the whole power of a pump that counts, or only a part?
+    where: Table 243, p. 915, with pp. 912 and 913
+    options:
+      only-what-the-tests-leave-out:
+        says: Only what the tested performance of the machine does not contain. That is the part for the pipes, if the tests contain the part for the exchanger of the machine.
+      always-the-whole-pump:
+        says: The whole power of every pump.
+    chosen: only-what-the-tests-leave-out
+    because: >
+      Table 243 says that it depends on the type. Page 913 says that the tests of machines from water to air and from water to water contain the part for the exchanger of the machine, whether the pump is built in or not. Page 912 adds that tests of gas machines may contain nothing. The input decides, so no formula changes.
+    status: The pages settle it.
+  hours-of-a-machine-for-hot-water:
+    kind: gap
+    question: Do pumps that always run also run in summer, for a machine that makes hot water?
+    where: Eq. 1444, p. 926, and the note on p. 927, against p. 687
+    options:
+      while-the-machine-may-run:
+        says: Yes, in every hour in which the machine may be called. For hot water that is the whole year.
+      heating-and-cooling-seasons:
+        says: No. Only in the heating season and the cooling season. Do not run this component in other hours.
+      only-with-a-load-in-summer:
+        says: Outside those seasons they run only in hours with a load. Pass on-demand then.
+    chosen: while-the-machine-may-run
+    because: >
+      The note says that the calculation is not called outside the heating and cooling seasons. Read strictly, a machine that makes hot water in summer would have no pumps. Page 687 calls it in the periods in which the generator runs. Against it, p. 926 defines permanent as during the season of heating or cooling.
+      The caller decides, so no formula changes. With a pump of 100 W the difference is up to 100 Wh for each hour outside the seasons.
+    in_2012: The same note (p. 879).
+    status: No official answer known. No effect on a machine that only heats rooms.
+  heat-in-both-directions:
+    kind: error
+    question: How is the electricity divided if one machine heated and another cooled in the hour before?
+    where: Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
+    options:
+      as-printed:
+        says: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+      by-amount:
+        says: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
+        sets:
+          Rat_Phirejet: abs(phi_rejet_gnr_previous) / phi_rejet_abs if phi_rejet_abs != 0 else 0
+          W_aux_am_gnr: W_aux_am * (Rat_Phirejet if phi_rejet_abs != 0 else Rat_Pngen)
+    chosen: by-amount
+    because: >
+      A share lies between 0 and 1. If all machines heat, or all cool, the two options are equal. As printed the sum over the machines is still right, so nothing changes for a building unless the parts go to different services or generations. heat-pump-air-source-fans has the same reading.
+    in_2012: Eq. 1298 (p. 880) is the same.
+    status: Shown from the equations. No official correction known.
+
+  how-machines-share-the-pumps:
+    kind: wording
+    question: Is the electricity of this hour divided by the heat of the hour before, or by what the machines do in this hour?
+    where: Eq. 1452, p. 928, with p. 687
+    options:
+      heat-of-the-hour-before:
+        says: By that heat, and by nominal power only if no machine exchanged any.
+      load-of-this-hour:
+        says: By what each gives in this hour, its nominal power times its load, or by nominal power if none has a load.
+        sets:
+          W_aux_am_gnr: W_aux_am * (tau_charge_gnr * Rat_Pngen / tau_charge if tau_charge != 0 else Rat_Pngen)
+    chosen: heat-of-the-hour-before
+    because: >
+      Eq. 1452 prints it. Against it, p. 687 runs this calculation after the loads of this hour are known. As printed, a machine that has just stopped still pays, and one that has just started may pay nothing. The sum is the same either way. With one machine the options are equal.
+    in_2012: Eq. 1298 (p. 880) is the same.
+    status: The equation settles it.
+  pump-of-a-machine-on-soil:
+    kind: contradiction
+    question: Does a pump count if a machine on soil has one outside its casing?
+    where: Eq. 1465, p. 934, and p. 930, against pp. 912 and 913
+    options:
+      never:
+        says: No. The electricity is 0 for every machine on soil.
+      if-not-built-in:
+        says: Yes. Page 913 asks to count it. Add its electricity outside this component, because no equation gives it.
+    chosen: never
+    because: >
+      Eq. 1465 gives 0, and p. 930 says that all power to move the fluid is in the electricity of the machine. Refrigerant pipes have no pump for water. Against it, p. 913 says of machines from soil to water that the pump is generally built in, and that it must be taken into account if it is not.
+    in_2012: Page 865 has the same sentence. We found no sheet for soil in that edition.
+    status: The equation settles it for refrigerant pipes. A machine with water in its pipes belongs to the source probes, where the pump counts.
+
+domain:
+  - { require: P_pompes_captage >= 0 and P_pompes_inter >= 0, because: 'a pump does not make electricity, and Table 243 (p. 915) starts at 0' }
+  - { require: P_ngen >= 0, per: generator, because: 'Table 243 (p. 914) starts at 0' }
+  - { require: P_ngen_tot > 0, because: 'Eq. 1402 divides by it. There is then at least one machine' }
+  - { require: tau_charge_gnr >= 0, per: generator, because: a machine does not give less than nothing }
+
+properties:
+  - name: the parts add up to the whole
+    zero: sum_over(generator, W_aux_am_gnr) - W_aux_am
+  - name: no machine pays less than nothing or more than the whole
+    per: generator
+    true: W_aux_am_gnr >= 0 and W_aux_am_gnr <= W_aux_am
+  - name: pipes in the soil need no pump of their own
+    when: "source == 'soil'"
+    true: W_aux_am == 0
+  - name: pumps that always run use their full power
+    when: "id_gest_captage == 'permanent' and source != 'soil'"
+    zero: W_aux_am - (P_pompes_captage + (P_pompes_inter if source == 'ground-water-with-exchanger' else 0)) * one_hour
+  - name: pumps on demand rest with the machines
+    when: "id_gest_captage == 'on-demand' and max_over(generator, tau_charge_gnr) == 0"
+    true: W_aux_am == 0
+  - name: at full load variable speed changes nothing
+    when: "source != 'soil' and min_over(generator, tau_charge_gnr) == 1 and max_over(generator, tau_charge_gnr) == 1"
+    zero: W_aux_am - (P_pompes_captage + (P_pompes_inter if source == 'ground-water-with-exchanger' else 0)) * one_hour
+  - name: a pump that runs uses at least three tenths of its power
+    when: "source != 'soil' and max_over(generator, tau_charge_gnr * P_ngen) > 0"
+    true: 10 * W_aux_am >= 3 * (P_pompes_captage + (P_pompes_inter if source == 'ground-water-with-exchanger' else 0)) * one_hour
+  - name: the pumps never use more than their full power if no machine is overloaded
+    when: max_over(generator, tau_charge_gnr) <= 1
+    true: W_aux_am <= (P_pompes_captage + P_pompes_inter) * one_hour
+  - name: the mean load lies between the smallest and the greatest
+    true: tau_charge >= min_over(generator, tau_charge_gnr) and tau_charge <= max_over(generator, tau_charge_gnr)
+  - name: after an hour of rest the machines share by nominal power
+    when: phi_rejet_abs == 0
+    per: generator
+    zero: W_aux_am_gnr * P_ngen_tot - W_aux_am * P_ngen
+  - name: after an hour with heat the machine that rested pays nothing
+    when: phi_rejet_gnr_previous == 0 and phi_rejet_abs != 0
+    per: generator
+    zero: W_aux_am_gnr
+  - name: only the proportions of the machines count
+    scale: { by: '2', of: [P_ngen] }
+  - name: only the proportions of the heat count, and heating is treated like cooling
+    scale: { by: '-3', of: [phi_rejet_gnr_previous] }
+  - name: twice the power of the pumps, twice the electricity
+    scale: { by: '2', of: [P_pompes_captage, P_pompes_inter], grows: [W_aux_am, W_aux_am_gnr] }
+  - name: more load never needs less electricity
+    rises: { by: '0.1', of: [tau_charge_gnr], outputs: [tau_charge, W_aux_am] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.
