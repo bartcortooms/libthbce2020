@@ -489,8 +489,8 @@ export function ranking(narrow: boolean) {
           : '',
         system
           ? L(
-              'Les équipements forment des lots : un point peut aussi différer par la ventilation ou l’absence de volets.',
-              'Equipment comes in packages: a dot can also differ by its ventilation or by having no shutters.'
+              'Les équipements forment des lots : d’un point à l’autre, la ventilation peut changer aussi.',
+              'Equipment comes in packages: from one dot to another the ventilation can change too.'
             )
           : ''
       )

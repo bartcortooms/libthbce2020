@@ -1,6 +1,6 @@
 // Beside the picture: the house and its settings. On a phone they open as a sheet from the bottom bar, as the questions do.
 import { h, el, fill } from './dom.ts'
-import { L, n, fixed } from './i18n.ts'
+import { L, n, fixed, upper } from './i18n.ts'
 import { state, go, change, onScreen, reference } from './store.ts'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.ts'
 import { mains, names, digits, tightest } from './figures.ts'
@@ -10,15 +10,19 @@ import { questionList } from './asking.ts'
 import { comparedBox } from './rsee.ts'
 import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
-import { families, inFamily } from './model.ts'
+import { families, inFamily, isSection, largestBay, onTwoStoreys } from './model.ts'
+import { changesBetween } from './changes.ts'
+import { guestName } from './questions.ts'
 import type { Choice, Offered } from './options.ts'
-import type { Figure, Figures, Future, Inputs, System } from './types.ts'
+import type { Figure, Figures, Future, Inputs, Setting, System } from './types.ts'
 
 // ---- The house: every setting with its value, then one setting with its choices
+/** The settings that are set in the panel of another one. */
+const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters' }
 function row(key: Offered, names: Record<Offered, string>, inputs: Inputs) {
   const [words, value] = wordsFor(key, inputs),
     was = reference()?.inputs ?? state.before?.inputs,
-    changed = was && JSON.stringify(wordsFor(key, was)) !== JSON.stringify([words, value])
+    changed = was && changesBetween(was, inputs).some(item => (within[item.key] ?? item.key) === key)
   return h(
     'button.setting',
     { type: 'button', 'data-key': 'set-' + key, class: changed ? 'changed' : '', onclick: () => go({ panel: key }) },
@@ -41,7 +45,7 @@ function house() {
     h(
       'h2',
       guest
-        ? L('La maison tout électrique', 'The all-electric house')
+        ? upper(guestName(state.aside!.inputs))
         : study
           ? L('La maison de l’étude', 'The house of the study')
           : L('La maison', 'The house')
@@ -121,11 +125,36 @@ function walk(event: KeyboardEvent) {
   for (const item of all) item.tabIndex = item === next ? 0 : -1
   next.focus()
 }
+/** What another type of house changes and what it keeps, before one is chosen. */
+function withShape(inputs: Inputs) {
+  if (inputs.example === 'custom')
+    return L(
+      'Une maison de la liste prend la place de votre déclaration, avec les équipements de l’exemple.',
+      'A house of the list takes the place of your declaration, with the equipment of the example.'
+    )
+  const floors = !isSection(inputs.example)
+  return [
+    L(
+      'Une autre maison apporte son plan, ses autres fenêtres et l’isolation de son sol. Le reste ne change pas : lieu, isolation, volets, équipements.',
+      'Another house brings its plan, its other windows and the insulation of its floor. The rest stays: place, insulation, shutters, equipment.'
+    ),
+    floors && onTwoStoreys(inputs.system),
+    floors &&
+      inputs.bay > largestBay('attic') &&
+      L(
+        `La baie du séjour y est ramenée à ${largestBay('attic')} m².`,
+        `Its living-room window is reduced to ${largestBay('attic')} m².`
+      ),
+    L('L’enveloppe seule se calcule sans équipements.', 'The shell is calculated without equipment.')
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
 function panel(key: Offered) {
   const { inputs, files } = state,
     name = titles(inputs)[key],
     list = choices(key, inputs),
-    shown = ['example', 'filing'].includes(key) ? [] : mains
+    shown = key === 'filing' ? [] : mains
   const figures = list.map(item => figuresFor({ ...inputs, ...item.patch }, files)),
     missing = figures.filter(item => !item).length,
     fig = state.fig === 'what' ? state.rank : state.fig
@@ -224,15 +253,7 @@ function panel(key: Offered) {
     'section.house.choose',
     h('button.back', { type: 'button', onclick: () => go({ panel: '' }) }, '‹ ' + L('La maison', 'The house')),
     h('h2', name),
-    key === 'example'
-      ? h(
-          'p',
-          L(
-            'Une autre maison apporte ses équipements : ses chiffres ne se comparent pas à un seul réglage près.',
-            'Another house brings its own equipment: its figures do not differ by one setting only.'
-          )
-        )
-      : null,
+    key === 'example' ? h('p', withShape(inputs)) : null,
     key === 'future'
       ? h(
           'p',

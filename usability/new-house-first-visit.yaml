@@ -26,6 +26,9 @@ hypotheses:
   - id: question-found
     statement: "“Et si… ?” is found without help, and its answer is understood as one about the house on screen."
     evidence: The answer gives the direction of Bbio and names both heating and cooling, or winter and summer.
+  - id: sending-found
+    statement: Visitors find how to pass their changed house on, and know what the other person will get.
+    evidence: The answer says link or file, and that it opens this house with its changes.
 
 base_url: https://bartcortooms.github.io/libthbce2020
 locale: fr
@@ -95,6 +98,17 @@ tasks:
     success:
       dom: { selector: "#value-bbio", text_matches: "\\d" }
     answer: { required: true, matches: "froid|[ée]t[ée]|chaleur|surchauff" }
+  - id: send-to-partner
+    title: Send the changed house to someone
+    prompt: >
+      Changez une chose dans la maison, puis trouvez comment l’envoyer à votre conjoint pour qu’il voie la même
+      maison que vous. Dites ce qu’il recevra et ce qu’il verra en l’ouvrant.
+    start_path: /
+    max_duration_s: 360
+    hypotheses: [sending-found]
+    success:
+      dom: { selector: "#sheet", text_matches: "Copier le lien|Enregistrer le fichier" }
+    answer: { required: true, matches: "lien|fichier" }
 
 personas:
   - id: future-owner

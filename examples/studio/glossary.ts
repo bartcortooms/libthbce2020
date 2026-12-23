@@ -178,6 +178,16 @@ const entries = {
       'The heat flow through 1 m² of an element per 1 K of difference between inside and outside, in W/(m²·K). The smaller U is, the better the element insulates. {U_w} is the whole window, glazing and frame.'
     ]
   },
+  shutter: {
+    fr: [
+      'Volet roulant · Uw volet fermé',
+      'Le Uw d’une fenêtre, l’air et le volet compris, quand il est baissé. Ouvert, il ne change rien. Fermé, il arrête presque tout le soleil et ralentit un peu les pertes. La méthode décide de l’heure où un volet manuel se ferme, selon l’occupation, la saison et la chaleur.'
+    ],
+    en: [
+      'Roller shutter · Uw shutter closed',
+      'The Uw of a window with its shutter down, air gap included. Open, a shutter changes nothing. Closed, it stops almost all the sun and slows the losses a little. The method decides when a manual shutter closes, from occupancy, season and heat.'
+    ]
+  },
   psi: {
     fr: [
       'Pont thermique ψ',

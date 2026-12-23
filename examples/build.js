@@ -125,13 +125,15 @@ async function knownResults() {
   const wanted = new Map(
     [
       defaults,
-      ...ranked(defaults).flatMap(key => choices(key, defaults).map(item => ({ ...defaults, ...item.patch })))
+      ...[...ranked(defaults), 'example'].flatMap(key =>
+        choices(key, defaults).map(item => ({ ...defaults, ...item.patch }))
+      )
     ].map(inputs => [signature(inputs), inputs])
   )
   const id = createHash('sha256')
       .update(worker)
       .update(weather)
-      .update([...wanted.keys()].join('\n'))
+      .update(JSON.stringify([...wanted].map(([name, inputs]) => [name, declare(inputs)])))
       .digest('hex'),
     file = 'dist/known-results.json'
   const kept = await readFile(file, 'utf8').then(JSON.parse, () => undefined)

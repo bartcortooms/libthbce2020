@@ -33,6 +33,7 @@ import { comparedBox, ofStudy } from './rsee.ts'
 import { backTo, housesMenu } from './houses.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
 import type { Path } from './budget.ts'
+import { guestName } from './questions.ts'
 import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
 
@@ -126,7 +127,7 @@ function title(item: Figures | undefined) {
     { judged, over: above } = verdict(item),
     over = above.map(key => meta[key].short)
   const guest = onGuest(),
-    who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
+    who = guest ? guestName(state.aside!.inputs) : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   const inputs = subject()

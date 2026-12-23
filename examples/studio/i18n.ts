@@ -175,3 +175,5 @@ function math(text: string) {
     .replace(/_\(([^)]+)\)|_([A-Za-z0-9,]+)/g, (_, a, b) => '<sub>' + (a ?? b) + '</sub>')
     .replace(/\^\(([^)]+)\)|\^([A-Za-z0-9−-]+)/g, (_, a, b) => '<sup>' + (a ?? b) + '</sup>')
 }
+/** A sentence or a title starts with a capital. */
+export const upper = (text: string) => text[0].toUpperCase() + text.slice(1)

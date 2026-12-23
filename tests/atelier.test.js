@@ -2,12 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { compile, loadClimate, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
 import { declare, defaults, families, inFamily, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.ts'
-import { choices, ranked, signature } from '../examples/studio/options.ts'
+import { choices, exacts, groups, ranked, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { inTwo } from '../examples/studio/asking.ts'
 import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.ts'
@@ -172,6 +172,41 @@ describe('Atelier study files and links', () => {
     }
   })
 
+  // Until shutters were a setting, two packages of the rectangular house brought them and nothing else had any.
+  const written = patch => { const data = snapshot(true, { inputs: { ...defaults }, fig: 'dh', near: 0 }); return { ...data, current: { ...without(data.current, 'shutters'), ...patch } } }
+  it('reopens a house saved before the shutter setting with the shutters it had, in every format', () => {
+    for (const [patch, system, shutters] of [
+      [{ system: 'typical' }, 'typical', true], [{ system: 'shutters' }, 'electric', true], [{ system: 'gas' }, 'gas', false], [{ system: 'air-water' }, 'air-water', false],
+      [{ example: 'attic', system: 'electric' }, 'electric', false], [{ example: 'pitched', system: 'electric' }, 'electric', false], [{ example: 'drawing', system: 'electric' }, 'electric', false],
+      [{ example: 'shell' }, 'typical', false]
+    ]) {
+      const data = { ...written(patch), reference: written({}).current }
+      for (const study of [
+        readStudy(data, false), readLink('#study=' + encodeURIComponent(JSON.stringify(data))), readStudy(old(data), true), recognise('a.json', JSON.stringify(data)).study
+      ]) {
+        expect(study.current, JSON.stringify(patch)).toMatchObject({ ...patch, system, shutters })
+        expect(study.reference).toEqual({ ...defaults })
+        // What is written from now on says it in full, and is read as it stands.
+        expect(readStudy(snapshot(true, { ...session, inputs: study.current }), true).current).toEqual(study.current)
+      }
+    }
+    // A new file names its shutters: the retired package is not a package in it.
+    expect(() => readStudy(written({ system: 'shutters', shutters: true }), true)).toThrow()
+    expect(() => readStudy(written({ shutters: 'yes' }), true)).toThrow()
+  })
+
+  it('gives those old houses the figures they had', { timeout: 120000 }, async () => {
+    // Unrounded, from the version before the setting.
+    for (const [patch, bbio, dh, cep] of [
+      [{ system: 'typical' }, 71.70331562983608, 841.8494899748541, 59.94088991625668], [{ system: 'shutters' }, 71.70331562983608, 845.3564500585907, 162.6219813910462],
+      [{ system: 'gas' }, 79.544429858592, 1338.2213399301518, 112.95258805644794], [{ example: 'attic', system: 'electric' }, 79.90397918469947, 1585.3042650070684, 159.65611375397546],
+      [{ example: 'pitched', system: 'electric' }, 87.32631598274749, 1636.586351993457, 169.04616790292494], [{ example: 'drawing', system: 'electric' }, 85.83363244109096, 1567.1341910028232, 171.3797020773909]
+    ]) {
+      const { values } = figuresOf((await yearOf(readStudy(written(patch), true).current)).report)
+      for (const [key, was] of Object.entries({ bbio, dh, cep })) expect(values[key], JSON.stringify(patch) + key).toBeCloseTo(was, 9)
+    }
+  })
+
   it('can reopen every question with its pair of declarations', () => {
     expect(questions()).toHaveLength(14)
     for (const item of questions()) {
@@ -190,10 +225,18 @@ describe('The questions under the picture', () => {
   const ids = inputs => offered(inputs).map(item => item.id)
   it('are asked about the house on screen, and only where they make sense', () => {
     expect(ids(defaults)).not.toContain('orientation')
-    expect(offered(defaults).filter(item => pairOf(item, defaults).guest).map(item => item.id)).toEqual(['recovery', 'active', 'pv', 'shutters', 'wood'])
+    expect(offered(defaults).filter(item => pairOf(item, defaults).guest).map(item => item.id)).toEqual(['recovery', 'active', 'pv', 'wood'])
     // With electric panels of their own, visitors keep their own house for the questions about equipment too.
     const own = { ...defaults, system: 'electric', inertia: 5 }
     expect(pairOf(question('pv'), own)).toMatchObject({ guest: false, from: own, to: { ...own, system: 'electric-pv' } })
+    // With other equipment it is still their house, as if it had panels. Only a shell or a declaration needs another one.
+    const attic = { ...defaults, example: 'attic', zone: 'H3', shutters: false }
+    expect(pairOf(question('pv'), attic)).toEqual({ guest: true, from: { ...attic, system: 'electric' }, to: { ...attic, system: 'electric-pv' } })
+    expect(pairOf(question('pv'), { ...defaults, example: 'shell' }).from).toBe(electric)
+    for (const example of ['rectangle', 'drawing', 'pitched', 'attic']) for (const shutters of [true, false]) {
+      expect(pairOf(question('shutters'), { ...defaults, example, shutters })).toMatchObject({ guest: false, to: { example, system: 'typical', shutters: !shutters } })
+      expect(pairOf(question('pump'), { ...defaults, example, shutters }).to).toEqual({ ...defaults, example, shutters, system: 'electric' })
+    }
     expect(ids(own)).not.toContain('inertia')
     expect(ids(own)).not.toContain('pump')
     expect(ids({ ...defaults, bay: 16, wall: 0.1, glass: 0.9, q4: 0.3 }).filter(id => ['glazing', 'wall', 'triple', 'airtight'].includes(id))).toEqual([])
@@ -249,7 +292,7 @@ describe('The questions under the picture', () => {
       // Another house never replaces the visitor's own: not while it is asked, nor after a change made to it.
       Object.assign(state, { inputs, files: {}, run, before: start, aside: undefined, asked: undefined, busy: false })
       ask('pv', pairOf(question('pv'), inputs))
-      expect(state).toMatchObject({ inputs: electric, aside: { inputs, run, before: start } })
+      expect(state).toMatchObject({ inputs: { ...inputs, system: 'electric' }, aside: { inputs, run, before: start } })
       change({ wall: 0.15 })
       expect(state.asked).toBeUndefined()
       expect(state.aside).toMatchObject({ inputs, run, before: start })
@@ -288,6 +331,9 @@ describe('Atelier houses and weather', () => {
     const dragged = { ...defaults }
     for (let glass = 1.2; glass > 0.89; glass -= 0.05) Object.assign(dragged, withGlass(dragged, Math.round(glass * 20) / 20))
     expect(dragged).toMatchObject({ glass: 0.9, protectedU: 0.8 })
+    // The value of a closed shutter is no change to a house that has none.
+    expect(changesBetween({ ...defaults, shutters: false }, { ...defaults, shutters: false, protectedU: 0.7 })).toEqual([])
+    expect(changesBetween(defaults, { ...defaults, shutters: false, protectedU: 0.7 }).map(item => item.key)).toEqual(['shutters'])
     const [change, ...others] = changesBetween(defaults, dragged)
     expect(others).toEqual([])
     expect({ ...dragged, ...change.back }).toEqual(defaults)
@@ -305,7 +351,7 @@ describe('Atelier houses and weather', () => {
   })
 
   it('offers only houses the calculation accepts, and names each of them apart', () => {
-    for (const example of ['rectangle', 'drawing', 'pitched', 'attic', 'shell']) for (const system of ['drawing', 'pitched', 'attic'].includes(example) ? ['electric'] : systemKeys) {
+    for (const example of ['rectangle', 'drawing', 'pitched', 'attic', 'shell']) for (const system of systemKeys) {
       const inputs = { ...defaults, example, system }
       for (const key of [...ranked(inputs), 'example']) {
         const list = choices(key, inputs).map(item => ({ ...inputs, ...item.patch }))
@@ -313,6 +359,60 @@ describe('Atelier houses and weather', () => {
         // Figures are kept under this name: two houses that share it would show each other's results.
         if (key !== 'example') expect(new Set(list.map(house => signature(house))).size).toBe(new Set(list.map(house => JSON.stringify([declare(house), house.future]))).size)
       }
+    }
+  })
+})
+
+describe('One choice changes one thing', () => {
+  const types = ['rectangle', 'drawing', 'pitched', 'attic']
+  it('the library accepts every package in every type of house, with shutters and without', { timeout: 120000 }, () => {
+    for (const example of [...types, 'shell']) for (const system of example === 'shell' ? ['typical'] : systemKeys) for (const shutters of [true, false]) {
+      const house = declare({ ...defaults, example, system, shutters }), name = [example, system, shutters].join()
+      expect(tryCompile(house, teachingClimate(siteOf(house))).issues ?? [], name).toEqual([])
+      expect(house.envelope.windowTypes.clear.pmType, name).toBe(shutters ? 'volet' : undefined)
+      if (example === 'rectangle') expect(house.envelope.windowTypes.casement.pmType, name).toBe(shutters ? 'volet' : undefined)
+    }
+  })
+
+  it('other equipment leaves the envelope alone, and another type of house leaves the equipment and the shutters alone', () => {
+    for (const system of systemKeys) for (const shutters of [true, false]) {
+      const inputs = { ...defaults, system, shutters }
+      for (const item of choices('system', inputs)) expect({ ...inputs, ...item.patch }).toEqual({ ...inputs, system: item.now ? system : item.id })
+      for (const item of choices('example', inputs)) expect({ ...inputs, ...item.patch }).toEqual({ ...inputs, example: item.now ? 'rectangle' : item.id })
+      const machine = house => { const { installation, ventilation } = declare(house); return [installation.kind, ventilation.kind] }
+      for (const example of types) expect(machine({ ...inputs, example })).toEqual(machine(inputs))
+    }
+    // The pipes in the slab are the one part of the envelope that comes with the equipment.
+    const fabric = house => { const { slab, ...others } = declare(house).envelope; return [others, slab.effectiveFloorResistance] }
+    for (const example of types) for (const system of systemKeys) expect(fabric({ ...defaults, example, system }), system).toEqual(fabric({ ...defaults, example }))
+  })
+
+  it('a window too large for two storeys is made smaller, said with the change of house and given back with it', () => {
+    const inputs = { ...defaults, bay: 13.5 }, attic = { ...inputs, ...choices('example', inputs).find(item => item.id === 'attic').patch }
+    expect(attic.bay).toBe(10)
+    const [change, ...others] = changesBetween(inputs, attic)
+    expect(others).toEqual([])
+    expect(change.detail).toContain('13,5 → 10 m²')
+    expect({ ...attic, ...change.back }).toEqual(inputs)
+    // Undoing the house keeps what was changed beside it.
+    const both = { ...defaults, example: 'drawing', system: 'gas', bay: 6 }
+    expect({ ...both, ...changesBetween(defaults, both).find(item => item.key === 'example').back }).toEqual({ ...both, example: 'rectangle' })
+  })
+
+  it('offers the shutters with the windows, their closed value with them, and ranks them', () => {
+    expect(groups(defaults).find(([, keys]) => keys.includes('shutters'))[1]).toContain('open')
+    expect(ranked(defaults)).toContain('shutters')
+    expect(exacts('shutters', defaults).map(([key]) => key)).toEqual(['protectedU'])
+    expect(exacts('shutters', { ...defaults, shutters: false })).toEqual([])
+    expect(exacts('glass', defaults).map(([key]) => key)).toEqual(['glass'])
+    expect(wordsFor('shutters', defaults)).toEqual(['oui', 'Uw volet fermé = 1,06 W/(m²·K)'])
+    expect(wordsFor('shutters', { ...defaults, shutters: false })[0]).toBe('non')
+  })
+
+  it('says what two storeys change in a package before it is chosen', () => {
+    for (const system of ['air-air', 'floor-cet', 'floor-pv', 'floor-cooling', 'pellet', 'logs']) {
+      expect(wordsFor('system', { ...defaults, system, example: 'attic' })[1], system).toContain('Sur deux niveaux')
+      expect(wordsFor('system', { ...defaults, system, example: 'drawing' })[1], system).not.toContain('Sur deux niveaux')
     }
   })
 })
@@ -333,7 +433,8 @@ const total = list => list.reduce((acc, value) => acc + value, 0), everyMonth = 
 describe('Atelier pictures add up to the figure beside them', () => {
   for (const [name, patch] of Object.entries({
     'the example house': {}, 'gas heating and hot water': { system: 'gas-water' }, 'solar panels': { system: 'floor-pv' }, 'logs': { system: 'logs' },
-    'active cooling at Marseille, +4 °C': { system: 'floor-cooling', zone: 'H3', future: '4c' }, 'an attic house': { example: 'attic', system: 'electric' }, 'a shell': { example: 'shell' }
+    'active cooling at Marseille, +4 °C': { system: 'floor-cooling', zone: 'H3', future: '4c' }, 'an attic house': { example: 'attic', system: 'electric' }, 'an attic house with a heat pump': { example: 'attic' },
+    'a gable with a split on each floor': { example: 'pitched', system: 'air-air', shutters: false }, 'an L-shaped house with a combi boiler': { example: 'drawing', system: 'combi' }, 'a gable on a heating slab': { example: 'pitched', system: 'floor-pv' }, 'a shell': { example: 'shell' }
   })) it(name, { timeout: 60000 }, async () => {
     const run = await yearOf(patch), { values } = figuresOf(run.report)
     const flows = Object.values(balance(run, everyMonth))
@@ -356,7 +457,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
   for (const [name, patch] of Object.entries({
     'the example house': {}, 'pellets': { system: 'pellet' }, 'gas': { system: 'gas-water' }, 'solar panels': { system: 'floor-pv' },
     'active cooling at Marseille, +4 °C': { system: 'floor-cooling', zone: 'H3', future: '4c' }, 'an L-shaped house': { example: 'drawing', system: 'electric' }, 'a pitched house': { example: 'pitched', system: 'electric' },
-    'a shell with a filing': { example: 'shell', filing: '2026-07-01' }
+    'pellets on two floors': { example: 'attic', system: 'pellet' }, 'logs on two floors, without shutters': { example: 'pitched', system: 'logs', shutters: false }, 'a shell with a filing': { example: 'shell', filing: '2026-07-01' }
   })) it('the accounts under it add up too: ' + name, { timeout: 60000 }, async () => {
     const run = await yearOf(patch), { report } = run, { values, limits } = figuresOf(report), { need } = run.curves
     const points = bbioAccount(run)
@@ -389,7 +490,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(bought.kwh).toBeCloseTo(report.finalEnergy.value, 3)
     expect(hourly.kwh).toBeCloseTo(bought.kwh, 0)
     expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
-    expect(bought.apart).toBe(patch.system === 'pellet')
+    expect(bought.apart).toBe(['pellet', 'logs'].includes(patch.system))
     const hot = dhAccount(run)
     expect(total(hot.rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
     expect(hot.hours).toBe(run.curves.summer.excess.filter(value => value > 0).length)
@@ -398,8 +499,8 @@ describe('Atelier pictures add up to the figure beside them', () => {
 
   const words = act => { try { return ['fr', 'en'].map(code => { vi.stubGlobal('document', { documentElement: {} }); setLanguage(code); return act() }) } finally { setLanguage('fr'); vi.unstubAllGlobals() } }
   // Two homes, one of them far from the example, so that a reason is not written for one house only.
-  const homes = { 'the example house': {}, 'a heavy house in Marseille': { zone: 'H3', inertia: 5, bay: 6 } }
-  for (const [name, patch] of Object.entries(homes)) for (const ids of [['glazing', 'wall', 'triple', 'airtight'], ['inertia', 'opening', 'future', 'pump']])
+  const homes = { 'the example house': {}, 'a heavy house in Marseille': { zone: 'H3', inertia: 5, bay: 6 }, 'an attic house without shutters': { example: 'attic', shutters: false } }
+  for (const [name, patch] of Object.entries(homes)) for (const ids of [['glazing', 'wall', 'triple', 'airtight'], ['inertia', 'shutters', 'opening', 'future', 'pump']])
     it(`${name}: the reasons given for ${ids.join(', ')}`, { timeout: 120000 }, async () => {
       const own = { ...defaults, ...patch }, a = await yearOf(own)
       for (const id of ids) {
@@ -409,16 +510,18 @@ describe('Atelier pictures add up to the figure beside them', () => {
         expect(item.holds(a, b), id).toBe(true)
         for (const text of words(() => explain(question(id), a, b))) { expect(text).toMatch(/\d/); expect(text).not.toMatch(/undefined|NaN/) }
         // The same pair the wrong way round is not explained by the cause of the right one.
-        if (id !== 'opening') expect(explain(item, b, a)).not.toBe(item.why(b, a))
+        if (!['opening', 'shutters'].includes(id)) expect(explain(item, b, a)).not.toBe(item.why(b, a))
         const found = reasonFor(a, b, item.fig), way = direction(a.report[item.metric].value, b.report[item.metric].value)
         expect(found?.id, id).toBe(way ? id : undefined)
       }
     })
 
-  it('the reasons given for equipment, on the electric house', { timeout: 120000 }, async () => {
-    const a = await yearOf(electric)
-    for (const item of questions().filter(({ kit }) => kit)) expect(item.holds(a, await yearOf(pairOf(item, defaults).to)), item.id).toBe(true)
-  })
+  // The answer has to stand in whatever house the visitor has, and not only in the example.
+  for (const [name, own] of Object.entries({ 'a shell': { example: 'shell' }, 'the example house': {}, 'an L-shaped house in Nancy': { example: 'drawing', zone: 'H1b' }, 'a gable in Marseille without shutters': { example: 'pitched', zone: 'H3', shutters: false } }))
+    it('the reasons given for equipment, asked from ' + name, { timeout: 120000 }, async () => {
+      const inputs = { ...defaults, ...own }, a = await yearOf(pairOf(question('pv'), inputs).from)
+      for (const item of questions().filter(({ kit }) => kit)) expect(item.holds(a, await yearOf(pairOf(item, inputs).to)), item.id).toBe(true)
+    })
 
   it('the same window raises Bbio in one house and lowers it in another, and the reason says which', { timeout: 60000 }, async () => {
     const said = []
@@ -614,6 +717,10 @@ describe('What a file holds', () => {
     expect(report('open-H2b.4c-x').future).toBe('4c')
     expect(report('open-H2b-x')).toMatchObject({ future: 'now', climate: 'open' })
     expect(report('mine.csv', 'Local CSV · mine.csv').climate).toBe('csv')
+    // The report of a house without shutters holds its declaration, so it stays without.
+    const bare = recognise('r.json', JSON.stringify({ house: declare({ ...defaults, system: 'gas', shutters: false }), report: {} })).inputs
+    expect(declare(bare)).toEqual(JSON.parse(JSON.stringify(declare({ ...defaults, system: 'gas', shutters: false }))))
+    expect(JSON.parse(bare.json).envelope.windowTypes.clear.pmType).toBeUndefined()
   })
   it('is refused with what to do, and never with the words of a parser', () => {
     for (const [name, start, words] of [
