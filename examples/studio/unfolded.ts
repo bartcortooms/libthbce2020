@@ -22,6 +22,8 @@ export interface Unfolded {
   /** The side nearest to north first, then clockwise. A side without a wall of its own has no area. */
   sides: Side[]
   roof: Surface
+  /** The doors and windows to an unheated space, among the walls. */
+  behind: Surface
   /** The windows that lie in the roof. */
   skylight: Surface
   floor: Surface
@@ -62,12 +64,12 @@ export function unfold(house: Declared): Unfolded | undefined {
   const envelope = (house as Partial<BioclimaticDeclaration>).building?.envelope as
     Partial<Record<'walls' | 'windows' | 'roofs' | 'floors', Piece[]>> | undefined
   if (!envelope?.walls) return
-  // A window to an unheated space is carried as a wall: here it is a window again.
+  // A door or window to an unheated space gets no sun. It is a wall here, as in the heat budget.
   const toGarage = (piece: Piece) => /-bay-\d+$/.test(piece.id ?? ''),
-    walls = envelope.walls.filter(piece => !toGarage(piece)),
-    panes = [...(envelope.windows ?? []), ...envelope.walls.filter(toGarage)],
+    { walls, windows: panes = [] } = envelope,
     flat = (piece: Piece) => (piece.inclination ?? 90) < 60,
-    turn = turnOf(walls),
+    // The file gives no real direction for them, so they do not turn the house.
+    turn = turnOf(walls.filter(piece => !toGarage(piece))),
     sideOf = ({ orientation }: Piece) => (Math.round((bearingOf(orientation) - turn) / 90) + 4) % 4
   return {
     sides: [0, 1, 2, 3].map(k => ({
@@ -76,6 +78,7 @@ export function unfold(house: Declared): Unfolded | undefined {
       glass: gather(panes.filter(piece => !flat(piece) && sideOf(piece) === k))
     })),
     roof: gather(envelope.roofs ?? []),
+    behind: gather(walls.filter(toGarage)),
     skylight: gather(panes.filter(flat)),
     floor: gather(envelope.floors ?? [])
   }

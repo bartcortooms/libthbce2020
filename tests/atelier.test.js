@@ -1603,11 +1603,13 @@ describe('A house known by its surfaces', () => {
     { envelope } = declaration.building,
     total = list => list.reduce((acc, { area }) => acc + area, 0)
   it('is unfolded without losing a surface', () => {
-    const { sides, roof, skylight, floor } = net,
+    const { sides, roof, skylight, floor, behind: apart } = net,
       behind = envelope.walls.filter(({ id }) => id.includes('-bay-'))
     expect(behind).toHaveLength(1)
-    expect(total(sides.map(side => side.wall))).toBeCloseTo(total(envelope.walls) - total(behind))
-    expect(total(sides.map(side => side.glass)) + skylight.area).toBeCloseTo(total(envelope.windows) + total(behind))
+    expect(total(sides.map(side => side.wall))).toBeCloseTo(total(envelope.walls))
+    expect(total(sides.map(side => side.glass)) + skylight.area).toBeCloseTo(total(envelope.windows))
+    // A door or window to an unheated space is among the walls, and is still known apart.
+    expect(apart.area).toBeCloseTo(total(behind))
     expect(roof.area).toBeCloseTo(total(envelope.roofs))
     expect(floor.area).toBeCloseTo(total(envelope.floors))
   })
@@ -1641,6 +1643,12 @@ describe('The symbol that stands for a study', () => {
       expect(part.lost, id).toBeCloseTo(-flows[id])
       expect(part.each * part.area, id).toBeCloseTo(-flows[id])
     }
+    // The table beside the picture says the same.
+    const { sides, skylight, roof, floor } = unfold(declaration),
+      sum = kind => sides.reduce((acc, side) => acc + side[kind].area, 0),
+      table = { walls: sum('wall'), windows: sum('glass') + skylight.area, roof: roof.area, floor: floor.area }
+    for (const [id, area] of Object.entries(table))
+      expect(readPart(run, id, monthsIn('winter')).area, id).toBeCloseTo(area)
     // Air and junctions have no area, and none is made up.
     for (const id of ['air', 'bridges', 'sun', 'heating']) expect(readPart(run, id, monthsIn('winter'))).toBeUndefined()
   })

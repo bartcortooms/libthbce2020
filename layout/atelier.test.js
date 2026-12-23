@@ -644,6 +644,9 @@ describe('A study that the visitor received', () => {
         })
       )
       expect(touching).toHaveLength(0)
+      // The table counts a door to an unheated space with the walls, as the picture does, and says so.
+      if (size[0] < 1181) await page.locator('#foot [data-key="settings"]').click()
+      expect(await page.locator('.made').innerText()).toMatch(/Murs\s+dont 2\s+m² de portes ou fenêtres/)
       expect(errors).toEqual([])
       await close()
     })
