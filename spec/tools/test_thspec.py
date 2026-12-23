@@ -95,6 +95,14 @@ class CutTexts(unittest.TestCase):
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
 
 
+class Lists(unittest.TestCase):
+    def test_a_formula_for_one_wall_cannot_add_up_all_walls(self):
+        scope, units = Scope(per={'U': 'wall'}), {'U': parse_unit('W/K')}
+        self.assertEqual(unit_of('sum_over(wall, U)', units, scope), parse_unit('W/K'))
+        with self.assertRaises(SpecError):
+            unit_of('U / sum_over(wall, U)', units, scope, 'wall')
+
+
 class Roots(unittest.TestCase):
     def test_a_root_is_found_to_45_digits(self):
         root = find_root('2 - x * x', 'x', Fraction(0), Fraction(100), {}, Scope())

@@ -24,7 +24,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
-**To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If your implementation departs from a chosen option, say so by the name of the reading.
+**To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
 
@@ -47,6 +47,8 @@ An input that is missing, infinite or not a number is outside the domain of ever
 - `sum_over(wall, U * A)`, which is 0 without any wall;
 - `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
 - `count(wall)`.
+
+A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own.
 
 ### Choices and tables
 
