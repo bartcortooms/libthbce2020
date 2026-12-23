@@ -2,6 +2,26 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.5.0
+
+### Calculated results
+
+- **Thermal bridges to an unheated space** no longer stop DH. They receive no sun and lose nothing to the sky there (Annexe III Eqs. 112 and 113).
+- **Radiators beside one electric emitter**, such as a bathroom towel rail, are calculated when the radiators and the hot-water tank share one air/water heat pump. Each emitter supplies the need of the floor area it serves. (AMB-089)
+- **An electric element which heats the tank at night only** is calculated on a shared heat pump (Annexe III Eq. 1811).
+
+These houses were refused before. The results of the 21 examples stay the same.
+
+### Declarations and interface
+
+Added:
+
+- `installation.electricEmitter` declares the electric emitter and its own generator. The hourly energy then has an `electricEmitter` record.
+- The electric element of a tank on a shared heat pump accepts `programming: 'NIGHT_ONLY'`.
+- `importRsee` and `rseeResults` also return the DH, Cep and Cep,nr of a study with their ceilings, when the file holds them ([what is read](docs/rsee.md#import-a-house)).
+- `importRseeSummer` reads the ventilation, air inlets, inertia, openings and hot-water tank of a study and gives a declaration for DH alone, or the reasons why it cannot ([what is read](docs/rsee.md#import-what-summer-comfort-depends-on)).
+- `importRseeEnergy` also reads the heating and hot water when radiators and the tank share one air/water heat pump, and gives a declaration for Cep, or the reasons why it cannot ([what is read](docs/rsee.md#import-the-installation-for-cep)). A project with a car park, a lift or an escalator gets no Cep.
+
 ## 0.4.0
 
 ### Calculated results

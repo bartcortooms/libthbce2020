@@ -1,5 +1,5 @@
 /** REQ-069 / AMB-061: real Th-D floor demand and pure ungated generator-entry history. */
-import { calculateDhSingleEmitterHeatingStep, type DhSharedHpHydronicEmitterInput,
+import { calculateDhSingleEmitterHeatingStep, hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput,
   type DhSingleEmitterHeatingStepInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveDhGroupInertia } from '../core/thermal-model/dh-inertia.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -21,7 +21,7 @@ export interface SharedHpThDUnderfloorDemandInput {
   /** Actual Th-D forcing already includes signed prior tank/secondary recovery. */
   readonly thermal: DhSingleEmitterHeatingStepInput['thermal'];
   /** REQ-066 floor or REQ-096 radiators; the circuit's loss geometry must match. */
-  readonly emitter: DhSharedHpHydronicEmitterInput;
+  readonly emitter: DhSharedHpGroupEmitterInput;
   readonly heatingSetpoint: Kelvin;
   readonly effectiveHeatingAuthorized: boolean;
   readonly hydraulic: SharedHpGroupHydraulicCircuit;
@@ -62,7 +62,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
     throw new Error('Th-D hydraulic recovery/carry must be nonnegative and buffer factor within [0,1].');
   }
   celsius(previous.operatingWaterC); celsius(input.outdoorAirC);
-  const requiredHpEmitterTypology = requireSharedHpHydronicPairing(input.emitter, hydraulic);
+  const requiredHpEmitterTypology = requireSharedHpHydronicPairing(hydronicMember(input.emitter), hydraulic);
   const inertia = resolveDhGroupInertia(thermal.inertia);
   const context = `Th-D shared hydronic group (floor or radiators) ${thermal.groupId}, hour ${thermal.endHour}`;
   const routed = routeInternalRadiativeGains({ groupAreaRatio: 1,
@@ -81,13 +81,15 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const physical = emission(input.effectiveHeatingAuthorized);
   const historyTrial = emission(true);
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
-    groupId: thermal.groupId, emitterWaterRequest: room.emitterEnergyRequest,
+    groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
     indoorAirC: kelvinToCelsius(room.thermal.finalState.air), outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false,
   });
   const physicalNetwork = network(physical);
   const historyNetwork = network(historyTrial);
+  // AMB-089: the electric emitter's generation is asked for its share too. It gives no heat back and no ambient.
+  const electricHistoryNeed = shareGroupHeating(input.emitter, historyTrial.emitterEnergyRequest).electric;
   const maximum = deriveUnderfloorIntergroupMaximum(hydraulic);
   if (!input.generationControl || Math.abs(input.generationControl.distributionMaximumC - maximum) > 1e-9) {
     throw new Error('Th-D shared hydronic group (floor or radiators) Eq901 maximum must equal its actual group design mean water temperature.');
@@ -103,7 +105,8 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   return Object.freeze({ endHour: thermal.endHour, groupId: thermal.groupId, generationId: hydraulic.generationId,
     emission: physical, heating: physical.thermal, network: physicalNetwork, temperature,
     requiredHpEmitterTypology,
-    seasonUngatedGeneratorEntryNeed: historyNetwork.generationFreshRequest,
+    seasonUngatedGeneratorEntryNeed: electricHistoryNeed === undefined ? historyNetwork.generationFreshRequest
+      : wattHours(historyNetwork.generationFreshRequest + electricHistoryNeed),
     requestedHeatingIncludingCarry,
     distributionAuxiliaryElectricity: physicalNetwork.groupPumpElectricity,
     nextHeatingStateBeforeGeneration: Object.freeze({ groupId: thermal.groupId,
