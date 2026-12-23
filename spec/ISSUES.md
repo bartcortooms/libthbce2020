@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 117 |
-| Contradictions | Two places in the text disagree | 497 |
-| Gaps | The text does not say what to do, or leaves something undefined | 657 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 311 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 118 |
+| Contradictions | Two places in the text disagree | 499 |
+| Gaps | The text does not say what to do, or leaves something undefined | 663 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 315 |
 
 ## Errors
 
@@ -1234,6 +1234,17 @@ Status: No official answer known. FAQ RE2020 086 of the ministry (last changed o
 In 2012: Eq. 1201, p. 711, leaves it out too, and Eqs. 1199 and 1200 have it.
 
 Status: No official answer known. The units of the table support the choice.
+
+### Do the sums over the year have 8760 or 8761 hours?
+
+[Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `hours-from-zero` · Eqs. 1529 to 1534, 1541 to 1546, 1553 to 1558, 1565 and 1566, pp. 960 to 962, against Eqs. 1496, 1503 and 1510, pp. 951, 952 and 954
+
+- `as-the-year-has` **(chosen)**: 8760. Give each hour once.
+- `as-printed`: 8761, from h = 0 to 8760. Give also an hour before the first one.
+
+In 2012: The same sums from 0 (Eqs. 1365 to 1370, p. 907) and from 1 (Eq. 1332, p. 897).
+
+Status: Shown from the other equations of the sheet.
 
 ### Which density turns the volume that passes an opening into a mass?
 
@@ -2696,6 +2707,17 @@ Status: No official answer known. Uncertain. In a zone that is empty for a part 
 In 2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
 
 Status: Follows the equation. It hardly ever matters.
+
+### Do served groups in another building count in the floor area over which the heat is shared?
+
+[Share of each group in the heat that a boiler room gives off to the building](components/floor-area-shares-of-a-generation.yaml), `groups-in-another-building` · Eq. 988, p. 666, against the description of the ratio in Table 110, p. 659
+
+- `left-out` **(chosen)**: No. Only the groups in the building where the generation stands.
+- `all-served`: Yes. Every group that the generation serves counts and gets its part, also in another building.
+
+In 2012: The same equation and sentence (Eqs. 1040 and 1041, p. 645).
+
+Status: The text itself settles it.
 
 ### Is an efficiency of exactly 100 % on the higher heating value refused?
 
@@ -6422,6 +6444,18 @@ In 2012: Table 127, p. 709, and p. 711 are the same.
 
 Status: The text itself settles it.
 
+### Which of the two columns of Table 251 holds?
+
+[Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `which-column` · Table 251, p. 948, whose columns have the same heading, with Eqs. 1494 to 1514 and 1535 to 1568
+
+- `first` **(chosen)**: The first. Energy from a district heating network counts for 1.
+- `second`: The second. Its renewable part does not count.
+- `second-for-the-uses`: The second in the equations by use, which print no index for the column, and the first in the equations by kind of energy. The two totals then differ.
+
+In 2012: The table has one column, with 1 for networks (Table 198, p. 895).
+
+Status: No official answer known. These results do not enter Cep.
+
 ### From where are the altitudes in Eqs. 136 and 137 measured?
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
@@ -7508,6 +7542,15 @@ In 2012: The same words (pp. 660 and 661).
 
 Status: No official answer known.
 
+### Do the networks of air handling units take part?
+
+[Share of one group in what a boiler room is asked for](components/demand-shares-of-a-generation.yaml), `networks-of-air-handling-units` · Eqs. 990 to 1001, pp. 666 to 669, with p. 656
+
+- `counted` **(chosen)**: Yes. They stand in the list like the others.
+- `left-out`: No. Leave them out of the list. The other networks then get all the energy.
+
+Status: No official answer known. No effect without such a unit.
+
 ### What is the efficiency when no energy is taken from the network?
 
 [Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `efficiency-without-demand` · Eq. 1477, p. 939
@@ -7764,6 +7807,26 @@ Status: Settled by p. 532. The formula for one line is algebra.
 - `cooling-too`: Yes, with the same numbers. To calculate it, pass the results as Rat_s_fr and Rat_t_fr. A part of the cold of part B then has no emitter.
 
 Status: No official answer known.
+
+### A shared hot water loop can have an electric heater of its own. Who bears its electricity if the generation has several loops?
+
+[Energy of a boiler room, shared among the groups that it serves](components/energy-of-a-generation-by-group.yaml), `heater-in-a-shared-loop` · Eq. 1057, p. 688, with the sentence on p. 687, and Eq. 1486, p. 949
+
+- `all-groups` **(chosen)**: All groups that get hot water from the generation, by their demand.
+- `groups-on-that-loop`: Only the groups on that loop. The text does not say in which proportion.
+
+Status: Follows from the two equations. No official answer known.
+
+### Who bears the energy that a heat pump on a water loop uses for hot water?
+
+[Energy of a boiler room, shared among the groups that it serves](components/energy-of-a-generation-by-group.yaml), `hot-water-from-a-water-loop` · Eq. 1486, p. 949, beside Eqs. 1484 and 1485, and Eqs. 1489 to 1491, p. 950
+
+- `shared` **(chosen)**: All groups, by their demand for hot water, as Eq. 1486 has it for all hot water.
+- `its-own-group`: The group to which the machine belongs, as for heating and cooling.
+
+In 2012: The same three equations (Eqs. 1321 to 1323, p. 895).
+
+Status: No official answer known. No effect if these machines make no hot water.
 
 ### What is the electricity for light of a group?
 
@@ -8644,6 +8707,26 @@ Status: No official answer known. No effect if every fan coil heats and cools.
 - `default`: Defaults. An emitter could have its own thresholds. Not calculated here.
 
 In 2012: Table 77, p. 506, has the same values and limits.
+
+Status: No official answer known.
+
+### Does the generation serve a group that gets its heat or cold only through an air handling unit?
+
+[Share of each group in the heat that a boiler room gives off to the building](components/floor-area-shares-of-a-generation.yaml), `groups-reached-by-air-only` · Eq. 988, p. 666, with p. 656
+
+- `served` **(chosen)**: Yes. List the group.
+- `not-served`: No. Leave it out of the list. The other groups then get its part.
+
+Status: No official answer known. No effect without such a unit.
+
+### Which floor area of a group counts?
+
+[Share of each group in the heat that a boiler room gives off to the building](components/floor-area-shares-of-a-generation.yaml), `which-floor-area` · Agr in Table 110, p. 658, and Eq. 988, p. 666
+
+- `whole-group` **(chosen)**: The useful floor area of the whole group, as in the other sheets on heat.
+- `served-part`: Only the part that the heaters of this generation serve, for example without a bathroom that has an electric radiator.
+
+In 2012: The same symbol in Eq. 1040, p. 645.
 
 Status: No official answer known.
 
@@ -13378,6 +13461,17 @@ In 2012: Table 127, p. 710, has the same description.
 
 Status: Sheet 8.17 settles it.
 
+### With which factor does coal count as primary energy?
+
+[Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `factor-of-coal` · Table 251, p. 948, which has no line 30, against Table 252, p. 948, and Eqs. 1537, 1549 and 1561, pp. 960 and 961
+
+- `as-fossil-energy` **(chosen)**: With 1, the factor of fossil energy.
+- `no-factor`: It has none. Primary energy cannot be calculated for a coal boiler.
+
+In 2012: Table 198, p. 895, has a line for coal, with 1.
+
+Status: No official answer known for 2020.
+
 ### Does the day change at midnight UTC or at midnight legal time?
 
 [Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
@@ -14011,6 +14105,28 @@ In 2012: The same rule (p. 652).
 
 Status: The text itself settles it.
 
+### Heaters also use energy for heat that was missing in an earlier hour, for a tank and for their own losses. Whose demand shares that out?
+
+[Share of one group in what a boiler room is asked for](components/demand-shares-of-a-generation.yaml), `demand-of-which-hour` · Eqs. 996 to 998, pp. 668 and 669, with Table 110, p. 660, and the sentence above Eq. 1484, p. 948
+
+- `this-hour` **(chosen)**: That of the hour in which the energy is used. If nobody asks for anything in it, the floor areas decide.
+- `with-what-was-left-over`: The demand that the heaters see, with what was left over from earlier hours and from each group.
+
+In 2012: The same equations (Eqs. 1046 to 1049, p. 648).
+
+Status: The text itself settles it.
+
+### Does the floor area of a group count twice if two shared networks serve it with the same service?
+
+[Share of one group in what a boiler room is asked for](components/demand-shares-of-a-generation.yaml), `networks-that-serve-the-same-group` · Eqs. 990 to 992, pp. 666 and 667, against the words above them
+
+- `twice` **(chosen)**: Yes. The areas of the networks are added, so their shares add up to 1.
+- `once`: No. The whole area served counts every group once. The shares of the networks can then add up to more than 1.
+
+In 2012: The same words and equation (Eq. 1042, p. 645).
+
+Status: The text itself settles it.
+
 ### How can an energy be compared with a power, and a loss in Wh follow from W/K?
 
 [Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `power-over-one-hour` · Eqs. 1468, 1470, 1471 and 1482, pp. 937–940
@@ -14115,6 +14231,17 @@ Status: No official answer known. The text supports the choice.
 - `living-area`: The living area (surface habitable), as for a home with a wood stove. No formula changes.
 
 Status: The text itself settles the shares, not the limit.
+
+### Does the energy of the generation contain that of its heat pumps on the water loop?
+
+[Energy of a boiler room, shared among the groups that it serves](components/energy-of-a-generation-by-group.yaml), `loop-in-the-total` · The text above Eq. 1484, p. 948, with p. 637 and Eq. 1056, p. 688
+
+- `included` **(chosen)**: Yes. Eqs. 1484 and 1485 take it out before they share the rest.
+- `added-later`: No. Leave these machines out of Q_cef. The equations then take away energy that was never in it, and the groups together bear too little.
+
+In 2012: The same words and equations (p. 895).
+
+Status: The text itself settles it.
 
 ### Is the electricity of one ventilation system counted, or that of all systems of the group?
 
@@ -16675,6 +16802,15 @@ Status: No official answer known.
 - `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step is one hour, so the energy of one hour at full power is the same number as the power.
 
 In 2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
+
+Status: The text itself settles it.
+
+### Eqs. 1511 and 1513 print Qcef_ch(3;en) in the primary energy for hot water. Is it another quantity?
+
+[Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `name-of-the-hot-water-cell` · Eqs. 1511 and 1513, p. 954
+
+- `the-same` **(chosen)**: No. It is the energy for hot water, line 3 of the table.
+- `another`: Yes. It is the energy for heating, as the letters ch say.
 
 Status: The text itself settles it.
 

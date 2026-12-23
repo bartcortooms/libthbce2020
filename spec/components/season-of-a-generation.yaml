@@ -26,7 +26,7 @@ indexes:
 inputs:
   id_desservi_ch: { unit: '1', per: gr, meaning: '1 if this generation heats the group, otherwise 0 (Table 90, p. 552). It counts through heat emitters and also through an air handling unit (p. 554). See the reading who-is-served. Equipment without pipes, such as electric radiators, has an imaginary network (p. 588)' }
   id_desservi_fr: { unit: '1', per: gr, meaning: the same for cooling }
-  i_clim: { unit: '1', per: gr, meaning: '1 if the group has a cooling system, otherwise 0 (Table 90, p. 552). The same as in season-of-the-day' }
+  i_clim: { unit: '1', per: gr, meaning: '1 if the group has a cooling system, otherwise 0 (Table 90, p. 552). The same as in season-of-the-day. In Th-D 0 for every group (p. 1399)' }
   Aut_ch_pro: { unit: '1', per: gr, from: season-of-the-day, step: run, initial: { is: 1, because: p. 85 }, meaning: '1 if the group is in its own heating season, otherwise 0. Take the decision that holds at the first hour of the day in UTC, made at 9 h the day before. See the reading hour-of-the-change' }
   Aut_fr_pro: { unit: '1', per: gr, from: season-of-the-day, step: run, initial: { is: 0, because: p. 90 }, meaning: the same for cooling }
 
