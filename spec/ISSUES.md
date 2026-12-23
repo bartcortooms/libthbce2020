@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 32 |
-| Contradictions | Two places in the text disagree | 138 |
-| Gaps | The text does not say what to do, or leaves something undefined | 151 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 55 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 33 |
+| Contradictions | Two places in the text disagree | 140 |
+| Gaps | The text does not say what to do, or leaves something undefined | 152 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 56 |
 
 ## Errors
 
@@ -104,6 +104,17 @@ Status: No official answer known. It does not touch the Bbio, because H_vent is 
 In 2012: Eq. 147, p. 136, prints the conductance of the group.
 
 Status: No official answer known. The print of 2012 and the heat flow agree.
+
+### Does half of a gap that is too warm count, or the whole gap?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
+
+- `as-printed`: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+- `whole-gap` **(chosen)**: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
+
+In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
+
+Status: No official answer known. Two editions print it.
 
 ### What happens to the opening while the temperature falls?
 
@@ -623,6 +634,28 @@ Status: No official answer known.
 In 2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116) the previous hour, and Table 19 (p. 132) no hour.
 
 Status: No official answer known.
+
+### Which of the gaps is the cold one?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `descriptions-in-table-7` · Table 7, p. 73, against Eqs. 60 and 61, p. 77
+
+- `equations` **(chosen)**: The one with ch, against the heating setpoint. Those with fr are warm.
+- `table-7`: The table describes them the other way round: ch as the gap to the cooling setpoint when it is too warm, and fr as the gap to the heating setpoint when it is too cold.
+
+In 2012: Page 72 has the same descriptions.
+
+Status: Settled by the equations and Table 8.
+
+### Do the limits of the categories follow the setpoint of this hour or that of normal occupation?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-of-the-limits` · Eq. 58, p. 76, against Eq. 2543, p. 1401, and the note on p. 1400
+
+- `of-this-hour` **(chosen)**: Of this hour, as Eq. 58 prints. A reduced setpoint then raises the limits.
+- `of-normal-occupation`: Of normal occupation, as Eq. 2543 prints. To calculate it, run the component again with theta_iifr_plus of zone-schedules as theta_iifr, and take only the results of the three categories from that run.
+
+In 2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
+
+Status: The equation of this sheet. No official answer known.
 
 ### Which factor do the windows of the house get while the walls of the space are open?
 
@@ -1389,7 +1422,7 @@ Status: No official answer known.
 [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators` · The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
 
 - `this-sheet` **(chosen)**: No. This sheet adds a maximum and a night to it.
-- `sheet-4-5`: Yes, strictly, as the note says: the limit of Eq. 58, without maximum or night. That equation also takes the setpoint of the hour, θiifr(h), which is not an input here. In hours with the normal setpoint it is the same number.
+- `sheet-4-5`: Yes, strictly, as the note says: the limit of Eq. 58, without maximum or night. That equation also takes the setpoint of the hour, θiifr(h), which is not an input here. In hours with the normal setpoint it is the same number. To calculate it, take theta_op_inc_max_C1 of comfort-gaps.
 
 In 2012: Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).
 
@@ -2107,6 +2140,18 @@ Status: The formula as printed. No official answer known.
 In 2012: The sheet has no such table on pp. 373 to 378.
 
 Status: The formula as printed. No official answer known.
+
+### Which cooling setpoint does a group without a cooling system have?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
+
+- `as-in-the-scenario` **(chosen)**: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
+- `twenty-eight-in-homes`: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
+- `none`: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
+
+In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
+
+Status: Read from Eq. 30 and p. 1402. No official answer known.
 
 ### What is the factor when it is exactly as warm outdoors as indoors?
 
@@ -3598,6 +3643,18 @@ Status: Settled by p. 1355.
 In 2012: The sheet has no such floor on pp. 373 to 378.
 
 Status: The formula as printed.
+
+### Which operative temperature is θop,moy(0;0)?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `which-temperature` · Table 7, p. 72, and pp. 75 and 79, with Table 52, p. 311, and §5.21.3.14, p. 319
+
+- `mean-of-this-hour` **(chosen)**: The mean over this hour, without power in this hour. The hour starts from the real state of the group, which earlier hours may have heated or cooled.
+- `end-of-this-hour`: That at the end of the same run. To calculate it, pass theta_op_end.
+- `whole-year-without-systems`: The mean over this hour in a second simulation, in which nothing heats or cools the group from the start of the year. To calculate it, pass the temperature of that simulation.
+
+In 2012: Pages 71 and 74 have the same symbol and words.
+
+Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
 
 ### Which area does Eq. 317 multiply?
 
