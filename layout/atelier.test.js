@@ -26,7 +26,7 @@ beforeAll(async () => {
 afterAll(() => browser?.close())
 
 /** Opens the page as a first visit and hands over what went wrong in it. */
-async function visit([width, height], language = 'fr', reducedMotion = 'reduce') {
+async function visit([width, height], language = 'fr', reducedMotion = 'reduce', link = '') {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion }),
     page = await context.newPage(),
     errors = []
@@ -35,7 +35,7 @@ async function visit([width, height], language = 'fr', reducedMotion = 'reduce')
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text())
   })
-  await page.goto(address)
+  await page.goto(address + link)
   await calculated(page)
   if (language === 'en') await page.getByRole('button', { name: 'EN', exact: true }).click()
   return { page, errors, close: () => context.close() }
@@ -73,6 +73,21 @@ async function sound(page, where) {
   expect(text, where).not.toMatch(/\b(undefined|NaN|null|nullnull|\[object)\b/)
   expect(text, where).not.toMatch(/n’a pas pu s’afficher|could not be drawn/)
   expect(across, where + ': wider than the screen').toBeLessThanOrEqual(room)
+}
+
+/** The part of the link that holds the study, copied as a visitor does. */
+async function copiedLink(page) {
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: text => void (window.copied = text) }
+    })
+  )
+  await command(page, 'Enregistrer')
+  await command(page, 'Copier le lien')
+  await page.locator('.kept').waitFor()
+  await page.locator('dialog .close').click()
+  return (await page.evaluate(() => window.copied)).replace(/^[^#]*/, '')
 }
 
 describe('The page draws everything', () => {
@@ -627,24 +642,11 @@ describe('A reload', () => {
   })
   it('prefers what the tab held to its link, and another link adds a house', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    const link = async () => {
-      await page.evaluate(() =>
-        Object.defineProperty(navigator, 'clipboard', {
-          configurable: true,
-          value: { writeText: text => void (window.copied = text) }
-        })
-      )
-      await command(page, 'Enregistrer')
-      await command(page, 'Copier le lien')
-      await page.locator('.kept').waitFor()
-      await page.locator('dialog .close').click()
-      return (await page.evaluate(() => window.copied)).replace(/^[^#]*/, '')
-    }
     await choose(page, 'wall', 0)
-    const first = await link()
+    const first = await copiedLink(page)
     await page.locator('button.back').click()
     await choose(page, 'roof', 0)
-    const second = await link()
+    const second = await copiedLink(page)
     await page.goto('about:blank')
     await page.evaluate(() => 0)
     await page.goto(address + first)
@@ -1128,36 +1130,108 @@ describe('The year chooses the time', () => {
     await page.mouse.up()
   }
   const grip = async (page, edge) => {
-    const { x, y, width, height } = await page.locator(`.frame:visible .grip[data-edge="${edge}"]`).boundingBox()
+    const { x, y, width, height } = await page.locator(`.grip[data-edge="${edge}"]`).boundingBox()
     return [x + width / 2, y + height / 2]
   }
+  /** Drags an edge by as many pixels as there are to the start of a day: the other edge stays. */
+  const pull = async (page, edge, from, to) => {
+    const [x, y] = await grip(page, edge),
+      { width } = await page.locator('#year-band').boundingBox()
+    await drag(page, [x, y], [x + ((to - from) * width) / 365, y])
+  }
 
-  it('by mouse: a click, the edges of the frame, and the frame itself', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit(widths[2])
-    await becomes(page, 'L’année entière')
+  it('by mouse: an edge goes to the day where it is let go', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2]),
+      button = name => page.getByRole('button', { name, exact: true }).getAttribute('aria-pressed')
+    expect(await shown(page)).toBe('L’année entière')
     // A press on an edge is not yet a move.
     await page.mouse.click(...(await grip(page, 'end')))
-    await becomes(page, 'L’année entière')
-    // Days passed over in the whole year become a month, then its edge is drawn out to a season and in to three days.
-    await drag(page, await spot(page, 182), await spot(page, 211))
-    await becomes(page, 'Juillet')
-    await drag(page, await grip(page, 'end'), await spot(page, 300))
-    await becomes(page, 'L’été, de juin à septembre')
-    await drag(page, await grip(page, 'end'), await spot(page, 156))
-    await becomes(page, /^Du \d+ .*juin/)
-    // The frame follows the pointer at the width it has.
-    await drag(page, await spot(page, 160), await spot(page, 45.5))
-    await becomes(page, /^Du \d+ .*février/)
-    // A click in what is shown looks closer; the months choose a month, and the same one again the year.
+    expect(await shown(page)).toBe('L’année entière')
+    // The days passed over in the whole year are chosen, and no button is that of twelve days.
+    await drag(page, await spot(page, 92.5), await spot(page, 103.5))
+    await becomes(page, 'Du 3 au 14 avril')
+    for (const name of zooms.fr) expect(await button(name), name).toBe('false')
+    await pull(page, 'end', 104, 154)
+    await becomes(page, 'Du 3 avril au 3 juin')
+    await pull(page, 'start', 92, 71)
+    await becomes(page, 'Du 13 mars au 3 juin')
+    // Figures and words are those of these days.
+    expect(await page.locator('.stageHead p').innerText()).toMatch(/^Du 13 mars au 3 juin d’une année type/)
+    expect(await page.locator('#numbers').innerText()).toMatch(/Du 13 mars au 3 juin, la maison fait/)
+    expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
+    // The frame moves with its length: 83 days.
+    await drag(page, await spot(page, 100), await spot(page, 130))
+    await becomes(page, 'Du 12 avril au 3 juillet')
+    // Down to a few days: their hours, once let go. The least is one day.
+    await pull(page, 'end', 184, 106)
+    await becomes(page, 'Du 12 au 16 avril')
+    expect(await page.locator('#image .lanes').count()).toBe(1)
+    expect(await page.locator('.adds').innerText()).toMatch(/^Ces cinq jours ajoutent/)
+    await pull(page, 'end', 106, 40)
+    await becomes(page, 'Le 12 avril')
+    expect(await page.locator('.adds').innerText()).toMatch(/^Cette journée ajoute/)
+    // A month that is met is that month.
     await page.locator('.months button').nth(0).click()
     await becomes(page, 'Janvier')
-    await page.mouse.click(...(await spot(page, 10.5, 0.52)))
-    await becomes(page, 'Du 10 au 12 janvier')
+    await pull(page, 'end', 31, 59.4)
+    await becomes(page, 'Du 1er janvier au 28 février')
+    await pull(page, 'start', 0, 31)
+    await becomes(page, 'Février')
+    expect(await button('Un mois')).toBe('true')
+    await page.mouse.click(...(await spot(page, 40.5, 0.52)))
+    await becomes(page, 'Du 9 au 11 février')
     await page.locator('.months button').nth(3).click()
     await page.locator('.months button').nth(3).click()
     await becomes(page, 'L’année entière')
     expect(errors).toEqual([])
     await close()
+  })
+  it('keeps one picture while an edge is dragged, and the year in its place', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[3])
+    await page.locator('.months button').nth(3).click()
+    await becomes(page, 'Avril')
+    const [x, y] = await grip(page, 'end'),
+      { width } = await page.locator('#year-band').boundingBox(),
+      place = await top(page, '.canvas')
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (const [last, words] of [
+      [110, 'Du 1er au 20 avril'],
+      [94, 'Du 1er au 4 avril'],
+      [100, 'Du 1er au 10 avril'],
+      [95, 'Du 1er au 5 avril']
+    ]) {
+      await page.mouse.move(x + ((last - 120) * width) / 365, y)
+      await becomes(page, words)
+      expect(await page.locator('#image .lanes').count(), words).toBe(0)
+      expect(Math.abs((await top(page, '.canvas')) - place), words).toBeLessThanOrEqual(2)
+    }
+    await page.mouse.up()
+    await page.locator('#image .lanes').waitFor()
+    expect(await shown(page)).toBe('Du 1er au 5 avril')
+    expect(Math.abs((await top(page, '.canvas')) - place)).toBeLessThanOrEqual(2)
+    await close()
+  })
+  it('goes over the end of the year, and a link brings the days back', { timeout: 90000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.getByRole('button', { name: 'Une saison', exact: true }).click()
+    await pull(page, 'start', 273, 318)
+    await becomes(page, 'Du 15 novembre au 30 avril')
+    await pull(page, 'end', 120, 17)
+    await becomes(page, 'Du 15 novembre au 17 janvier')
+    const need = await page.locator('.stageHead p').innerText()
+    for (const figure of ['dh', 'cep']) {
+      await page.locator('#tab-' + figure).click()
+      expect(await shown(page)).toBe('Du 15 novembre au 17 janvier')
+      await sound(page, figure)
+    }
+    await page.locator('#tab-bbio').click()
+    const link = await copiedLink(page)
+    await close()
+    const { page: again, close: end } = await visit(widths[2], 'fr', 'reduce', link)
+    await becomes(again, 'Du 15 novembre au 17 janvier')
+    expect(await again.locator('.stageHead p').innerText()).toBe(need)
+    await end()
   })
   it('by keyboard alone, and says what is shown', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2]),
@@ -1178,6 +1252,25 @@ describe('The year chooses the time', () => {
       // The year is drawn again, and still has the keyboard.
       expect(await page.evaluate(() => document.activeElement.id), key).toBe('year-band')
     }
+    // Each edge is a slider of its own: a day, or a week with Shift.
+    for (const [edge, keys, date, words] of [
+      [
+        'start',
+        ['Shift+ArrowRight', 'Shift+ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft'],
+        '16 janvier',
+        'Du 16 janvier au 31 décembre'
+      ],
+      ['end', ['Shift+ArrowLeft', 'ArrowLeft'], '23 décembre', 'Du 16 janvier au 23 décembre']
+    ]) {
+      const slider = page.getByRole('slider', {
+        name: edge === 'start' ? 'Premier jour montré' : 'Dernier jour montré'
+      })
+      await slider.focus()
+      for (const key of keys) await page.keyboard.press(key)
+      expect(await slider.getAttribute('aria-valuetext')).toBe(date)
+      expect(await page.evaluate(() => document.activeElement.dataset.edge)).toBe(edge)
+      expect(await shown(page)).toBe(words)
+    }
     await close()
   })
   it('by touch, without taking the scroll of the page', { timeout: 60000 }, async () => {
@@ -1193,19 +1286,28 @@ describe('The year chooses the time', () => {
     await page.touchscreen.tap(...(await spot(page, 220)))
     await becomes(page, /^Du \d+ .*août/)
     expect(await page.locator('.canvas').evaluate(node => getComputedStyle(node).touchAction)).toBe('pan-y')
-    // Touch events of the browser itself: the finger keeps the frame while the page is drawn again under it.
+    // Touch events of the browser itself: the finger keeps what it holds while the page is drawn again under it.
     const client = await context.newCDPSession(page),
-      [x, y] = await spot(page, 220),
-      [end] = await spot(page, 20),
-      touch = (type, at) =>
+      { width } = await page.locator('#year-band').boundingBox()
+    const swipe = async ([x, y], end) => {
+      const touch = (type, at) =>
         client.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] })
-    await touch('touchStart', x)
-    for (const share of [0.25, 0.5, 0.75, 1]) {
-      await touch('touchMove', x + (end - x) * share)
-      await page.waitForTimeout(40)
+      await touch('touchStart', x)
+      for (const share of [0.25, 0.5, 0.75, 1]) {
+        await touch('touchMove', x + (end - x) * share)
+        await page.waitForTimeout(40)
+      }
+      await touch('touchEnd')
     }
-    await touch('touchEnd')
+    const middle = await spot(page, 220)
+    await swipe(middle, (await spot(page, 20))[0])
     await becomes(page, /janvier/)
+    // An edge, from the end of July to the 10th of September.
+    await page.getByRole('button', { name: 'Un mois', exact: true }).click()
+    while ((await shown(page)) !== 'Juillet') await page.locator('.stepper button').last().click()
+    const end = await grip(page, 'end')
+    await swipe(end, end[0] + ((253 - 212) * width) / 365)
+    await becomes(page, 'Du 1er juillet au 10 septembre')
     await context.close()
   })
   it('and nothing else does', { timeout: 60000 }, async () => {

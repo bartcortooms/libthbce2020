@@ -1,16 +1,33 @@
-// The year under the picture, and the one control for time. A frame lies on what is shown: its width is how much of the
-// year that is, and it moves. The buttons over it name the widths, so that nobody has to find a gesture.
+// The year under the picture, and the one control for time. A frame lies on what is shown. It moves, and each of its edges
+// goes to the day where it is let go. The buttons over it give the usual lengths, so that nobody has to find a gesture.
 import { h, fill, tooltip } from './dom.ts'
-import { L, monthNames, monthStart, months, n, signed, stamp } from './i18n.ts'
+import { L, dayLabel, monthNames, monthStart, months, n, signed, stamp } from './i18n.ts'
 import { byMonth, most, paint, reading } from './band.ts'
 import { palette } from './color.ts'
 import { slim } from './screen.ts'
-import { covers, daysShown, movedTo, peakIn, shifted, timeWords, toDays, toNext, toWidth, widthOf } from './time.ts'
-import { around, legal, rowOf } from './tools.ts'
+import {
+  covers,
+  daysShown,
+  edgeAt,
+  isDrawn,
+  movedBy,
+  movedTo,
+  peakIn,
+  rangeOf,
+  shifted,
+  showDays,
+  stepOf,
+  timeWords,
+  toNext,
+  toWidth,
+  widthOf,
+  withEdge
+} from './time.ts'
+import { around, holds, legal, lengthOf, rowOf } from './tools.ts'
 import type { Key, Reading } from './band.ts'
 import type { Child } from './dom.ts'
-import type { Moment, Width } from './time.ts'
-import type { Figure, Run } from './types.ts'
+import type { Edge, Moment, Width } from './time.ts'
+import type { Figure, Range, Run } from './types.ts'
 
 const legend = (entries: Key[]) =>
   h(
@@ -32,23 +49,35 @@ const names = (): [Width, string, string][] => [
   ['days', L('Trois jours', 'Three days'), L('3 jours', '3 days')],
   ['hour', L('Une heure', 'One hour'), L('1 heure', '1 hour')]
 ]
-const stepNames = (): Record<Exclude<Width, 'year'>, [back: string, on: string]> => ({
-  season: [L('L’autre saison', 'The other season'), L('L’autre saison', 'The other season')],
-  month: [L('Reculer d’un mois', 'Back one month'), L('Avancer d’un mois', 'Forward one month')],
-  days: [L('Reculer d’un jour', 'Back one day'), L('Avancer d’un jour', 'Forward one day')],
-  hour: [L('Reculer d’une heure', 'Back one hour'), L('Avancer d’une heure', 'Forward one hour')]
-})
+/** What the arrows beside the buttons do. */
+function stepNames(now: Moment): [back: string, on: string] {
+  const width = widthOf(now),
+    days = stepOf(now),
+    by = (name: string, english: string): [string, string] => [
+      L('Reculer ', 'Back ') + L(name, english),
+      L('Avancer ', 'Forward ') + L(name, english)
+    ]
+  if (width === 'year') return [L('Avant', 'Earlier'), L('Après', 'Later')]
+  if (width === 'season') return [L('L’autre saison', 'The other season'), L('L’autre saison', 'The other season')]
+  if (width === 'month') return by('d’un mois', 'one month')
+  if (width === 'hour') return by('d’une heure', 'one hour')
+  return days === 1 ? by('d’un jour', 'one day') : by(`de ${days} jours`, `${days} days`)
+}
 
-/** A pointer on the year. `days` gives the days asked for, from those the pointer went from and to. */
+/** A pointer on the year. */
 interface Drag {
   pointer: number
   x: number
+  /** Where it went down, in days from the start of the year. */
   from: number
   moved: boolean
   coarse: boolean
-  /** It started on an edge of the frame: without a move it asks for nothing. */
-  edge: boolean
-  days?: (from: number, to: number) => [from: number, to: number]
+  /** The edge it holds, and what was shown when it took hold. */
+  edge: Edge | undefined
+  start: Moment
+  /** The totals are shown until it lets go: a few days do not turn into their hours and back under the pointer. */
+  totals: boolean
+  days?: Range
 }
 
 export interface StripView {
@@ -90,11 +119,14 @@ function build() {
   const canvas = h('canvas#year-band', { role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 8759 }),
     clock = h('div.clock', { 'aria-hidden': 'true' }),
     shades = [0, 1, 2].map(() => h('i.shade')),
-    frames = [0, 1].map(() => h('i.frame', h('i.grip', { 'data-edge': 'start' }), h('i.grip', { 'data-edge': 'end' }))),
+    frames = [0, 1].map(() => h('i.frame')),
+    grips = (['start', 'end'] as const).map(edge =>
+      h('i.grip', { role: 'slider', tabindex: 0, 'data-edge': edge, 'aria-valuemin': 1, 'aria-valuemax': 365 })
+    ),
     dot = h('i.spot'),
     veil = h('i.veil', { hidden: true }),
     sweep = h('i.sweep', { hidden: true }),
-    track = h('div.canvas', canvas, ...shades, veil, sweep, ...frames, dot),
+    track = h('div.canvas', canvas, ...shades, veil, sweep, ...frames, dot, ...grips),
     list = h('div.months'),
     head = h('div.timeHead'),
     foot = h('div.stripFoot'),
@@ -106,55 +138,68 @@ function build() {
     const box = canvas.getBoundingClientRect()
     return (365 * (event.clientX - box.left)) / box.width
   }
-  const held = (value: number, count: number) => Math.max(0, Math.min(count - 1, Math.floor(value)))
+  const heldIn = (value: number, count: number) => Math.max(0, Math.min(count - 1, Math.floor(value)))
   /** The hour under the pointer. A finger is too large for one: it keeps the hour of the day, or finds the peak. */
   function at(event: MouseEvent, coarse: boolean) {
-    const day = held(across(event), 365),
+    const day = heldIn(across(event), 365),
       { near, hour } = view.now
     if (coarse) return near ? rowOf(day, legal(hour!)[1]) : peakIn(view.run, view.fig, other => other === day)
     const box = canvas.getBoundingClientRect()
-    return rowOf(day, held((24 * (event.clientY - box.top)) / box.height, 24))
+    return rowOf(day, heldIn((24 * (event.clientY - box.top)) / box.height, 24))
   }
   const same = (move: Partial<Moment>) =>
-    (Object.keys(move) as (keyof Moment)[]).every(key => move[key] === view.now[key])
+    (Object.keys(move) as (keyof Moment)[]).every(key => JSON.stringify(move[key]) === JSON.stringify(view.now[key]))
   /** Several moves of one frame are drawn once. */
   function move(next: Partial<Moment>) {
     cancelAnimationFrame(late!)
     if (!same(next)) late = requestAnimationFrame(() => view.onMove(next))
   }
-  /** A click goes to those days, or moves the frame there when it lies elsewhere. */
+  /** A click looks closer at what is shown, or moves the frame there when it lies elsewhere. */
   const goal = (event: MouseEvent, coarse: boolean): Partial<Moment> => {
     const hour = at(event, coarse),
-      { now } = view
-    if (now.near) return { hour }
-    return covers(now, legal(hour)[0]) ? { near: 1, hour } : movedTo(hour, now)
+      { now, run, fig } = view,
+      inside = covers(now, legal(hour)[0])
+    if (now.near && (inside || !isDrawn(now))) return { hour }
+    return inside ? { near: 1, hour } : movedTo(hour, now, run, fig)
+  }
+  /** What a drag asks for where the pointer is now. */
+  function pulled(event: PointerEvent, held: Drag): Partial<Moment> {
+    const { run, fig, now } = view,
+      { start, edge, from } = held,
+      to = across(event)
+    if (edge || widthOf(start) === 'year') {
+      const shown = rangeOf(start),
+        // An edge keeps the distance it had from the pointer. In the whole year the days passed over are chosen.
+        days = edge
+          ? withEdge(edge, edgeAt((edge === 'start' ? shown.first : shown.last + 1) + to - from), shown)
+          : { first: heldIn(Math.min(from, to), 365), last: heldIn(Math.max(from, to), 365) }
+      held.days = days
+      held.totals ||= lengthOf(days) > 7
+      return showDays(days, now, run, fig, held.totals)
+    }
+    if (start.near === 2) return { hour: at(event, held.coarse) }
+    if (!holds(rangeOf(start), heldIn(from, 365))) return movedTo(at(event, held.coarse), now, run, fig)
+    return movedBy(Math.round(to - from), start, run, fig, held.totals)
   }
 
-  /** What a drag that starts here asks for: an edge of the frame moved, or days passed over in the whole year. */
-  function asked(event: PointerEvent): Drag['days'] {
-    const grip = (event.target as HTMLElement).closest<HTMLElement>('.grip')
-    if (!grip) return widthOf(view.now) === 'year' ? (from, to) => [Math.min(from, to), Math.max(from, to)] : undefined
-    const [first, end] = daysShown(view.now)[frames.indexOf(grip.parentElement!)]
-    return grip.dataset.edge === 'start'
-      ? (from, to) => [first + to - from, end]
-      : (from, to) => [first, end + to - from]
-  }
+  const gripOf = (event: Event) => (event.target as HTMLElement).closest<HTMLElement>('.grip')
   // Otherwise the browser selects text along the way, and the next drag carries that text off instead of the frame.
   track.addEventListener('mousedown', event => {
     event.preventDefault()
-    canvas.focus({ preventScroll: true })
+    ;(gripOf(event) ?? canvas).focus({ preventScroll: true })
   })
   track.addEventListener('pointerdown', event => {
     if (drag || event.button !== 0 || !event.isPrimary) return
-    const days = asked(event)
+    const { near, period, hour } = view.now
     drag = {
       pointer: event.pointerId,
       x: event.clientX,
       from: across(event),
       moved: false,
-      edge: Boolean((event.target as HTMLElement).closest('.grip')),
       coarse: event.pointerType === 'touch' || track.offsetHeight < 60,
-      ...(days ? { days } : {})
+      edge: gripOf(event)?.dataset.edge as Edge | undefined,
+      start: { near, period, hour },
+      totals: !near
     }
     track.setPointerCapture(event.pointerId)
     tooltip(event)
@@ -163,16 +208,25 @@ function build() {
     if (!drag) return event.pointerType === 'touch' ? undefined : say(event)
     if (drag.pointer !== event.pointerId || (!drag.moved && Math.abs(event.clientX - drag.x) < 5)) return
     drag.moved = true
-    const { now, run, fig } = view
-    if (drag.days) return move(toDays(...drag.days(drag.from, across(event)), now, run, fig))
-    // The frame follows, at the width it has.
-    move(movedTo(at(event, drag.coarse), now))
+    move(pulled(event, drag))
   })
   const stop = (event: PointerEvent) => {
     if (drag?.pointer !== event.pointerId) return
-    const { moved, coarse, edge } = drag
+    const { moved, coarse, edge, days } = drag,
+      { now, run, fig } = view
+    // Once let go, a few days show their hours.
+    drag.totals = false
+    const last = !moved
+      ? edge || event.type !== 'pointerup'
+        ? {}
+        : goal(event, coarse)
+      : event.type === 'pointerup'
+        ? pulled(event, drag)
+        : days
+          ? showDays(days, now, run, fig)
+          : {}
     drag = undefined
-    if (event.type === 'pointerup' && !moved && !edge) move(goal(event, coarse))
+    if (!moved || Object.keys(last).length) move(last)
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) track.addEventListener(type, stop)
   function say(event: MouseEvent) {
@@ -188,12 +242,33 @@ function build() {
     )
   }
   track.addEventListener('pointerleave', event => tooltip(event))
+  for (const grip of grips)
+    grip.addEventListener('keydown', event => {
+      const { now, run, fig } = view,
+        edge = grip.dataset.edge as Edge,
+        shown = rangeOf(now),
+        place = edge === 'start' ? shown.first : shown.last + 1,
+        by = event.shiftKey ? 7 : 1
+      const to = {
+        ArrowLeft: place - by,
+        ArrowDown: place - by,
+        ArrowRight: place + by,
+        ArrowUp: place + by,
+        // As far as the other edge or the end of the year.
+        Home: -365,
+        End: 730
+      }[event.key]
+      if (to === undefined) return
+      event.preventDefault()
+      const days = withEdge(edge, to, shown)
+      if (lengthOf(days) !== lengthOf(shown)) view.onMove(showDays(days, now, run, fig))
+    })
   canvas.addEventListener('keydown', event => {
     const { now, run, fig } = view,
       hours = (by: number) => (now.near ? { hour: around(now.hour! + by) } : undefined)
     const next = {
-      ArrowLeft: () => hours(-24) ?? shifted(-1, now),
-      ArrowRight: () => hours(24) ?? shifted(1, now),
+      ArrowLeft: () => (now.near ? movedBy(-1, now, run, fig) : shifted(-1, now, run, fig)),
+      ArrowRight: () => (now.near ? movedBy(1, now, run, fig) : shifted(1, now, run, fig)),
       ArrowUp: () => hours(-1) ?? toNext(-1, now, run, fig),
       ArrowDown: () => hours(1) ?? toNext(1, now, run, fig),
       PageUp: () => toNext(-1, now, run, fig),
@@ -272,7 +347,21 @@ function build() {
       shade.style.left = left(from)
       shade.style.width = left(to - from)
     })
-    node.dataset.width = width
+    const shown = rangeOf(now),
+      short = lengthOf(shown) <= 7
+    node.dataset.width = width ?? 'days-chosen'
+    // The edges of a few days stand beside them, so that the days stay free to be taken hold of.
+    track.classList.toggle('short', short)
+    grips.forEach((grip, i) => {
+      const day = i ? shown.last : shown.first
+      grip.style.left = left(i ? day + 1 : day)
+      grip.setAttribute(
+        'aria-label',
+        i ? L('Dernier jour montré', 'Last day shown') : L('Premier jour montré', 'First day shown')
+      )
+      grip.setAttribute('aria-valuenow', String(day + 1))
+      grip.setAttribute('aria-valuetext', dayLabel(day))
+    })
     dot.hidden = !near
     if (near) {
       const [day, o] = legal(hour!)
@@ -286,7 +375,7 @@ function build() {
         'The time shown on the year. Arrows move it. Page down looks closer, page up wider. Home is the whole year.'
       )
     )
-    canvas.setAttribute('aria-valuenow', near ? hour! : 24 * pieces.at(-1)![0])
+    canvas.setAttribute('aria-valuenow', near ? hour! : 24 * shown.first)
     canvas.setAttribute('aria-valuetext', timeWords(now) + (near ? ', ' + stamp(hour!) + ', ' + words(hour!) : ''))
     clock.replaceChildren(
       ...[0, 6, 12, 18].map(o => h('span', { style: { top: (100 * o) / 24 + '%' } }, o + L(' h', ':00')))
@@ -299,19 +388,15 @@ function build() {
           type: 'button',
           'data-key': 'step' + way,
           disabled: width === 'year',
-          'aria-label':
-            width === 'year'
-              ? way > 0
-                ? L('Après', 'Later')
-                : L('Avant', 'Earlier')
-              : stepNames()[width][way > 0 ? 1 : 0],
-          onclick: () => onMove(shifted(way, view.now))
+          'aria-label': stepNames(now)[way > 0 ? 1 : 0],
+          onclick: () => onMove(shifted(way, view.now, view.run, view.fig))
         },
         way > 0 ? '›' : '‹'
       )
     fill(
       head,
-      h('h2', { 'aria-live': 'polite' }, timeWords(now)),
+      // The year says the time itself while it has the keyboard.
+      h('h2', { 'aria-live': track.contains(document.activeElement) ? 'off' : 'polite' }, timeWords(now)),
       // On a phone they would take a row of the picture: they stand under the year.
       small ? null : h('div.peaks', peaks),
       h(
@@ -353,10 +438,7 @@ function build() {
         legend(key),
         h(
           'span.how',
-          L(
-            'Choisissez un moment sur l’année, ou tirez les bords du cadre.',
-            'Pick a time on the year, or drag the edges of the frame.'
-          )
+          L('Tirez les bords du cadre jusqu’aux jours voulus.', 'Drag the edges of the frame to the days you want.')
         )
       ),
       small ? h('div.peaks', peaks) : null,

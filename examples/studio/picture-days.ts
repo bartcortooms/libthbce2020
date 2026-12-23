@@ -1,46 +1,50 @@
-// A figure seen as three days, hour by hour.
+// A figure seen hour by hour, over three days or as many as were chosen up to a week.
 import { h } from './dom.ts'
-import { dayLabel, L, n } from './i18n.ts'
+import { L, n, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { annual } from './energy.ts'
 import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { head, outOfSeason, typicalYear } from './picture-words.ts'
-import { around, sum, windowOf } from './tools.ts'
+import { daysCount, daysDrawn, daysWords } from './time.ts'
+import { around, lengthOf, rowsIn, sum } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
 
 export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
   // Only the curves of the figure on screen are read, and `available` has seen them.
   const { hour } = state as { hour: number },
-    [first, from] = windowOf(hour),
+    days = daysDrawn(state),
+    many = lengthOf(days),
+    { from, to } = rowsIn(days),
+    count = to - from,
     s = run.curves as Required<Curves>,
     b = before?.curves as Required<Curves> | undefined,
-    range = L(`Du ${dayLabel(first)} au ${dayLabel(first + 2)}`, `${dayLabel(first)} to ${dayLabel(first + 2)}`)
+    range = daysWords(days)
   const chart = (lanes: Lane[]) =>
     lanesChart({
       W,
       from,
-      count: 72,
+      count,
       hour,
       narrow,
       lanes,
       off: s.summer && state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ near: 2, hour: at })
     })
-  const span = (series: Series, size = 1000) => sum(series, from, Math.min(8760, from + 72)) / size
+  const span = (series: Series, size = 1000) => sum(series, from, to) / size
   if (state.fig === 'bbio') {
     const { need } = s,
       hot = span(need.heating),
       cool = span(need.cooling),
-      hours = Array.from({ length: 72 }, (_, i) => around(from + i)).filter(r => tooHot(need, r)),
+      hours = Array.from({ length: count }, (_, i) => around(from + i)).filter(r => tooHot(need, r)),
       top = hours.reduce((max, r) => Math.max(max, need.alone[r]), 0)
     const title =
       hot < 0.05 && cool < 0.05
         ? hours.length
           ? L('Trop chaud, mais aucun froid compté', 'Too hot, but no cooling counted')
-          : L('Trois jours sans besoin', 'Three days without a need')
+          : upper(daysCount(many)) + L(' sans besoin', ' without a need')
         : hot >= cool
           ? L('Le chauffage comble ce qui manque', 'Heating fills what is missing')
           : L('Le froid retire ce qui est de trop', 'Cooling removes the excess')
@@ -76,8 +80,8 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
       head(
         L('La chaleur en trop, heure par heure', 'The excess heat, hour by hour'),
         L(
-          `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en trois jours${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
-          `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in three days${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
+          `${range}, année avec canicule. L’orange est ce que le DH additionne : **${n(add, 0)} °C·h** en ${daysCount(many)}${was !== undefined ? `, contre ${n(was, 0)} avant` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
+          `${range}, heatwave year. Orange is what DH adds up: **${n(add, 0)} °C·h** in ${daysCount(many)}${was !== undefined ? `, against ${n(was, 0)} before` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
         )
       ),
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))

@@ -4,15 +4,15 @@
 import { inspectDrawing } from '../../dist/index.js'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
-import { tally, over, pathNames, periods } from './budget.ts'
+import { monthsIn, tally, over, pathNames } from './budget.ts'
 import { drawHouse } from './house3d.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
-import { animate, ease, spread, text } from './tools.ts'
+import { animate, ease, isRange, lengthOf, spread, text } from './tools.ts'
 import type { NeedRun, Run } from './types.ts'
 import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
-import type { Path } from './budget.ts'
+import type { Part, Path } from './budget.ts'
 import type { Massing } from './model.ts'
 import type { Colour } from './color.ts'
 import type { Offered } from './options.ts'
@@ -60,9 +60,9 @@ const settings: Partial<Record<Path, Offered>> = {
   storage: 'inertia'
 }
 
-/** Signed kWh by path for a set of months. */
-export const balance = (run: NeedRun, months: number[]): Balance =>
-  Object.fromEntries(tally(run.report.heatBudget, months).map(({ id, value }) => [id, value]))
+/** Signed kWh by path over a part of the year. */
+export const balance = (run: NeedRun, part: Part): Balance =>
+  Object.fromEntries(tally(run.report.heatBudget, part).map(({ id, value }) => [id, value]))
 
 const plans = new WeakMap<Run, Plan | undefined>()
 /** Areas and budget lines behind each part of the drawing. Undefined when the declaration has no plan to draw. */
@@ -111,11 +111,11 @@ function readPlan(run: NeedRun): Plan | undefined {
   put('floor', lines('floor'), areas.floor)
   return { shape, parts }
 }
-const density = (plan: Plan | undefined, months: number[]): Record<string, number> =>
+const density = (plan: Plan | undefined, part: Part): Record<string, number> =>
   Object.fromEntries(
     Object.entries(plan?.parts ?? {}).map(([id, { list, area }]) => [
       id,
-      list.reduce((acc, line) => acc + over(line, months), 0) / area
+      list.reduce((acc, line) => acc + over(line, part), 0) / area
     ])
   )
 const partOf = (id: string): Path =>
@@ -228,7 +228,7 @@ export function flowPicture({
   svg.append(bands, top, labels)
   let run: NeedRun,
     plan: Plan | undefined,
-    months: number[] = [],
+    part: Part = [],
     before: Balance | undefined,
     beside: Balance | undefined,
     current: Balance = {},
@@ -240,7 +240,7 @@ export function flowPicture({
     densMax: number,
     drawing: ReturnType<typeof drawHouse> | undefined,
     growing = false
-  const open = () => !(months.length === 7 && months.join() === periods()[0][2].join())
+  const open = () => String(part) !== String(monthsIn('winter'))
   const pick = (part: Path) => {
     const key = settings[part]
     if (key && canPick(key)) onPick(key)
@@ -487,53 +487,52 @@ export function flowPicture({
     face: (next: number) => drawing?.face(next),
     hasPlan: () => Boolean(plan),
     /**
-     * Shows a house over some months. `reference` is the starting house, `others` share its scale, and `partner` are
-     * the months of the picture beside this one.
+     * Shows a house over a part of the year. `reference` is the starting house, `others` share its scale, and `partner`
+     * is the part in the picture beside this one.
      */
-    show(
-      next: NeedRun,
-      nextMonths: number[],
-      reference: NeedRun | undefined,
-      others: NeedRun[] = [],
-      partner?: number[]
-    ) {
-      const sameMonths = String(months) === String(nextMonths),
+    show(next: NeedRun, nextPart: Part, reference: NeedRun | undefined, others: NeedRun[] = [], partner?: Part) {
+      const samePart = JSON.stringify(part) === JSON.stringify(nextPart),
         oldPlan = plan && JSON.stringify(plan.shape),
         known = Boolean(run)
       run = next
-      months = nextMonths
+      part = nextPart
       plan = planOf(next)
       growing = false
       const houses = [next, ...others],
-        all = houses.map(item => balance(item, months)),
-        most = (spans: number[][]) =>
+        all = houses.map(item => balance(item, part)),
+        most = (spans: Part[]) =>
           Math.max(1e-6, ...houses.flatMap(item => spans.map(span => incoming(balance(item, span))))),
-        darkest = (spans: number[][]) =>
+        darkest = (spans: Part[]) =>
           Math.max(1e-6, ...houses.flatMap(item => spans.flatMap(span => Object.values(density(planOf(item), span)))))
-      // The two seasons share one scale, so they compare by eye. A month would be a thread on it: the months have a
-      // wider scale of their own, by a whole number that the picture gives.
-      const seasons = periods()
-          .filter(([id]) => id !== 'year')
-          .map(([, , list]) => list),
+      // The two seasons share one scale, so they compare by eye. A month would be a thread on it: the months, and days
+      // that are no more than a month, have a wider scale of their own, by a whole number that the picture gives. Days
+      // that hold more than a season have a thinner one.
+      const seasons = [monthsIn('winter'), monthsIn('summer')],
         singles = Array.from({ length: 12 }, (_, month) => [month]),
-        alone = months.length === 1,
+        here = Math.max(...all.map(incoming)),
         total = most(seasons),
-        wider = alone ? Math.max(1, Math.floor(total / most(singles))) : 1
+        ofMonth = most(singles),
+        short = isRange(part) ? lengthOf(part) <= 31 && here <= ofMonth * 1.0001 : part.length === 1,
+        wider = short
+          ? Math.max(1, Math.floor(total / ofMonth))
+          : here > total * 1.0001
+            ? 1 / Math.ceil(here / total)
+            : 1
       scale = {
-        least: 0.004 * Math.max(...all.map(incoming)),
+        least: 0.004 * here,
         sum: Math.max(1e-6, incoming(all[0])),
         k: (full / total) * wider,
         wider
       }
-      dens = density(plan, months)
-      densMax = darkest(alone ? singles : seasons)
-      before = reference ? balance(reference, months) : undefined
+      dens = density(plan, part)
+      densMax = Math.max(darkest(short ? singles : seasons), darkest([part]))
+      before = reference ? balance(reference, part) : undefined
       beside = partner && balance(next, partner)
       target = all[0]
       if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
       else drawing?.repaint()
       stop?.()
-      if (!Object.keys(current).length || !sameMonths) {
+      if (!Object.keys(current).length || !samePart) {
         current = target
         paint(current)
         return
@@ -548,7 +547,8 @@ export function flowPicture({
     grow(month: number, share: number) {
       stop?.()
       growing = true
-      const done = balance(
+      const months = isRange(part) ? [] : part,
+        done = balance(
           run,
           months.filter(item => item < month)
         ),
@@ -558,7 +558,7 @@ export function flowPicture({
     },
     /** What the colours of the house mean: the darkest value, absent when no part can be coloured. */
     top: () => (Object.keys(dens ?? {}).length ? densMax : undefined),
-    /** How many times wider than those of a season the bands are drawn. */
+    /** How many times wider than those of a season the bands are drawn, below 1 when they are thinner. */
     wider: () => scale.wider
   }
 }

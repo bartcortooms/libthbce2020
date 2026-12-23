@@ -67,7 +67,9 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     roomOf = (lane: Lane) => (narrow || (apart(lane) && named(lane).length) ? 34 : 21),
     titleRoom = roomOf(lanes[0])
   const H = lanes.reduce((acc, lane) => acc + lane.height + roomOf(lane) + gap, 0) + 18
-  const band = (W - left - right) / count,
+  // The day on which the clocks go back has 25 hours.
+  const several = count > 25,
+    band = (W - left - right) / count,
     x = (i: number) => left + band * (i + 0.5),
     rows = Array.from({ length: count }, (_, i) => around(from + i))
   const all = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])]
@@ -81,7 +83,8 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     role: 'img',
     'aria-label':
       dayLabel(legal(from)[0]) +
-      (count > 24 ? L(' et les deux jours suivants. ', ' and the next two days. ') : '. ') +
+      (several ? L(' au ', ' to ') + dayLabel(legal(around(from + count - 1))[0]) : '') +
+      '. ' +
       lanes
         .map(
           lane =>
@@ -205,11 +208,18 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     const [day, clock] = legal(r)
     if (clock === 0 || i === 0)
       svg.append(s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: titleRoom - 4, y2: foot - 8 }))
-    if (count > 24 && clock === (narrow ? 12 : 13))
-      svg.append(text(x(i), foot + 8, dayLabel(day) + (narrow ? '' : ', ' + clockOf(13)), 'axis dayName', 'middle'))
-    else if (
-      (count > 24 && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
-      (count === 24 && clock % (narrow ? 6 : 4) === 0)
+    if (several && clock === (narrow ? 12 : 13)) {
+      // More than three days leave no room on a phone: the date is a number, with its month at first and when it changes.
+      const date = dayLabel(day),
+        name = !narrow
+          ? date + (count > 100 ? '' : ', ' + clockOf(13))
+          : count > 100 && i > 24 && !/^1(er)? /.test(date)
+            ? date.split(' ')[0]
+            : date
+      svg.append(text(x(i), foot + 8, name, 'axis dayName', 'middle'))
+    } else if (
+      (several && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
+      (!several && clock % (narrow ? 6 : 4) === 0)
     )
       svg.append(text(x(i), foot + 8, clockOf(clock), 'axis', 'middle'))
   })
@@ -248,7 +258,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
           lanes.map(lane => (lane.note?.(r) ? h('div', h('b', lane.note(r))) : null)),
           h(
             'div.muted',
-            count > 24
+            several
               ? L('Cliquez pour ouvrir cette heure', 'Click to open this hour')
               : L('Cliquez pour choisir cette heure', 'Click to choose this hour')
           )
@@ -373,12 +383,17 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
       s('line.grid', { x1: left, x2: W - right, y1: y(mark), y2: y(mark) }),
       text(left - 6, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
+  // A few weeks can hold no first of a month: they are dated through.
+  const step = Math.ceil(count / (narrow ? 4 : 8)),
+    dated = days && count <= 45
+  if (dated)
+    for (let i = 0; i < count; i += step) svg.append(text(x(i) - band / 2 + 5, low + 16, dayLabel(shown[i]), 'axis'))
   months().forEach((name, m) => {
     const i = shown.indexOf(monthStart(m) / 24)
     if (i >= 0)
       svg.append(
         s('line.day', { x1: x(i) - band / 2, x2: x(i) - band / 2, y1: top - 4, y2: low }),
-        count - i > 12 ? text(x(i) - band / 2 + 5, low + 16, name, 'axis') : ''
+        count - i > 12 && !dated ? text(x(i) - band / 2 + 5, low + 16, name, 'axis') : ''
       )
   })
   // The excess is filled at the hour of the day that counts most. The lines are daily maxima, empty hours included.

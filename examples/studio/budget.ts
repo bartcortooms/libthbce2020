@@ -1,7 +1,8 @@
 // Reading the Th-B heat budget: signed lines grouped into the paths a designer recognises.
 import { L } from './i18n.ts'
 import type { HeatBudget, HeatBudgetLine } from '../../dist/index.js'
-import type { Period } from './types.ts'
+import { daysIn, isRange } from './tools.ts'
+import type { Period, Range } from './types.ts'
 
 /** The ways heat comes in and leaves. */
 export type Path =
@@ -71,20 +72,26 @@ export const periods = (): [id: 'winter' | 'summer' | 'year', name: string, mont
   ['year', L('Année', 'Year'), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]
 ]
 
-/** The months of a part of the year, from 0. */
-export const monthsIn = (period: Period) =>
+/** Some months from 0, or some days. */
+export type Part = number[] | Range
+/** The months of a part of the year that has a name. */
+export const monthsIn = (period: Exclude<Period, Range>) =>
   typeof period === 'number' ? [period] : periods().find(([id]) => id === period)![2]
+
+export const partOf = (period: Period): Part => (isRange(period) ? period : monthsIn(period))
 
 // The inward re-emission of glazing is recorded as a negative loss. It is solar heat, so it is read with the sun.
 const weight = (line: HeatBudgetLine) => (line.component === 'glazing-reemission-credit' ? -1 : 1)
-export const over = (line: HeatBudgetLine, months: number[]) =>
-  weight(line) * months.reduce((sum, month) => sum + line.monthlyKWh[month]!, 0)
+export const over = (line: HeatBudgetLine, part: Part) => {
+  const [list, values] = isRange(part) ? [daysIn(part), line.dailyKWh!] : [part, line.monthlyKWh]
+  return weight(line) * list.reduce((sum, i) => sum + values[i]!, 0)
+}
 
-/** Signed kWh per path over a set of months, with the contributing lines. */
-export function tally(budget: HeatBudget, months: number[]) {
+/** Signed kWh per path over a part of the year, with the contributing lines. */
+export function tally(budget: HeatBudget, part: Part) {
   return paths.map(([id, sign, ...components]) => {
     const lines = budget.lines.filter(line => components.includes(line.component))
-    return { id, sign, lines, value: sign * lines.reduce((sum, line) => sum + over(line, months), 0) }
+    return { id, sign, lines, value: sign * lines.reduce((sum, line) => sum + over(line, part), 0) }
   })
 }
 

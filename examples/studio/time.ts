@@ -1,31 +1,71 @@
-// The time on screen: the year, a season, a month, three days or one hour. One control chooses it, the year under the
-// picture (strip.ts), and the three figures share it. Here is what it means and how it moves, without a drawing.
+// The time on screen: the year, a season, a month, three days, one hour or any days between two. One control chooses it,
+// the year under the picture (strip.ts), and the three figures share it. Here is what it means and how it moves, without
+// a drawing.
 import { L, dayLabel, monthNames, stamp, upper } from './i18n.ts'
 import { monthsIn } from './budget.ts'
 import { jumps } from './jumps.ts'
-import { around, daysOf, legal, monthOfDay, windowOf } from './tools.ts'
-import type { Figure, Period, Run, Tab, View } from './types.ts'
+import { around, daysOf, holds, isRange, legal, lengthOf, monthOfDay, windowOf } from './tools.ts'
+import type { Period, Range, Run, Tab, View } from './types.ts'
 
-/** How much of the year is on screen, from the widest to the closest. */
-export const widths = ['year', 'season', 'month', 'days', 'hour'] as const
-export type Width = (typeof widths)[number]
+/** The lengths that have a button, from the widest to the closest, with the fewest days each has. */
+const lengths = { year: 365, season: 122, month: 28, days: 3, hour: 0 }
+export type Width = keyof typeof lengths
+const widths = Object.keys(lengths) as Width[]
 /** Where the page stands in the year. */
 export type Moment = Pick<View, 'near' | 'period' | 'hour'>
 type Move = Partial<Moment>
 
-export const widthOf = ({ near, period }: Moment): Width =>
-  near === 2
+/** Up to this many days the hours are drawn one by one. Beyond it an hour is too thin to be read or chosen. */
+const mostHourly = 7
+
+/** The days whose hours are drawn: some that were chosen, or three around the hour. */
+export function daysDrawn({ period, hour }: Pick<Moment, 'period' | 'hour'>): Range {
+  if (isRange(period) && lengthOf(period) <= mostHourly && holds(period, legal(hour!)[0])) return period
+  const [first] = windowOf(hour!)
+  return { first, last: first + 2 }
+}
+/** Whether the hours of days chosen freely are drawn. */
+export const isDrawn = (now: Moment) => now.near === 1 && now.hour !== undefined && daysDrawn(now) === now.period
+/** The days on screen when both ends were chosen freely. */
+const chosen = (now: Moment) => {
+  const days = now.near === 1 ? daysDrawn(now) : now.near ? undefined : now.period
+  return isRange(days) && (!now.near || days === now.period) ? days : undefined
+}
+/** The button that what is shown answers to: none for days chosen freely. */
+export const widthOf = (now: Moment): Width | undefined =>
+  now.near === 2
     ? 'hour'
-    : near === 1
-      ? 'days'
-      : typeof period === 'number'
-        ? 'month'
-        : period === 'year'
-          ? period
-          : 'season'
-export const monthOfHour = (hour: number) => monthOfDay(legal(hour)[0])
-/** May belongs to neither season of the picture. It leads to the summer that follows. */
-const seasonAt = (month: number): Period => (monthsIn('winter').includes(month) ? 'winter' : 'summer')
+    : chosen(now)
+      ? undefined
+      : now.near === 1
+        ? 'days'
+        : typeof now.period === 'number'
+          ? 'month'
+          : now.period === 'year'
+            ? 'year'
+            : 'season'
+
+/** The days on screen, as they follow one another. The winter goes over the end of the year. */
+export function rangeOf(now: Moment): Range {
+  const { near, period, hour } = now
+  if (near === 1) return daysDrawn(now)
+  if (near === 2) return { first: legal(hour!)[0], last: legal(hour!)[0] }
+  if (isRange(period)) return period
+  if (period === 'winter') return { first: daysOf(9)[0], last: daysOf(3)[1] - 1 }
+  const months = monthsIn(period)
+  return { first: daysOf(months[0])[0], last: daysOf(months.at(-1)!)[1] - 1 }
+}
+/** The same as pieces of the year, from one day to before another. */
+export function daysShown(now: Moment): [first: number, end: number][] {
+  const { first, last } = rangeOf(now)
+  return first <= last
+    ? [[first, last + 1]]
+    : [
+        [0, last + 1],
+        [first, 365]
+      ]
+}
+export const covers = (now: Moment, day: number) => holds(rangeOf(now), day)
 
 /** The hour worth opening among some legal days: where most is needed, too hot or bought. */
 export function peakIn(run: Run, fig: Tab, has: (day: number) => boolean) {
@@ -45,29 +85,76 @@ export function peakIn(run: Run, fig: Tab, has: (day: number) => boolean) {
   }
   return Array.from({ length: 8760 }, (_, i) => i).find(i => has(legal(i)[0]) && legal(i)[1] === 12)!
 }
+/** The hour chosen before when it is in these days, and their peak otherwise. */
+const hourIn = (days: Range, { hour }: Moment, run: Run, fig: Tab) =>
+  hour !== undefined && holds(days, legal(hour)[0]) ? hour : peakIn(run, fig, day => holds(days, day))
 
-/** Another width around the moment on screen: the hour chosen before stays when it is within what is shown. */
+const monthOfHour = (hour: number) => monthOfDay(legal(hour)[0])
+/** May belongs to neither season of the picture. It leads to the summer that follows. */
+const seasonAt = (month: number): Period => (monthsIn('winter').includes(month) ? 'winter' : 'summer')
+const named: Exclude<Period, Range>[] = ['year', 'winter', 'summer', 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+/**
+ * Shows these days. Days that are those of a button are shown as from that button. `totals` keeps the picture of the
+ * totals for a few days too: while an edge is dragged the picture does not change to and fro.
+ */
+export function showDays(days: Range, now: Moment, run: Run, fig: Tab, totals = false): Move {
+  const length = lengthOf(days),
+    name = named.find(period => {
+      const { first, last } = rangeOf({ near: 0, period, hour: undefined })
+      return first === days.first && last === days.last
+    })
+  if (length === 365 || name !== undefined) return { near: 0, period: name ?? 'year' }
+  if (totals || length > mostHourly) return { near: 0, period: days }
+  if (length === 3 && days.first <= days.last) {
+    const middle = days.first + 1
+    return { near: 1, period: 'year', hour: hourIn({ first: middle, last: middle }, now, run, fig) }
+  }
+  return { near: 1, period: days, hour: hourIn(days, now, run, fig) }
+}
+
+/** The days of a button around the moment on screen: the hour chosen before stays when it is within what is shown. */
 export function toWidth(width: Width, now: Moment, run: Run, fig: Tab): Move {
   if (width === 'year') return { near: 0, period: 'year' }
-  const { near, period, hour } = now,
-    months = monthsIn(near ? 'year' : period),
-    here =
-      hour !== undefined && months.includes(monthOfHour(hour))
-        ? hour
-        : months.length === 12
-          ? jumps(run, fig)[0][1]
-          : peakIn(run, fig, day => months.includes(monthOfDay(day)))
-  if (width === 'days' || width === 'hour') return { near: width === 'days' ? 1 : 2, hour: here }
+  const { near, period } = now,
+    shown = rangeOf(now),
+    whole = lengthOf(shown) === 365,
+    here = near
+      ? now.hour!
+      : whole && (now.hour === undefined || period !== 'year')
+        ? jumps(run, fig)[0][1]
+        : hourIn(shown, now, run, fig)
+  if (width === 'days' || width === 'hour') return { near: width === 'days' ? 1 : 2, period: 'year', hour: here }
   const month = monthOfHour(here)
   return { near: 0, period: width === 'month' ? month : seasonAt(month) }
 }
-/** One step closer (1) or wider (−1). */
+/** The next button that looks closer (1) or wider (−1). */
 export function toNext(way: 1 | -1, now: Moment, run: Run, fig: Tab): Move {
-  const width = widths[widths.indexOf(widthOf(now)) + way]
-  return width ? toWidth(width, now, run, fig) : {}
+  const width = widthOf(now),
+    length = lengthOf(rangeOf(now)),
+    next = width
+      ? widths[widths.indexOf(width) + way]
+      : way > 0
+        ? widths.find(id => lengths[id] < length)
+        : widths.findLast(id => lengths[id] > length)
+  return next ? toWidth(next, now, run, fig) : {}
 }
-/** The same width, one step later (1) or earlier (−1). From the whole year it is a step into its first or last month. */
-export function shifted(way: 1 | -1, now: Moment): Move {
+
+const turned = ({ first, last }: Range, days: number): Range => ({
+  first: (first + days + 365) % 365,
+  last: (last + days + 365) % 365
+})
+/** What is shown, some days later or earlier. Its length stays, and it goes on over the end of the year. */
+export function movedBy(days: number, now: Moment, run: Run, fig: Tab, totals = false): Move {
+  const { near, hour } = now
+  if (!days || widthOf(now) === 'year') return {}
+  if (near === 2 || (near === 1 && widthOf(now))) return { hour: around(hour! + 24 * days) }
+  const range = turned(rangeOf(now), days)
+  return near ? { period: range, hour: around(hour! + 24 * days) } : showDays(range, now, run, fig, totals)
+}
+/** The days by which the arrows move what is shown: its own length, or one day where the hours are drawn. */
+export const stepOf = (now: Moment) => (now.near ? 1 : lengthOf(rangeOf(now)))
+/** One step later (1) or earlier (−1). From the whole year it is a step into its first or last month. */
+export function shifted(way: 1 | -1, now: Moment, run: Run, fig: Tab): Move {
   const { period, hour } = now
   switch (widthOf(now)) {
     case 'year':
@@ -76,57 +163,69 @@ export function shifted(way: 1 | -1, now: Moment): Move {
       return { period: period === 'winter' ? 'summer' : 'winter' }
     case 'month':
       return { period: ((period as number) + way + 12) % 12 }
-    case 'days':
-      return { hour: around(hour! + way * 24) }
     case 'hour':
       return { hour: around(hour! + way) }
+    default:
+      return movedBy(way * stepOf(now), now, run, fig)
   }
 }
-/** Whether a legal day is in what is shown. */
-export const covers = (now: Moment, day: number) => daysShown(now).some(([first, end]) => day >= first && day < end)
-/** What is shown moved to a day, at the width it has. */
-export function movedTo(hour: number, now: Moment): Move {
+/** What is shown moved to an hour that lies elsewhere: a month to that month, chosen days to the days around it. */
+export function movedTo(hour: number, now: Moment, run: Run, fig: Tab): Move {
   const width = widthOf(now),
     month = monthOfHour(hour)
-  return width === 'month' ? { period: month } : width === 'season' ? { period: seasonAt(month) } : { hour }
-}
-/**
- * The width that some days ask for, when an edge of the frame is dragged. `days` is below zero when one edge has passed
- * the other. The bounds lie well between the widths, so that a finger does not have to be exact.
- */
-export const widthFor = (days: number): Width =>
-  days < 0 ? 'hour' : days < 14 ? 'days' : days < 75 ? 'month' : days < 250 ? 'season' : 'year'
-/** What is shown between two days of the year, the first and the one after the last. */
-export function toDays(from: number, to: number, now: Moment, run: Run, fig: Figure): Move {
-  const width = widthFor(to - from),
-    [low, high] = [Math.min(from, to), Math.max(from, to)],
-    middle = Math.max(0, Math.min(364, Math.floor((low + high) / 2)))
-  if (width === 'year') return { near: 0, period: 'year' }
-  if (width === 'month' || width === 'season') {
-    const month = monthOfDay(middle)
-    return { near: 0, period: width === 'month' ? month : seasonAt(month) }
-  }
-  const { hour } = now,
-    held = hour !== undefined && now.near && Math.abs(legal(hour)[0] - middle) <= 14
-  return {
-    near: width === 'days' ? 1 : 2,
-    hour: held ? hour : peakIn(run, fig, day => Math.abs(day - middle) <= 7)
-  }
+  if (width === 'month' || width === 'season') return { period: width === 'month' ? month : seasonAt(month) }
+  if (width) return { hour }
+  const { first, last } = rangeOf(now),
+    length = lengthOf({ first, last }),
+    start = (legal(hour)[0] - Math.floor(length / 2) + 365) % 365,
+    days = { first: start, last: (start + length - 1) % 365 }
+  return now.near ? { period: days, hour } : showDays(days, now, run, fig)
 }
 
-/** The days on screen, from one to before another. The winter stands at both ends of the year. */
-export function daysShown(now: Moment): [first: number, end: number][] {
-  const { near, period, hour } = now
-  if (near === 1) return [[windowOf(hour!)[0], windowOf(hour!)[0] + 3]]
-  if (near === 2) return [[legal(hour!)[0], legal(hour!)[0] + 1]]
-  const out: [number, number][] = []
-  for (const month of monthsIn(period)) {
-    const [first, end] = daysOf(month),
-      last = out.at(-1)
-    if (last?.[1] === first) last[1] = end
-    else out.push([first, end])
-  }
-  return out
+/** One end of the days on screen. */
+export type Edge = 'start' | 'end'
+/**
+ * The days when one edge goes to a place in the year, counted in days from its start. The other edge stays, and one
+ * day is the least. Over the end of the year the edge that reaches it stops there.
+ */
+export function withEdge(edge: Edge, place: number, { first, last }: Range): Range {
+  const over = first > last,
+    low = edge === 'start' ? (over ? last + 1 : 0) : over ? 0 : first + 1,
+    high = edge === 'start' ? (over ? 365 : last) : over ? first : 365,
+    at = Math.max(low, Math.min(high, place))
+  if (edge === 'start') return at === 365 ? { first: 0, last } : { first: at, last }
+  return at === 0 ? { first, last: 364 } : { first, last: at - 1 }
+}
+/**
+ * The edge of a day nearest to a place in the year. The first of a month draws the edge a little, by less than a day:
+ * the day before and the day after it can still be reached.
+ */
+export function edgeAt(place: number) {
+  const month = monthOfDay(Math.max(0, Math.min(364, Math.round(place)))),
+    first = daysOf(month).find(day => Math.abs(place - day) < 0.8)
+  return first ?? Math.round(place)
+}
+
+const counts = () => [
+  '',
+  L('un', 'one'),
+  L('deux', 'two'),
+  L('trois', 'three'),
+  L('quatre', 'four'),
+  L('cinq', 'five'),
+  L('six', 'six'),
+  L('sept', 'seven')
+]
+/** « trois jours »: the days whose hours are drawn. */
+export const daysCount = (count: number) => counts()[count] + L(' jour', ' day') + (count > 1 ? 's' : '')
+/** « Ces trois jours », the subject of a sentence. */
+export const theseDays = (count: number) =>
+  count > 1 ? L('Ces ', 'These ') + daysCount(count) : L('Cette journée', 'This day')
+/** « 10 au 12 août », « 30 août au 1er septembre », « 5 mars ». */
+function dates({ first, last }: Range) {
+  const [from, to] = [first, last].map(dayLabel)
+  if (first === last) return from
+  return (first < last && monthOfDay(first) === monthOfDay(last) ? from.split(' ')[0] : from) + L(' au ', ' to ') + to
 }
 /** What is on screen, in words. */
 export function timeWords(now: Moment) {
@@ -140,21 +239,20 @@ export function timeWords(now: Moment) {
         : L('L’été, de juin à septembre', 'Summer, June to September')
     case 'month':
       return upper(monthNames()[period as number])
-    case 'days': {
-      const [first] = windowOf(hour!),
-        [from, to] = [first, first + 2].map(dayLabel),
-        // 10 au 12 août, 30 août au 1er septembre
-        same = monthOfDay(first) === monthOfDay(first + 2)
-      return L(`Du ${same ? from.split(' ')[0] : from} au ${to}`, `${same ? from.split(' ')[0] : from} to ${to}`)
-    }
     case 'hour':
       return stamp(hour!, true).replace(' · ', ', ')
+    default:
+      return daysWords(rangeOf(now))
   }
 }
-/** « en août », « d’octobre à avril »: a part of the year in a sentence. */
+/** « Du 10 au 12 août », « Le 5 mars ». */
+export const daysWords = (days: Range) => (days.first === days.last ? L('Le ', '') : L('Du ', '')) + dates(days)
+/** « en août », « d’octobre à avril », « du 3 au 17 avril »: a part of the year in a sentence. */
 export const during = (period: Exclude<Period, 'year'>) =>
-  typeof period === 'number'
-    ? L('en ' + monthNames()[period], 'in ' + monthNames()[period])
-    : period === 'winter'
-      ? L('d’octobre à avril', 'from October to April')
-      : L('de juin à septembre', 'from June to September')
+  isRange(period)
+    ? (period.first === period.last ? L('le ', 'on ') : L('du ', 'from ')) + dates(period)
+    : typeof period === 'number'
+      ? L('en ' + monthNames()[period], 'in ' + monthNames()[period])
+      : period === 'winter'
+        ? L('d’octobre à avril', 'from October to April')
+        : L('de juin à septembre', 'from June to September')

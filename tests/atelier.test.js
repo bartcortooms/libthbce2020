@@ -15,7 +15,7 @@ import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/w
 import { withSun } from '../examples/weather/sun.ts'
 import { compute, halt, listen } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
-import { legal, rowOf, startOf, sum } from '../examples/studio/tools.ts'
+import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.ts'
 import { statement, writeStudy } from '../examples/studio/rsee.ts'
@@ -25,13 +25,13 @@ import { fileNameOf } from '../examples/studio/houses.ts'
 import { syntheticRsee } from './rsee-fixture.js'
 import { heaviest, byFamily, rows } from '../examples/studio/rank.ts'
 import { cancelSeries, figuresFor, remember, runSeries, series, yieldRanking } from '../examples/studio/results.ts'
-import { annual, monthly } from '../examples/studio/energy.ts'
+import { annual, flowsOf } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
 import { partsOf } from '../examples/studio/sum.ts'
-import { covers, daysShown, shifted, timeWords, toDays, toNext, toWidth, widthFor, widthOf } from '../examples/studio/time.ts'
+import { covers, daysShown, during, edgeAt, movedBy, movedTo, rangeOf, shifted, showDays, theseDays, timeWords, toNext, toWidth, widthOf, withEdge } from '../examples/studio/time.ts'
 import { byMonth, reading } from '../examples/studio/band.ts'
 import { palette } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
@@ -124,26 +124,73 @@ describe('The time chosen on the year', () => {
   })
 
   it('moves by its own width, around the end of the year', () => {
-    expect(shifted(1, step(year, { period: 11 }))).toEqual({ period: 0 })
-    expect(shifted(-1, step(year, { period: 'winter' }))).toEqual({ period: 'summer' })
-    expect(shifted(1, { near: 1, period: 'year', hour: 8750 }).hour).toBe(14)
-    expect(shifted(-1, { near: 2, period: 'year', hour: 0 }).hour).toBe(8759)
+    expect(shifted(1, step(year, { period: 11 }), run, 'bbio')).toEqual({ period: 0 })
+    expect(shifted(-1, step(year, { period: 'winter' }), run, 'bbio')).toEqual({ period: 'summer' })
+    expect(shifted(1, { near: 1, period: 'year', hour: 8750 }, run, 'bbio').hour).toBe(14)
+    expect(shifted(-1, { near: 2, period: 'year', hour: 0 }, run, 'bbio').hour).toBe(8759)
   })
 
-  it('snaps an edge that is dragged to the nearest of the five widths', () => {
-    expect([-2, 1, 3, 30, 60, 122, 240, 300].map(widthFor)).toEqual(['hour', 'days', 'days', 'month', 'month', 'season', 'season', 'year'])
-    expect(toDays(181, 212, year, run, 'bbio')).toEqual({ near: 0, period: 6 })
-    expect(toDays(0, 365, step(year, { period: 3 }), run, 'bbio')).toEqual({ near: 0, period: 'year' })
-    expect(toDays(199, 202, year, run, 'bbio')).toEqual({ near: 1, hour: rowOf(200, 16) })
+  const at = (first, last) => ({ near: 0, period: { first, last }, hour: undefined })
+  it('takes an edge to any day and leaves the other where it is', () => {
+    for (let day = 0; day < 365; day++) {
+      const days = withEdge('end', day + 1, { first: 0, last: 200 })
+      expect(days).toEqual({ first: 0, last: day })
+      expect(rangeOf(step(year, showDays(days, year, run, 'bbio')))).toEqual(days)
+    }
+    // One day is the least, on either side.
+    expect(withEdge('end', 3, { first: 40, last: 90 })).toEqual({ first: 40, last: 40 })
+    expect(withEdge('start', 300, { first: 40, last: 90 })).toEqual({ first: 90, last: 90 })
+    // The winter keeps its two ends, and stops at the end of the year.
+    expect(withEdge('start', 300, { first: 273, last: 119 })).toEqual({ first: 300, last: 119 })
+    expect(withEdge('start', 999, { first: 273, last: 119 })).toEqual({ first: 0, last: 119 })
+    expect(withEdge('end', -9, { first: 273, last: 119 })).toEqual({ first: 273, last: 364 })
+    expect(lengthOf(withEdge('start', 0, { first: 273, last: 119 }))).toBe(365)
+  })
+
+  it('draws an edge to the first of a month, and lets it stop a day beside it', () => {
+    expect([30.1, 30.3, 31.7, 31.9].map(edgeAt)).toEqual([30, 31, 31, 32])
+    for (let day = 0; day <= 365; day++) expect(edgeAt(day)).toBe(day)
+  })
+
+  it('shows the hours of a week or less and the totals beyond, and names what has a button', () => {
+    const shown = (first, last, totals) => step(year, showDays({ first, last }, year, run, 'bbio', totals))
+    expect(shown(196, 202)).toEqual({ near: 1, period: { first: 196, last: 202 }, hour: rowOf(200, 16) })
+    expect(shown(196, 203)).toEqual(at(196, 203))
+    expect(shown(196, 202, true)).toEqual(at(196, 202))
+    expect(widthOf(shown(196, 202))).toBeUndefined()
+    expect(widthOf(shown(196, 203))).toBeUndefined()
+    for (const [first, last, width] of [[0, 364, 'year'], [273, 119, 'season'], [151, 272, 'season'], [120, 150, 'month'], [199, 201, 'days']])
+      expect(widthOf(shown(first, last))).toBe(width)
+    // The hour of three days is in the middle one, so that they are the three that were asked for.
+    for (const first of [0, 57, 87, 298, 362]) expect(rangeOf(shown(first, first + 2))).toEqual({ first, last: first + 2 })
+  })
+
+  it('moves chosen days with their length, also over the end of the year', () => {
+    const later = days => step(at(340, 359), movedBy(days, at(340, 359), run, 'bbio'))
+    expect(rangeOf(later(10))).toEqual({ first: 350, last: 4 })
+    expect(daysShown(later(10))).toEqual([[0, 5], [350, 365]])
+    expect(timeWords(later(10))).toBe('Du 17 décembre au 5 janvier')
+    expect(rangeOf(step(later(10), shifted(-1, later(10), run, 'bbio')))).toEqual({ first: 330, last: 349 })
+    const five = step(year, showDays({ first: 100, last: 104 }, year, run, 'bbio')), on = step(five, movedBy(1, five, run, 'bbio'))
+    expect(rangeOf(on)).toEqual({ first: 101, last: 105 })
+    expect(legal(on.hour)[0]).toBe(legal(five.hour)[0] + 1)
+    expect(rangeOf(step(five, movedTo(rowOf(200, 16), five, run, 'bbio')))).toEqual({ first: 198, last: 202 })
+    // The buttons go on from there.
+    expect(toWidth('days', five, run, 'bbio')).toMatchObject({ near: 1, period: 'year', hour: five.hour })
+    expect(toNext(-1, at(10, 40), run, 'bbio')).toEqual({ near: 0, period: 'winter' })
+    expect(toNext(1, at(10, 40), run, 'bbio')).toEqual({ near: 0, period: 0 })
   })
 
   it('says what is shown, in both languages', () => {
-    const at = (day, near) => ({ near, period: 'year', hour: rowOf(day, 12) })
+    const at = (day, near) => ({ near, period: 'year', hour: rowOf(day, 12) }), chosen = (first, last) => ({ near: 0, period: { first, last }, hour: undefined })
     try {
       expect(timeWords(at(223, 1))).toBe('Du 11 au 13 août')
       expect(timeWords(at(212, 1))).toBe('Du 31 juillet au 2 août')
+      expect(timeWords(chosen(64, 64))).toBe('Le 6 mars')
+      expect([during({ first: 92, last: 106 }), during({ first: 64, last: 64 }), theseDays(5), theseDays(1)]).toEqual(['du 3 au 17 avril', 'le 6 mars', 'Ces cinq jours', 'Cette journée'])
       vi.stubGlobal('document', { documentElement: {} })
       setLanguage('en')
+      expect(timeWords(chosen(92, 106))).toBe('3 to 17 April')
       expect(timeWords(at(223, 1))).toBe('11 to 13 August')
       expect(timeWords(step(year, { period: 'winter' }))).toBe('Winter, October to April')
     } finally { vi.stubGlobal('document', { documentElement: {} }); setLanguage('fr'); vi.unstubAllGlobals() }
@@ -203,6 +250,14 @@ describe('Atelier study files and links', () => {
   it('keeps a season or a month, and still reads a study that names none', () => {
     const at = view => snapshot(true, { ...session, ...view })
     for (const period of ['winter', 'summer', 0, 11]) expect(readStudy(at({ near: 0, period }), true)).toMatchObject({ near: 0, period })
+    // Days chosen freely, over their totals or their hours, and over the end of the year.
+    const near = { near: 1, hour: rowOf(100, 12) }
+    for (const view of [{ near: 0, period: { first: 92, last: 106 } }, { near: 0, period: { first: 350, last: 4 } }, { ...near, period: { first: 98, last: 102 } }]) {
+      expect(readStudy(at(view), true)).toMatchObject(view)
+      expect(readLink('#study=' + encodeURIComponent(JSON.stringify(at(view)))).period).toEqual(view.period)
+    }
+    for (const [view, period] of [[{ near: 0 }, { first: 1 }], [{ near: 0 }, { first: 1, last: 365 }], [{ near: 0 }, { first: 1.5, last: 9 }], [{ near: 0 }, { first: 1, last: 0 }], [{ near: 0 }, { first: 1, last: 9, more: 1 }], [near, { first: 1, last: 5 }], [near, { first: 90, last: 110 }]])
+      expect(() => readStudy({ ...at(view), period }, true), JSON.stringify(period)).toThrow()
     // The whole year, and any hour, are written as they were before there were seasons to save.
     for (const view of [{ near: 0, period: 'year' }, { near: 2, period: 'winter' }]) expect(at(view)).not.toHaveProperty('period')
     for (const period of ['year', 'spring', 12, -1, null]) expect(() => readStudy({ ...at({ near: 0 }), period }, true)).toThrow()
@@ -513,7 +568,7 @@ async function yearOf(patch) {
   const house = declare(inputs), years = await openYears(siteOfDeclaration(house).climateZone, inputs.future), shell = inputs.example === 'shell'
   vi.unstubAllGlobals()
   const climate = await loadClimate({ location: siteOf(house), ...shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD } })
-  const { hours, ...report } = await simulate(compile(house, climate), { hours: 'all', heatBudget: true })
+  const { hours, ...report } = await simulate(compile(house, climate), { hours: 'all', heatBudget: true, heatBudgetDays: Array.from({ length: 8760 }, (_, hour) => legal(hour)[0]) })
   return { inputs, house, report, curves: curvesOf(hours), shell, hours }
 }
 const total = list => list.reduce((acc, value) => acc + value, 0), everyMonth = Array.from({ length: 12 }, (_, i) => i)
@@ -536,10 +591,10 @@ describe('Atelier pictures add up to the figure beside them', () => {
     const f = annual(run)
     // The months of Cep are the year: what is bought, given to the rooms and made by the panels. What the air gives is a
     // difference: with a pump that loses in one month and gains in another, only the balance of the two adds up.
-    const parts = everyMonth.map(month => monthly(run, [month])), near = value => expect.closeTo(value / 1000, 0)
+    const parts = everyMonth.map(month => flowsOf(run, [month])), near = value => expect.closeTo(value / 1000, 0)
     for (const read of [flows => flows.bought, flows => flows.air - flows.spent, flows => flows.given, flows => flows.used.water, flows => flows.pv?.produced ?? 0])
       expect(total(parts.map(read)) / 1000).toEqual(near(read(f)))
-    expect(monthly(run, everyMonth).bought / 1000).toEqual(near(f.bought))
+    expect(flowsOf(run, everyMonth).bought / 1000).toEqual(near(f.bought))
     expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
     expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.value, 3)
     // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air.
@@ -574,6 +629,27 @@ describe('Atelier pictures add up to the figure beside them', () => {
     for (let hour = 0; hour < 8760; hour++) {
       if (need.heating[hour] > 0) expect(need.alone[hour]).toBeLessThan(need.heatTo[hour])
       if (need.cooling[hour] > 0) expect(need.alone[hour]).toBeGreaterThan(need.coolTo[hour])
+    }
+    // Any days: what is drawn, what is accounted for and what the hours hold are one number, and the two parts of a year add up.
+    const cut = [{ first: 62, last: 299 }, { first: 300, last: 61 }], five = { first: 98, last: 102 }
+    for (const days of [...cut, five]) {
+      const flows = Object.fromEntries(tally(report.heatBudget, days).map(path => [path.id, path.value])), kwh = id => bbioAccount(run, rowsIn(days)).rows.find(row => row.id === id).kwh
+      const inside = new Set(daysIn(days)), hourly = curve => total(Array.from(curve).filter((_, hour) => inside.has(legal(hour)[0]))) / 1000
+      expect(flows.heating).toBeCloseTo(hourly(need.heating), 2)
+      expect(-flows.cooling).toBeCloseTo(hourly(need.cooling), 2)
+      expect([kwh('heating'), kwh('cooling')]).toEqual([expect.closeTo(flows.heating, 2), expect.closeTo(-flows.cooling, 2)])
+      expect(Math.abs(total(Object.values(flows)))).toBeLessThan(0.01)
+      if (run.shell) continue
+      const energy = flowsOf(run, days)
+      expect(energy.bought / 1000).toBeCloseTo(cepAccount(run, rowsIn(days)).kwh, 3)
+      expect(energy.bought / 1000).toBeCloseTo(hourly(run.curves.energy.bought), 1)
+    }
+    const whole = tally(report.heatBudget, everyMonth), [one, other] = cut.map(days => tally(report.heatBudget, days))
+    whole.forEach(({ value }, i) => expect(one[i].value + other[i].value).toBeCloseTo(value, 6))
+    expect(total(cut.map(days => bbioAccount(run, rowsIn(days)).total))).toBeCloseTo(values.bbio, 2)
+    if (!run.shell) {
+      expect(total(cut.map(days => dhAccount(run, daysIn(days)).total))).toBeCloseTo(values.dh, 1)
+      expect(dhAccount(run, daysIn(cut[0]), true).total).toBeCloseTo(dhAccount(run, daysIn(cut[0])).total, 3)
     }
     const ceilings = run.shell ? ['bbio'] : ['bbio', 'cep', 'cepNr']
     for (const key of ceilings) { const { base, parts, value } = ceilingOf(report, key); expect(base * (1 + total(parts.map(part => part.share)))).toBeCloseTo(value, 9); expect(value).toBeCloseTo(limits[key], 6) }

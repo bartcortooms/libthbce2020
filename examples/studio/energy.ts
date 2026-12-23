@@ -2,7 +2,8 @@
 // Everything is in Wh. What is taken from the air and what is lost are differences between calculated quantities.
 import { L } from './i18n.ts'
 import { uses } from './curves.ts'
-import { sum, sumOfMonths } from './tools.ts'
+import { rowsIn, sum, sumOfMonths } from './tools.ts'
+import type { Part } from './budget.ts'
 import type { Carrier, EnergyCurves, EnergyRun, HeatRun, Run, Series, Use } from './types.ts'
 
 export const carriers: Carrier[] = ['grid', 'sun', 'gas', 'wood']
@@ -95,28 +96,36 @@ export function annual(run: EnergyRun): Flows {
   return kept.get(run)!
 }
 const parts = new WeakMap<Run, Map<string, Flows>>()
-/** The flows of some legal months, from 0. */
-export function monthly(run: EnergyRun, months: number[]): Flows {
+/** The flows of a part of the year. The months are kept: their scale is asked for at every drawing. */
+export function flowsOf(run: EnergyRun, part: Part): Flows {
+  if (!Array.isArray(part)) {
+    const { from, to } = rowsIn(part)
+    return partial(run, series => sum(series, from, to))
+  }
   if (!parts.has(run)) parts.set(run, new Map())
   const kept = parts.get(run)!,
-    key = months.join()
-  if (!kept.has(key)) {
-    const s = run.curves.energy,
-      within = (series: Series | undefined) => sumOfMonths(series, months),
-      out = assemble(name => within(s[name]), false)
-    if (s.produced) {
-      const produced = within(s.produced),
-        exported = within(s.exported)
-      out.pv = {
-        produced,
-        exported,
-        counted: out.sources.sun,
-        others: Math.max(0, produced - exported - out.sources.sun)
-      }
-    }
-    kept.set(key, out)
-  }
+    key = part.join()
+  if (!kept.has(key))
+    kept.set(
+      key,
+      partial(run, series => sumOfMonths(series, part))
+    )
   return kept.get(key)!
+}
+function partial(run: EnergyRun, within: (series: Series | undefined) => number) {
+  const s = run.curves.energy,
+    out = assemble(name => within(s[name]), false)
+  if (s.produced) {
+    const produced = within(s.produced),
+      exported = within(s.exported)
+    out.pv = {
+      produced,
+      exported,
+      counted: out.sources.sun,
+      others: Math.max(0, produced - exported - out.sources.sun)
+    }
+  }
+  return out
 }
 export function hourly(run: EnergyRun, hour: number) {
   const s = run.curves.energy,

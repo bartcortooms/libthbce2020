@@ -1,14 +1,13 @@
 // The calculation behind the pictures of Cep.
 import { h } from './dom.ts'
-import { L, n, fixed, signed, percent, p, dayLabel, upper } from './i18n.ts'
+import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
-import { cepAccount, ceilingOf } from './accounts.ts'
+import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf } from './figures.ts'
-import { monthsIn } from './budget.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
-import { during } from './time.ts'
-import { windowOf } from './tools.ts'
+import { daysDrawn, during, theseDays } from './time.ts'
+import { lengthOf, rowsIn } from './tools.ts'
 import { fold, label, loading, page, quietRow, rounded, row, swatch, table, totalRow, unit } from './ledger.ts'
 import { listed, modulationNames } from './numbers-need.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
@@ -42,7 +41,7 @@ function purchases(
     folded = Boolean(both && old),
     hide = both || old ? '.hideS' : '',
     several = Math.max(now.carriers, old?.carriers ?? 0) > 1,
-    digits = hour ? 4 : span && !span.months ? 3 : 2,
+    digits = hour ? 4 : isShort(span) ? 3 : 2,
     most = hour ? 4 : 2
   const list = [
       ...now.rows,
@@ -50,7 +49,7 @@ function purchases(
         .filter(item => !now.rows.some(({ id }) => id === item.id))
         .map(item => ({ ...item, kwh: item.kwh && 0, perM2: 0, points: 0, nr: 0 }))
     ],
-    amount = (kwh: number) => (hour ? n(1000 * kwh, 0) : n(kwh, span && !span.months ? 1 : 0))
+    amount = (kwh: number) => (hour ? n(1000 * kwh, 0) : n(kwh, isShort(span) ? 1 : 0))
   // Beside a comparison and a second sum there is no width left: the operation goes under the name.
   const line = (
     cells: Cell[],
@@ -246,7 +245,7 @@ function shareOf(run: EnergyRun, span: Span | Months) {
 }
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
   const { period } = state,
-    span = period === 'year' ? undefined : { months: monthsIn(period) },
+    span = spanOf(period),
     f = annual(run),
     need = (run.report.bbio as Computed<'bbio'> | undefined)?.detail?.annualEnergy.heating,
     a = n(f.useful / 1000, 0),
@@ -317,19 +316,21 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
   )
 }
 export function threeDaysOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
-  const [first, from] = windowOf(state.hour!),
-    span = { from, to: Math.min(8760, from + 72) },
+  const days = daysDrawn(state),
+    count = lengthOf(days),
+    span = rowsIn(days),
     share = shareOf(run, span)
   return page(
-    L(`Ces trois jours font **${share}** du Cep de l’année.`, `These three days make **${share}** of the year’s Cep.`),
+    theseDays(count) +
+      L(
+        ` ${count > 1 ? 'font' : 'fait'} **${share}** du Cep de l’année.`,
+        ` ${count > 1 ? 'make' : 'makes'} **${share}** of the year’s Cep.`
+      ),
     'one',
     [
       purchases(run, before, span, {
-        caption: L(
-          `De l’achat au Cep, du ${dayLabel(first)} au ${dayLabel(first + 2)}`,
-          `From the purchase to Cep, ${dayLabel(first)} to ${dayLabel(first + 2)}`
-        ),
-        total: L('Ces trois jours', 'These three days')
+        caption: L(`De l’achat au Cep, ${during(days)}`, `From the purchase to Cep, ${during(days)}`),
+        total: theseDays(count)
       })
     ]
   )

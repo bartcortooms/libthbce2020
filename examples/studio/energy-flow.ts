@@ -55,7 +55,7 @@ const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun)
 /** All that comes in, in Wh: the thickness of the picture. */
 export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
 /**
- * `flows` comes from annual(), monthly() or hourly(). `before` is compared with it.
+ * `flows` comes from annual(), flowsOf() or hourly(). `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {

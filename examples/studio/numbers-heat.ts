@@ -5,7 +5,8 @@ import { go, state } from './store.ts'
 import { dhAccount } from './accounts.ts'
 import { computed, figuresOf } from './figures.ts'
 import { annex } from './glossary.ts'
-import { legal, windowOf } from './tools.ts'
+import { daysDrawn, during, rangeOf, theseDays } from './time.ts'
+import { daysIn, legal, lengthOf } from './tools.ts'
 import { fold, label, page, quietRow, roomRow, rounded, row, table, totalRow, unit } from './ledger.ts'
 import { fullRecord } from './numbers-record.ts'
 import type { MonthlyComfort } from '../../dist/index.js'
@@ -33,10 +34,16 @@ interface HoursWords {
   total: string
   source: Child
 }
-/** Hours, mean excess, degree-hours: by month, or by day when `days` are given. */
-function hours(run: HeatRun, before: HeatRun | undefined, days: number[] | undefined, words: HoursWords) {
-  const now = dhAccount(run, days),
-    old = before && dhAccount(before, days),
+/** Hours, mean excess, degree-hours: by day when `days` are given, unless they are asked for `byMonth`. */
+function hours(
+  run: HeatRun,
+  before: HeatRun | undefined,
+  days: number[] | undefined,
+  words: HoursWords,
+  byMonth = !days
+) {
+  const now = dhAccount(run, days, byMonth),
+    old = before && dhAccount(before, days, byMonth),
     ids = [...new Set([...now.rows, ...(old?.rows ?? [])].map(item => item.id))].sort((a, b) => a - b)
   const line = (cells: Cell[], was: number | undefined, value: number, last: Child) => [
     ...cells,
@@ -172,6 +179,11 @@ const basisNote = (report: HeatRun['report']) => {
 
 export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
   const { report } = run,
+    { period } = state,
+    shown = rangeOf({ near: 0, period, hour: undefined }),
+    days = period === 'year' ? undefined : daysIn(shown),
+    byMonth = lengthOf(shown) > 31,
+    account = days && dhAccount(run, days),
     d = report.dh.detail,
     names = monthNames(),
     spells = report.months.filter(month => month.dh! > 0 && month.comfort?.longestEpisode)
@@ -183,19 +195,33 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
     rounded() +
     basisNote(report)
   return page(
-    L(
-      'Le DH compte les heures trop chaudes, chacune pour le nombre de degrés qu’elle a de trop.',
-      'DH counts the hours that are too hot, each for the degrees it has in excess.'
-    ),
+    period !== 'year' && account!.year > 0
+      ? L(
+          `${upper(during(period))}, la maison fait **${n((100 * account!.total) / account!.year, 1)} %** de son DH de l’année.`,
+          `${upper(during(period))} the house builds up **${n((100 * account!.total) / account!.year, 1)}%** of its DH for the year.`
+        )
+      : L(
+          'Le DH compte les heures trop chaudes, chacune pour le nombre de degrés qu’elle a de trop.',
+          'DH counts the hours that are too hot, each for the degrees it has in excess.'
+        ),
     '',
     [
-      hours(run, before, undefined, {
-        caption: L('Des heures trop chaudes au DH', 'From the hours too hot to DH'),
-        first: L('Mois', 'Month'),
-        name: month => upper(names[month]),
-        total: 'DH',
-        source
-      }),
+      hours(
+        run,
+        before,
+        // Of a few weeks each day that adds something has a row, of more each month.
+        days && !byMonth ? days.filter(day => [run, before].some(item => item && dhAccount(item, [day]).hours)) : days,
+        {
+          caption:
+            L('Des heures trop chaudes au DH', 'From the hours too hot to DH') +
+            (period === 'year' ? '' : ', ' + during(period)),
+          first: byMonth ? L('Mois', 'Month') : L('Jour', 'Day'),
+          name: byMonth ? month => upper(names[month]) : dayLabel,
+          total: days ? L('Cette période', 'This period') : 'DH',
+          source
+        },
+        byMonth
+      ),
       h('div.stack', ceiling(run), allowance(run))
     ],
     [
@@ -235,15 +261,16 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
   )
 }
 export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
-  const [first] = windowOf(state.hour!),
-    days = [first, first + 1, first + 2],
+  const days = daysIn(daysDrawn(state)),
+    count = days.length,
     { total, year } = dhAccount(run, days)
   return page(
     year > 0
-      ? L(
-          `Ces trois jours font **${n((100 * total) / year, 1)} %** du DH de l’année.`,
-          `These three days make **${n((100 * total) / year, 1)}%** of the year’s DH.`
-        )
+      ? theseDays(count) +
+          L(
+            ` ${count > 1 ? 'font' : 'fait'} **${n((100 * total) / year, 1)} %** du DH de l’année.`,
+            ` ${count > 1 ? 'make' : 'makes'} **${n((100 * total) / year, 1)}%** of the year’s DH.`
+          )
       : L(
           'Aucune heure de l’année ne dépasse la limite : le DH est nul.',
           'No hour of the year goes above the limit: DH is zero.'
@@ -254,7 +281,7 @@ export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
         caption: L('Des heures trop chaudes au DH', 'From the hours too hot to DH'),
         first: L('Jour', 'Day'),
         name: dayLabel,
-        total: L('Ces trois jours', 'These three days'),
+        total: theseDays(count),
         source:
           L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
           rounded() +

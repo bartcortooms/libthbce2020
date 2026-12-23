@@ -4,11 +4,11 @@ import { L, monthNames, n, upper } from './i18n.ts'
 import { go, shown, state } from './store.ts'
 import { gradient } from './band.ts'
 import { allowanceFrom, figuresOf } from './figures.ts'
-import { monthsIn, tally } from './budget.ts'
+import { monthsIn, partOf, tally } from './budget.ts'
 import { heat } from './color.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture, sizeOf } from './energy-flow.ts'
-import { annual, monthly } from './energy.ts'
+import { annual, flowsOf } from './energy.ts'
 import { flowPicture, thickness } from './flow.ts'
 import { season } from './lanes.ts'
 import { choices } from './options.ts'
@@ -16,8 +16,9 @@ import { monthsBetween, seasonsPicture } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
 import { phone, within } from './screen.ts'
 import { total } from './sum.ts'
-import { daysShown, during } from './time.ts'
-import { legal, monthOfDay } from './tools.ts'
+import { during, rangeOf } from './time.ts'
+import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
+import type { Part } from './budget.ts'
 import type { Flows } from './energy.ts'
 import type { Offered } from './options.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
@@ -41,12 +42,13 @@ export const leave = () => {
   picture = kept = undefined
 }
 
-/** The heat of some months in words: what sun and people bring, what the needs are, and the hours left uncounted. */
-function readNeed(run: NeedRun, months: number[]) {
-  const values = Object.fromEntries(tally(run.report.heatBudget, months).map(path => [path.id, path.value])),
-    { need } = run.curves
+/** The heat of a part of the year in words: what sun and people bring, what the needs are, and the hours left uncounted. */
+function readNeed(run: NeedRun, part: Part) {
+  const values = Object.fromEntries(tally(run.report.heatBudget, part).map(path => [path.id, path.value])),
+    { need } = run.curves,
+    has = (day: number) => (isRange(part) ? holds(part, day) : part.includes(monthOfDay(day)))
   let tooWarm = 0
-  for (let r = 0; r < 8760; r++) if (tooHot(need, r) && months.includes(monthOfDay(legal(r)[0]))) tooWarm++
+  for (let r = 0; r < 8760; r++) if (tooHot(need, r) && has(legal(r)[0])) tooWarm++
   return {
     free: ['sun', 'opaque', 'internal'].reduce((acc, id) => acc + Math.max(0, values[id]), 0),
     hot: values.heating,
@@ -106,7 +108,7 @@ function seasonsLead(run: NeedRun) {
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
-    picked = monthsIn(period),
+    picked = partOf(period),
     span = whole ? '' : upper(during(period))
   function lead() {
     const when = inTypical(run, span),
@@ -176,10 +178,15 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
               'span.turnHint',
               wider > 1
                 ? L(
-                    `Pour un mois, bandes ${wider} fois plus larges que pour une saison.`,
-                    `For a month, bands ${wider} times wider than for a season.`
+                    `Jusqu’à un mois, bandes ${wider} fois plus larges que pour une saison.`,
+                    `Up to a month, bands ${wider} times wider than for a season.`
                   )
-                : (whole || narrow ? L('En kWh. ', 'In kWh. ') : '') +
+                : wider < 1
+                  ? L(
+                      `Bandes ${Math.round(1 / wider)} fois plus fines que pour une saison.`,
+                      `Bands ${Math.round(1 / wider)} times thinner than for a season.`
+                    )
+                  : (whole || narrow ? L('En kWh. ', 'In kWh. ') : '') +
                     (canPick('wall')
                       ? narrow
                         ? L('Pivotez la maison, touchez une paroi.', 'Rotate the house, tap a surface.')
@@ -215,9 +222,9 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
   const { period } = state,
     whole = period === 'year',
     { excess, counted, felt } = run.curves.summer,
-    months = monthsIn(period),
     // The winter is read as it is lived: from October to April, across the end of the year.
-    days = whole ? undefined : [...daysShown({ near: 0, period, hour: undefined })].reverse().flatMap(range)
+    range = rangeOf({ near: 0, period, hour: undefined }),
+    days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
     H: Math.round(narrow ? 300 : within(310, W * 0.31, 430)),
@@ -233,7 +240,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     added = 0,
     some = false
   excess.forEach((value, r) => {
-    if (!whole && !months.includes(monthOfDay(legal(r)[0]))) return
+    if (!whole && !holds(range, legal(r)[0])) return
     some ||= Boolean(counted[r])
     if (!(value > 0)) return
     hours++
@@ -280,7 +287,6 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     total(run, before)
   ]
 }
-const range = ([first, end]: [number, number]) => Array.from({ length: end - first }, (_, i) => first + i)
 const fuelWords = (f: Flows) =>
   (
     [
@@ -298,13 +304,13 @@ const widerForMonth = (runs: EnergyRun[]) =>
     1,
     Math.floor(
       Math.max(...runs.map(run => sizeOf(annual(run)))) /
-        Math.max(...runs.flatMap(run => Array.from({ length: 12 }, (_, month) => sizeOf(monthly(run, [month])))))
+        Math.max(...runs.flatMap(run => Array.from({ length: 12 }, (_, month) => sizeOf(flowsOf(run, [month])))))
     )
   )
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
-    read = (item: EnergyRun) => (whole ? annual(item) : monthly(item, monthsIn(period))),
+    read = (item: EnergyRun) => (whole ? annual(item) : flowsOf(item, partOf(period))),
     f = read(run),
     runs = [
       run,
@@ -312,7 +318,14 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ? [(run === state.run ? state.before : state.run) as EnergyRun]
         : [])
     ],
-    wider = typeof period === 'number' ? widerForMonth(runs) : 1,
+    ofMonth = widerForMonth(runs),
+    most = Math.max(...runs.map(item => sizeOf(annual(item)))),
+    // Days that are no more than a month, and hold no more than the fullest one, are drawn on the scale of the months.
+    wider =
+      typeof period === 'number' ||
+      (isRange(period) && lengthOf(period) <= 31 && Math.max(...runs.map(item => sizeOf(read(item)))) * ofMonth <= most)
+        ? ofMonth
+        : 1,
     k = (wh: number) => n(wh / 1000, 0)
   const second =
     f.air >= 500
@@ -348,7 +361,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         run,
         flows: f,
         // The year, its seasons and the two houses share one scale.
-        full: Math.max(...runs.map(item => sizeOf(annual(item)))) / wider,
+        full: most / wider,
         before: before && read(before),
         narrow
       }),
@@ -356,8 +369,8 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ? h(
             'p.legend.ofMonth',
             L(
-              `Pour un mois, bandes ${wider} fois plus larges que pour l’année.`,
-              `For a month, bands ${wider} times wider than for the year.`
+              `Jusqu’à un mois, bandes ${wider} fois plus larges que pour l’année.`,
+              `Up to a month, bands ${wider} times wider than for the year.`
             )
           )
         : null

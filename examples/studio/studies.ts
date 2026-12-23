@@ -3,6 +3,8 @@ import { L, language, type Language } from './i18n.ts'
 import { declare, houses, systemKeys, largestBay } from './model.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
+import { isDrawn } from './time.ts'
+import { isRange, lengthOf } from './tools.ts'
 import type { Inputs, Near, NumberSetting, Period, Setting, State, Tab } from './types.ts'
 
 const format = 'atelier-thbce/2',
@@ -15,7 +17,7 @@ export interface Study {
   figure: Tab
   near: Near
   hour: number | null
-  /** A season or a month. The whole year is not written, so that such a study stays readable by an earlier page. */
+  /** A season, a month, or days chosen freely. The whole year is not written, so that such a study stays readable by an earlier page. */
   period?: Exclude<Period, 'year'>
   language: Language
 }
@@ -129,6 +131,24 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
 }
 
 const months = new Array(12).fill(0)
+/** Whether a part of the year can be shown as the study says: days chosen freely also over their hours. */
+function placed({ near, hour, period }: { near: Near; hour: number | null; period: unknown }) {
+  if (!isRange(period)) return near === 0 && (['winter', 'summer', ...months.keys()] as unknown[]).includes(period)
+  exact(period, ['first', 'last'])
+  return (
+    [period.first, period.last].every(day => Number.isInteger(day) && day >= 0 && day < 365) &&
+    lengthOf(period) < 365 &&
+    (near === 0 || (hour !== null && isDrawn({ near, hour, period })))
+  )
+}
+/** The part of the year on screen, when the hour does not say it all. */
+function periodOf({
+  near,
+  hour,
+  period = 'year'
+}: Pick<State, 'near' | 'hour'> & { period?: Period }): Pick<Study, 'period'> {
+  return period === 'year' || (near && !isDrawn({ near, hour, period })) ? {} : { period }
+}
 const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 0 && (hour as number) < 8760
 
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
@@ -148,8 +168,7 @@ export function readStudy(value: any, fromLink: boolean): Study {
         figures.includes(value.figure) &&
         [0, 1, 2].includes(value.near) &&
         (value.hour === null || inYear(value.hour)) &&
-        (!part.length ||
-          (value.near === 0 && (['winter', 'summer', ...months.keys()] as unknown[]).includes(value.period)))
+        (!part.length || placed(value as { near: Near; hour: number | null; period: unknown }))
     )
     place = {
       figure: value.figure,
@@ -184,9 +203,7 @@ export function snapshot(
     figure: session.fig,
     near: session.near,
     hour: session.hour ?? null,
-    ...(session.near || (session.period ?? 'year') === 'year'
-      ? {}
-      : { period: session.period as Study['period'] & {} }),
+    ...periodOf(session),
     language: language()
   }
   readStudy(study, forLink)

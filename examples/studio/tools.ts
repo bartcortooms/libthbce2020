@@ -2,7 +2,7 @@
 import { s, type Child } from './dom.ts'
 import { legalOffset, monthStart } from './i18n.ts'
 import { still } from './screen.ts'
-import type { Series } from './types.ts'
+import type { Range, Series } from './types.ts'
 
 /** Legal day (0–364) and hour (0–23) of a row of the weather year, and back. The rows count in UTC, people do not. */
 export const legal = (hour: number): [day: number, clock: number] => {
@@ -38,6 +38,17 @@ export const sum = (series: Series | undefined, from = 0, to = 8760) => {
   if (series) for (let i = from; i < to; i++) total += series[around(i)]
   return total
 }
+/** Days and not a name, a month or a list of months. */
+export const isRange = (value: unknown): value is Range =>
+  typeof value === 'object' && value !== null && 'first' in value
+export const lengthOf = ({ first, last }: Range) => ((last - first + 365) % 365) + 1
+export const holds = (range: Range, day: number) => (day - range.first + 365) % 365 < lengthOf(range)
+export const daysIn = (range: Range) => Array.from({ length: lengthOf(range) }, (_, i) => (range.first + i) % 365)
+/** The rows of these days, from one to before another. They can start before the year and end after it, as `sum` takes them. */
+export const rowsIn = ({ first, last }: Range) => ({
+  from: startOf(first),
+  to: startOf(last + 1) + (last < first ? 8760 : 0)
+})
 /** The same over whole legal months, from 0. */
 export const sumOfMonths = (series: Series | undefined, months: number[]) => {
   let total = 0

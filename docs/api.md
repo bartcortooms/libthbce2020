@@ -56,6 +56,7 @@ Use `withComfortProfile(model, '2025.E1.0.0')` to prepare a separate [Th-D compa
 | `hours` | Array of unique UTC indices from 0 through 8759 or `'all'`. Selected rows are returned chronologically. Omit for a small annual and monthly result. |
 | `ledger` | When true, select explicit hours too. Requires `bbio` or `dh`. Returns signed, source-cited heat flows of each that is requested. All hours can produce hundreds of thousands of lines. |
 | `heatBudget` | Accumulate a [monthly and annual Th-B budget](budget.md) by source, including element-level attributions where available. No recorded hours required. |
+| `heatBudgetDays` | With `heatBudget`, the day (0 to 364) of each of the 8,760 UTC hours. Each line of the budget then has `dailyKWh`, 365 sums. The months and the year stay the same to the last bit. |
 | `onProgress` | Synchronous callback with `{ mode, completed, total }` at the end of each UTC month. Mode is `bbio`, `dh` or `thc`. |
 
 Selecting one hour controls **recording**. The simulation still runs the complete year including seasonal histories and startup. Index 0 is the first weather interval, index 8759 the last. Legal time drives schedules and can differ from UTC. Each interval lasts one hour. The same number of watts integrated over an interval gives watt-hours.

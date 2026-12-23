@@ -233,8 +233,13 @@ export type Answer = { run?: number | undefined; token?: number | undefined } & 
 export type Tab = Figure | 'what'
 /** The year, three days or one hour. */
 export type Near = 0 | 1 | 2
-/** The part of the year in the picture, while it shows no days: a name, or a month from 0. */
-export type Period = 'year' | 'winter' | 'summer' | number
+/** Some whole legal days, 0 to 364, both included. When `last` comes before `first` they go over the end of the year. */
+export interface Range {
+  first: number
+  last: number
+}
+/** The part of the year in the picture: a name, a month from 0, or days chosen freely. */
+export type Period = 'year' | 'winter' | 'summer' | number | Range
 export type Sheet =
   '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'ask' | 'house'
 export interface View {

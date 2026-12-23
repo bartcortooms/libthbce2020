@@ -12,7 +12,14 @@ import { touch } from './screen.ts'
 import { linkOf, shareable, snapshot } from './studies.ts'
 import type { Opened } from './sheets.ts'
 import type { Child } from './dom.ts'
-import type { Report } from '../../dist/index.js'
+import type { HeatBudget, Report } from '../../dist/index.js'
+
+/** The results without the daily sums of the heat budget, which only the choice of days needs and which weigh the most. */
+function withoutDays(report: object) {
+  if (!('heatBudget' in report) || !report.heatBudget) return report
+  const budget = report.heatBudget as HeatBudget
+  return { ...report, heatBudget: { ...budget, lines: budget.lines.map(line => ({ ...line, dailyKWh: undefined })) } }
+}
 
 /** Where the page is published, for a link made from a copy on disk: a file address holds a private local path. */
 const online = 'https://bartcortooms.github.io/libthbce2020/'
@@ -188,10 +195,10 @@ export function saveSheet(): Opened {
               name = base + L('-resultats', '-results') + '.json'
             download(name, {
               house: run.house,
-              report: run.report,
+              report: withoutDays(run.report),
               ...(before
                 ? {
-                    reference: { house: before.house, report: before.report },
+                    reference: { house: before.house, report: withoutDays(before.report) },
                     changes: compare(before.report as Report, run.report as Report)
                   }
                 : {})
