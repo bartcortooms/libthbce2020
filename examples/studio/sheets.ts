@@ -6,7 +6,7 @@ import { stationOf, figuresOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { define, termKeys } from './glossary.ts'
 import { filesSheet, jsonSheet } from './files.ts'
-import { studySheet } from './rsee.ts'
+import { readTitle, studySheet } from './rsee.ts'
 import type { Child } from './dom.ts'
 import type { Computed, Run, Sheet } from './types.ts'
 import type { PreparedClimateSource } from '../../dist/index.js'
@@ -149,9 +149,11 @@ function origin(): Opened {
 const sheets: Partial<Record<Sheet, [title: () => string, build: () => Opened]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
-  files: [() => L('Fichiers', 'Files'), filesSheet],
+  open: [() => L('Ouvrir', 'Open'), filesSheet],
+  save: [() => L('Enregistrer', 'Save'), filesSheet],
+  weather: [() => L('Vos années météo', 'Your weather years'), filesSheet],
   json: [() => L('La déclaration, en texte', 'The declaration, as text'), jsonSheet],
-  study: [() => L('Ce qui a été lu dans le fichier', 'What was read from the file'), studySheet]
+  study: [readTitle, studySheet]
 }
 let current = '',
   update: (() => void) | undefined

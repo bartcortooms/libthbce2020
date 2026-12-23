@@ -7,8 +7,9 @@ import {
   change,
   undoAll,
   fromHere,
-  takeBack,
   giveBack,
+  takeBack,
+  onScreen,
   shown,
   reference,
   changes,
@@ -27,7 +28,8 @@ import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
 import { askedHere } from './asking.ts'
-import { ofStudy } from './rsee.ts'
+import { comparedBox, ofStudy } from './rsee.ts'
+import { backTo, housesMenu } from './houses.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Change } from './changes.ts'
@@ -40,7 +42,7 @@ export function renderTop() {
     el('top'),
     h(
       'p.brand',
-      h('b', 'Atelier Th-BCE'),
+      h('b', 'Atelier', h('i', ' Th-BCE')),
       h('span', L('comprendre le calcul RE2020 sur une maison', 'understand the RE2020 calculation on one house')),
       h('span.official', origin())
     ),
@@ -48,7 +50,8 @@ export function renderTop() {
       'nav',
       { 'aria-label': L('Aide et fichiers', 'Help and files') },
       link(L('Glossaire', 'Glossary'), () => go({ sheet: 'glossary' })),
-      link(L('Fichiers', 'Files'), () => go({ sheet: 'files' })),
+      link(L('Ouvrir', 'Open'), () => go({ sheet: 'open' })),
+      link(L('Enregistrer', 'Save'), () => go({ sheet: 'save' })),
       h(
         'div.seg',
         { role: 'group', 'aria-label': 'Langue · Language' },
@@ -87,7 +90,19 @@ function onGuest() {
     own = asked?.guest ? asked.origin : aside?.guest ? aside : undefined
   return Boolean(own && run && run !== own.run)
 }
+function studySays({ bbio, bbioMax }: NonNullable<ReturnType<typeof ofStudy>>) {
+  if (bbio === undefined) return L('Cette étude ne contient pas de Bbio', 'This study holds no Bbio')
+  return bbioMax === undefined
+    ? L(`Dans l’étude, le Bbio est de ${n(bbio, 1)}`, `In the study, Bbio is ${n(bbio, 1)}`)
+    : L(
+        `Dans l’étude, le Bbio est de ${n(bbio, 1)} pour un plafond de ${n(bbioMax, 1)}`,
+        `In the study, Bbio is ${n(bbio, 1)} for a ceiling of ${n(bbioMax, 1)}`
+      )
+}
 function title(item: Figures | undefined) {
+  // What the study says does not wait for the calculation.
+  const file = ofStudy(state.inputs)
+  if (file) return studySays(file)
   if (!item)
     return state.error
       ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
@@ -100,17 +115,8 @@ function title(item: Figures | undefined) {
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   const inputs = (shown() ?? state).inputs
-  if (!judged.length) {
-    const file = ofStudy(inputs)
-    if (file?.bbio !== undefined)
-      return file.bbioMax === undefined
-        ? L(`Dans l’étude, le Bbio est de ${n(file.bbio, 1)}`, `In the study, Bbio is ${n(file.bbio, 1)}`)
-        : L(
-            `Dans l’étude, le Bbio est de ${n(file.bbio, 1)} pour un plafond de ${n(file.bbioMax, 1)}`,
-            `In the study, Bbio is ${n(file.bbio, 1)} for a ceiling of ${n(file.bbioMax, 1)}`
-          )
+  if (!judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
-  }
   const future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
   const words =
     over.length > 2
@@ -284,9 +290,21 @@ function changed(list: Change[]) {
         h('div.readings', items, all)
       )
 }
+/** On a phone the study and the calculation open under the headline: beside the picture there is no room. */
+function besideStudy() {
+  const box = comparedBox(onScreen())
+  return (
+    box &&
+    h(
+      'details.pop.compared',
+      { open: el('verdict').querySelector<HTMLDetailsElement>('.compared')?.open },
+      h('summary', L('L’étude et ce calcul', 'The study and this calculation')),
+      box
+    )
+  )
+}
 export function renderVerdict() {
   const { asked, aside } = state,
-    guest = Boolean(asked?.guest || aside?.guest),
     list = asked?.guest ? [] : changes(),
     before = state.before,
     comparing = before && state.run && before !== state.run
@@ -311,23 +329,22 @@ export function renderVerdict() {
       )
     : null
   // The question itself says which house it is on. This line does so wherever the question is not in sight.
-  const other =
-    aside && !(asked?.guest && askedHere())
-      ? h(
+  const house = onScreen(),
+    own = house.origin === 'own'
+  const other = !aside
+    ? housesMenu()
+    : asked?.guest && askedHere()
+      ? null
+      : h(
           'div.asideLine',
           h(
             'span',
-            guest
+            own
               ? L('Votre maison est gardée de côté', 'Your own house is kept aside')
-              : [
-                  L('Ouvert : ', 'Open: '),
-                  h('b', aside.name),
-                  L(' · votre maison est gardée de côté', ' · your own house is kept aside')
-                ]
+              : [h('b', house.name), L(' est gardée de côté', ' is kept aside')]
           ),
-          link(L('Revenir à ma maison', 'Back to my house'), asked?.guest ? giveBack : takeBack)
+          link(own ? L('Revenir à ma maison', 'Back to my house') : backTo(house), asked?.guest ? giveBack : takeBack)
         )
-      : null
   const mine = list.length
     ? h(
         'div.changes',
@@ -363,11 +380,12 @@ export function renderVerdict() {
     // One line, before and after a change: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
-      h('h1', title(current())),
+      h('h1#headline', { tabindex: -1 }, title(current())),
       other,
       mine,
       other || mine ? null : h('p', about() + '.'),
-      details(state.busy ? undefined : reference(), shown())
+      details(state.busy ? undefined : reference(), shown()),
+      phone() && !aside ? besideStudy() : null
     ),
     h('p.official', origin())
   )
@@ -389,7 +407,17 @@ function gauge(key: Figure, item: Figures, before: Figures | undefined) {
 function standing(key: Figure, item: Figures) {
   const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
     { unit } = names()[key],
-    shell = (shown() ?? state).inputs.example === 'shell'
+    { inputs } = shown() ?? state,
+    shell = inputs.example === 'shell',
+    study = key === 'bbio' ? ofStudy(inputs)?.bbio : undefined
+  if (study !== undefined)
+    return h(
+      'span.standing',
+      h('b.asWritten', n(study, 1)),
+      inputs.climate === 'csv'
+        ? L(' dans l’étude', ' in the study')
+        : L(' dans l’étude, autre météo', ' in the study, other weather')
+    )
   if (limit === undefined)
     return h(
       'span.standing',
@@ -492,7 +520,14 @@ export function renderTabs() {
         return tab(
           key,
           label,
-          h('span.standing', item || run ? L('Pas calculé pour cette maison', 'Not calculated for this house') : '…')
+          h(
+            'span.standing',
+            run?.shell
+              ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
+              : item || run
+                ? L('Pas calculé pour cette maison', 'Not calculated for this house')
+                : '…'
+          )
         )
       return tab(
         key,

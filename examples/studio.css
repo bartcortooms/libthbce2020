@@ -93,6 +93,29 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .changes li button { width: 22px; height: 22px; border-radius: 50%; text-align: center; color: var(--faint); font-size: 11px; }
 .changes li button:hover { background: var(--tint); color: var(--accent); }
 .asideLine { background: var(--tint); border-left: 3px solid var(--accent); padding: 0 10px; }
+/* The open houses, beside what is said of the one on screen */
+.brand b i { font-style: normal; }
+.verdictLine h1:focus, #sheet-title:focus { outline: none; }
+.openLine { display: flex; align-items: center; gap: 6px 14px; margin-left: auto; font-size: 13px; white-space: nowrap; }
+.houses summary { display: flex; max-width: 240px; padding: 3px 10px; color: var(--accent); background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; list-style: none; }
+.houses summary::-webkit-details-marker { display: none; }
+.houses summary b { overflow: hidden; text-overflow: ellipsis; }
+.houses summary::after { content: "\a0▾"; }
+.houses summary:hover { background: var(--tint); }
+.houses > .readings { width: 340px; flex-wrap: nowrap; gap: 6px; white-space: normal; }
+.houses li { display: flex; align-items: center; border-top: 1px solid var(--hair); }
+.houses li button[aria-pressed] { flex: 1; min-width: 0; padding: 8px 8px 8px 24px; position: relative; }
+.houses li button:hover { background: var(--tint); }
+.houses li button[aria-pressed="true"]::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+.houses li b { color: var(--ink); overflow-wrap: anywhere; } .houses li small { display: block; color: var(--faint); }
+.houses .link { align-self: start; margin-top: 2px; }
+.x { flex: none; width: 34px; height: 34px; border-radius: 5px; color: var(--faint); text-align: center; }
+.x:hover { background: var(--tint); color: var(--accent); }
+.standing .asWritten { color: var(--ink); }
+.fileName { overflow-wrap: anywhere; }
+/* It lies over the page and moves nothing in it. */
+#toast { position: fixed; left: 22px; bottom: 18px; z-index: 30; display: flex; align-items: center; gap: 4px 14px; max-width: min(560px, calc(100vw - 24px)); padding: 6px 6px 6px 16px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--edge); border-left: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
+#toast span { overflow-wrap: anywhere; } #toast .link { flex: none; }
 .caveat { font-size: 12.5px; color: var(--soft); margin-top: 5px; max-width: 900px; }
 .warning { margin-bottom: 6px; color: var(--over); font-size: 13.5px; }
 
@@ -395,7 +418,8 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .exact input[type="date"] { display: block; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 8px; margin: 5px 0; background: var(--paper); }
 .exact output { float: right; font-weight: 600; }
 .fileNote, .imported { margin-bottom: 10px; }
-.imported .second { margin-top: 8px; }
+.imported p { font-size: 13px; color: var(--soft); margin: 4px 0; }
+.nextSteps { display: grid; gap: 8px; justify-items: start; margin: 10px 0 4px; }
 
 /* The numbers under the picture: the same white sheet, one account that adds up to the figure and one beside it */
 #numbers { background: var(--paper); border: 1px solid var(--edge); border-width: 0 0 1px 1px; padding: 18px 22px 12px 20px; }
@@ -571,6 +595,10 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .asked .tools:empty, .asked.ask .tools, .asked.run .tools { display: none; } .asked:has(.primary) .tools { display: none; } .asked .tools { order: 1; } #stage:has(.asked) .strip { position: static; } .onHouse { margin: 0; flex-basis: 100%; }
   .replies.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .replies.three .second { min-width: 0; min-height: 46px; padding: 5px 4px; line-height: 1.2; } .replies.three .link, .replies.three .onHouse { grid-column: 1 / -1; margin: 0; padding: 5px 0; }
   .replies:not(.three) .primary { width: 100%; text-align: center; padding: 11px; }
+  .openLine { flex-basis: 100%; margin: 4px 0 0; } .houses summary { padding: 11px 12px; } .openLine > .link { padding-block: 11px; } .houses .x { width: 44px; height: 44px; } .houses .link { padding-block: 10px; }
+  .pop.houses > .readings { position: absolute; right: auto; left: 0; width: min(340px, calc(100vw - 24px)); flex-flow: column nowrap; background: var(--paper); border: 1px solid var(--edge); box-shadow: 0 6px 22px rgb(23 32 43 / .18); padding: 10px 14px; }
+  .compared { flex-basis: 100%; font-size: 13px; } .compared summary { padding-block: 11px; margin-block: -6px; color: var(--accent); } .compared .imported { max-width: 560px; margin: 4px 0 8px; padding: 8px 12px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; } .compared h3 { display: none; } .nextSteps .second { padding-block: 10px; }
+  #toast { left: 12px; right: 12px; bottom: 66px; } #toast .link { padding-block: 12px; } #toast .x { width: 44px; height: 44px; }
   .setting { padding: 8px; } .option { padding-top: 11px; padding-bottom: 11px; } .option::before { top: 14px; }
   dialog { padding: 0 16px 18px; }
 }
@@ -581,7 +609,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 1180px) {
   /* A tablet has room beside the headline: keep the picture high. */
-  #verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } #verdict > .verdictLine { flex: 1 1 100%; } .verdictLine > p { flex: 1 1 0; } .verdictLine > .pop { margin-left: auto; }
+  #verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } #verdict > .verdictLine { flex: 1 1 100%; } .openLine { flex-basis: auto; margin: 0 0 0 auto; } .compared .nextSteps { display: flex; } .verdictLine > p { flex: 1 1 0; } .verdictLine > .pop { margin-left: auto; }
 }
 /* Where the wide drawing stands in less than its full width, its words are set larger to stay legible. */
 @media (min-width: 1181px) and (max-width: 1400px) {
@@ -592,6 +620,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   [data-narrow="false"] .flow .word { font-size: 14.5px; } [data-narrow="false"] .flow .val, [data-narrow="false"] .flow .change { font-size: 13px; }
   [data-narrow="false"] .network .word { font-size: 15px; } [data-narrow="false"] .network .val { font-size: 13px; } [data-narrow="false"] .network .big { font-size: 20px; }
 }
+@media (max-width: 480px) { .brand b i { display: none; } #top nav { gap: 11px; } #top .seg button { padding-inline: 7px; } }
 @media (max-width: 480px) { .thermo .feltText { font-size: 14px; } }
 @media (min-width: 700px) and (max-width: 1180px) { .answers { grid-template-columns: repeat(3, 1fr); gap: 10px; } .replies:not(.three) .primary { width: auto; padding: 11px 22px; } }
 @media (min-width: 900px) and (max-width: 1180px) {

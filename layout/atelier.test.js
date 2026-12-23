@@ -223,7 +223,7 @@ describe('The files', () => {
         )
       }, syntheticRsee())
       expect(cancelled).toEqual([true, true])
-      await page.locator('.rsee').waitFor()
+      await page.locator('.houses').waitFor()
       await calculated(page)
       expect(await page.locator('h1').innerText()).toMatch(
         /^Dans l’étude, le Bbio est de [\d,]+ pour un plafond de [\d,]+$/
@@ -235,7 +235,7 @@ describe('The files', () => {
   it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
-    await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
+    await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
     await page.getByRole('button', { name: /lien/i }).first().click()
     const link = await page.locator('textarea[aria-label="Lien de partage"]').inputValue()
     expect(link).toMatch(/^https:\/\/[^#]+\/#.{20,}$/)
@@ -249,7 +249,7 @@ describe('The files', () => {
       async () => {
         const { page, errors, close } = await visit(size)
         const bbio = await page.locator('#value-bbio').innerText()
-        await page.getByRole('button', { name: 'Fichiers', exact: true }).click()
+        await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
         const [file] = await Promise.all([
           page.waitForEvent('download'),
           page.getByRole('button', { name: /RSEE/ }).click()

@@ -420,8 +420,8 @@ describe('What an opened study can be compared for', () => {
       expect(fr).toContain('votre fichier mine.csv. Si c’est bien l’année conventionnelle de la zone H1c')
       expect(en).toContain('your file mine.csv. If it is the conventional year of zone H1c')
       const [sans, without] = words(complete)
-      expect(sans).toContain('ne sont pas comparables')
-      expect(without).toContain('are not comparable')
+      expect(sans).toContain('sans les comparer')
+      expect(without).toContain('Not to be compared yet')
     }
   })
 })

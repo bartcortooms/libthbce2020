@@ -1,7 +1,8 @@
 // « Et si… ? » in the head of the picture: the questions, the one being asked, and its answer.
 import { h, el } from './dom.ts'
 import { L, n, rich } from './i18n.ts'
-import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, reference, stale } from './store.ts'
+import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, onScreen, reference, stale } from './store.ts'
+import { backTo } from './houses.ts'
 import { mains, names, digits } from './figures.ts'
 import { question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
 import { phone } from './screen.ts'
@@ -203,7 +204,10 @@ export function questionPanel(tools: Child) {
         'div.replies',
         look(item, before),
         asked.guest
-          ? link(L('Revenir à ma maison', 'Back to my house'), giveBack)
+          ? link(
+              onScreen().origin === 'own' ? L('Revenir à ma maison', 'Back to my house') : backTo(onScreen()),
+              giveBack
+            )
           : [
               link(item.keep(asked.to), () => {
                 keepAnswer()

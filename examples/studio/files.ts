@@ -2,9 +2,9 @@
 import { isShell, compare } from '../../dist/index.js'
 import { h, download } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
-import { state, open, change, go, emit, useFiles, observation, shown } from './store.ts'
+import { state, add, show, change, go, emit, useFiles, observation, shown } from './store.ts'
 import { declare, defaults, isExpanded, siteOfDeclaration, siteText } from './model.ts'
-import { exportNotes, openStudy, writeStudy } from './rsee.ts'
+import { contentOf, exportNotes, openStudy, writeStudy } from './rsee.ts'
 import { plain } from './messages.ts'
 import { readStudy, readLink, linkOf, snapshot, shareable, maxBytes } from './studies.ts'
 import type { Study } from './studies.ts'
@@ -15,7 +15,6 @@ import type { Inputs, Site, WeatherFiles } from './types.ts'
 const online = 'https://bartcortooms.github.io/libthbce2020/'
 
 function restore(name: string, study: Study, files: { current?: WeatherFiles; reference?: WeatherFiles } = {}) {
-  setLanguage(study.language)
   Object.assign(state, {
     fig: study.figure,
     near: study.near,
@@ -26,17 +25,26 @@ function restore(name: string, study: Study, files: { current?: WeatherFiles; re
     sheet: ''
   })
   if (study.figure === 'what') state.rank = 'bbio'
-  open(name, study.current, study.reference ?? undefined, {
-    files: files.current ?? {},
-    fromFiles: files.reference ?? {}
-  })
-  emit('language')
+  show(
+    add({
+      name,
+      origin: 'saved',
+      content: JSON.stringify([study.current, study.reference]),
+      inputs: study.current,
+      files: files.current ?? {},
+      from: study.reference ? { inputs: study.reference, files: files.reference ?? {} } : undefined
+    })
+  )
 }
 /** Opens the study the address carries. False when there is none, or when it cannot be read. */
 export function restoreFromLink() {
   try {
     const study = readLink(location.hash)
-    if (study) restore(L('L’étude du lien', 'The linked study'), study)
+    if (study) {
+      setLanguage(study.language)
+      restore(L('La maison du lien', 'The house of the link'), study)
+      emit('language')
+    }
     return Boolean(study)
   } catch {
     // An unreadable fragment changes no setting and starts no calculation.
@@ -49,11 +57,21 @@ export function restoreFromLink() {
 }
 
 /** Recognises a file by what it holds, so that one button serves every kind. Returns a form when files are missing. */
-function openText(text: string, name: string) {
+async function openText(text: string, name: string) {
   if (/^\uFEFF?\s*</.test(text)) {
-    const json = openStudy(text)
-    go({ fig: 'bbio', near: 0, panel: '', sheet: 'study' })
-    open(name, { ...defaults, example: 'custom' as const, json })
+    const study = await openStudy(text, async buildings => buildings.find(item => item.importable)!.position)
+    if (!study) return
+    go({ fig: 'bbio', near: 0, panel: '', sheet: '' })
+    show(
+      add({
+        name,
+        origin: 'study',
+        content: contentOf(study),
+        study,
+        inputs: { ...defaults, example: 'custom', json: study.json },
+        files: {}
+      })
+    )
     return
   }
   if (text.length > maxBytes) throw new Error(L('La taille maximale est de 2 Mio.', 'The size limit is 2 MiB.'))
@@ -80,7 +98,7 @@ function openText(text: string, name: string) {
     throw new Error(plain((error as Error).message), { cause: error })
   }
   go({ sheet: '', panel: '', near: 0 })
-  open(name, inputs)
+  show(add({ name, origin: 'declaration', content: text, inputs, files: {} }))
 }
 
 const needsBoth = (inputs: Inputs) => {
@@ -226,7 +244,7 @@ export function filesSheet() {
     say(L('Lecture du fichier…', 'Reading the file…'))
     let form
     try {
-      form = openText(await file.text(), file.name)
+      form = await openText(await file.text(), file.name)
     } finally {
       input.value = ''
     }
@@ -501,7 +519,7 @@ export function catchDrops() {
     if (event.defaultPrevented || !holdsFiles(event)) return
     event.preventDefault()
     const { files } = event.dataTransfer!
-    go({ sheet: 'files' })
+    go({ sheet: 'open' })
     // The sheet is drawn with the rest of the page, after this event.
     setTimeout(() => {
       const input = document.getElementById('open-file') as HTMLInputElement | null

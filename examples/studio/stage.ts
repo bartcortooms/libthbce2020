@@ -2,7 +2,8 @@
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
-import { backToShown, change, reference, shown, stale, state } from './store.ts'
+import { backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
+import { backTo } from './houses.ts'
 import { attend } from './asking.ts'
 import { caveats } from './changes.ts'
 import { available, names } from './figures.ts'
@@ -35,6 +36,12 @@ function absent(run: Run) {
       : null
   )
 }
+const chooseWeather = () =>
+  h(
+    'button.primary',
+    { type: 'button', onclick: () => go({ sheet: 'weather' }) },
+    L('Choisir vos années météo…', 'Choose your weather years…')
+  )
 const waitingWords = () =>
   state.notice ||
   L(
@@ -81,10 +88,12 @@ export function renderStage() {
           'h2',
           state.error
             ? L('La première année n’a pas pu être calculée', 'The first year could not be calculated')
-            : L('L’année se calcule', 'The year is being calculated')
+            : state.notice
+              ? L('Il manque un fichier météo', 'A weather file is missing')
+              : L('L’année se calcule', 'The year is being calculated')
         ),
         h('p', state.error || waitingWords()),
-        state.error ? null : h('progress', { max: 1, value: state.progress })
+        state.notice ? chooseWeather() : state.error ? null : h('progress', { max: 1, value: state.progress })
       )
     )
     return renderYear(renderStage)
@@ -147,6 +156,7 @@ export function renderBusy() {
       h('progress', { max: 1, value: state.progress })
     )
   }
+  const earlier = houseBefore()
   fill(
     root,
     h(
@@ -154,7 +164,7 @@ export function renderBusy() {
       { class: state.error ? 'bad' : '' },
       state.error
         ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
-        : L('Il manque un fichier', 'A file is missing')
+        : L('Il manque un fichier météo', 'A weather file is missing')
     ),
     h(
       'span',
@@ -162,6 +172,13 @@ export function renderBusy() {
       ' ',
       L('L’image est celle de la maison d’avant.', 'The picture is that of the previous house.')
     ),
-    h('button.link', { type: 'button', onclick: backToShown }, L('Revenir à cette maison', 'Go back to that house'))
+    state.notice
+      ? h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Choisir…', 'Choose…'))
+      : null,
+    h(
+      'button.link',
+      { type: 'button', onclick: backToShown },
+      earlier ? backTo(earlier) : L('Revenir à cette maison', 'Go back to that house')
+    )
   )
 }
