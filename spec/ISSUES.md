@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 21 |
-| Contradictions | Two places in the text disagree | 102 |
-| Gaps | The text does not say what to do, or leaves something undefined | 95 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 41 |
+| Contradictions | Two places in the text disagree | 105 |
+| Gaps | The text does not say what to do, or leaves something undefined | 103 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 43 |
 
 ## Errors
 
@@ -1224,6 +1224,39 @@ In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 
 
 Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
 
+### Does a window start to open 2 °C below the temperature of full opening, where it also starts to close?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `start-of-opening` · Eqs. 242 and 243, against Figure 62, p. 262
+
+- `two-degrees` **(chosen)**: Yes, as the equations print it. It opens over 2 °C and closes over 1 °C, and the two branches start at the same temperature.
+- `one-degree`: No, 1 °C below it. It then opens over 1 °C and closes over 1 °C, with 1 °C between the two branches, as in the figure.
+
+In 2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
+
+Status: No official answer known for 2020. The previous official text agrees with the figure.
+
+### Which share of an automatic window do people operate if they cannot overrule the control?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `automatic-without-override` · Table 41, p. 257, against Eq. 247, p. 264
+
+- `as-eq-247`: The same share as elsewhere. Eq. 247 makes no difference.
+- `none` **(chosen)**: None. The control operates the whole window.
+
+In 2012: Page 241 has one kind of automatic control only.
+
+Status: No official answer known.
+
+### Does the share of windows within reach count twice in an automatic window that people overrule?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `share-counted-twice` · Eq. 246 against Eq. 247 and the words between them, p. 264
+
+- `as-printed` **(chosen)**: Yes. Eq. 247 makes the overruled share Pocc × 0.5, and Eq. 246 multiplies it by Pocc again.
+- `once`: No. The overruled share consists of windows within reach already.
+
+In 2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
+
+Status: No official answer known. Two editions agree.
+
 ### From where are the altitudes in Eqs. 136 and 137 measured?
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
@@ -2280,6 +2313,101 @@ In 2012: The same section, p. 297, ends with a sentence that leaves buffer space
 
 Status: No official answer known.
 
+### How does the opening move between the two branches of Figure 62?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `path-between-the-branches` · Figure 62, p. 262, and Table 41, p. 256
+
+- `by-the-direction` **(chosen)**: If the room got warmer in the last hour, the window can only open further, along the branch on the right. If it got cooler, it can only close, along the one on the left. Elsewhere it stays as it was.
+- `between-the-branches`: The window stays as it was, unless that lies outside the area between the two branches at the present temperature. Then it moves to the nearest branch.
+- `on-one-branch-or-the-other`: The window follows the branch on the right in every hour in which the room gets warmer, and the branch on the left in every hour in which it cools down. The opening then jumps when the temperature turns.
+- `whole-loop`: Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It would have to remember the branch, so this option is not calculated here.
+- `half-open-after-an-absence`: As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs the occupation of that hour, so this option is not calculated here.
+
+In 2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
+
+Status: No official answer known for 2020. The previous official text prints the chosen rule, with the half-open window.
+
+### What does the opening by room temperature do at night and while nobody is there?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `nights-and-absences` · The sentence above Figure 62, p. 262, and Eq. 245, p. 263
+
+- `kept` **(chosen)**: It keeps its last value. At night in an occupied zone the window stays as people left it, apart from the noise and the outdoor temperature. After an absence people find that value again, except in Th-B.
+- `every-occupied-hour`: It follows Figure 62 at night too, and keeps its value in an absence.
+- `every-hour`: It follows Figure 62 in every hour. In an absence no window opens by hand anyway.
+- `shut`: It is 0 outside the hours that the sentence names. No manual window is then open at night.
+- `whole-opening-in-lodgings`: In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
+
+In 2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too.
+
+Status: No official answer known.
+
+### Which opening of the previous hour does Figure 62 start from?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `which-previous-opening` · Figure 62, p. 262, and Table 41, p. 258
+
+- `by-room-temperature` **(chosen)**: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
+- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the previous hour, so this option is not calculated here.
+
+In 2012: Eqs. 345 and 346, pp. 244–245, use the previous ratio by room temperature. Eq. 351, p. 247, uses the previous Rouv, for the nights only.
+
+Status: No official answer known for 2020. The previous official text prints the chosen option.
+
+### Does this sheet count the hour by its start or by its end?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `start-or-end-of-the-hour` · Table 42, p. 261, and the condition on p. 262, against p. 31
+
+- `start` **(chosen)**: By its start. The day of Table 42 runs from 7 to 22 h, and people adapt the opening from 8 to 23 h.
+- `end`: By its end, as the formula of p. 31 gives it. Those periods are then 6 to 21 h and 7 to 22 h.
+- `each-its-own`: Table 42 by the start and the condition by the end. Both periods are then 7 to 22 h.
+
+In 2012: Table 38, p. 246, and the sentence above Eq. 350, p. 247. Page 41 has the formula for the end of the hour.
+
+Status: No official answer known.
+
+### Do the windows of a cooled group open during the cooling season?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `cooled-groups` · The hypotheses on p. 255, against Eqs. 240 and 246, pp. 260 and 264
+
+- `as-the-equations`: Yes. No equation looks at it.
+- `shut-in-the-cooling-season` **(chosen)**: No, on no day of the cooling season of the group, except in Th-B.
+- `shut-while-cooling-is-on`: They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
+
+In 2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
+
+Status: The sentence on p. 255. No official answer known on the indicator.
+
+### Is the window shut above the limit when that limit lies below the end of the ramp?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `cool-room` · Figure 61, p. 261
+
+- `shut-above-the-limit` **(chosen)**: Yes, at any outdoor temperature.
+- `ramp-ends-at-the-limit`: Yes, and the ramp is steeper, so that the window is fully open just at the limit. In Th-B the text shortens the ramp in this way for a low setpoint (p. 263).
+- `ramp-first`: No. Up to the end of the ramp the ramp counts, and the limit only above it.
+
+In 2012: Eqs. 339 and 340, p. 242, test the ramp first.
+
+Status: No official answer known for 2020. The previous official text prints the other option.
+
+### Is the window open when the outdoor temperature is exactly the limit?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `exactly-at-the-limit` · Figure 61, p. 261, which draws a vertical line there
+
+- `open` **(chosen)**: Yes. It is shut above the limit only.
+- `shut`: No.
+
+In 2012: Eqs. 339 and 340, p. 242, have the window open at the limit.
+
+Status: No official answer known for 2020. The previous official text prints the chosen option.
+
+### What do the state inputs hold in the first hour of the year?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `first-hour` · Table 41, p. 256, and Figure 62, p. 262
+
+- `shut-and-steady` **(chosen)**: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
+- `open-and-steady`: The same with both openings at 1.
+
+Status: No official answer known.
+
 ### Does the day change at midnight UTC or at midnight legal time?
 
 [Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
@@ -2743,6 +2871,26 @@ Status: No official answer known.
 In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
 
 Status: No official answer known for 2020. The previous official text has one name.
+
+### Which setpoint for cooling limits the opening in Th-B?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `setpoint-in-th-b` · The two replacements and the sentence below them, p. 263, and Table 41, p. 256
+
+- `of-this-hour` **(chosen)**: The one in force in this hour, which the scenario may set higher in some hours.
+- `of-normal-occupation`: That of normal occupation, as in Eqs. 242 and 243.
+
+Status: No official answer known.
+
+### Does an automatic control stop at night and in absences, as people do?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `automatic-at-night` · p. 264, against pp. 260 and 262
+
+- `every-hour` **(chosen)**: No. It follows Figure 62 in every hour.
+- `as-people`: Yes. Outside occupied hours by day its opening by room temperature keeps its last value.
+
+In 2012: Eq. 346, p. 245, has no condition on the hour or the occupation.
+
+Status: The sentence on p. 260.
 
 ### What is the highest temperature of a day that stays below 0 °C?
 
