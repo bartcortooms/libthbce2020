@@ -1669,9 +1669,10 @@ describe('The opened house', () => {
       it(`${size[0]} px, ${language}: every flow stands on its part`, { timeout: 120000 }, async () => {
         const { page, errors, close } = await visit(size, language, 'reduce', opened)
         await whole(page, 'at opening')
-        for (const turns of [4, 4, 4, 4, 4]) {
-          for (let i = 0; i < turns; i++) await page.locator('.winter .house3d').press('ArrowRight')
-          await whole(page, 'turned')
+        // Once around, 15 degrees at a time.
+        for (let turn = 1; turn <= 24; turn++) {
+          await page.locator('.winter .house3d').press('ArrowRight')
+          await whole(page, `turned ${turn} times`)
         }
         expect(errors).toEqual([])
         await close()

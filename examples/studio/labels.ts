@@ -35,5 +35,20 @@ export function seat(names: Place[][], taken: Box[], weigh: (box: Box) => number
     for (let i = names.length - 1; i >= 0; i--) choose(names[i], i)
     names.forEach(choose)
   }
+  // Two names that still stand on one another look for a pair of places together.
+  names.forEach((places, i) => {
+    for (let j = i + 1; j < names.length; j++) {
+      if (!shared(places[chosen[i]].box, names[j][chosen[j]].box)) continue
+      let least = Infinity,
+        best = [chosen[i], chosen[j]]
+      for (let a = 0; a < places.length; a++)
+        for (let b = 0; b < names[j].length; b++) {
+          ;[chosen[i], chosen[j]] = [a, b]
+          const cost = costOf(places[a], i) + costOf(names[j][b], j)
+          if (cost < least) [least, best] = [cost, [a, b]]
+        }
+      ;[chosen[i], chosen[j]] = best
+    }
+  })
   return chosen
 }
