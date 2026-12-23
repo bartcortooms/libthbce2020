@@ -1,7 +1,8 @@
 // The questions under the picture: « Et si… ? ». One change to the house on screen, a guess, then the reason.
 // An explanation is written from the two years. When they do not show what it says, `explain` gives the figures and no cause.
 import { L, n } from './i18n.ts'
-import { declare, defaults, largestBay } from './model.ts'
+import { declare, largestBay } from './model.ts'
+import { refusal } from './equipment.ts'
 import { figuresOf, names, digits, visible } from './figures.ts'
 import { changesBetween, relevant, steps } from './changes.ts'
 import { closedBehind } from './glazing.ts'
@@ -21,7 +22,6 @@ import type {
   Run,
   Series,
   Setting,
-  System,
   Tab,
   View
 } from './types.ts'
@@ -43,8 +43,6 @@ export interface Question {
   metric: Judged
   /** The setting it moves. */
   key: Setting
-  /** It starts from electric panels, so a house with other equipment is asked about as if it had these. */
-  kit?: boolean
   /** This house has it already, so there is nothing to ask. */
   owned?: (inputs: Inputs) => boolean
   /** Only some houses allow it, so it comes before the others. */
@@ -59,19 +57,6 @@ export interface Question {
   why: (a: FullRun, b: FullRun) => string
   look: Look
 }
-
-/** The house of the questions about equipment for a visitor whose own cannot take any: a shell or a declaration. */
-export const electric: Readonly<Inputs> = Object.freeze({
-  ...defaults,
-  system: 'electric',
-  wall: 0.23,
-  roof: 0.16,
-  glass: 1.35,
-  bay: 6,
-  shutters: false,
-  protectedU: 1.12,
-  side: 40
-})
 
 const winter = [0, 1, 2, 3, 9, 10, 11]
 const needs = (run: NeedRun) => run.report.bbio.detail.components
@@ -128,14 +113,9 @@ const next = (key: SteppedSetting) => (inputs: Inputs) => {
 const tilted = (inputs: Inputs) => inputs.open <= 20 && (inputs.side <= 20 || !relevant('side', inputs))
 const windows = (share: number, inputs: Inputs) =>
   relevant('side', inputs) ? { open: share, side: share } : { open: share }
-const swap = (system: System) => () => ({ system })
-const installed =
-  (...systems: System[]) =>
-  (inputs: Inputs) =>
-    relevant('system', inputs) && systems.includes(inputs.system)
 /** A declaration of the visitor's own can have panels too. */
 function hasPanels(inputs: Inputs) {
-  if (inputs.example !== 'custom') return installed('electric-pv', 'floor-pv')(inputs)
+  if (inputs.example !== 'custom') return inputs.solar
   try {
     return Boolean((declare(inputs) as Partial<House>).photovoltaic)
   } catch {
@@ -270,10 +250,8 @@ export const questions = (): Question[] => [
     id: 'recovery',
     fig: 'bbio',
     metric: 'bbio',
-    key: 'system',
-    kit: true,
-    change: swap('double-flow'),
-    owned: installed('double-flow'),
+    key: 'vent',
+    change: inputs => (inputs.vent === 'recovery' ? undefined : { vent: 'recovery' }),
     title: L('la ventilation récupérait la chaleur ?', 'ventilation recovered heat?'),
     ask: () =>
       L(
@@ -428,23 +406,20 @@ export const questions = (): Question[] => [
     id: 'active',
     fig: 'dh',
     metric: 'dh',
-    key: 'system',
-    kit: true,
-    change: swap('air-air'),
-    owned: installed('air-air', 'floor-cooling'),
+    key: 'cooling',
+    change: inputs => (inputs.cooling ? undefined : { cooling: true }),
     title: L('on ajoutait une climatisation ?', 'you added air conditioning?'),
     ask: () =>
       L(
-        'Un climatiseur réversible remplace les panneaux électriques, et un chauffe-eau thermodynamique le ballon.',
-        'A reversible air conditioner replaces the electric panels, and a heat pump water heater the tank.'
+        'Un climatiseur rafraîchit la maison l’été. Rien d’autre ne change.',
+        'An air conditioner cools the house in summer. Nothing else changes.'
       ),
     keep: () => L('Garder la climatisation', 'Keep the air conditioning'),
-    holds: (a, b) =>
-      value(b, 'dh') > 0.9 * value(a, 'dh') && annual(b).used.cooling > 0 && annual(a).used.cooling === 0,
+    holds: (a, b) => same(a, b, 'dh') && annual(b).used.cooling > 0 && annual(a).used.cooling === 0,
     why: (a, b) =>
       L(
-        `Le DH se calcule climatiseur éteint, pour juger la maison elle-même : ${n(value(b, 'dh'), 0)} °C·h après, ${n(value(a, 'dh'), 0)} avant. Le petit écart vient des pertes du ballon, qui a changé. Le froid du climatiseur, lui, est payé dans le Cep : ${n(annual(b).used.cooling / 1000, 0)} kWh achetés par an.`,
-        `DH is calculated with the air conditioner off, to judge the house itself: ${n(value(b, 'dh'), 0)} °C·h after, ${n(value(a, 'dh'), 0)} before. The small difference comes from the losses of the tank, which changed. The cooling of the unit is paid for in Cep: ${n(annual(b).used.cooling / 1000, 0)} kWh bought a year.`
+        `Le DH se calcule climatiseur éteint, pour juger la maison elle-même : ${n(value(b, 'dh'), 0)} °C·h après, ${n(value(a, 'dh'), 0)} avant. Le froid du climatiseur, lui, est payé dans le Cep : ${n(annual(b).used.cooling / 1000, 0)} kWh achetés par an.`,
+        `DH is calculated with the air conditioner off, to judge the house itself: ${n(value(b, 'dh'), 0)} °C·h after, ${n(value(a, 'dh'), 0)} before. The cooling of the unit is paid for in Cep: ${n(annual(b).used.cooling / 1000, 0)} kWh bought a year.`
       ),
     look: [L('Voir le froid acheté', 'See the cooling bought'), { fig: 'cep', near: 0 }]
   },
@@ -453,13 +428,13 @@ export const questions = (): Question[] => [
     id: 'pump',
     fig: 'cep',
     metric: 'cep',
-    key: 'system',
-    change: inputs => (inputs.system === 'typical' ? { system: 'electric' } : undefined),
+    key: 'heat',
+    change: inputs => (inputs.heat === 'pump' ? { heat: 'panels', water: 'tank' } : undefined),
     title: L('elle n’avait pas de pompe à chaleur ?', 'it had no heat pump?'),
     ask: a =>
       L(
-        `Des panneaux et un ballon électriques remplacent la pompe à chaleur, avec une ventilation à débit fixe. ${a.shutters ? 'Murs, fenêtres et volets' : 'Murs et fenêtres'} ne changent pas.`,
-        `Electric panels and an electric tank replace the heat pump, with fixed-rate ventilation. ${a.shutters ? 'Walls, windows and shutters' : 'Walls and windows'} stay the same.`
+        `Des panneaux et un ballon électriques remplacent la pompe à chaleur. ${a.shutters ? 'Murs, fenêtres et volets' : 'Murs et fenêtres'} ne changent pas.`,
+        `Electric panels and an electric tank replace the heat pump. ${a.shutters ? 'Walls, windows and shutters' : 'Walls and windows'} stay the same.`
       ),
     keep: () => L('Garder les panneaux électriques', 'Keep the electric panels'),
     holds: (a, b) =>
@@ -476,15 +451,14 @@ export const questions = (): Question[] => [
     id: 'pv',
     fig: 'cep',
     metric: 'cep',
-    key: 'system',
-    kit: true,
-    change: swap('electric-pv'),
+    key: 'solar',
+    change: () => ({ solar: true }),
     owned: hasPanels,
     title: L('on posait des panneaux solaires ?', 'you fitted solar panels?'),
     ask: () =>
       L(
-        '3,2 kWc de panneaux photovoltaïques sont posés sur la maison électrique.',
-        '3.2 kWp of photovoltaic panels are fitted to the electric house.'
+        '3,2 kWc de panneaux photovoltaïques sont posés sur le toit.',
+        '3.2 kWp of photovoltaic panels are fitted on the roof.'
       ),
     keep: () => L('Garder les panneaux', 'Keep the panels'),
     holds: (a, b) => {
@@ -506,10 +480,8 @@ export const questions = (): Question[] => [
     id: 'wood',
     fig: 'cep',
     metric: 'cepNr',
-    key: 'system',
-    kit: true,
-    change: swap('pellet'),
-    owned: installed('pellet'),
+    key: 'heat',
+    change: inputs => (inputs.heat === 'panels' ? { heat: 'pellet' } : undefined),
     title: L('un poêle à granulés chauffait ?', 'a pellet stove did the heating?'),
     ask: () =>
       L(
@@ -530,29 +502,22 @@ export const questions = (): Question[] => [
   }
 ]
 export const question = (id: string) => questions().find(item => item.id === id)
-/** The house of a question about equipment, for a visitor with the house `own`: theirs with panels, or another one. */
-export const guestName = (own: Inputs) =>
-  relevant('system', own)
-    ? L('votre maison en tout électrique', 'your all-electric house')
-    : L('la maison tout électrique', 'the all-electric house')
 export const titleOf = (item: Question, inputs: Inputs) =>
   typeof item.title === 'function' ? item.title(inputs) : item.title
 
-/** The two houses of a question: { from, to, guest }. `guest` says that they are not the house on screen. */
+/** The two houses of a question, or nothing where the change has no sense or is not calculated. */
 export function pairOf(item: Question, inputs: Inputs): Pair | undefined {
-  const equippable = relevant('system', inputs),
-    guest = Boolean(item.kit) && !(equippable && inputs.system === 'electric')
-  if (!guest && !relevant(item.key, inputs)) return
-  const base: Inputs = !guest ? inputs : equippable ? { ...inputs, system: 'electric' } : electric,
-    patch = item.change(base)
-  return patch && { from: base, to: { ...base, ...patch }, guest }
+  if (!relevant(item.key, inputs)) return
+  const patch = item.change(inputs),
+    to = { ...inputs, ...patch }
+  return patch && !(relevant('heat', to) && refusal(to)) ? { from: inputs, to, guest: false } : undefined
 }
-/** The questions that make sense for this house, those that only it allows first. Weather files have no other house. */
+/** The questions that make sense for this house, those that only it allows first. */
 export const offered = (inputs: Inputs) =>
   questions()
     .filter(item => {
       const pair = pairOf(item, inputs)
-      return pair && !item.owned?.(inputs) && !(pair.guest && inputs.climate === 'csv')
+      return pair && !item.owned?.(inputs)
     })
     .sort((a, b) => (Boolean(b.first) as unknown as number) - (Boolean(a.first) as unknown as number))
 
@@ -571,8 +536,7 @@ export function reasonFor(a: Run, b: Run, fig: Tab) {
       item.key === [...keys][0] &&
       a.report[item.metric]?.status === 'computed' &&
       b.report[item.metric]?.status === 'computed' &&
-      (item.key !== 'system' ||
-        (pairOf(item, a.inputs)?.guest === false && pairOf(item, a.inputs)!.to.system === b.inputs.system)) &&
+      (item.key !== 'heat' || pairOf(item, a.inputs)?.to.heat === b.inputs.heat) &&
       direction(value(a, item.metric), value(b, item.metric)) !== 0 &&
       item.holds(a as FullRun, b as FullRun)
   )

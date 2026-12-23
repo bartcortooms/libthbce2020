@@ -8,13 +8,11 @@ import { figuresFor, series } from './results.ts'
 import { calculate, seriesProgress } from './rank.ts'
 import { questionList } from './asking.ts'
 import { comparedBox } from './rsee.ts'
-import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
-import { families, inFamily, isSection, largestBay, onTwoStoreys } from './model.ts'
+import { isSection, largestBay } from './model.ts'
 import { changesBetween } from './changes.ts'
-import { guestName } from './questions.ts'
 import type { Choice, Offered } from './options.ts'
-import type { Figure, Figures, Future, Inputs, Setting, System } from './types.ts'
+import type { Figure, Figures, Future, Inputs, Setting } from './types.ts'
 
 // ---- The house: every setting with its value, then one setting with its choices
 /** The settings that are set in the panel of another one. */
@@ -28,49 +26,30 @@ function row(key: Offered, names: Record<Offered, string>, inputs: Inputs) {
     { type: 'button', 'data-key': 'set-' + key, class: changed ? 'changed' : '', onclick: () => go({ panel: key }) },
     h('span', shorts()[key] ?? names[key]),
     h('b', words),
-    h('small', key === 'system' ? '' : key === 'future' ? value.split(', ')[0] : value)
+    h('small', key === 'future' ? value.split(', ')[0] : value)
   )
 }
 function house() {
   const { inputs } = state,
     names = titles(inputs),
     custom = inputs.example === 'custom',
-    guest = Boolean(state.asked?.guest || state.aside?.guest),
     open = onScreen(),
-    study = guest ? null : comparedBox(open),
+    study = comparedBox(open),
     // Another type of house would take the place of the study: it is chosen on the visitor's own.
     settings = groups(inputs).filter(([, list]) => !(study && list.includes('example')))
   return h(
     'section.house',
-    h(
-      'h2',
-      guest
-        ? upper(guestName(state.aside!.inputs))
-        : study
-          ? L('La maison de l’étude', 'The house of the study')
-          : L('La maison', 'The house')
-    ),
-    guest
-      ? h(
-          'p',
-          open.origin === 'own'
-            ? L('Celle de la question. La vôtre est gardée de côté.', 'The one of the question. Yours is kept aside.')
-            : [
-                L('Celle de la question. ', 'The one of the question. '),
-                nameOf(open),
-                L(' est gardée de côté.', ' is kept aside.')
-              ]
-        )
-      : (study ??
-          h(
-            'p',
-            custom
-              ? L(
-                  'Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.',
-                  'This house comes from a declaration: its values are changed in the text.'
-                )
-              : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')
-          )),
+    h('h2', study ? L('La maison de l’étude', 'The house of the study') : L('La maison', 'The house')),
+    study ??
+      h(
+        'p',
+        custom
+          ? L(
+              'Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.',
+              'This house comes from a declaration: its values are changed in the text.'
+            )
+          : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')
+      ),
     custom && !study
       ? h(
           'button.second',
@@ -113,8 +92,6 @@ function house() {
       : null
   )
 }
-/** Every package says what it is made of, and not only the one in use. */
-let described = false
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
 function walk(event: KeyboardEvent) {
   const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
@@ -138,7 +115,6 @@ function withShape(inputs: Inputs) {
       'Une autre maison apporte son plan, ses autres fenêtres et l’isolation de son sol. Le reste ne change pas : lieu, isolation, volets, équipements.',
       'Another house brings its plan, its other windows and the insulation of its floor. The rest stays: place, insulation, shutters, equipment.'
     ),
-    floors && onTwoStoreys(inputs.system),
     floors &&
       inputs.bay > largestBay('attic') &&
       L(
@@ -156,7 +132,7 @@ function panel(key: Offered) {
     list = choices(key, inputs),
     shown = key === 'filing' ? [] : mains
   const figures = list.map(item => figuresFor({ ...inputs, ...item.patch }, files)),
-    missing = figures.filter(item => !item).length,
+    missing = figures.filter((item, i) => !item && !list[i].blocked).length,
     fig = state.fig === 'what' ? state.rank : state.fig
   const known = shown.length > 0 && figures.some(Boolean),
     running = series.busy && series.name === key
@@ -194,7 +170,7 @@ function panel(key: Offered) {
       0,
       list.findIndex(item => item.now)
     )
-  const option = (item: Choice, i: number, short?: string, family?: string) => {
+  const option = (item: Choice, i: number) => {
     const [words, value] = item.words,
       data = figures[i]
     return h(
@@ -206,11 +182,11 @@ function panel(key: Offered) {
         class: !known ? 'bare' : ceilings ? 'limits' : '',
         tabindex: i === first ? 0 : -1,
         'aria-checked': String(item.now),
-        title: short ? words + '. ' + value : undefined,
+        'aria-disabled': item.blocked ? 'true' : undefined,
         'aria-label': [
-          ...(short ? [family, short] : []),
           words,
           value,
+          ...[item.blocked, item.follows].filter(Boolean),
           ...(known && data
             ? shown
                 .filter(k => data.values[k] !== undefined)
@@ -224,31 +200,19 @@ function panel(key: Offered) {
             : [])
         ].join(', '),
         onclick: () => {
-          if (!item.now) change(item.patch)
+          if (!item.now && !item.blocked) change(item.patch)
         }
       },
       h(
         'span.optionWords',
-        h('b', short ?? words),
-        !short ? h('small', value) : item.now || described ? h('small', words + '. ' + value) : null
+        h('b', words),
+        h('small', value),
+        item.blocked ? h('small.why', item.blocked) : item.follows ? h('small', upper(item.follows) + '.') : null
       ),
       known ? shown.map(k => cell(data, k)) : null,
       ceilings ? shown.map(k => ceiling(data, k)) : null
     )
   }
-  // The packages are many: they stand under the energy they use, one line each.
-  const grouped = () =>
-    families().map(([id, family, packages]) =>
-      h(
-        'div.family',
-        { role: 'group', 'aria-label': family, 'data-family': id },
-        h('h3', { 'aria-hidden': 'true' }, family),
-        packages.map(name => {
-          const i = list.findIndex(item => item.id === name)
-          return i < 0 ? null : option(list[i], i, inFamily()[name as System], family)
-        })
-      )
-    )
   return h(
     'section.house.choose',
     h('button.back', { type: 'button', onclick: () => go({ panel: '' }) }, '‹ ' + L('La maison', 'The house')),
@@ -292,23 +256,6 @@ function panel(key: Offered) {
           )
         )
       : null,
-    key === 'system'
-      ? h(
-          'button.link.describe',
-          {
-            type: 'button',
-            'data-key': 'describe',
-            'aria-pressed': String(described),
-            onclick: () => {
-              described = !described
-              renderSide()
-            }
-          },
-          described
-            ? L('Ne décrire que le choix fait', 'Describe the chosen one only')
-            : L('Décrire chaque équipement', 'Describe every package')
-        )
-      : null,
     known
       ? [
           h(
@@ -335,7 +282,7 @@ function panel(key: Offered) {
       ? h(
           'div',
           { role: 'radiogroup', 'aria-label': name, onkeydown: walk },
-          key === 'system' ? grouped() : list.map((item, i) => option(item, i))
+          list.map((item, i) => option(item, i))
         )
       : null,
     key === 'future'

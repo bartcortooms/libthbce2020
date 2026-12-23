@@ -66,7 +66,7 @@ Bbio, DH and Cep do not depend on the same choices. The three buttons above the 
 
 The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. It uses two workers on a computer, and one on a phone or where memory or processors are few. A change of the house stops it, so that the new year comes first. A study has at most its climate to set, so the page lists what can be asked of it in place of a ranking. Until a ranking is complete, the last complete one stays in its place, faded and named as that of an earlier house.
 
-For Cep, the equipment packages reach much further than the other settings. They are drawn by energy on a scale of their own, and each dot is placed by the tighter of the two ceilings.
+For Cep, the equipment reaches much further than the other settings. It is drawn on a scale of its own, and each dot is placed by the tighter of the two ceilings.
 
 ## Change the house
 
@@ -74,16 +74,34 @@ Each setting lists its choices with the physical value the calculation uses, suc
 
 - **Place and climate**: see [below](#weather-and-records). Each place shows its ceilings under its figures. A shell also takes a permit date, which gives it a Bbio ceiling.
 - **Fabric**: insulation, glazing, airtightness and daily inertia class.
-- **Shape and windows**: the type of house, its width, the large south window, how far windows open, roller shutters and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
-- **Equipment**: sixteen packages under the energy they use (heat pump, all electric, gas, wood), one line each. The chosen one is described, and **Décrire chaque équipement · Describe every package** describes them all. With the keyboard, the arrows go from choice to choice and Enter takes one. A difference between two packages combines every difference between them.
+- **Shape and windows**: the type of house, its useful area (76, 100 or 120 m² for the rectangle), its width, the large window, how far windows open, roller shutters and a rotation by quarter turns. Changing the width keeps the interior floor area. Another useful area brings its width and its windows along, in proportion, and says so before it is chosen. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
+- **Equipment**: heating, hot water, ventilation, air conditioning and solar panels, each a setting of its own. See [below](#equipment).
 
 The first change keeps the previous house as the one to compare with. The change stands beside the headline with a ✕ that takes it back; several open from their number. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Écarts et marges · Changes and headroom** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Changing the type of house brings its plan, its other windows and the insulation of its floor. Place, insulation, shutters and equipment stay, and the figures stand beside each type before one is chosen. A living-room window larger than 10 m² is reduced to that on the two-storey houses, and the page says so.
 
-Every package can be calculated in every house. On two storeys three kinds are declared again, which the page says before the choice:
+### Equipment
 
-- the air-to-air heat pump has one indoor unit per floor
+The parts come from the example houses of the library, so every value of a product is illustrative: `examples/studio/equip.ts` puts them together. The certified heat pump is the one of the opening house.
+
+| Heating | Hot water | Ventilation, air conditioning |
+| --- | --- | --- |
+| Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
+| The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
+| Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
+| Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
+| Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
+| Log stove | An electric tank | Any ventilation, no air conditioning |
+| Electric heaters | A heat pump water heater, an electric tank or a gas water heater | Any |
+
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the house of 120 m² is heated by neither. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+
+**Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
+
+On two storeys three kinds of heating are declared again, which the page says before the choice:
+
+- the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
 - a heating floor is the ground slab alone, because the library has no heating floor upstairs
 
@@ -107,18 +125,18 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 | | the walls were better insulated? | The next better step |
 | | you chose triple glazing? | Uw = 0.9 W/(m²·K) |
 | | less air leaked? | The next better step |
-| | the house made a quarter turn? | The L-shaped house only |
-| | ventilation recovered heat? ⚡ | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
+| | the house made a quarter turn? | A house that faces south |
+| | ventilation recovered heat? | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
 | DH | it were built of concrete? | Daily inertia to very heavy |
 | | it had no shutters? | None on any window, or on every window if it has none: better in summer, not free in winter |
 | | the windows hardly opened? | 20 % of their area, or 80 % if they hardly open now |
 | | it were 2050? | France at +2.7 °C, with today’s ceiling |
-| | you added air conditioning? ⚡ | DH is calculated with it off |
-| Cep | it had no heat pump? | Electric panels and tank in its place |
-| | you fitted solar panels? ⚡ | 3.2 kWp: the allocation is hourly |
-| | a pellet stove did the heating? ⚡ | Cep and Cep,nr part ways |
+| | you added air conditioning? | DH is calculated with it off |
+| Cep | it had no heat pump? | Electric panels and tank in place of the certified heat pump |
+| | you fitted solar panels? | 3.2 kWp: the allocation is hourly |
+| | a pellet stove did the heating? | In place of electric panels: Cep and Cep,nr part ways |
 
-⚡ These start from electric panels. With other equipment they are asked about your house as if it had panels: same type, place, insulation and shutters. A shell or a declaration cannot take equipment, so there they run on an all-electric house without shutters, in Tours. The page says which. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered. A question about equipment that your house already has, such as solar panels, is not offered.
+A question about equipment changes that one setting of your house. It is not offered when the house has the equipment already or when the calculation does not take it.
 
 ## Opening and saving
 

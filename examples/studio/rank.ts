@@ -6,12 +6,13 @@ import { state, go, change, draw, emit } from './store.ts'
 import { request } from './worker.ts'
 import { questionList } from './asking.ts'
 import { phone, touch } from './screen.ts'
-import { ranked, choices, titles, signature } from './options.ts'
-import { defaults, families } from './model.ts'
+import { ranked, possible, titles, signature } from './options.ts'
+import { defaults } from './model.ts'
+import { equipmentKeys } from './equipment.ts'
 import { figuresFor, runSeries, cancelSeries, series } from './results.ts'
 import { figuresOf, mains, names, digits, tightest } from './figures.ts'
 import type { Choice, Offered } from './options.ts'
-import type { Figure, Figures, Inputs, Nearest, System, WeatherFiles } from './types.ts'
+import type { Figure, Figures, Inputs, Nearest, WeatherFiles } from './types.ts'
 import type { Child } from './dom.ts'
 
 /** One choice on the line of its setting. `share` places it on the scale. */
@@ -38,7 +39,7 @@ interface Home {
 }
 
 const variants = (keys: Offered[], inputs: Inputs) =>
-  keys.flatMap(key => choices(key, inputs).map(item => ({ ...inputs, ...item.patch })))
+  keys.flatMap(key => possible(key, inputs).map(item => ({ ...inputs, ...item.patch })))
 /** The runs behind the ranking of this house, and how many are still missing. */
 export function coverage(inputs = state.run?.inputs ?? state.inputs, files = state.run?.files ?? state.files) {
   const all = variants(ranked(inputs), inputs)
@@ -82,7 +83,7 @@ export function rows(fig: Figure, inputs: Inputs, files: WeatherFiles, home: Fig
   const own = home.values[fig]
   return ranked(inputs)
     .map(key => {
-      const dots = choices(key, inputs)
+      const dots = possible(key, inputs)
           .map(item => {
             const figures = figuresFor({ ...inputs, ...item.patch }, files),
               value = figures?.values[fig]
@@ -111,19 +112,6 @@ const progress = () =>
     h('button.second', { type: 'button', onclick: stopSeries }, L('Arrêter', 'Stop'))
   )
 export { progress as seriesProgress }
-
-/** The equipment packages cover far more than the other settings, so for Cep they are drawn by energy on their own scale. */
-export function byFamily(row: Row, inputs: Inputs): Row[] {
-  return families()
-    .map(([id, label, members]): Row => {
-      const dots = row.dots.filter(
-          dot => members.includes(dot.id as System) || (dot.now && members.includes(inputs.system))
-        ),
-        shares = dots.map(dot => dot.share)
-      return { key: 'system', id, label, dots, low: Math.min(...shares), high: Math.max(...shares) }
-    })
-    .filter(family => family.dots.length)
-}
 
 /** Lines on one scale, with the house and the ceiling across them. */
 function chart(
@@ -424,17 +412,15 @@ export function ranking(narrow: boolean) {
   if (!moving.length) return [tools, head, ask]
   const options = { fig, home: from.home, inputs: from.inputs, narrow },
     ceiling = tightest(from.home, fig).limit !== undefined
-  const system = moving.find(row => row.key === 'system'),
-    others = moving.filter(row => row !== system),
-    split = fig === 'cep' && system && others.length > 0
+  const isKit = (row: Row) => (equipmentKeys as Offered[]).includes(row.key),
+    system = moving.filter(isKit),
+    others = moving.filter(row => !isKit(row)),
+    split = fig === 'cep' && system.length > 0 && others.length > 0
   const parts: Child[] = !split
     ? [chart(moving, options)]
     : (
         [
-          [
-            L('Chauffage et eau chaude, par énergie', 'Heating and hot water, by energy'),
-            byFamily(system, from.inputs)
-          ],
+          [L('Les équipements', 'The equipment'), system],
           [L('Les autres réglages, sur une échelle agrandie', 'The other settings, on a magnified scale'), others]
         ] as [title: string, part: Row[]][]
       )
@@ -485,12 +471,6 @@ export function ranking(narrow: boolean) {
           ? L(
               'Le Cep a deux plafonds, le sien et celui du Cep,nr : chaque point est placé selon le plus serré des deux. ',
               'Cep has two ceilings, its own and that of Cep,nr: each dot is placed by the tighter of the two. '
-            )
-          : '',
-        system
-          ? L(
-              'Les équipements forment des lots : d’un point à l’autre, la ventilation peut changer aussi.',
-              'Equipment comes in packages: from one dot to another the ventilation can change too.'
             )
           : ''
       )

@@ -1,0 +1,244 @@
+// The equipment as separate settings: their words, what the calculation accepts together, and what has to follow when
+// one of them changes. The tests compile every combination in every house and compare the answer with these rules.
+import { L, n } from './i18n.ts'
+import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
+
+export type EquipmentKey = keyof Equipment
+export const equipmentKeys: EquipmentKey[] = ['heat', 'water', 'vent', 'cooling', 'solar']
+type Words = [words: string, value: string]
+
+const heats = (): Record<Heat, Words> => ({
+  pump: [
+    L('pompe à chaleur air/eau', 'air-to-water heat pump'),
+    L('radiateurs, COP 4,5 certifié à 7/35 °C, 5,5 kW', 'radiators, certified COP 4.5 at 7/35 °C, 5.5 kW')
+  ],
+  floor: [
+    L('la même pompe, plancher chauffant', 'the same pump, heated floor'),
+    L('eau à 35 °C dans la dalle', 'water at 35 °C in the slab')
+  ],
+  air: [
+    L('pompe à chaleur air/air', 'air-to-air heat pump'),
+    L('split de 4 kW, valeurs par défaut de la méthode', '4 kW split, default values of the method')
+  ],
+  gas: [L('chaudière gaz', 'gas boiler'), L('à condensation, 10 kW, radiateurs', 'condensing, 10 kW, radiators')],
+  pellet: [
+    L('poêle à granulés', 'pellet stove'),
+    L('5 kW dans le séjour, panneaux électriques ailleurs', '5 kW in the living room, electric panels elsewhere')
+  ],
+  logs: [
+    L('poêle à bûches', 'log stove'),
+    L('4,5 kW, en appoint de panneaux électriques', '4.5 kW, a help to electric panels')
+  ],
+  panels: [L('radiateurs électriques', 'electric heaters'), L('panneaux rayonnants, 5 kW', 'radiant panels, 5 kW')],
+  'pump-default': [
+    L('pompe à chaleur air/eau sans certificat', 'air-to-water heat pump, no certificate'),
+    L('radiateurs, valeurs par défaut de la méthode', 'radiators, default values of the method')
+  ],
+  'pump-reset': [
+    L('pompe à chaleur air/eau, loi d’eau', 'air-to-water heat pump, outdoor reset'),
+    L(
+      'radiateurs à débit variable, l’eau suit la température du dehors',
+      'variable-flow radiators, water follows the outdoor temperature'
+    )
+  ],
+  'floor-default': [
+    L('plancher chauffant, pompe sans certificat', 'heated floor, pump with no certificate'),
+    L('valeurs par défaut de la méthode', 'default values of the method')
+  ]
+})
+const waters = (): Record<Water, Words> => ({
+  same: [
+    L('la machine du chauffage', 'the heating machine'),
+    L('elle chauffe aussi un ballon', 'it heats a tank as well')
+  ],
+  'heat-pump': [
+    L('chauffe-eau thermodynamique', 'heat pump water heater'),
+    L('sa propre petite pompe à chaleur, 200 L', 'a small heat pump of its own, 200 L')
+  ],
+  tank: [L('ballon électrique', 'electric tank'), L('200 L, une résistance', '200 L, an immersion element')],
+  gas: [L('chauffe-eau gaz', 'gas water heater'), L('instantané, 21 kW, sans ballon', 'instantaneous, 21 kW, no tank')],
+  'heat-pump-only': [
+    L('chauffe-eau thermodynamique sans appoint', 'heat pump water heater, no backup'),
+    L('200 L, sans résistance', '200 L, no immersion element')
+  ]
+})
+const vents = (): Record<Vent, Words> => ({
+  hygro: [
+    L('simple flux hygroréglable', 'extraction that follows humidity'),
+    L('hygro B, ventilateur de 7 W', 'hygro B, 7 W fan')
+  ],
+  fixed: [
+    L('simple flux à débit fixe', 'extraction at a fixed rate'),
+    L('90 m³/h en permanence', '90 m³/h at all times')
+  ],
+  recovery: [
+    L('double flux', 'heat recovery'),
+    L('échangeur à 75 %, 90 m³/h, deux ventilateurs', '75% exchanger, 90 m³/h, two fans')
+  ]
+})
+/** What two storeys change in the heating. It is said before the choice is made. */
+function onTwoStoreys(heat: Heat) {
+  switch (heat) {
+    case 'air':
+      return L('une unité intérieure par étage', 'one indoor unit per floor')
+    case 'floor':
+    case 'floor-default':
+      return L(
+        'seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage',
+        'only the ground-floor slab heats: the calculation knows no heated floor upstairs'
+      )
+    case 'pellet':
+    case 'logs':
+      return L(
+        'dans le séjour, au rez-de-chaussée ; deux chambres et la salle de bains sont à l’étage',
+        'in the living room, downstairs; two bedrooms and the bathroom are upstairs'
+      )
+  }
+  return undefined
+}
+const storeyed = ({ example }: Inputs) => example === 'pitched' || example === 'attic'
+/** One setting of the equipment in words, and what the calculation takes. */
+export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
+  switch (key) {
+    case 'heat': {
+      const [words, value] = heats()[inputs.heat],
+        floors = storeyed(inputs) && onTwoStoreys(inputs.heat)
+      return [words, floors ? value + L(' ; ', '; ') + floors : value]
+    }
+    case 'water':
+      return inputs.water === 'same' && inputs.heat === 'gas'
+        ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
+        : waters()[inputs.water]
+    case 'vent':
+      return vents()[inputs.vent]
+    case 'cooling':
+      return !inputs.cooling
+        ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]
+        : inputs.heat === 'air'
+          ? [L('oui', 'yes'), L('le split du chauffage, inversé l’été', 'the heating split, reversed in summer')]
+          : [L('oui', 'yes'), L('un split de 3 kW, en plus du chauffage', 'a 3 kW split, beside the heating')]
+    case 'solar':
+      return inputs.solar
+        ? [
+            L('oui', 'yes'),
+            L('3,2 kWc, 8 panneaux vers le sud, inclinés à 20°', '3.2 kWp, 8 panels facing south at 20°')
+          ]
+        : [L('non', 'no'), L('aucun panneau', 'no panel')]
+  }
+}
+
+/** The ways to heat the water that go with each heating, the one that follows by itself first. */
+const together: Record<Heat, Water[]> = {
+  pump: ['same', 'heat-pump', 'tank'],
+  floor: ['same', 'heat-pump'],
+  air: ['heat-pump', 'tank'],
+  gas: ['same', 'heat-pump', 'tank'],
+  pellet: ['heat-pump', 'tank'],
+  logs: ['tank'],
+  panels: ['heat-pump', 'tank', 'gas'],
+  'pump-default': ['same', 'heat-pump', 'tank'],
+  'pump-reset': ['same'],
+  'floor-default': ['same', 'heat-pump', 'heat-pump-only']
+}
+/** Whether every part of the equipment is one that this page knows, whatever goes together. */
+export const isEquipment = (value: Equipment) =>
+  Object.hasOwn(together, value.heat) &&
+  Object.values(together).flat().includes(value.water) &&
+  (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
+  typeof value.cooling === 'boolean' &&
+  typeof value.solar === 'boolean'
+/** The largest area that one stove or one indoor unit may heat, in m². For cooling alone the method sets no limit. */
+const reach = 100
+/** Why the calculation refuses this equipment in this house, or nothing. */
+export function refusal(inputs: Inputs): string | undefined {
+  const { heat, water, vent, cooling, size } = inputs,
+    stove = heat === 'pellet' || heat === 'logs',
+    slab = heat === 'floor' || heat === 'floor-default',
+    large = inputs.example === 'rectangle' && size > reach
+  if (stove && large)
+    return L(
+      `La méthode limite la zone d’un poêle à ${reach} m².`,
+      `The method limits the area of a stove to ${reach} m².`
+    )
+  if (large && heat === 'air')
+    return L(
+      `Un seul split ne chauffe pas plus de ${reach} m² dans la méthode.`,
+      `A single split heats no more than ${reach} m² in the method.`
+    )
+  if (stove && cooling)
+    return L(
+      'Un poêle et une climatisation ne se calculent pas ensemble.',
+      'A stove and air conditioning cannot be calculated together.'
+    )
+  if (!together[heat].includes(water))
+    return water === 'same'
+      ? L('Ce chauffage ne chauffe pas l’eau.', 'This heating heats no water.')
+      : L('Le calcul ne connaît pas cette paire.', 'The calculation does not know this pair.')
+  if (slab && water !== 'same' && (vent !== 'fixed' || cooling))
+    return L(
+      'Avec un plancher chauffant, seulement en ventilation à débit fixe et sans climatisation.',
+      'With a heated floor, only with fixed-rate ventilation and no air conditioning.'
+    )
+  return undefined
+}
+/** A value of a setting: what it changes, why it cannot be taken, and what follows it. */
+export interface Offer {
+  patch: Patch
+  blocked?: string | undefined
+  follows?: string | undefined
+}
+const offeredHeats: Heat[] = ['pump', 'floor', 'air', 'gas', 'pellet', 'logs', 'panels']
+const offeredWaters: Water[] = ['same', 'heat-pump', 'tank', 'gas']
+/** The heating with the hot water that goes with it: the present one if it can stay. */
+function heatOffer(heat: Heat, inputs: Inputs): Offer {
+  if (heat === inputs.heat) return { patch: { heat } }
+  const water = [inputs.water, ...together[heat]].find(
+      water => !refusal({ ...inputs, heat, water }) && (water === inputs.water || offeredWaters.includes(water))
+    ),
+    patch: Patch = water === undefined || water === inputs.water ? { heat } : { heat, water }
+  if (water === undefined)
+    // Whatever heats the water, something else is in the way: that is the reason to give.
+    return { patch, blocked: refusal({ ...inputs, heat, water: together[heat][0] }) }
+  return {
+    patch,
+    follows:
+      water === inputs.water
+        ? undefined
+        : L('l’eau chaude suit : ', 'the hot water follows: ') + equipmentWords('water', { ...inputs, ...patch })[0]
+  }
+}
+/** Every value of a setting of the equipment, for this house. */
+export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
+  if (key === 'heat') return offeredHeats.map(heat => heatOffer(heat, inputs))
+  const values = {
+    water: offeredWaters,
+    vent: ['hygro', 'fixed', 'recovery'],
+    cooling: [false, true],
+    solar: [false, true]
+  }
+  return values[key].map(value => {
+    const patch = { [key]: value } as Patch
+    return { patch, blocked: value === inputs[key] ? undefined : refusal({ ...inputs, ...patch }) }
+  })
+}
+
+/** The useful areas on offer, in m². The example has 76. */
+export const sizes = [76, 100, 120]
+const half = (value: number) => Math.round(value * 2) / 2
+/** Another useful area: the shape of the house and the share of its windows stay. */
+export function sizeOffer(size: number, inputs: Inputs): Offer {
+  if (size === inputs.size) return { patch: { size } }
+  const patch = {
+    size,
+    width: Math.min(16, Math.max(6, half(inputs.width * Math.sqrt(size / inputs.size)))),
+    bay: Math.min(16, Math.max(1, half((inputs.bay * size) / inputs.size)))
+  }
+  return {
+    patch,
+    follows: L(
+      `la grande baie passe à ${n(patch.bay, 1)} m², les autres fenêtres suivent`,
+      `the large window goes to ${n(patch.bay, 1)} m², the others follow`
+    ),
+    blocked: refusal({ ...inputs, ...patch })
+  }
+}

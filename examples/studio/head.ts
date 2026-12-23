@@ -9,7 +9,6 @@ import {
   undoAll,
   fromHere,
   giveBack,
-  takeBack,
   onScreen,
   shown,
   reference,
@@ -28,12 +27,10 @@ import { ranked, choices } from './options.ts'
 import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
-import { askedHere } from './asking.ts'
 import { comparedBox, ofStudy } from './rsee.ts'
-import { backTo, housesMenu } from './houses.ts'
+import { housesMenu } from './houses.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
 import type { Path } from './budget.ts'
-import { guestName } from './questions.ts'
 import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
 
@@ -98,12 +95,6 @@ const subject = () => (ahead() ? state : (shown() ?? state)).inputs
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
-/** True once the year on screen is that of the page's own all-electric house, and no longer the visitor's. */
-function onGuest() {
-  const { asked, aside, run } = state,
-    own = asked?.guest ? asked.origin : aside?.guest ? aside : undefined
-  return Boolean(own && run && run !== own.run)
-}
 function studySays({ bbio, bbioMax }: NonNullable<ReturnType<typeof ofStudy>>) {
   if (bbio === undefined) return L('Cette étude ne contient pas de Bbio', 'This study holds no Bbio')
   return bbioMax === undefined
@@ -126,8 +117,7 @@ function title(item: Figures | undefined) {
   const meta = names(),
     { judged, over: above } = verdict(item),
     over = above.map(key => meta[key].short)
-  const guest = onGuest(),
-    who = guest ? guestName(state.aside!.inputs) : L('cette maison', 'this house'),
+  const who = L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   const inputs = subject()
@@ -328,8 +318,8 @@ function besideStudy() {
   )
 }
 export function renderVerdict() {
-  const { asked, aside } = state,
-    list = asked?.guest ? [] : changes(),
+  const { asked } = state,
+    list = changes(),
     before = state.before,
     comparing = before && state.run && before !== state.run
   const switcher = comparing
@@ -352,23 +342,7 @@ export function renderVerdict() {
         )
       )
     : null
-  // The question itself says which house it is on. This line does so wherever the question is not in sight.
-  const house = onScreen(),
-    own = house.origin === 'own'
-  const other = !aside
-    ? housesMenu()
-    : asked?.guest && askedHere()
-      ? null
-      : h(
-          'div.asideLine',
-          h(
-            'span',
-            own
-              ? L('Votre maison est gardée de côté', 'Your own house is kept aside')
-              : [h('b', house.name), L(' est gardée de côté', ' is kept aside')]
-          ),
-          link(own ? L('Revenir à ma maison', 'Back to my house') : backTo(house), asked?.guest ? giveBack : takeBack)
-        )
+  const other = housesMenu()
   const mine = list.length
     ? h(
         'div.changes',
@@ -385,9 +359,7 @@ export function renderVerdict() {
             )
           : null
       )
-    : asked?.guest
-      ? switcher
-      : null
+    : null
   fill(
     el('verdict'),
     state.warning
@@ -409,7 +381,7 @@ export function renderVerdict() {
       mine,
       other || mine ? null : h('p', about() + '.'),
       details(state.busy ? undefined : reference(), shown()),
-      phone() && !aside ? besideStudy() : null
+      phone() ? besideStudy() : null
     )
   )
 }

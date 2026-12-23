@@ -1,8 +1,183 @@
-// The equipment of the rectangular example in one of the drawn houses. The products stay the same. What depends on the
-// floors is declared again: the rooms around a stove, one indoor unit per floor, and the slab that heats.
+// The equipment of a house, put together from separate choices, and placed in one of the drawn houses. Every part comes
+// from an example house of the library, so the values of its products are illustrative. What depends on the floors is
+// declared again: the rooms around a stove, one indoor unit per floor, and the slab that heats.
+import {
+  exampleCombi,
+  exampleFloorCet,
+  exampleFloorCooling,
+  exampleFloorPv,
+  exampleGasWater,
+  exampleHouse,
+  exampleLogs,
+  exampleVariableFlow
+} from '../../dist/index.js'
+import { hygro, rated } from './typical.ts'
 import type { Drawing, House } from '../../dist/index.js'
+import type { Equipment, Heat, Water } from './types.ts'
 
-/** What a package brings to a house, beside the pipes in its slab. */
+type Part = Record<string, unknown>
+/** An example house as the choices take it apart: each kind of installation has its own type in the library. */
+interface Machine {
+  scenario: { actualEquipment: Part }
+  ventilation: object
+  installation: Part & {
+    kind: string
+    heatPump?: Part
+    cooling?: object | undefined
+    domesticHotWater?: object | undefined
+  }
+  initial: Part & { thC: Part; thDStartupSeeds: Part[] }
+  photovoltaic?: object | undefined
+}
+const parts = (house: House) => structuredClone(house) as unknown as Machine
+const names = (house: Machine, equipment: Part) => Object.assign(house.scenario.actualEquipment, equipment)
+/** A tank of its own: what heats it, and the name the library gives to it. */
+const tanks = {
+  'heat-pump': () => [exampleHouse('air-air').installation.domesticHotWater, 'HEAT_PUMP_STORAGE'] as const,
+  tank: () => [exampleHouse('electric').installation.domesticHotWater, 'DIRECT_JOULE_STORAGE'] as const
+}
+type Tank = keyof typeof tanks
+function withTank(house: Machine, water: Tank, kinds: Partial<Record<Tank, string>> = {}) {
+  const [tank, domesticHotWater] = tanks[water]()
+  house.installation.domesticHotWater = structuredClone(tank)
+  house.installation.kind = kinds[water] ?? house.installation.kind
+  names(house, { domesticHotWater })
+  return house
+}
+
+const heatPump = (certified: boolean) => {
+  const house = exampleHouse('air-water')
+  return certified ? rated(house) : house
+}
+/** The same heat pump without its hot water, which gets a tank of its own. */
+function heatingOnly(certified: boolean, water: Tank) {
+  const pump = heatPump(certified),
+    house = parts(pump),
+    { hp } = pump.installation,
+    { operatingWaterC, ...start } = house.initial,
+    pipes = { convective: 0, radiative: 0 }
+  house.initial = {
+    ...start,
+    heating: {
+      thC: {
+        remainingEnergyWh: 0,
+        undersizedHours: 0,
+        operatingWaterC,
+        recoveredHydraulicHeatWh: pipes,
+        source: 'Atelier · winter start with water at 20 °C'
+      },
+      thD: { recoveredHydraulicHeatWh: pipes, source: 'Atelier · comfort start with no heat from the pipes' }
+    }
+  }
+  const { radiatorEmitter, hydraulic, generationControl, heatingProgramming, unheatedBufferFactor, ecsEmitter } =
+    house.installation
+  house.installation = {
+    kind: '',
+    basis: 'REFERENCE_EQUIPMENT',
+    source: 'Atelier · the same heat pump for the rooms alone, and a separate tank',
+    heatingGenerator: { ...hp.heating, source: hp.source, basis: 'REFERENCE_EQUIPMENT' },
+    radiatorEmitter,
+    hydraulic,
+    generationControl,
+    heatingProgramming,
+    unheatedBufferFactor,
+    ecsEmitter
+  }
+  names(house, { heating: 'AIR_WATER_HEATING' })
+  return withTank(house, water, {
+    'heat-pump': 'HEATING_ONLY_AIR_WATER_HP_RADIATORS_SEPARATE_CET',
+    tank: 'HEATING_ONLY_AIR_WATER_HP_RADIATORS_SEPARATE_ELECTRIC_STORAGE'
+  })
+}
+/** The certified heat pump on the pipes of the slab, which stand at another temperature. */
+function heatedSlab(water: Water) {
+  const { hp } = heatPump(true).installation,
+    heating = { ...hp.heating, compressor: { ...hp.heating.compressor, emitterTypology: 1 } }
+  if (water !== 'same') {
+    const house = parts(exampleFloorPv())
+    delete house.photovoltaic
+    house.installation.heatingGenerator = { ...heating, source: hp.source, basis: 'REFERENCE_EQUIPMENT' }
+    return withTank(house, water as Tank)
+  }
+  const house = parts(exampleFloorCooling())
+  house.installation.hp = { ...hp, heating }
+  delete house.installation.cooling
+  names(house, { cooling: 'NONE' })
+  return house
+}
+/** The heated floor of the library, with a heat pump that has no certified rating. */
+function defaultSlab(water: Water) {
+  if (water === 'heat-pump-only') return parts(exampleFloorCet())
+  if (water !== 'same') {
+    const house = parts(exampleFloorPv())
+    delete house.photovoltaic
+    // Its water heater has a backup of its own, which the other houses do not need.
+    return water === 'heat-pump' ? house : withTank(house, water as Tank)
+  }
+  const house = parts(exampleFloorCooling())
+  delete house.installation.cooling
+  names(house, { cooling: 'NONE' })
+  return house
+}
+/** The rooms and the hot water. Which pairs the library calculates is said in equipment.ts. */
+function heated(heat: Heat, water: Water): Machine {
+  switch (heat) {
+    case 'pump':
+    case 'pump-default':
+      return water === 'same' ? parts(heatPump(heat === 'pump')) : heatingOnly(heat === 'pump', water as Tank)
+    case 'pump-reset':
+      return water === 'same' ? parts(exampleVariableFlow()) : withTank(parts(exampleVariableFlow()), water as Tank)
+    case 'floor':
+      return heatedSlab(water)
+    case 'floor-default':
+      return defaultSlab(water)
+    case 'air': {
+      const house = parts(exampleHouse('air-air'))
+      delete house.installation.heatPump!.cooling
+      names(house, { cooling: 'NONE' })
+      return withTank(house, water as Tank)
+    }
+    case 'gas':
+      return water === 'same'
+        ? parts(exampleCombi())
+        : withTank(parts(exampleHouse('gas')), water as Tank, {
+            'heat-pump': 'NATURAL_GAS_CONDENSING_RADIATORS_SEPARATE_THERMODYNAMIC_ECS'
+          })
+    case 'pellet':
+      return withTank(parts(exampleHouse('pellet')), water as Tank, {
+        'heat-pump': 'PELLET_STOVE_COMPLEMENTARY_ELECTRIC_SEPARATE_THERMODYNAMIC_ECS'
+      })
+    case 'logs':
+      return withTank(parts(exampleLogs()), water as Tank)
+    case 'panels':
+      return water === 'gas' ? parts(exampleGasWater()) : withTank(parts(exampleHouse('electric')), water as Tank)
+  }
+}
+/** The rectangular example with this equipment. */
+export function equipment({ heat, water, vent, cooling, solar }: Equipment): House {
+  let house = heated(heat, water)
+  if (vent === 'hygro') house = hygro(house as unknown as House) as unknown as Machine
+  if (vent === 'recovery') {
+    const source = parts(exampleHouse('double-flow')),
+      /** The heat exchanger remembers the air it supplied the hour before. */
+      supplied = ({ previousSupplyDensityKgPerM3 }: Part) => ({ previousSupplyDensityKgPerM3 })
+    house.ventilation = source.ventilation
+    names(house, { ventilation: 'FIXED_DOUBLE_FLOW' })
+    Object.assign(house.initial.thC, supplied(source.initial.thC))
+    house.initial.thDStartupSeeds.forEach((seed, i) => Object.assign(seed, supplied(source.initial.thDStartupSeeds[i])))
+  }
+  if (cooling && heat === 'air') {
+    house.installation.heatPump!.cooling = parts(exampleHouse('air-air')).installation.heatPump!.cooling
+    names(house, { cooling: 'REVERSIBLE_AIR_TO_AIR_HP_COOLING' })
+  } else if (cooling) {
+    house.installation.cooling = parts(exampleFloorCooling()).installation.cooling
+    names(house, { cooling: 'INDEPENDENT_COOLING_ONLY' })
+  }
+  if (solar) house.photovoltaic = parts(exampleHouse('electric-pv')).photovoltaic
+  return house as unknown as House
+}
+
+/** What equipment brings to a house, beside the pipes in its slab. */
 type Kit = Pick<House, 'id' | 'scenario' | 'ventilation' | 'installation' | 'initial'> &
   Partial<Pick<House, 'photovoltaic'>> & { envelope: { slab: object } }
 interface Floor {
@@ -18,10 +193,11 @@ interface Room {
 interface Circuit {
   rooms: Pick<Room, 'roomId' | 'areaM2' | 'source'>[]
 }
-/** The parts of an installation that name rooms or floors, as the packages declare them. */
+/** The parts of an installation that name rooms or floors. */
 interface Fitted {
   floorEmitter?: { storeyPlacement?: 'GROUND_SLAB_ONLY' }
   emitter?: { servedAreasM2?: number[]; ceilingBand?: string; twoStoreyPlacement?: object }
+  cooling?: { emitter: { servedAreasM2?: number[] } }
   pelletHeatingInstallation?: { emitter: Survey & { electricB: Circuit } }
   manualLogHeatingInstallation?: { emitter: Survey & { electricOwnership: { electricAB: Circuit } } }
 }
@@ -111,4 +287,22 @@ export function equipped(plan: Drawing, kit: Kit): Drawing {
     ...(photovoltaic ? { photovoltaic } : {}),
     envelope: { ...plan.envelope, slab }
   } as Drawing
+}
+
+/** Every room of a stove, and the circuits that name it, at the size of the house. */
+function scaleRooms(part: unknown, scale: number, size: number) {
+  if (Array.isArray(part)) for (const item of part) scaleRooms(item, scale, size)
+  else if (part && typeof part === 'object')
+    for (const [key, value] of Object.entries(part)) {
+      if (key === 'areaM2') (part as Part)[key] = value * scale
+      else if (key === 'groupAreaM2') (part as Part)[key] = size
+      else scaleRooms(value, scale, size)
+    }
+}
+/** The rectangle has another useful area: what its equipment says of the rooms it serves follows. */
+export function sized(house: House, size: number, scale: number) {
+  const { emitter, cooling, pelletHeatingInstallation, manualLogHeatingInstallation } =
+    house.installation as unknown as Fitted
+  for (const part of [emitter, cooling?.emitter]) if (part?.servedAreasM2) part.servedAreasM2 = [size]
+  scaleRooms(pelletHeatingInstallation ?? manualLogHeatingInstallation, scale, size)
 }

@@ -7,7 +7,6 @@ import type {
   ComfortHour,
   DesignInput,
   EnergyHour,
-  ExampleSystem,
   Explanation,
   HeatBudget,
   Progress,
@@ -25,22 +24,27 @@ export type Zone = 'H1a' | 'H1b' | 'H1c' | 'H2a' | 'H2b' | 'H2c' | 'H2d' | 'H3'
 /** The climate of 2000–2018, or a warming level of France. */
 export type Future = 'now' | '2c' | '27c' | '4c'
 export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'custom'
-/** A package of equipment: those of the library, and those made here from its other examples. */
-export type System =
-  | ExampleSystem
-  | 'typical'
-  | 'hygro'
-  | 'variable-flow'
-  | 'logs'
-  | 'gas-water'
-  | 'combi'
-  | 'floor-cooling'
-  | 'floor-pv'
-  | 'floor-cet'
+/**
+ * What heats the rooms. The last three are not offered: they are the products of the packages of earlier versions, with
+ * the default values of the method in place of a certificate, or water that follows the outdoor temperature.
+ */
+export type Heat =
+  'pump' | 'floor' | 'air' | 'gas' | 'pellet' | 'logs' | 'panels' | 'pump-default' | 'pump-reset' | 'floor-default'
+/** What heats the water: the machine of the rooms, or one of its own. The last one comes from an earlier version. */
+export type Water = 'same' | 'heat-pump' | 'tank' | 'gas' | 'heat-pump-only'
+export type Vent = 'hygro' | 'fixed' | 'recovery'
+export interface Equipment {
+  heat: Heat
+  water: Water
+  vent: Vent
+  cooling: boolean
+  solar: boolean
+}
 /** Every setting of the house, in the units of the calculation. `json` holds a declaration of the visitor's own. */
-export interface Inputs {
+export interface Inputs extends Equipment {
   example: Example
-  system: System
+  /** Useful area in m², of the rectangular house. The drawn houses have one of their own. */
+  size: number
   width: number
   bay: number
   wall: number

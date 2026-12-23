@@ -2,11 +2,13 @@
 // A plain word always travels with the value the calculation uses.
 import { closedBehind } from './glazing.ts'
 import { L, n } from './i18n.ts'
-import { houses, isSection, largestBay, systems } from './model.ts'
+import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
+import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
-import type { Future, Inputs, Patch, Run, Setting, System } from './types.ts'
+import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
+import type { EquipmentKey } from './equipment.ts'
 
 const uUnit = 'W/(m²·K)'
 
@@ -85,18 +87,29 @@ function reading(key: Setting, inputs: Inputs): Reading {
     case 'protectedU':
       return { number: n(value, 2), unit: uUnit }
     case 'width':
-      return { number: n(value, 1) + ' × ' + n(80 / value, 2), unit: 'm' }
+      return { number: n(value, 1) + ' × ' + n((80 * inputs.size) / defaults.size / value, 2), unit: 'm' }
+    case 'size':
+      return { number: n(value, 0), unit: 'm²' }
     case 'bay':
       return { number: n(value, 1), unit: 'm²' }
     case 'open':
     case 'side':
       return { number: n(value, 0), unit: '%' }
     case 'turn':
-      return { number: value + '°', unit: '' }
+      return {
+        number: isDrawn(inputs.example)
+          ? value + '°'
+          : [L('sud', 'south'), L('ouest', 'west'), L('nord', 'north'), L('est', 'east')][value / 90],
+        unit: ''
+      }
     case 'example':
       return { number: houses().find(([id]) => id === value)?.[1] ?? value, unit: '' }
-    case 'system':
-      return { number: kitName(value), unit: '' }
+    case 'heat':
+    case 'water':
+    case 'vent':
+    case 'cooling':
+    case 'solar':
+      return { number: equipmentWords(key, inputs)[0], unit: '' }
     case 'zone':
       return { number: cityOf(value) ?? value, unit: '' }
     case 'future':
@@ -122,15 +135,14 @@ export interface Change {
   back: Patch
 }
 
-/** The opening package is named after the house it equips, which says nothing about its equipment. */
-export const kitName = (system: System) =>
-  system === 'typical'
-    ? L('Pompe à chaleur air/eau certifiée', 'Certified air-to-water heat pump')
-    : (systems()[system]?.[0] ?? system)
-
 const labels = (): Record<Setting, string> => ({
   example: L('Maison', 'House'),
-  system: L('Équipements', 'Equipment'),
+  size: L('Surface', 'Area'),
+  heat: L('Chauffage', 'Heating'),
+  water: L('Eau chaude', 'Hot water'),
+  vent: L('Ventilation', 'Ventilation'),
+  cooling: L('Climatisation', 'Air conditioning'),
+  solar: L('Panneaux solaires', 'Solar panels'),
   zone: L('Lieu', 'Place'),
   future: L('Climat', 'Climate'),
   wall: L('Murs', 'Walls'),
@@ -156,14 +168,15 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
   if (key === 'side') return ['rectangle', 'shell'].includes(type)
-  if (key === 'system') return type !== 'shell'
-  if (key === 'width') return type === 'rectangle' || type === 'shell'
+  if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
+  if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
-  if (key === 'turn') return type === 'drawing'
+  if (key === 'turn') return !isSection(type)
   if (key === 'filing') return type === 'shell'
   return true
 }
 
+const picked = (inputs: Inputs, ...keys: Setting[]): Patch => Object.fromEntries(keys.map(key => [key, inputs[key]]))
 /**
  * What differs between the starting house and the current one, one entry per setting:
  * { key, label, text, detail, back }. `text` is in plain words where the setting has named steps, `detail` is then
@@ -180,7 +193,19 @@ export function changesBetween(before: Inputs, after: Inputs) {
     isSection(after.example) &&
     before.bay > largestBay(after.example) &&
     after.bay === largestBay(after.example)
+  // Another area brings its windows and its width along. Another heating can bring another hot water.
+  const grown =
+    before.size !== after.size &&
+    (['bay', 'width'] as const).every(key => sizeOffer(after.size, before).patch[key] === after[key])
+  const heated =
+    before.heat !== after.heat &&
+    before.water !== after.water &&
+    relevant('heat', before) &&
+    relevant('heat', after) &&
+    Boolean(refusal({ ...after, water: before.water }))
   for (const key of Object.keys(names) as Setting[]) {
+    if (grown && relevant('size', after) && (key === 'bay' || key === 'width')) continue
+    if (heated && key === 'water') continue
     // Without shutters there is no closed one, whatever value waits behind the setting.
     if (key === 'protectedU' && (follows || !relevant(key, after))) continue
     if (key === 'bay' && shortened) continue
@@ -199,6 +224,12 @@ export function changesBetween(before: Inputs, after: Inputs) {
       key === 'example' &&
       shortened &&
       L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
+    const water =
+      key === 'heat' &&
+      heated &&
+      [names.water.toLowerCase(), reading('water', before).number, '→', reading('water', after).number].join(' ')
+    const windows =
+      key === 'size' && grown && L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
     const declared = [before.example, after.example].includes('custom')
     const back =
       key === 'example'
@@ -206,7 +237,13 @@ export function changesBetween(before: Inputs, after: Inputs) {
           {
             example: before.example,
             ...(declared || shortened ? { bay: before.bay } : {}),
-            ...(declared ? { system: before.system, shutters: before.shutters, json: before.json } : {})
+            ...(declared
+              ? {
+                  shutters: before.shutters,
+                  json: before.json,
+                  ...picked(before, 'size', 'width', 'turn', ...equipmentKeys)
+                }
+              : {})
           }
         : key === 'glass'
           ? {
@@ -216,13 +253,19 @@ export function changesBetween(before: Inputs, after: Inputs) {
                   ? before.protectedU
                   : closedBehind(after, before.glass)
             }
-          : { [key]: before[key] }
+          : key === 'size' && grown
+            ? picked(before, 'size', 'bay', 'width')
+            : key === 'heat' && heated
+              ? picked(before, 'heat', 'water')
+              : { [key]: before[key] }
+    // What was changed after it may not go with it: then the equipment goes back together.
+    const undo = refusal({ ...after, ...back }) ? { ...back, ...picked(before, ...equipmentKeys) } : back
     out.push({
       key,
       label: names[key],
-      back,
+      back: undo,
       text: key === 'json' ? to.number : words ? from.name + ' → ' + to.name : figures,
-      detail: [words && figures, closed, smaller].filter(Boolean).join(', ') || undefined
+      detail: [words && figures, closed, smaller, water, windows].filter(Boolean).join(', ') || undefined
     })
   }
   return out

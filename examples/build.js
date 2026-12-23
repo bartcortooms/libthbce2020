@@ -120,13 +120,13 @@ async function knownResults() {
   const { siteOf, compile, loadClimate, simulate } = await import('../dist/index.js')
   const { defaults, declare, siteOfDeclaration } = await import('./studio/model.ts')
   const { openYears } = await import('./studio/weather.ts')
-  const { ranked, choices, signature } = await import('./studio/options.ts')
+  const { ranked, possible, signature } = await import('./studio/options.ts')
   const { figuresOf } = await import('./studio/figures.ts')
   const wanted = new Map(
     [
       defaults,
       ...[...ranked(defaults), 'example'].flatMap(key =>
-        choices(key, defaults).map(item => ({ ...defaults, ...item.patch }))
+        possible(key, defaults).map(item => ({ ...defaults, ...item.patch }))
       )
     ].map(inputs => [signature(inputs), inputs])
   )

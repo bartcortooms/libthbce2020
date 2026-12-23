@@ -684,29 +684,6 @@ describe('Nothing changes or misleads unannounced', () => {
     }
   )
   it(
-    'a question on another house names that house in the headline, once its year is on screen',
-    { timeout: 60000 },
-    async () => {
-      for (const size of [widths[2], widths[3]]) {
-        const { page, close } = await visit(size)
-        await page.locator('.moreAsks summary').click()
-        await page.locator('[data-key="ask-pv"]').click()
-        await calculated(page)
-        const place = await top(page, '#image .frame')
-        expect(await page.locator('h1').innerText()).toContain('Votre maison en tout électrique')
-        await page.locator('[data-key="guess-1"]').click()
-        await page.locator('.asked.done').waitFor({ timeout: 30000 })
-        await calculated(page)
-        expect(await page.locator('h1').innerText()).toContain('Votre maison en tout électrique')
-        expect(Math.abs((await top(page, '#image .frame')) - place)).toBeLessThanOrEqual(14)
-        await page.getByRole('button', { name: 'Revenir à ma maison' }).first().click()
-        await calculated(page)
-        expect(await page.locator('h1').innerText()).toContain('Cette maison')
-        await close()
-      }
-    }
-  )
-  it(
     'a winter day gives way to one that DH counts, and comes back with the other pictures',
     { timeout: 60000 },
     async () => {
@@ -861,36 +838,33 @@ describe('The top of a phone', () => {
 describe('The equipment', () => {
   for (const size of [widths[0], widths[2]])
     it(
-      `${size[0]} px: stands under its energy, one line each, by keyboard and by touch`,
+      `${size[0]} px: shows what cannot be calculated and what follows, by keyboard and by touch`,
       { timeout: 60000 },
       async () => {
         const { page, close } = await visit(size)
         if (size[0] < 1181) await page.locator('#foot button').nth(1).click()
-        await page.locator('[data-key="set-system"]').click()
-        expect(await page.locator('.family h3').allInnerTexts()).toEqual([
-          'Pompe à chaleur',
-          'Tout électrique',
-          'Gaz',
-          'Bois'
-        ])
-        const radios = page.getByRole('radio'),
-          tall = await radios.evaluateAll(list => list.map(node => node.offsetHeight))
-        expect(await radios.count()).toBe(16)
-        expect(await page.locator('.option small').count()).toBe(1)
-        expect(await page.locator('.option .cell').count()).toBe(48)
-        const lines = tall.slice(1)
-        expect(Math.max(...lines)).toBeLessThanOrEqual(size[0] < 1181 ? 46 : 36)
-        if (size[0] < 1181) expect(Math.min(...lines)).toBeGreaterThanOrEqual(44)
-        // The arrows walk through the energies without starting a year; Enter takes one.
+        await page.locator('[data-key="set-water"]').click()
+        const gas = page.locator('[data-key="watergas"]')
+        expect(await gas.getAttribute('aria-disabled')).toBe('true')
+        expect(await gas.innerText()).toContain('ne connaît pas cette paire')
+        await gas.click({ force: true })
+        expect(await page.locator('.option[aria-checked="true"]').getAttribute('data-key')).toBe('watersame')
+        await page.locator('button.back').click()
+        await page.locator('[data-key="set-heat"]').click()
+        const radios = page.getByRole('radio')
+        expect(await radios.count()).toBe(7)
+        const air = page.locator('[data-key="heatair"]')
+        expect(await air.innerText()).toContain('L’eau chaude suit')
+        // The arrows walk through the choices without starting a year; Enter takes one.
         await radios.first().focus()
-        for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown')
-        expect(await page.evaluate(() => document.activeElement.dataset.key)).toBe('systemelectric')
+        for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown')
+        expect(await page.evaluate(() => document.activeElement.dataset.key)).toBe('heatair')
         expect(await radios.first().getAttribute('aria-checked')).toBe('true')
         await page.keyboard.press('Enter')
         await calculated(page)
-        expect(await page.locator('.option[aria-checked="true"] small').innerText()).toContain('Panneaux électriques')
-        await page.locator('.describe').click()
-        expect(await page.locator('.option small').count()).toBe(16)
+        expect(await air.getAttribute('aria-checked')).toBe('true')
+        await page.locator('button.back').click()
+        expect(await page.locator('[data-key="set-water"]').innerText()).toContain('thermodynamique')
         await close()
       }
     )
@@ -911,7 +885,7 @@ describe('One choice changes one thing', () => {
       for (const [setting, choice] of [
         ['shutters', 1],
         ['shutters', 0],
-        ['system', 12],
+        ['vent', 2],
         ['shutters', 1]
       ]) {
         const before = await settings(setting)
@@ -958,7 +932,7 @@ describe('At the edges', () => {
       const { page, close } = await visit(size)
       await choose(page, 'shutters', 1)
       await page.locator('button.back').click()
-      await choose(page, 'system', 2)
+      await choose(page, 'heat', 6)
       expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
       const parts = await page.evaluate(() =>
         [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')]
@@ -1020,17 +994,6 @@ describe('What if', () => {
         if (!phone) expect(Math.abs((await frame()) - asked)).toBeLessThanOrEqual(14)
         await sound(page, 'answered')
         await page.getByRole('button', { name: 'Reprendre la maison d’avant' }).click()
-        await calculated(page)
-        expect(await values(page)).toEqual(own)
-        // A question on another house, a setting changed there, and the visitor's own house is still waiting.
-        await pick('pv')
-        await calculated(page)
-        await page.locator('[data-key="guess-1"]').click()
-        await page.locator('.asked.done').waitFor({ timeout: 60000 })
-        await calculated(page)
-        await sound(page, 'answered on another house')
-        await pickSetting(page, phone, 'wall', 2)
-        await page.locator('.asideLine .link').click()
         await calculated(page)
         expect(await values(page)).toEqual(own)
         expect(errors).toEqual([])

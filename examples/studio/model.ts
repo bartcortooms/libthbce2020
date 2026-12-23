@@ -1,30 +1,21 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
-import {
-  exampleHouse,
-  exampleShell,
-  exampleSystems,
-  exampleDrawing,
-  examplePitched,
-  exampleAttic,
-  exampleFloorCooling,
-  exampleFloorPv,
-  exampleFloorCet,
-  exampleVariableFlow,
-  exampleLogs,
-  exampleGasWater,
-  exampleCombi
-} from '../../dist/index.js'
+import { exampleShell, exampleDrawing, examplePitched, exampleAttic } from '../../dist/index.js'
 import { L } from './i18n.ts'
 import { siteOfZone } from './weather.ts'
-import { rated, hygro, shuttered } from './typical.ts'
-import { equipped } from './equip.ts'
-import type { Declared, Example, Inputs, Site, System } from './types.ts'
-import type { BioclimaticDeclaration, Drawing, ExampleSystem, House } from '../../dist/index.js'
+import { shuttered } from './typical.ts'
+import { equipment, equipped, sized } from './equip.ts'
+import type { Declared, Example, Inputs, Site } from './types.ts'
+import type { BioclimaticDeclaration, Drawing, House } from '../../dist/index.js'
 
 export const defaults: Readonly<Inputs> = Object.freeze({
   example: 'rectangle',
-  system: 'typical',
+  heat: 'pump',
+  water: 'same',
+  vent: 'hygro',
+  cooling: false,
+  solar: false,
+  size: 76,
   width: 10,
   bay: 8.5,
   wall: 0.22,
@@ -69,194 +60,12 @@ export const houses = (): [id: Example, name: string, note: string][] => [
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
 ]
 
-const extra: Partial<Record<System, () => House>> = {
-  typical: () => hygro(rated(exampleHouse('air-water'))),
-  hygro: () => hygro(exampleHouse('electric')),
-  'variable-flow': exampleVariableFlow,
-  logs: exampleLogs,
-  'gas-water': exampleGasWater,
-  combi: exampleCombi,
-  'floor-cooling': exampleFloorCooling,
-  'floor-pv': exampleFloorPv,
-  'floor-cet': exampleFloorCet
-}
-
-export const systems = (): Record<System, [name: string, note: string]> => ({
-  typical: [
-    L('Maison neuve courante', 'Typical new house'),
-    L(
-      'Pompe à chaleur air/eau certifiée (COP 4,5 à 7/35 °C) pour le chauffage et l’eau chaude, ventilation hygroréglable B.',
-      'Certified air-to-water heat pump (COP 4.5 at 7/35 °C) for heating and hot water, humidity-controlled ventilation (hygro B).'
-    )
-  ],
-  hygro: [
-    L('Électrique + ventilation hygroréglable', 'Electric + humidity-controlled ventilation'),
-    L(
-      'Panneaux et ballon électriques, ventilation simple flux hygroréglable B.',
-      'Electric panels and tank with humidity-controlled single-flow ventilation (hygro B).'
-    )
-  ],
-  electric: [
-    L('Panneaux électriques', 'Electric panels'),
-    L('Panneaux rayonnants de 5 kW et ballon électrique de 200 L.', '5 kW wall panels and a 200 L electric tank.')
-  ],
-  'electric-pv': [
-    L('Électrique + photovoltaïque', 'Electric + PV'),
-    L(
-      'Panneaux et ballon électriques, 3,2 kWc en toiture.',
-      'Electric panels and tank with 3.2 kWp of roof-mounted PV.'
-    )
-  ],
-  'double-flow': [
-    L('Électrique + double flux', 'Electric + heat recovery'),
-    L(
-      'Panneaux et ballon électriques, ventilation double flux avec échangeur à 75 %.',
-      'Electric panels and tank with balanced ventilation and a 75% exchanger.'
-    )
-  ],
-  'air-air': [
-    L('Pompe à chaleur air/air', 'Air-to-air heat pump'),
-    L(
-      'Split réversible avec refroidissement actif et chauffe-eau thermodynamique.',
-      'Reversible split with active cooling and a heat pump water heater.'
-    )
-  ],
-  'air-water': [
-    L('Pompe à chaleur air/eau', 'Air-to-water heat pump'),
-    L(
-      'Une PAC alimente les radiateurs et un ballon indirect.',
-      'One heat pump supplies radiators and an indirect tank.'
-    )
-  ],
-  'variable-flow': [
-    L('Radiateurs + loi d’eau', 'Radiators + outdoor reset'),
-    L(
-      'PAC partagée, radiateurs à débit variable, température de départ pilotée par l’extérieur.',
-      'A shared heat pump supplies radiators at variable flow. Outdoor temperature sets the supply temperature.'
-    )
-  ],
-  'floor-cooling': [
-    L('Plancher chauffant + clim séparée', 'Heating floor + separate AC'),
-    L(
-      'Une PAC air/eau chauffe la dalle et le ballon. Un split air/air séparé rafraîchit.',
-      'An air-to-water pump heats the slab and tank. A separate air-to-air split cools the room.'
-    )
-  ],
-  'floor-cet': [
-    L('Plancher chauffant + CET indépendant', 'Heating floor + independent tank'),
-    L(
-      'PAC air/eau en chauffage seul et chauffe-eau thermodynamique sans appoint.',
-      'A heating-only air-to-water pump and a separate heat pump water heater without backup.'
-    )
-  ],
-  'floor-pv': [
-    L('Plancher chauffant + PV', 'Heating floor + PV'),
-    L(
-      'PAC air/eau en chauffage seul, chauffe-eau thermodynamique et 3,2 kWc de PV.',
-      'A heating-only air-to-water pump and heat pump water heater share 3.2 kWp of PV.'
-    )
-  ],
-  gas: [
-    L('Chaudière gaz à condensation', 'Condensing gas boiler'),
-    L(
-      'Chauffage gaz par radiateurs et ballon électrique séparé.',
-      'Gas heating with radiators and a separate electric tank.'
-    )
-  ],
-  combi: [
-    L('Chaudière gaz mixte', 'Gas combi boiler'),
-    L(
-      'Une chaudière à condensation chauffe les radiateurs et l’eau à la demande.',
-      'One condensing gas boiler serves the radiators and heats tap water on demand.'
-    )
-  ],
-  'gas-water': [
-    L('Électrique + chauffe-eau gaz', 'Electric + gas water heater'),
-    L(
-      'Panneaux électriques et chauffe-eau gaz instantané de 21 kW, sans ballon.',
-      'Electric heating panels and a 21 kW instantaneous gas water heater. No storage tank.'
-    )
-  ],
-  logs: [
-    L('Poêle à bûches + panneaux', 'Log stove + electric panels'),
-    L(
-      'Un poêle à chargement manuel assiste les panneaux. Ballon électrique.',
-      'A manually fired stove helps the electric panels. An electric cylinder serves the taps.'
-    )
-  ],
-  pellet: [
-    L('Poêle à granulés', 'Pellet stove'),
-    L(
-      'Poêle à granulés avec panneaux d’appoint et ballon électrique.',
-      'Pellet stove with supplementary panels and an electric tank.'
-    )
-  ]
-})
-/** The packages by the energy that heats the rooms or the water, for the ranking: [id, name, packages]. */
-export const families = (): [id: string, name: string, packages: System[]][] => [
-  [
-    'pump',
-    L('Pompe à chaleur', 'Heat pump'),
-    ['typical', 'air-air', 'air-water', 'variable-flow', 'floor-cooling', 'floor-cet', 'floor-pv']
-  ],
-  ['electric', L('Tout électrique', 'All electric'), ['electric', 'electric-pv', 'hygro', 'double-flow']],
-  ['gas', L('Gaz', 'Gas'), ['gas', 'combi', 'gas-water']],
-  ['wood', L('Bois', 'Wood'), ['logs', 'pellet']]
-]
-/** What sets a package apart from the others of its family: short enough for one line beside its figures. */
-export const inFamily = (): Partial<Record<System, string>> => ({
-  typical: L('Air/eau certifiée', 'Certified unit'),
-  'air-air': L('Air/air, clim', 'Air-to-air, AC'),
-  'air-water': L('Radiateurs', 'Radiators'),
-  'variable-flow': L('Loi d’eau', 'Outdoor reset'),
-  'floor-cooling': L('Plancher, clim', 'Floor, AC'),
-  'floor-cet': L('Plancher, ballon', 'Floor, own tank'),
-  'floor-pv': L('Plancher, solaire', 'Floor, solar'),
-  hygro: L('Hygroréglable', 'Humidity vents'),
-  electric: L('Panneaux seuls', 'Panels only'),
-  'electric-pv': L('Avec solaire', 'With solar'),
-  'double-flow': L('Double flux', 'Heat recovery'),
-  gas: L('Chaudière', 'Boiler'),
-  combi: L('Chaudière mixte', 'Combi boiler'),
-  'gas-water': L('Eau chaude seule', 'Hot water only'),
-  logs: L('Poêle à bûches', 'Log stove'),
-  pellet: L('Poêle à granulés', 'Pellet stove')
-})
-export const systemKeys = (Object.keys(systems()) as System[]).filter(
-  key => exampleSystems.includes(key as ExampleSystem) || key in extra
-)
-
 type Drawn = 'drawing' | 'pitched' | 'attic'
 const drawings: Record<Drawn, () => Drawing> = { drawing: exampleDrawing, pitched: examplePitched, attic: exampleAttic }
 export const isDrawn = (example: Example): example is Drawn => example in drawings
 export const isSection = (example: Example) => example === 'pitched' || example === 'attic'
 /** The largest living-room window, in m²: a two-storey house is shorter. */
 export const largestBay = (example: Example) => (isSection(example) ? 10 : 16)
-
-/** What two storeys change in a package, or nothing. It is said before the choice is made. */
-export function onTwoStoreys(system: System) {
-  switch (system) {
-    case 'air-air':
-      return L(
-        'Sur deux niveaux, il y a une unité intérieure par étage.',
-        'On two storeys there is one indoor unit per floor.'
-      )
-    case 'floor-cooling':
-    case 'floor-cet':
-    case 'floor-pv':
-      return L(
-        'Sur deux niveaux, seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage.',
-        'On two storeys only the ground-floor slab heats: the calculation knows no heating floor upstairs.'
-      )
-    case 'logs':
-    case 'pellet':
-      return L(
-        'Sur deux niveaux, le poêle est dans le séjour, au rez-de-chaussée, et deux chambres et la salle de bains sont à l’étage.',
-        'On two storeys the stove stands in the living room downstairs. Two bedrooms and the bathroom are upstairs.'
-      )
-  }
-  return undefined
-}
 
 /** `target` is any part of a declaration that names its source. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the parts have no type in common, and the library declares them read-only
@@ -282,18 +91,11 @@ export function declare(inputs: Inputs): Declared {
       )
     return value
   }
-  const drawn = isDrawn(type),
-    kit = () => extra[inputs.system]?.() ?? exampleHouse(inputs.system as ExampleSystem)
+  const drawn = isDrawn(type)
   // Changed in place below, across the four kinds of house: the library checks the result.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let house: any =
-    type === 'shell'
-      ? exampleShell()
-      : drawn
-        ? inputs.system === 'electric'
-          ? drawings[type]()
-          : equipped(drawings[type](), kit())
-        : kit()
+    type === 'shell' ? exampleShell() : drawn ? equipped(drawings[type](), equipment(inputs)) : equipment(inputs)
   if (inputs.shutters) house = shuttered(house, inputs.protectedU)
   if (type === 'shell' && inputs.filing) {
     // Facts about the flat-roof teaching house only. Imported files own their filing.
@@ -307,7 +109,7 @@ export function declare(inputs: Inputs): Declared {
       house.bbioFiling.ceilingHeight = {
         basis: 'UNIFORM_HABITABLE_CEILING_HEIGHT',
         meters: 2.5,
-        source: 'Classroom shell · uniform 2.5 m throughout the 76 m² dwelling'
+        source: `Classroom shell · uniform 2.5 m throughout the ${inputs.size} m² dwelling`
       }
   }
   // The example houses stand at the reference weather station of the chosen zone.
@@ -331,8 +133,12 @@ export function declare(inputs: Inputs): Declared {
     bay.widthM = inputs.bay / bay.heightM
   } else {
     const geometry = house.geometry
-    geometry.depthM = (geometry.widthM * geometry.depthM) / inputs.width
+    const { size } = inputs,
+      scale = size / defaults.size
+    geometry.depthM = (geometry.widthM * geometry.depthM * scale) / inputs.width
     geometry.widthM = inputs.width
+    change(geometry, 'shabM2', size, 'useful area in m²')
+    if (scale !== 1 && type === 'rectangle') sized(house, size, scale)
     for (const bridge of envelope.bridges.slice(0, 2)) bridge.lengthM = 2 * (inputs.width + geometry.depthM)
     envelope.windows.find((window: { facade: string }) => window.facade === 'SOUTH').areaM2 = inputs.bay
     // New houses of this size have about 18 m² of windows and a ground floor near U = 0.17 W/(m²·K)
@@ -349,20 +155,32 @@ export function declare(inputs: Inputs): Declared {
       ['WEST', 3.5],
       ['EAST', 3.5],
       ['NORTH', 2.5]
-    ])
+    ] as const)
       Object.assign(
         envelope.windows.find((window: { facade: string }) => window.facade === facade),
-        { areaM2: area, typeId: 'casement' }
+        { areaM2: area * scale, typeId: 'casement' }
       )
     envelope.slab = {
       ...envelope.slab,
       effectiveFloorResistance: 4.49,
       source:
         envelope.slab.source +
-        ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = 3.5, 3.5 and 2.5 m²'
+        ' · Studio assumption for slab insulation resistance in m²·K/W = 4.49 and side windows = ' +
+        (scale === 1 ? '3.5, 3.5 and 2.5 m²' : '3.5, 3.5 and 2.5 m² for each 76 m² of useful area')
     }
+    if (inputs.turn) turned(house, inputs.turn / 90)
   }
   return house
+}
+const round: readonly string[] = ['SOUTH', 'WEST', 'NORTH', 'EAST']
+/** The rectangle after quarter turns clockwise: its windows look elsewhere, and its width becomes its depth. */
+function turned(
+  house: { geometry: { widthM: number; depthM: number }; envelope: { windows: { facade: string }[] } },
+  quarters: number
+) {
+  const { geometry, envelope } = house
+  for (const window of envelope.windows) window.facade = round[(round.indexOf(window.facade) + quarters) % 4]
+  if (quarters % 2) [geometry.widthM, geometry.depthM] = [geometry.depthM, geometry.widthM]
 }
 
 /** A point of the plan, or of the picture. */

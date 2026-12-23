@@ -1,18 +1,17 @@
 // « Et si… ? » in the head of the picture: the questions, the one being asked, and its answer.
 import { h, el } from './dom.ts'
 import { L, n, rich } from './i18n.ts'
-import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, onScreen, reference, stale } from './store.ts'
-import { backTo } from './houses.ts'
+import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, reference, stale } from './store.ts'
 import { mains, names, digits } from './figures.ts'
-import { electric, question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
+import { question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
 import { isNarrow, phone } from './screen.ts'
 import { jumps } from './jumps.ts'
-import type { Asked, Computed, Figure, Guess, Judged, Pair, Run, State } from './types.ts'
+import type { Asked, Computed, Figure, Guess, Judged, Run, State } from './types.ts'
 import type { Child } from './dom.ts'
 import type { Question } from './questions.ts'
 
 const whatIf = () => L('Et si', 'What if')
-/** The visitor's own house: the one on screen, or the one a question has set aside. */
+/** The visitor's own house: the one on screen, or as it was when a question was asked. */
 const own = () => state.asked?.origin ?? state
 const waiting = () => !own().run || stale()
 
@@ -22,19 +21,8 @@ function begin(item: Question) {
 }
 const available = () => {
   const { inputs, run } = own()
-  return run ? offered(inputs).filter(item => item.kit || run.report[item.metric]?.status === 'computed') : []
+  return run ? offered(inputs).filter(item => run.report[item.metric]?.status === 'computed') : []
 }
-
-/** Which house a question is asked about, when it is not the one on screen. */
-const small = ({ guest, from }: Pair) =>
-  !guest
-    ? null
-    : h(
-        'small',
-        from === electric
-          ? L('sur une maison tout électrique', 'on an all-electric house')
-          : L('votre maison, avec des panneaux électriques', 'your house, with electric panels')
-      )
 
 /** Every question by figure: in a box beside the row, or in a sheet on a phone. */
 export function questionList() {
@@ -62,8 +50,7 @@ export function questionList() {
             h(
               'button',
               { type: 'button', 'data-key': 'ask-' + item.id, disabled: waiting(), onclick: () => begin(item) },
-              titleOf(item, inputs),
-              small(pairOf(item, inputs)!)
+              titleOf(item, inputs)
             )
           )
         )
@@ -202,33 +189,13 @@ function replies(item: Question, before: Run) {
   return h(
     'div.replies',
     look(item, before),
-    asked.guest
-      ? link(onScreen().origin === 'own' ? L('Revenir à ma maison', 'Back to my house') : backTo(onScreen()), giveBack)
-      : [
-          link(item.keep(asked.to), () => {
-            keepAnswer()
-            draw()
-          }),
-          link(L('Reprendre la maison d’avant', 'Go back to the house before'), giveBack)
-        ],
-    asked.guest ? onGuest(asked) : null
+    link(item.keep(asked.to), () => {
+      keepAnswer()
+      draw()
+    }),
+    link(L('Reprendre la maison d’avant', 'Go back to the house before'), giveBack)
   )
 }
-const onGuest = (asked: Asked) =>
-  h(
-    'span.onHouse',
-    asked.stage !== 'why' && asked.from === electric
-      ? L(
-          'Sur une maison tout électrique, sans volets, à Tours. La vôtre est gardée.',
-          'On an all-electric house without shutters, in Tours. Yours is kept.'
-        )
-      : L(
-          'Sur votre maison, comme si elle avait des panneaux électriques. La vôtre est gardée.',
-          'On your house, as if it had electric panels. Yours is kept.'
-        ),
-    asked.stage === 'ask' && state.busy ? L(' Son année se calcule…', ' Its year is being calculated…') : ''
-  )
-
 /** Whether the question on hand stands over the picture of this figure. */
 export const askedHere = () => state.asked && state.fig !== 'what' && question(state.asked.id)!.fig === state.fig
 /** The question, then its answer, in the place of the words over the picture. */
@@ -284,8 +251,7 @@ export function questionPanel(tools: Child) {
         : [
             link(L('Je ne sais pas, montrez-moi', 'I don’t know, show me'), () => answer()),
             link(L('Fermer', 'Close'), giveBack, '.end')
-          ],
-      asked.guest ? onGuest(asked) : null
+          ]
     )
   )
 }

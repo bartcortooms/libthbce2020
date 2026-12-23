@@ -1,6 +1,8 @@
 // A study records settings and what was on screen, never results or weather files.
 import { L, language, type Language } from './i18n.ts'
-import { declare, houses, systemKeys, largestBay } from './model.ts'
+import { declare, houses, largestBay } from './model.ts'
+import { packages } from './packages.ts'
+import { equipmentKeys, isEquipment, refusal, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
 import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
@@ -31,6 +33,7 @@ const oldViews: Record<string, [Tab, Near]> = {
 export const maxBytes = 2 * 1024 * 1024
 const prefix = '#study='
 const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
+  size: [sizes[0], sizes.at(-1)!, 1],
   width: [6, 16, 0.5],
   bay: [1, 16, 0.5],
   wall: [0.08, 0.6, 0.01],
@@ -45,7 +48,7 @@ const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = 
 }
 const controls: Setting[] = [
   'example',
-  'system',
+  ...equipmentKeys,
   'shutters',
   'climate',
   'zone',
@@ -53,9 +56,18 @@ const controls: Setting[] = [
   'filing',
   ...(Object.keys(ranges) as NumberSetting[])
 ]
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
+function separate({ system, ...input }: any) {
+  const name = system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : system
+  // A package that is not known, or one beside the settings that took its place, stays and is refused.
+  if (!Object.hasOwn(packages, name ?? '') || Object.hasOwn(input, 'heat'))
+    return system === undefined ? input : { ...input, system }
+  return { size: sizes[0], ...input, ...packages[name], turn: input.example === 'drawing' ? input.turn : 0 }
+}
 // Studies saved before the regional weather existed carry no zone and name the invented year.
 // Older ones had one opening ratio for every window. Before shutters were a setting, two packages of the rectangular
-// house brought them, and one of the two was electric panels with shutters.
+// house brought them, and one of the two was electric panels with shutters. Before the equipment was set part by part,
+// a package named all of it, the house had one size and only the L-shaped plan could turn.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
 const modern = (input: any) =>
   input && typeof input === 'object' && !Array.isArray(input)
@@ -66,8 +78,7 @@ const modern = (input: any) =>
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
-        ...input,
-        system: input.system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : input.system,
+        ...separate(input),
         climate: input.climate === 'synthetic' ? 'open' : input.climate
       }
     : input
@@ -93,7 +104,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   const custom = input?.example === 'custom'
   exact(input, custom ? [...controls, 'json'] : controls)
   check(!fromLink || shareable(input))
-  check(houses().some(([key]) => key === input.example) && systemKeys.includes(input.system))
+  check(houses().some(([key]) => key === input.example) && isEquipment(input) && sizes.includes(input.size))
   check(
     ['open', 'csv'].includes(input.climate) &&
       zones.includes(input.zone) &&
@@ -110,6 +121,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
     )
   }
   check(input.bay <= largestBay(input.example))
+  check(['shell', 'custom'].includes(input.example) || !refusal(input))
   const date = input.filing
   check(
     date === '' ||
