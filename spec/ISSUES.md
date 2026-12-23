@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 16 |
-| Contradictions | Two places in the text disagree | 65 |
-| Gaps | The text does not say what to do, or leaves something undefined | 62 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 21 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 19 |
+| Contradictions | Two places in the text disagree | 70 |
+| Gaps | The text does not say what to do, or leaves something undefined | 67 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 24 |
 
 ## Errors
 
@@ -194,6 +194,39 @@ Status: No official answer known.
 In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
 
 Status: Geometry. No official answer known.
+
+### Which density turns the volume that passes an opening into a mass?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `density-by-direction` · Eqs. 160 and 161, pp. 155–156
+
+- `as-printed`: The page names two densities and prints the same words, ΔP = P_ext − P_int, as the condition of each. It cannot be calculated.
+- `by-direction` **(chosen)**: That of the group when air leaves (ΔP ≤ 0). When air enters, rho_AN for an inlet and rho_ext for a leak.
+
+In 2012: Eqs. 271 and 272, p. 191, print ΔP ≤ 0 and ΔP > 0 with these densities. The comparisons were lost in 2020.
+
+Status: No official answer known for 2020. The previous official text prints it.
+
+### Which flow belongs to which height?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `labels-high-and-low` · Tables 26 and 29, pp. 150 and 152
+
+- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs.
+- `by-altitude` **(chosen)**: b is at z_b and h is at z_h.
+
+In 2012: Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside low. 2020 corrected the altitudes and not the flows.
+
+Status: No result depends on it.
+
+### What is C_p in the formula of H_v_def?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `specific-heat-in-H_v_def` · The equation numbered (34), p. 156, against Table 21, p. 141
+
+- `as-printed`: C_p, which Table 21 defines as the pressure coefficients of the wind. They have no unit, so the result would be in kg/s and is not calculated here.
+- `specific-heat-of-air` **(chosen)**: C_pa, the specific heat of air, 1006 J/(kg·K).
+
+In 2012: Eq. 273, p. 191, also prints C_p.
+
+Status: Units. No official answer known. The previous official text prints the same.
 
 ## Contradictions
 
@@ -902,6 +935,63 @@ In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 
 
 Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
 
+### From where are the altitudes in Eqs. 136 and 137 measured?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
+
+- `as-printed` **(chosen)**: From sea level. Each altitude includes that of the site and the height of the floor.
+- `from-the-floor`: From the lowest point of the zone, where P_ib is said to be.
+- `from-the-ground`: From the ground outside, without the altitude of the site.
+
+In 2012: Pages 184 and 188 print the same altitudes, and p. 172 the same definition of P_ib. This is weak evidence: Table 22, p. 174, defines h_zone as the height of the floor above the ground and has no h_plancher, so formulas and table did not match there.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Without vertical air transfer, are the leaks and the inlets at the same heights?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `heights-of-leaks-and-inlets` · Pages 149 and 152, and Eq. 167, p. 157
+
+- `each-its-own` **(chosen)**: No. The inlets are at 0.92 of the storey, and the leaks at 0.25 and 0.75 of it.
+- `heights-of-the-leaks`: Yes, both at the heights of the leaks.
+- `height-of-the-inlets`: Yes, both at the single height of the inlets. The roof leak stays at the top.
+
+In 2012: Pages 184 and 188 print the same formulas, and Eq. 279, p. 192, the same symbols.
+
+Status: No official answer known. The previous official text prints the same.
+
+### At which altitude is the leak of the roof?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `altitude-of-the-roof-leak` · Tables 28 and 29, against the list below them, p. 152
+
+- `list` **(chosen)**: At z_t, which counts at most 15 m or 3 m of the zone.
+- `tables`: At h_zone, as the tables print, without the altitude of the site or a limit.
+
+In 2012: Tables 28 and 29, p. 187, and the list on p. 188 contradict each other in the same way.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Does a positive q_m_hall go from the hall to the group?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `direction-of-the-hall-flow` · Eqs. 168 and 170 and the sentence below them, pp. 157–158, against §5.6.3.8 and Eq. 173, p. 159
+
+- `into-the-group` **(chosen)**: Yes. It completes the balance of the group, and what enters is positive.
+- `into-the-hall`: No. A positive value goes from the group to the hall, as the bold sentence on p. 158 says. Eq. 168 then needs the opposite sign.
+
+In 2012: Page 193 prints the same equations and the same sentences, and p. 194 the same use.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Are the mass flows those of dry air or of moist air?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `dry-or-moist-air` · §5.6.1, p. 136, against Eqs. 131 to 134, p. 142, and 160 and 161, pp. 155–156
+
+- `densities-as-printed` **(chosen)**: Multiply by the printed densities. They include the water vapour, so the result is the mass of moist air.
+- `dry-air`: Divide each density by 1 + omega where it makes a mass flow, and not in Eqs. 136 and 137. The flows of the ventilation systems must then be given in dry air too.
+
+In 2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
+
+Status: No official answer known. The previous official text prints the same.
+
 ## Gaps
 
 ### What are the two days when no day reaches 16 °C?
@@ -1583,6 +1673,61 @@ In 2012: The same section, p. 297, ends with a sentence that leaves buffer space
 
 Status: No official answer known.
 
+### Where are flows per hour converted to flows per second?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `hours-and-seconds` · Eqs. 150, 151 and 161, pp. 151, 153 and 156, against Table 21, pp. 138–141, and §5.6.3.10, p. 160
+
+- `as-printed`: Nowhere for leaks and inlets. The mass flow through a leak would be 3600 times too large beside those of the fans. The units forbid it, so it is not calculated here.
+- `convert-where-needed` **(chosen)**: Divide the volume of Eq. 151 by 3600 in Eq. 161. Multiply that of Eq. 141 by 3600 in §5.6.3.10.
+
+In 2012: Eqs. 260, p. 186, 261, p. 189, and 272, p. 191, print no conversion either.
+
+Status: Units. No official answer known. The previous official text prints the same.
+
+### What is the air outside an inlet that takes its air from a buffer space?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `inlets-behind-a-buffer-space` · Eqs. 134 and 136 and the text between Eqs. 133 and 134, pp. 142–143
+
+- `only-the-density-of-the-entering-air` **(chosen)**: It has the temperature T_air_out in Eq. 134. In Eq. 136 the inlet keeps the full wind and the density of the outdoor air.
+- `pressure-of-the-buffer-space`: The pressure outside the inlet is that inside the buffer space. The text does not calculate that pressure, so neither does this component.
+
+In 2012: Page 178 defines T_AN with the same T_air_out.
+
+Status: No official answer known. The previous official text prints the same.
+
+### What is the pressure of a zone whose envelope has no leaks?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `zone-without-leaks` · Eq. 167, p. 157, and Table 21, p. 138, which allows a permeability of 0
+
+- `as-printed`: Solve Eq. 167 in every case. It may have no solution, one, or many. With closed anti-backflow devices, for example, no inside pressure lets blown-in air out.
+- `where-one-exists` **(chosen)**: Solve Eq. 167 if the inlets are fixed and either some of them let air flow back or the fans draw out more than they blow in. Refuse the other zones without leaks.
+
+In 2012: Eq. 279, p. 192, and Table 22, p. 174, are the same.
+
+Status: A limit of this component. No official answer known.
+
+### What are the temperature and the humidity of a group before the first hour of the year?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `first-hour` · Table 21, p. 137, against Table 19, p. 119
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for both, because its sheet gives neither.
+- `nineteen-degrees`: The temperature is 19 °C, as Table 19 gives for the same quantity. The humidity must still be supplied.
+
+In 2012: Page 132 gives the same 19 °C in the sheet on buffer spaces.
+
+Status: No official answer known.
+
+### Do Eqs. 171 and 172 look at each opening or at the total of the group?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `each-opening-or-their-sum` · Eqs. 171 and 172, pp. 157–158
+
+- `each-opening` **(chosen)**: At each opening. Air that enters windward and leaves leeward counts in both.
+- `total-of-the-group`: At the totals of Eq. 169. Only the difference then counts as fresh air.
+
+In 2012: Eqs. 283 and 284, p. 193, are the same.
+
+Status: No official answer known. The previous official text prints the same.
+
 ## Unclear wording
 
 ### What happens on day 0, where the first search starts, and when does a search stop?
@@ -1805,3 +1950,36 @@ Status: No official answer known.
 In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
 
 Status: No official answer known for 2020. The previous official text has one name.
+
+### Must the inlets of all groups first be added up and then shared out?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `share-of-the-zone-inlet` · Eq. (17), Table 26 and Eqs. 147 to 149, p. 150
+
+- `as-printed`: Add the curves of all groups, then give each group its share by the ratio of the flows (Eq. 147) or of the modules (Eqs. 148 and 149). Without any inlet the ratio is 0/0. With the ratio of the modules, air that flows back would follow a mixture of the r of all groups.
+- `own-inlet` **(chosen)**: Use a quarter of the inlets of the group itself at each place.
+
+In 2012: Eqs. 256 to 259 and the same two sentences are on p. 185.
+
+Status: Algebra, given that each group keeps its r.
+
+### Is the air drawn out by ventilation a negative number?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `sign-of-the-extracted-air` · Eqs. 154, 156, 159, 163, 165 and 166, pp. 155–156, against Eqs. 167 and 168, p. 157
+
+- `negative` **(chosen)**: Yes. Eqs. 167 and 168 then add it.
+- `positive`: No. Eqs. 167 and 168 would then count extracted air as air that enters. The component refuses it.
+
+In 2012: Page 172 has the same convention, and Eqs. 265 to 278, pp. 190–192, the same signs.
+
+Status: Read in other sheets of the same text (6.2 and 13.1). No official answer known.
+
+### Which flow through the leaks does H_v_def take?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `flow-in-H_v_def` · The equation numbered (34), p. 156, and Table 21, p. 139
+
+- `as-printed` **(chosen)**: The flow q_m of Eq. 161, summed with its sign over the leaks. Air that leaves counts against air that enters, and the result can be negative.
+- `entering-air`: Only the air that enters, which is what must be heated.
+
+In 2012: Eq. 273, p. 191, is the same.
+
+Status: No official answer known. The previous official text prints the same.
