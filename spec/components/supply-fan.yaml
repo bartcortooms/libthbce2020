@@ -1,0 +1,541 @@
+id: supply-fan
+title: Fan that blows fresh air into dwellings, and the air it brings
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.5.3.2.2, 6.5.3.3 and 6.5.3.4.2, Eqs. 640, 643 to 646, 656 to 658 and 662 to 672, for homes with supply only, and 5.6.3.1.1 and 5.6.3.4.1, Eqs. 133 and 155
+  sheet: 6.5 C_VEN_Mécanique_SF
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A fan blows fresh air into a dwelling through ducts, and the stale air leaves through openings and leaks. This component gives the electricity that the fan uses in one hour, and how much of it belongs to each group.
+  It also gives the mass, the temperature and the humidity of the air that reaches each group. The fan warms the air a little. The ducts outside the heated volume then exchange heat with their surroundings and lose air through leaks.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling instead, and one that only draws air out has extract-fan.
+  The volume flows, the ducts and Dugd come from the run supply of balanced-ventilation-flows. Its equations hold for a system that only blows air in too: Table 56 (p. 328) has the same Isouf of 1 for it, and Table 60 (p. 340) the same pressure. Do not make its run extract.
+  Pass q_m_spec_souffle to zone-air-balance, where this system draws nothing out, and with T_air_souffle and omega_air_souffle to air-entering-a-group, as an entry system. Keep rho_air_souffle for the next hour.
+  Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.
+  With a ground duct, first run ground-duct for this hour, with q_m_air_neuf of the hour before, and give its theta_an here. theta_i_fin_s serves only another control of that duct, see the reading temperature-for-the-ground-duct.
+  Table 64 (pp. 404 and 405) lists more results. The flow and the temperature of extracted air have equations for extraction only, and the season of the system has none, so they are not given here.
+  H_vent serves no other component: we found no equation that takes it from this sheet.
+  The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
+  Not covered: a water loop in the ground that warms or cools the fresh air (Eqs. 628 to 635 and 659 to 661, and sheet 6.9). The text does not reserve it for other buildings, but this specification does not have that sheet. Fans in buildings other than homes (Eqs. 636 to 639) are left out too.
+  In an hour in which the fan runs faster to cool the rooms, Eq. 779 (p. 469) gives another power and Eq. 775 (p. 468) another flow. This component does not cover that, but extra-ventilation does.
+
+indexes:
+  group: { meaning: a group of rooms that the system serves }
+  terminal: { meaning: 'an inlet of the system, with its duct, in any group' }
+
+constants:
+  h_week: { unit: h, value: '168', eq: '643', page: 407, meaning: 'the printed 168, hours in a week. The name is ours' }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '64', page: 403, meaning: specific heat of air }
+  pel: { unit: '1', value: '0.8', table: '64', page: 403, meaning: share of the power of the fan that warms the air. See the reading heat-or-efficiency }
+  s_per_h: { unit: s/h, value: '3600', eq: 663 and 664, page: 410, meaning: 'the printed 3600, seconds in an hour. The name is ours' }
+  R_surface: { unit: m**2*K/W, value: '0.02', eq: '666', page: 410, meaning: 'the printed 0.02, added to the resistance of the duct. Only m²·K/W can be added to it. The name is ours' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: 64 and 21, page: '403, 141', meaning: reference density of air }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: temperature at which air has that density. Table 64 does not list it. See the reading reference-temperature }
+  theta_ref_double: { unit: degC, value: '20', table: '61', page: 352, meaning: 'the same in sheet 6.3, for double flow. Only an option of the reading reference-temperature uses it. The name is ours' }
+  T_0: { unit: K, value: '273', eq: '133, 656, 662 and 670', page: '142, 408, 409, 410', meaning: the printed 273 that turns °C into kelvins }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+inputs:
+  Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402). See the reading flow-of-the-fan-power' }
+  Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
+  Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
+  q_spec_souffle: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
+  q_souffle_cond: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
+  q_spec_souffle_systems: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, collect: { sum: system }, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
+  A_cond_souffle: { unit: m**2, per: group, from: balanced-ventilation-flows.A_cond, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 64, p. 402). Eq. 667 prints Acond,souf' }
+  Ratfuitevc: { unit: '1', per: group, from: balanced-ventilation-flows, run: supply, meaning: 'share of the ducts, and of their leaks, inside the heated volume, 0 to 1 (Table 64, p. 402). See the reading share-of-leaks-or-of-ducts of extract-fan' }
+  R_souf: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the ducts outside the heated volume (Table 64, p. 402). Eq. 666 prints Rsoufflé. The text gives no default value' }
+  b: { unit: '1', per: group, meaning: 'how cold the surroundings of these ducts are: 0 as warm as the group, 1 as cold as outdoors (Table 64, p. 402)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωe,ext and wext. Can come out slightly below 0' }
+  theta_an:
+    unit: degC
+    from: [ground-duct, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext]
+    take: one
+    run: { ground-duct: flow-of-the-previous-hour }
+    meaning: 'temperature of the fresh air that enters the system, printed θan and TAN. Equation 657 (p. 409) makes it that of the outdoor air, and Eq. 658 that behind the ground duct if there is one. See the reading air-from-a-buffer-space'
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 64, p. 401)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: supply-fan.rho_air_souffle, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle,prev', initial: { is: rho_air_souffle_first, because: Not stated in this sheet. See the reading first-hour } }
+
+equations:
+  Dugd_equ: { unit: h, eq: '640', page: 407, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fan runs at the high flow: those of the inlet that has the most. See the reading hours-at-the-high-flow' }
+  Pvent: { unit: W, eq: '643', page: 407, is: (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'mean power over the week, which holds in every hour, whether anyone is at home or not' }
+  q_spec_souffle_total: { unit: m**3/h, basis: 'The sum in Eq. 644, p. 407, taken over the groups. See the reading division-over-the-groups', is: 'sum_over(group, q_spec_souffle)', meaning: 'air that the system blows into all its groups. Only the chosen reading uses it. The name is ours' }
+  Pvent_g: { unit: W, per: group, eq: '644', page: 407, is: Pvent * q_spec_souffle / q_spec_souffle_systems, meaning: part of the power for one group. See the reading division-over-the-groups }
+  Cvent: { unit: W, eq: '645', page: 408, is: Pvent, meaning: 'electricity of the fan. The sentence above the equation has Wh, which is the same number for one hour. Table 64 (p. 404) calls it that of the zone. Here it is that of one system' }
+  Cvent_g: { unit: W, per: group, eq: '646', page: 408, is: Pvent_g, meaning: 'the part of one group. See the reading fan-of-a-ground-duct' }
+  rho_i_fin: { unit: kg/m**3, per: group, eq: '656', page: 408, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin), meaning: 'density of the air of the group. No printed equation of the sheet takes it: only an option of the reading density-in-the-fan-and-the-ducts' }
+  rho_an: { unit: kg/m**3, eq: '662', page: 409, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_an), meaning: 'density of the fresh air before the fan. No printed equation of the sheet takes it: only options of the readings density-in-the-fan-and-the-ducts and air-for-the-ground-duct' }
+  rho_prev: { unit: kg/m**3, per: group, basis: 'ρair_souffle,prev of Eqs. 663 and 664, p. 410, which the sheet does not explain', is: rho_air_souffle_1, meaning: 'density with which the fan and the ducts count the air. See the reading density-in-the-fan-and-the-ducts. The name is ours' }
+  T_sou1:
+    unit: degC
+    eq: '663'
+    page: 410
+    is: theta_an + s_per_h * pel * Pvent / (C_pa * abs(sum_over(group, rho_prev * q_souffle_cond)))
+    meaning: 'temperature behind the fan, which stands before the ducts (Figure 75, p. 400)'
+  T_lnc: { unit: degC, per: group, eq: '665', page: 410, is: (1 - b) * theta_i_fin + b * theta_ext, meaning: temperature around the ducts outside the heated volume }
+  A_cond_souf_ext: { unit: m**2, per: group, eq: '667', page: 410, is: (1 - Ratfuitevc) * A_cond_souffle, meaning: area of the ducts outside the heated volume }
+  H_cond_souf_ext: { unit: W/K, per: group, eq: '666', page: 410, is: A_cond_souf_ext / (R_souf + R_surface), meaning: heat that these ducts lose per kelvin }
+  T_sou2:
+    unit: degC
+    per: group
+    eq: '664'
+    page: 410
+    is: T_sou1 - (T_sou1 - T_lnc) * (1 - exp(-(s_per_h * H_cond_souf_ext / (C_pa * rho_prev * q_souffle_cond))))
+    meaning: 'temperature at the end of the ducts of one group. The leaks take air away and do not change the temperature'
+  T_air_souffle: { unit: degC, per: group, eq: '668', page: 410, is: T_sou2, meaning: temperature of the air blown into the group }
+  omega_air_souffle: { unit: '1', eq: '669', page: 410, is: we, meaning: 'kg of water vapour per kg of dry air in the air blown in, the same for every group. See the reading unit-of-the-humidity' }
+  rho_air_souffle: { unit: kg/m**3, per: group, eq: '670', page: 410, is: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_souffle), meaning: 'density of the air blown into the group as sheet 6.5 has it, without regard to its humidity. The next hour takes it in Eqs. 663 and 664. See the reading density-of-the-supplied-air' }
+  theta_i_fin_s:
+    unit: degC
+    eq: '671'
+    page: 410
+    is: sum_over(group, theta_i_fin * rho_air_souffle * q_souffle_cond) / sum_over(group, rho_air_souffle * q_souffle_cond)
+    meaning: 'mean temperature of the groups at the end of the previous hour, for the control of a ground duct. See the reading temperature-for-the-ground-duct'
+  q_m_air_neuf: { unit: kg/s, basis: 'The sum in Eq. 672, p. 410, in kg/s. See the reading air-for-the-ground-duct', is: 'abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'mass of fresh air that passes the fan, leaks included. ground-duct takes it in the next hour' }
+  H_vent: { unit: W/K, basis: 'Eq. 672, p. 410, divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
+  rho_air_souff_56:
+    unit: kg/m**3
+    per: group
+    eq: '133'
+    page: 142
+    is: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_souffle) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w)))
+    meaning: 'density of the air blown into the group as sheet 5.6 has it, with its humidity. The name is ours'
+  q_m_spec_souffle: { unit: kg/s, per: group, eq: '155', page: 155, is: 'rho_air_souff_56 * s_per_h**(-1) * q_spec_souffle', meaning: 'mass flow blown into the group, with the water vapour in it. See the reading dry-or-moist-air of air-entering-a-group' }
+
+outputs: [Cvent, Cvent_g, T_air_souffle, omega_air_souffle, q_m_spec_souffle, rho_air_souffle, q_m_air_neuf, theta_i_fin_s, H_vent]
+
+readings:
+  calculations-that-use-it:
+    kind: gap
+    question: Which calculations use this sheet?
+    where: §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
+    options:
+      consumption-and-summer:
+        says: Consumption, and the summer indicator Th-D for the air that it blows in. The Bbio does not. No formula changes.
+      consumption-only:
+        says: Only consumption. Th-D then has the imaginary system of the Bbio.
+        effect: elsewhere
+        in: [bbio-ventilation-flows, bbio-ventilation]
+    chosen: consumption-and-summer
+    because: >
+      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright. Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461).
+      Against it, p. 400 speaks of the C alone. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here.
+    in_2012: Page 431 names only the calculation of the Cep.
+    status: No official answer known.
+  flow-of-the-fan-power:
+    kind: gap
+    question: At which flow is the power of the fan entered, that of the inlets or that of the fan with excess and leaks?
+    where: Pventbase and Pventpointe in Table 64, p. 402, with the words above Eq. 430, p. 341
+    options:
+      through-the-fan:
+        says: The flow that passes the fan, with the excess Cdep and all leaks of the ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow of the inlets.
+      asked-of-the-terminals:
+        says: The flow asked of the inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+        effect: elsewhere
+        in: caller
+    chosen: through-the-fan
+    because: >
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without excess and leaks.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that.
+      Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the high flow. extract-fan has the same question.
+    in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
+    status: No official answer known.
+  hours-at-the-high-flow:
+    kind: wording
+    question: Is Dugd in Eq. 640 one number for the system or one for each inlet?
+    where: Eq. 640, p. 407, which prints Dugd with the index s of the system and takes the largest over the "bouches"
+    options:
+      each-terminal:
+        says: One for each inlet. The fan follows the inlet with the most hours.
+      one-per-system:
+        says: The system has one number already, and the maximum changes nothing. Not calculated here, because no page says how the inlets would give it.
+        effect: not-calculated
+    chosen: each-terminal
+    because: >
+      The words in the equation name all terminals of the system, and a maximum of one number has no purpose. The power and the flow then need not belong together, because Eq. 403 (p. 336) gives each inlet its flow with its own hours.
+      Table 64 (p. 404) calls the result equivalent, which could suggest a mean, but the equation prints max. extract-fan has the same question.
+    in_2012: 'Eq. 759, p. 435, and Table 65, p. 434, are the same.'
+    status: Read in the equation.
+  division-over-the-groups:
+    kind: error
+    question: Over what is the power of the fan divided?
+    where: Eq. 644, p. 407
+    options:
+      over-the-systems:
+        says: As printed, the sum runs over s, the systems of one group. With one system every group then gets the whole power of the fan.
+        effect: as-printed
+      over-the-groups:
+        says: The sum runs over the groups of the system, so that each gets its share of the flow.
+        sets:
+          Pvent_g: Pvent * q_spec_souffle / q_spec_souffle_total
+    chosen: over-the-groups
+    because: >
+      The print does not conserve energy. A fan that serves two groups and no other system would count twice in the sum of the groups, and the sentence above the equation announces a division over the groups. The change goes no further than the index of the sum: the volume flow stays, although sheet 6.3 divides by mass (Eq. 570, p. 386).
+      Against it, Eq. 642 for extraction prints the same index, and both were printed so in 2012. A house that is one group with one system does not meet the question. extract-fan makes the same choice.
+    in_2012: Eq. 763, p. 435, is the same.
+    status: Shown from the equation. No official correction known.
+  fan-of-a-ground-duct:
+    kind: contradiction
+    question: Does Cvent_g include the fan of a ground duct?
+    where: Table 64, pp. 401 and 404, against Eq. 646, p. 408
+    options:
+      left-out:
+        says: No, as Eq. 646 prints it.
+      included:
+        says: Yes, as Table 64 says of Cvent_g. Not calculated here, because no equation uses Cvent_pc or divides it over the groups.
+        effect: not-calculated
+    chosen: left-out
+    because: >
+      Equation 646 is explicit, and we found no equation that gives Cvent_pc. ground-duct supposes in its reading fan-of-the-duct that the fan of the system moves the air through the duct too. Against it, Table 64 names the fan of the duct twice, as an input and in this result, and p. 1390 counts the auxiliaries of ground ducts in the ventilation of the group.
+      Whoever knows the power of a separate fan must add it to the ventilation once.
+    in_2012: 'Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.'
+    status: No official answer known. No effect on a home without a ground duct.
+  air-from-a-buffer-space:
+    kind: gap
+    question: What does the fan get if it takes its air from a sunspace or another buffer space?
+    where: Iclimatique in Table 64, p. 402, against Eqs. 657 and 658, p. 409
+    options:
+      air-of-the-buffer-space:
+        says: Air with the temperature of that space. The caller gives it as theta_an. The humidity stays that of the outdoor air.
+      outdoor-air:
+        says: Air with the outdoor temperature. No formula changes. The caller gives theta_ext.
+        effect: elsewhere
+        in: caller
+    chosen: air-of-the-buffer-space
+    because: >
+      Table 64 gives Iclimatique for a connection with a ground duct or a buffer space. Page 142 has the same symbol for the air inlets of a group, and there the air has the temperature behind the buffer space. Against it, p. 409 describes that case as a ground duct only, and Eq. 658 prints its temperature.
+      Equation 669 has the humidity of the outdoor air in every case, and p. 142 does the same for the air inlets behind a buffer space.
+    in_2012: Table 65, p. 432, has the same words, and Eqs. 775 and 776, p. 437, name only the ground duct.
+    status: No official answer known.
+  density-of-the-supplied-air:
+    kind: contradiction
+    question: Does the density of the air blown in count its humidity?
+    where: Eq. 670, p. 410, against Eq. 133, p. 142, both for ρair_souffle
+    options:
+      each-sheet-its-own:
+        says: No inside sheet 6.5, for the fan, the ducts and the flow through them. Yes in sheet 5.6, for the mass that enters the group.
+      moist-everywhere:
+        says: Yes, in both sheets.
+        sets:
+          rho_air_souffle: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_souffle) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w)))
+      dry-everywhere:
+        says: No, in neither.
+        sets:
+          q_m_spec_souffle: 's_per_h**(-1) * rho_air_souffle * q_spec_souffle'
+    chosen: each-sheet-its-own
+    because: >
+      Each sheet prints its formula next to the equations that use it. Equation 155 stands in the sheet of the air balance, whose other flows have the density with humidity, and the balance compares them. Against it, both sheets print the same symbol, and Table 64 (p. 405) lists the density of sheet 6.5 as a result.
+      The two differ by 0.6 % at 0.01 kg/kg. balanced-ventilation-of-a-dwelling makes the same choice. extract-fan takes the density with humidity, because there Table 64 has it as an input from another sheet.
+    in_2012: Eq. 784, p. 437, is the same as Eq. 670.
+    status: No official answer known.
+  density-in-the-fan-and-the-ducts:
+    kind: gap
+    question: Which density is ρair_souffle,prev?
+    where: Eqs. 663 and 664, p. 410. Table 64 does not list it
+    options:
+      supplied-air-of-the-hour-before:
+        says: That of the air blown into the group, Eq. 670, one hour earlier.
+      fresh-air:
+        says: That of the fresh air in this hour, Eq. 662.
+        sets:
+          rho_prev: rho_an
+      indoor-air:
+        says: That of the group at the end of the previous hour, Eq. 656.
+        sets:
+          rho_prev: rho_i_fin
+    chosen: supplied-air-of-the-hour-before
+    because: >
+      The symbol is that of Eq. 670 with the mark prev, and the temperature of this hour is not known before Eq. 664. For the same flow in sheet 6.3, Eq. 420 (p. 365) prints ρair_souffle(h−1). Against it, the sheet gives the other two densities just before, and no printed equation uses them.
+      The supplied air changes little between the first two, and more with the third: with fresh air at −5 °C, 120 m³/h, a fan of 30 W and 5 m² of duct (R_souf 0.6) in surroundings of 19 °C, the air arrives at −0.44, −0.51 and −0.15 °C.
+    in_2012: Eqs. 777 and 778, p. 437, have the same symbol, and the sheet has neither of the other two densities for supply.
+    status: Read in the symbol. No official answer known.
+  reference-temperature:
+    kind: gap
+    question: At which temperature does air weigh 1.2 kg/m³ in this sheet?
+    where: θref in Eqs. 656, 662 and 670, pp. 408 to 410. Table 64 gives ρref but not θref
+    options:
+      nineteen:
+        says: At 19 °C, as in sheet 5.6 (Table 21, p. 141).
+      twenty:
+        says: At 20 °C, as in sheet 6.3 (Table 61, p. 352). The mass flow of Eq. 155 stays that of sheet 5.6.
+        sets:
+          rho_i_fin: rho_ref * (T_0 + theta_ref_double) / (T_0 + theta_i_fin)
+          rho_air_souffle: rho_ref * (T_0 + theta_ref_double) / (T_0 + T_air_souffle)
+          rho_an: rho_ref * (T_0 + theta_ref_double) / (T_0 + theta_an)
+    chosen: nineteen
+    because: >
+      Sheet 5.6 takes the air of this system over in Eq. 155 and gives the density of the same air with 19 °C in Eq. 133. extract-fan also has 19 °C for this sheet. Against it, sheet 6.3 is the nearer relative: it has the same sentences on the fresh air (p. 364) and the same equation for the density of the supplied air (Eq. 564, p. 385), with 20 °C.
+      The difference is 0.3 % of the mass that passes the fan.
+    in_2012: Table 65, pp. 432 to 434, has neither value.
+    status: No official answer known.
+  group-without-air:
+    kind: gap
+    question: What does Eq. 664 give for a group into which the system blows no air?
+    where: Eq. 664, p. 410
+    options:
+      as-printed:
+        says: It divides by the flow and has no value.
+        effect: as-printed
+      does-not-count:
+        says: The group gets no air and pays nothing for the fan. Its supplied air has the temperature behind the fan, but there is none of it.
+        sets:
+          T_sou2: T_sou1 if q_souffle_cond == 0 else T_sou1 - (T_sou1 - T_lnc) * (1 - exp(-(s_per_h * H_cond_souf_ext / (C_pa * rho_prev * q_souffle_cond))))
+      as-around-the-ducts:
+        says: The same, but its supplied air has the temperature around the ducts.
+        sets:
+          T_sou2: T_lnc if q_souffle_cond == 0 else T_sou1 - (T_sou1 - T_lnc) * (1 - exp(-(s_per_h * H_cond_souf_ext / (C_pa * rho_prev * q_souffle_cond))))
+    chosen: does-not-count
+    because: >
+      The equation cannot be calculated without flow. Every sum weighs the group with a flow of 0, so only its own temperature and density depend on the choice. The last option is what Eq. 664 approaches if the flow becomes very small. We take the value of balanced-ventilation-of-a-dwelling. The caller may as well leave such a group out.
+    in_2012: Eq. 778, p. 437, divides by the flow too.
+    status: Algebra.
+  several-ducts-in-a-group:
+    kind: gap
+    question: If several ducts of the system reach one group, is Eq. 664 calculated for each duct or once for the group?
+    where: Eqs. 664, 666 and 667, p. 410, against pp. 339 and 340
+    options:
+      once-for-the-group:
+        says: Once, with the area and the flow of all its ducts together. The caller gives one resistance, one share and one b for them.
+      each-duct:
+        says: For each duct. No formula changes. The caller gives each duct an entry of its own in the list of groups, with the temperature of its group, and mixes the air of these entries by mass flow afterwards.
+        effect: elsewhere
+        in: caller
+    chosen: once-for-the-group
+    because: >
+      The equations have the index of a group and a system, and no index of a duct. Table 64 (p. 402) gives one area of supply ducts for the two. Against it, p. 339 lets the project give the area for each outlet with its duct, and the note on p. 340 speaks of several in one group.
+      Equation 664 is not linear, so the two differ if the ducts are not alike. With 8 and 2 m² of duct (R_souf 0.6), 60 m³/h in each and 10 K of difference, the supplied air changes by about 0.2 K.
+    in_2012: Eqs. 778, 780 and 781, p. 437, have no index of a duct either.
+    status: No official answer known.
+  system-without-air:
+    kind: gap
+    question: What does a system give that blows no air into any group?
+    where: Eqs. 644, 663 and 671, pp. 407 and 410, which divide by a flow
+    options:
+      refused:
+        says: It has no result. The caller leaves the system out.
+      power-only:
+        says: Equation 643 gives the power without any flow, so the fan keeps using it. Not calculated here, because Eq. 644 cannot divide it over the groups.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      The sheet does not treat the case. The caller must know that a fan that runs without moving air is then not counted. A system that supplies only leaks is refused too, because Eq. 644 divides by the flow into the groups. Sheet 6.2 gives no such system: without flow at the inlets it has no pressure difference and no leaks (p. 339).
+    in_2012: Eqs. 763, 777 and 785, pp. 435, 437 and 438, divide by a flow too.
+    status: No official answer known.
+  system-for-several-zones:
+    kind: contradiction
+    question: Is one system that serves several zones of collective housing calculated as a whole, or for each zone?
+    where: The first paragraph of chapter 6, p. 321, with the word zone in Eq. 671, p. 410, against Eqs. 663 and 672, p. 410, whose sums have no such word
+    options:
+      each-zone:
+        says: For each zone, with its groups, its inlets and its part of the two powers of the fan, by floor area. No formula changes.
+      whole-system:
+        says: Once, with the groups of all zones and the whole power. No formula changes.
+        effect: elsewhere
+        in: caller
+    chosen: each-zone
+    because: >
+      Page 321 says that the model works per zone, and shares the power of the fan of such a system "au prorata de la surface des zones desservies". The sums of Eq. 671 run over the groups of the zone. Against it, the sentence above Eq. 671 speaks of all groups connected to the system, and Eq. 640 of all its "bouches".
+      Page 321 also shares the flows of the fan. We keep the flows of the inlets of each zone: see system-for-several-zones of extract-ventilation-of-a-dwelling. balanced-ventilation-of-a-dwelling makes the same choice. A house does not meet the question.
+    in_2012: The sums of Eq. 785, p. 438, have the word zone too.
+    status: No official answer known.
+  first-hour:
+    kind: gap
+    question: What density does the supplied air have before the first hour?
+    where: ρair_souffle,prev in Eqs. 663 and 664, p. 410
+    options:
+      supplied-by-the-caller:
+        says: The component asks for it.
+      reference:
+        says: That of air at 19 °C, 1.2 kg/m³. No formula changes.
+        effect: elsewhere
+        in: caller
+    chosen: supplied-by-the-caller
+    because: >
+      We found no first value in the sheet. The density of Eq. 670 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the exchange in the ducts. balanced-ventilation-of-a-dwelling has the same question.
+    status: No official answer known.
+  temperature-for-the-ground-duct:
+    kind: gap
+    question: With which density does Eq. 671 weigh the groups, if the ground duct needs the result before this system is calculated?
+    where: Eq. 671, p. 410, which prints ρair_souffle without the mark prev, with p. 409
+    options:
+      this-hour:
+        says: With that of this hour, as printed.
+      hour-before:
+        says: With that of the hour before, which is known when the duct is calculated.
+        sets:
+          theta_i_fin_s: sum_over(group, theta_i_fin * rho_air_souffle_1 * q_souffle_cond) / sum_over(group, rho_air_souffle_1 * q_souffle_cond)
+    chosen: this-hour
+    because: >
+      We follow the print: Eqs. 663 and 664 have the mark prev, and this one has not. Against it, the duct comes first in the hour (p. 409), and the density of this hour depends on its result. That only matters for the control of ground-duct-bypass-by-indoor-air, which we do not follow, and only with several groups.
+      Whoever follows it with several groups should take the other option, which can be calculated before the duct.
+    in_2012: Eq. 785, p. 438, is the same.
+    status: No official answer known.
+  air-for-the-ground-duct:
+    kind: gap
+    question: Which mass of fresh air does the ground duct get from this system?
+    where: The sentence above Eq. 658, p. 409, which names the flows of fresh air at the end of the previous hour, without a formula
+    options:
+      mass-through-the-fan:
+        says: The sum in Eq. 672, with the density of the air as it is blown in.
+      density-of-the-fresh-air:
+        says: The same volume with the density of the fresh air, Eq. 662.
+        sets:
+          q_m_air_neuf: abs(sum_over(group, rho_an * q_souffle_cond)) / s_per_h
+    chosen: mass-through-the-fan
+    because: >
+      The same mass passes the fan and the ducts. Equations 663, 664 and 672 count it with the density of the air blown in, and Eqs. 420, 430 and 432 (pp. 365 to 368) do the same for the fresh air of a balanced unit. Against it, p. 409 gives the density of the fresh air, and no printed equation of the sheet uses it.
+      With fresh air at 0 °C and supplied air at 5 °C the other option gives 1.8 % more. No effect on a home without a ground duct.
+    in_2012: Page 437 has no density of the fresh air.
+    status: No official answer known.
+  seconds-in-H_vent:
+    kind: error
+    question: Is H_vent of Eq. 672 in W/K?
+    where: Eq. 672, p. 410, against Table 64, p. 405, and Eqs. 654 and 655, p. 408
+    options:
+      as-printed:
+        says: J/(kg·K) times kg/h gives J/(h·K), which is not the W/K of Table 64. Not calculated here, because a formula with the wrong unit cannot be written in this format. The result would be 3600 times too high.
+        effect: not-calculated
+      per-second:
+        says: Divide by the 3600 seconds of an hour, as Eq. 654 does for extraction. The formula above is written like this.
+    chosen: per-second
+    because: >
+      The units of the print are broken: the flow is in m³/h (Table 64, p. 401). For extraction Eqs. 654 and 655 give the same quantity with the factor. Nothing speaks for the print but that 2012 has it too.
+    in_2012: Eq. 786, p. 438, is the same.
+    status: Shown from the units. No official correction known. We found no equation that uses the value.
+  unit-of-the-humidity:
+    kind: contradiction
+    question: Is the humidity of the supplied air in g or in kg of water per kg of dry air?
+    where: Table 64, p. 404, which has g/kgas, against p. 401, which has kg/kgas for the outdoor air, and Eq. 669, p. 410
+    options:
+      kilograms:
+        says: kg per kg, like the outdoor air to which Eq. 669 sets it equal.
+      grams:
+        says: g per kg. The same air with a number 1000 times as large, which the receiver has to turn back into kg. No formula changes.
+        effect: none
+    chosen: kilograms
+    because: Equation 669 has no factor between the two. Equation 133 (p. 142) adds the humidity to 1, so it must be in kg per kg there.
+    in_2012: Table 65, pp. 432 and 434, has the same two units.
+    status: Settled by the equations.
+  heat-or-efficiency:
+    kind: wording
+    question: Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
+    where: Table 64, p. 403, which calls it a rate of recovery, against Table 61, p. 352, and Table 63, p. 397, which call the same 0.8 an efficiency
+    options:
+      heat:
+        says: The share that warms the air. The other 20 % does not reach it.
+      efficiency:
+        says: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+        effect: none
+    chosen: heat
+    because: Equation 663 uses it as such, and Table 64 is the table of this sheet. extract-fan has the same question.
+    in_2012: Table 65, p. 433, calls it an efficiency, and Eq. 777, p. 437, uses it in the same way.
+    status: Settled by the equation. No effect on the results.
+
+domain:
+  - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }
+  - { require: count(terminal) > 0, because: Eq. 640 takes the largest of the inlets }
+  - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: a week has 168 hours }
+  - { require: q_spec_souffle >= 0, per: group, because: 'what enters is positive (p. 136)' }
+  - { require: q_souffle_cond >= q_spec_souffle, per: group, because: 'the leaks outside the heated volume add to the flow (Eqs. 429 and 431, p. 341)' }
+  - { require: 'sum_over(group, q_spec_souffle) > 0', because: 'Eq. 644 has nothing to divide by otherwise. See the reading system-without-air' }
+  - { require: A_cond_souffle >= 0 and R_souf >= 0, per: group, because: 'Table 64 (p. 402) has the lower bound 0' }
+  - { require: Ratfuitevc >= 0 and Ratfuitevc <= 1, per: group, because: 'Table 64 (p. 402) gives these limits' }
+  - { require: b >= 0 and b <= 1, per: group, because: 'Table 64 (p. 402) gives these limits' }
+  - { require: theta_i_fin > -T_0, per: group, because: Eq. 656 divides by the temperature in kelvins }
+  - { require: theta_ext > -T_0 and theta_an > -T_0, because: 'temperatures are above absolute zero, and Eq. 662 divides by the second in kelvins' }
+  - { require: rho_air_souffle_1 > 0, per: group, because: it is the density of air }
+  - { require: we > -(M_w / M_a), because: 'Eq. 133 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because outdoor-climate can give one' }
+
+properties:
+  - name: the groups together pay for the whole fan
+    zero: sum_over(group, Cvent_g) - Cvent
+  - name: over a week the fan runs at the high power in its hours and at the normal power in the others
+    zero: Cvent * h_week - Pventbase * h_week - Dugd_equ * (Pventpointe - Pventbase)
+  - name: no inlet has more hours at the high flow than the fan
+    per: terminal
+    true: Dugd <= Dugd_equ
+  - name: and one inlet has as many
+    true: 'sum_over(terminal, 1 if Dugd == Dugd_equ else 0) >= 1'
+  - name: each group pays in proportion to the air that is blown into it
+    per: group
+    zero: Cvent_g * q_spec_souffle_total - Cvent * q_spec_souffle
+  - name: the fan warms the fresh air with 80 % of its electricity
+    zero: sum_over(group, rho_air_souffle_1 * q_souffle_cond) * C_pa * (T_sou1 - theta_an) / s_per_h - 0.8 * Cvent
+  - name: the ducts bring the air closer to their surroundings, and never past them
+    per: group
+    true: min(T_sou1, T_lnc) <= T_air_souffle and T_air_souffle <= max(T_sou1, T_lnc)
+  - name: the air loses no more heat than ducts with the temperature of their inlet would
+    per: group
+    true: >
+      C_pa * rho_air_souffle_1 * q_souffle_cond / s_per_h * abs(T_sou1 - T_air_souffle)
+      <= A_cond_souffle * (1 - Ratfuitevc) / (R_souf + R_surface) * abs(T_sou1 - T_lnc)
+  - name: along a duct the difference with the surroundings falls by the same fraction on every metre
+    per: group
+    when: q_souffle_cond > 0 and (T_sou1 - T_lnc) * (T_air_souffle - T_lnc) > 0 and H_cond_souf_ext * s_per_h < 20 * C_pa * rho_air_souffle_1 * q_souffle_cond
+    zero: >
+      C_pa * rho_air_souffle_1 * q_souffle_cond * log((T_sou1 - T_lnc) / (T_air_souffle - T_lnc)) * (R_souf + R_surface)
+      - s_per_h * A_cond_souffle * (1 - Ratfuitevc)
+  - name: ducts in surroundings as warm as the group have its temperature around them
+    per: group
+    when: b == 0
+    zero: T_lnc - theta_i_fin
+  - name: ducts outdoors have the temperature of the outdoor air around them
+    per: group
+    when: b == 1
+    zero: T_lnc - theta_ext
+  - name: a group without inlets is given the temperature behind the fan, and no air
+    per: group
+    when: q_souffle_cond == 0
+    true: T_air_souffle == T_sou1 and q_m_spec_souffle == 0 and Cvent_g == 0
+  - name: the air blown in holds the water of the outdoor air
+    zero: omega_air_souffle - we
+  - name: the mean of the groups lies between the coolest and the warmest
+    true: T_0 + theta_i_fin_s >= (T_0 + min_over(group, theta_i_fin)) * (1 - 0.000000000001) and T_0 + theta_i_fin_s <= (T_0 + max_over(group, theta_i_fin)) * (1 + 0.000000000001)
+  - name: each group weighs in it with the mass that is sent to it
+    zero: q_m_air_neuf * s_per_h * theta_i_fin_s - sum_over(group, rho_air_souffle * q_souffle_cond * theta_i_fin)
+  - name: H_vent is the heat of the fresh air per kelvin
+    zero: H_vent - q_m_air_neuf * C_pa
+  - name: a density times the temperature in kelvins is the same for all air of sheet 6.5
+    per: group
+    zero: rho_air_souffle * (T_0 + T_air_souffle) - rho_an * (T_0 + theta_an)
+  - name: fresh air at 19 °C weighs 1.2 kg/m³
+    when: theta_an == theta_ref
+    zero: rho_an - rho_ref
+  - name: and for the air of the groups
+    per: group
+    zero: rho_i_fin * (T_0 + theta_i_fin) - rho_an * (T_0 + theta_an)
+  - name: the other systems of the group do not count
+    scale: { by: '3', of: [q_spec_souffle_systems] }
+  - name: at the same pressure a volume holds as many moles of moist air as of dry air
+    per: group
+    zero: >
+      q_m_spec_souffle / (1 + omega_air_souffle) * (1 / M_a + omega_air_souffle / M_w) * (T_0 + T_air_souffle)
+      - q_spec_souffle / s_per_h * rho_ref / M_a * (T_0 + theta_ref)
+  - name: no air is drawn out, and the flow and the heat it carries are positive
+    per: group
+    true: q_m_spec_souffle >= 0 and q_m_air_neuf > 0 and H_vent > 0
+  - name: twice the flow, the ducts and the fan give the same air, twice as much
+    scale:
+      by: '2'
+      of: [Pventbase, Pventpointe, q_spec_souffle, q_souffle_cond, q_spec_souffle_systems, A_cond_souffle]
+      grows: [Cvent, Cvent_g, q_m_spec_souffle, q_m_air_neuf, H_vent]
+  - name: a fan with more power at the high flow never uses less and never blows in colder air
+    rises: { by: '5', of: [Pventpointe], outputs: [Cvent, Cvent_g, T_air_souffle] }
+  - name: warmer fresh air never gives colder supplied air
+    rises: { by: '3', of: [theta_an], outputs: [T_air_souffle] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and an exponential. Nothing is rounded.

@@ -73,7 +73,7 @@ readings:
     options:
       weighted-by-its-air:
         says: >
-          The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in. For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in
+          The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in (theta_i_fin_s of supply-fan). For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in
           balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
       mean-of-the-groups:
         says: Another mean, for example one weighted by floor area. No page seen has it.

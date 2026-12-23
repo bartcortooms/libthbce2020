@@ -126,7 +126,7 @@ readings:
     because: >
       Page 527 calls the result a mean design temperature. With one sign for the difference, the two printed lines cannot both give the mean: a positive one puts the coil below the departure temperature, a negative one above the return temperature.
       Which line is wrong depends on the sign, which sheet 8.1 does not give. Eq. 864 (p. 578) divides the need for cold, which is negative, by the same difference to find a flow, and Eq. 871 (p. 580) finds the return as the departure less the
-      difference. Both ask for a negative one, and then the line on the return is wrong. We use only its size, so that either sign gives the mean.
+      difference. Both ask for a negative one, and a note on p. 600 says that its value is negative. Then the line on the return is wrong. We use only its size, so that either sign gives the mean.
     in_2012: Eq. 881, p. 524, subtracts for the departure and adds for the return. With a negative difference both lines give the mean.
     status: No official answer known for 2020. The previous official text prints the sign that makes both lines agree.
   what-the-factor-multiplies:
@@ -242,7 +242,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: not-covered
-    because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). For heating, 3 lets the departure follow the outdoor temperature. Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
+    because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). Its introduction gives 3, a departure that follows the outdoor temperature, to heating only (p. 569). Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
     in_2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
     status: No official answer known.
   need-without-drying:

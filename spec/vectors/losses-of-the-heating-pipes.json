@@ -1,9 +1,41 @@
 {
  "component": "losses-of-the-heating-pipes",
- "version": "0.3.2",
+ "version": "0.3.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "return-pipe-colder-than-the-room",
+   "origin": "evaluator",
+   "readings": {
+    "each-pipe-or-the-average": "each-pipe"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_dep": 30,
+    "theta_ret": 17,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.6,
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "b_therm": 0.8,
+    "L_vc": 40,
+    "L_hvc": 10,
+    "U_moyen_vc_ch": 0.3,
+    "U_moyen_hvc_ch": 0.2,
+    "P_aux_ch": 30
+   },
+   "expect": {
+    "theta_moy": 23.5,
+    "phi_pertes_vc_ds": 66,
+    "phi_pertes_hvc_ds": 34.6,
+    "W_aux_ds": 18,
+    "phi_aux_vc_ds": 9,
+    "Q_sys_ch_ds": 2600.6
+   }
+  },
   {
    "id": "reader-01-variable-const-departure",
    "why": "Variable flow above the residual, constant departure, pump at constant pressure",

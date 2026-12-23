@@ -1,6 +1,6 @@
 id: losses-of-the-heating-pipes
 title: Heat lost by the heating pipes of a group, and electricity of their pump
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,7 +18,7 @@ how_to_use: >
   unchanged (Eqs. 872 and 873, p. 585). phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses, which gives part of that heat back to the group in the next hour. W_aux_ds goes to
   energy-use-of-a-zone-or-building. Q_sys_ch_ds goes to pipes-between-groups, for the pipes shared by several groups (sheets 8.9 and 8.10). A house with its own boiler or heat pump has none. The text then describes them as pipes of
   length 0 without pumps (note on p. 595), and not as a network without water (note on p. 607). Eq. 928 (p. 608) then adds nothing. So run pipes-between-groups for such a house too. Its Q_sys_ch is what generation-control takes.
-  This component leaves out cooling (Eqs. 881 to 887, p. 587). The heading on p. 586 gives heating pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.
+  losses-of-the-cooling-pipes has the cooling (Eqs. 881 to 887, p. 587). The heading on p. 586 gives heating pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.
 indexes:
   emitter: heating emitters of the group that this network supplies (index em)
 
@@ -90,6 +90,22 @@ readings:
       temperature of the space with the same b_therm and with θi_eq, which can differ if several groups touch the space. The choice has no effect on pipes outdoors, where b_therm is 1.
     in_2012: The same two symbols (Eqs. 938 and 939, p. 570) and the same single entry in the table (p. 566).
     status: No official answer known.
+  each-pipe-or-the-average:
+    kind: wording
+    question: Is it the average temperature of the water that must be above that of the surroundings, or the temperature in each of the two pipes?
+    where: Eqs. 874, 875 and 877, p. 586
+    options:
+      average:
+        says: The average. Supply and return are taken together.
+      each-pipe:
+        says: Each pipe by itself, with half of the length. A return pipe colder than its surroundings then no longer makes up for the heat that the supply pipe loses.
+        sets:
+          phi_pertes_vc_ds: 'Mod_pertes * U_moyen_vc_ch * L_vc * (max(0, theta_dep - theta_i_mean) + max(0, theta_ret - theta_i_mean)) / 2 * one_hour'
+          phi_pertes_hvc_ds: 'Mod_pertes * U_moyen_hvc_ch * L_hvc * (max(0, theta_dep - theta_hvc) + max(0, theta_ret - theta_hvc)) / 2 * one_hour'
+    chosen: average
+    because: Eqs. 875 and 877 print the average inside the MAX. The options differ only if the surroundings are colder than the departure and warmer than the return.
+    in_2012: The same equations (Eqs. 937, 938 and 940, p. 570).
+    status: The text settles it.
   losses-over-one-hour:
     kind: wording
     question: How can a heat flow in W give a loss in Wh?

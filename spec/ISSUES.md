@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 108 |
-| Contradictions | Two places in the text disagree | 454 |
-| Gaps | The text does not say what to do, or leaves something undefined | 610 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 266 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 110 |
+| Contradictions | Two places in the text disagree | 463 |
+| Gaps | The text does not say what to do, or leaves something undefined | 629 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 282 |
 
 ## Errors
 
@@ -375,6 +375,28 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eqs. 773 and 774, p. 436, are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### Over what is the power of the fan divided?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `division-over-the-groups` · Eq. 644, p. 407
+
+- `over-the-systems`: As printed, the sum runs over s, the systems of one group. With one system every group then gets the whole power of the fan.
+- `over-the-groups` **(chosen)**: The sum runs over the groups of the system, so that each gets its share of the flow.
+
+In 2012: Eq. 763, p. 435, is the same.
+
+Status: Shown from the equation. No official correction known.
+
+### Is H_vent of Eq. 672 in W/K?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `seconds-in-H_vent` · Eq. 672, p. 410, against Table 64, p. 405, and Eqs. 654 and 655, p. 408
+
+- `as-printed`: J/(kg·K) times kg/h gives J/(h·K), which is not the W/K of Table 64. Not calculated here, because a formula with the wrong unit cannot be written in this format. The result would be 3600 times too high.
+- `per-second` **(chosen)**: Divide by the 3600 seconds of an hour, as Eq. 654 does for extraction. The formula above is written like this.
+
+In 2012: Eq. 786, p. 438, is the same.
+
+Status: Shown from the units. No official correction known. We found no equation that uses the value.
 
 ### Is the efficiency divided by 100 before it is compared with 1?
 
@@ -2407,6 +2429,51 @@ In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves
 
 Status: No official correction known. No effect on a home without a ground duct.
 
+### Does Cvent_g include the fan of a ground duct?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `fan-of-a-ground-duct` · Table 64, pp. 401 and 404, against Eq. 646, p. 408
+
+- `left-out` **(chosen)**: No, as Eq. 646 prints it.
+- `included`: Yes, as Table 64 says of Cvent_g. Not calculated here, because no equation uses Cvent_pc or divides it over the groups.
+
+In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
+
+Status: No official answer known. No effect on a home without a ground duct.
+
+### Does the density of the air blown in count its humidity?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `density-of-the-supplied-air` · Eq. 670, p. 410, against Eq. 133, p. 142, both for ρair_souffle
+
+- `each-sheet-its-own` **(chosen)**: No inside sheet 6.5, for the fan, the ducts and the flow through them. Yes in sheet 5.6, for the mass that enters the group.
+- `moist-everywhere`: Yes, in both sheets.
+- `dry-everywhere`: No, in neither.
+
+In 2012: Eq. 784, p. 437, is the same as Eq. 670.
+
+Status: No official answer known.
+
+### Is one system that serves several zones of collective housing calculated as a whole, or for each zone?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `system-for-several-zones` · The first paragraph of chapter 6, p. 321, with the word zone in Eq. 671, p. 410, against Eqs. 663 and 672, p. 410, whose sums have no such word
+
+- `each-zone` **(chosen)**: For each zone, with its groups, its inlets and its part of the two powers of the fan, by floor area. No formula changes.
+- `whole-system`: Once, with the groups of all zones and the whole power. No formula changes.
+
+In 2012: The sums of Eq. 785, p. 438, have the word zone too.
+
+Status: No official answer known.
+
+### Is the humidity of the supplied air in g or in kg of water per kg of dry air?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `unit-of-the-humidity` · Table 64, p. 404, which has g/kgas, against p. 401, which has kg/kgas for the outdoor air, and Eq. 669, p. 410
+
+- `kilograms` **(chosen)**: kg per kg, like the outdoor air to which Eq. 669 sets it equal.
+- `grams`: g per kg. The same air with a number 1000 times as large, which the receiver has to turn back into kg. No formula changes.
+
+In 2012: Table 65, pp. 432 and 434, has the same two units.
+
+Status: Settled by the equations.
+
 ### Does the high flow of an installed system run in hours of its own, or is it spread over the week?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `weekly-mean-or-hour-by-hour` · Eq. 403, p. 336, against Eqs. 404 and 405, p. 337
@@ -3902,6 +3969,29 @@ Status: No official answer known.
 In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
+
+### Which air temperature is θi in the temperature around the pipes outside, the average of the hour or another one?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `temperature-of-the-room` · Eq. 883 against Eq. 882, p. 587, with Table 97, p. 582
+
+- `average` **(chosen)**: The average of the hour, θi,moy, as in the equation above it.
+- `end-of-the-hour`: The temperature at the end of the hour, theta_i_end of group-heat-balance. Use it for theta_i.
+- `seen-by-the-space`: The indoor temperature that the space sees, theta_i_eq of buffer-space-heated-side. Use it for theta_i. The surroundings of the pipes are then exactly as warm as theta_et of unglazed-buffer-space.
+
+In 2012: The same two symbols (Eqs. 945 and 946, p. 571) and the same single entry in the table (p. 566).
+
+Status: No official answer known.
+
+### Is the part of the pump's electricity that warms the rooms fixed, or does the user enter it?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `share-of-the-pump` · Table 97, p. 583, against the sentence above Eq. 886, p. 587
+
+- `fixed` **(chosen)**: It is always one half.
+- `entered`: The user can enter it. This component has no input for it, so P_circ_vc would have to be replaced.
+
+In 2012: The same table (p. 567) and the same sentence (p. 571).
+
+Status: No official answer known.
 
 ### Which air temperature is θi in the temperature around the pipes outside, the average of the hour or another one?
 
@@ -5446,6 +5536,39 @@ Status: No official answer known.
 In 2012: The same words (p. 650) and the same equation (Eq. 1059, p. 651).
 
 Status: No official answer known.
+
+### Can the departure temperature of cold water follow the outdoor temperature, as it can for heating?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `third-control` · Table 95, p. 571, against §8.7.1, p. 569, and §§8.7.3.3.3.5 and 8.7.3.3.3.6, p. 579
+
+- `heating-only` **(chosen)**: No. The value 3 does not exist for cooling.
+- `as-constant-departure`: The value 3 is allowed and works as a constant departure. To calculate it, pass constant-departure.
+
+In 2012: The same introduction (p. 553), table (p. 555) and two cases (p. 563).
+
+Status: The text settles it on p. 569.
+
+### May cooling pipes with water be connected to a shared network of type 2, which stands for individual networks only?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `type-of-the-shared-network` · Eq. 851 with the sentence above it, p. 573, against Tables 99 and 100, pp. 590 and 595
+
+- `water-with-water` **(chosen)**: Yes. Every shared network with water is accepted, type 1 or 2. Only a fictitious one is refused.
+- `same-number`: No. The numbers must be equal, so only type 1 is accepted.
+
+In 2012: The same condition (Eq. 914, p. 557). The shared network then had only the types 0 and 1 (p. 574), so the condition worked. The type 2 came later.
+
+Status: No official answer known for 2020.
+
+### May heating pipes with water be connected to a shared network of type 2, which stands for individual networks only?
+
+[Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `type-of-the-shared-network` · Eq. 851 with the sentence above it, p. 573, against Tables 99 and 100, pp. 590 and 595
+
+- `water-with-water` **(chosen)**: Yes. Every shared network with water is accepted, type 1 or 2. Only a fictitious one is refused.
+- `same-number`: No. The numbers must be equal, so only type 1 is accepted.
+
+In 2012: The same condition (Eq. 914, p. 557). The shared network then had only the types 0 and 1 (p. 574), so the condition worked. The type 2 came later.
+
+Status: No official answer known for 2020.
 
 ### Which air temperature is θi in the case of mild weather, the average of the hour or another one?
 
@@ -7830,6 +7953,127 @@ In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same
 
 Status: No official answer known.
 
+### Which calculations use this sheet?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `calculations-that-use-it` · §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
+
+- `consumption-and-summer` **(chosen)**: Consumption, and the summer indicator Th-D for the air that it blows in. The Bbio does not. No formula changes.
+- `consumption-only`: Only consumption. Th-D then has the imaginary system of the Bbio.
+
+In 2012: Page 431 names only the calculation of the Cep.
+
+Status: No official answer known.
+
+### At which flow is the power of the fan entered, that of the inlets or that of the fan with excess and leaks?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `flow-of-the-fan-power` · Pventbase and Pventpointe in Table 64, p. 402, with the words above Eq. 430, p. 341
+
+- `through-the-fan` **(chosen)**: The flow that passes the fan, with the excess Cdep and all leaks of the ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow of the inlets.
+- `asked-of-the-terminals`: The flow asked of the inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+
+In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
+
+Status: No official answer known.
+
+### What does the fan get if it takes its air from a sunspace or another buffer space?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `air-from-a-buffer-space` · Iclimatique in Table 64, p. 402, against Eqs. 657 and 658, p. 409
+
+- `air-of-the-buffer-space` **(chosen)**: Air with the temperature of that space. The caller gives it as theta_an. The humidity stays that of the outdoor air.
+- `outdoor-air`: Air with the outdoor temperature. No formula changes. The caller gives theta_ext.
+
+In 2012: Table 65, p. 432, has the same words, and Eqs. 775 and 776, p. 437, name only the ground duct.
+
+Status: No official answer known.
+
+### Which density is ρair_souffle,prev?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `density-in-the-fan-and-the-ducts` · Eqs. 663 and 664, p. 410. Table 64 does not list it
+
+- `supplied-air-of-the-hour-before` **(chosen)**: That of the air blown into the group, Eq. 670, one hour earlier.
+- `fresh-air`: That of the fresh air in this hour, Eq. 662.
+- `indoor-air`: That of the group at the end of the previous hour, Eq. 656.
+
+In 2012: Eqs. 777 and 778, p. 437, have the same symbol, and the sheet has neither of the other two densities for supply.
+
+Status: Read in the symbol. No official answer known.
+
+### At which temperature does air weigh 1.2 kg/m³ in this sheet?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `reference-temperature` · θref in Eqs. 656, 662 and 670, pp. 408 to 410. Table 64 gives ρref but not θref
+
+- `nineteen` **(chosen)**: At 19 °C, as in sheet 5.6 (Table 21, p. 141).
+- `twenty`: At 20 °C, as in sheet 6.3 (Table 61, p. 352). The mass flow of Eq. 155 stays that of sheet 5.6.
+
+In 2012: Table 65, pp. 432 to 434, has neither value.
+
+Status: No official answer known.
+
+### What does Eq. 664 give for a group into which the system blows no air?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `group-without-air` · Eq. 664, p. 410
+
+- `as-printed`: It divides by the flow and has no value.
+- `does-not-count` **(chosen)**: The group gets no air and pays nothing for the fan. Its supplied air has the temperature behind the fan, but there is none of it.
+- `as-around-the-ducts`: The same, but its supplied air has the temperature around the ducts.
+
+In 2012: Eq. 778, p. 437, divides by the flow too.
+
+Status: Algebra.
+
+### If several ducts of the system reach one group, is Eq. 664 calculated for each duct or once for the group?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `several-ducts-in-a-group` · Eqs. 664, 666 and 667, p. 410, against pp. 339 and 340
+
+- `once-for-the-group` **(chosen)**: Once, with the area and the flow of all its ducts together. The caller gives one resistance, one share and one b for them.
+- `each-duct`: For each duct. No formula changes. The caller gives each duct an entry of its own in the list of groups, with the temperature of its group, and mixes the air of these entries by mass flow afterwards.
+
+In 2012: Eqs. 778, 780 and 781, p. 437, have no index of a duct either.
+
+Status: No official answer known.
+
+### What does a system give that blows no air into any group?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `system-without-air` · Eqs. 644, 663 and 671, pp. 407 and 410, which divide by a flow
+
+- `refused` **(chosen)**: It has no result. The caller leaves the system out.
+- `power-only`: Equation 643 gives the power without any flow, so the fan keeps using it. Not calculated here, because Eq. 644 cannot divide it over the groups.
+
+In 2012: Eqs. 763, 777 and 785, pp. 435, 437 and 438, divide by a flow too.
+
+Status: No official answer known.
+
+### What density does the supplied air have before the first hour?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `first-hour` · ρair_souffle,prev in Eqs. 663 and 664, p. 410
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it.
+- `reference`: That of air at 19 °C, 1.2 kg/m³. No formula changes.
+
+Status: No official answer known.
+
+### With which density does Eq. 671 weigh the groups, if the ground duct needs the result before this system is calculated?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `temperature-for-the-ground-duct` · Eq. 671, p. 410, which prints ρair_souffle without the mark prev, with p. 409
+
+- `this-hour` **(chosen)**: With that of this hour, as printed.
+- `hour-before`: With that of the hour before, which is known when the duct is calculated.
+
+In 2012: Eq. 785, p. 438, is the same.
+
+Status: No official answer known.
+
+### Which mass of fresh air does the ground duct get from this system?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `air-for-the-ground-duct` · The sentence above Eq. 658, p. 409, which names the flows of fresh air at the end of the previous hour, without a formula
+
+- `mass-through-the-fan` **(chosen)**: The sum in Eq. 672, with the density of the air as it is blown in.
+- `density-of-the-fresh-air`: The same volume with the density of the fresh air, Eq. 662.
+
+In 2012: Page 437 has no density of the fresh air.
+
+Status: No official answer known.
+
 ### Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-in-th-d` · §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
@@ -8443,7 +8687,7 @@ Status: No official answer known.
 
 [Bypass of a ground duct that the room temperature steers](components/ground-duct-bypass-by-indoor-air.yaml), `rooms-of-a-unit` · Table 74, p. 455, and Eq. 671, p. 410
 
-- `weighted-by-its-air` **(chosen)**: The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in. For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
+- `weighted-by-its-air` **(chosen)**: The mean of its groups, weighted with the mass of air. For a unit that only blows air in, Eq. 671 prints it, with the air blown in (theta_i_fin_s of supply-fan). For a balanced unit, take the mean that steers the bypass of its own exchanger, theta_i_bypass in balanced-ventilation-of-a-dwelling, which weighs with the air drawn out.
 - `mean-of-the-groups`: Another mean, for example one weighted by floor area. No page seen has it.
 
 Status: Printed for one kind of unit. No official answer known for the other.
@@ -9714,6 +9958,50 @@ Status: No official answer known.
 
 - `reduced` **(chosen)**: Yes, as Eqs. 295 and 304 give it. These are the outputs of opaque-walls and thermal-bridges.
 - `without-the-space`: No. The loss is that without a buffer space, as in Eqs. 296 and 305. To calculate it, pass the sums of those. They do not change with the hour.
+
+Status: No official answer known.
+
+### Do the pipes inside a cooled floor or ceiling count in the length?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `pipes-in-a-cooled-floor` · Table 97, p. 582, with §8.7.1, p. 569
+
+- `not-counted` **(chosen)**: No. Count the pipes up to the floor or ceiling, for example up to its manifold.
+- `counted`: Yes. Add them to L_vc.
+
+In 2012: The same words (pp. 553 and 566).
+
+Status: No official answer known.
+
+### What happens to the other half of the pump's electricity?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `rest-of-the-pump` · Eqs. 886 and 887, p. 587
+
+- `lost` **(chosen)**: It is lost, and has no effect on the cooler.
+- `warms-the-water`: It warms the water, and the cooler must take it away too.
+
+In 2012: The same equations (Eqs. 949 and 950, p. 571).
+
+Status: No official answer known.
+
+### What is b_therm if the pipes outside the heated volume run through several spaces, for example a cellar and the open air?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `several-spaces-outside` · Eqs. 883 and 884, p. 587, with Table 97, p. 582
+
+- `average-by-length` **(chosen)**: The average of the values of the spaces, weighted by the length of the pipes in each. Outdoors counts as 1.
+- `highest-value`: That of the space with the highest b_therm, for all pipes. This overstates the losses while it is warmer outdoors than in the group, and understates them while it is colder.
+
+In 2012: The same single values (p. 566) and equations (Eqs. 946 and 947, p. 571).
+
+Status: No official answer known.
+
+### Does the pump also warm the rooms if it stands outside the heated volume?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `pump-outside` · Eq. 886 and the sentence above it, p. 587, with Table 97, p. 583
+
+- `always-half` **(chosen)**: Yes. Half of its electricity counts, wherever it stands.
+- `only-inside`: No. Outside, pass 0 for phi_aux_vc_ds to recovered-losses.
+
+In 2012: The same sentence (p. 571) and the same table (p. 567).
 
 Status: No official answer known.
 
@@ -11544,6 +11832,50 @@ Status: No official answer known.
 
 ### Can several emitters share one network, and does their demand then add up?
 
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `several-emitters` · §8.7.1, p. 569, with Eq. 863, p. 578, and Eq. 887, p. 587
+
+- `add-them-up` **(chosen)**: Yes. Add up the demand of all emitters on the network. Flow and temperatures are those of the whole network.
+- `one-each`: No. Describe one network for each emitter, and pass one emitter here.
+
+In 2012: The same rules (p. 553) and the same equations (pp. 562 and 571).
+
+Status: No official answer known.
+
+### Can the water come back warmer than the room that it cools?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `return-warmer-than-the-room` · Eqs. 868 and 869, p. 579, with Eq. 866, p. 578, and Eq. 871, p. 580
+
+- `as-printed` **(chosen)**: Yes, on paper. Nothing keeps the return at the temperature of the room.
+- `not-above-the-room`: No. The return stops at the temperature of the room, or at that of the departure if the water leaves warmer than the room. The emitters still get all their cold, so the water then changes less in temperature than that cold asks for.
+
+In 2012: The same equations (Eqs. 929, 931, 932 and 934, pp. 562 to 564).
+
+Status: No official answer known.
+
+### What happens with intermittent flow if the emitters ask for more than the design flow and difference can bring?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `more-than-the-design-power` · Eq. 865, p. 578
+
+- `as-printed` **(chosen)**: The pump runs for the whole hour and the difference stays at its design value. The emitters get their cold all the same.
+- `larger-difference`: The difference grows until the water brings the cold, as with continuous.
+
+In 2012: The same equation (Eq. 928, p. 562).
+
+Status: No official answer known.
+
+### Can a variable flow, and the electricity of its pump, exceed the design values?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `more-than-the-design-flow` · Eq. 864, p. 578, and Eq. 870, p. 579
+
+- `as-printed` **(chosen)**: Yes. The flow follows the demand without an upper limit, and Mod_circ can be above 1.
+- `design-flow-at-most`: No. The flow stops at q_nom_fr, and the difference grows.
+
+In 2012: The same equations (Eq. 927, p. 562, and Eq. 933, p. 563).
+
+Status: No official answer known.
+
+### Can several emitters share one network, and does their demand then add up?
+
 [Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `several-emitters` · §8.7.1, p. 569, with Eq. 854, p. 575, and Eq. 880, p. 586
 
 - `add-them-up` **(chosen)**: Yes. Add up the demand of all emitters on the network. Flow and temperatures are those of the whole network.
@@ -11558,7 +11890,7 @@ Status: No official answer known.
 [Water temperatures and flow in the heating pipes of a group](components/temperatures-of-the-heating-pipes.yaml), `return-colder-than-the-room` · Eqs. 859 and 860, p. 576, with Eq. 857, p. 575, and Eq. 871, p. 580
 
 - `as-printed` **(chosen)**: Yes, on paper. Nothing keeps the return at the temperature of the room.
-- `not-below-the-room`: No. The return stops at the temperature of the room. The emitters still get all their heat.
+- `not-below-the-room`: No. The return stops at the temperature of the room, or at that of the departure if the water leaves colder than the room. The emitters still get all their heat.
 
 In 2012: The same equations (Eqs. 920, 922 and 923, pp. 559 and 560, and Eq. 934, p. 564) and the same sentence (p. 560).
 
@@ -13293,6 +13625,28 @@ In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
 
 Status: No effect with steps of one hour.
 
+### Is Dugd in Eq. 640 one number for the system or one for each inlet?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `hours-at-the-high-flow` · Eq. 640, p. 407, which prints Dugd with the index s of the system and takes the largest over the "bouches"
+
+- `each-terminal` **(chosen)**: One for each inlet. The fan follows the inlet with the most hours.
+- `one-per-system`: The system has one number already, and the maximum changes nothing. Not calculated here, because no page says how the inlets would give it.
+
+In 2012: Eq. 759, p. 435, and Table 65, p. 434, are the same.
+
+Status: Read in the equation.
+
+### Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
+
+[Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `heat-or-efficiency` · Table 64, p. 403, which calls it a rate of recovery, against Table 61, p. 352, and Table 63, p. 397, which call the same 0.8 an efficiency
+
+- `heat` **(chosen)**: The share that warms the air. The other 20 % does not reach it.
+- `efficiency`: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+
+In 2012: Table 65, p. 433, calls it an efficiency, and Eq. 777, p. 437, uses it in the same way.
+
+Status: Settled by the equation. No effect on the results.
+
 ### Which density of the air is that of the previous hour?
 
 [Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `density-of-the-previous-hour` · Eq. 814, p. 526, with Eq. 132, p. 142
@@ -14015,6 +14369,72 @@ Status: No official answer known.
 In 2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
+
+### Are the losses of cooling pipes negative numbers?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `sign-of-the-losses` · Eqs. 882, 884 and 887, p. 587, with Eq. 863, p. 578
+
+- `negative` **(chosen)**: Yes, like the demand for cold. Both together make the total demand larger in size.
+- `size`: No. They are sizes, and Eq. 887 then needs a minus before each.
+
+In 2012: The same equations (Eqs. 945, 947 and 950, p. 571).
+
+Status: The text settles it.
+
+### Is it the average temperature of the water that must be below that of the surroundings, or the temperature in each of the two pipes?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `each-pipe-or-the-average` · Eqs. 881, 882 and 884, p. 587
+
+- `average` **(chosen)**: The average. Supply and return are taken together.
+- `each-pipe`: Each pipe by itself, with half of the length. A return pipe warmer than its surroundings then no longer makes up for the cold that the supply pipe loses.
+
+In 2012: The same equations (Eqs. 944, 945 and 947, p. 571).
+
+Status: The text settles it.
+
+### How can a heat flow in W give a loss in Wh?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `losses-over-one-hour` · Eqs. 882 and 884, p. 587, with Table 97, pp. 583 and 584
+
+- `over-one-hour` **(chosen)**: Multiply by the length of the time step.
+- `as-printed`: Calculate with the numbers as they are. The result is the same.
+
+In 2012: The same equations (Eqs. 945 and 947, p. 571) and Wh in the table (p. 567).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### What does (.1h) mean behind the power of the pump?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `hour-of-the-pump` · Eq. 885, p. 587
+
+- `times-one-hour` **(chosen)**: Times one hour.
+- `a-tenth-of-an-hour`: 0.1 h.
+
+In 2012: The same print (Eq. 948, p. 571).
+
+Status: The text settles it.
+
+### Is the length of the pipes that of supply and return together, or the distance one way?
+
+[Heat taken up by the cooling pipes of a group, and electricity of their pump](components/losses-of-the-cooling-pipes.yaml), `supply-and-return` · Table 97, p. 582, with the sentence above Eq. 881, p. 587
+
+- `both-pipes` **(chosen)**: Both together. For a fan coil 10 m away, enter 20 m.
+- `one-way`: One way, 10 m in the example. Every metre then holds two pipes, and the losses are twice as large as the equations give.
+
+In 2012: The same words (pp. 566 and 571).
+
+Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
+
+### Is it the average temperature of the water that must be above that of the surroundings, or the temperature in each of the two pipes?
+
+[Heat lost by the heating pipes of a group, and electricity of their pump](components/losses-of-the-heating-pipes.yaml), `each-pipe-or-the-average` · Eqs. 874, 875 and 877, p. 586
+
+- `average` **(chosen)**: The average. Supply and return are taken together.
+- `each-pipe`: Each pipe by itself, with half of the length. A return pipe colder than its surroundings then no longer makes up for the heat that the supply pipe loses.
+
+In 2012: The same equations (Eqs. 937, 938 and 940, p. 570).
+
+Status: The text settles it.
 
 ### How can a heat flow in W give a loss in Wh?
 
@@ -14920,6 +15340,94 @@ Status: The text itself settles it.
 In 2012: The sentence stands in the same part (p. 650), and Eq. 1059 (p. 651) has no such case.
 
 Status: The text itself settles it.
+
+### Is the design difference between departure and return a negative number, or the size of the difference?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `sign-of-the-design-difference` · Table 95, p. 571, with Eqs. 864, 865 and 869, pp. 578 and 579, and the note under Eq. 910, p. 600
+
+- `negative` **(chosen)**: Negative, departure less return.
+- `size`: The size, a positive number. To calculate it, pass its opposite.
+
+In 2012: The same equations (Eqs. 927 and 928, p. 562), table (p. 555) and note (p. 582).
+
+Status: The text settles it on p. 600.
+
+### Does the water come back warmer or colder than it left?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `words-on-the-return` · Eq. 871 with the sentence above it, p. 580, and the heading above Eq. 864, p. 578
+
+- `warmer` **(chosen)**: Warmer. The change is subtracted with its sign, which is negative.
+- `colder`: Colder. The size of the change is subtracted, as the words suggest.
+
+In 2012: The same words and equation (Eq. 934, p. 564, and the heading on p. 562).
+
+Status: The text settles it, with the sign on p. 600.
+
+### Is the demand in Eqs. 863 to 866 that of the emitters, or does it include what the pipes take from their surroundings?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `which-demand` · Eqs. 863 to 866, p. 578, with Table 95, p. 570, and Eq. 887, p. 587
+
+- `of-the-emitters` **(chosen)**: That of the emitters.
+- `with-the-pipes`: With the heat that the pipes take up. That depends on the temperatures found here, so both sheets must be solved together. The caller has to do that, and give the demand it finds.
+
+In 2012: The same symbols and words (pp. 554, 562 and 571).
+
+Status: The text settles it.
+
+### How can an energy in Wh give a flow in m³/h?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `energy-or-power` · Eqs. 864 to 866, p. 578, with Table 95, pp. 570 to 572
+
+- `over-one-hour` **(chosen)**: The cold is spread over the whole hour. Divide by the length of the time step too.
+- `as-printed`: Calculate with the numbers as they are. The result is the same.
+
+In 2012: The same equations and units (pp. 554, 555 and 562).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### Which air temperature do the pipes take in an hour without flow, the average of the hour or another one?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `temperature-of-the-room` · Eqs. 868 and 869, p. 579, with Eq. 871, p. 580
+
+- `average` **(chosen)**: The average of the hour, θi,moy.
+- `end-of-the-hour`: The temperature at the end of the hour, theta_i_end of group-heat-balance. Use it for theta_i.
+
+In 2012: The same symbols (Eqs. 931 and 932, p. 563, and Eq. 934, p. 564).
+
+Status: The text settles it on p. 580.
+
+### Does the heat that the pipes take up make the water come back warmer?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `gains-and-the-return` · Eq. 871, p. 580, and §8.7.3.3.3.4, p. 579
+
+- `energy-only` **(chosen)**: No. That heat is added to the demand (Eq. 887, p. 587), and the temperatures stay as they are.
+- `warmer-return`: Yes. The flow then carries that heat too. It depends on the temperatures, so both sheets must be solved together. Not calculated here.
+
+In 2012: The same sentence (p. 563) and the same equation (Eq. 934, p. 564).
+
+Status: The text itself settles it.
+
+### Is the flow of an intermittent network that while the pump runs, or the average of the hour?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `flow-of-an-intermittent-network` · Eq. 865, p. 578, with Table 95, p. 572
+
+- `while-it-runs` **(chosen)**: That while the pump runs, the design flow.
+- `average-of-the-hour`: The average, the design flow times the part of the hour. The pump uses the same as with the other option.
+
+In 2012: The same equation (Eq. 928, p. 562).
+
+Status: The text settles it.
+
+### What does a pump of variable speed do in a network with constant flow?
+
+[Water temperatures and flow in the cooling pipes of a group](components/temperatures-of-the-cooling-pipes.yaml), `variable-speed-with-constant-flow` · The note above Eq. 870, p. 579
+
+- `no-gain` **(chosen)**: It uses as much as a pump of constant speed. Eq. 870 gives this by itself.
+- `refuse`: Refuse the combination.
+
+In 2012: The note says it more clearly, that such pumps get credit only with variable flow (p. 563).
+
+Status: The text settles it.
 
 ### Is the demand in Eqs. 854 to 857 that of the emitters, or does it include the losses of the pipes?
 

@@ -21,7 +21,7 @@ how_to_use: >
   the zones by floor area before you use it for the fan (p. 321). See the readings several-networks-in-a-group and system-for-several-zones.
   balanced-ventilation-flows has the same calculation for either side of balanced ventilation. For the same outlets and ducts the two give the same volume flows.
   An equation number is not enough to find a formula here: 402, 405 and 408 of p. 334 return on pp. 336 and 337, 383 to 385 of p. 331 on p. 341, and there are two Tables 57. Always look at the page as well.
-  Not covered: supply only, supply and extraction together, natural and hybrid ventilation, airing by windows, the stronger ventilation of sheet 6.12 (extra-ventilation), the heat that ducts exchange, and the power of the fan (sheets 6.4 and 6.5, the second in extract-fan).
+  Not covered: supply only (supply-fan), supply and extraction together, natural and hybrid ventilation, airing by windows, the stronger ventilation of sheet 6.12 (extra-ventilation), the heat that ducts exchange, and the power of the fan (sheets 6.4 and 6.5, the second in extract-fan).
 
 indexes:
   terminal: { meaning: 'an outlet that draws air out of the group (bouche de reprise). Outlets with the same data can be taken together, with the sum of their flows' }

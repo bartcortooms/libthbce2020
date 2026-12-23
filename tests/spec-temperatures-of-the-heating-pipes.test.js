@@ -9,6 +9,7 @@ const near = (found, wanted, name) => expect(Math.abs(found - wanted), name).toB
 
 const FLOW = { continuous: 'CONSTANT_CONTINUOUS', intermittent: 'CONSTANT_INTERMITTENT', variable: 'VARIABLE' }
 const PUMP = { none: 'NO_PUMP', 'constant-speed': 'CONSTANT_SPEED', 'constant-pressure': 'VARIABLE_CONSTANT_PRESSURE', 'reduced-pressure': 'VARIABLE_REDUCED_PRESSURE' }
+const TYPE = { fictitious: 0, collective: 1, individual: 2 }
 const control = given => ({
   'constant-departure': { kind: 'CONSTANT_DEPARTURE', designDepartureC: given.theta_dep_dim_ch },
   'constant-return': { kind: 'CONSTANT_RETURN', designReturnC: given.theta_ret_dim_ch },
@@ -28,8 +29,9 @@ const circuit = given => ({
   intergroupId: 'i',
   generationId: 'w',
   groupType: 1,
-  intergroupType: 1,
-  function: 'HEATING',
+  intergroupType: TYPE[given.id_type_dp],
+  // One field serves the group and the shared pipes, so a difference between the two cannot be given.
+  function: given.id_fonction_dp.toUpperCase(),
   flowControl: FLOW[given.id_debit_ch],
   temperatureControl: control(given),
   nominalEmitterDropK: given.dtheta_em_dim_ch,
@@ -54,6 +56,7 @@ const run = given => calculateUnderfloorHydraulicHour(circuit(given), {
 
 /** What the library refuses and the specification allows. */
 const isRefusedByLibrary = given =>
+  given.id_type_dp === 'individual' ||
   (given.id_debit_ch === 'variable' && given.q_resid > given.q_nom_ch) ||
   (given.id_debit_ch !== 'variable' && ['constant-pressure', 'reduced-pressure'].includes(given.id_circ_ch)) ||
   (given.id_gest_ch === 'outdoor-temperature' && given.theta_dep_ch_min > given.theta_dep_dim_ch)

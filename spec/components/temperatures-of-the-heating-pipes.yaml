@@ -1,6 +1,6 @@
 id: temperatures-of-the-heating-pipes
 title: Water temperatures and flow in the heating pipes of a group
-version: 0.3.0
+version: 0.3.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,9 +18,9 @@ how_to_use: >
   Run it once per hour for each network of heating pipes inside a group, after heating-and-cooling-need and after the heat balance of that hour. Then run losses-of-the-heating-pipes with the results.
   Electric heaters, stoves and air heaters have no such pipes: do not run it for them. The text then sets every result to 0 (Eq. 853, p. 574), and their
   heat demand goes on unchanged (Eq. 872, p. 585).
-  Pipes that also carry cold water are described a second time, for cooling (p. 569). This component covers heating only and leaves out the cooling of the same sheet (Eqs. 863 to 870, pp. 578–579).
-  The indicator i_relance of restart-of-heating only passes through this sheet, to the pipes shared by several groups (Eq. 852, p. 573). No equation here uses it. The checks that the group and the
-  shared pipes have the same function and type (Eqs. 850 and 851, p. 573) belong to the description of the building.
+  Pipes that also carry cold water are described a second time, for cooling (p. 569). This component covers heating only. temperatures-of-the-cooling-pipes has the cooling of the same sheet (Eqs. 863 to 870, pp. 578–579).
+  The indicator i_relance of restart-of-heating only passes through this sheet, to the pipes shared by several groups (Eq. 852, p. 573). No equation here uses it.
+  The last two inputs do not change during the year. They are there for the checks of p. 573: a network of a group belongs to exactly one shared network, with the same function and the same type. That it is exactly one is for the caller to check.
 indexes:
   emitter: heating emitters of the group that this network supplies (index em)
 
@@ -54,8 +54,16 @@ inputs:
   dtheta_em_dim_ch: { unit: K, meaning: 'design drop in temperature between departure and return, printed Δθem_dim_ch. No effect with continuous' }
   q_nom_ch: { unit: m**3/h, meaning: 'design flow of the network. With variable flow only a pump of variable speed uses it' }
   q_resid: { unit: m**3/h, meaning: 'lowest flow while the water flows. It counts only with variable, and can be 0' }
+  id_fonction_dp: { unit: choice, one_of: [heating, cooling], meaning: 'function of the shared network to which these pipes are connected (Table 99, p. 590): heating (1) or cooling (2). Only heating is right here' }
+  id_type_dp: { unit: choice, one_of: [fictitious, collective, individual], meaning: 'type of that shared network (Table 99, p. 590): fictitious (0), collective pipes with water (1), or only individual networks with water (2). See the reading type-of-the-shared-network' }
 
 equations:
+  types_agree:
+    unit: '1'
+    eq: '851'
+    page: 573
+    is: "1 if id_type_dp == 'collective' else 0"
+    meaning: '1 if the shared network has the same type as these pipes, which have the type 1 (Table 95, p. 570). The name is ours. See the reading type-of-the-shared-network'
   Q_ch: { unit: Wh, basis: 'The demand in Eqs. 854 to 857 (p. 575), printed Qsys_ch(h) there. The name and the sum are ours, see the readings which-demand and several-emitters', is: 'sum_over(emitter, Q_sys_ch_em)', meaning: heat that all emitters on the network ask for }
   delta_fonct: { unit: '1', eq: '854', page: 575, is: 1 if Q_ch > 0 * Q_ch else 0, meaning: '1 in an hour in which the water flows, 0 otherwise. The smallest demand counts. A program must therefore give exactly 0 where there is none, and not a remainder of rounding' }
   q_req:
@@ -115,6 +123,24 @@ equations:
 outputs: [delta_fonct, q_eff, dtheta_em, Mod_pertes, theta_dep, theta_ret, Mod_circ]
 
 readings:
+  type-of-the-shared-network:
+    kind: contradiction
+    question: May heating pipes with water be connected to a shared network of type 2, which stands for individual networks only?
+    where: Eq. 851 with the sentence above it, p. 573, against Tables 99 and 100, pp. 590 and 595
+    options:
+      water-with-water:
+        says: Yes. Every shared network with water is accepted, type 1 or 2. Only a fictitious one is refused.
+        sets:
+          types_agree: "0 if id_type_dp == 'fictitious' else 1"
+      same-number:
+        says: No. The numbers must be equal, so only type 1 is accepted.
+        effect: as-printed
+    chosen: water-with-water
+    because: >
+      The pipes of a group have only the types 0 and 1 (Table 95, p. 570), so with equal numbers no network could ever be connected to a shared network of type 2. But sheet 8.9 has that type for networks with water (Table 100), and gives
+      it a case of its own for heating (Eq. 905, p. 597). Against it, Table 95 (p. 570) lists only 0 and 1 for the type of the shared network too.
+    in_2012: The same condition (Eq. 914, p. 557). The shared network then had only the types 0 and 1 (p. 574), so the condition worked. The type 2 came later.
+    status: No official answer known for 2020.
   which-demand:
     kind: wording
     question: Is the demand in Eqs. 854 to 857 that of the emitters, or does it include the losses of the pipes?
@@ -228,13 +254,13 @@ readings:
       as-printed:
         says: Yes, on paper. Nothing keeps the return at the temperature of the room.
       not-below-the-room:
-        says: No. The return stops at the temperature of the room. The emitters still get all their heat.
+        says: No. The return stops at the temperature of the room, or at that of the departure if the water leaves colder than the room. The emitters still get all their heat.
         sets:
-          theta_ret: "theta_dep if delta_fonct == 0 else (theta_dep - dtheta_em if id_gest_ch == 'outdoor-temperature' else max(theta_i_mean, theta_dep - dtheta_em))"
+          theta_ret: "theta_dep if delta_fonct == 0 else (theta_dep - dtheta_em if id_gest_ch == 'outdoor-temperature' else min(theta_dep, max(theta_i_mean, theta_dep - dtheta_em)))"
     chosen: as-printed
     because: >
       The equations print no limit, and page 576 takes the power of the emitters as infinite, whatever the water temperature. Real water cannot give heat to a room that is warmer. Eq. 861 has a limit for the third control, except in the coldest hours. The case arises with a design temperature that is
-      too low, or with continuous and a constant flow that is too small, because the drop then has no upper limit. The average temperature falls, and with it the losses and the temperature that the heaters must supply.
+      too low, or with continuous and a constant flow that is too small, because the drop then has no upper limit. Unless the return is kept constant, the average temperature falls, and with it the losses and the temperature that the heaters must supply.
     in_2012: The same equations (Eqs. 920, 922 and 923, pp. 559 and 560, and Eq. 934, p. 564) and the same sentence (p. 560).
     status: No official answer known.
   losses-and-the-return:
@@ -374,6 +400,8 @@ domain:
   - { require: dtheta_em_dim_ch > 0, because: 'Eqs. 855 and 856 divide by it, and heating water comes back colder. Table 95 (p. 571) prints no limit' }
   - { require: q_resid >= 0, because: a flow is not negative }
   - { require: id_gest_ch != 'outdoor-temperature' or theta_ext_lim_ch > theta_base_ext, because: 'the line of Figure 97 (p. 576) runs from the one to the other. The page does not refuse equal values, but its first two cases then contradict each other at that temperature' }
+  - { require: id_fonction_dp == 'heating', because: 'pipes of a group and the shared network to which they are connected have the same function (Eq. 850, p. 573)' }
+  - { require: types_agree == 1, because: 'they have the same type (Eq. 851, p. 573). See the reading type-of-the-shared-network' }
 
 properties:
   - name: the water brings the heat that the emitters ask for
