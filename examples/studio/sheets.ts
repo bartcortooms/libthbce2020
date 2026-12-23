@@ -35,6 +35,29 @@ const glossary = (): Opened => ({
 
 /** The hours above the limit of the method are only counted for the years that have some. */
 type Warmer = NonNullable<ReturnType<typeof figuresOf>> & { cappedHours?: { heatwave: { hot: number } } }
+/** The edition of the Cep rules, by the dates of the permits it applies to. The library knows it by a name. */
+const permits = (edition: string | undefined) => {
+  const dates: Record<string, [string, string]> = {
+    BEFORE_RETEX_2024: ['en 2024', 'in 2024'],
+    RETEX_2024: ['de janvier 2025 à avril 2026', 'from January 2025 to April 2026'],
+    GTM_2026: ['en mai ou juin 2026', 'in May or June 2026'],
+    RIVATON_2026: ['à partir de juillet 2026', 'from July 2026']
+  }
+  const when = edition && dates[edition]
+  return when ? L(` Règles du Cep pour un permis déposé ${when[0]}.`, ` Cep rules for a permit filed ${when[1]}.`) : ''
+}
+/** What the figures rest on, in a sentence. The list names the inputs of the library, so it stays with the exported results. */
+function basis({ assumptions }: Run['report']) {
+  const of = (kind: string) => n(assumptions.filter(item => item.basis === kind).length, 0)
+  return [
+    L(
+      `Pour cette maison, le calcul repose sur ${of('SOURCE_DECLARATION')} valeurs déclarées et ${of('CALLER_ASSUMPTION')} hypothèses, comme son état au début de l’année. Leur liste technique, en anglais, est dans les résultats de l’année : `,
+      `For this house the calculation rests on ${of('SOURCE_DECLARATION')} declared values and ${of('CALLER_ASSUMPTION')} assumptions, such as its state at the start of the year. Their technical list is in the results of the year: `
+    ),
+    h('button.link', { type: 'button', onclick: () => go({ sheet: 'save' }) }, L('Enregistrer', 'Save')),
+    '.'
+  ]
+}
 function origin(): Opened {
   const { run } = state,
     { report }: Partial<Run> = run ?? {},
@@ -122,30 +145,9 @@ function origin(): Opened {
                 'Annexe III de l’arrêté du 4 août 2021, calculée par ',
                 'Annexe III of the order of 4 August 2021, calculated by '
               ),
-              'libthbce2020 ' +
-                report.version +
-                ((report.cep as Computed<'cep'>)?.detail?.edition?.id
-                  ? ' · Cep ' + (report.cep as Computed<'cep'>).detail.edition.id
-                  : '') +
-                '.'
+              'libthbce2020 ' + report.version + '.' + permits((report.cep as Computed<'cep'>)?.detail?.edition?.id)
             ),
-            [
-              ['CALLER_ASSUMPTION', L('Hypothèses de cette maison', 'Assumptions of this house')],
-              ['SOURCE_DECLARATION', L('Déclarations de cette maison', 'Declarations of this house')]
-            ].map(([basis, title]) => {
-              const rows = report.assumptions.filter(item => item.basis === basis)
-              return rows.length
-                ? h(
-                    'details.fold',
-                    h('summary', title + ' · ' + rows.length),
-                    h(
-                      'div',
-                      { lang: 'en' },
-                      rows.map(row => h('p', h('code', row.inputPath), ' ', row.description))
-                    )
-                  )
-                : null
-            })
+            h('p', basis(report))
           ]
     ]
   }

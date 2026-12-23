@@ -10,19 +10,19 @@ One large picture leads. The house is recalculated in a web worker after each ch
 
 | Area | What it holds |
 | --- | --- |
-| Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. It keeps to one line on a computer, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
-| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most. The fourth tab is **Ce qui compte le plus · What matters most**. |
+| Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. When three or four ceilings are exceeded it names them. On a computer it has room for two lines at all times, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
+| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. The fourth tab is **Ce qui compte le plus · What matters most**. |
 | Picture | The chosen figure over the year, over three days or during one hour: **Durée affichée · Time shown**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
 | Over the picture | **Et si… ? · What if…?**: questions about the house on screen. See [below](#what-if). |
 | Beside the picture | The settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
 
-Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, with the time band below them, and the Bbio picture comes before its explanation. The line under the headline gives the smallest headroom as a share, and the amounts open from it. The word **non officiel · unofficial** under the name leads to the origin and limits of the tool. While you choose a setting there, the house stays in sight above the choices.
+Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, with the time band below them, and every picture comes before its explanation. In three days and one hour the year under the picture is lower and holds the shortcuts to the peaks. The line under the headline gives the smallest headroom as a share, and the amounts open from it. The word **non officiel · unofficial** under the name leads to the origin and limits of the tool. While you choose a setting there, the house stays in sight above the choices.
 
 Every picture is drawn at the width of its column. Its words keep one size, one for the wide drawing and one for the upright drawing of a phone, and the house, the bands and the charts take the rest.
 
-Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year. On desktop you can collapse the experiment and the page remembers this choice.
+Use the shortcuts above the year to open three days around a peak. Switching between Bbio, DH and Cep keeps the selected hour and zoom. The same clock hour can have different weather in the DH heatwave year: Bbio and Cep say “typical year” where DH says “a year with a heatwave”. On desktop you can collapse the experiment and the page remembers this choice.
 
 The three figures keep the same hour when you move between them. DH counts a part of the year only: from a day outside it, the page goes to the peak of discomfort, says so, and returns to your day with the other figures.
 
@@ -36,11 +36,13 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 | **DH** | The warm season day by day, with the limit and what each day adds. The lines are daily maxima, hours in an empty house included. The orange is the largest excess of the day that counts | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
 | **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
 
+**One scale.** In the Bbio year the bands and the colour of the house keep one scale from the year to the summer and the winter, so their thickness can be compared. A single month would be a thread on it. The twelve months share a wider scale, and the picture says how many times wider. Heating is the same red in Bbio and Cep. Orange is heat that is too much.
+
 **Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
 
 **A felt temperature below the air and the walls.** While the heating runs, the method takes up to about 2 °C off the felt temperature, because a heater does not warm a room evenly or steadily. The hour of DH says by how much. These winter hours do not count for DH.
 
-Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. It jumps to the end when the device asks for reduced motion.
+Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. The headline and the line above the bar give the dates covered so far and the total they make, and the picture stays in view with the year. When a season or a month is shown, the bar is still that of the whole year and says so. It jumps to the end when the device asks for reduced motion.
 
 Drag the drawing to turn it. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan: its flows are drawn without a house.
 
@@ -62,7 +64,7 @@ Every setting is drawn as a line on one figure, the longest first. Each dot is t
 
 Bbio, DH and Cep do not depend on the same choices. The three buttons above the ranking name the setting that weighs most on each figure, and open its ranking.
 
-The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. It uses two workers on a computer, and one on a phone or where memory or processors are few. A change of the house stops it, so that the new year comes first. Until it is complete, the last complete ranking stays in its place, faded and named as that of an earlier house.
+The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. It uses two workers on a computer, and one on a phone or where memory or processors are few. A change of the house stops it, so that the new year comes first. A study has at most its climate to set, so the page lists what can be asked of it in place of a ranking. Until a ranking is complete, the last complete one stays in its place, faded and named as that of an earlier house.
 
 For Cep, the equipment packages reach much further than the other settings. They are drawn by energy on a scale of their own, and each dot is placed by the tighter of the two ceilings.
 
@@ -70,7 +72,7 @@ For Cep, the equipment packages reach much further than the other settings. They
 
 Each setting lists its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures once calculated. **Valeur exacte · Exact value** sets any value in its range.
 
-- **Place and climate**: see [below](#weather-and-records). A shell also takes a permit date, which gives it a Bbio ceiling.
+- **Place and climate**: see [below](#weather-and-records). Each place shows its ceilings under its figures. A shell also takes a permit date, which gives it a Bbio ceiling.
 - **Fabric**: insulation, glazing, airtightness and daily inertia class.
 - **Shape and windows**: the type of house, its width, the large south window, how far windows open, roller shutters and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
 - **Equipment**: sixteen packages under the energy they use (heat pump, all electric, gas, wood), one line each. The chosen one is described, and **Décrire chaque équipement · Describe every package** describes them all. With the keyboard, the arrows go from choice to choice and Enter takes one. A difference between two packages combines every difference between them.
@@ -95,6 +97,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 - **It is asked about the house on screen.** The same question can have another answer in another house: a larger south window raises Bbio in the example house and lowers it in a very heavy one.
 - **The answer is an ordinary change**, with the differences in the picture. **Garder… · Keep…** adds it to your other changes. **Reprendre la maison d’avant · Go back to the house before** and the ✕ bring back the house as it was, with its earlier changes.
+- **On a phone** the conclusion stands above the picture, and the rest of the reason and the actions under it.
 - **A reason is given only when the two years show it.** Otherwise the page states the figures and no cause. “Hardly” means at most 2 % of the starting figure.
 - **After a change in the settings**, **Pourquoi le Bbio a-t-il baissé ? · Why did Bbio fall?** gives the same explanation, when one of the questions covers that change.
 
@@ -148,7 +151,7 @@ The record of one hour is saved where it is read, under the picture of that hour
 
 **Future climates.** **Climat · Climate** offers France at +2 °C (around 2030), +2.7 °C (around 2050) and +4 °C (around 2100), the levels of the French reference warming trajectory for adaptation (TRACC), close to the IPCC intermediate scenario SSP2-4.5. The hourly years are the prospective files published by ADEME, Météo-France, CSTB and DHUP. Read them with three cautions:
 
-- They come from a single climate model, and steps between levels are uneven. Some heatwave years contain temperatures that are hard to believe (54.8 °C at Rennes at +4 °C). Hours above 50 °C or 25 g/kg are computed at those limits, which are the method's; **Origine et limites · Origin and limits** says how many.
+- They come from a single climate model, and steps between levels are uneven: +2.7 °C can give a lower DH than +2 °C. The list of climates says so when the figures of the house show it. Some heatwave years contain temperatures that are hard to believe (54.8 °C at Rennes at +4 °C). Hours above 50 °C or 25 g/kg are computed at those limits, which are the method's; **Origine et limites · Origin and limits** says how many.
 - Today's year and the future years come from different sources and methods, so part of the step from "today" to +2 °C is a difference of method.
 - The ceilings shown stay today's. A future climate shows how sensitive a house is. It is never a compliance result.
 

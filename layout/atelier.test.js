@@ -23,8 +23,8 @@ beforeAll(async () => {
 afterAll(() => browser?.close())
 
 /** Opens the page as a first visit and hands over what went wrong in it. */
-async function visit([width, height], language = 'fr') {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }),
+async function visit([width, height], language = 'fr', reducedMotion = 'reduce') {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion }),
     page = await context.newPage(),
     errors = []
   page.setDefaultTimeout(10000)
@@ -96,7 +96,7 @@ describe('The page draws everything', () => {
 describe('The page keeps still', () => {
   for (const size of desktop)
     it(
-      `${size[0]} px: a change leaves the picture in its place, under a headline of one line`,
+      `${size[0]} px: a change leaves the picture in its place, under a headline of one height`,
       { timeout: 120000 },
       async () => {
         const { page, close } = await visit(size),
@@ -788,6 +788,8 @@ describe('The words of the pictures', () => {
           await page.setViewportSize({ width: 1440, height: 900 })
           await page.locator('#tab-' + figure).click()
           await page.getByRole('button', { name: zoom, exact: true }).click()
+          // The widest watts of the network of Bbio are those of the hour that needs most cooling.
+          if (figure === 'bbio' && zoom === zooms[language][2]) await page.locator('.tools .chip').nth(1).click()
           const seen = {}
           for (const width of [360, 390, 600, 860, 910, 960, 1024, 1181, 1280, 1440, 1920, 2560]) {
             await page.setViewportSize({ width, height: 900 })
@@ -1036,6 +1038,276 @@ describe('What if', () => {
       }
     )
 })
+
+describe('A changed figure', () => {
+  for (const language of ['fr', 'en'])
+    it('stands after the one before it, whole in its tab, ' + language, { timeout: 120000 }, async () => {
+      const { page, close } = await visit(widths[2], language)
+      const own = await page.locator('.tabValue b').allInnerTexts()
+      await choose(page, 'wall', 0)
+      await page.locator('.back').click()
+      const now = await page.locator('.tabValue b').allInnerTexts(),
+        said = await page.locator('.tabValue').evaluateAll(nodes => nodes.map(node => node.textContent))
+      const [first, then] = language === 'fr' ? ['avant ', ', maintenant '] : ['before ', ', now ']
+      expect(said).toEqual(own.map((value, i) => first + value + ' → ' + then + now[i]))
+      // The widest pair that a house can show.
+      for (const width of [360, 390, 1024, 1181, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        // Found and measured in one step: a new width draws the tabs again, and one taken away measures nothing.
+        const out = await page.evaluate(
+          wide =>
+            [...document.querySelectorAll('.tab')].filter(tab => {
+              const value = tab.querySelector('.tabValue')
+              if (!value) return false
+              value.querySelector('em').childNodes[1].textContent = wide[0]
+              value.querySelector('b').textContent = wide[1]
+              const box = tab.getBoundingClientRect(),
+                parts = [value.querySelector('em'), value.querySelector('b')].map(part => part.getBoundingClientRect()),
+                name = tab.querySelector('small').getBoundingClientRect()
+              return (
+                parts[0].left < box.left + 4 ||
+                parts[1].right > box.right - 4 ||
+                parts[0].right > parts[1].left + 1 ||
+                (name.right > parts[0].left && name.bottom > parts[0].top + 4 && name.top < parts[0].bottom - 4)
+              )
+            }).length,
+          language === 'fr' ? ['1 250', '1 346'] : ['1,250', '1,346']
+        )
+        expect(out, width + ' px').toBe(0)
+      }
+      await close()
+    })
+  it('shows its difference beside every loss on a phone', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[0])
+    await pickSetting(page, true, 'wall', 0)
+    for (const part of ['Air', 'Murs', 'Sol']) {
+      const label = page.locator('#image .name', { has: page.getByText(part, { exact: true }) })
+      expect(await label.locator('.change').count(), part).toBe(1)
+    }
+    await close()
+  })
+  it('leaves what was changed whole beside a long headline', { timeout: 60000 }, async () => {
+    for (const size of [[1181, 800], ...desktop]) {
+      const { page, close } = await visit(size)
+      await choose(page, 'future', 1)
+      await page.locator('.back').click()
+      const cut = await page.evaluate(() => {
+        const line = document.querySelector('.verdictLine').getBoundingClientRect()
+        return [...document.querySelectorAll('.verdictLine h1, .changes li, .changes li button')].filter(node => {
+          const { left, right, top, bottom } = node.getBoundingClientRect(),
+            list = node.closest('.changes ul')?.getBoundingClientRect() ?? line
+          return left < list.left - 1 || right > list.right + 1 || top < line.top - 4 || bottom > line.bottom + 4
+        }).length
+      })
+      expect(cut, size[0] + ' px').toBe(0)
+      await close()
+    }
+  })
+})
+
+describe('One scale, and what it says', () => {
+  /** The thickness of the band of the sun through the windows. */
+  const sun = page =>
+    page
+      .locator('#image [data-part="sun"] path')
+      .first()
+      .evaluate(node => node.getBBox().height)
+  it(
+    'draws the sun of a season thinner than that of the year, and says that a month is wider',
+    { timeout: 60000 },
+    async () => {
+      const { page, close } = await visit(widths[3])
+      const year = await sun(page)
+      await page.getByRole('button', { name: 'Été', exact: true }).click()
+      expect(await sun(page)).toBeLessThan(year * 0.75)
+      expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
+      await page.locator('.months button').first().click()
+      expect(await page.locator('.turnHint').innerText()).toMatch(/bandes \d+ fois plus larges que pour l’année/)
+      await close()
+    }
+  )
+  it('keeps what the drawing says of itself off its words', { timeout: 60000 }, async () => {
+    for (const size of [[1181, 800], ...desktop])
+      for (const language of ['fr', 'en']) {
+        const { page, close } = await visit(size, language)
+        for (const period of [0, 1, 2]) {
+          await page.locator('.tools .seg.small button').nth(period).click()
+          const hit = await page.evaluate(() => {
+            const notes = [...document.querySelectorAll('.scale, .turnHint')].map(node => node.getBoundingClientRect())
+            return [...document.querySelectorAll('#image .frame text')]
+              .filter(text => {
+                const a = text.getBoundingClientRect()
+                return notes.some(
+                  b => a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top < a.bottom - 3
+                )
+              })
+              .map(text => text.textContent)
+          })
+          expect(hit, [size[0], language, period].join(', ')).toEqual([])
+        }
+        await close()
+      }
+  })
+  it('fills the gable above an unheated attic', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('[data-key="set-example"]').click()
+    const count = await page.getByRole('radio').count()
+    let found = 0
+    for (let i = 0; i < count && !found; i++) {
+      await page.getByRole('radio').nth(i).click()
+      await calculated(page)
+      found = await page.locator('.unheated').count()
+    }
+    expect(found).toBeGreaterThan(0)
+    expect(
+      await page
+        .locator('.unheated')
+        .first()
+        .evaluate(node => getComputedStyle(node).fill)
+    ).not.toBe('rgb(0, 0, 0)')
+    await close()
+  })
+})
+
+describe('The year adding up', () => {
+  for (const size of [widths[0], widths[2]])
+    it(
+      `${size[0]} px: gives the dates covered, draws nothing for zero and keeps the picture with the year`,
+      { timeout: 60000 },
+      async () => {
+        const { page, errors, close } = await visit(size, 'fr', 'no-preference'),
+          line = await page.locator('h1').innerText()
+        await page.locator('#replay').click()
+        await page.waitForFunction(() => /^Du 1er janvier au \d+/.test(document.querySelector('h1').textContent))
+        const cold = await page
+          .locator('.sumParts [data-tone="cooling"]')
+          .evaluate(node => node.getBoundingClientRect().width)
+        expect(cold).toBe(0)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 71,7/)
+        expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
+        await page.waitForTimeout(900)
+        const { picture, strip, bottom } = await page.evaluate(() => ({
+          picture: document.querySelector('#image .frame').getBoundingClientRect().toJSON(),
+          strip: document.querySelector('.canvas').getBoundingClientRect().toJSON(),
+          bottom: innerHeight
+        }))
+        expect(picture.top).toBeGreaterThanOrEqual(-1)
+        expect(picture.bottom).toBeLessThanOrEqual(strip.top)
+        expect(strip.bottom).toBeLessThanOrEqual(bottom)
+        await page.locator('#replay').click()
+        await page.waitForFunction(() => !document.body.classList.contains('replaying'))
+        expect(await page.locator('h1').innerText()).toBe(line)
+        expect(await page.locator('#tab-bbio .standing').innerText()).toContain('plafond')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+})
+
+describe('What explains itself', () => {
+  it('gives the ceiling of every place under its figures', { timeout: 60000 }, async () => {
+    for (const size of [widths[0], widths[2]]) {
+      const { page, close } = await visit(size)
+      if (size[0] < 1181) await page.locator('#foot button').nth(1).click()
+      await page.locator('[data-key="set-zone"]').click()
+      const limits = await page.locator('.choose .cell.max').allInnerTexts()
+      expect(limits).toHaveLength(24)
+      expect(new Set(limits.filter((_, i) => i % 3 === 2)).size).toBeGreaterThan(3)
+      await sound(page, 'places')
+      await close()
+    }
+  })
+  it('tells what can be asked of a study in the place of a ranking', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await open(page, study('etude.xml'))
+    await page.locator('#tab-what').click()
+    expect(await page.locator('.rankRow').count()).toBe(0)
+    expect(await page.locator('#stage h2').first().innerText()).toBe('Ce que vous pouvez demander à cette maison')
+    await page.getByRole('button', { name: 'Ce qu’elle devient dans un climat plus chaud' }).click()
+    expect(await page.locator('.choose .option').count()).toBeGreaterThan(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('names no input of the library in the origin and limits', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('.official .link').click()
+    const text = await page.locator('#sheet').innerText()
+    expect(text).toMatch(/\d+ valeurs déclarées et \d+ hypothèses/)
+    expect(text).not.toMatch(/[a-z]+\.[a-z]+[A-Z]/)
+    await close()
+  })
+})
+
+describe('A phone gives its height to the picture', () => {
+  it('in three days and one hour', { timeout: 60000 }, async () => {
+    for (const width of [360, 390])
+      for (const language of ['fr', 'en']) {
+        const { page, close } = await visit([width, 844], language)
+        for (const zoom of zooms[language].slice(1)) {
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          const { rows, taken } = await page.evaluate(() => {
+            const tops = [...document.querySelectorAll('.stageHead .tools button')].map(
+              node => node.getBoundingClientRect().top
+            )
+            return {
+              rows: Math.max(...tops) - Math.min(...tops) < 10 ? 1 : 2,
+              taken: innerHeight - document.querySelector('.strip').getBoundingClientRect().top
+            }
+          })
+          expect(rows, [width, zoom].join(', ')).toBe(1)
+          expect(taken, [width, zoom].join(', ')).toBeLessThanOrEqual(150)
+        }
+        await close()
+      }
+  })
+  it('and every button a target of 44 px in height', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[0])
+    await pickSetting(page, true, 'wall', 0)
+    const small = await page.evaluate(() => {
+      const tall = node => {
+        node.scrollIntoView({ block: 'center' })
+        const { left, width, top, height } = node.getBoundingClientRect(),
+          hits = y => node.contains(document.elementFromPoint(left + width / 2, y))
+        let up = Math.round(top + height / 2),
+          down = up
+        while (hits(up - 1)) up--
+        while (hits(down + 1)) down++
+        // The rows of the headline are kept close, for the picture under them.
+        return down - up + 1 >= (node.closest('#verdict') ? 30 : 43)
+      }
+      // The words inside a sentence are left out: a line of text is lower than a finger.
+      return [
+        ...document.querySelectorAll('#top button, #verdict button, #verdict summary, #stage button, #foot button')
+      ]
+        .filter(node => node.offsetWidth && !node.matches('.term, .skip, .brand *, .readings *') && !tall(node))
+        .map(node => node.className + ' ' + node.textContent)
+    })
+    expect(small).toEqual([])
+    await close()
+  })
+  it('after a question: two lines, the picture, then what can be done', { timeout: 120000 }, async () => {
+    for (const language of ['fr', 'en']) {
+      const { page, close } = await visit(widths[0], language)
+      await page.locator('#foot button').first().click()
+      await page.locator('[data-key="ask-glazing"]').click()
+      await page.locator('[data-key="guess1"]').click()
+      await page.locator('.asked.done').waitFor({ timeout: 60000 })
+      await calculated(page)
+      const { lines, picture, actions } = await page.evaluate(() => {
+        const words = document.querySelector('.asked p')
+        return {
+          lines: words.offsetHeight / parseFloat(getComputedStyle(words).lineHeight),
+          picture: document.querySelector('#image .frame').getBoundingClientRect().bottom,
+          actions: document.querySelector('.replies').getBoundingClientRect().top
+        }
+      })
+      expect(Math.round(lines)).toBeLessThanOrEqual(3)
+      expect(actions).toBeGreaterThanOrEqual(picture - 1)
+      await close()
+    }
+  })
+})
+
 /** A setting chosen beside the picture, or in the sheet of a phone. */
 async function pickSetting(page, phone, setting, choice) {
   if (phone) await page.locator('#foot button').nth(1).click()

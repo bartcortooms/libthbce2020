@@ -18,7 +18,7 @@ import {
   emit
 } from './store.ts'
 import { phone } from './screen.ts'
-import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict } from './figures.ts'
+import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { rows } from './rank.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
@@ -134,25 +134,28 @@ function title(item: Figures | undefined) {
   if (!judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
   const future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
+  // Three tabs stand under this line and there can be four ceilings, so those it counts are named.
   const words =
     over.length > 2
-      ? all
-        ? L(
-            `${who} dépasse ses ${count[over.length - 2]} plafonds`,
-            `${who} exceeds its ${count[over.length - 2]} ceilings`
-          )
-        : L(
-            `${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
-            `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
-          )
+      ? (all
+          ? L(
+              `${who} dépasse ses ${count[over.length - 2]} plafonds`,
+              `${who} exceeds its ${count[over.length - 2]} ceilings`
+            )
+          : L(
+              `${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
+              `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
+            )) +
+        L(' : ', ': ') +
+        listed(over)
       : over.length
         ? L(
             `${who} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`,
             `${who} exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`
           )
         : judged.length === 1
-          ? who + L(' passe sous son plafond de ', ' stays under its ceiling for ') + meta[judged[0]].short
-          : who + L(' passe sous ses plafonds thermiques', ' stays under its thermal ceilings')
+          ? who + L(' reste sous son plafond de ', ' stays under its ceiling for ') + meta[judged[0]].short
+          : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings')
   return future
     ? L(`Avec le ${future}, ${words}`, `With the ${future}, ${words}`)
     : words[0].toUpperCase() + words.slice(1)
@@ -398,7 +401,7 @@ export function renderVerdict() {
           })
         )
       : null,
-    // One line, before and after a change: whatever it says, the picture under it does not move.
+    // One height, before and after a change, with room for two lines: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
@@ -411,21 +414,29 @@ export function renderVerdict() {
   )
 }
 
+/** Under its ceiling, a summer above the first threshold of the method is no good news either: the tab says both. */
+const warm = (key: Judged, { value, limit, over }: Nearest) =>
+  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom
 function gauge(key: Figure, item: Figures, before: Figures | undefined) {
-  const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
+  const near = tightest(item, key) as Nearest & { value: number },
+    { key: by, value, limit, over } = near,
     was = before?.values[by],
     top = Math.max((limit ?? value) * 1.25, value * 1.04, (was ?? 0) * 1.04, 1e-9),
     at = (x: number) => (100 * x) / top + '%'
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
-    h('i', { class: limit === undefined ? 'plain' : over ? 'over' : '', style: { width: at(value) } }),
+    h('i', {
+      class: limit === undefined ? 'plain' : over ? 'over' : warm(key, near) ? 'warm' : '',
+      style: { width: at(value) }
+    }),
     was !== undefined && Math.abs(was - value) / top > 0.004 ? h('i.was', { style: { left: at(was) } }) : null,
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
 }
 function standing(key: Figure, item: Figures) {
-  const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
+  const near = tightest(item, key) as Nearest & { value: number },
+    { key: by, value, limit, over } = near,
     { unit } = names()[key],
     inputs = subject(),
     shell = inputs.example === 'shell',
@@ -444,6 +455,14 @@ function standing(key: Figure, item: Figures) {
       shell
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
+    )
+  if (warm(key, near))
+    return h(
+      'span.standing',
+      L(
+        `Entre ${n(allowanceFrom, 0)} et le plafond de ${n(limit, 0)}`,
+        `Between ${n(allowanceFrom, 0)} and the ceiling of ${n(limit, 0)}`
+      )
     )
   // Cep has a second ceiling, for its non-renewable part. With wood the two values differ, so that value is given too.
   const second = by !== key,
@@ -473,9 +492,9 @@ function miniature() {
     return [
       h(
         'span.standing',
-        ranked(inputs).length
+        ranked(inputs).length > 1
           ? L('Chaque réglage, classé par son effet', 'Every setting, ranked by its effect')
-          : L('Rien à régler sur cette maison', 'Nothing to set on this house')
+          : L('Rien à classer : ce qu’on peut lui demander', 'Nothing to rank: what you can ask of it')
       )
     ]
   const top = Math.max(...list.map(row => row.high)),
@@ -530,12 +549,15 @@ export function renderTabs() {
   fill(
     el('tabs'),
     mains.map(key => {
-      const { name, ask, short, unit } = meta[key],
-        value = item?.values[key],
-        delta =
-          before && value !== undefined && before.values[key] !== undefined
-            ? visible(key, value - before.values[key]!)
-            : 0
+      // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
+      const one = (figures: Figures | undefined) => !figures || figures.values.cep === undefined || asOne(figures),
+        named =
+          key === 'cep' && item && tightest(item, key).key === 'cepNr' && one(item) && one(before) ? 'cepNr' : key,
+        { ask } = meta[key],
+        { name, short, unit } = meta[named],
+        value = item?.values[named],
+        was = before?.values[named],
+        moved = value !== undefined && was !== undefined && visible(key, value - was)
       const label = h('span.tabName', { title: name }, ask, ' ', h('small', short))
       if (value === undefined)
         return tab(
@@ -555,14 +577,18 @@ export function renderTabs() {
         label,
         h(
           'span.tabValue',
-          h('b#value-' + key, fixed(value, digits[key])),
-          delta
+          // The figure before stands first: a difference written after a figure was read as a part of it.
+          moved
             ? h(
                 'em',
-                { title: L('écart avec la maison de départ, en ', 'change from the starting house, in ') + unit },
-                fixed(delta, Math.abs(delta) >= 100 ? 0 : digits[key], true)
+                { title: L('la maison de départ, en ', 'the starting house, in ') + unit },
+                h('span.unseen', L('avant ', 'before ')),
+                fixed(was, digits[key]),
+                h('span', { 'aria-hidden': 'true' }, ' → '),
+                h('span.unseen', L(', maintenant ', ', now '))
               )
-            : null
+            : null,
+          h('b#value-' + key, fixed(value, digits[key]))
         ),
         gauge(key, item!, before),
         standing(key, item!)

@@ -6,6 +6,8 @@ const small = '(max-width: 1180px)'
 /** The page is that of a phone or a tablet: settings and questions open as a sheet from the foot. */
 export const phone = () => matchMedia(small).matches
 export const onPhoneChange = (act: () => void) => matchMedia(small).addEventListener('change', act)
+/** The width of a phone: a row of buttons holds two groups and no third. */
+export const slim = () => matchMedia('(max-width: 700px)').matches
 /** A finger: nothing can be pointed at before it is chosen. */
 export const touch = () => matchMedia('(hover: none)').matches
 /** How many years can be calculated side by side: one on a phone or where memory or processors are few. */

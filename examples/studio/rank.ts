@@ -4,6 +4,7 @@ import { h, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, change, draw, emit } from './store.ts'
 import { request } from './worker.ts'
+import { questionList } from './asking.ts'
 import { phone, touch } from './screen.ts'
 import { ranked, choices, titles, signature } from './options.ts'
 import { defaults, families } from './model.ts'
@@ -277,6 +278,45 @@ function chart(
   )
 }
 
+/** In the place of the ranking of a house that has nothing to rank: what can be asked of it. `only` is its one setting. */
+function askable(only: Offered | undefined) {
+  return [
+    h('h2.askable', L('Ce que vous pouvez demander à cette maison', 'What you can ask of this house')),
+    h(
+      'p.lead',
+      L(
+        'Elle vient d’un fichier : ses murs, ses fenêtres et ses équipements ne se règlent pas ici. Il n’y a donc pas de choix à classer.',
+        'It comes from a file: its walls, windows and equipment cannot be set here. So there are no choices to rank.'
+      )
+    ),
+    h(
+      'div.askable',
+      h('h3', L('Son bilan', 'Its balance')),
+      h(
+        'ul',
+        [
+          h(
+            'button.link',
+            { type: 'button', onclick: () => go({ fig: 'bbio', near: 0, period: 'year' }) },
+            L('D’où vient sa chaleur, par où elle part', 'Where its heat comes from, where it goes')
+          ),
+          only
+            ? h(
+                'button.link',
+                { type: 'button', onclick: () => go({ panel: only, sheet: phone() ? 'house' : '' }) },
+                only === 'future'
+                  ? L('Ce qu’elle devient dans un climat plus chaud', 'What becomes of it in a warmer climate')
+                  : titles()[only]
+              )
+            : null
+        ].map(item => item && h('li', item))
+      ),
+      h('h2.askable', L('Et si…', 'What if…')),
+      questionList()
+    )
+  ]
+}
+
 export function ranking(narrow: boolean) {
   const { run } = state,
     meta = names()
@@ -344,17 +384,9 @@ export function ranking(narrow: boolean) {
       )
     )
   )
-  if (total < 2)
-    return [
-      head,
-      h(
-        'p.note',
-        L(
-          'Cette maison vient d’un fichier : ses parois, ses fenêtres et ses équipements ne se règlent pas ici, il n’y a donc rien à classer.',
-          'This house comes from a file: its fabric, windows and equipment cannot be set here, so there is nothing to rank.'
-        )
-      )
-    ]
+  // One setting is no ranking. The page says why, and what can be asked of this house.
+  const keys = ranked(inputs)
+  if (keys.length < 2) return askable(keys[0])
   if (missing) complete(inputs, files)
   else whole = now
   // Until the new ranking is complete the last complete one stays in its place, faded and named for what it is.

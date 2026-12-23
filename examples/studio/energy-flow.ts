@@ -93,6 +93,7 @@ export function energyPicture({ W, run, flows: f, others = [], before, narrow }:
     svg.append(node)
   }
   const block = (a: number, c: number, w: number, colour: Colour) =>
+    w > 0 &&
     svg.append(
       s('rect', {
         ...(narrow

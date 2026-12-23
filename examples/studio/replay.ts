@@ -1,11 +1,11 @@
 // The year adding up: it is swept once, and the picture, the bar and the figure grow with it.
 import { el, h } from './dom.ts'
-import { L, n } from './i18n.ts'
-import { go, shown, state } from './store.ts'
+import { dayLabel, L, n } from './i18n.ts'
+import { draw, go, shown, state } from './store.ts'
 import type { band } from './band.ts'
 import { digits } from './figures.ts'
 import { grow } from './picture-year.ts'
-import { isNarrow } from './screen.ts'
+import { isNarrow, phone, still } from './screen.ts'
 import { partsOf } from './sum.ts'
 import { animate, daysOf, monthOfDay } from './tools.ts'
 import type { Computed, Figure, ShownRun } from './types.ts'
@@ -14,8 +14,31 @@ let stopReplay: (() => void) | undefined
 /** Ends the replay, when there is one. */
 export const endReplay = () => stopReplay?.()
 
+/** While the year adds up, the words that speak of a whole year give the dates covered so far, each in its own room. */
+function sayDates(fig: Figure, total: string) {
+  const tab = document.querySelector<HTMLElement>('#tab-' + fig + ' .standing'),
+    line = document.querySelector<HTMLElement>('.sum > p'),
+    title = el('headline')
+  for (const node of [tab, line, title]) if (node) node.style.minHeight = node.offsetHeight + 'px'
+  return (day: number, so: string) => {
+    const until = dayLabel(Math.floor(day)),
+      dates = L(`Du 1er janvier au ${until}`, `From 1 January to ${until}`)
+    title.textContent = dates
+    if (tab) tab.textContent = L(`au ${until}`, `up to ${until}`)
+    line?.replaceChildren(h('strong', dates), L(` : ${so} sur ${total}`, `: ${so} of ${total}`))
+  }
+}
+/** Brings the picture and the year under it in sight together. */
+function inSight() {
+  if (phone()) return el('tabs').scrollIntoView({ block: 'start' })
+  const strip = document.querySelector('.strip')!.getBoundingClientRect(),
+    picture = document.querySelector('#image .frame')!.getBoundingClientRect(),
+    by = Math.min(strip.bottom + 12 - innerHeight, picture.top - 8)
+  if (by > 0) scrollBy({ top: by, behavior: 'smooth' })
+}
+
 /** The figure as a sum: the year is swept once, and the picture, the bar and the figure grow with it. */
-export function replay(strip: ReturnType<typeof band>, redraw: () => void) {
+export function replay(strip: ReturnType<typeof band>) {
   if (stopReplay) return stopReplay()
   // The picture is first drawn again as the whole year, then the sum starts.
   const again = () => {
@@ -48,7 +71,9 @@ export function replay(strip: ReturnType<typeof band>, redraw: () => void) {
     gauge = document.querySelector<HTMLElement>('#tab-' + fig + ' .gauge > i'),
     gaugeFull = parseFloat(gauge?.style.width as string),
     button = el('replay')
+  const say = sayDates(fig, n(goal, d))
   document.body.classList.add('replaying')
+  if (!still()) inSight()
   button.replaceChildren(h('i', '■'), L('Arrêter', 'Stop'))
   // While the hours add up, the segments carry their name only: their year-end arithmetic is not true yet.
   bar.querySelectorAll('i').forEach((node, k) => {
@@ -70,9 +95,12 @@ export function replay(strip: ReturnType<typeof band>, redraw: () => void) {
         shareOf = goal > 0 ? so / goal : 0
       strip.sweep(day)
       number.textContent = n(so, d)
+      say(day, n(so, d))
       bar.style.width = full * shareOf + '%'
       ;([...bar.children] as HTMLElement[]).forEach((node, k) => {
         node.style.flex = sizes[k] + ' 0 0'
+        // Nothing yet is nothing drawn.
+        node.hidden = !(sizes[k] > 0)
         node.textContent =
           so > 0 && (sizes[k] / goal) * full > (isNarrow() ? 24 : 9) ? node.dataset.name + ' ' + n(sizes[k], d) : ''
       })
@@ -90,7 +118,7 @@ export function replay(strip: ReturnType<typeof band>, redraw: () => void) {
     cancel()
     stopReplay = undefined
     document.body.classList.remove('replaying')
-    redraw()
+    draw()
   }
   if (finished) stopReplay()
 }

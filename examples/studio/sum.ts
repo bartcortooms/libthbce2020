@@ -7,7 +7,7 @@ import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, useNames } from './energy.ts'
-import { asOne, digits, figuresOf, names } from './figures.ts'
+import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
 import { legal, monthOfDay, sum, windowOf } from './tools.ts'
 import type { Colour } from './color.ts'
@@ -122,7 +122,8 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const marks: [value: number | undefined, label: string][] = [
     [limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]
   ]
-  if (fig === 'dh') marks.unshift([350, L('dès 350 : ajout au Cep', 'from 350: adds to Cep')])
+  if (fig === 'dh')
+    marks.unshift([allowanceFrom, L(`dès ${allowanceFrom} : ajout au Cep`, `from ${allowanceFrom}: adds to Cep`)])
   if (fig === 'cep' && asOne(item))
     marks.unshift([limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(limits.cepNr, 1)])
   if (marks.length > 1 && fig === 'cep') marks[1][1] = L('plafond Cep ', 'Cep ceiling ') + n(limits.cep, d)
@@ -131,24 +132,27 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
     at = (x: number) => (100 * x) / top + '%'
   const fits = ([size, , name, calc]: SumPart) =>
     size / top > (name.length + calc.length + 2) * (small ? 0.0205 : 0.0062)
+  // The picture can show a season or a month. The figure is always that of the year, and its bar says so.
+  const whole = fig === 'bbio' && state.period !== 'year' ? L('Sur l’année entière', 'Over the whole year') : ''
   // The total stands clear of a mark just beside the end of the bar.
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
     'section.sum',
-    h('p', rich(sentence(run, fig)), ' ', toNumbers()),
+    h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig)), ' ', toNumbers()),
     h(
       'div.sumBar',
       {
         class: was !== undefined ? 'withBefore' : '',
         role: 'img',
         'aria-label':
+          (whole ? whole + ', ' : '') +
           names()[fig].short +
           ' ' +
           n(value, d) +
           ' = ' +
           parts.map(([size, , name]) => name + ' ' + n(size, d)).join(' + ') +
           known
-            .filter(([x]) => x !== 350 || fig !== 'dh')
+            .filter(([x]) => x !== allowanceFrom || fig !== 'dh')
             .map(([, label]) => ', ' + label)
             .join('')
       },
@@ -173,7 +177,8 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
               style: { flex: size + ' 0 0', background: palette[colour] },
               'data-tone': colour,
               'data-size': size,
-              title: name + ' · ' + calc
+              title: name + ' · ' + calc,
+              hidden: !(size > 0)
             },
             fits(part) ? h('span', name + ' ', h('b', calc)) : null
           )

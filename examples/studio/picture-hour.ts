@@ -9,7 +9,7 @@ import { standIn } from './jumps.ts'
 import { heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { network, thermometer } from './moment.ts'
-import { distance, head, outOfSeason, steps } from './picture-words.ts'
+import { distance, head, outOfSeason, sentenceCase, steps, typicalYear } from './picture-words.ts'
 import { twoColumns } from './screen.ts'
 import { legal, startOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
@@ -79,10 +79,12 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     return [
       head(
         title,
-        L(
-          `Le calcul réduit la maison à [[nodes|trois températures]] reliées entre elles. Seule, elle serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
-          `The calculation reduces the house to [[nodes|three linked temperatures]]. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
-        ),
+        sentenceCase(typicalYear(run)) +
+          '. ' +
+          L(
+            `Le calcul réduit la maison à [[nodes|trois températures]] reliées entre elles. Seule, elle serait à ${n(need.alone[hour], 1)} °C pendant cette heure. ${words}`,
+            `The calculation reduces the house to [[nodes|three linked temperatures]]. On its own it would be at ${n(need.alone[hour], 1)} °C during this hour. ${words}`
+          ),
         tools
       ),
       pair(network(run as NeedRun, hour, narrow, first), day(needLanes(need, before?.curves.need, true, false)))
@@ -131,10 +133,13 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     ]
   }
   const f = hourly(run as EnergyRun, hour)
-  let lead = L(
-    `Il fait ${n(s.energy.out[hour], 1)} °C dehors. La maison achète **${n(f.bought, 0)} Wh** pendant cette heure.`,
-    `It is ${n(s.energy.out[hour], 1)} °C outside. The house buys **${n(f.bought, 0)} Wh** during this hour.`
-  )
+  let lead =
+    sentenceCase(typicalYear(run)) +
+    '. ' +
+    L(
+      `Il fait ${n(s.energy.out[hour], 1)} °C dehors. La maison achète **${n(f.bought, 0)} Wh** pendant cette heure.`,
+      `It is ${n(s.energy.out[hour], 1)} °C outside. The house buys **${n(f.bought, 0)} Wh** during this hour.`
+    )
   if ((f.pv?.produced as number) > 1)
     lead += L(` Les panneaux produisent ${n(f.pv!.produced, 0)} Wh.`, ` The panels produce ${n(f.pv!.produced, 0)} Wh.`)
   lead +=

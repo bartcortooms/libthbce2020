@@ -5,7 +5,7 @@ import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, onScreen, r
 import { backTo } from './houses.ts'
 import { mains, names, digits } from './figures.ts'
 import { electric, question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
-import { phone } from './screen.ts'
+import { isNarrow, phone } from './screen.ts'
 import { jumps } from './jumps.ts'
 import type { Asked, Computed, Figure, Guess, Judged, Pair, Run, State } from './types.ts'
 import type { Child } from './dom.ts'
@@ -177,6 +177,58 @@ function look(item: Question, before: Run) {
 const link = (text: string, act: () => void, cls = '') => h('button.link' + cls, { type: 'button', onclick: act }, text)
 const heading = (...words: Child[]) => h('h2#asked', { tabindex: -1 }, words)
 
+/**
+ * The reason of an answer. On a phone its conclusion comes before the picture, or its first sentence, in about two
+ * lines, and the rest after it: [before, after].
+ */
+export function inTwo(reason: string): [before: string, after: string] {
+  const conclusion = /(?:^|[.] )(\*\*[^*]+\*\*)$/.exec(reason)?.[1],
+    first = conclusion ?? /^.+?[.](?= \S)/.exec(reason)?.[0] ?? reason
+  if (first.length > 125) return ['', reason]
+  return [first, (conclusion ? reason.slice(0, -first.length) : reason.slice(first.length)).trim()]
+}
+/** The rest of the reason and what can be done with the answer, under the picture of a phone. */
+export function belowAnswer() {
+  const { asked, run, before } = state
+  if (!askedHere() || !before || !run || !['done', 'why'].includes(asked!.stage) || !isNarrow()) return
+  const item = question(asked!.id)!,
+    [, after] = inTwo(explain(item, before, run))
+  return h('section.askedRest', after ? h('p', rich(after)) : null, replies(item, before))
+}
+/** What can be done with an answer: see its cause, keep it or go back. */
+function replies(item: Question, before: Run) {
+  const asked = state.asked!
+  if (asked.stage === 'why') return h('div.replies', look(item, before), link(L('Fermer', 'Close'), giveBack))
+  return h(
+    'div.replies',
+    look(item, before),
+    asked.guest
+      ? link(onScreen().origin === 'own' ? L('Revenir à ma maison', 'Back to my house') : backTo(onScreen()), giveBack)
+      : [
+          link(item.keep(asked.to), () => {
+            keepAnswer()
+            draw()
+          }),
+          link(L('Reprendre la maison d’avant', 'Go back to the house before'), giveBack)
+        ],
+    asked.guest ? onGuest(asked) : null
+  )
+}
+const onGuest = (asked: Asked) =>
+  h(
+    'span.onHouse',
+    asked.stage !== 'why' && asked.from === electric
+      ? L(
+          'Sur une maison tout électrique, sans volets, à Tours. La vôtre est gardée.',
+          'On an all-electric house without shutters, in Tours. Yours is kept.'
+        )
+      : L(
+          'Sur votre maison, comme si elle avait des panneaux électriques. La vôtre est gardée.',
+          'On your house, as if it had electric panels. Yours is kept.'
+        ),
+    asked.stage === 'ask' && state.busy ? L(' Son année se calcule…', ' Its year is being calculated…') : ''
+  )
+
 /** Whether the question on hand stands over the picture of this figure. */
 export const askedHere = () => state.asked && state.fig !== 'what' && question(state.asked.id)!.fig === state.fig
 /** The question, then its answer, in the place of the words over the picture. */
@@ -184,54 +236,20 @@ export function questionPanel(tools: Child) {
   const { asked, run, before } = state as State & { asked: Asked; run: Run },
     item = question(asked.id)!,
     name = short(item)
-  const house = asked.guest
-    ? h(
-        'span.onHouse',
-        asked.from === electric
-          ? L(
-              'Sur une maison tout électrique, sans volets, à Tours. La vôtre est gardée.',
-              'On an all-electric house without shutters, in Tours. Yours is kept.'
-            )
-          : L(
-              'Sur votre maison, comme si elle avait des panneaux électriques. La vôtre est gardée.',
-              'On your house, as if it had electric panels. Yours is kept.'
-            ),
-        asked.stage === 'ask' && state.busy ? L(' Son année se calcule…', ' Its year is being calculated…') : ''
-      )
-    : null
   const panel = (...inside: Child[]) => h('section.asked', { class: asked.stage, 'aria-live': 'polite' }, inside)
-  if (asked.stage === 'why') {
-    if (!before) return
+  if (before && (asked.stage === 'why' || asked.stage === 'done')) {
+    const reason = explain(item, before, run),
+      split = isNarrow(),
+      words = split ? inTwo(reason)[0] : reason
     return panel(
-      heading(whyTitle(item, before, run)),
-      h('div.tools', tools),
-      h('p', rich(explain(item, before, run))),
-      h('div.replies', look(item, before), link(L('Fermer', 'Close'), giveBack))
+      heading(asked.stage === 'why' ? whyTitle(item, before, run) : verdict(item, before, run, asked.guess)),
+      // On a phone the way to the cause stands under the picture, and takes the place of these.
+      split && look(item, before) ? null : h('div.tools', tools),
+      words ? h('p', rich(words)) : null,
+      split ? null : replies(item, before)
     )
   }
-  if (asked.stage === 'done' && before)
-    return panel(
-      heading(verdict(item, before, run, asked.guess)),
-      h('div.tools', tools),
-      h('p', rich(explain(item, before, run))),
-      h(
-        'div.replies',
-        look(item, before),
-        asked.guest
-          ? link(
-              onScreen().origin === 'own' ? L('Revenir à ma maison', 'Back to my house') : backTo(onScreen()),
-              giveBack
-            )
-          : [
-              link(item.keep(asked.to), () => {
-                keepAnswer()
-                draw()
-              }),
-              link(L('Reprendre la maison d’avant', 'Go back to the house before'), giveBack)
-            ],
-        house
-      )
-    )
+  if (asked.stage === 'why') return
   const running = asked.stage === 'run',
     reply = (guess: Guess, text: string) =>
       h(
@@ -267,7 +285,7 @@ export function questionPanel(tools: Child) {
             link(L('Je ne sais pas, montrez-moi', 'I don’t know, show me'), () => answer()),
             link(L('Fermer', 'Close'), giveBack, '.end')
           ],
-      house
+      asked.guest ? onGuest(asked) : null
     )
   )
 }
