@@ -10,6 +10,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
 | `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
+| `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
@@ -35,21 +36,44 @@ Formulas use ordinary infix notation, with the usual precedence:
 
 An input that is missing, infinite or not a number is outside the domain of every component. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
 
+### Lists
+
+`indexes` names the kinds of element a component can have several of, for example `wall`. A quantity with `per: wall` holds one value for each wall, in the same order everywhere. A formula with `per: wall` is calculated for each wall, and sees the values of that wall. Elsewhere, only these functions can use such a quantity:
+
+- `sum_over(wall, U * A)`, which is 0 without any wall;
+- `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
+- `count(wall)`.
+
+### Choices and tables
+
+A quantity whose unit is `choice` holds one of the words in its `one_of`. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
+
+### Functions
+
+`functions` holds formulas with arguments. `of` gives the name and unit of each argument. A function sees its arguments and the constants, nothing else.
+
+### A value found by a balance
+
+An equation can have `zero` and `between` instead of `is`. Its value is the number between the two ends for which `zero` is 0. `because` says why there is exactly one. **How to find it is your choice.** `accuracy` says how close you must come.
+
 ## Units
 
 Every name has a unit, and the units of every formula are checked, including the scale: adding W to kW is an error. `degC` marks a temperature and `K` a difference. Both count as kelvins in the check, so it cannot tell them apart. The `shift` properties do that.
 
 ## Properties
 
+- `true`: this condition holds.
 - `zero`: this expression is zero, up to rounding, for every admissible input.
 - `shift`: adding `by` to each input in `of` adds `by` to every output, or to those in `outputs`.
 - `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too.
+
+A property with `when` applies only if that condition holds, and one with `per` to each element.
 
 They come from physics or algebra and not from the formulas, so they can reveal an error in the specification itself. Test them on your implementation with random inputs.
 
 ## Test cases
 
-`vectors/<component>.json` holds cases with plain numbers. `given` holds the inputs and state, `expect` the outputs. `intermediate`, where present, helps to find an error and is not a requirement. A case whose `expect` is `refused` lies outside the domain. A case with `readings` uses those options instead of the chosen ones. You may skip it.
+`vectors/<component>.json` holds cases with plain numbers. The numbers may differ by `absolute`, or by `absolute` times the largest value of that output where that is above 1 and `relative` is true. `given` holds the inputs and state, `expect` the outputs. `intermediate`, where present, helps to find an error and is not a requirement. A case whose `expect` is `refused` lies outside the domain. A case with `readings` uses those options instead of the chosen ones. You may skip it.
 
 `origin` says what agreement shows:
 

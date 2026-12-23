@@ -3,30 +3,57 @@ import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, evaluate, real
+from thspec import ROOT, Component, SpecError, element, evaluate, real
 import samples
 
 
-def close(a, b):
-    return a == b if isinstance(a, Fraction) and isinstance(b, Fraction) else abs(real(a) - real(b)) < 1e-40 * (1 + abs(real(a)))
+def flat(value):
+    return [x for v in value for x in flat(v)] if isinstance(value, list) else [value]
+
+
+def change(value, by):
+    return [change(v, by) for v in value] if isinstance(value, list) else by(value)
+
+
+def close(a, b, size=1):
+    a, b = flat(a), flat(b)
+    if any(isinstance(x, str) for x in a + b):
+        return a == b
+    return len(a) == len(b) and all(
+        x == y if isinstance(x, Fraction) and isinstance(y, Fraction) else abs(real(x) - real(y)) < 1e-30 * (size + abs(real(x)))
+        for x, y in zip(a, b))
 
 
 def broken_properties(component, given, options=None):
     """Names of the properties that one set of inputs breaks."""
     env = component.run(given, options)
     outputs, broken = component.data['outputs'], []
+    given = {n: env[n] for n in given}
+
+    def moved(prop, action):
+        return component.run({**given, **{n: change(given[n], action) for n in prop['of']}}, options)
+
     for prop in component.data.get('properties') or []:
+        if prop.get('when') and not evaluate(prop['when'], env, component.scope):
+            continue
         if 'zero' in prop:
-            good = close(evaluate(prop['zero'], env), Fraction(0))
+            index = prop.get('per')
+            rows = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
+            good = all(close(evaluate(prop['zero'], row, component.scope), Fraction(0), 10 ** 6) for row in rows)
+        elif 'true' in prop:
+            index = prop.get('per')
+            rows = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
+            good = all(evaluate(prop['true'], row, component.scope) for row in rows)
         elif 'shift' in prop:
             by = Fraction(prop['shift']['by'])
-            moved = component.run({**given, **{n: Fraction(str(given[n])) + by for n in prop['shift']['of']}}, options)
-            good = all(close(moved[n], env[n] + by) for n in prop['shift'].get('outputs', outputs))
+            other = moved(prop['shift'], lambda v: v + by)
+            shifted = prop['shift'].get('outputs', outputs)
+            good = all(close(other[n], change(env[n], lambda v: v + by) if n in shifted else env[n]) for n in outputs)
         elif 'scale' in prop:
             by = Fraction(prop['scale']['by'])
-            larger = component.run({**given, **{n: Fraction(str(given[n])) * by for n in prop['scale']['of']}}, options)
-            grows = set(prop['scale'].get('grows') or [])
-            good = all(close(larger[n], env[n] * (by if n in grows else 1)) for n in outputs)
+            other = moved(prop['scale'], lambda v: v * by)
+            grows = prop['scale'].get('grows') or []
+            good = all(close(other[n], change(env[n], lambda v: v * by) if n in grows else env[n]) for n in outputs)
         else:
             raise SpecError(f'unknown kind of property {prop["name"]}')
         if not good:

@@ -5,15 +5,29 @@ Cases from other origins are kept and recalculated only to check them.
 import json
 import random
 import sys
+from fractions import Fraction
 
 import samples
 from thspec import ROOT, Component, SpecError, real
 
 
 def number(value):
-    """The nearest double. A number in a case is always read back as the decimal that is written."""
+    """The nearest double, in lists too. A number in a case is always read back as the decimal that is written."""
+    if isinstance(value, list):
+        return [number(v) for v in value]
+    if isinstance(value, str):
+        return value
     value = float(real(value))
     return int(value) if value.is_integer() and abs(value) < 1e15 else value
+
+
+def plain(value):
+    if isinstance(value, list):
+        return [plain(v) for v in value]
+    try:
+        return number(Fraction(value))
+    except ValueError:
+        return value
 
 
 def write(component, count):
@@ -32,8 +46,7 @@ def write(component, count):
             pass
     made = []
     for name, given in cases:
-        given = {k: float(v) if str(v).replace('.', '', 1).lstrip('-').isdigit() else v for k, v in given.items()}
-        given = {k: int(v) if isinstance(v, float) and v.is_integer() else v for k, v in given.items()}
+        given = {k: plain(v) for k, v in given.items()}
         try:
             values = component.run(given)
         except SpecError:
@@ -44,6 +57,7 @@ def write(component, count):
                      'intermediate': {n: number(values[n]) for n in component.equations() if n not in component.data['outputs']}})
     path.write_text(json.dumps({'component': component.id, 'version': component.data['version'],
                                 'absolute': float(component.data['accuracy']['absolute']),
+                                **({'relative': True} if component.data['accuracy'].get('relative') == 'yes' else {}),
                                 'cases': kept + made}, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
     print(f'{path.relative_to(ROOT.parent)}: {len(kept)} kept, {len(made)} calculated')
 

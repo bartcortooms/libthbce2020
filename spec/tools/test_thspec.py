@@ -1,0 +1,78 @@
+"""python3 -m unittest discover -s spec/tools"""
+import unittest
+from fractions import Fraction
+
+import yaml
+
+from check import broken_properties
+from thspec import Component, SpecError, unit_of, parse_unit, evaluate
+
+TEXT = """
+id: toy
+version: 0.0.0
+indexes: { wall: { meaning: a wall } }
+constants: { g: { unit: W/K, value: '3', eq: '1', page: 1, meaning: a leak } }
+inputs:
+  kind: { unit: choice, one_of: [light, heavy], meaning: a class }
+  U: { unit: W/(m**2*K), per: wall, meaning: x }
+  A: { unit: m**2, per: wall, meaning: x }
+  P: { unit: W, meaning: x }
+tables: { T: { unit: '1', by: [kind], table: '1', page: 1, values: { light: '2', heavy: '2.5' } } }
+functions: { loss: { of: { h: W/K, t: K }, unit: W, eq: '1', page: 1, is: (h + g) * t } }
+equations:
+  H: { unit: W/K, per: wall, eq: '1', page: 1, is: U * A }
+  total: { unit: W/K, eq: '2', page: 1, is: 'T[kind] * sum_over(wall, H)' }
+  rise: { unit: K, eq: '3', page: 1, zero: 'P - loss(total, rise)', between: [0 * P / g, P / g], because: one }
+outputs: [H, total, rise]
+domain: [{ require: U > 0, per: wall, because: x }, { require: P >= 0, because: x }]
+properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, true: total >= max_over(wall, H), when: count(wall) > 0 }]
+accuracy: { absolute: '1e-9', basis: x }
+"""
+GIVEN = {'kind': 'heavy', 'U': ['0.1', '0.3'], 'A': [10, 20], 'P': 100}
+
+
+def toy(**changes):
+    text = TEXT
+    for old, new in changes.values():
+        assert old in text
+        text = text.replace(old, new)
+    return Component(yaml.load(text, Loader=yaml.BaseLoader))
+
+
+class Tool(unittest.TestCase):
+    def test_calculates_lists_tables_functions_and_balances(self):
+        self.assertEqual(toy().check(), [])
+        found = toy().run(GIVEN)
+        self.assertEqual(found['H'], [1, 6])
+        self.assertEqual(found['total'], Fraction(35, 2))
+        self.assertAlmostEqual(float(found['rise']), 100 / 20.5, places=14)
+        self.assertEqual(broken_properties(toy(), GIVEN), [])
+
+    def test_refuses_what_lies_outside_the_domain(self):
+        for change in ({'U': ['0.1', '-1']}, {'kind': 'odd'}, {'P': -1}, {'A': [10]}):
+            with self.assertRaises(SpecError):
+                toy().run({**GIVEN, **change})
+
+    def test_an_empty_list_adds_up_to_zero(self):
+        self.assertEqual(toy().run({**GIVEN, 'U': [], 'A': []})['total'], 0)
+
+    def test_finds_wrong_units_order_and_citations(self):
+        self.assertTrue(any('another unit' in f for f in toy(a=('is: U * A', 'is: U / A')).check()))
+        self.assertTrue(any('sum_over' in f for f in toy(a=('sum_over(wall, H)', 'H')).check()))
+        self.assertTrue(any('before it is known' in f for f in toy(a=('is: U * A', 'is: U * A + 0 * total')).check()))
+        self.assertTrue(any('cites neither' in f for f in toy(a=("eq: '2', page: 1, ", '')).check()))
+        self.assertTrue(any('units differ' in f for f in toy(a=('loss(total, rise)', 'loss(rise, total)')).check()))
+
+    def test_units_carry_their_scale(self):
+        units = {'C': parse_unit('kJ/K'), 'dt': parse_unit('h'), 'H': parse_unit('W/K')}
+        with self.assertRaises(SpecError):
+            unit_of('C / dt + H', units)
+        units['f'] = parse_unit('kJ/Wh')
+        self.assertEqual(unit_of('C / (f * dt) + H', units), units['H'])
+
+    def test_decimals_are_exact(self):
+        self.assertEqual(evaluate('0.1 + 0.2', {}), Fraction(3, 10))
+
+
+if __name__ == '__main__':
+    unittest.main()

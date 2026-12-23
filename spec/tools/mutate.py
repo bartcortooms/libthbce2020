@@ -16,8 +16,8 @@ from collections import Counter
 from fractions import Fraction
 
 import samples
-from check import broken_properties
-from thspec import GIVEN, ROOT, Component, SpecError, names, parse
+from check import broken_properties, close, flat
+from thspec import GIVEN, ROOT, Component, SpecError, names, parse, parse_unit, real
 
 
 def variants(text, units):
@@ -52,15 +52,38 @@ def variants(text, units):
                     yield 'wrong name', ast.unparse(tree)
 
 
+def cells(values, path=()):
+    for key, value in values.items():
+        if isinstance(value, dict):
+            yield from cells(value, (*path, key))
+        else:
+            yield (*path, key)
+
+
 def mutants(component):
     units = component.units()
     for name, item in component.equations().items():
-        for kind, formula in variants(item['is'], units):
+        field = 'zero' if 'zero' in item else 'is'
+        for kind, formula in variants(item[field], units):
             data = copy.deepcopy(component.data)
-            data['equations'][name]['is'] = formula
+            data['equations'][name][field] = formula
             for key, option in component.chosen().items():
                 (data['readings'][key]['options'][option].get('sets') or {}).pop(name, None)
             yield kind, f'{name} = {formula}', data
+    for name, item in component.scope.functions.items():
+        known = {**units, **{n: parse_unit(u) for n, u in item['of'].items()}}
+        for kind, formula in variants(item['is'], {n: known[n] for n in {*item['of'], *item['constants']}}):
+            data = copy.deepcopy(component.data)
+            data['functions'][name]['is'] = formula
+            yield kind, f'{name}() = {formula}', data
+    for name, table in component.scope.tables.items():
+        for path in cells(table['values']):
+            data = copy.deepcopy(component.data)
+            row = data['tables'][name]['values']
+            for key in path[:-1]:
+                row = row[key]
+            row[path[-1]] = str(Fraction(row[path[-1]]) * Fraction(11, 10) + (Fraction(row[path[-1]]) == 0))
+            yield 'table', f'{name}[{", ".join(path)}] = {row[path[-1]]}', data
     for name, item in (component.data.get('constants') or {}).items():
         data = copy.deepcopy(component.data)
         data['constants'][name]['value'] = str(Fraction(item['value']) * Fraction(11, 10) if Fraction(item['value']) else 1)
@@ -70,21 +93,27 @@ def mutants(component):
 def runs_in_order(component):
     known = {n for s in GIVEN for n in (component.data.get(s) or {})}
     for name, item in component.equations().items():
-        if names(parse(item['is'])) - known:
+        if names(parse(item.get('is') or item['zero'])) - known - {name if 'zero' in item else None} - set(component.scope.tables):
             return False
         known.add(name)
     return True
 
 
+def far(found, wanted):
+    if isinstance(wanted, str):
+        return found != wanted
+    return abs(float(real(found)) - wanted) > 1e-8 * max(1, abs(wanted))
+
+
 def judge(component, data, cases, truth, independent=()):
     changed = Component(data)
-    if not runs_in_order(changed) or any('unit' in f for f in changed.check()):
+    if not runs_in_order(changed) or any('unit' in f or 'index' in f or 'per ' in f for f in changed.check()):
         return 'units'
     differs = False
     for given, right in zip(cases, truth):
         try:
             wrong = changed.run(given)
-            differs = differs or any(wrong[n] != right[n] for n in component.data['outputs'])
+            differs = differs or any(not close(wrong[n], right[n]) for n in component.data['outputs'])
             if broken_properties(changed, given):
                 return 'properties'
         except (SpecError, ZeroDivisionError):
@@ -92,7 +121,7 @@ def judge(component, data, cases, truth, independent=()):
     for case in independent:
         try:
             wrong = changed.run(case['given'], case.get('readings'))
-            if any(abs(float(wrong[n] - Fraction(str(v)))) > 1e-9 for n, v in case['expect'].items()):
+            if any(far(x, y) for n, v in case['expect'].items() for x, y in zip(flat(wrong[n]), flat(v))):
                 return 'cases'
         except (SpecError, ZeroDivisionError):
             return 'cases'
