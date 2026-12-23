@@ -1,6 +1,6 @@
 # Why does a hot hour count?
 
-The summer discomfort indicator (DH) measures the time and magnitude of overheating in a group of rooms. Th-D follows the temperatures of the building with active cooling disabled, including when a cooling system is installed. It keeps the effects of heat storage, ventilation, solar gains, occupants, heating controls and the supported comfort equipment.
+The summer discomfort indicator (DH) measures the time and magnitude of overheating in a group of rooms. Th-D follows the temperatures of the building with active cooling disabled, including when a cooling system is installed. It keeps the effects of heat storage, ventilation, solar gains, occupants, heating controls and the supported comfort equipment. The group still has a cooling season, which decides when shutters follow their summer rows ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)).
 
 Use the [profile experiment](comfort-comparison.md) to compare the published method and a few hypotheses of our own on identical weather. Read the [validation results](validation.md#summer-comfort) before interpreting differences from the official tool.
 

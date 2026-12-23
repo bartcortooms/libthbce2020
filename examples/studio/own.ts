@@ -163,6 +163,36 @@ const half = (value: number) => Math.round(value * 2) / 2
 /** The windows of a new house: 18 m² for 76 m², nearly half of them in front, as in the example house. */
 const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, left: 3.5 }
 
+// ---- Products that the form can assume. None of these values comes from a study of a real house.
+/** One window for all: the median of nine product lines in the catalogues of three French makers (K-Line, Orion, Millet), read in December 2026. */
+export const typicalGlazing = {
+  /** Sw in winter: 0.44 to 0.61 in the catalogues. They give no value for summer, so the form takes the same one. */
+  solar: 0.54,
+  /** TLw: 0.55 to 0.70 in the catalogues. */
+  light: 0.67,
+  solarRange: [0.44, 0.61],
+  lightRange: [0.55, 0.7]
+} as const
+/** An entrance door without glass. Ud: catalogues say 0.7 to 1.1 W/(m²·K), and the form takes the least insulating. */
+export const typicalDoor = {
+  areaM2: 1.94,
+  uValue: 1.1,
+  /** Th-Bat 2020, §3.2.7: Sd = α × Ud / 25. With a medium colour (Table 66) α is 0.6. */
+  solar: (0.6 * 1.1) / 25
+} as const
+/** The box above a window. Uc of a box built into the wall and of one fixed to the window, in a Bubendorff brochure for RE2020. */
+export const typicalBox = { heightM: 0.3, uValue: { inWall: 0.8, onWindow: 1.2 } } as const
+/**
+ * An automatic control. The method has no conventional value (Table 33), and the makers' own scenario leaves the values
+ * to the engineer. So there is no default here, only the ends of what products offer, to calculate the house at both.
+ * Light: the eight steps of a Somfy sun sensor, 10 to 80 klx, set to 32 klx in the factory. Temperature: 24 to 26 °C in
+ * Somfy, Bubendorff and Netatmo documents. None gives the lower limit: 1 °C less is our assumption.
+ */
+export const controlRange = {
+  closesOften: { eclimAutoLux: 10000, tophLimHighC: 24, tophLimLowC: 23 },
+  closesSeldom: { eclimAutoLux: 80000, tophLimHighC: 26, tophLimLowC: 25 }
+} as const
+
 /** The outline of an L keeps wings that rooms fit in. */
 const wing = (cut: number, whole: number) => Number(Math.max(1, Math.min(cut, whole - 3.5)).toFixed(2))
 interface Side {

@@ -2,6 +2,23 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.4.0
+
+### Calculated results
+
+- **Automatic shutters and roller blinds** are calculated in DH, Cep, Cep,nr and final energy, which used to be refused. In Th-D the automatic share keeps Figure 44, and Table 34 applies to the share that people operate. This is an open reading of the text, AMB-087. (#73)
+- **Every house has a cooling season in summer comfort (Th-D)**, cooled or not, by Eqs. 87–90. Cooling itself stays off. Shutters and blinds then follow their summer rows, so the DH of a house with manual shutters falls by 1 to 8 % on the houses we tried. Of the 21 examples only `shutters` moves: DH from 1,226.24 to 1,209.22 °C·h, and with it the cooling allowance in its Cep and Cep,nr, from 193.79 to 193.61 kWhep/m². A glazed buffer space and windows opened by hand can move too. Bbio and final energy stay the same. The text contradicts itself here, and this is our reading: [AMB-088](docs/choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088).
+- **The first hour of the year:** an automatic control starts in a cool room. Studies that stopped with an error because the temperature began between the two limits now give a result. (AMB-086)
+
+A house without shutters, blinds or a glazed buffer space keeps its results, except where its heating and cooling seasons overlap.
+
+### Declarations and interface
+
+Added:
+
+- A window type of a compact, drawn or shaped house accepts `gpmControl: 'auto'` for a shutter or a roller blind, with its clock, presence detector and settings. [No setting has a default](docs/shading.md#an-automatic-control).
+- `compileShape`, `declareShape`, `measureShape` and `isShaped` calculate a house of [any shape](docs/any-shape.md).
+
 ## 0.3.0
 
 The first version to be tagged. It is compared with the first commit of this repository (`b13bc3c`). Every commit between the two also calls itself 0.2.0, so a report that says 0.2.0 does not identify one calculation.

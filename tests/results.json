@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "results": {
     "electric": {
       "bbio": 109.29124,
@@ -73,10 +73,10 @@
     },
     "shutters": {
       "bbio": 100.90488,
-      "dh": 1226.23861,
+      "dh": 1209.21638,
       "finalEnergy": 6085.07929,
-      "cep": 193.79234,
-      "cepNr": 193.79234
+      "cep": 193.6051,
+      "cepNr": 193.6051
     },
     "floor-cooling": {
       "bbio": 109.29124,

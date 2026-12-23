@@ -8,7 +8,7 @@ import { residentialAssumptionsUsed } from './method/authoring/residential-evalu
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
-export const version = '0.3.0'
+export const version = '0.4.0'
 
 export interface SimulationOptions extends Recording {
   /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */

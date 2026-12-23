@@ -28,9 +28,9 @@ Each difference is the shutter case minus the bare case, rounded after subtracti
 | Th-B cooling need, kWh | 1,621.03 | 1,007.20 | −613.83 |
 | Th-B lighting need, kWh | 135.63 | 145.02 | +9.40 |
 | Bbio, points | 109.29 | 100.90 | −8.39 |
-| Summer discomfort DH, °C·h | 1,743.04 | 1,226.24 | −516.80 |
+| Summer discomfort DH, °C·h | 1,743.04 | 1,209.22 | −533.82 |
 | Imported electricity, kWh | 5,744.45 | 6,085.08 | +340.64 |
-| Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.79 | +10.05 |
+| Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.61 | +9.86 |
 
 Shutters cut summer solar gains and admit less daylight. They also intercept useful sun when heating is needed. With 76 m² of reference area, the three contributions to the Bbio change are about +7.15 points for heating, −16.15 for cooling and +0.62 for lighting. You can reproduce the total with `(2 × (Δheating + Δcooling) + 5 × Δlighting) / 76` using kWh. The monthly table helps locate those effects.
 
@@ -49,6 +49,26 @@ The [editable declaration](../src/shading.ts) adds the following fields to `shut
 | `pmAirPassageClass` | The assumed shutter has no projection and a 5% perforated curtain. Class 1 gives 10% air passage at full closure under [Annexe III Table 40](../src/method/core/ventilation/pm-air-passage.ts). |
 
 Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
+
+## An automatic control
+
+An automatic control closes a shutter or a roller blind from the light on the window and the temperature of the room (Annexe III §5.9.3.4, Figure 44). Declare it on the window type. The library calculates it in Bbio, DH and Cep.
+
+```js
+const automatic = exampleShading()
+const type = automatic.envelope.windowTypes.clear
+delete type.pmMotorized
+Object.assign(type, {
+  gpmControl: 'auto',
+  gpmClockType: 1, // 0 no clock, 1 twilight, 2 set times (gpmDaySchedule)
+  pmDetecPres: false,
+  gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 }
+})
+```
+
+**The settings have no default.** Table 33 gives the light limit and the two temperature limits no conventional value, and neither does the library: leaving one out is refused. The figures above only illustrate. Makers offer 10,000 to 80,000 lux and 24 to 26 °C, so calculate a house at both ends when the product is not known. An exterior roller blind also needs the wind speed at which it goes up (`vventlimAutoMs`).
+
+**The DH depends on the settings.** On this example it is 1,209 °C·h with manual shutters, 879 with a control that closes from 10,000 lux and 24 °C, and 1,169 with one that waits for 80,000 lux and 26 °C. This rests on our reading that every house has a cooling season in Th-D, which opens the summer rows of Figure 44 ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Another reading, on what happens after a hot day, is still open ([AMB-087](choices-envelope.md)). No official answer is known on either.
 
 ## Isolate the insulating effect
 

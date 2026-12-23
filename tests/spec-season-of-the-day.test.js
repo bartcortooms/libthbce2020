@@ -46,8 +46,14 @@ describe('the season of a day', () => {
   // The library has no group without a cooling system in Th-B, and in Th-D none whose generator is shared.
   const same = ({ given }) => given.Nb_h_occ_ref > 0 && (given.i_clim === 1 || given.calculation === 'Th-D') &&
     !(given.calculation === 'Th-D' && given.Aut_ch_eff_1 !== given.Aut_ch_pro_1)
-  for (const { id, given, expect: wanted } of cases.filter(item => item.expect !== 'refused' && !item.readings && same(item))) {
-    it(`agrees on ${id}`, () => expect(library(given)).toEqual(wanted))
+  // In Th-D every group of the library has the cooling season (AMB-088, the reading `every-group` of the question
+  // cooling-season-in-summer-comfort). A case that uses another reading is compared for the heating alone.
+  const cooled = ({ given, readings = {}, intermediate = {} }) => given.calculation !== 'Th-D' ||
+    ['as-in-the-project', 'every-group'].includes(readings['cooling-season-in-summer-comfort']) || intermediate.climatise === 1
+  const read = ({ readings = {} }) => Object.keys(readings).every(key => key === 'cooling-season-in-summer-comfort')
+  for (const item of cases.filter(found => found.expect !== 'refused' && read(found) && same(found))) {
+    const { id, given, expect: { Aut_ch_pro, Nb_redemarrage, ...season } } = item
+    it(`agrees on ${id}`, () => expect(library(given)).toMatchObject({ Aut_ch_pro, Nb_redemarrage, ...(cooled(item) ? season : {}) }))
   }
 
   it('refuses a zone where nobody ever is, for the whole year, where the specification gives a result', () => {

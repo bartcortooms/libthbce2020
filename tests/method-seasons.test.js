@@ -3,6 +3,7 @@
 // beside its sequence from table 8: 40 °C·h to start, a mean of 2 Wh/m² to stop, one restart. Setpoints are 19 and 26 °C.
 import { describe, expect, it } from 'vitest'
 import { SeasonAuthorizationThB } from '../dist/method/core/seasonal/season-authorization-thb.js'
+import { SeasonAuthorizationThD } from '../dist/method/core/seasonal/season-authorization-thd.js'
 
 const HOURS = 8760
 /** Day of the year of an iteration, on the UTC clock of the weather. */
@@ -102,5 +103,58 @@ describe('season type (table 11)', () => {
     // Heating by convention in January; both once 12 n ≥ 20, on day 9; cooling alone from day 183.
     expect([types[0], types[24 * 9], types[24 * 200]]).toEqual([3, 4, 1])
     expect(year({}).types[24 * 100]).toBe(2)
+  })
+})
+
+describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
+  /** A year of a group that is never cooled. `period` says which days, on the weather clock, lie in the adaptive comfort period. */
+  function summer ({ temperature = comfortable, period = () => false }) {
+    const hourlyControls = Array.from({ length: HOURS }, (_, iteration) => ({ adaptivePeriod: period(day(iteration)), heatingSetpointC: 19, coolingSetpointC: 26 }))
+    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls })
+    const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({ iteration, occupied: true, thetaOpZeroPowerC: temperature(iteration), qSysChWh: 0 }).seasonType)
+    return { ...seasons.getSeasonDates(), types }
+  }
+  const between = (first, last) => d => d >= first && d <= last
+
+  it('opens on the first day of the adaptive comfort period, at 9h, and stays open when the period pauses', () => {
+    const { coolingStartDay, types } = summer({ period: d => between(140, 145)(d) || between(160, 250)(d) })
+    expect(coolingStartDay).toBe(140)
+    // Day 140 is in summer time, two hours ahead of the weather clock: 9h is iteration 139 × 24 + 7.
+    expect([types[139 * 24 + 5], types[139 * 24 + 6]]).toEqual([2, 1])
+    expect(new Set(types.slice(139 * 24 + 6, 250 * 24))).toEqual(new Set([1]))
+  })
+
+  it('does not open on day 8 because eq. 88 prints « ≥ 0 »: without the period or a warm sum it waits for day 183 (eq. 89)', () => {
+    expect(summer({})).toMatchObject({ coolingStartDay: 183, coolingEndDay: 246 })
+  })
+
+  // The warm sum of eq. 88: an excess of 0.5 °C gives 6 °C·h a day, and 20 on the fourth. As in Th-B above.
+  it('opens on the warm sum or in the period, whichever comes first', () => {
+    const warm = from => iteration => day(iteration) >= from ? 26.5 : 21
+    // From day 100, at 1h legal time: the sum at 9h is 6 (n + 8/24), with n whole days before. The threshold is
+    // 40 × max(0.5; 1) = 40 after four weeks, so n = 7.
+    expect(summer({ temperature: warm(100) }).coolingStartDay).toBe(107)
+    expect(summer({ temperature: warm(100), period: between(104, 200) }).coolingStartDay).toBe(104)
+    expect(summer({ temperature: warm(100), period: between(120, 200) }).coolingStartDay).toBe(107)
+  })
+
+  it('stays open after day 245 as long as the period lasts, and closes the day after it (eq. 90)', () => {
+    expect(summer({ period: between(150, 260) }).coolingEndDay).toBe(261)
+    expect(summer({ period: between(150, 240) }).coolingEndDay).toBe(246)
+  })
+
+  it('does not open in the first week, nor again once it has ended (eqs. 87 and 90)', () => {
+    expect(summer({ period: between(1, 7) }).coolingStartDay).toBe(183)
+    // The period reaches from the first week into day 8, the first day of eq. 88.
+    expect(summer({ period: between(3, 9) }).coolingStartDay).toBe(8)
+    const { coolingEndDay, types } = summer({ period: d => between(150, 248)(d) || between(255, 265)(d) })
+    expect(coolingEndDay).toBe(249)
+    expect(types.slice(249 * 24).every(type => type !== 1 && type !== 4)).toBe(true)
+  })
+
+  it('takes no need for cooling: nothing is cooled in Th-D (§13.5.3.1)', () => {
+    const hourlyControls = Array(HOURS).fill({ adaptivePeriod: true, heatingSetpointC: 19, coolingSetpointC: 26 })
+    const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls })
+    expect(() => seasons.pushHour({ iteration: 0, occupied: true, thetaOpZeroPowerC: 30, qSysChWh: 0, qSysFrWh: 1 })).toThrow('active cooling is disabled')
   })
 })

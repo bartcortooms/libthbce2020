@@ -147,7 +147,7 @@ const { declaration, report } = importRsee(xml, { building: house.position,
 
 Settings written in the file take precedence over supplied ones. A closure matrix written in the file (`M_Rprot1_Auto`) is not read: Figure 44 is used and the bay is reported under `AUTOMATIC_MATRIX`. An exterior roller blind also needs `vventlimAutoMs`. A shutter has no wind rule (§5.9.3.4.1.1).
 
-Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. A year which starts between the two limits and needs the branch before the temperature has left the band stops with an error, since the method gives no starting branch. This reading is recorded as AMB-083 in [choices-envelope.md](choices-envelope.md).
+Between its two temperature limits a controller keeps the column of the limit the temperature last crossed (§5.9.3.2.8, Figure 31). The calculation carries that branch from hour to hour, also when occupancy, season or daylight change the row of the matrix. In the first hour of the year the room counts as cool. These readings are AMB-083 and AMB-086 in [choices-envelope.md](choices-envelope.md).
 
 ## In the Atelier
 
