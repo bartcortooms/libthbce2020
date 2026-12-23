@@ -5,6 +5,7 @@ import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts
 import { embed } from './studio/results.ts'
 import { onPhoneChange, phone, reflows } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
+import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
 import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
@@ -42,6 +43,7 @@ function everything() {
   wantRecord(state.near === 2 && state.fig !== 'what')
   closeTerm()
   for (const [id, act] of parts) safely(id, act)
+  keepLater()
 }
 /** Several changes of one gesture are drawn together. */
 on('draw', () => {
@@ -101,5 +103,8 @@ embed()
 bindSheet()
 bindTerms()
 setLanguage(language())
-if (!restoreFromLink()) runNow()
+// A reload prefers what this tab held to the link it came from. Another link adds its house.
+const link = restoreSession()
+if ((link === location.hash || !restoreFromLink()) && link === undefined) runNow()
+keepOnLeaving()
 emit('language')

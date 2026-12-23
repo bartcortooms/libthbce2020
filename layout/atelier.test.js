@@ -414,7 +414,14 @@ describe('Several open houses', () => {
         await page.locator('.replies .second').first().waitFor()
       }
       await askElsewhere()
-        await page.locator('.replies .second').first().click()
+      // A reload while it is asked: the study is there, without the question.
+      await page.waitForTimeout(600)
+      await page.reload()
+      await calculated(page)
+      expect(await value(page)).toBe(read)
+      expect(await headline(page)).toMatch(/^Dans l’étude/)
+      await askElsewhere()
+      await page.locator('.replies .second').first().click()
       // Opened while the year of the question is calculated.
       await open(page, study('deux.xml', { results: false }))
       expect(await headline(page)).toBe('Cette étude ne contient pas de Bbio')
@@ -528,6 +535,92 @@ describe('The visitor’s own weather', () => {
       if (own) expect(await value(page)).toBe(mine)
       else expect(await value(page)).not.toBe(mine)
     }
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe('A reload', () => {
+  it('finds the houses again in this tab, and only there', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await choose(page, 'wall', 0)
+    const mine = await value(page)
+    await open(page, study('une.xml'))
+    const read = await value(page)
+    await page.reload()
+    await calculated(page)
+    expect(await value(page)).toBe(read)
+    expect(await page.locator('#toast').innerText()).toMatch(/retrouvées/)
+    // The original file is not kept, what it said is.
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/Entree_Projet/)
+    expect(await page.locator('#aside .imported').innerText()).toMatch(/72,0/)
+    await page.getByRole('button', { name: 'Revenir à ma maison', exact: true }).click()
+    await calculated(page)
+    expect(await value(page)).toBe(mine)
+    expect(await page.locator('#verdict .changes li').count()).toBe(1)
+    const other = await page.context().newPage()
+    await other.goto(address)
+    await calculated(other)
+    expect(await other.locator('.houses').count()).toBe(0)
+    await page.reload()
+    await calculated(page)
+    await page.getByRole('button', { name: 'Repartir de l’exemple', exact: true }).click()
+    await calculated(page)
+    await page.waitForTimeout(600)
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+    expect(await page.locator('.houses').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('the page works when the browser keeps nothing', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      }
+    })
+    await choose(page, 'wall', 0)
+    await page.waitForTimeout(600)
+    await page.reload()
+    await calculated(page)
+    expect(await page.locator('#toast').isVisible()).toBe(false)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('prefers what the tab held to its link, and another link adds a house', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const link = async () => {
+      await page.evaluate(() =>
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: text => void (window.copied = text) }
+        })
+      )
+      await command(page, 'Enregistrer')
+      await command(page, 'Copier le lien')
+      await page.locator('.kept').waitFor()
+      await page.locator('dialog .close').click()
+      return (await page.evaluate(() => window.copied)).replace(/^[^#]*/, '')
+    }
+    await choose(page, 'wall', 0)
+    const first = await link()
+    await page.locator('button.back').click()
+    await choose(page, 'roof', 0)
+    const second = await link()
+    await page.goto('about:blank')
+    await page.evaluate(() => 0)
+    await page.goto(address + first)
+    await calculated(page)
+    expect(await housesOf(page)).toContain('La maison du lien')
+    await page.evaluate(hash => (location.hash = hash), second)
+    await page.locator('.houses summary b', { hasText: 'La maison du lien (2)' }).waitFor()
+    await calculated(page)
+    const names = await housesOf(page)
+    await page.reload()
+    await calculated(page)
+    expect(await housesOf(page)).toEqual(names)
+    await page.evaluate(() => (location.hash = '#study=abc'))
+    await page.getByText('Ce lien est incomplet ou abîmé.').waitFor()
     expect(errors).toEqual([])
     await close()
   })
