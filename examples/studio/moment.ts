@@ -206,7 +206,7 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
   for (const mark of ticks(lo, hi, 7))
     svg.append(
       s('line.grid', { x1: 34, x2: x1, y1: y(mark), y2: y(mark) }),
-      text(28, y(mark) + 4, n(mark, 0) + '°', 'axis', 'end')
+      text(28, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
   if (counts)
     svg.append(

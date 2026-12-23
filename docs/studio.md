@@ -6,7 +6,7 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so.
+One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the ranking, an effect calculated earlier or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
 
 | Area | What it holds |
 | --- | --- |
@@ -31,8 +31,12 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 | | The year | Three days | One hour |
 | --- | --- | --- | --- |
 | **Bbio** | The [heat budget](budget.md) as flows through the drawn house, coloured by heat lost per square metre. Choose the year, summer, winter or a month. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange. Supply air that is not at the outside temperature has an arrow of its own |
-| **DH** | The warm season day by day, with the limit and what each day adds | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
-| **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with what is carried over to the next |
+| **DH** | The warm season day by day, with the limit and what each day adds. The lines are daily maxima, hours in an empty house included. The orange is the largest excess of the day that counts | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
+| **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
+
+**Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
+
+**A felt temperature below the air and the walls.** While the heating runs, the method takes up to about 2 °C off the felt temperature, because a heater does not warm a room evenly or steadily. The hour of DH says by how much. These winter hours do not count for DH.
 
 Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. It jumps to the end when the device asks for reduced motion.
 
@@ -56,7 +60,7 @@ Every setting is drawn as a line on one figure, the longest first. Each dot is t
 
 Bbio, DH and Cep do not depend on the same choices. The three buttons above the ranking name the setting that weighs most on each figure, and open its ranking.
 
-The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. Until it is complete, the last complete ranking stays in its place, faded and named as that of an earlier house.
+The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. It uses two workers on a computer, and one on a phone or where memory or processors are few. A change of the house stops it, so that the new year comes first. Until it is complete, the last complete ranking stays in its place, faded and named as that of an earlier house.
 
 For Cep, the equipment packages reach much further than the other settings. They are drawn by energy on a scale of their own, and each dot is placed by the tighter of the two ceilings.
 
@@ -99,7 +103,7 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings. T
 | | it were given shutters? ⚡ | Better in summer, not free in winter |
 | | a pellet stove did the heating? ⚡ | Cep and Cep,nr part ways |
 
-⚡ These compare packages of equipment, so they run on an all-electric house without shutters unless yours has electric panels. The page says so. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered.
+⚡ These compare packages of equipment, so they run on an all-electric house without shutters unless yours has electric panels. The page says so. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered. A question about equipment that your house already has, such as solar panels, is not offered.
 
 ## Files
 

@@ -3,9 +3,9 @@
 import { h, fill, tooltip } from './dom.ts'
 import { L, n, signed, stamp, months, monthStart } from './i18n.ts'
 import { heat, cold, diverging, temperature, towards, blank, uncounted, css, palette } from './color.ts'
-import { uses, series } from './curves.ts'
+import { correctedFelt, tooHot, uses, series } from './curves.ts'
 import { useNames } from './energy.ts'
-import { legal, rowOf, monthOfDay } from './tools.ts'
+import { around, legal, rowOf, monthOfDay } from './tools.ts'
 import type { Colour, Rgb } from './color.ts'
 import type { Carrier, Curves, Figure, Period, Run, Series, SummerCurves, Use } from './types.ts'
 import type { Child } from './dom.ts'
@@ -85,7 +85,7 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
       unit,
       digits,
       name,
-      note,
+      note: layer === 'summer.felt' ? note + correctedFelt(summer) : note,
       key: () => [
         [
           gradient(t => colour(low + t * (high - low))),
@@ -113,7 +113,9 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
           ? L('Chauffage ', 'Heating ') + n(need.heating[i], 0) + ' W'
           : need.cooling[i] > 0
             ? L('Froid ', 'Cooling ') + n(need.cooling[i], 0) + ' W'
-            : L('Aucun besoin', 'No need')
+            : tooHot(need, i)
+              ? L('Trop chaud, aucun froid compté', 'Too hot, no cooling counted')
+              : L('Aucun besoin', 'No need')
     }
   if (fig === 'dh')
     return {
@@ -281,7 +283,7 @@ export function band(
     const step = { ArrowLeft: -24, ArrowRight: 24, ArrowUp: -1, ArrowDown: 1 }[event.key as 'ArrowUp']
     if (step) {
       event.preventDefault()
-      onPick(Math.max(0, Math.min(8759, (spot ?? 4000) + step)))
+      onPick(around((spot ?? 4000) + step))
     }
   })
   const totals = (item.total && byMonth(item)) as number[] | undefined,

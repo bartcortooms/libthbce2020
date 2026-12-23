@@ -4,8 +4,16 @@ import { L, rich } from './i18n.ts'
 import { go, state } from './store.ts'
 import { askedHere, questionPanel, questionRow } from './asking.ts'
 import { jumps } from './jumps.ts'
+import { around } from './tools.ts'
 import type { Child } from './dom.ts'
-import type { Near, Run } from './types.ts'
+import type { Near, NeedCurves, Run } from './types.ts'
+
+/** Why a house that is too hot counts no need: the season, and the windows if they stay shut over these hours. */
+export const outOfSeason = (need: NeedCurves, hours: number[]) =>
+  L(
+    'hors de la saison de refroidissement, la méthode **ne compte pas de froid**',
+    'outside the cooling season the method **counts no cooling**'
+  ) + (hours.every(r => !need.opening[r]) ? L(' et garde les fenêtres fermées', ' and keeps the windows shut') : '')
 
 /** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
 export function head(title: string, lead: string, tools: Child) {
@@ -44,7 +52,7 @@ export function steps(run: Run) {
         'aria-label':
           (way > 0 ? L('Avancer d’', 'Forward one ') : L('Reculer d’', 'Back one ')) +
           (by === 24 ? L('un jour', 'day') : L('une heure', 'hour')),
-        onclick: () => go({ hour: Math.max(0, Math.min(8759, state.hour! + way * by)) })
+        onclick: () => go({ hour: around(state.hour! + way * by) })
       },
       way > 0 ? '›' : '‹'
     )
