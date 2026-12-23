@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { resolveGroupDailyInertia } from '../dist/method/core/building/thermal-inertia.js'
+import { conventionalSiteWe } from '../dist/method/core/climate/weather-humidity.js'
 import { calculateEnvelopeRcInjection, calculateSignedEnvelopeRadiation } from '../dist/method/core/solar/opaque-surface-solar.js'
 import { HeatTransferCalculator } from '../dist/method/core/thermal-model/heat-transfer.js'
 import { VentilationCalculator } from '../dist/method/core/ventilation/ventilation-calculator.js'
@@ -65,6 +66,13 @@ describe('the exchanges of a group', () => {
   it('refuses walls that conduct exactly as much as the room side', () => {
     const { given } = chosen.find(item => item.id === 'refused-walls-conduct-as-much-as-the-room-side')
     expect(() => exchanges(given)).toThrow('Eq. 339')
+  })
+
+  it('keeps the negative humidity that the altitude correction gives', () => {
+    const { given } = chosen.find(item => item.id === 'dry-outdoor-air-at-altitude')
+    const lowest = Math.min(...given.omega_a.map(Number))
+    expect(lowest).toBe(-0.00225)
+    expect(conventionalSiteWe(lowest, 'test')).toBe(lowest)
   })
 
   // Known differences. The library keeps heat and temperature apart, so it can go on where the specification must refuse.

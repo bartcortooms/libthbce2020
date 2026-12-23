@@ -6,7 +6,7 @@ from fractions import Fraction
 import yaml
 
 from check import broken_properties, cut_texts
-from thspec import Component, SpecError, unit_of, parse_unit, evaluate
+from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
 
 TEXT = """
 id: toy
@@ -93,6 +93,16 @@ class CutTexts(unittest.TestCase):
         cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
         self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class Roots(unittest.TestCase):
+    def test_a_root_is_found_to_45_digits(self):
+        root = find_root('2 - x * x', 'x', Fraction(0), Fraction(100), {}, Scope())
+        self.assertLess(abs(root * root - 2), 1e-44)
+        steep = find_root('(1 if a > x else -1) * abs(a - x)**(2/3)', 'x', Fraction(-9), Fraction(100), {'a': Fraction(1, 3)}, Scope())
+        self.assertLess(abs(steep * 3 - 1), 1e-44)
+        with self.assertRaises(SpecError):
+            find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
 
 
 if __name__ == '__main__':

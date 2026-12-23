@@ -102,7 +102,9 @@ def connections(component):
     return faults
 
 
-def check(component, tries=200, seed=1):
+def check(component, tries=None, seed=1):
+    # A component that solves a balance is slow to calculate. mutate.py tries it further.
+    tries = tries or (60 if any('zero' in item for item in component.data['equations'].values()) else 200)
     faults = cut_texts(component) + component.check() + connections(component)
     if faults:
         return faults

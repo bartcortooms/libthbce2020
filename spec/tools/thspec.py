@@ -35,7 +35,7 @@ UNITS = {
     's': _unit(1, s=1), 'h': _unit(3600, s=1), 'K': _unit(1, K=1), 'degC': _unit(1, K=1), 'person': _unit(1, person=1),
     'J': _unit(1, kg=1, m=2, s=-2), 'kJ': _unit(1000, kg=1, m=2, s=-2), 'W': _unit(1, kg=1, m=2, s=-3),
     'kW': _unit(1000, kg=1, m=2, s=-3), 'Wh': _unit(3600, kg=1, m=2, s=-2), 'kWh': _unit(3600000, kg=1, m=2, s=-2),
-    'Pa': _unit(1, kg=1, m=-1, s=-2), 'lm': _unit(1, lm=1), 'lx': _unit(1, lm=1, m=-2),
+    'L': _unit('1/1000', m=3), 'Pa': _unit(1, kg=1, m=-1, s=-2), 'lm': _unit(1, lm=1), 'lx': _unit(1, lm=1, m=-2),
 }
 ONE = _unit(1)
 CHOICE = 'choice'
@@ -216,22 +216,31 @@ def element(env, scope, index, i):
 
 
 def find_root(formula, name, low, high, env, scope):
-    """Where the formula is zero, by bisection to 45 digits. The ends must give opposite signs."""
+    """Where the formula is zero, to 45 digits. The ends must give opposite signs, and always enclose the solution.
+
+    Each step takes the straight line between the ends (the Illinois rule), or the middle when that shrinks them too slowly.
+    """
     def at(x):
         return real(evaluate(formula, {**env, name: x}, scope))
-    low, high = real(low), real(high)
-    start, end = at(low), at(high)
-    if start == 0 or end == 0:
-        return low if start == 0 else high
-    if (start > 0) == (end > 0):
+    a, b = real(low), real(high)
+    at_a, at_b = at(a), at(b)
+    if at_a == 0 or at_b == 0:
+        return a if at_a == 0 else b
+    if (at_a > 0) == (at_b > 0):
         raise SpecError(f'{name}: no change of sign between the given ends')
-    while abs(high - low) > mpmath.mpf(10) ** -45 * (1 + abs(low)):
-        middle = (low + high) / 2
-        value = at(middle)
+    weight_a, weight_b, moved, slow, width = at_a, at_b, '', 0, abs(b - a)
+    while abs(b - a) > (margin := mpmath.mpf(10) ** -45 * (1 + abs(a))):
+        x = (a + b) / 2 if slow == 2 else (a * weight_b - b * weight_a) / (weight_b - weight_a)
+        x = max(min(a, b) + margin / 2, min(max(a, b) - margin / 2, x))
+        value = at(x)
         if value == 0:
-            return middle
-        low, high = (middle, high) if (value > 0) == (start > 0) else (low, middle)
-    return (low + high) / 2
+            return x
+        if (value > 0) == (at_a > 0):
+            a, weight_a, weight_b, moved = x, value, weight_b / 2 if moved == 'a' else weight_b, 'a'
+        else:
+            b, weight_b, weight_a, moved = x, value, weight_a / 2 if moved == 'b' else weight_a, 'b'
+        slow, width = (0, abs(b - a)) if abs(b - a) < width / 2 else (slow + 1 if slow < 2 else 0, width)
+    return (a + b) / 2
 
 
 def unit_of(text, units, scope=Scope(), index=None):

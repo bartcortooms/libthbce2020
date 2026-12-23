@@ -6,12 +6,35 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 4 |
-| Contradictions | Two places in the text disagree | 16 |
-| Gaps | The text does not say what to do, or leaves something undefined | 19 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 5 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 7 |
+| Contradictions | Two places in the text disagree | 25 |
+| Gaps | The text does not say what to do, or leaves something undefined | 26 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 6 |
 
 ## Errors
+
+### Does the division by 1000 give the electricity in Wh?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `unit-of-the-consumption` · Eq. 789 and the formulas below it, p. 500, against Table 77, p. 477
+
+- `as-printed`: Divide, and take the number as Wh. The lamps then use a thousandth of their power. A lit home of 100 m² uses 0.09 Wh in a dark hour, and its lamps give off 0.09 Wh of heat.
+- `watt-hours` **(chosen)**: Do not divide. The number is in Wh for the hour, that is the average power in W.
+- `kilowatt-hours`: Divide, and take C_ECL_GR in kWh. The two heats must then be multiplied by 1000 before Eqs. 346 to 348 add them to powers in W. The electricity and the heat are those of watt-hours, in another unit. A name has one unit here, so this option has no formula.
+
+In 2012: Eq. 860, p. 491, has the factor 1/1000, and Table 74, p. 484, gives the electricity in kWh, which agree. It gives the heats in Wh, although p. 502 makes them half of that number without a factor. The 2020 table changed kWh to Wh and the formula kept the division.
+
+Status: No official answer known for 2020. The previous official text prints the same formula with a result in kWh. Its power per m² was higher, 1.4 W/m² (p. 501).
+
+### Is the sum of the three parts of the daylight divided by the floor area once more?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `division-by-the-area` · The sentence that introduces Einat(2), p. 484, against the formulas around it
+
+- `once` **(chosen)**: Each part is already divided by the area. Einat_2 is their sum, which is the formula in bold with K1vn, K2vn and K3vn.
+- `twice`: The sentence writes 1/Aeclnat2 × (the three parts). That gives lux per m², so its units do not close and it cannot be calculated here.
+
+In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
+
+Status: Units and algebra.
 
 ### Does the outdoor temperature seen by the windows drive the mass?
 
@@ -58,6 +81,17 @@ In 2012: Eqs. 486 and 488, p. 360, give θs all the radiant heat that does not r
 
 Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
 
+### Which way does the transmittance change between 120° and 150°?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `interpolation-of-overhanging-walls` · Eq. 294, second formula, p. 292
+
+- `as-printed`: The formula gives the downward value at 120° and approaches the vertical value at 150°. The transmittance jumps at both ends. Exactly at 150° the text gives the downward value. Table 48 says "above" 150°, which would give the vertical one here.
+- `from-vertical-to-downward` **(chosen)**: The vertical value holds at 120° and the downward value at 150°, with a straight line between them.
+
+In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
+
+Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+
 ## Contradictions
 
 ### In which unit does the module enter, and in which does the flow come out?
@@ -81,6 +115,39 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Table 22, p. 173, has the same bounds.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Which curve gives C2 in a dwelling with a manual switch?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `curve-for-dwellings` · The points on p. 501 against Table 79, p. 496
+
+- `points-of-the-dwelling-section` **(chosen)**: The points printed in §7.1.3.6.2, with G at 200 lux and 0.05.
+- `table-79`: The points of Table 79 for a manual switch (Grad_ecl = 1), with G at 700 lux and 0.3. The heading above the points on p. 501 refers to that table.
+
+In 2012: Page 501 prints the same points for dwellings, with a figure, and also refers to the general table.
+
+Status: No official answer known for 2020. The previous official text prints the chosen points.
+
+### Does I_ecl = 1 mean that lighting is allowed or that it is not?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `meaning-of-the-lighting-index` · Table 77, p. 475, against Table 31, p. 162
+
+- `one-is-allowed` **(chosen)**: 1 is an hour in which the lamps may be on, as Table 77 says.
+- `zero-is-allowed`: Table 31 describes 0 as unoccupied with lighting allowed, and 1 as occupied with lighting not allowed. The lamps are then on when nobody is there.
+
+In 2012: Table 31, p. 197, has the same two lines, and p. 482 agrees with Table 77. Eq. 860, p. 491, multiplies the power by I_ecl, so 0 means no lighting.
+
+Status: No official answer known for 2020. The previous official text has the chosen meaning in its equation.
+
+### Which type number do the windows of a dwelling have?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `type-of-window` · Pages 475, 482 and 484 against p. 220 and Table 76, pp. 471–472
+
+- `type-2` **(chosen)**: Type 2, the windows of rooms of ordinary volume. Their light is Flt1(2), Flt2(2) and Flt3(2), and Eq. 784 applies. Roof windows of a dwelling are among them (pp. 277 and 495), although p. 484 speaks of vertical ones.
+- `type-1`: Pages 220 and 471 give type 1 to the windows of ordinary rooms. Read with the formulas of p. 483, their light would count as that of roof windows spread evenly over a large hall. The input names keep their 2 here.
+
+In 2012: The light has no types there (Table 74, p. 482). It does not help.
+
+Status: No official answer known.
 
 ### Which temperature does p_top weight?
 
@@ -167,6 +234,72 @@ Status: No official answer known for 2020. The previous official text has the sa
 In 2012: Against us, Table 54, p. 353, also allows 0. Eqs. 475 and 477, pp. 358–359, then divide by zero as here.
 
 Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Does f_ce = 1 mean conditions c or conditions e?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `direction-of-the-interpolation` · Eqs. 292 and 293, p. 291, against Table 48, p. 290
+
+- `as-the-equations` **(chosen)**: The equations multiply the factor of conditions c by f_ce, so 1 means conditions c.
+- `as-the-table`: Table 48 describes 0 as conditions c and 1 as conditions e.
+
+In 2012: Page 336 has no f_ce. It gives the factor of conditions c to Cep, as the equations of 2020 do in Th-C.
+
+Status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
+
+### In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `what-selects-the-solar-factor` · Eq. 291, p. 291, against Table 48, p. 289
+
+- `adaptive-period` **(chosen)**: Only on days in the adaptive comfort period, as Eq. 291 prints.
+- `kind-of-calculation`: Table 48 has a parameter Type_calcul (0 for Cep, 1 for Tic) and calls the two factors those for Cep and for DH. Taking Tic for the summer comfort calculation, conditions e would hold throughout Th-D.
+
+In 2012: Page 336 selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text replaced these formulas by Eqs. 290 to 293 and kept the parameter in its table.
+
+Status: No official answer known for 2020. The previous official text prints the other option, in formulas that 2020 replaced.
+
+### Does the growing season include its first hour, 2161?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `ends-of-the-growing-season` · §5.17.3.3, p. 291, against Table 48, p. 289
+
+- `as-the-text` **(chosen)**: No. The condition above Eq. 293 is strict at both ends, so the season runs from 2162 to 6552.
+- `as-the-table`: Yes. Table 48 calls 2161 the hour from which the roof counts as covered, and 6553 the hour from which it no longer does. With hours counted from 1, this is every hour from 1 April to 30 September, which also fits the words of p. 291 on the day j.
+
+In 2012: Page 336 prints the strict condition twice, and Table 50, p. 334, the same words as Table 48.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction. The choice changes one hour in the year.
+
+### Do the factors for plants apply to every planted wall or to roofs only?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `planted-walls-or-roofs` · §5.17.3.3, p. 291, against Table 48, p. 289
+
+- `every-wall` **(chosen)**: The sentence above Eq. 293 speaks of any planted wall.
+- `roofs-only`: Table 48 describes both factors, and both ends of the season, for planted roofs. A wall counts as a roof here if its slope is below 60°, as in Eq. 287.
+
+In 2012: Page 336 speaks of planted walls, and Table 50, p. 334, of planted roofs, as in 2020.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Is Q_er positive when the wall loses heat to the sky?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `sign-of-the-sky-exchange` · Table 48, p. 289, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 297 a negative heat.
+- `as-the-table`: Table 48 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 297 would need a minus sign.
+
+In 2012: Eq. 11, p. 49, and Eq. 456, p. 338, print the same formulas, and Table 50, p. 334, the same description.
+
+Status: No official answer known for 2020. The previous official text prints the same formulas and the same description.
+
+### Do the areas cover every opaque wall of the group or only those that lose heat?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `walls-that-count-in-the-areas` · Eqs. 286 and 287, pp. 286–287, against Table 47, p. 285
+
+- `every-wall-given` **(chosen)**: Every wall given for the group, as the equations print.
+- `only-those-that-lose-heat`: Table 47 describes the areas as those of walls that lose heat. The sheets do not define the term, so this option cannot be calculated here.
+
+In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
+
+Status: No official answer known. The choice does not change any heat flow or conductance.
 
 ### Is the solar factor of a bridge in metres or per metre?
 
@@ -281,6 +414,40 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Page 183 prints the same condition, also without a consequence.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Does the power of 1 W/m² also hold in Th-C and Th-D?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
+
+- `in-every-calculation` **(chosen)**: 1 W/m² in Th-B, Th-C and Th-D.
+- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. The option needs an input that is not listed here.
+
+In 2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
+
+Status: No official answer known.
+
+### Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `values-missing-from-Th-B` · §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
+
+- `the-values-of-page-500` **(chosen)**: Yes. Page 500 completes the list for Th-B, and the two lists serve every calculation.
+- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The option needs an input per room that is not listed here.
+- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room. It needs the same input.
+
+In 2012: Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
+
+Status: No official answer known.
+
+### Are the lamps of 7.1 counted over the whole group, circulation areas included?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `rooms-of-a-dwelling` · §7.1.3.6.2, p. 500, against p. 60 and sheet 7.2, p. 502
+
+- `the-whole-group` **(chosen)**: The group counts as one room with the area A_gr. Several rooms with these values give the same results if their shares add up to 1, which the text does not state.
+- `without-the-circulation`: Page 60 divides collective housing into a dwelling room and a circulation room, and sheet 7.2 calculates the lighting of halls and stairs apart. If a group contains such areas, leave them out here. Their share is not an input, so the option cannot be calculated here.
+
+In 2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
+
+Status: No official answer known. Open for collective housing whose group contains circulation areas.
 
 ### What is the mass temperature before the first hour of the year?
 
@@ -431,6 +598,50 @@ In 2012: Eq. 475, p. 358, is the same formula, and says nothing of this case.
 
 Status: No official answer known for 2020. The previous official text has the same gap.
 
+### What happens with a declared transmittance of zero?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
+
+- `as-printed`: The formula for Rth divides by U_k and has no value, although Table 48 admits 0.
+- `zero` **(chosen)**: A wall that conducts nothing conducts nothing in any position. R_total_k is given as 0 there, and neither it nor Rth_k is used.
+
+In 2012: Page 337 divides by U_k in the same way, and Table 50, p. 334, admits 0.
+
+Status: Algebra. No interpretation needed when U_k > 0.
+
+### What if the declared transmittance leaves the wall itself a negative resistance?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `very-high-transmittance` · §5.17.3.4, p. 292, against Table 48, p. 289
+
+- `as-printed` **(chosen)**: Calculate with the negative Rth_k. It occurs above 5.88 W/(m²·K) for a vertical wall, 7.14 upward and 4.76 downward. The domain refuses only what gives a transmittance without a positive value.
+- `not-below-zero`: Take Rth_k as 0 at least. The wall then no longer keeps its declared transmittance in its own position.
+
+In 2012: Page 337 and Table 50, p. 334, print the same, also without a limit.
+
+Status: No official answer known.
+
+### Is the first hour of the year number 0 or number 1?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `number-of-the-hour` · §5.17.3.3, p. 291, and Table 48, p. 289, against pp. 28, 56 and 1325
+
+- `from-1` **(chosen)**: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps h of the year this way.
+- `from-0`: The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The text then compares the input h less 1 with the ends of the season.
+
+In 2012: Page 62 prints the same table of iterations from 0, and Table 50, p. 334, the same hours 2161 and 6553.
+
+Status: No official answer known. The choice moves both ends of the growing season by one hour. The formulas stay the same.
+
+### What is b_voute for a wall that leads outdoors?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `sky-without-a-buffer` · §5.17.3.2, p. 291
+
+- `as-printed`: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
+- `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
+
+In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
 ### What are the reduction coefficients of a bridge that leads outdoors?
 
 [Thermal bridges of a group](components/thermal-bridges.yaml), `sky-without-a-buffer` · §5.19.3.2, p. 301
@@ -487,6 +698,17 @@ Status: No official answer known for 2020. The previous official text has one na
 In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
 
 Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+
+### Which walls does the last case of Eq. 287 cover?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `what-otherwise-covers` · Eq. 287, p. 287
+
+- `above-120` **(chosen)**: Those that meet neither condition above it, so slopes above 120°.
+- `from-60`: The second "if" is not printed as "else if", so "otherwise" could negate that one only. Vertical walls would count twice.
+
+In 2012: Eq. 450, p. 332, prints the same conditions in the same order.
+
+Status: No official answer known.
 
 ### Does "*l" after a name multiply by the length?
 

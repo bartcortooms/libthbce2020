@@ -1,6 +1,6 @@
 id: group-exchanges
 title: Exchanges of a group with the outdoors and inside itself
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -38,8 +38,8 @@ inputs:
     meaning: daily inertia class. The text numbers them 0 to 5 in this order
   A_mq_surf_entered: { unit: '1', meaning: 'm² of heavy surface per m² of floor, for the class custom. Any other class ignores it: give 0' }
   C_mq_surf_entered: { unit: kJ/(m**2*K), meaning: 'daily heat capacity per m² of floor, for the class custom. Any other class ignores it: give 0' }
-  q_entering: { unit: kg/s, per: flow, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). See the readings which-flows and dry-or-moist-air' }
-  omega_a: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: the component that supplies the flows must choose' }
+  q_entering: { unit: kg/s, per: flow, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). Leave out a flow that leaves, such as a negative q_m_hall of zone-air-balance. See the readings which-flows and dry-or-moist-air' }
+  omega_a: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: the component that supplies the flows must choose. Can be slightly negative: see the reading negative-humidity' }
   theta_a: { unit: degC, per: flow, meaning: 'temperature at which this flow enters the group. See the reading air-from-a-buffer-space' }
   theta_e: { unit: degC, meaning: outdoor air temperature }
   H_Th_op: { unit: W/K, from: opaque-walls, meaning: 'conductance of the opaque walls (Eq. 283, p. 286). Eq. 340 prints it HTH,k. Can be negative: the reduction factor of a sunlit buffer space goes down to −15 (Eq. 126, p. 127)' }
@@ -89,10 +89,11 @@ equations:
     { unit: W/K, eq: '326', page: 314, is: h_is * A_mq,
       meaning: 'conductance between the mass and the surface point. The sentence above the equation says the air. Table 52 (p. 309) and Figure 65 (p. 306) say the surface point' }
 
+  omega_ma: { unit: '1', per: flow, basis: See the reading negative-humidity., is: omega_a, meaning: the humidity of this flow that the formulas use }
   q_ma: { unit: kg/s, per: flow, basis: See the reading dry-or-moist-air., is: q_entering, meaning: dry air in this flow }
   q_m_eq: { unit: kg/s, eq: '334', page: 315, is: 'sum_over(flow, q_ma)', meaning: all the air that enters the group }
-  omega_eq: { unit: '1', eq: '335', page: 315, is: 'sum_over(flow, q_ma * omega_a) / q_m_eq', meaning: average humidity of the entering air }
-  h_a: { unit: J/kg, per: flow, eq: '337', page: 315, is: (C_a + C_v * omega_a) * theta_a + H_fg * omega_a, meaning: enthalpy of this flow per kg of dry air }
+  omega_eq: { unit: '1', eq: '335', page: 315, is: 'sum_over(flow, q_ma * omega_ma) / q_m_eq', meaning: average humidity of the entering air }
+  h_a: { unit: J/kg, per: flow, eq: '337', page: 315, is: (C_a + C_v * omega_ma) * theta_a + H_fg * omega_ma, meaning: enthalpy of this flow per kg of dry air }
   h_eq: { unit: J/kg, eq: '336', page: 315, is: 'sum_over(flow, q_ma * h_a) / q_m_eq', meaning: average enthalpy of the entering air }
   H_gei: { unit: W/K, eq: '333', page: 315, is: q_m_eq * (C_a + C_v * omega_eq), meaning: 'heat carried by entering air, per kelvin' }
   theta_ei_eq:
@@ -240,9 +241,9 @@ readings:
       dry-air:
         says: Dry air. The flows are used as they are given.
       moist-air:
-        says: Moist air. Divide each flow by 1 + omega_a to get the dry air that Eqs. 333 and 337 need.
+        says: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
         sets:
-          q_ma: q_entering / (1 + omega_a)
+          q_ma: q_entering / (1 + omega_ma)
     chosen: dry-air
     because: >
       Sheet 5.21 does not say. §5.6.1 (p. 136) gives mass flows in dry air, and p. 163 gives the water per kg of dry air.
@@ -250,6 +251,27 @@ readings:
     in_2012: >
       Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
     status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
+  negative-humidity:
+    kind: gap
+    question: What if the humidity of outdoor air comes out below zero?
+    where: Eqs. 333 to 337, p. 315, with the altitude correction on pp. 31–32 and Table 1, p. 28
+    options:
+      as-it-comes:
+        says: Use the negative value. The formulas still have a result.
+      limit-to-zero:
+        says: Take 0 instead, because air cannot hold less than no water.
+        sets:
+          omega_ma: max(0, omega_a)
+    chosen: as-it-comes
+    because: >
+      Page 31 calculates (we0 − 0.0025 × altcorr) / 1000 and prints no lower limit. Table 1 (p. 28) lets we0 be 0, and altcorr is
+      100, 500 or 900 m (p. 32), so the result can go down to −0.00225 kg/kg. It is negative when we0 is
+      below 0.25, 1.25 or 2.25 g/kg. That is no real humidity, but a limit would be a rule of our own. The choice matters
+      little here: for one flow, H_gei changes by 0.41% at most and theta_ei_eq not at all.
+    in_2012: >
+      Page 41 prints the same formula without a limit. Page 39 gives the same bounds for we0, and pp. 41–42 the same
+      altitudes.
+    status: No official answer known for 2020. The previous official text has the same gap.
   no-entering-air:
     kind: gap
     question: What are the humidity and temperature of the entering air when none enters?
@@ -260,7 +282,7 @@ readings:
       dry-outdoor-air:
         says: Take dry air at the outdoor temperature. Eq. 338 then gives the outdoor temperature.
         sets:
-          omega_eq: 0 if q_m_eq == 0 else sum_over(flow, q_ma * omega_a) / q_m_eq
+          omega_eq: 0 if q_m_eq == 0 else sum_over(flow, q_ma * omega_ma) / q_m_eq
           h_eq: C_a * theta_e if q_m_eq == 0 else sum_over(flow, q_ma * h_a) / q_m_eq
     chosen: dry-outdoor-air
     because: >
@@ -377,7 +399,11 @@ domain:
   - { require: A_mq_surf > 0, because: the mass must touch the room. See the reading no-heavy-surface }
   - { require: C_mq_surf >= 0, because: a heat capacity is not negative }
   - { require: q_entering >= 0, per: flow, because: only air that enters counts. See the reading which-flows }
-  - { require: omega_a >= 0, per: flow, because: a mass of water is not negative }
+  - require: C_a + C_v * omega_ma > 0
+    per: flow
+    because: >
+      air that warms up takes heat, and Eq. 338 divides by the average of this. It holds above about −0.55 kg/kg, far below
+      what the weather data can give, and also keeps 1 + omega_ma positive. See the reading negative-humidity
   - { require: H_TH_kpt != H_gmqs, because: Eq. 339 divides by zero. See the reading walls-that-conduct-as-much-as-the-room-side }
   - { require: H_TH_kpt != 0 or phi_sh == 0, because: a limit of this component. See the reading heat-through-what-conducts-nothing }
   - { require: H_ges != 0 or phi_sl == 0, because: the same for windows }

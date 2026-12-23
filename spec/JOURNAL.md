@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Four trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Six trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -57,8 +57,10 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | group-exchanges | 5 | 4 | The deleted reading on dry or moist air. The reviewer had noted that the flows are in dry air, took it as settled by another sheet, and did not see that the component no longer said so |
 | opaque-walls | 5 | 5 | – |
 | artificial-lighting | 5 | 5 | – |
+| sun-and-sky-on-a-surface | 5 | 5 | – |
+| group-windows | 5 | 3 | The deleted reading on which area of a window counts, and a misprint of the page that the component had corrected without saying so. The reviewer's own list had both. They were not compared with the component one by one, so a review must now answer every item of its list |
 
-Of the seven readings deleted in these trials, six were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the eleven readings deleted in these trials, nine were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
