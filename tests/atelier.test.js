@@ -142,10 +142,11 @@ describe('The time chosen on the year', () => {
     try {
       expect(timeWords(at(223, 1))).toBe('Du 11 au 13 août')
       expect(timeWords(at(212, 1))).toBe('Du 31 juillet au 2 août')
+      vi.stubGlobal('document', { documentElement: {} })
       setLanguage('en')
       expect(timeWords(at(223, 1))).toBe('11 to 13 August')
       expect(timeWords(step(year, { period: 'winter' }))).toBe('Winter, October to April')
-    } finally { setLanguage('fr') }
+    } finally { vi.stubGlobal('document', { documentElement: {} }); setLanguage('fr'); vi.unstubAllGlobals() }
   })
 })
 
@@ -533,9 +534,10 @@ describe('Atelier pictures add up to the figure beside them', () => {
     expect(total(partsOf(run, 'dh').map(([size]) => size))).toBeCloseTo(values.dh, 6)
     expect(total(partsOf(run, 'cep').map(([size]) => size))).toBeCloseTo(values.cep, 1)
     const f = annual(run)
-    // The months of Cep are the year: what is bought, taken from the air, given to the rooms and made by the panels.
+    // The months of Cep are the year: what is bought, given to the rooms and made by the panels. What the air gives is a
+    // difference: with a pump that loses in one month and gains in another, only the balance of the two adds up.
     const parts = everyMonth.map(month => monthly(run, [month])), near = value => expect.closeTo(value / 1000, 0)
-    for (const read of [flows => flows.bought, flows => flows.air, flows => flows.given, flows => flows.used.water, flows => flows.pv?.produced ?? 0])
+    for (const read of [flows => flows.bought, flows => flows.air - flows.spent, flows => flows.given, flows => flows.used.water, flows => flows.pv?.produced ?? 0])
       expect(total(parts.map(read)) / 1000).toEqual(near(read(f)))
     expect(monthly(run, everyMonth).bought / 1000).toEqual(near(f.bought))
     expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
