@@ -4,8 +4,25 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, importRsee, loadClimate, measureShape, rseeResults, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
-import { declare, defaults, describedInputs, exampleStudy, massing, siteOfDeclaration } from '../examples/studio/model.ts'
+import {
+  compile,
+  importRsee,
+  loadClimate,
+  measureShape,
+  rseeResults,
+  simulate,
+  siteOf,
+  teachingClimate,
+  tryCompile
+} from '../dist/index.js'
+import {
+  declare,
+  defaults,
+  describedInputs,
+  exampleStudy,
+  massing,
+  siteOfDeclaration
+} from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
 import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
@@ -38,6 +55,8 @@ import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
+import { readPart } from '../examples/studio/flow.ts'
+import { meetingPoints } from '../examples/studio/house-symbol.ts'
 import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
@@ -49,7 +68,7 @@ import { dismiss, figuresFor, remember, want } from '../examples/studio/results.
 import { annual, flowsOf } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
-import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
+import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
 import { partsOf } from '../examples/studio/sum.ts'
 import {
@@ -1558,7 +1577,10 @@ describe('What a study says, in words', () => {
   it('never sounds like a certificate', () => {
     for (const figures of [file, { ...file, bbio: 90, dh: 1300, cep: 90, cepNr: 70 }, {}])
       for (const text of inBoth(() =>
-        [headlineOf(figures), ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])].join()
+        [
+          headlineOf(figures),
+          ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])
+        ].join()
       ))
         expect(text).not.toMatch(/admis|refus|conforme|valid|réussi|échou|complian|pass(es|ed)?\b|fail/i)
   })
@@ -1602,6 +1624,40 @@ describe('A house known by its surfaces', () => {
   })
   it('is not made of a house that has a plan', () => {
     expect(unfold(declare(defaults))).toBeUndefined()
+  })
+})
+
+describe('The symbol that stands for a study', () => {
+  it('gives each part the areas and the losses of the whole study', async () => {
+    const { declaration } = importRsee(syntheticRsee()),
+      { envelope } = declaration.building,
+      report = await simulate(prepare(declaration, teachingClimate(siteOf(declaration))), { heatBudget: true }),
+      run = { house: declaration, report },
+      flows = Object.fromEntries(tally(report.heatBudget, monthsIn('winter')).map(({ id, value }) => [id, value])),
+      own = { walls: envelope.walls, windows: envelope.windows, roof: envelope.roofs, floor: envelope.floors }
+    for (const [id, surfaces] of Object.entries(own)) {
+      const part = readPart(run, id, monthsIn('winter'))
+      expect(part.area, id).toBeCloseTo(surfaces.reduce((acc, { area }) => acc + area, 0))
+      expect(part.lost, id).toBeCloseTo(-flows[id])
+      expect(part.each * part.area, id).toBeCloseTo(-flows[id])
+    }
+    // Air and junctions have no area, and none is made up.
+    for (const id of ['air', 'bridges', 'sun', 'heating']) expect(readPart(run, id, monthsIn('winter'))).toBeUndefined()
+  })
+  it('keeps the flows apart, in the order of the parts, whatever their size', () => {
+    const room = { x: 0, y: 100, width: 200, height: 200 },
+      ids = ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']
+    for (const sizes of [
+      [2, 2, 2, 2, 2, 2],
+      [5, 60, 10, 8, 4, 3],
+      [3, 4, 5, 6, 40, 50]
+    ]) {
+      const list = ids.map((id, i) => ({ id, size: sizes[i] })),
+        at = meetingPoints(list, room)
+      for (let i = 1; i < at.length; i++)
+        expect(at[i] - at[i - 1]).toBeGreaterThan((sizes[i] + sizes[i - 1]) / 2 - 1e-6)
+      expect(at.at(-1) + sizes.at(-1) / 2).toBeLessThanOrEqual(305)
+    }
   })
 })
 

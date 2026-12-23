@@ -617,6 +617,26 @@ describe('A study that the visitor received', () => {
     await close()
   })
   for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: a symbol without a shape stands in its heat picture`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await open(page, whole)
+      expect(await page.locator('#image .house3d, #image .unfolded').count()).toBe(0)
+      expect(await page.locator('#image .diagram').innerText()).toMatch(/^Schéma/)
+      const winter = page.locator('.half.winter')
+      // Every flow has its part, and pointing at one lights the other in both seasons.
+      for (const part of ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']) {
+        const drawn = winter.locator(`.symbolPart[data-part="${part}"]`)
+        expect(await winter.locator(`.stream[data-part="${part}"]`).count(), part).toBe(1)
+        await drawn.focus()
+        expect(await page.locator(`.stream.on[data-part="${part}"]`).count(), part).toBeGreaterThan(0)
+        expect(await page.locator('.symbolPart.on').count(), part).toBe(2)
+        const words = await drawn.getAttribute('aria-label')
+        expect(words, part).toMatch(['air', 'bridges'].includes(part) ? /kWh$/ : /m², .* kWh perdus par m²$/)
+      }
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const size of [widths[0], widths[2]])
     it(`${size[0]} px: can be tried from the first screen without a file`, { timeout: 60000 }, async () => {
       const { page, errors, close } = await visit(size)
       await page.locator('[data-key="study"]:visible').click()

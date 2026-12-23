@@ -13,7 +13,7 @@ The import covers the envelope only. Installed equipment is not imported, so the
 | `RSET/Sortie_Projet` | The results of that engine, by building, zone and group | Bbio, DH, Cep and Cep,nr with their ceilings, needs by month and loss coefficients are read |
 | `RSEnv` | Life-cycle analysis | Not read |
 
-An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The imported house can therefore only be drawn as unfolded surfaces and not reshaped, and a compact `Shell` cannot represent it.
+An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
 
 Real study files usually hold several buildings and name people. They are private documents: keep them out of repositories and issue reports. The importer never copies a name, a description or an address. It numbers the elements in file order.
 
@@ -162,7 +162,7 @@ The page keeps two sources apart and names each of them:
 
 **Pourquoi deux Bbio ? · Why two Bbio figures?** gives the reasons for a difference: the weather year, what was read otherwise, and an independent calculation with [known differences](validation.md). Neither figure checks the other. With the Atelier's built-in weather the page says that they are not to be compared yet. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently. The report, **Ce qui a été lu dans l’étude · What was read from the study**, lists them with their direction, and unrecognised content first.
 
-The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. The table beside the picture gives areas and mean U-values next to those of the example house.
+The file holds surfaces and no plan. The house is therefore drawn unfolded: roof, four walls with their windows, and floor, with every area to scale. A wall goes to the nearest of four sides, which follow the direction of most walls. The proportions of a wall and the place of a window are not known. The table beside the picture gives areas and mean U-values next to those of the example house. In the heat picture a symbol stands for the house. It is the same for every study and shows no size, side, storey or number of windows.
 
 The example study is the pitched house of the library, written as an RSEE by the page itself. Its results are those of the Atelier, calculated when the page is built, so both figures come from one calculation and are nearly equal. The page says so. It is not a real study.
 

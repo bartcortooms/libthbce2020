@@ -223,7 +223,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .stream.act, .name.act { cursor: pointer; }
 .flow.lit .stream { opacity: .35; } .flow.lit .stream.on { opacity: 1; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
-.noPlan { fill: var(--raised); stroke: var(--edge); stroke-dasharray: 4 4; }
+.symbolPart { outline: none; } .symbolPart .outline { fill: var(--element-colour); stroke: rgb(23 32 43 / .75); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
+.legend .diagram { color: var(--soft); }
 .thread { stroke: var(--paper); stroke-width: 1; } .thread:hover { filter: brightness(.94); }
 .machine { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
 .machineName { font-weight: 600; }
