@@ -9,8 +9,7 @@ it('separates equations 289–292 from the comparison, including the adaptive pe
       factorSource: 'DECLARED', sfC: 0.012, sfE: 0.007 }
   }
   const published = { kind: 'PUBLISHED_METHOD' }
-  const diagnostic = { kind: 'OFFICIAL_ENGINE_COMPATIBILITY', divergence: 'OPAQUE_SOLAR_FACTOR',
-    evidenceEngineVersion: '2025.E1.0.0', scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY', wholeResultParity: false }
+  const diagnostic = { kind: 'OWN_HYPOTHESES', profile: 'hypotheses:opaque-sun', rules: [] }
   // 12 m² × 500 W/m² × 0.8. The 4,800 W incident flux uses distinct admitted factors.
   expect(calculateDhOpaqueSolarGainForBasis(surface, false, published)).toBeCloseTo(57.6)
   expect(calculateDhOpaqueSolarGainForBasis(surface, true, published)).toBeCloseTo(33.6)
@@ -24,7 +23,7 @@ it('preserves the diagnostic DH basis in both primary measures without requiring
   const input = exampleHouse('electric')
   const climate = teachingClimate(siteOf(input))
   const expanded = declaration(compile(input, climate))
-  expanded.installation.house.dh.comfortProfile = '2025.E1.0.0:opaque'
+  expanded.installation.house.dh.comfortProfile = 'hypotheses:opaque-sun'
   const model = compileDeclaration(expanded, climate)
   const trace = []
   const report = await simulate(model, { indicators: ['cep', 'cepNr'], hours: [4000], onProgress(item) {
@@ -38,8 +37,8 @@ it('preserves the diagnostic DH basis in both primary measures without requiring
   for (const key of ['cep', 'cepNr']) {
     expect(report[key].status).toBe('computed')
     const basis = report[key].detail.rawDh.calculationBasis
-    expect(basis.wholeResultParity).toBe(false)
-    expect(basis.divergence).toBe('OPAQUE_SOLAR_FACTOR')
-    expect(explain(report, key).notes.some(note => note.includes('winter factors'))).toBe(true)
+    expect(basis.kind).toBe('OWN_HYPOTHESES')
+    expect(basis.rules.map(rule => rule.id)).toEqual(['OPAQUE_WINTER_FACTOR'])
+    expect(explain(report, key).notes.some(note => note.includes('winter solar factor'))).toBe(true)
   }
 }, 90000)

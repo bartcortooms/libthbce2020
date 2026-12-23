@@ -5,59 +5,126 @@ import {
   type OpaqueSurfaceSolarGainInput,
 } from '../core/solar/opaque-surface-solar.js';
 
-/** A comparison has the same physical declarations and weather as the published run. */
-export type DhComparisonProfile = '2025.E1.0.0:opaque' | '2025.E1.0.0:solar' | '2025.E1.0.0';
-export type ComfortProfile = 'published' | DhComparisonProfile;
+/**
+ * The rules a comparison can use in place of the published ones. Each is our own hypothesis.
+ * None is in the published method, and none says how any other tool calculates.
+ */
+const hypotheses = {
+  OPAQUE_WINTER_FACTOR: {
+    id: 'OPAQUE_WINTER_FACTOR', status: 'OWN_HYPOTHESIS',
+    changes: 'Ordinary opaque surfaces keep the winter solar factor Sf-c all year.',
+    published: 'The summer factor Sf-e applies during the adaptive comfort period.',
+    source: 'Annexe III §5.17.3.3, equations 289–292',
+    appliesTo: 'Opaque surfaces in the sun'
+  },
+  BRIDGE_WINTER_FACTOR: {
+    id: 'BRIDGE_WINTER_FACTOR', status: 'OWN_HYPOTHESIS',
+    changes: 'Simplified linear bridges keep the winter solar factor Sf-c all year.',
+    published: 'The summer factor Sf-e applies during the adaptive comfort period.',
+    source: 'Annexe III §5.18.3, equations 302–303',
+    appliesTo: 'Thermal bridges declared without an orientation'
+  },
+  BRIDGE_HORIZONTAL_SUN: {
+    id: 'BRIDGE_HORIZONTAL_SUN', status: 'OWN_HYPOTHESIS',
+    changes: 'The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface.',
+    published: 'The length is shared equally between four vertical bridges facing the four cardinal directions.',
+    source: 'Annexe III §5.18.3, equation 298',
+    appliesTo: 'Thermal bridges declared without an orientation'
+  },
+  DOUBLE_FLOW_AIR_MASS: {
+    id: 'DOUBLE_FLOW_AIR_MASS', status: 'OWN_HYPOTHESIS',
+    changes: 'The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451).',
+    published: 'The pressure balance converts the volumes with densities that depend on humidity.',
+    source: 'Annexe III §5.6, equations 131–133 and 154–157',
+    appliesTo: 'Fixed double-flow ventilation'
+  },
+  EXTRACT_AIR_DENSITY: {
+    id: 'EXTRACT_AIR_DENSITY', status: 'OWN_HYPOTHESIS',
+    changes: 'The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C.',
+    published: 'The density of the extracted air also depends on its humidity.',
+    source: 'Annexe III §5.6, equations 131–133 and 154–157',
+    appliesTo: 'Fixed single-flow extraction'
+  },
+  TANK_ROOM_20C: {
+    id: 'TANK_ROOM_20C', status: 'OWN_HYPOTHESIS',
+    changes: 'The room around the tank is at 20 °C, at startup and for the heat the tank loses (equation 1771).',
+    published: 'The room is at 23 °C for equipment that heats water only. The library extends this convention to Th-D (AMB-062).',
+    source: 'Annexe III §8.17.3.5.8',
+    appliesTo: 'A separate heat-pump water heater on outdoor air'
+  }
+} as const;
 
-export function isDhComparisonProfile(value: unknown): value is DhComparisonProfile {
-  return value === '2025.E1.0.0:opaque' || value === '2025.E1.0.0:solar' || value === '2025.E1.0.0';
+/** One rule of ours, beside the published rule it replaces. */
+export interface ComfortHypothesis {
+  readonly id: keyof typeof hypotheses;
+  readonly status: 'OWN_HYPOTHESIS';
+  readonly changes: string;
+  readonly published: string;
+  /** Where the published rule is written. */
+  readonly source: string;
+  /** The rule changes nothing in a house without this. */
+  readonly appliesTo: string;
 }
 
-type ComparisonScope =
-  | { readonly profile: '2025.E1.0.0:opaque'; readonly scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY';
-      readonly divergence: 'OPAQUE_SOLAR_FACTOR' }
-  | { readonly profile: '2025.E1.0.0:solar'; readonly scope: 'OPAQUE_AND_SIMPLIFIED_BRIDGE_SOLAR' }
-  | { readonly profile: '2025.E1.0.0'; readonly scope: 'SOLAR_MECHANICAL_AIR_CET' };
+const opaque = [hypotheses.OPAQUE_WINTER_FACTOR];
+const solar = [...opaque, hypotheses.BRIDGE_WINTER_FACTOR, hypotheses.BRIDGE_HORIZONTAL_SUN];
+
+/** The words after the colon name what changes. Each profile adds to the one before it. */
+const rulesByProfile = {
+  'hypotheses:opaque-sun': opaque,
+  'hypotheses:opaque-sun+bridge-sun': solar,
+  'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room':
+    [...solar, hypotheses.DOUBLE_FLOW_AIR_MASS, hypotheses.EXTRACT_AIR_DENSITY, hypotheses.TANK_ROOM_20C]
+} as const satisfies Record<string, readonly ComfortHypothesis[]>;
+
+/** A comparison has the same physical declarations and weather as the published run. */
+export type DhComparisonProfile = keyof typeof rulesByProfile;
+export type ComfortProfile = 'published' | DhComparisonProfile;
+
+export const ALL_HYPOTHESES = 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room' satisfies DhComparisonProfile;
+
+export function isDhComparisonProfile(value: unknown): value is DhComparisonProfile {
+  return typeof value === 'string' && Object.hasOwn(rulesByProfile, value);
+}
+
+/** Names the accepted profiles, so that a study saved under an earlier name can be corrected. */
+export function unknownComfortProfile(value: unknown): string {
+  return `Unknown comfort profile ${JSON.stringify(value) ?? String(value)}. Choose one of: ` +
+    ['published', ...Object.keys(rulesByProfile)].join(', ') + '. In a saved declaration, omit the field for the published method.';
+}
 
 export type DhCalculationBasis =
   | { readonly kind: 'PUBLISHED_METHOD'; readonly profile: 'published' }
-  | (ComparisonScope & { readonly kind: 'OFFICIAL_ENGINE_COMPATIBILITY';
-      readonly evidenceEngineVersion: '2025.E1.0.0'; readonly wholeResultParity: false });
+  | { readonly kind: 'OWN_HYPOTHESES'; readonly profile: DhComparisonProfile;
+      readonly rules: readonly ComfortHypothesis[] };
 
-/** Shared preflight and runtime boundary for the two shortwave comparisons. */
+/** Shared preflight and runtime boundary for the shortwave hypotheses. */
 export function unsupportedComparisonSurface(building: Building): string | undefined {
   for (const surface of [...building.envelope.walls, ...building.envelope.roofs, ...building.envelope.floors]) {
     if (surface.declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
         ('opaqueSolar' in surface && surface.opaqueSolar?.exposure === 'EXTERIOR' && surface.opaqueSolar.factorSource === 'VEGETATED')) {
-      return `The opaque solar comparison has no evidence for VEGETATED opaque surface '${surface.id}'.`;
+      return `The opaque solar hypothesis does not cover VEGETATED opaque surface '${surface.id}'.`;
     }
   }
 }
 
 /**
- * Observations are limited to individual houses. A profile identifies a set
- * of hypotheses about an observed version, never a claim of certification.
- * The staged comparisons isolate the shortwave terms before changing any
- * ventilation or heat-pump water-heater calculation.
+ * Hypotheses are written for individual houses only. The first two profiles isolate the
+ * sun on opaque surfaces and bridges, before any change to ventilation or hot water.
  */
 export function resolveDhCalculationBasis(
   profile: DhComparisonProfile | undefined, building: Building, mode: CalculationMode
 ): DhCalculationBasis {
   if (profile === undefined) return { kind: 'PUBLISHED_METHOD', profile: 'published' };
-  if (!isDhComparisonProfile(profile)) throw new Error('Unrecognised Th-D comparison profile.');
+  if (!isDhComparisonProfile(profile)) throw new Error(unknownComfortProfile(profile));
   if (mode !== CalculationMode.TH_D || building.zones.length !== 1 ||
       building.zones[0].usage !== UsageType.SINGLE_FAMILY_HOUSE) {
     throw new Error('Th-D comparison requires an individual house with a single zone.');
   }
   const issue = unsupportedComparisonSurface(building);
   if (issue !== undefined) throw new Error(issue);
-  const evidence = { kind: 'OFFICIAL_ENGINE_COMPATIBILITY', evidenceEngineVersion: '2025.E1.0.0',
-    wholeResultParity: false } as const;
-  switch (profile) {
-    case '2025.E1.0.0:opaque': return { ...evidence, profile, scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY', divergence: 'OPAQUE_SOLAR_FACTOR' };
-    case '2025.E1.0.0:solar': return { ...evidence, profile, scope: 'OPAQUE_AND_SIMPLIFIED_BRIDGE_SOLAR' };
-    case '2025.E1.0.0': return { ...evidence, profile, scope: 'SOLAR_MECHANICAL_AIR_CET' };
-  }
+  // The reader of a report owns it, so it gets a copy of the rules.
+  return { kind: 'OWN_HYPOTHESES', profile, rules: structuredClone(rulesByProfile[profile]) };
 }
 
 /** Keep the published input validation, including required adaptive-period Sf-e. */
@@ -68,9 +135,9 @@ export function calculateDhOpaqueSolarGainForBasis(
   if (basis.kind === 'PUBLISHED_METHOD') return published;
   // Check again at evaluation: a caller may have changed a surface after construction.
   if (input.solar.factorSource === 'VEGETATED') {
-    throw new Error(`${input.context}: The opaque solar comparison has no VEGETATED evidence.`);
+    throw new Error(`${input.context}: The opaque solar hypothesis does not cover VEGETATED surfaces.`);
   }
-  // The comparison uses the c-factor, including COLOR_CLASS Formula259.
+  // Our hypothesis uses the c-factor, including COLOR_CLASS Formula259.
   // The opaque term changes independently of the bridge rule. Keep sky and U unchanged.
   return calculateOpaqueSurfaceSolarGain(input);
 }

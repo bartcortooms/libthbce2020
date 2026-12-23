@@ -42,6 +42,11 @@ export interface Recording {
   readonly ledger?: boolean
   /** Monthly and annual Th-B ledger totals, independent of the selected observation hours. */
   readonly heatBudget?: boolean
+  /**
+   * Also keep the heat budget by day: the day (0…364) that each of the 8760 UTC hours belongs to. The caller gives it
+   * because a civil day does not start at midnight UTC. Needs heatBudget.
+   */
+  readonly heatBudgetDays?: readonly number[]
   /** A synchronous observer, once per month of each year actually run. */
   readonly onProgress?: (progress: Progress) => void
 }
@@ -61,13 +66,22 @@ function hourFilter(hours: Recording['hours']) {
   return (hour: number) => indices.has(hour)
 }
 
-export function record({ hours, ledger, heatBudget, onProgress }: Recording, requested: readonly Indicator[]) {
+function checkDays(days: Recording['heatBudgetDays'], heatBudget: boolean | undefined) {
+  if (days === undefined) return
+  if (!heatBudget) throw new RangeError('heatBudgetDays needs heatBudget.')
+  if (!Array.isArray(days) || days.length !== 8760 || !days.every(day => Number.isInteger(day) && day >= 0 && day < 365)) {
+    throw new RangeError('heatBudgetDays must give a day between 0 and 364 for each of the 8760 hours.')
+  }
+}
+
+export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }: Recording, requested: readonly Indicator[]) {
   const wants = hourFilter(hours)
   const capture = hours !== undefined && hours.length > 0
   if (ledger !== undefined && typeof ledger !== 'boolean') throw new TypeError('ledger must be a boolean.')
   if (ledger && !capture) throw new RangeError('Select hours to include in the ledger.')
   if (heatBudget !== undefined && typeof heatBudget !== 'boolean') throw new TypeError('heatBudget must be a boolean.')
-  const budget = heatBudget ? budgetRecorder() : undefined
+  checkDays(heatBudgetDays, heatBudget)
+  const budget = heatBudget ? budgetRecorder(heatBudgetDays) : undefined
   if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
 
   const discomfort = Array.from({ length: 12 }, comfortMonth)

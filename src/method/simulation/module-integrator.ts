@@ -928,9 +928,9 @@ export class ModuleIntegrator {
     const bridgeRadiationByGroup = this.mode === CalculationMode.TH_D
       ? calculateDhThermalBridgeRadiationByGroup(
           ...bridgeArguments, dhClimate!.adaptiveComfortPeriod, this.recordBridgeAssumption,
-          this.dhCalculationBasis.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' &&
-          this.dhCalculationBasis.scope !== 'ORDINARY_OPAQUE_SOLAR_C_ONLY'
-            ? 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0' : undefined
+          this.dhCalculationBasis.kind === 'OWN_HYPOTHESES' &&
+          this.dhCalculationBasis.rules.some(rule => rule.id === 'BRIDGE_HORIZONTAL_SUN')
+            ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption);
 

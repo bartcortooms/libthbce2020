@@ -1,14 +1,12 @@
-// The whole year of the chosen figure, one cell per hour. It stays under every picture: it says when, shows where
-// the picture sits in the year, and a click goes there.
-import { h, fill, tooltip } from './dom.ts'
-import { L, n, signed, stamp, months, monthStart } from './i18n.ts'
-import { heat, cold, diverging, temperature, towards, blank, uncounted, css, palette } from './color.ts'
+// The whole year of the chosen figure, one cell per hour: what each hour is worth, and its colour. strip.ts puts it on
+// the page.
+import { L, n } from './i18n.ts'
+import { heat, cold, diverging, temperature, towards, blank, uncounted, css } from './color.ts'
 import { correctedFelt, tooHot, uses, series } from './curves.ts'
 import { useNames } from './energy.ts'
-import { around, legal, rowOf, monthOfDay } from './tools.ts'
+import { legal, rowOf, monthOfDay } from './tools.ts'
 import type { Colour, Rgb } from './color.ts'
-import type { Carrier, Curves, Figure, Period, Run, Series, SummerCurves, Use } from './types.ts'
-import type { Child } from './dom.ts'
+import type { Carrier, Curves, Figure, Run, Series, SummerCurves, Use } from './types.ts'
 
 // Small values stay visible beside large ones.
 const curve = (t: number) => Math.min(1, Math.max(0, t)) ** 0.6
@@ -20,7 +18,7 @@ export const gradient = (colour: (t: number) => Rgb) =>
   'linear-gradient(90deg,' + [0, 0.25, 0.5, 0.75, 1].map(t => css(colour(t))).join(',') + ')'
 
 /** An entry of the key: a colour or a gradient, and what it means. */
-type Key = [colour: string | null, label: string]
+export type Key = [colour: string | null, label: string]
 /** What the band can show for a run. */
 export interface Reading {
   read: (hour: number) => number
@@ -164,7 +162,7 @@ export const most = (...readings: (Reading | false | undefined)[]) => {
 }
 
 /** Paints one year in legal time, so that a row is the hour people live by. */
-function paint(canvas: HTMLCanvasElement, item: Reading, max: number, before: Reading | undefined) {
+export function paint(canvas: HTMLCanvasElement, item: Reading, max: number, before: Reading | undefined) {
   canvas.width = 365
   canvas.height = 24
   const context = canvas.getContext('2d')!,
@@ -190,169 +188,6 @@ export function byMonth(item: Reading) {
   const out = Array(12).fill(0) as number[]
   for (let i = 0; i < 8760; i++) out[monthOfDay(legal(i)[0])] += item.read(i) / (item.per ?? 1)
   return out
-}
-const legend = (entries: Key[]) =>
-  h(
-    'ul.keys',
-    entries.map(([colour, label]) =>
-      h(
-        'li',
-        colour ? h('i', { class: colour.startsWith('linear') ? 'long' : '', style: { background: colour } }) : null,
-        label
-      )
-    )
-  )
-const left = (day: number) => (100 * day) / 365 + '%'
-
-interface BandView {
-  fig: Figure
-  layer: string
-  run: Run
-  before: Run | undefined
-  delta: boolean
-  /** The days in the picture, from one to before another, and the hour chosen. */
-  span: readonly [number, number] | undefined
-  spot: number | undefined
-  onPick: (hour: number) => void
-  onMonth?: ((month: number) => void) | undefined
-  month?: Period | undefined
-  actions: Child
-  layers: Child
-  narrow: boolean
-}
-export function band(
-  root: HTMLElement,
-  { fig, layer, run, before, delta, span, spot, onPick, onMonth, month, actions, layers, narrow }: BandView
-) {
-  const item = reading(fig, layer, run),
-    was = before && reading(fig, layer, before),
-    max = most(item, was),
-    change = delta && was
-  const value = (i: number) => n(item.read(i), item.digits) + ' ' + item.unit,
-    words = (i: number) => (item.tip ? item.tip(i) : item.name + ' ' + value(i))
-  const canvas = h('canvas#year-band', {
-    role: 'slider',
-    tabindex: 0,
-    'aria-label': L(
-      'L’année heure par heure. Flèches gauche et droite : un jour, haut et bas : une heure.',
-      'The year hour by hour. Left and right arrows: one day, up and down: one hour.'
-    ),
-    'aria-valuemin': 0,
-    'aria-valuemax': 8759,
-    'aria-valuenow': spot ?? 0,
-    'aria-valuetext':
-      spot === undefined ? L('aucune heure choisie', 'no hour chosen') : stamp(spot) + ', ' + words(spot)
-  })
-  const gap = paint(canvas, item, max, change ? was : undefined)
-  const frame = h('i.frame', { hidden: !span }),
-    dot = h('i.spot', { hidden: spot === undefined }),
-    veil = h('i.veil', { hidden: true }),
-    head = h('i.sweep', { hidden: true })
-  if (span) {
-    frame.style.left = left(span[0])
-    frame.style.width = left(span[1] - span[0])
-  }
-  if (spot !== undefined) {
-    const [day, clock] = legal(spot)
-    dot.style.left = left(day + 0.5)
-    dot.style.top = (100 * (clock + 0.5)) / 24 + '%'
-  }
-  const at = (event: MouseEvent) => {
-    const box = canvas.getBoundingClientRect(),
-      into = (x: number, size: number, count: number) =>
-        Math.max(0, Math.min(count - 1, Math.floor((count * x) / size)))
-    return rowOf(into(event.clientX - box.left, box.width, 365), into(event.clientY - box.top, box.height, 24))
-  }
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return
-    const i = at(event)
-    tooltip(
-      event,
-      h(
-        'div',
-        h('b', stamp(i)),
-        h('div', words(i)),
-        was ? h('div.muted', L('avant ', 'before ') + n(was.read(i), item.digits) + ' ' + item.unit) : null,
-        h('div.muted', L('Cliquez pour voir ces jours', 'Click to see these days'))
-      )
-    )
-  })
-  canvas.addEventListener('pointerleave', event => tooltip(event))
-  canvas.addEventListener('click', event => onPick(at(event)))
-  canvas.addEventListener('keydown', event => {
-    const step = { ArrowLeft: -24, ArrowRight: 24, ArrowUp: -1, ArrowDown: 1 }[event.key as 'ArrowUp']
-    if (step) {
-      event.preventDefault()
-      onPick(around((spot ?? 4000) + step))
-    }
-  })
-  const totals = (item.total && byMonth(item)) as number[] | undefined,
-    then = totals && was && byMonth(was)
-  const key: Key[] = change
-    ? [
-        [palette.less, L('moins qu’avant', 'less than before')],
-        [palette.more, L('plus qu’avant', 'more than before')],
-        [null, L('jusqu’à ', 'up to ') + n(gap, item.digits) + ' ' + item.unit]
-      ]
-    : item.key(max)
-  fill(
-    root,
-    h(
-      'div.bandHead',
-      h('h2', item.name ?? L('Les 8 760 heures de l’année', 'The 8,760 hours of the year')),
-      legend(key),
-      h('div.bandActions', actions)
-    ),
-    h(
-      'div.strip',
-      h(
-        'div.bandBody',
-        h(
-          'div.clock',
-          [0, 6, 12, 18].map(clock => h('span', { style: { top: (100 * clock) / 24 + '%' } }, clock + L(' h', ':00')))
-        ),
-        h('div.canvas', canvas, veil, head, frame, dot)
-      ),
-      h(
-        'div.months',
-        months().map((name, m) => {
-          const total = totals?.[m],
-            d = then ? total! - then[m] : 0
-          const inside = [
-            h('b', narrow ? name[0].toUpperCase() : name),
-            !totals
-              ? null
-              : change
-                ? h('em', Math.abs(d) < 0.5 ? '·' : signed(d, 0))
-                : h('span', total! < 0.5 ? '·' : n(total, 0))
-          ]
-          const box = { style: { flex: (m === 11 ? 8760 : monthStart(m + 1)) - monthStart(m) } }
-          return onMonth
-            ? h(
-                'button',
-                {
-                  type: 'button',
-                  ...box,
-                  'aria-pressed': String(month === m),
-                  title: L('Voir ce mois sur la maison', 'See this month on the house'),
-                  onclick: () => onMonth(m)
-                },
-                inside
-              )
-            : h('div', box, inside)
-        }),
-        item.total ? h('small', item.total) : null
-      )
-    ),
-    layers,
-    h('p.bandNote', item.note ?? '')
-  )
-  return {
-    sweep(day: number | undefined) {
-      veil.hidden = head.hidden = day === undefined
-      if (day !== undefined) veil.style.left = head.style.left = left(day)
-    }
-  }
 }
 /** Everything else that can be laid over the same year: the uses that buy energy, then the series behind the figure. */
 export function layersOf(fig: Figure, run: Run): [key: string, name: string][] {

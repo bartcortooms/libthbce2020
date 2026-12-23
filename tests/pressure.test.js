@@ -33,7 +33,7 @@ describe('zone pressure balance and final flow records', () => {
       ...zone, solvePurpose: 'INSTALLED_C_D', hall: 'none', windSpeed: 0, airInlets: 'none',
       groups: [group('a', { kind: 'extraction-only', extractFlow: 3 })]
     }
-    const mass = { kind: '2025.E1.0.0', groupId: 'a', supplyKgPerS: 0, extractKgPerS: -0.002 }
+    const mass = { kind: 'OWN_HYPOTHESIS:VENT_AIR', groupId: 'a', supplyKgPerS: 0, extractKgPerS: -0.002 }
     // Six units of leakage at one pascal supply 6 m³/h, or 0.002 kg/s at 19 °C.
     const adjusted = solveZoneAirflow(input, mass)
     expect(adjusted.pibPa).toBeCloseTo(-1, 8)

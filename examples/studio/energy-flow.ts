@@ -25,7 +25,8 @@ interface EnergyView {
   W: number
   run: EnergyRun
   flows: Flows
-  others?: Flows[]
+  /** What the full thickness stands for, in Wh, when the picture shares its scale. */
+  full?: number
   before?: Flows | undefined
   narrow: boolean
 }
@@ -49,20 +50,22 @@ const sourceNames = (narrow: boolean) => ({
 const total = (item: Origin, goal: Part[0]) =>
   item.parts.reduce((acc, part) => acc + (part[0] === goal ? part[1] : 0), 0)
 
+/** What the panels make beyond the uses of Cep. */
+const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
+/** All that comes in, in Wh: the thickness of the picture. */
+export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
 /**
- * `flows` comes from annual() or hourly(). `others` share its scale, `before` is compared with it.
+ * `flows` comes from annual(), flowsOf() or hourly(). `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
  */
-export function energyPicture({ W, run, flows: f, others = [], before, narrow }: EnergyView) {
+export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
   const tight = !narrow && W < 960,
     H = Math.round(narrow ? 352 : within(326, W * 0.31, 440)),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
-  const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
-  const size = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
   const across = narrow ? W : H,
-    k = (narrow ? Math.min(240, W * 0.48) : H * 0.64) / Math.max(f.hourly ? 200 : 1, ...[f, ...others].map(size)),
+    k = (narrow ? Math.min(240, W * 0.48) : H * 0.64) / Math.max(f.hourly ? 200 : 1, full ?? sizeOf(f)),
     svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img', style: { 'max-width': W + 'px' } })
   const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
   // Between its two columns of words, the machine stands a little before the middle.

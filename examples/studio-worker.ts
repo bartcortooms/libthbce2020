@@ -9,7 +9,8 @@ import {
   teachingClimate
 } from '../dist/index.js'
 import { curvesOf } from './studio/curves.ts'
-import { figuresOf } from './studio/figures.ts'
+import { figuresOf, indicators } from './studio/figures.ts'
+import { legal } from './studio/tools.ts'
 import type {
   BioclimaticDeclaration,
   Climate,
@@ -21,6 +22,9 @@ import type {
   House
 } from '../dist/index.js'
 import type { Declared, HourRecord, Order, Series, WorkerInput } from './studio/types.ts'
+
+/** The page speaks of legal days, the library counts in UTC. */
+const legalDays = Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
 
 // The full devices and heat balances stay here and are served one UTC day at a time.
 let hours: HourlyResults | undefined
@@ -45,7 +49,7 @@ function observe(hour: number): HourRecord {
   }
 }
 
-// "What to change?" asks for dozens of runs under one weather: parse it once.
+// The list of settings asks for dozens of runs under one weather: parse it once.
 let lastKey: string | undefined, lastClimate: Climate
 async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather']['thBC'], thD?: ClimateCsv) {
   if (thBC === undefined && thD === undefined) return teachingClimate(location)
@@ -69,8 +73,9 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
       self.postMessage({
         type: 'probe',
-        token: data.token,
-        figures: figuresOf(await simulate(compile(data.house, climate), {}))
+        figures: figuresOf(
+          await simulate(compile(data.house, climate), data.fig ? { indicators: indicators[data.fig] } : {})
+        )
       })
       return
     }
@@ -81,6 +86,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     const { hours: rows, ...report } = await simulate(study, {
       hours: 'all',
       heatBudget: true,
+      heatBudgetDays: legalDays,
       onProgress(progress) {
         self.postMessage({ type: 'progress', run: data.run, ...progress })
       }
@@ -98,7 +104,6 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     self.postMessage({
       type: 'error',
       run: (data as { run?: number }).run,
-      token: (data as { token?: number }).token,
       message: error instanceof Error ? error.message : String(error)
     })
   }

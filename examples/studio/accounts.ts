@@ -1,8 +1,9 @@
 // The arithmetic behind each picture, without a word or a colour: the rows that add up to a figure, for the year,
 // some of its months, three days or one hour. The tables under the picture only write these rows down.
+import { monthsIn } from './budget.ts'
 import { computed } from './figures.ts'
 import { byUse, uses } from './curves.ts'
-import { legal, monthOfDay, sum } from './tools.ts'
+import { isRange, legal, monthOfDay, rowsIn, sum, sumOfMonths } from './tools.ts'
 import type {
   AnnualReport,
   Computed,
@@ -13,6 +14,8 @@ import type {
   Judged,
   NeedCurves,
   NeedRun,
+  Period,
+  Series,
   Use
 } from './types.ts'
 
@@ -22,10 +25,16 @@ export interface Span {
   to: number
   months?: undefined
 }
-/** Some legal months, from 0. */
+/** Some legal months, from 0, all of them whole. */
 export interface Months {
   months: number[]
 }
+/** What the calculation adds up for a part of the year: nothing to choose for the whole of it. */
+export const spanOf = (period: Period): Span | Months | undefined =>
+  period === 'year' ? undefined : isRange(period) ? rowsIn(period) : { months: monthsIn(period) }
+/** At most the days whose hours are drawn: small amounts, given with more decimals. */
+export const isShort = (span: Span | Months | undefined) =>
+  Boolean(span && !span.months && span.to - span.from <= 7 * 24 + 1)
 const add = <Row>(rows: readonly Row[], read: (row: Row) => number | undefined) =>
   rows.reduce((total, row) => total + (read(row) ?? 0), 0)
 
@@ -66,17 +75,20 @@ export interface Purchase {
  * What is bought, by use and by energy, and what it weighs in Cep and Cep,nr (Annexe II §5.2.2, Eqs. 127–128). The
  * allowance for summer discomfort is kept apart: the method adds it to electricity, but nothing is bought for it.
  */
-export function cepAccount(run: EnergyRun, span?: Span) {
+export function cepAccount(run: EnergyRun, span?: Span | Months) {
   const { cep, cepNr } = run.report as EnergyRun['report'] & { cepNr?: Computed<'cepNr'> },
     { detail } = cep,
     area = detail.referenceSurface.value,
     { energy } = run.curves,
     rows: Purchase[] = []
+  /** kWh of a curve in the span. */
+  const within = (series: Series | undefined) =>
+    (span!.months ? sumOfMonths(series, span!.months) : sum(series, span!.from, span!.to)) / 1000
   const nrFactor = (carrier: Fuel) => cepNr?.detail?.byCarrier[carrier]?.factor
   for (const use of uses)
     for (const [carrier, { factor }] of Object.entries(detail.byCarrier) as [Fuel, { factor: number }][]) {
       const kwh = span
-        ? sum(energy[(curveOf[carrier] + '.' + use) as `${Carrier}.${Use}`], span.from, span.to) / 1000
+        ? within(energy[(curveOf[carrier] + '.' + use) as `${Carrier}.${Use}`])
         : byUse(detail.physicalFinal.byCarrier[carrier]?.importedByPost, use) * area
       if (kwh > 1e-6)
         rows.push({
@@ -114,7 +126,7 @@ export function cepAccount(run: EnergyRun, span?: Span) {
     apart: rows.some(row => Math.abs(row.points - row.nr) > 1e-9),
     sun:
       span && energy.produced
-        ? uses.reduce((total, use) => total + sum(energy[('sun.' + use) as `sun.${Use}`], span.from, span.to), 0) / 1000
+        ? uses.reduce((total, use) => total + within(energy[('sun.' + use) as `sun.${Use}`]), 0)
         : 0
   }
 }
@@ -126,14 +138,16 @@ interface HotHours {
   degreeHours: number
   worst?: number
 }
-/** The hours too hot and their degrees, by legal month or by legal day. */
-export function dhAccount(run: HeatRun, days?: number[]) {
+/** The hours too hot and their degrees, by legal month or by legal day, in the whole year or only in some days. */
+export function dhAccount(run: HeatRun, days?: number[], byMonth = !days) {
   const { excess } = run.curves.summer,
-    rows = new Map<number, HotHours>((days ?? []).map(day => [day, { id: day, hours: 0, degreeHours: 0 }]))
+    only = days && new Set(days),
+    rows = new Map<number, HotHours>((byMonth ? [] : days!).map(day => [day, { id: day, hours: 0, degreeHours: 0 }]))
   for (let hour = 0; hour < 8760; hour++) {
+    if (!(excess[hour] > 0)) continue
     const day = legal(hour)[0],
-      id = days ? day : monthOfDay(day)
-    if (!(excess[hour] > 0) || (days && !rows.has(id))) continue
+      id = byMonth ? monthOfDay(day) : day
+    if (only && !only.has(day)) continue
     const row = rows.get(id) ?? { id, hours: 0, degreeHours: 0 }
     row.hours++
     row.degreeHours += excess[hour]

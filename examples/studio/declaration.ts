@@ -3,7 +3,7 @@
 import { h, download } from './dom.ts'
 import { L } from './i18n.ts'
 import { state, change, go, onScreen } from './store.ts'
-import { declare } from './model.ts'
+import { declare, defaults } from './model.ts'
 import { fileNameOf } from './houses.ts'
 import { plain } from './messages.ts'
 import { openText } from './open.ts'
@@ -105,7 +105,18 @@ export function pasteSheet(): Opened {
       fault,
       h(
         'div.sheetActions',
-        h('button.primary', { type: 'button', onclick: use }, L('Ouvrir cette maison', 'Open this house'))
+        h('button.primary', { type: 'button', onclick: use }, L('Ouvrir cette maison', 'Open this house')),
+        h(
+          'button.link',
+          {
+            type: 'button',
+            onclick: () => {
+              area.value = JSON.stringify(declare(defaults), null, 2)
+              area.focus()
+            }
+          },
+          L('Partir de la maison d’exemple', 'Start from the example house')
+        )
       )
     ]
   }

@@ -18,13 +18,13 @@ hypotheses:
     statement: Visitors find the settings and connect a change with the figure and the picture it moves.
     evidence: Few steps before the first change; the answer gives the direction of the change.
   - id: ranking-found
-    statement: "“Ce qui compte le plus” is found and read correctly."
+    statement: The order of the settings is understood as how far each can still lower the figure on screen.
     evidence: The answer names heating equipment for energy.
   - id: calculation-found
     statement: "“Le calcul derrière l’image” lets a visitor follow a figure from what is bought to the result."
     evidence: The answer names the use that counts most and the factor of electricity.
   - id: question-found
-    statement: "“Et si… ?” is found without help, and its answer is understood as one about the house on screen."
+    statement: A choice is tried without help, and its answer is understood as one about the house on screen.
     evidence: The answer gives the direction of Bbio and names both heating and cooling, or winter and summer.
   - id: sending-found
     statement: Visitors find how to pass their changed house on, and know what the other person will get.
@@ -75,7 +75,7 @@ tasks:
     max_duration_s: 300
     hypotheses: [ranking-found]
     success:
-      dom: { selector: "#image .rank" }
+      dom: { selector: "#tab-cep[aria-selected='true']" }
     answer: { required: true, matches: "chauff|pompe|[ée]quipement|eau chaude" }
   - id: follow-a-figure
     title: Follow the energy figure to its source

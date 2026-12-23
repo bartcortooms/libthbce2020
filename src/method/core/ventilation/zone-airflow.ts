@@ -49,12 +49,12 @@ export interface ZoneAirflowGroup {
 }
 
 /**
- * Explicit Th-D comparison only. The caller supplies signed group masses
+ * Our own hypothesis, for a Th-D comparison only. The caller supplies signed group masses
  * in kg/s, excluding any duct leakage outside the heated volume.
  * The ordinary §5.6 pressure calculation retains Eqs154/156/157.
  */
 export type DhComparisonMassFlows = {
-  readonly kind: '2025.E1.0.0';
+  readonly kind: 'OWN_HYPOTHESIS:VENT_AIR';
   readonly groupId: string;
   readonly supplyKgPerS: number;
   readonly extractKgPerS: number;
@@ -767,9 +767,9 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
     : input.hallGroupId !== undefined) {
     throw new Error('Real-Hall airflow requires exactly one owned Hall group among the complete zone groups; other topologies have no Hall group owner.');
   }
-  if (comparison !== undefined && (comparison?.kind !== '2025.E1.0.0' ||
+  if (comparison !== undefined && (comparison?.kind !== 'OWN_HYPOTHESIS:VENT_AIR' ||
       input.solvePurpose !== 'INSTALLED_C_D' || input.groups.length !== 1 || input.hall === 'real')) {
-    throw new Error('Th-D airflow comparison requires 2025.E1.0.0 and one installed group without a real Hall.');
+    throw new Error('Th-D airflow comparison requires OWN_HYPOTHESIS:VENT_AIR and one installed group without a real Hall.');
   }
   let resolvedAirInlets = input.airInlets;
   if (resolvedAirInlets !== 'none' && resolvedAirInlets?.kind === 'group-pressure-regulating-exterior') {

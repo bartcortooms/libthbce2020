@@ -79,7 +79,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import type { DhComparisonProfile } from './dh-comparison.js';
+import { ALL_HYPOTHESES, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -92,7 +92,7 @@ interface ResidentialDhBaseInput {
   readonly building: Building;
   /** Required when actual zone.isCooled=true; forbidden when it is false. */
   readonly installedCooling?: DhInstalledCoolingService;
-  /** Opt-in Th-D sensitivity. Omission preserves the published method. */
+  /** Opt-in Th-D comparison using our own hypotheses. Omission preserves the published method. */
   readonly comfortProfile?: DhComparisonProfile;
   /** Caller must select the Th-D file at loading; a Th-BC series is not interchangeable. */
   readonly weather: { readonly scenario: 'Th-D'; readonly data: AnnualWeatherData;
@@ -760,7 +760,7 @@ interface VentilationHourContext {
 }
 interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R> {
   readonly calculate: (context: VentilationHourContext, previous: S) => V;
-  /** 🔧 Comparison only. Published §5.6 Eqs. 154, 156–157 use moist air for the mechanical masses. */
+  /** 🔧 Our own hypothesis, for a comparison only. Published §5.6 Eqs. 154, 156–157 use moist air for the mechanical masses. */
   readonly comparisonMassFlows: (kind: DhComparisonMassFlows['kind'], ventilation: V,
     previousAir: HumidityAwareAirState<'internal'>) => DhComparisonMassFlows;
   readonly supplyInlets: (ventilation: V, massFlowKgPerS: number) => readonly {
@@ -772,7 +772,7 @@ function doubleFlowDriver(system: DhDoubleFlowSystem): DhVentilationDriver<DhSta
   return {
     calculate: (context, previous) => calculateDhDoubleFlowHour(system, { ...context,
       previousSupply: { endHour: context.hour - 1, densityConvention: 'annex-iii-6.3-dry-20c', density: previous.previousSupplyDensity } }),
-    // Compare the signed §6.3 group masses (Eqs. 429, 451), excluding leaks outside the heated volume.
+    // Hypothesis DOUBLE_FLOW_AIR_MASS: the signed §6.3 group masses (Eqs. 429, 451), excluding leaks outside the heated volume.
     comparisonMassFlows: (kind, { groupId, systemMassFlows }) => ({
       kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
       extractKgPerS: systemMassFlows.extractGroupMassKgPerS,
@@ -786,7 +786,7 @@ function extractionDriver(system: DhResidentialExtractionSystem): DhVentilationD
   return {
     calculate: context => calculateDhSingleFlowExtractionHour(system, {
       hour: context.hour, groupId: context.groupId, previousGroup: context.previousGroup }),
-    // Compare only the dry 19 °C temperature factor of Eq. 132 for fixed group extraction.
+    // Hypothesis EXTRACT_AIR_DENSITY: only the dry 19 °C temperature factor of Eq. 132 for fixed group extraction.
     comparisonMassFlows: (kind, { groupId, pressureMechanical }, previousAir) => ({
       kind, groupId, supplyKgPerS: 0,
       extractKgPerS: -indoorDensityDryApproximation(previousAir.temperature) * pressureMechanical.extractFlow / 3600,
@@ -916,14 +916,14 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   }
   const actualZone = actualBuilding.zones[0];
   const group = actualZone.groups[0];
-  // Only the full comparison varies mechanical masses and CET tank ambient.
-  const fullComparison = comfortProfile === '2025.E1.0.0' ? comfortProfile : undefined;
-  if (fullComparison !== undefined) {
+  // Only the profile with every hypothesis varies mechanical masses and CET tank ambient.
+  const allHypotheses = comfortProfile === ALL_HYPOTHESES;
+  if (allHypotheses) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
-      throw new Error('The full 2025.E1.0.0 comfortProfile requires an individual house. Collective housing is unsupported.');
+      throw new Error('The comfortProfile with every hypothesis requires an individual house. Collective housing is unsupported.');
     }
     if (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-      throw new Error('The full 2025.E1.0.0 comfortProfile requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
+      throw new Error('The comfortProfile with every hypothesis requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
     }
   }
   // REQ-055/078: separate DAY/NIGHT rooms require an uncooled house with Joule heating and instantaneous Joule ECS.
@@ -1164,7 +1164,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     if (ecs !== undefined) requireHeatingOnlyRadiatorBackup(heatingBackup, machine, ecs, 'heatingBackup');
   }
   const cetAssembly = cetTank ? prepareThermodynamicWaterHeaterHour(
-    input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage }, fullComparison
+    input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
+    allHypotheses ? 'OWN_HYPOTHESIS:TANK_ROOM_20C' : undefined
   ) : undefined;
   if (manualLogPrepared !== undefined && directTank) {
     if (!sameHeatingOnlyEmitterDeclaration(input.directJouleTank.emitter, manualLogInput!.ecsEmitter) ||
@@ -1379,8 +1380,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
       heatingAuthorized: forcing.heatingAuthorized }, previous);
     // Keep the actual volumes, thermal state and water history in every pressure solve,
     // including the stationary first-hour trials.
-    const comparisonMassFlows = fullComparison === undefined ? undefined
-      : ventilationDriver.comparisonMassFlows(fullComparison, ventilation, previousAir);
+    const comparisonMassFlows = allHypotheses
+      ? ventilationDriver.comparisonMassFlows('OWN_HYPOTHESIS:VENT_AIR', ventilation, previousAir) : undefined;
     const pressure = solveZoneAirflow({ solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
       siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
       windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * forcing.climate.windSpeed),

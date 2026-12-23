@@ -1,0 +1,289 @@
+// Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
+// these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
+import { L, n } from './i18n.ts'
+import { annual } from './energy.ts'
+import { digits, figuresOf, mains, names, visible } from './figures.ts'
+import { equipmentKeys } from './equipment.ts'
+import { hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
+import { legal, monthOfDay } from './tools.ts'
+import type { EquipmentKey } from './equipment.ts'
+import type { FullRun, Look } from './lessons.ts'
+import type { Path } from './budget.ts'
+import type { Carrier, EnergyRun, Figure, HeatRun, NeedRun, Run, Series, Setting } from './types.ts'
+
+const instead = (b: number, a: number, unit: string, d = 0) =>
+  L(`**${n(b, d)} ${unit}** au lieu de ${n(a, d)}`, `**${n(b, d)} ${unit}** instead of ${n(a, d)}`)
+/** Worth a sentence: more than four thousandths of the quantity. */
+const moved = (a: number, b: number) => Math.abs(b - a) > 0.004 * Math.max(Math.abs(a), Math.abs(b), 1)
+const sunny: Setting[] = ['bay', 'width', 'turn', 'shutters', 'size', 'example']
+const elsewhere = (key: Setting) =>
+  key === 'zone' || key === 'future'
+    ? [L('C’est la même maison sous une autre météo.', 'It is the same house under other weather.')]
+    : []
+
+/** What the need for heat and for cold became. */
+function needWords(a: NeedRun, b: NeedRun) {
+  const way = (delta: number) => (Math.abs(delta) < 0.05 ? 0 : Math.sign(delta)),
+    heat = way(needs(b).heatingNeeds - needs(a).heatingNeeds),
+    cold = way(needs(b).coolingNeeds - needs(a).coolingNeeds)
+  if (heat && heat === cold)
+    return heat > 0
+      ? L('Il faut chauffer et rafraîchir davantage.', 'More heating and more cooling are needed.')
+      : L('Il faut moins chauffer et moins rafraîchir.', 'Less heating and less cooling are needed.')
+  if (heat && cold)
+    return heat < 0
+      ? L(
+          'Il faut moins chauffer l’hiver, mais rafraîchir davantage l’été.',
+          'Less heating is needed in winter, but more cooling in summer.'
+        )
+      : L(
+          'Il faut chauffer davantage l’hiver, mais moins rafraîchir l’été.',
+          'More heating is needed in winter, but less cooling in summer.'
+        )
+  if (heat)
+    return heat > 0
+      ? L('Il faut chauffer davantage.', 'More heating is needed.')
+      : L('Il faut moins chauffer.', 'Less heating is needed.')
+  if (cold)
+    return cold > 0
+      ? L('Il faut rafraîchir davantage.', 'More cooling is needed.')
+      : L('Il faut moins rafraîchir.', 'Less cooling is needed.')
+  return ''
+}
+function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
+  const out = elsewhere(key),
+    skins: Partial<Record<Setting, [Path, string]>> = {
+      wall: ['walls', L('les murs laissent partir', 'the walls let out')],
+      roof: ['roof', L('le toit laisse partir', 'the roof lets out')],
+      glass: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
+      shutters: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
+      q4: ['air', L('l’air emporte', 'the air takes away')]
+    }
+  const [path, words] = skins[key] ?? []
+  if (path && moved(through(a, path), through(b, path)))
+    out.push(L('En hiver, ', 'In winter ') + words + ' ' + instead(through(b, path), through(a, path), 'kWh') + '.')
+  if (['size', 'example', 'width'].includes(key)) {
+    const skin = (run: NeedRun) => through(run, 'walls', 'roof', 'floor', 'windows', 'bridges') / areaOf(run)
+    if (moved(skin(a), skin(b)))
+      out.push(
+        L('Chaque m² habitable perd ', 'Each m² of living area loses ') +
+          instead(skin(b), skin(a), 'kWh') +
+          L(
+            ' l’hiver par les murs, le toit, le sol et les fenêtres.',
+            ' in winter through walls, roof, floor and windows.'
+          )
+      )
+  } else if (sunny.includes(key) && moved(through(a, 'sun'), through(b, 'sun')))
+    out.push(
+      L('En hiver, le soleil apporte ', 'In winter the sun brings ') +
+        instead(through(b, 'sun'), through(a, 'sun'), 'kWh') +
+        L(' par les fenêtres.', ' through the windows.')
+    )
+  if (key === 'inertia')
+    out.push(
+      b.inputs.inertia < a.inputs.inertia
+        ? L(
+            'Une construction légère garde moins la chaleur d’une heure à l’autre.',
+            'A light construction keeps less heat from one hour to the next.'
+          )
+        : L(
+            'Une construction lourde garde la chaleur du soleil pour les heures froides, et la fraîcheur pour les heures chaudes.',
+            'A heavy construction keeps the heat of the sun for the cold hours, and the cool for the hot ones.'
+          )
+    )
+  return [...out, needWords(a, b)]
+}
+/** The useful area a run was made for. Only the rectangle has more than one. */
+const areaOf = ({ inputs }: Run) => (['rectangle', 'shell'].includes(inputs.example) ? inputs.size : 76)
+
+const inSummer = (hour: number) => {
+  const month = monthOfDay(legal(hour)[0])
+  return month >= 5 && month <= 8
+}
+const atNight = (hour: number) => {
+  const clock = legal(hour)[1]
+  return clock >= 22 || clock < 7
+}
+function ofSummer(key: Setting, a: HeatRun, b: HeatRun) {
+  const A = a.curves.summer,
+    B = b.curves.summer,
+    out = elsewhere(key)
+  const total = (series: Series, keep: (hour: number) => boolean) =>
+    series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
+  if (sunny.includes(key) || key === 'glass') {
+    const [x, y] = [A, B].map(({ sun }) => total(sun, inSummer) / 1000)
+    if (moved(x, y))
+      out.push(
+        L('De juin à septembre, le soleil apporte ', 'From June to September the sun brings ') +
+          instead(y, x, 'kWh') +
+          L(' par les vitres.', ' through the glass.')
+      )
+  }
+  if (key === 'open') {
+    const night = (hour: number) => inSummer(hour) && atNight(hour),
+      hours = A.flow.reduce((count, _, hour) => count + (night(hour) ? 1 : 0), 0),
+      [x, y] = [A, B].map(({ flow }) => total(flow, night) / hours)
+    if (moved(x, y))
+      out.push(
+        L('Les nuits d’été, les fenêtres laissent passer ', 'On summer nights the windows let through ') +
+          instead(y, x, L('m³ d’air par heure', 'm³ of air an hour')) +
+          '.'
+      )
+  }
+  const [x, y] = [peak(A.felt), peak(B.felt)],
+    [p, q] = [hoursTooHot(a), hoursTooHot(b)]
+  if (n(x, 1) !== n(y, 1))
+    out.push(L('Au plus chaud, on ressent ', 'At the hottest it feels like ') + instead(y, x, '°C', 1) + '.')
+  if (Math.abs(p - q) > 0.02 * Math.max(p, q))
+    out.push(
+      L('La maison est trop chaude pendant ', 'The house is too hot for ') + instead(q, p, L('heures', 'hours')) + '.'
+    )
+  return out.length
+    ? out
+    : [
+        L(
+          'L’heure la plus chaude et le nombre d’heures trop chaudes ne changent presque pas.',
+          'The hottest hour and the number of hours too hot hardly change.'
+        )
+      ]
+}
+
+type Bought = Exclude<Carrier, 'sun'>
+const carrierWords = (): Record<Bought, string> => ({
+  grid: L('d’électricité', 'of electricity'),
+  gas: L('de gaz', 'of gas'),
+  wood: L('de bois', 'of wood')
+})
+function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
+  const A = annual(a),
+    B = annual(b),
+    out = elsewhere(key),
+    words = carrierWords(),
+    buys = ({ sources }: typeof A) => (Object.keys(words) as Bought[]).filter(id => sources[id] >= 500),
+    total = (flows: typeof A) => buys(flows).reduce((sum, id) => sum + flows.sources[id], 0) / 1000
+  const list = (flows: typeof A, strong: boolean) =>
+    buys(flows)
+      .map(
+        id =>
+          (strong ? `**${n(flows.sources[id] / 1000, 0)} kWh**` : n(flows.sources[id] / 1000, 0) + ' kWh') +
+          ' ' +
+          words[id]
+      )
+      .join(L(' et ', ' and '))
+  if (A.pv && !B.pv)
+    out.push(
+      L(
+        `Sans panneaux, les ${n(A.pv.counted! / 1000, 0)} kWh qu’ils donnaient aux usages comptés ici doivent être achetés.`,
+        `Without panels, the ${n(A.pv.counted! / 1000, 0)} kWh they gave to the uses counted here have to be bought.`
+      )
+    )
+  if (buys(A).join() !== buys(B).join()) {
+    out.push(
+      L(
+        `La maison achète ${list(B, true)} par an, au lieu de ${list(A, false)}.`,
+        `The house buys ${list(B, true)} a year, instead of ${list(A, false)}.`
+      )
+    )
+    const factors = new Map(
+      [a, b].flatMap(run =>
+        (Object.entries(run.report.cep.detail.byCarrier) as [string, { factor: number }][]).map(
+          ([name, { factor }]) => [/gas/i.test(name) ? 'gas' : /wood/i.test(name) ? 'wood' : 'grid', factor]
+        )
+      )
+    ) as Map<Bought, number>
+    const used = [...new Set([...buys(A), ...buys(B)])]
+    out.push(
+      L('Dans le Cep, un kWh ', 'In Cep a kWh ') +
+        used.map(id => words[id] + L(' compte ', ' counts ') + n(factors.get(id), 1)).join(L(', un kWh ', ', a kWh ')) +
+        '.'
+    )
+  } else if (moved(total(A), total(B)))
+    out.push(L('La maison achète ', 'The house buys ') + instead(total(B), total(A), 'kWh') + L(' par an.', ' a year.'))
+  if (['heat', 'water'].includes(key) && Math.abs(A.air - B.air) > 100_000)
+    out.push(
+      B.air < 500
+        ? L(
+            'Plus rien n’est pris à l’air : toute la chaleur est achetée.',
+            'Nothing is taken from the air any more: all the heat is bought.'
+          )
+        : L('Elle prend ', 'It takes ') +
+            instead(B.air / 1000, A.air / 1000, 'kWh') +
+            L(' à l’air du dehors, que le Cep ne compte pas.', ' from the outside air, which Cep does not count.')
+    )
+  const allowance = (run: EnergyRun) => run.report.cep.detail.coolingForfait?.finalKwhPerM2 ?? 0,
+    [p, q] = [allowance(a), allowance(b)]
+  if (key === 'cooling' && b.inputs.cooling && p > 0.05 && q < 0.05)
+    out.push(
+      L(
+        'Le climatiseur compte pour ce qu’il consomme, à la place du forfait d’été.',
+        'The air conditioner counts for what it uses, in place of the summer allowance.'
+      )
+    )
+  else if (Math.abs(p - q) > 0.05)
+    out.push(
+      q < p
+        ? L('Le forfait d’été ajouté au Cep diminue.', 'The summer allowance added to Cep falls.')
+        : L('Le forfait d’été ajouté au Cep augmente.', 'The summer allowance added to Cep rises.')
+    )
+  return out
+}
+
+/** Why a figure stays although something changed: what it does not look at. */
+function unmoved(key: Setting, fig: Figure) {
+  if (!equipmentKeys.includes(key as EquipmentKey)) return ''
+  if (fig === 'bbio')
+    return L(
+      'Le Bbio juge les murs, les fenêtres et la forme de la maison, pas ses machines.',
+      'Bbio judges the walls, the windows and the shape of the house, not its machines.'
+    )
+  if (fig === 'dh' && key === 'cooling')
+    return L(
+      'Le DH se calcule climatiseur éteint, pour juger la maison elle-même.',
+      'DH is calculated with the air conditioner off, to judge the house itself.'
+    )
+  return ''
+}
+export interface Cause {
+  words: string
+  look?: Look | undefined
+}
+/** The cause of a change of `key` on one figure. When the figure stays, where the change is seen instead. */
+export function causeOf(key: Setting, a: Run, b: Run, fig: Figure): Cause {
+  const lesson = lessonFor(key, fig, a, b)
+  if (lesson) return { words: lesson.why(a as FullRun, b as FullRun), look: lesson.look }
+  const before = figuresOf(a.report).values,
+    after = figuresOf(b.report).values,
+    went = (item: Figure) =>
+      before[item] === undefined || after[item] === undefined ? 0 : visible(item, after[item] - before[item])
+  if (!went(fig)) {
+    const other = mains.filter(item => item !== fig && went(item)),
+      { short } = names()[other[0] ?? fig]
+    return {
+      words: [
+        unmoved(key, fig),
+        other.length
+          ? L('L’effet se voit ailleurs : ', 'The effect shows elsewhere: ') +
+            other
+              .map(item =>
+                L(
+                  `le ${names()[item].short} passe de ${n(before[item], digits[item])} à **${n(after[item], digits[item])}**`,
+                  `${names()[item].short} goes from ${n(before[item], digits[item])} to **${n(after[item], digits[item])}**`
+                )
+              )
+              .join(', ') +
+            '.'
+          : L('Aucun des chiffres ne bouge.', 'None of the figures moves.')
+      ]
+        .filter(Boolean)
+        .join(' '),
+      look: other.length ? [L('Voir le ', 'See ') + short, { fig: other[0], near: 0 }] : undefined
+    }
+  }
+  const words =
+    fig === 'bbio'
+      ? ofNeed(key, a as NeedRun, b as NeedRun)
+      : fig === 'dh'
+        ? ofSummer(key, a as HeatRun, b as HeatRun)
+        : ofEnergy(key, a as EnergyRun, b as EnergyRun)
+  return { words: words.filter(Boolean).slice(0, 3).join(' ') }
+}

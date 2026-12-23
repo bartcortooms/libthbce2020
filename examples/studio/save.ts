@@ -1,9 +1,8 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
-import { guestName } from './questions.ts'
 import { compare } from '../../dist/index.js'
 import { h, download, named } from './dom.ts'
-import { L, upper } from './i18n.ts'
+import { L } from './i18n.ts'
 import { state, go, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
@@ -12,7 +11,14 @@ import { touch } from './screen.ts'
 import { linkOf, shareable, snapshot } from './studies.ts'
 import type { Opened } from './sheets.ts'
 import type { Child } from './dom.ts'
-import type { Report } from '../../dist/index.js'
+import type { HeatBudget, Report } from '../../dist/index.js'
+
+/** The results without the daily sums of the heat budget, which only the choice of days needs and which weigh the most. */
+function withoutDays(report: object) {
+  if (!('heatBudget' in report) || !report.heatBudget) return report
+  const budget = report.heatBudget as HeatBudget
+  return { ...report, heatBudget: { ...budget, lines: budget.lines.map(line => ({ ...line, dailyKWh: undefined })) } }
+}
 
 /** Where the page is published, for a link made from a copy on disk: a file address holds a private local path. */
 const online = 'https://bartcortooms.github.io/libthbce2020/'
@@ -64,9 +70,8 @@ const canShare = (data: ShareData) => touch() && Boolean(navigator.canShare?.(da
 
 export function saveSheet(): Opened {
   const house = openHouses().find(({ id }) => id === state.house)!,
-    guest = Boolean(state.asked?.guest || state.aside?.guest),
     // The house on screen, with the change of a question that is being asked about it.
-    present = { ...house, inputs: state.inputs, before: state.before, study: guest ? undefined : house.study },
+    present = { ...house, inputs: state.inputs, before: state.before },
     ownWeather = state.inputs.climate === 'csv' || state.before?.inputs.climate === 'csv',
     linkable = shareable(state.inputs) && (!state.before || shareable(state.before.inputs)),
     base = fileNameOf(present),
@@ -188,10 +193,10 @@ export function saveSheet(): Opened {
               name = base + L('-resultats', '-results') + '.json'
             download(name, {
               house: run.house,
-              report: run.report,
+              report: withoutDays(run.report),
               ...(before
                 ? {
-                    reference: { house: before.house, report: before.report },
+                    reference: { house: before.house, report: withoutDays(before.report) },
                     changes: compare(before.report as Report, run.report as Report)
                   }
                 : {})
@@ -236,12 +241,7 @@ export function saveSheet(): Opened {
   ]
   return {
     body: [
-      h(
-        'p.which',
-        h('b.fileName', guest ? upper(guestName(state.aside!.inputs)) : nameOf({ ...onScreen(), ...present })),
-        ' · ',
-        natureOf(present)
-      ),
+      h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
       link(),
       file(),
       h('details.fold', h('summary', L('Données et formats techniques', 'Data and technical formats')), h('ul', data))

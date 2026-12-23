@@ -23,6 +23,16 @@ console.log(net, annual.residualKWh)
 
 The budget accumulates the signed [Th-B ledger](bbio.md) while the year runs. It keeps twelve sums per origin and no individual hours. Use `hours: [12], ledger: true` alongside `heatBudget: true` to keep the detailed entries for one hour as well.
 
+To add up other days than a month, give the day of each hour. You choose what a day is, because a civil day does not start at midnight UTC:
+
+```js
+const heatBudgetDays = Array.from({ length: 8760 }, (_, hour) => Math.floor(hour / 24))
+const daily = await simulate(plan, { indicators: ['bbio'], heatBudget: true, heatBudgetDays })
+console.log(daily.heatBudget.lines[0].dailyKWh.slice(0, 7))
+```
+
+Days are added up apart from the months, so asking for them changes no other number.
+
 ## Close the balance
 
 In the electric teaching case, the thermal nodes have about 8,911 kWh of produced gains and 2,190 kWh of conventional heating. Count 9,481 kWh of losses, 1,621 kWh removed by cooling and −1.67 kWh stored in the mass over the year. A negative storage term means that the mass ended cooler. The unrounded balance closes to within a millionth of a kWh. The small residual accumulates floating-point error across timesteps.

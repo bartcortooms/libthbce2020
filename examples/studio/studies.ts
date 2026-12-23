@@ -1,9 +1,13 @@
 // A study records settings and what was on screen, never results or weather files.
 import { L, language, type Language } from './i18n.ts'
-import { declare, houses, systemKeys, largestBay } from './model.ts'
+import { declare, houses, largestBay } from './model.ts'
+import { packages } from './packages.ts'
+import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
-import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
+import { isDrawn } from './time.ts'
+import { isRange, lengthOf } from './tools.ts'
+import type { Figure, Inputs, Near, NumberSetting, Period, Setting, State } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -12,14 +16,16 @@ export interface Study {
   current: Inputs
   /** The house it is compared with. */
   reference: Inputs | null
-  figure: Tab
+  figure: Figure
   near: Near
   hour: number | null
+  /** A season, a month, or days chosen freely. The whole year is not written, so that such a study stays readable by an earlier page. */
+  period?: Exclude<Period, 'year'>
   language: Language
 }
-const figures: Tab[] = ['bbio', 'dh', 'cep', 'what']
+const figures: Figure[] = ['bbio', 'dh', 'cep']
 // The views of the first format, as the figure and the distance that show the same thing now.
-const oldViews: Record<string, [Tab, Near]> = {
+const oldViews: Record<string, [Figure, Near]> = {
   balance: ['bbio', 0],
   house: ['bbio', 0],
   year: ['bbio', 0],
@@ -31,6 +37,7 @@ const oldViews: Record<string, [Tab, Near]> = {
 export const maxBytes = 2 * 1024 * 1024
 const prefix = '#study='
 const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
+  size: [...sizeRange, 1],
   width: [6, 16, 0.5],
   bay: [1, 16, 0.5],
   wall: [0.08, 0.6, 0.01],
@@ -45,7 +52,7 @@ const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = 
 }
 const controls: Setting[] = [
   'example',
-  'system',
+  ...equipmentKeys,
   'shutters',
   'climate',
   'zone',
@@ -53,9 +60,18 @@ const controls: Setting[] = [
   'filing',
   ...(Object.keys(ranges) as NumberSetting[])
 ]
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
+function separate({ system, ...input }: any) {
+  const name = system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : system
+  // A package that is not known, or one beside the settings that took its place, stays and is refused.
+  if (!Object.hasOwn(packages, name ?? '') || Object.hasOwn(input, 'heat'))
+    return system === undefined ? input : { ...input, system }
+  return { size: sizes[0], ...input, ...packages[name], turn: input.example === 'drawing' ? input.turn : 0 }
+}
 // Studies saved before the regional weather existed carry no zone and name the invented year.
 // Older ones had one opening ratio for every window. Before shutters were a setting, two packages of the rectangular
-// house brought them, and one of the two was electric panels with shutters.
+// house brought them, and one of the two was electric panels with shutters. Before the equipment was set part by part,
+// a package named all of it, the house had one size and only the L-shaped plan could turn.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
 const modern = (input: any) =>
   input && typeof input === 'object' && !Array.isArray(input)
@@ -66,8 +82,7 @@ const modern = (input: any) =>
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
-        ...input,
-        system: input.system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : input.system,
+        ...separate(input),
         climate: input.climate === 'synthetic' ? 'open' : input.climate
       }
     : input
@@ -93,7 +108,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   const custom = input?.example === 'custom'
   exact(input, custom ? [...controls, 'json'] : controls)
   check(!fromLink || shareable(input))
-  check(houses().some(([key]) => key === input.example) && systemKeys.includes(input.system))
+  check(houses().some(([key]) => key === input.example) && isEquipment(input))
   check(
     ['open', 'csv'].includes(input.climate) &&
       zones.includes(input.zone) &&
@@ -110,6 +125,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
     )
   }
   check(input.bay <= largestBay(input.example))
+  check(['shell', 'custom'].includes(input.example) || !refusal(input))
   const date = input.filing
   check(
     date === '' ||
@@ -126,26 +142,52 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   return inputs
 }
 
+const months = new Array(12).fill(0)
+/** Whether a part of the year can be shown as the study says: days chosen freely also over their hours. */
+function placed({ near, hour, period }: { near: Near; hour: number | null; period: unknown }) {
+  if (!isRange(period)) return near === 0 && (['winter', 'summer', ...months.keys()] as unknown[]).includes(period)
+  exact(period, ['first', 'last'])
+  return (
+    [period.first, period.last].every(day => Number.isInteger(day) && day >= 0 && day < 365) &&
+    lengthOf(period) < 365 &&
+    (near === 0 || (hour !== null && isDrawn({ near, hour, period })))
+  )
+}
+/** The part of the year on screen, when the hour does not say it all. */
+function periodOf({
+  near,
+  hour,
+  period = 'year'
+}: Pick<State, 'near' | 'hour'> & { period?: Period }): Pick<Study, 'period'> {
+  return period === 'year' || (near && !isDrawn({ near, hour, period })) ? {} : { period }
+}
 const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 0 && (hour as number) < 8760
 
 /** A saved study, checked. The first format is still read: its values are kept, its view becomes the nearest one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: this is where it is checked
 export function readStudy(value: any, fromLink: boolean): Study {
-  let place: Pick<Study, 'figure' | 'near' | 'hour'>
+  let place: Pick<Study, 'figure' | 'near' | 'hour' | 'period'>
   if (value?.format === oldFormat) {
     exact(value, ['format', 'current', 'reference', 'view', 'hour', 'language', 'level'])
     check(Object.hasOwn(oldViews, value.view) && [1, 2, 3].includes(value.level) && inYear(value.hour))
     const [figure, near] = oldViews[value.view as string]
     place = { figure, near, hour: near ? value.hour : null }
   } else {
-    exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language'])
+    const part = value && Object.hasOwn(value, 'period') ? ['period'] : []
+    exact(value, ['format', 'current', 'reference', 'figure', 'near', 'hour', 'language', ...part])
     check(
       value.format === format &&
         figures.includes(value.figure) &&
         [0, 1, 2].includes(value.near) &&
-        (value.hour === null || inYear(value.hour))
+        (value.hour === null || inYear(value.hour)) &&
+        (!part.length || placed(value as { near: Near; hour: number | null; period: unknown }))
     )
-    place = { figure: value.figure, near: value.near, hour: value.hour }
+    place = {
+      figure: value.figure,
+      near: value.near,
+      hour: value.hour,
+      ...(part.length ? { period: value.period } : {})
+    }
   }
   check(['fr', 'en'].includes(value.language))
   return {
@@ -159,7 +201,7 @@ export function readStudy(value: any, fromLink: boolean): Study {
 
 export function snapshot(
   forLink: boolean,
-  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> = state
+  session: Pick<State, 'inputs' | 'before' | 'fig' | 'near' | 'hour'> & { period?: Period } = state
 ): Study {
   function capture(input: Inputs) {
     const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
@@ -173,6 +215,7 @@ export function snapshot(
     figure: session.fig,
     near: session.near,
     hour: session.hour ?? null,
+    ...periodOf(session),
     language: language()
   }
   readStudy(study, forLink)
