@@ -49,6 +49,9 @@ export const palette = {
   'flow-people': '#ddd5dc',
   'flow-mass': '#dadee3',
   'flow-loss': '#cbd8e4',
+  // Behind the two seasons
+  'in-winter': '#f1f5fa',
+  'in-summer': '#fdf8ec',
   // Uses of energy, and where it comes from. Heating is the red of the needs; orange is kept for heat that is too much.
   'use-heating': '#bd604b',
   'use-water': '#9f6a9d',

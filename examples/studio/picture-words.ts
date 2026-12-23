@@ -1,13 +1,11 @@
-// What stands over a picture: its title and lead, how close it looks, and the way to other hours.
+// What stands over a picture: its title and lead, and the questions. How much of the year it shows is chosen on the
+// year under it: see strip.ts.
 import { h } from './dom.ts'
 import { L, rich } from './i18n.ts'
-import { go, state } from './store.ts'
-import { jumps } from './jumps.ts'
 import { computed } from './figures.ts'
-import { phone, slim } from './screen.ts'
-import { around } from './tools.ts'
+import { phone } from './screen.ts'
 import type { Child } from './dom.ts'
-import type { Near, NeedCurves, Run } from './types.ts'
+import type { NeedCurves, Run } from './types.ts'
 
 /** Why a house that is too hot counts no need: the season, and the windows if they stay shut over these hours. */
 export const outOfSeason = (need: NeedCurves, hours: number[]) =>
@@ -35,8 +33,7 @@ export const typicalYear = (run: Run) =>
 export const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1)
 
 /** The words over a picture. */
-export const head = (title: string, lead: string, tools: Child) =>
-  h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
+export const head = (title: Child, lead: string) => h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))))
 /** `short` is what a phone shows of it. */
 export type Segment = [text: string, pressed: boolean, act: () => void, short?: string]
 export const segment = (label: string, items: Segment[], cls = '') =>
@@ -51,46 +48,3 @@ export const segment = (label: string, items: Segment[], cls = '') =>
       )
     )
   )
-export const distance = () =>
-  h(
-    'div.distance',
-    h('span', L('Durée affichée', 'Time shown')),
-    segment(
-      L('Distance', 'Distance'),
-      [
-        [L('L’année', 'The year'), L('L’année', 'Year')],
-        [L('Trois jours', 'Three days'), L('3 jours', '3 days')],
-        [L('Une heure', 'One hour'), L('1 heure', '1 hour')]
-      ].map(([text, short], near): Segment => [text, state.near === near, () => go({ near: near as Near }), short])
-    )
-  )
-export function steps(run: Run) {
-  const by = state.near === 1 ? 24 : 1
-  const step = (way: 1 | -1) =>
-    h(
-      'button.round',
-      {
-        type: 'button',
-        'aria-label':
-          (way > 0 ? L('Avancer d’', 'Forward one ') : L('Reculer d’', 'Back one ')) +
-          (by === 24 ? L('un jour', 'day') : L('une heure', 'hour')),
-        onclick: () => go({ hour: around(state.hour! + way * by) })
-      },
-      way > 0 ? '›' : '‹'
-    )
-  return h(
-    'div.jumps',
-    step(-1),
-    step(1),
-    // On a phone the peaks stand with the year under the picture, and leave this row to the picture.
-    slim()
-      ? null
-      : jumps(run).map(([label, hour]) =>
-          h(
-            'button.chip',
-            { type: 'button', 'aria-pressed': String(state.hour === hour), onclick: () => go({ hour }) },
-            label
-          )
-        )
-  )
-}

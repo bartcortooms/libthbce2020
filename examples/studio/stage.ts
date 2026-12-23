@@ -6,7 +6,7 @@ import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, s
 import { backTo } from './houses.ts'
 import { caveats } from './changes.ts'
 import { available, names } from './figures.ts'
-import { jumps, standIn } from './jumps.ts'
+import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
@@ -107,8 +107,8 @@ export function renderStage() {
       : state.near === 1
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
-  if (narrow && !(state.near && standIn())) {
-    // Let the reader see the whole picture before the explanation on a small screen. That the day is another one is said first.
+  if (narrow) {
+    // Let the reader see the whole picture before the explanation on a small screen.
     const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'

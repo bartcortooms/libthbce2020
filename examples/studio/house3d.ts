@@ -31,7 +31,8 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
   let drag:
       { x: number; y: number; azimuth: number; id: string | undefined; pointer: number; moved?: boolean } | undefined,
     frame: number,
-    target = azimuth
+    target = azimuth,
+    follows = false
   const repaint = () => {
     for (const node of svg.querySelectorAll<SVGElement>('.el')) {
       const style = paint(node.dataset.id!)
@@ -44,7 +45,7 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
     const active = document.activeElement as HTMLElement
     const focused = svg.contains(active) && active.dataset.id
     azimuth = next
-    onTurn(next)
+    if (!follows) onTurn(next)
     const { viewBox, nodes, groups } = scene(massing, next, uid, size)
     svg.setAttribute('viewBox', viewBox)
     for (const node of groups) {
@@ -120,6 +121,14 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
   return {
     svg,
     repaint,
+    /** Takes the direction of another drawing of the same house, without a word back. */
+    face(next: number) {
+      cancelAnimationFrame(frame)
+      target = next
+      follows = true
+      rotate(next)
+      follows = false
+    },
     rotateBy: (degrees: number) => turnTo(target + degrees),
     reveal(edge: number) {
       const points = massing.footprint,

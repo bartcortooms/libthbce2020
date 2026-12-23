@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "examples/studio/flow.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "examples/studio/house-scene.ts": {
     "complexity": {
       "count": 1
@@ -26,7 +21,7 @@
   },
   "examples/studio/lanes.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "examples/studio/numbers-energy.ts": {

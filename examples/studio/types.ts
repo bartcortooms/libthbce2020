@@ -235,8 +235,13 @@ export type Answer = { run?: number | undefined } & (
 // ---- What is on screen
 /** The year, three days or one hour. */
 export type Near = 0 | 1 | 2
-/** The part of the year in the picture of Bbio: a name, or a month from 0. */
-export type Period = 'year' | 'winter' | 'summer' | number
+/** Some whole legal days, 0 to 364, both included. When `last` comes before `first` they go over the end of the year. */
+export interface Range {
+  first: number
+  last: number
+}
+/** The part of the year in the picture: a name, a month from 0, or days chosen freely. */
+export type Period = 'year' | 'winter' | 'summer' | number | Range
 export type Sheet =
   '' | 'glossary' | 'origin' | 'open' | 'which' | 'paste' | 'save' | 'json' | 'study' | 'weather' | 'house'
 export interface View {
@@ -322,6 +327,4 @@ export interface State extends View, Kept {
   houses: House[]
   house: number
   told: Told | undefined
-  /** The hour left for one that counts for DH, so that the other pictures find it again. */
-  moved: { from: number; to: number } | undefined
 }

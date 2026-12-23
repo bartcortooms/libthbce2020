@@ -48,14 +48,13 @@ export const state: State = {
   notice: '',
   warning: '',
   trial: undefined,
-  moved: undefined,
   houses: [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }],
   house: 0,
   told: undefined
 }
 
 /** What the page tells its parts, and what goes with it. */
-type Signal = 'draw' | 'progress' | 'day' | 'figures' | 'season' | 'hour' | 'language'
+type Signal = 'draw' | 'progress' | 'day' | 'figures' | 'hour' | 'language'
 const listeners = new Map<Signal, Set<(detail?: unknown) => void>>()
 export function on(event: Signal, listener: () => void) {
   if (!listeners.has(event)) listeners.set(event, new Set())
@@ -433,12 +432,11 @@ export const pairOnScreen = () => {
   return { inputs, from: before?.inputs ?? from?.inputs }
 }
 
-/** Moves to another picture. Keep the same time and zoom across the three calculations. */
+/** Moves to another picture. The three calculations share the time on screen. */
 export function go(patch: Partial<View>) {
   const other = patch.fig && patch.fig !== state.fig
-  Object.assign(state, other ? { period: 'year', layer: '' } : {}, patch)
+  Object.assign(state, other ? { layer: '' } : {}, patch)
   if (state.near && state.hour === undefined && state.run) emit('hour')
-  if (state.run && patch.hour === undefined && (other || patch.near)) emit('season')
   needDay()
   draw()
 }
