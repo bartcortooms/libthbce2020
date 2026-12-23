@@ -1,0 +1,242 @@
+id: air-inlets
+title: Air flow through one air inlet
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.6.3.2.1
+  sheet: 5.6 C_VEN_Débits_d'air_Cep
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air inlet is a small opening that lets fresh air into a room. Given the pressure difference across one inlet, this
+  component returns the volume of air that passes through it. A fixed inlet is a plain opening. A self-regulating inlet
+  closes partly as the pressure rises, so that wind changes the flow less. Either may also resist air that flows back out.
+how_to_use: >
+  Run it for each inlet and each pressure difference that the pressure balance of the zone tries. The curve has four
+  pieces, which meet: backward flow, the main piece up to dP_1, a straight line up to dP_2, and a second plain opening
+  above it. The result is a volume flow. To convert it to a mass (Eq. 160, p. 155), never multiply by rho_ref, which only
+  serves to calculate C. Use the density of the air that passes: that of the group when air leaves, and that of the
+  incoming air (Eq. 134, p. 142) when it enters. Pages 155 and 156 name both densities but print the same words as the
+  condition of each. The 2012 text (Eq. 271, p. 191) prints ΔP ≤ 0 for the first and ΔP > 0 for the second. An inlet can
+  be one opening or several together: with the same dP_1, dP_2 and r, their flows add up when their M and their M_prime
+  are added. The text describes one equivalent inlet for the zone and shares it between groups, facades and heights
+  (§5.6.3.2.2, pp. 149–150). That is another calculation. It wants the same dP_1 and dP_2 in all groups of a zone.
+
+constants:
+  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
+  dP_ref_1: { unit: Pa, value: '20', eq: Table 21, page: 141, meaning: reference pressure difference for air inlets. The other reference in the table, 4 Pa, is for leakage. }
+  C_d: { unit: '1', value: '0.68', eq: Table 21, page: 141, meaning: discharge coefficient }
+  k_A: { unit: h/m, value: '0.0001', eq: '141', page: 147, meaning: 'the printed factor 10⁻⁴, which turns a module in m³/h into an area in m². The pages do not explain it. It is close to 1.000609 × 10⁻⁴, the value that would make the flow at 20 Pa equal to the module. Use the printed value. See the reading unit-of-the-module.' }
+  dP_10: { unit: Pa, value: '10', eq: '141', page: 147, meaning: the printed 10. The text gives it no unit. It is divided by a pressure to give a pure number. }
+
+inputs:
+  dP: { unit: Pa, meaning: 'pressure difference across the inlet, outside minus inside (Eq. 135, p. 143)' }
+  regulation: { unit: choice, one_of: [fixed, self-regulating], meaning: kind of inlet. See the reading fixed-inlet. }
+  M: { unit: m**3/h, meaning: 'module of the inlet (Table 21, p. 137): its flow at 20 Pa, to 0.1 %, if that pressure is on the main piece. Flows are proportional to M and M_prime together, so a share of both gives that share of the flow.' }
+  M_prime: { unit: m**3/h, meaning: 'module of the regulation defect (Table 21, p. 137, printed M′): the module of the plain opening that the inlet becomes above dP_2. A fixed inlet ignores it: pass any finite number.' }
+  dP_1: { unit: Pa, meaning: 'pressure difference at which regulation starts (Table 21, p. 137). A fixed inlet ignores it: pass any finite number, not the infinity of p. 147.' }
+  dP_2: { unit: Pa, meaning: 'pressure difference at which regulation ends (Table 21, p. 137). It must be finite. A fixed inlet ignores it: pass any finite number.' }
+  r: { unit: '1', meaning: 'what remains of the flow when it goes backward (Eq. 146, p. 148): 1 without an anti-backflow device, 0 for one that lets nothing out. Table 21 (p. 138) calls it an attenuation, but a larger value means more flow. Each group has its own (p. 150).' }
+
+equations:
+  A: { unit: m**2, eq: '141', page: 147, is: k_A * M * (dP_10 / abs(dP_ref_1))**0.5, meaning: area of the opening. Printed in the sentence above Eq. 141. }
+  C: { unit: m**3/(s*Pa**(1/2)), eq: '141', page: 147, is: C_d * (2 / rho_ref)**0.5 * A, meaning: flow coefficient of the opening. Printed in the same sentence. }
+  A_prime: { unit: m**2, eq: '142', page: 148, is: k_A * M_prime * (dP_10 / abs(dP_ref_1))**0.5, meaning: area of the opening above dP_2. Printed below the unnumbered formula. See q_high. }
+  C_prime: { unit: m**3/(s*Pa**(1/2)), eq: '142', page: 148, is: C_d * (2 / rho_ref)**0.5 * A_prime, meaning: flow coefficient above dP_2. Printed in the same line. }
+  q_v_1: { unit: m**3/s, eq: '143', page: 148, is: C * abs(dP_1)**0.5, meaning: flow where regulation starts }
+  q_v_2: { unit: m**3/s, eq: '143', page: 148, is: C_prime * abs(dP_2)**0.5, meaning: flow where regulation ends }
+  a: { unit: m**3/(s*Pa), eq: '144', page: 148, is: (q_v_2 - q_v_1) / (dP_2 - dP_1), meaning: slope of the straight piece }
+  b: { unit: m**3/s, eq: '144', page: 148, is: -((q_v_2 * dP_1 - q_v_1 * dP_2) / (dP_2 - dP_1)), meaning: where the straight piece would cross zero pressure }
+  q_main: { unit: m**3/s, eq: '141', page: 147, is: C * abs(dP)**0.5, meaning: flow on the main piece. The page prints the index i on the left and j on the right. Both are this inlet. }
+  q_high:
+    unit: m**3/s
+    eq: '142'
+    page: 148
+    is: C_prime * abs(dP)**0.5
+    meaning: flow above dP_2. The page prints no number beside this formula. It stands where Eq. 142 belongs, between 141 and 143. See the reading hyphen-before-the-upper-piece.
+  q_regulated:
+    unit: m**3/s
+    eq: '145'
+    page: 148
+    is: abs(a * dP + b)
+    meaning: >
+      flow on the straight piece. The bars change nothing inside the domain. Figure 21 is a sketch: it draws this piece
+      above the dashed curve, but the line passes below that curve near dP_2 when M_prime / M is above
+      2 √(dP_1 dP_2) / (dP_1 + dP_2), which is less than 1. Nothing forbids that.
+  q_backward: { unit: m**3/s, eq: '146', page: 148, is: -r * C * abs(dP)**0.5, meaning: flow back out. It uses C at every negative pressure difference. The regulation does not work backward. }
+  q_v_EA:
+    unit: m**3/s
+    eq: 141 to 146
+    page: 147, 148
+    is: q_backward if dP < 0 else q_main if dP <= dP_1 else q_regulated if dP <= dP_2 else q_high
+    meaning: >
+      volume flow through the inlet, positive when air enters (p. 136). See the reading unit-of-the-module for its unit. The bounds are those printed beside each piece:
+      0 ≤ dP ≤ dP_1, dP_1 < dP ≤ dP_2 and dP_2 < dP. Neighbouring pieces have the same value at 0, dP_1 and dP_2, so it
+      does not matter which one is used exactly there.
+
+outputs: [q_v_EA]
+
+readings:
+  fixed-inlet:
+    question: How is a fixed inlet described?
+    where: Under Eq. 141, p. 147, and Eq. 144, p. 148
+    options:
+      as-printed:
+        says: Give dP_1 an infinite value. Eq. 144 then has no value, and infinity is not a number a caller can pass here.
+      named-kind:
+        says: The caller names the kind. A fixed inlet follows the main piece at every positive pressure difference, and has no straight piece.
+        sets:
+          a: 0 if regulation == 'fixed' else (q_v_2 - q_v_1) / (dP_2 - dP_1)
+          b: 0 if regulation == 'fixed' else -((q_v_2 * dP_1 - q_v_1 * dP_2) / (dP_2 - dP_1))
+          q_v_EA: >
+            q_backward if dP < 0 else q_main if regulation == 'fixed' or dP <= dP_1
+            else q_regulated if dP <= dP_2 else q_high
+    chosen: named-kind
+    because: No finite pressure difference exceeds an infinite dP_1, so the flow is the same. The slope and the crossing are unused and set to 0.
+    in_2012: Page 182 prints the same infinite dP_1, and Eq. 253, p. 183, the same formulas.
+    status: Algebra. No interpretation needed.
+  unit-of-the-module:
+    question: In which unit does the module enter, and in which does the flow come out?
+    where: Above Eq. 141, p. 147, and Table 21, p. 137, against the remark on p. 136
+    options:
+      cubic-metres-per-hour:
+        says: In m³/h, the unit of Table 21. The factor 10⁻⁴ contains the conversion, and the flow comes out in m³/s.
+      converted-first:
+        says: In m³/s, because p. 136 says that the program converts the flows that a user enters.
+        sets:
+          A: k_A * (M / 3600) * (dP_10 / abs(dP_ref_1))**0.5
+          A_prime: k_A * (M_prime / 3600) * (dP_10 / abs(dP_ref_1))**0.5
+    chosen: cubic-metres-per-hour
+    because: >
+      Figure 21 (p. 147) gives the module as the flow at the reference pressure. With m³/h, the constants return the
+      module at 20 Pa to 0.06 %. Converting first makes the flow 3600 times too small. Table 21 (p. 140) lists q_v_1,
+      q_v_2 and b in m³/s, and Eq. 160 (p. 155) makes a mass flow without the 1/3600 of Eqs. 154 to 158. The totals per
+      group are other quantities: the table lists them in m³/h (p. 139) and, wrongly, in kg/m³ (p. 141). Page 147 also
+      speaks of a section in place of a module. A section in cm² would give the same number only with a reference pressure of 10 Pa.
+    in_2012: Eq. 250, p. 182, the m³/h of Table 22, p. 173, and the remark on p. 172 are the same.
+    status: No official answer known for 2020. The previous official text prints the same.
+  unit-of-the-coefficients:
+    question: What is the unit of C and C_prime?
+    where: Table 21, p. 139
+    options:
+      as-printed:
+        says: The table prints a dash, as for a number without a unit.
+      from-the-formula:
+        says: m³/s per square root of a pascal.
+    chosen: from-the-formula
+    because: Eq. 141 multiplies C by the square root of a pressure and must give a flow. Table 21 (p. 140) gives q_v_1 and q_v_2 in m³/s. No number changes.
+    in_2012: Table 22, p. 175, prints the same dash.
+    status: Dimensional analysis. No interpretation needed.
+  negative-parameters:
+    question: May the module and the two pressure thresholds be negative?
+    where: Table 21, p. 137, against §5.6.3.2.1, pp. 147–148
+    options:
+      as-printed:
+        says: Table 21 lets M, dP_1 and dP_2 go down to minus infinity.
+      refuse:
+        says: Refuse a negative value.
+    chosen: refuse
+    because: >
+      A negative module sends air against the pressure. The main piece is defined from 0 to dP_1, so a negative dP_1
+      leaves no main piece, and gives the pressure differences between dP_1 and 0 two formulas.
+    in_2012: Table 22, p. 173, has the same bounds.
+    status: No official answer known for 2020. The previous official text prints the same.
+  order-of-the-thresholds:
+    question: What if regulation does not end at a higher pressure difference than it starts?
+    where: §5.6.3.2.1, p. 148, and Table 21, p. 137, which sets no order
+    options:
+      as-printed:
+        says: >
+          The upper piece stands under the heading dP_1 < dP, so it starts at dP_1. No pressure difference lies on the
+          straight piece, and Eq. 144 is not needed. The flow jumps at dP_1 wherever C and C_prime differ. This option cannot be calculated here.
+      refuse:
+        says: Refuse it. dP_1 must be below dP_2.
+    chosen: refuse
+    because: >
+      The page calls its condition on C_prime equivalent to a ≥ 0. That is true only if dP_1 < dP_2. Its interval
+      dP_1 < dP ≤ dP_2 and the unbroken curve of Figure 21 (p. 147) also suppose that order. An inlet without regulation
+      is a fixed inlet.
+    in_2012: Page 183 prints the same intervals and conditions, and Table 22, p. 173, sets no order.
+    status: No official answer known for 2020. The previous official text prints the same.
+  falling-flow:
+    question: What if the flow falls between the thresholds (a < 0)?
+    where: Under Eq. 145, p. 148
+    options:
+      evaluate-anyway:
+        says: The formulas still give a value. This option cannot be calculated here.
+      refuse:
+        says: Refuse the inlet.
+    chosen: refuse
+    because: The page says that a ≥ 0 must be verified and that the solver needs it, but not what to do otherwise. Changing a or M_prime would replace the inlet that was described. This also refuses M_prime = 0, which Table 21 allows, unless M or dP_1 is 0.
+    in_2012: Page 183 prints the same condition, also without a consequence.
+    status: No official answer known for 2020. The previous official text prints the same.
+  hyphen-before-the-upper-piece:
+    question: Is the hyphen in front of the unnumbered formula a minus sign?
+    where: Above Eq. 143, p. 148
+    options:
+      list-dash:
+        says: It belongs to the layout, like the one alone in the margin above it.
+      minus-sign:
+        says: It changes the sign of the flow.
+        sets:
+          q_high: -C_prime * abs(dP)**0.5
+    chosen: list-dash
+    because: Air that enters counts as positive (p. 136), Figure 21 draws this piece as positive, and q_v_2 of Eq. 143 is the same formula without it. A minus sign would reverse the flow at dP_2.
+    in_2012: >
+      Eq. 251, p. 183, prints the same hyphen, set apart from the formula, with its number in the margin. The curve
+      (Figure 14, p. 182) is positive there too.
+    status: No official answer known for 2020. The previous official text prints the same.
+
+domain:
+  - { require: M >= 0, because: air flows from the higher pressure to the lower. With a module of 0 nothing passes on the main piece or backward. }
+  - { require: r >= 0 and r <= 1, because: 'Table 21 (p. 138) gives these bounds' }
+  - { require: regulation == 'fixed' or M_prime >= 0, because: 'Table 21 (p. 137) gives this bound' }
+  - { require: regulation == 'fixed' or dP_1 >= 0, because: the main piece runs from 0 to dP_1 }
+  - { require: regulation == 'fixed' or dP_1 < dP_2, because: the straight piece needs a width. See the reading order-of-the-thresholds. }
+  - require: regulation == 'fixed' or M_prime**2 * dP_2 >= M**2 * dP_1
+    because: >
+      the flow must not fall as the pressure rises. The solver needs this (p. 148). It is the printed condition
+      C_prime ≥ C √dP_1 / √dP_2, squared so that it can be tested without a root. Both sides are positive or zero.
+      As dP_1 < dP_2, it is the same as a ≥ 0. The page allows equality, which gives a flat piece.
+
+properties:
+  - name: both modules are converted to a coefficient in the same way
+    zero: C * M_prime - C_prime * M
+  - name: more pressure never means less flow
+    rises: { by: '3.7', of: [dP] }
+  - name: four times the pressure differences drive twice the flow
+    scale: { by: '4', of: [dP, dP_1, dP_2], grows: [q_v_EA], grows_by: '2' }
+  - name: air never flows against the pressure
+    true: q_v_EA * dP >= 0
+  - name: on the main piece the speed of the air accounts for the whole pressure difference (Bernoulli)
+    when: dP >= 0 and (regulation == 'fixed' or dP <= dP_1)
+    zero: rho_ref / 2 * q_v_EA**2 - dP * (C_d * A)**2
+  - name: the same above the second threshold, through the other opening
+    when: regulation == 'self-regulating' and dP > dP_2
+    zero: rho_ref / 2 * q_v_EA**2 - dP * (C_d * A_prime)**2
+  - name: the same backward, through the opening reduced by the anti-backflow device
+    when: dP < 0
+    zero: rho_ref / 2 * q_v_EA**2 + dP * (r * C_d * A)**2
+  - name: regulation starts from the flow of the first opening
+    zero: rho_ref / 2 * q_v_1**2 - abs(dP_1) * (C_d * A)**2
+  - name: regulation ends at the flow of the second opening
+    zero: rho_ref / 2 * q_v_2**2 - abs(dP_2) * (C_d * A_prime)**2
+  - name: between the thresholds the flow and the pressure advance in the same proportion
+    when: regulation == 'self-regulating' and dP > dP_1 and dP <= dP_2
+    zero: (q_v_EA - q_v_1) * (dP_2 - dP) - (q_v_2 - q_v_EA) * (dP - dP_1)
+  - name: a fixed inlet ignores what describes regulation
+    when: regulation == 'fixed'
+    shift: { by: '7.3', of: [M_prime, dP_1, dP_2], outputs: [] }
+  - name: an inlet twice as large passes twice the air
+    scale: { by: '2', of: [M, M_prime], grows: [q_v_EA] }
+
+accuracy:
+  absolute: '1e-12'
+  basis: >
+    Rounding only, for flows up to 1 m³/s and dP_2 - dP_1 of 0.1 Pa or more. Every formula is closed, so there is no
+    method error. In double precision, Eq. 144 as printed loses digits as dP_1 and dP_2 approach each other, in
+    proportion to 1 / (dP_2 - dP_1). At 1 m³/s and 0.001 Pa the error is about 2 × 10⁻¹¹ m³/s. The same line written as
+    q_v_1 + (q_v_2 - q_v_1) * ((dP - dP_1) / (dP_2 - dP_1)) keeps its digits. Use it for thresholds that are closer.
