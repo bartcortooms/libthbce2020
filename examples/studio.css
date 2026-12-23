@@ -641,7 +641,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 960px) { .standing { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 /* A low screen: the picture keeps its height, what is around it stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
-  .tab { min-height: 79px; padding-block: 3px; } #stage { padding-top: 8px; } .stageHead { min-height: 0; } .stageHead p { line-height: 1.32; margin-top: 2px; } .frame { margin-top: 2px; }
+  .tab { min-height: 81px; padding-block: 3px; } #stage { padding-top: 8px; } .stageHead { min-height: 0; } .stageHead p { line-height: 1.32; margin-top: 2px; } .frame { margin-top: 2px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumBar strong { top: 1px; } .sumFoot { min-height: 16px; padding-top: 1px; }
   .studyLead { padding-bottom: 4px; row-gap: 4px; } .twoBar { min-height: 22px; } .studyLead ~ .stageHead { margin: 5px 0 4px; }
   .strip { margin-top: 4px; padding-block: 4px 3px; } .timeHead { margin-bottom: 3px; }
