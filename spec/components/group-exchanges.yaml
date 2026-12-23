@@ -1,6 +1,6 @@
 id: group-exchanges
 title: Exchanges of a group with the outdoors and inside itself
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -38,9 +38,9 @@ inputs:
     meaning: daily inertia class. The text numbers them 0 to 5 in this order
   A_mq_surf_entered: { unit: '1', meaning: 'm² of heavy surface per m² of floor, for the class custom. Any other class ignores it: give 0' }
   C_mq_surf_entered: { unit: kJ/(m**2*K), meaning: 'daily heat capacity per m² of floor, for the class custom. Any other class ignores it: give 0' }
-  q_entering: { unit: kg/s, per: flow, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). Leave out a flow that leaves, such as a negative q_m_hall of zone-air-balance. See the readings which-flows and dry-or-moist-air' }
-  omega_a: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: the component that supplies the flows must choose. Can be slightly negative: see the reading negative-humidity' }
-  theta_a: { unit: degC, per: flow, meaning: 'temperature at which this flow enters the group. See the reading air-from-a-buffer-space' }
+  q_entering: { unit: kg/s, per: flow, from: air-entering-a-group, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). A flow that leaves counts as 0 or stays out. See the readings which-flows and dry-or-moist-air' }
+  omega_a: { unit: '1', per: flow, from: air-entering-a-group, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: see the reading humidity-from-another-group of air-entering-a-group. Can be slightly negative: see the reading negative-humidity' }
+  theta_a: { unit: degC, per: flow, from: air-entering-a-group, meaning: 'temperature at which this flow enters the group. See the reading air-from-a-buffer-space' }
   theta_e: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature }
   H_Th_op: { unit: W/K, from: opaque-walls, meaning: 'conductance of the opaque walls (Eq. 283, p. 286). Eq. 340 prints it HTH,k. Can be negative: the reduction factor of a sunlit buffer space goes down to −15 (Eq. 126, p. 127)' }
   H_Th_pt: { unit: W/K, from: thermal-bridges, meaning: 'conductance of the thermal bridges (Eq. 307, p. 305). Eq. 340 prints it HTH,pt. Can be negative, like H_Th_op' }
