@@ -105,6 +105,29 @@ Of the seventy-three readings deleted in these trials, sixty-three were noticed.
 
 **Rounding at a limit, and what it can hide.** Two of 5,000 random cases of `window-opening` failed against a program that was right. The room was at 15.9 °C and the limit at 19.9 − 1 − 2 − 1. The specification calculates exactly, floating point gives 15.899999999999999. `compare.py` first excused every case that agrees when one number moves by a billionth. A program with a planted error, `>` in place of `≥`, then passed: all 146 written cases missed it, and the 17 random cases that showed it were excused. Now a case is excused only if a number that decides has no exact binary form. The good program has 0 wrong of 5,000 and the broken one 50. The written cases need one exactly at each limit, in whole numbers or halves. `mutate.py` now checks that: it swaps every `<` with `≤` and every `>` with `≥`. In the first 30 components about 200 swaps went unnoticed. After 49 new cases there are none left: a case notices the swap, or the sampler says why no case can. None of the comparisons themselves turned out wrong.
 
+## A whole year of one house
+
+Every component had passed on its own. To see whether they fit together, the programs written blind from them were joined into one calculation: 8,760 hours of an invented house of 100 m² in invented weather, from walls and sun to Bbio. 36 programs ran unchanged. For the heat balance of a group the formulas were translated from the component.
+
+**It agrees with the library when both read the text the same way.**
+
+| Calculated by | Bbio in points |
+| --- | --- |
+| The specification, with the readings it chose | 52.957825 |
+| The specification, with the library's choice in two readings | 53.863104 |
+| The library | 53.863103 |
+
+Almost all of the 0.9 point comes from one reading: whether windows follow the room temperature while people sleep (`nights-and-absences` of `window-opening`). We know no official answer. The other, half or whole of a gap that is too warm, moves this house by 0.001 point. The comparison was made after the list of open points was written, and no number was changed to come closer.
+
+**What only the year showed.**
+
+- A sum that adds the newest day and takes off the oldest ended at −7·10⁻¹⁵ instead of 0. The next component refuses negative sums, so the year stopped, in five of six houses. `season-running-sums` now says what to do.
+- The sheet that compares the room with the limits of comfort (4.5) had been left out, and without it no season starts. It is now `comfort-gaps`.
+- No component gave the order of the steps within an hour, or all first values in one place.
+- In summer two right programs drift apart. Air that is 10⁻⁹ K warmer moves the specification's own year by up to 0.04 K, because a window opens or stays shut on the temperature that it makes. Such results can be compared by month and year, and not hour by hour to many digits.
+
+**What it does not show.** It is one house and one year, without a buffer space, air inlets, automatic shutters or a second group. The authors of the components and of the library have read the same text and in part each other's notes, so both can share a mistake. Neither has been compared here with the official engine.
+
 ## Two changes made on the way
 
 - **Texts cut at a comma.** In `{ meaning: heat, per kelvin }` YAML reads `per kelvin` as another name, so a program that reads the component gets half a sentence. A drafter noticed it. Four finished components had such texts. No formula or number was affected. `check.py` now refuses them.

@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
-| Contradictions | Two places in the text disagree | 166 |
-| Gaps | The text does not say what to do, or leaves something undefined | 170 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 67 |
+| Contradictions | Two places in the text disagree | 168 |
+| Gaps | The text does not say what to do, or leaves something undefined | 174 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 70 |
 
 ## Errors
 
@@ -1991,6 +1991,28 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### In which unit do the scenarios give the moisture?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `moisture-per-hour-or-per-second` · Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
+
+- `kg-per-hour` **(chosen)**: In kg/h. Eq. 830 needs kg/s, so divide by 3600.
+- `kg-per-second`: In kg/s, as Table 89 says of the same values.
+
+In 2012: Table 85, p. 528, and Eq. 893, p. 530, are the same.
+
+Status: Settled by the size of the numbers.
+
+### Is the mass of air in the group that of dry air or of moist air?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `dry-or-moist-air` · Eqs. 829 and 831, pp. 546–547, and Table 89, p. 544, with Eq. 132, p. 142
+
+- `density-as-printed` **(chosen)**: Multiply the volume by the printed density, which includes the water vapour.
+- `dry-air`: Divide that density by 1 + omega_i_fin. The flows must then be given in dry air too.
+
+In 2012: Page 528, Eqs. 892 and 894, pp. 530–531, and Eq. 241, p. 178, are the same.
+
+Status: No official answer known. The previous official text prints the same.
+
 ### Do the windows in façades enter the groups of directions, or those in roofs?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `roof-or-facade` · Eq. 253, p. 270, against Eq. 252 and the text above it, p. 269
@@ -3790,6 +3812,50 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### What is the humidity of a group before the first hour of the year?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `first-hour` · Table 89, p. 544, Eq. 834, p. 548, and Table 21, p. 137
+
+- `outdoor-air` **(chosen)**: That of the outdoor air in the first hour, we of outdoor-climate. The caller gives it as omega_i_fin.
+- `other-value`: Any other plausible value, which the caller chooses and reports.
+
+In 2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
+
+Status: Ours. No official answer known.
+
+### What is the humidity after an hour in which no air enters?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `no-air-enters` · Eq. 831, p. 547
+
+- `as-printed`: A division by zero, so no value.
+- `moisture-stays` **(chosen)**: All moisture given off in the group stays in its air.
+
+In 2012: Eqs. 892 and 894, pp. 530–531, are the same.
+
+Status: Algebra, from the equation on p. 546.
+
+### Which volume of the group counts?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-volume` · Table 89, p. 544
+
+- `air-inside` **(chosen)**: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
+- `another-volume`: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+
+In 2012: Table 85, p. 528, says the same.
+
+Status: No official answer known.
+
+### What if the air comes out more humid than it can be at its temperature?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `damp-air` · Eqs. 829 to 834, pp. 546–548
+
+- `no-limit` **(chosen)**: Keep the value. Nothing condenses.
+- `limit-at-saturation`: Limit it to the humidity of saturated air. Not calculated here, because the section on the Bbio gives no such value for the air of the group.
+
+In 2012: Pages 530 to 532 have no limit either.
+
+Status: The formulas as printed.
+
 ### What is Sors if fewer than two groups have open windows?
 
 [Outdoor air through open windows](components/window-airflow.yaml), `windows-in-one-group` · Eqs. 252 and 253, with the note and the box, pp. 269 and 270
@@ -4676,6 +4742,39 @@ Status: Settled for Formula 4. No use of the lower limit −5 is known.
 - `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
 
 Status: Settled by the note.
+
+### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-density` · Eq. 831, p. 547, against the second note on p. 548. Table 89 (p. 544) does not list the symbol
+
+- `end-of-the-previous-hour` **(chosen)**: From the temperature and the humidity at the end of the previous hour. That is the rho_int which zone-air-balance gives in this hour.
+- `of-the-previous-hour`: The rho_int that zone-air-balance gave in the previous hour, so made from the values one hour older. No formula changes. The caller then gives that value.
+
+In 2012: Page 532 has the same note.
+
+Status: Settled by p. 548.
+
+### Must the moisture of kitchens, toilets and bathrooms be taken out of the inputs?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `kitchens-and-bathrooms` · §8.3.3.1, p. 546, with p. 22
+
+- `not-again` **(chosen)**: No. The scenarios are used as they are.
+- `taken-out`: Yes. Leave out the moisture of such rooms. No formula changes. The caller then gives a lower w_int.
+
+In 2012: Page 530 has the same sentence.
+
+Status: Settled by p. 22 for homes. For other uses no official answer known.
+
+### Does air from another group bring the humidity of this hour or of the previous one?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `air-from-another-group` · Eq. 831, p. 547, against §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour. Then no group waits for another one.
+- `this-hour`: That of this hour, as the mark (h) of ωmaj suggests. Not calculated here, because all groups would then have to be solved together.
+
+In 2012: Page 532 says the same.
+
+Status: Settled by p. 548.
 
 ### Do holidays lower this number?
 
