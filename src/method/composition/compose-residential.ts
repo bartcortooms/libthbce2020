@@ -20,7 +20,7 @@ import type { ResidentialEquipment } from '../authoring/residential-evaluation-t
 import { componentDefinition, isCeilingFanComponent, isPhotovoltaicComponent, isVentilationComponent, requireCeilingFanAdmission,
   requireComposition, requireDeclaredStartRecords, requireDeclaredThcStartKeys, requireVentilationAdmission,
   type ComponentDefinition, type ComponentKind, type GroupContext } from './components.js';
-import { isDhComparisonProfile } from '../simulation/dh-comparison.js';
+import { isDhComparisonProfile, unknownComfortProfile } from '../simulation/dh-comparison.js';
 import { COMPONENT_INSTALLED_USES, DH_HOUSE_KEYS, THC_HOUSE_CHECKPOINT_KEYS, THC_HOUSE_KEYS, THC_HOUSE_STATE_KEYS, type GroupService,
   type InstallationComponent, type InstallationService, type OptionalService, type ResidentialHouseDhDeclarations,
   type ResidentialHouseThCDeclarations, type ResidentialInstallationGraph } from './installation-graph.js';
@@ -309,7 +309,7 @@ export function placeInstallationDh(stage: InstallationGraphStage, rawHouse: unk
   requireHouseKeys(house, 'installation.house.dh', DH_HOUSE_KEYS);
   if (Object.hasOwn(house, 'comfortProfile')) {
     requireComposition(isDhComparisonProfile(house.comfortProfile), 'INVALID_DECLARATION',
-      ['installation.house.dh.comfortProfile'], 'Select a recognised comparison profile or omit the field for the published method.');
+      ['installation.house.dh.comfortProfile'], unknownComfortProfile(house.comfortProfile));
   }
   const dhMode = { group: stage.group, house: { siteAltitude: house.siteAltitude }, housePath: 'installation.house.dh' };
   for (const { component, path, definition } of stage.components) definition.validateDh(component, path, dhMode);

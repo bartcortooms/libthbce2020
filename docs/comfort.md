@@ -2,7 +2,7 @@
 
 The summer discomfort indicator (DH) measures the time and magnitude of overheating in a group of rooms. Th-D follows the temperatures of the building with active cooling disabled, including when a cooling system is installed. It keeps the effects of heat storage, ventilation, solar gains, occupants, heating controls and the supported comfort equipment.
 
-Use the [profile experiment](comfort-comparison.md) to compare the published method and measured alternatives on identical weather. Read the [validation results](validation.md#summer-comfort) before interpreting differences from the official tool.
+Use the [profile experiment](comfort-comparison.md) to compare the published method and a few hypotheses of our own on identical weather. Read the [validation results](validation.md#summer-comfort) before interpreting differences from the official tool.
 
 ## Find a spell of overheating
 

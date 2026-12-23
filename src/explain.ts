@@ -8,17 +8,11 @@ function comfortNotes(basis: DhCalculationBasis): string[] {
   if (basis.kind === 'PUBLISHED_METHOD') {
     return ['The published method selects the summer opaque solar factor during the adaptive period.']
   }
-  const notes = [
-    'Comparison with engine ' + basis.evidenceEngineVersion + '. This does not establish agreement with the whole method.',
-    'The comparison uses winter factors for ordinary opaque surfaces throughout the year.'
+  return [
+    'Comparison under our own hypotheses (' + basis.profile + '). They are not in the published method and prove nothing about any other tool.',
+    ...basis.rules.map(rule => 'Our hypothesis: ' + rule.changes + ' Published method: ' + rule.published +
+      ' (' + rule.source + '). Applies to: ' + rule.appliesTo + '.')
   ]
-  if (basis.profile !== '2025.E1.0.0:opaque') {
-    notes.push('It applies horizontal irradiance to simplified thermal bridges.')
-  }
-  if (basis.profile === '2025.E1.0.0') {
-    notes.push('The experiment changes the air density used at mechanical vents. A dedicated heat-pump water heater uses 20 °C for tank losses when installed.')
-  }
-  return notes
 }
 
 export interface Explanation {
@@ -145,7 +139,7 @@ export function explain(report: Report, key: Indicator): Explanation | undefined
       'status' in coolingForfait ? 'The cooled group has no flat-rate cooling addition.' :
         'Raw DH is ' + n(coolingForfait.rawGroupDh) + ' °C·h. The uncooled group adds ' +
           n(coolingForfait.finalKwhPerM2) + ' kWh/m²/year to electricity after hourly PV allocation.',
-      ...(result.detail.rawDh.calculationBasis.kind === 'OFFICIAL_ENGINE_COMPATIBILITY'
+      ...(result.detail.rawDh.calculationBasis.kind === 'OWN_HYPOTHESES'
         ? comfortNotes(result.detail.rawDh.calculationBasis) : []),
       ...(byCarrier.wood ? ['Wood contributes with a factor of ' + byCarrier.wood.factor + ' to this indicator.'] : [])
     ],
