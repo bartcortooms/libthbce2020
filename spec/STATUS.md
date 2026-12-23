@@ -154,3 +154,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [zone-wind-leaks](components/zone-wind-leaks.yaml) | 138–140, 150, Tables 22–24, 29 and 30 | One reader, 84 cases | Yes, then corrected | 0 of 715 | Python, agrees | Agrees for the five uses it has. It refuses a crossing zone with a mean height above 50 m, and a wall at exactly 30° from the vertical |
 
 *Planted errors* are single small changes to a formula or number that change a result. The counts leave out swaps of `<` and `≤`, which `mutate.py --comparisons` tries apart: each one is noticed by a case, or the sampler says why no case can. Errors of meaning are harder. See the [journal](JOURNAL.md).
+
+*Implemented blind* means a program by someone who had only the text of the component. Those programs calculate the chosen options. About one case in nine follows an option that is not chosen: only our own tools, and a mechanical translation into Rust of most components, calculate those. `compare.py` says how many it left out.
+
+*The whole year.* The Bbio, the energy use (Cep) and the summer comfort (degree-hours) of one invented house were each calculated by two programs that agree to rounding. They share the components and the order of the steps, so this shows that the parts fit, not that the readings are right. No result here has been compared with the official calculation engine.
