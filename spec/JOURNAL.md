@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Fifty trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Fifty-six trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -103,8 +103,14 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | generation-control, generation-totals and air-around-the-generation | 5 | 4 | The deleted reading on whether a warning goes out again. The reviewer had the question and found that the page settles it |
 | heating-and-cooling-need, version 0.2 | 5 | 5 | – (we had left a pointer to one deleted reading in the copy, but the question was on the list that the reviewer wrote before) |
 | energy-use-of-a-zone-or-building and own-electricity-of-a-building | 5 | 5 | – (one of them was a term taken out with its input, its rule and its place in a property) |
+| season-of-a-generation and running-season-of-a-group | 5 | 5 | – |
+| wood-stove and emitter-shares-with-a-stove | 5 | 5 | – (from here on a separate agent plants the errors and keeps the score) |
+| tank-draw, tank-thermostat and tank-totals | 5 | 5 | – |
+| balanced-ventilation-of-a-dwelling and balanced-ventilation-flows | 5 | 4 | A deleted reading: which hours an air inlet without a switch gets. The reviewer had half of the question on the list, and closed it as no contradiction |
+| temperatures-of-the-heating-pipes and losses-of-the-heating-pipes | 5 | 5 | – |
+| season-of-a-network | 3 | 2 | A deleted reading: whether a network follows the own or the running seasons of its groups. It was on the reviewer's list, and dismissed because the equation is explicit |
 
-Of the ninety-nine readings deleted in these trials, eighty-seven were noticed. Eight of the twelve others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the 110 readings deleted in these trials, ninety-six were noticed. Nine of the fourteen others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 

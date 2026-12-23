@@ -68,6 +68,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
 - `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one.
+- `from: [joule-generator, combustion-boiler.Q_fou_1]` names several components, of which a project has one, or one for each element: here one for each heater. `run` then counts for those that have runs.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one: the one before, unless `meaning` says otherwise. The component itself can be the source.
 - An input with `per` takes one result for each element: of each wall, each group or each hour.
 

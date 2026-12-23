@@ -1,0 +1,5222 @@
+{
+ "component": "running-season-of-a-group",
+ "version": "0.2.1",
+ "absolute": 0.0,
+ "cases": [
+  {
+   "id": "reader-01-permanent-agree-gr1-as-printed",
+   "why": "Two groups that agree (heating on, cooling off), permanent connection",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-01-permanent-agree-gr1",
+   "why": "Two groups that agree (heating on, cooling off), permanent connection",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-gr1-as-printed",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-gr1",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-gr2-as-printed",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-02-permanent-disagree-gr2",
+   "why": "gr1 heats and does not cool, gr2 the reverse: permanent connection gives both to both, generation in both seasons",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-gr1-as-printed",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-gr1",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-gr2-as-printed",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-03-isolated-disagree-gr2",
+   "why": "The same groups with isolation: each keeps its own; shared network dpC is on for both uses",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-gr1-as-printed",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-gr1",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-gr2-as-printed",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-04-permanent-all-off-gr2",
+   "why": "Groups that agree on nothing running: everything off",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-gr1-as-printed",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-gr2-as-printed",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-clim840-True-gr1",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-05-permanent-uncooled-neighbour-clim840-True-gr2",
+   "why": "gr2 is not cooled but hangs on a reversible network of a permanent generation",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-06-one-group-two-generations-gr1-as-printed",
+   "why": "ONE group: boiler with permanent connection, separate cooling generation with isolation. Literal reading: cooling never runs",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-06-one-group-two-generations-cond-per_use-gr1",
+   "why": "ONE group: boiler with permanent connection, separate cooling generation with isolation. Literal reading: cooling never runs",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-07-one-group-permanent-gr1-as-printed",
+   "why": "ONE group, one generation for both uses, permanent, mixed season: effective = own",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-07-one-group-permanent-gr1",
+   "why": "ONE group, one generation for both uses, permanent, mixed season: effective = own",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-08-one-group-isolated-gr1-as-printed",
+   "why": "ONE group, isolation, cooling season: effective = own",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-08-one-group-isolated-gr1",
+   "why": "ONE group, isolation, cooling season: effective = own",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-09-one-group-heating-only-gr1-as-printed",
+   "why": "ONE uncooled group, heating only, permanent: effective = own; the heating-only network stays 0 in cooling",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-09-one-group-heating-only-gr1",
+   "why": "ONE uncooled group, heating only, permanent: effective = own; the heating-only network stays 0 in cooling",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-10-chain-of-two-permanent-gr2-as-printed",
+   "why": "gr2 hangs on A and B, both permanent; only gr1 (on A) is in season. gr2 runs, its network on B runs, but generation B and gr3 do not",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-10-chain-of-two-permanent-gr2",
+   "why": "gr2 hangs on A and B, both permanent; only gr1 (on A) is in season. gr2 runs, its network on B runs, but generation B and gr3 do not",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-11-secondary-function-gr2-as-printed",
+   "why": "Reversible network dpA, but the secondary network of gr2 does heating only; gr1 cools",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-11-secondary-function-gr2",
+   "why": "Reversible network dpA, but the secondary network of gr2 does heating only; gr1 cools",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-11-secondary-function-desservi-dp_only-gr2-as-printed",
+   "why": "Reversible network dpA, but the secondary network of gr2 does heating only; gr1 cools",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-11-secondary-function-desservi-dp_only-gr2",
+   "why": "Reversible network dpA, but the secondary network of gr2 does heating only; gr1 cools",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-12-air-handling-unit-gr2-as-printed",
+   "why": "gr1 and gr2 served through an air handling unit only, gr3 by emitters; permanent; only gr3 heats, only gr1 cools",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-12-air-handling-unit-gr2",
+   "why": "gr1 and gr2 served through an air handling unit only, gr3 by emitters; permanent; only gr3 heats, only gr1 cools",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "reader-12-air-handling-unit-gr3-as-printed",
+   "why": "gr1 and gr2 served through an air handling unit only, gr3 by emitters; permanent; only gr3 heats, only gr1 cools",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-12-air-handling-unit-gr3",
+   "why": "gr1 and gr2 served through an air handling unit only, gr3 by emitters; permanent; only gr3 heats, only gr1 cools",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-13-air-handling-unit-isolated-gr2-as-printed",
+   "why": "The same with isolation: the unit follows gr1 and gr2 only",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-13-air-handling-unit-isolated-gr2",
+   "why": "The same with isolation: the unit follows gr1 and gr2 only",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-13-air-handling-unit-isolated-gr3-as-printed",
+   "why": "The same with isolation: the unit follows gr1 and gr2 only",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-13-air-handling-unit-isolated-gr3",
+   "why": "The same with isolation: the unit follows gr1 and gr2 only",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-14-hot-water-generation-gr1-as-printed",
+   "why": "ONE group: heating generation with isolation, and a hot-water-only generation with permanent connection",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-14-hot-water-generation-cond-heat_cool_gen-gr1",
+   "why": "ONE group: heating generation with isolation, and a hot-water-only generation with permanent connection",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "without-hot-water",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-14-hot-water-generation-cond-per_use-gr1",
+   "why": "ONE group: heating generation with isolation, and a hot-water-only generation with permanent connection",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-gr1-as-printed",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-gr2-as-printed",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-clim840-True-gr1",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-15-uncooled-with-own-cooling-season-clim840-True-gr2",
+   "why": "Input against p. 90 (i_clim = 0 but own cooling season 1): only (839) filters it, (841) lets it through",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-17-permanent-and-isolated-generation-gr2-as-printed",
+   "why": "gr2 hangs on A (permanent) and B (isolation); gr1 on A only is in heating season: gr2 runs, network of B runs, generation B is off",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-17-permanent-and-isolated-generation-gr2",
+   "why": "gr2 hangs on A (permanent) and B (isolation); gr1 on A only is in heating season: gr2 runs, network of B runs, generation B is off",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-18-first-day-gr2-as-printed",
+   "why": "Day 1, IHJ = 1: initial own seasons of p. 85 (heating 1) and p. 90 (cooling 0); gr2 uncooled",
+   "origin": "independent-reading",
+   "readings": {
+    "one-test-for-two-services": "one-test",
+    "uncooled-group-beside-a-cooled-one": "from-the-generation"
+   },
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "reader-18-first-day-gr2",
+   "why": "Day 1, IHJ = 1: initial own seasons of p. 85 (heating 1) and p. 90 (cooling 0); gr2 uncooled",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-19-calculation-Th-B-gr1",
+   "why": "Groups of case 02 in Th-B: (91) p. 93, effective = own; sheet 8.4 does not run",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   }
+  },
+  {
+   "id": "reader-19-calculation-Th-B-gr2",
+   "why": "Groups of case 02 in Th-B: (91) p. 93, effective = own; sheet 8.4 does not run",
+   "origin": "independent-reading",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   }
+  },
+  {
+   "id": "electric-house-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "electric-house-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "one-group-always-connected-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "one-group-always-connected-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "kept-on-by-another-group",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "can-be-shut-off-while-another-group-heats",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "cooling-kept-on-by-another-group",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "cooling-shut-off-while-another-group-cools",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "boiler-always-connected-and-separate-cooler-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "boiler-always-connected-and-separate-cooler-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "cold-water-always-connected-and-electric-radiators",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "water-heater-always-connected-and-electric-radiators",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "uncooled-group-beside-a-cooled-one",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "two-boilers-one-kept-on",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "two-boilers-the-one-kept-on-can-be-shut-off",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "two-boilers-with-mixed-connections-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "no-generation-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "no-generation-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "refused-half-heated",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0.5
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-cooled",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0.5
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-connected",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0.5
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-heating-season-of-a-generation",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0.5
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-season-of-a-generation",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0.5
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-system",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0.5,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0.5,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-season",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-heats-and-its-generation-does-not",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-cools-and-its-generation-does-not",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0,
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     0,
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     1
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     1,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     1,
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0,
+     1
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0,
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     1
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     1
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     1
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     1
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     0,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     1
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     0,
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     1
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     0
+    ],
+    "id_raccord_reseau": [
+     1
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     0
+    ],
+    "i_clim": 0,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     1
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "Aut_fr": [
+     0,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 0,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0
+    ],
+    "id_desservi_fr": [
+     0,
+     0
+    ],
+    "id_raccord_reseau": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     0
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [],
+    "id_desservi_fr": [],
+    "id_raccord_reseau": [],
+    "Aut_ch": [],
+    "Aut_fr": [],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 0
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "intermediate": {
+    "raccord_ch_gen": [],
+    "raccord_fr_gen": [],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     1,
+     1
+    ],
+    "id_desservi_fr": [
+     1,
+     1,
+     1
+    ],
+    "id_raccord_reseau": [
+     0,
+     1,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0,
+     1,
+     0
+    ],
+    "raccord_fr_gen": [
+     0,
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1
+    ],
+    "id_desservi_fr": [
+     1
+    ],
+    "id_raccord_reseau": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "Aut_fr": [
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     0
+    ],
+    "raccord_fr_gen": [
+     0
+    ],
+    "raccord_ch": 0,
+    "raccord_fr": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_desservi_ch": [
+     1,
+     0,
+     0
+    ],
+    "id_desservi_fr": [
+     1,
+     1,
+     0
+    ],
+    "id_raccord_reseau": [
+     1,
+     1,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     0
+    ],
+    "Aut_fr": [
+     1,
+     1,
+     1
+    ],
+    "i_clim": 1,
+    "Aut_ch_pro": 0,
+    "Aut_fr_pro": 1
+   },
+   "expect": {
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1
+   },
+   "intermediate": {
+    "raccord_ch_gen": [
+     1,
+     0,
+     0
+    ],
+    "raccord_fr_gen": [
+     1,
+     1,
+     0
+    ],
+    "raccord_ch": 1,
+    "raccord_fr": 1
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 id: season-running-sums
 title: Needs and discomfort of the last four weeks
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -41,7 +41,7 @@ inputs:
   B_ch_jour: { unit: Wh, per: day, from: season-day-totals, meaning: heating need }
   B_fr_jour: { unit: Wh, per: day, from: season-day-totals, meaning: 'cooling need, as a positive number' }
   Aut_ch_pro: { unit: '1', per: day, from: season-of-the-day, meaning: '1 if the heating season of the group was on when this day started, otherwise 0' }
-  Aut_ch_eff: { unit: '1', per: day, meaning: '1 if the heating really could run then, otherwise 0. It can stay on because of other groups on the same generator (p. 551)' }
+  Aut_ch_eff: { unit: '1', per: day, from: running-season-of-a-group, meaning: '1 if the heating really could run then, otherwise 0. For the line of day j − 1 it is the value set on day j − 1, also if the next day sets another before 9 h. It can stay on because of other groups on the same generator (p. 551)' }
 
 state:
   Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }

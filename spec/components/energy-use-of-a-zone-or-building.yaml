@@ -1,0 +1,240 @@
+id: energy-use-of-a-zone-or-building
+title: Energy that a group, a zone or a building uses in one hour
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.4.3.1 to 13.4.3.3, Eqs. 2497, 2500 to 2519
+  sheet: 13.4, the hourly energy balance
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Many devices use energy: heaters, fans, pumps, lamps, lifts and the appliances of the people. This component adds up what they use in one hour, by use and by
+  kind of energy. It gives the electricity of each use apart, because electricity that the building makes itself is taken off later.
+how_to_use: >
+  Run it once per hour, after all devices. The formulas are sums, so one run serves each level. For a group, give its devices and no zone. For a zone, give the devices of its groups and
+  the zone itself. For the building, give all devices of all its zones and all its zones (Eqs. 2516 and 2517). Give the seven W_elec_cons results and W_cef_mobilier, added over the zones, to own-electricity-of-a-building, one for each use.
+  Every other kind of energy is imported in full: Eq. 2462 (p. 1375) takes Qcef of the building for it. So Q_cef_ch_gaz goes to cep-of-a-building as an amount Q_imp with poste ch and energie gaz, and the other cells in the same way.
+  Three things to watch. Do not pass Q_cef_ch_elec, Q_cef_fr_elec or Q_cef_ecs_elec: that electricity is in W_elec_cons, and would count twice. Do not pass the totals Q_cef_ch, Q_cef_fr and Q_cef_ecs. Give the three cells for coal
+  with energie charbon. Page 1366 does not list coal: see the reading coal in cep-of-a-building.
+  Table 337 also lists Qw_bruts (p. 1386). No equation of the sheet uses it, so it is not an input here.
+  The lump sum for cooling of sheet 13.3 is not part of it. Page 1384 adds it to the results of the year.
+  Eqs. 2498 and 2499 (p. 1389) of the same sheet add up the heat that a group asks for, not the energy it uses. They are not calculated here. The first gives the needs that sheet 13.2 shows. The second gives Q_req_gen_ch and Q_req_gen_fr
+  of season-day-totals, and generation-control says where they come from in a house.
+
+indexes:
+  amount: { meaning: 'the energy that one generation uses for one group, one use and one kind of energy: one cell of Table 338, p. 1389. Several may have the same use and energy' }
+  group: { meaning: 'one group of rooms' }
+  system: { meaning: 'the part of one group in one ventilation system, printed s' }
+  dp_e: { meaning: 'the part of one group in one pipe network between a generation and several groups, printed dp-e. It carries hot water for the taps (p. 1076)' }
+  dp: { meaning: 'the part of one group in one network of water pipes for heating or cooling between a generation and several groups, printed dp (p. 606)' }
+  ds: { meaning: 'one network of water pipes for heating or cooling inside a group, printed ds (pp. 564 and 589). Not the pipes for hot water inside a group, printed ds-e, which have no pump' }
+  dCTA: { meaning: 'the part of one group in one water network of an air handling unit, printed dCTA' }
+  zone: { meaning: 'one zone of the building' }
+
+constants:
+  n_en: { unit: '1', value: '6', table: '338', page: 1389, meaning: 'kinds of energy in the table, from 10 (gas) to 60 (heat network). The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. It turns a power that another sheet gives in W into energy in Wh' }
+
+inputs:
+  poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'what the energy is for: heating, cooling or hot water. Lines 1, 2 and 3 of the table' }
+  energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy: gas, fuel oil, coal, wood, electricity or heat network. Columns 10 to 60 of the table' }
+  Q_cef_gen_gr: { unit: Wh, per: amount, meaning: 'final energy used, printed Qcef(poste;énergie) with gen,gr. The names of the results, like Q_cef_ch_gaz, stand for its cells. For an electric heater it is Q_cef_1_50 (heating) or Q_cef_3_50 (hot water) of joule-generator. The wood of a stove is Q_cef_1_40 of wood-stove' }
+  W_ecl: { unit: W, per: group, from: artificial-lighting.C_ECL_GR, meaning: 'electricity for artificial light, as average power over the hour' }
+  W_ventmoy: { unit: W, per: system, from: extract-fan.Cvent_g, meaning: 'electricity of the ventilation system for this group, as average power over the hour. For a system that blows air in too it is W_aux_v_gr of balanced-ventilation-of-a-dwelling instead. Table 337 (p. 1386) has Wh, which is the same number' }
+  W_vent_loc_tot: { unit: Wh, per: group, meaning: 'electricity of the local fans of the heating and cooling devices of the group, for example fan coils' }
+  W_abs_GA: { unit: Wh, per: group, from: ceiling-fans.W_abs_BA, meaning: 'electricity of the ceiling fans. See the reading ceiling-fans' }
+  W_aux_prim_e: { unit: Wh, per: dp_e, meaning: 'electricity of the pumps and of the wires that keep the pipes warm (p. 1076)' }
+  W_aux_dp: { unit: Wh, per: dp, meaning: 'electricity of the pumps' }
+  W_aux_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'electricity of the pumps' }
+  W_aux_dCTA: { unit: Wh, per: dCTA, meaning: 'electricity of the pumps' }
+  W_cef_ecl_park: { unit: Wh, per: zone, meaning: 'electricity for the light of the car parks of the zone. The sheets on car parks calculate the light, Pecapp (p. 1333), apart from the fans, share each over the zones by floor area, and only then add them up. Take the share of the zone in Pecapp, which is in W: the number is the same for one hour' }
+  W_cef_ecl_parties_communes: { unit: Wh, per: zone, meaning: 'electricity for the light of halls and stairs in a block of flats (Table 80, p. 502)' }
+  W_cef_vent_park: { unit: Wh, per: zone, meaning: 'electricity for the fans of the car parks: the share of the zone in Pvent (p. 1326), which is in W too' }
+  W_cef_ascenseurs: { unit: Wh, per: zone, meaning: 'electricity of the lifts (Table 337, p. 1387, and p. 1298)' }
+  W_cef_escalators: { unit: Wh, per: zone, meaning: 'electricity of the escalators (p. 1312, in Wh. Table 337 prints no unit)' }
+  W_cef_mobilier: { unit: Wh, per: zone, meaning: 'electricity of the plug loads: appliances that are not there when the building is delivered. Table 337 does not list it. Eq. 94 (p. 96) gives it as Cef_us_mob. By convention it equals the heat they give off (p. 95): phi_int_conv + phi_int_rad of occupants-and-internal-gains, in W, added over the groups' }
+
+equations:
+  Q_cef_ch_gaz: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'gaz' else 0 * Q_cef_gen_gr)", meaning: 'gas for heating' }
+  Q_cef_ch_fioul: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'fioul' else 0 * Q_cef_gen_gr)", meaning: 'fuel oil for heating' }
+  Q_cef_ch_charbon: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'charbon' else 0 * Q_cef_gen_gr)", meaning: 'coal for heating' }
+  Q_cef_ch_bois: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'bois' else 0 * Q_cef_gen_gr)", meaning: 'wood for heating' }
+  Q_cef_ch_elec: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'elec' else 0 * Q_cef_gen_gr)", meaning: 'electricity for heating' }
+  Q_cef_ch_reseau: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ch' and energie == 'reseau' else 0 * Q_cef_gen_gr)", meaning: 'heat from a network for heating' }
+  Q_cef_fr_gaz: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'gaz' else 0 * Q_cef_gen_gr)", meaning: 'gas for cooling' }
+  Q_cef_fr_fioul: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'fioul' else 0 * Q_cef_gen_gr)", meaning: 'fuel oil for cooling' }
+  Q_cef_fr_charbon: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'charbon' else 0 * Q_cef_gen_gr)", meaning: 'coal for cooling' }
+  Q_cef_fr_bois: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'bois' else 0 * Q_cef_gen_gr)", meaning: 'wood for cooling' }
+  Q_cef_fr_elec: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'elec' else 0 * Q_cef_gen_gr)", meaning: 'electricity for cooling' }
+  Q_cef_fr_reseau: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'fr' and energie == 'reseau' else 0 * Q_cef_gen_gr)", meaning: 'cold from a network for cooling' }
+  Q_cef_ecs_gaz: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'gaz' else 0 * Q_cef_gen_gr)", meaning: 'gas for hot water' }
+  Q_cef_ecs_fioul: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'fioul' else 0 * Q_cef_gen_gr)", meaning: 'fuel oil for hot water' }
+  Q_cef_ecs_charbon: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'charbon' else 0 * Q_cef_gen_gr)", meaning: 'coal for hot water' }
+  Q_cef_ecs_bois: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'bois' else 0 * Q_cef_gen_gr)", meaning: 'wood for hot water' }
+  Q_cef_ecs_elec: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'elec' else 0 * Q_cef_gen_gr)", meaning: 'electricity for hot water' }
+  Q_cef_ecs_reseau: { unit: Wh, eq: '2497, 2506, 2516', page: '1389, 1390, 1391', is: "sum_over(amount, Q_cef_gen_gr if poste == 'ecs' and energie == 'reseau' else 0 * Q_cef_gen_gr)", meaning: 'heat from a network for hot water' }
+  Q_cef_ch: { unit: Wh, eq: '2500', page: 1390, is: Q_cef_ch_gaz + Q_cef_ch_fioul + Q_cef_ch_charbon + Q_cef_ch_bois + Q_cef_ch_elec + Q_cef_ch_reseau, meaning: 'energy used for heating, all kinds together. The equation prints the same left side as Eq. 2497, with one kind of energy. The sentence above it asks for the total of the line. The three names are those of the 2012 method' }
+  Q_cef_fr: { unit: Wh, eq: '2500', page: 1390, is: Q_cef_fr_gaz + Q_cef_fr_fioul + Q_cef_fr_charbon + Q_cef_fr_bois + Q_cef_fr_elec + Q_cef_fr_reseau, meaning: 'the same for cooling' }
+  Q_cef_ecs: { unit: Wh, eq: '2500', page: 1390, is: Q_cef_ecs_gaz + Q_cef_ecs_fioul + Q_cef_ecs_charbon + Q_cef_ecs_bois + Q_cef_ecs_elec + Q_cef_ecs_reseau, meaning: 'the same for hot water' }
+  W_elec_cons_ch: { unit: Wh, eq: '2501, 2507, 2517', page: '1390, 1392', is: n_en * Q_cef_ch_elec, meaning: 'electricity for heating. See the reading electricity-six-times' }
+  W_elec_cons_fr: { unit: Wh, eq: '2502, 2508, 2517', page: '1390, 1391, 1392', is: n_en * Q_cef_fr_elec, meaning: 'electricity for cooling' }
+  W_elec_cons_ecs: { unit: Wh, eq: '2503, 2509, 2517', page: '1390, 1391, 1392', is: n_en * Q_cef_ecs_elec, meaning: 'electricity for hot water' }
+  W_elec_cons_ecl: { unit: Wh, eq: '2510, 2517', page: '1391, 1392', is: 'sum_over(group, W_ecl * one_hour) + sum_over(zone, W_cef_ecl_park + W_cef_ecl_parties_communes)', meaning: 'electricity for artificial light. See the reading light-of-a-group' }
+  W_auxvent_gr: { unit: Wh, per: group, eq: '2504', page: 1390, is: W_vent_loc_tot + W_abs_GA, meaning: 'the part of the fans that are in the rooms of the group. The name is ours' }
+  W_elec_cons_auxvent: { unit: Wh, eq: '2504, 2511, 2517', page: '1390, 1391, 1392', is: 'sum_over(system, W_ventmoy * one_hour) + sum_over(group, W_auxvent_gr) + sum_over(zone, W_cef_vent_park)', meaning: 'electricity for ventilation. See the reading several-ventilation-systems' }
+  W_elec_cons_auxdist: { unit: Wh, eq: '2505, 2512, 2517', page: '1390, 1391, 1392', is: 'sum_over(dp_e, W_aux_prim_e) + sum_over(dp, W_aux_dp) + sum_over(ds, W_aux_ds) + sum_over(dCTA, W_aux_dCTA)', meaning: 'electricity for the pumps of the water networks' }
+  W_elec_cons_depl: { unit: Wh, eq: '2513, 2517', page: '1391, 1392', is: 'sum_over(zone, W_cef_ascenseurs + W_cef_escalators)', meaning: 'electricity for moving people: lifts and escalators. Sheet 13.2 writes déplacement' }
+  W_elec_hors_mobilier: { unit: Wh, eq: '2514, 2518', page: '1391, 1392', is: W_elec_cons_ch + W_elec_cons_fr + W_elec_cons_ecs + W_elec_cons_ecl + W_elec_cons_auxvent + W_elec_cons_auxdist + W_elec_cons_depl, meaning: 'electricity for the uses that the regulation counts. See the reading plug-loads-among-the-uses' }
+  W_elec_tous_usages: { unit: Wh, eq: '2515, 2519', page: '1391, 1392', is: 'W_elec_hors_mobilier + sum_over(zone, W_cef_mobilier)', meaning: 'electricity for all uses, with the plug loads' }
+
+outputs: [Q_cef_ch_gaz, Q_cef_ch_fioul, Q_cef_ch_charbon, Q_cef_ch_bois, Q_cef_ch_elec, Q_cef_ch_reseau, Q_cef_fr_gaz, Q_cef_fr_fioul, Q_cef_fr_charbon, Q_cef_fr_bois, Q_cef_fr_elec, Q_cef_fr_reseau, Q_cef_ecs_gaz, Q_cef_ecs_fioul, Q_cef_ecs_charbon, Q_cef_ecs_bois, Q_cef_ecs_elec, Q_cef_ecs_reseau, Q_cef_ch, Q_cef_fr, Q_cef_ecs, W_elec_cons_ch, W_elec_cons_fr, W_elec_cons_ecs, W_elec_cons_ecl, W_elec_cons_auxvent, W_elec_cons_auxdist, W_elec_cons_depl, W_elec_hors_mobilier, W_elec_tous_usages]
+
+readings:
+  electricity-six-times:
+    kind: error
+    question: Is the electricity for heating, cooling and hot water added once or six times?
+    where: Eqs. 2501 to 2503, p. 1390
+    options:
+      as-printed:
+        says: Six times. The sums run over the six kinds of energy, but the term is always the one of electricity.
+      once:
+        says: Once. The sum over the kinds of energy does not belong there.
+        sets:
+          W_elec_cons_ch: Q_cef_ch_elec
+          W_elec_cons_fr: Q_cef_fr_elec
+          W_elec_cons_ecs: Q_cef_ecs_elec
+      whole-line:
+        says: Add all kinds of energy, as Eq. 2500 does.
+        sets:
+          W_elec_cons_ch: Q_cef_ch
+          W_elec_cons_fr: Q_cef_fr
+          W_elec_cons_ecs: Q_cef_ecs
+    chosen: once
+    because: >
+      As printed, an electric heater would use six times the electricity that Eq. 2497 gives for it. Eq. 2500, just above, has the same double sum. There the term is meant to change with the kind of energy, so the sum has a meaning. The third option would count gas as electricity, while the sentence above Eq. 2501 speaks of electricity.
+    in_2012: Eqs. 308 to 310, p. 224, print the double sum for all kinds of energy, as Eq. 2500 does. There is no equation for the electricity alone.
+    status: The printed result is impossible. No official answer known.
+  light-of-a-group:
+    kind: gap
+    question: What is the electricity for light of a group?
+    where: Eq. 2510, p. 1391, which adds a value of each group that no equation gives
+    options:
+      input-of-the-sheet:
+        says: Wecl, which Table 337 lists as the use of light of the group.
+      nothing:
+        says: It is not defined. Count only the light of car parks and of halls and stairs.
+        sets:
+          W_elec_cons_ecl: 'sum_over(zone, W_cef_ecl_park + W_cef_ecl_parties_communes)'
+    chosen: input-of-the-sheet
+    because: Table 337 (p. 1386) has this input, and no equation of the sheet uses it. Page 1372 counts light among the uses of a group.
+    in_2012: Eq. 319, p. 226, adds the light of the group straight from the hourly value.
+    status: Settled by Table 337.
+  own-electricity-of-a-generator:
+    kind: gap
+    question: Which use gets the electricity that a boiler takes for its own fan and controls?
+    where: Sheet 13.4, which does not name it. Table 338, p. 1389, and Eq. 2505, p. 1390
+    options:
+      use-that-it-serves:
+        says: To heating, cooling or hot water. Give it as electricity with that poste.
+      pumps:
+        says: To the pumps. Give it with the networks of pipes.
+    chosen: use-that-it-serves
+    because: Annexe II, §5.2.2 (page numbered 94), counts the auxiliaries of generators in the uses that they serve. Eq. 2505 has networks of pipes only. The total is the same either way.
+    in_2012: Eq. 312, p. 224, has networks of pipes only too.
+    status: Settled by Annexe II.
+  several-ventilation-systems:
+    kind: wording
+    question: Is the electricity of one ventilation system counted, or that of all systems of the group?
+    where: Eq. 2504, p. 1390, whose first term has the index s and no sum
+    options:
+      all:
+        says: That of all systems.
+      one:
+        says: That of one system. Give only that one to calculate it.
+    chosen: all
+    because: The sentence above the equation speaks of the air handling units of the group, in the plural.
+    in_2012: Eq. 311, p. 224, prints the same term without a sum, below the same sentence.
+    status: Settled by the sentence on p. 1390.
+  ceiling-fans:
+    kind: contradiction
+    question: Is the electricity of ceiling fans a part of the electricity for ventilation?
+    where: Eq. 2504 and the sentence above it, p. 1390, and Table 337, p. 1386
+    options:
+      as-printed:
+        says: Yes. The equation adds Wabs-GA, which the table describes as that of ceiling fans.
+      without:
+        says: No. The sentence names air handling units and local fans only.
+        sets:
+          W_auxvent_gr: W_vent_loc_tot
+    chosen: as-printed
+    because: >
+      The equation and the table agree. The sentence is also in the 2012 method, where the equation has no such term, so it seems not to have been changed with the equation. The sheet on ceiling fans writes BA instead of GA (Eq. 1665, p. 1002).
+    in_2012: Eq. 311, p. 224, has the other two terms only, below the same sentence.
+    status: No official answer known.
+  plug-loads-among-the-uses:
+    kind: contradiction
+    question: Does the sum over the uses in Eqs. 2514 and 2518 contain the plug loads?
+    where: Eqs. 2514 and 2518, pp. 1391 and 1392, against Table 337, p. 1387, and Table 332, p. 1366
+    options:
+      without:
+        says: No. It adds the seven other uses.
+      with:
+        says: Yes. The tables count the plug loads among the uses of the vector that is added.
+        sets:
+          W_elec_hors_mobilier: 'W_elec_cons_ch + W_elec_cons_fr + W_elec_cons_ecs + W_elec_cons_ecl + W_elec_cons_auxvent + W_elec_cons_auxdist + W_elec_cons_depl + sum_over(zone, W_cef_mobilier)'
+    chosen: without
+    because: The name of the result says that it is without them, and Eqs. 2515 and 2519 add them afterwards. They would be counted twice.
+    in_2012: Nothing comparable was found. Eq. 133, p. 115, adds the uses without plug loads.
+    status: Settled by Eqs. 2515 and 2519.
+
+domain:
+  - { require: Q_cef_gen_gr >= 0, per: amount, because: a device does not use a negative amount of energy. What a generator makes is counted apart (Eq. 2520) }
+  - { require: W_ecl >= 0 and W_vent_loc_tot >= 0 and W_abs_GA >= 0, per: group, because: a device does not use a negative amount of energy }
+  - { require: W_ventmoy >= 0, per: system, because: a fan does not use a negative amount of energy }
+  - { require: W_aux_prim_e >= 0, per: dp_e, because: a pump does not use a negative amount of energy }
+  - { require: W_aux_dp >= 0, per: dp, because: a pump does not use a negative amount of energy }
+  - { require: W_aux_ds >= 0, per: ds, because: a pump does not use a negative amount of energy }
+  - { require: W_aux_dCTA >= 0, per: dCTA, because: a pump does not use a negative amount of energy }
+  - { require: W_cef_ecl_park >= 0 and W_cef_ecl_parties_communes >= 0 and W_cef_vent_park >= 0, per: zone, because: lamps and fans do not use a negative amount of energy }
+  - { require: W_cef_ascenseurs >= 0 and W_cef_escalators >= 0 and W_cef_mobilier >= 0, per: zone, because: a device does not use a negative amount of energy }
+
+properties:
+  - name: all energy of the generations is for one of the three uses
+    zero: 'Q_cef_ch + Q_cef_fr + Q_cef_ecs - sum_over(amount, Q_cef_gen_gr)'
+  - name: no use takes more electricity than energy
+    true: W_elec_cons_ch <= Q_cef_ch and W_elec_cons_fr <= Q_cef_fr and W_elec_cons_ecs <= Q_cef_ecs
+  - name: with only electric devices, the energy of a use is its electricity
+    when: "sum_over(amount, 0 if energie == 'elec' else 1) == 0"
+    zero: abs(W_elec_cons_ch - Q_cef_ch) + abs(W_elec_cons_fr - Q_cef_fr) + abs(W_elec_cons_ecs - Q_cef_ecs)
+  - name: without electric generators, heating, cooling and hot water take no electricity
+    when: "sum_over(amount, 1 if energie == 'elec' else 0) == 0"
+    zero: W_elec_cons_ch + W_elec_cons_fr + W_elec_cons_ecs
+  - name: all energy of a kind is for one of the three uses
+    zero: >
+      abs(Q_cef_ch_gaz + Q_cef_fr_gaz + Q_cef_ecs_gaz - sum_over(amount, Q_cef_gen_gr if energie == 'gaz' else 0 * Q_cef_gen_gr))
+      + abs(Q_cef_ch_fioul + Q_cef_fr_fioul + Q_cef_ecs_fioul - sum_over(amount, Q_cef_gen_gr if energie == 'fioul' else 0 * Q_cef_gen_gr))
+      + abs(Q_cef_ch_charbon + Q_cef_fr_charbon + Q_cef_ecs_charbon - sum_over(amount, Q_cef_gen_gr if energie == 'charbon' else 0 * Q_cef_gen_gr))
+      + abs(Q_cef_ch_bois + Q_cef_fr_bois + Q_cef_ecs_bois - sum_over(amount, Q_cef_gen_gr if energie == 'bois' else 0 * Q_cef_gen_gr))
+      + abs(Q_cef_ch_reseau + Q_cef_fr_reseau + Q_cef_ecs_reseau - sum_over(amount, Q_cef_gen_gr if energie == 'reseau' else 0 * Q_cef_gen_gr))
+  - name: every device that uses electricity is counted once
+    zero: >
+      W_elec_tous_usages - sum_over(amount, Q_cef_gen_gr if energie == 'elec' else 0 * Q_cef_gen_gr) - sum_over(group, W_ecl * one_hour + W_vent_loc_tot + W_abs_GA) - sum_over(system, W_ventmoy * one_hour)
+      - sum_over(dp_e, W_aux_prim_e) - sum_over(dp, W_aux_dp) - sum_over(ds, W_aux_ds) - sum_over(dCTA, W_aux_dCTA)
+      - sum_over(zone, W_cef_ecl_park + W_cef_ecl_parties_communes + W_cef_vent_park + W_cef_ascenseurs + W_cef_escalators + W_cef_mobilier)
+  - name: the plug loads are what the regulation leaves out
+    zero: 'W_elec_tous_usages - W_elec_hors_mobilier - sum_over(zone, W_cef_mobilier)'
+  - name: twice the energy everywhere gives twice every result
+    scale:
+      by: '2'
+      of: [Q_cef_gen_gr, W_ecl, W_ventmoy, W_vent_loc_tot, W_abs_GA, W_aux_prim_e, W_aux_dp, W_aux_ds, W_aux_dCTA, W_cef_ecl_park, W_cef_ecl_parties_communes, W_cef_vent_park, W_cef_ascenseurs, W_cef_escalators, W_cef_mobilier]
+      grows: [Q_cef_ch_gaz, Q_cef_ch_fioul, Q_cef_ch_charbon, Q_cef_ch_bois, Q_cef_ch_elec, Q_cef_ch_reseau, Q_cef_fr_gaz, Q_cef_fr_fioul, Q_cef_fr_charbon, Q_cef_fr_bois, Q_cef_fr_elec, Q_cef_fr_reseau, Q_cef_ecs_gaz, Q_cef_ecs_fioul, Q_cef_ecs_charbon, Q_cef_ecs_bois, Q_cef_ecs_elec, Q_cef_ecs_reseau, Q_cef_ch, Q_cef_fr, Q_cef_ecs, W_elec_cons_ch, W_elec_cons_fr, W_elec_cons_ecs, W_elec_cons_ecl, W_elec_cons_auxvent, W_elec_cons_auxdist, W_elec_cons_depl, W_elec_hors_mobilier, W_elec_tous_usages]
+  - name: more energy never lowers a result
+    rises: { by: '100', of: [Q_cef_gen_gr, W_ecl, W_ventmoy, W_vent_loc_tot] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums of a few terms that are not negative.

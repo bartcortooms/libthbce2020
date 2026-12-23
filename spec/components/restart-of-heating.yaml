@@ -1,6 +1,6 @@
 id: restart-of-heating
 title: Restart of heating and cooling before people come back
-version: 0.2.1
+version: 0.2.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -68,8 +68,8 @@ inputs:
   n_ahead: { unit: '1', per: ahead, meaning: 'how many hours after the calculated hour: 0 for that hour itself, up to 6. The hours follow each other in the simulation. When the clocks change, look up each one at its own legal time' }
   p_ch: { unit: '1', per: ahead, from: zone-schedules, meaning: 'heating in that hour: 1 normal, 0 reduced for less than 48 hours, −1 for longer (Table 91, p. 557). It is the value that chooses the setpoint in Eq. 30 (p. 59). See the readings which-indicator and end-of-the-year' }
   p_fr: { unit: '1', per: ahead, from: zone-schedules, meaning: 'the same for cooling. Table 91 does not explain its values. Table 93 uses 0 and −1 in the same way' }
-  Aut_ch_eff: { unit: '1', meaning: '1 if the heating of the group can run on this day, otherwise 0. Sheet 8.4 finds it (Eqs. 839 to 841, pp. 554–555). No component does yet. It is Aut_ch_pro of season-of-the-day if the generators serve no other group. See the reading return-out-of-season' }
-  Aut_fr_eff: { unit: '1', meaning: 'the same for cooling, from Aut_fr_pro' }
+  Aut_ch_eff: { unit: '1', from: running-season-of-a-group, meaning: '1 if the heating of the group can run on this day, otherwise 0 (Eqs. 840 and 841, pp. 554–555). See the reading return-out-of-season' }
+  Aut_fr_eff: { unit: '1', from: running-season-of-a-group, meaning: 'the same for cooling' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour. Used for an optimiser only' }
   theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'base outdoor temperature of the site, corrected for altitude. Printed θext_base here. Used for an optimiser only' }
   theta_iich_plus: { unit: degC, meaning: 'heating setpoint in normal occupation, the same that zone-schedules takes. Printed θiich_+' }

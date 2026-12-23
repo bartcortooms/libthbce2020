@@ -1,6 +1,6 @@
 id: season-of-the-day
 title: Heating season, cooling season or neither
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per group and per day, at 9 h legal time, after season-running-sums. Saison_gr goes to shutter-closing, shutter-automation and window-opening, Aut_fr_pro to window-opening, and both permissions to season-dates.
   They hold until 9 h the next day. The hours before 9 h on day 1 come before any decision: take the values of day 1.
   These are the seasons of the group itself. What its equipment may do is another matter: Aut_ch_eff and Aut_fr_eff. In Th-B they are equal to the results here (Eq. 91, p. 93). In Th-C a generator that serves several groups through a
-  permanent connection can keep them on for longer or start them earlier (Eqs. 839 and 840, p. 554). That sheet runs at the first step of the day, when this decision has not been made yet. The text does not settle the order.
+  permanent connection can keep them on for longer or start them earlier (Eqs. 839 and 840, p. 554). That sheet runs at the first step of the day, when this decision has not been made yet. See the reading hour-of-the-change of season-of-a-generation.
   In Th-B pass i_clim = 1 for every group, with or without a cooling system. In Th-C it is 1 for a group with a cooling system (p. 90). See the reading cooling-in-bbio.
 
 constants:
@@ -43,7 +43,7 @@ inputs:
   Nb_h_occ_somme_fr: { unit: h, from: season-running-sums, meaning: occupied hours in the days of the warm sum }
   MG_dh_fr: { unit: K*h, from: season-running-sums, meaning: 'degree-hours too warm, a sum' }
   MG_bfr: { unit: Wh/m**2, from: season-running-sums, meaning: 'mean cooling need of an hour, as a positive number' }
-  Aut_ch_eff_1: { unit: '1', meaning: '1 if the heating of the group really could run yesterday (Eqs. 839 to 841 in Th-C). Not used in Th-B' }
+  Aut_ch_eff_1: { unit: '1', from: running-season-of-a-group.Aut_ch_eff, meaning: '1 if the heating of the group really could run yesterday (Eqs. 839 to 841 in Th-C): the value set on day j − 1. Not used in Th-B' }
 
 state:
   Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, meaning: yesterday's Aut_ch_pro, initial: '1, the initial value on p. 85. It is not used before day 57' }

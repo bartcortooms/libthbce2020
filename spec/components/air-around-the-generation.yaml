@@ -1,6 +1,6 @@
 id: air-around-the-generation
 title: Temperature of the air around the heaters and tanks
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,8 +23,8 @@ constants:
   theta_amb_fr: { unit: degC, value: '26', table: '110', page: 663, meaning: the same in the cooling season }
 
 inputs:
-  Aut_ch: { unit: '1', meaning: '1 in the heating season of this generation. It is Aut_ch_pro of season-of-the-day for a generation that heats one group, and 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
-  Aut_fr: { unit: '1', meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554), otherwise Aut_fr_pro of season-of-the-day' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of this generation. 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
+  Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554)' }
   position: { unit: choice, one_of: [inside, outside], meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658)' }
   b_therm: { unit: '1', meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }

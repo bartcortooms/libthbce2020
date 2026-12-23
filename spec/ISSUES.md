@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 49 |
-| Contradictions | Two places in the text disagree | 220 |
-| Gaps | The text does not say what to do, or leaves something undefined | 262 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 98 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 51 |
+| Contradictions | Two places in the text disagree | 234 |
+| Gaps | The text does not say what to do, or leaves something undefined | 292 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 105 |
 
 ## Errors
 
@@ -166,6 +166,18 @@ Status: Shown from the equations and settled by p. 1384.
 In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
+
+### Is the electricity for heating, cooling and hot water added once or six times?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `electricity-six-times` · Eqs. 2501 to 2503, p. 1390
+
+- `as-printed`: Six times. The sums run over the six kinds of energy, but the term is always the one of electricity.
+- `once` **(chosen)**: Once. The sum over the kinds of energy does not belong there.
+- `whole-line`: Add all kinds of energy, as Eq. 2500 does.
+
+In 2012: Eqs. 308 to 310, p. 224, print the double sum for all kinds of energy, as Eq. 2500 does. There is no equation for the electricity alone.
+
+Status: The printed result is impossible. No official answer known.
 
 ### Which windows are counted for the north, the west and the east?
 
@@ -515,6 +527,17 @@ Status: No official correction known.
 In 2012: Eq. 421, p. 318, prints the same bounds.
 
 Status: No official answer known. Two editions agree on the bounds.
+
+### Is the nominal power in the loss formula multiplied by 1000?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `kilowatts-in-the-loss` · Eq. 1228, p. 746, against Eqs. 1226 and 1227 on the same page, and Table 141, pp. 744–745
+
+- `with-the-factor` **(chosen)**: Yes. A stove of 6 kW and 80 % loses 1500 Wh in an hour at nominal power.
+- `as-printed`: No, as the equation stands. The same stove then loses 1.5 Wh, and almost all the energy of the wood becomes useful heat.
+
+In 2012: Eq. 1201, p. 711, leaves it out too, and Eqs. 1199 and 1200 have it.
+
+Status: No official answer known. The units of the table support the choice.
 
 ### Which density turns the volume that passes an opening into a mass?
 
@@ -907,6 +930,57 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Is part B every other room, the night rooms, or only the rooms next to the stove?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `rooms-of-part-b` · pp. 533 and 534 (text and tables), against the limit on p. 532, and pp. 535 and 536 for gas
+
+- `every-room-in-reach` **(chosen)**: Every other room that the heat can reach, up to 100 m² with part A, without bathrooms.
+- `night-rooms`: Only the night rooms, as the head of a column on p. 533 says. A kitchen or office behind a door then has no part.
+- `every-other-room`: All other rooms, however large the house. Above 100 m² with part A this is refused here.
+
+Status: No official answer known.
+
+### Which floor area is meant?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `kind-of-area` · pp. 533 and 534, against pp. 518 and 531, and p. 536
+
+- `area-of-the-group`: The one with which the area of the group is measured elsewhere, for all parts.
+- `living-area` **(chosen)**: The living area (surface habitable), as pp. 533 and 534 say for the group.
+- `useful-area`: The useful area (surface utile), as pp. 518 and 531 say for the shares.
+
+Status: No official answer known. The text on houses with a wood stove supports the choice.
+
+### Do the shares of a gas stove hold in flats too?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `gas-stove-in-a-flat` · The heading and first sentence of §8.2.5, p. 535, against the list on the same page and the table on p. 530
+
+- `houses-and-flats` **(chosen)**: Yes, in houses and flats.
+- `houses-only`: In houses only.
+
+Status: The text itself settles it.
+
+### Is the electricity of ceiling fans a part of the electricity for ventilation?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `ceiling-fans` · Eq. 2504 and the sentence above it, p. 1390, and Table 337, p. 1386
+
+- `as-printed` **(chosen)**: Yes. The equation adds Wabs-GA, which the table describes as that of ceiling fans.
+- `without`: No. The sentence names air handling units and local fans only.
+
+In 2012: Eq. 311, p. 224, has the other two terms only, below the same sentence.
+
+Status: No official answer known.
+
+### Does the sum over the uses in Eqs. 2514 and 2518 contain the plug loads?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `plug-loads-among-the-uses` · Eqs. 2514 and 2518, pp. 1391 and 1392, against Table 337, p. 1387, and Table 332, p. 1366
+
+- `without` **(chosen)**: No. It adds the seven other uses.
+- `with`: Yes. The tables count the plug loads among the uses of the vector that is added.
+
+In 2012: Nothing comparable was found. Eq. 133, p. 115, adds the uses without plug loads.
+
+Status: Settled by Eqs. 2515 and 2519.
 
 ### Which numbers stand for the categories CE1 and CE2?
 
@@ -1863,6 +1937,28 @@ In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
 
+### Does the production of the panels on the building include those on the plot?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `panels-on-the-plot-twice` · The sentence above Eq. 2524, p. 1392, against Eq. 2524, p. 1393
+
+- `as-printed` **(chosen)**: No. The equation adds the panels that belong to the building.
+- `with-the-plot`: Yes. The sentence speaks of the panels of the project and of the building.
+
+In 2012: Eq. 116, p. 113, adds the panels of the building for each hour, and the sentence above it speaks of the building only. No panels on a plot were found.
+
+Status: Settled by Eqs. 2523 and 2525.
+
+### Does the electricity imported for all uses contain that for plug loads?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `plug-loads-in-the-import` · Eqs. 2537 and 2538, pp. 1394 and 1395, which add the same uses as Eqs. 2514 and 2518, pp. 1391 and 1392
+
+- `with` **(chosen)**: Yes. Plug loads are one of the uses here.
+- `without`: No. Take the W_elec_IMP of the plug loads off the result.
+
+In 2012: Nothing comparable was found.
+
+Status: No official answer known.
+
 ### Do all bridges count, or only vertical ones?
 
 [Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `vertical-bridges-only` · Table 331, p. 1356, which calls ψl that of the vertical bridge l, against §13.1.3.6, p. 1362
@@ -1928,6 +2024,29 @@ Status: No official answer known. The cooling setpoint does not depend on it.
 In 2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
 
 Status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
+
+### Does a permanent connection for one service decide about the other service too?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `one-test-for-two-services` · The condition above Eq. 840, p. 554, against p. 551
+
+- `one-test`: Yes, as printed. If any generation of the group is permanently connected, only such generations count, for heating and for cooling. A group with a permanently connected boiler and a separate cooler that can be shut off is then never cooled.
+- `each-service` **(chosen)**: No. For heating only a permanent connection to a generation that heats the group counts, and for cooling only one that cools it. Otherwise the group keeps its own season for that service. It comes to the same as the larger of Eq. 840 and the own season.
+- `without-hot-water`: Partly. The test leaves out a generation that only heats water for the group. One that heats still decides about the cooling, and the other way round.
+
+In 2012: The same condition and formulas (Eq. 903, p. 538), and the same introduction (p. 535).
+
+Status: No official answer known.
+
+### Can a group without a cooling system get a cooling season from its generation?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `uncooled-group-beside-a-cooled-one` · Eq. 840, p. 554, against p. 363. Also p. 90 against Eq. 411, p. 363
+
+- `never` **(chosen)**: No. Its Aut_fr_eff is always 0.
+- `from-the-generation`: Yes, as printed, if id_desservi_fr is 1 for it, the connection is permanent and another group is in its cooling season.
+
+In 2012: Eqs. 902 and 903, p. 538, have the same difference. The sheet on ventilation was not looked up there.
+
+Status: No official answer known. It follows from p. 363.
 
 ### Which date counts when heating stops or starts twice?
 
@@ -2005,6 +2124,29 @@ Status: The text on pp. 87 and 1389.
 In 2012: Pages 79, 80 and 84 to 91 use whole days and a test at the first step of the day.
 
 Status: The equations.
+
+### A group decides on its season at 9 h legal time. When does the equipment follow?
+
+[Days on which the heaters or coolers may run](components/season-of-a-generation.yaml), `hour-of-the-change` · §8.4.3, p. 554, and Eq. 839, against pp. 86 and 88
+
+- `first-hour-of-the-day` **(chosen)**: At the first hour of the next day, as p. 554 says. Take the decision that holds then. The equipment starts and stops 16 hours after the clock shows 9 in winter time, and 17 in summer time.
+- `with-the-decision`: At once. Run this right after season-of-the-day, at 9 h, with the decision of day j. The result holds until 9 h the next day.
+- `from-midnight-with-the-decision-of-the-day`: At the first hour of day j, with the decision of day j, as the index of Eq. 839 reads. That decision needs the hours up to 9 h, so it is not known yet and this cannot be calculated, except on days with a fixed season such as the first eight weeks.
+
+In 2012: The same sentence and formula (p. 538). The sums behind the season of a group were made at the first hour of the day too (p. 84), so the question did not arise.
+
+Status: No official answer known. Uncertain.
+
+### Must a generation run for a group that only another generation keeps in season?
+
+[Days on which the heaters or coolers may run](components/season-of-a-generation.yaml), `chain-of-generations` · Eq. 839, p. 554, with two sentences of p. 551
+
+- `own-seasons-only` **(chosen)**: No. Only the own seasons of its groups count, as printed. Equations 839 to 841 are calculated once.
+- `repeated`: Yes. Calculate again with Aut_ch_eff and Aut_fr_eff of the groups in the place of Aut_ch_pro and Aut_fr_pro, until nothing changes.
+
+In 2012: The same sentences (p. 535) and formulas (p. 538).
+
+Status: No official answer known.
 
 ### Does a group with cooling have a cooling season in Th-D?
 
@@ -2824,6 +2966,40 @@ In 2012: Page 222 names iocczone too.
 
 Status: Settled by p. 1364.
 
+### Does the electricity of the fan, or a part of the losses, warm the room?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `heat-of-the-fan` · Eq. 1235 and the sentence above it, p. 747, against the description of phi_vc in Table 141, p. 745
+
+- `nothing` **(chosen)**: No. phi_vc is 0, as printed.
+- `fan-only`: The electricity does. A fan in the room turns it into heat there.
+- `losses-and-fan`: Both do, as the description in the table can be read.
+
+In 2012: Eq. 1208, p. 712, and Table 127, p. 710, are the same.
+
+Status: No official answer known. The equation is clear.
+
+### Which types of generator does this sheet calculate?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `type-of-the-generator` · §8.22.3.1, p. 746, against Table 111, p. 666
+
+- `stoves-and-inserts` **(chosen)**: Types 403 and 404 of Table 111, wood stove and wood insert. The 401 of p. 746 is a number that the table does not have.
+- `type-401-only`: Type 401. The text then gives no calculation for 403 and 404.
+
+In 2012: Table 107, p. 644, and p. 711 differ in the same way.
+
+Status: The text itself settles it, except for the number.
+
+### May a stove of this sheet also make hot water?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `other-uses` · id_fonction in Table 141, p. 744, against §8.22.3.1, p. 746
+
+- `heating-only` **(chosen)**: No. There is no input for the use.
+- `three-uses`: Yes, as the values 1 to 3 of the table allow. The sheet has no formulas for it.
+
+In 2012: Table 127, p. 709, and p. 711 are the same.
+
+Status: The text itself settles it.
+
 ### From where are the altitudes in Eqs. 136 and 137 measured?
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
@@ -3249,6 +3425,112 @@ Status: Read from Eq. 30 and p. 1402. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: No official answer known.
+
+### How do the rooms that the stove does not serve enter the shares?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `rooms-out-of-reach` · The tables on pp. 533, 534 and 536, against the rule on rooms above 100 m², pp. 532 and 536
+
+- `as-a-fourth-part` **(chosen)**: As a part of their own, with an emitter that heats them alone. The areas are divided by the whole group.
+- `as-printed`: They are left out of the sum below the line. In a house with such rooms the shares then add up to more than 1.
+
+Status: No official answer known. Pages 518 and 1424 support the choice.
+
+### If more than 100 m² are in reach, which rooms does the stove serve?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `more-than-100-m2-in-reach` · p. 532, with pp. 533, 534 and 536
+
+- `whole-rooms` **(chosen)**: Whole rooms, up to 100 m² together with part A. Whoever describes the house chooses them, and passes the others as S_hors.
+- `by-area`: Exactly 100 m². To calculate it, pass 100 m² less S_A as S_B, and the rest as S_hors.
+
+Status: No official answer known.
+
+### What is the share of a wood stove with a thermostat in rooms that have no other heater?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `part-b-without-another-heater` · §8.2.4.1, p. 533, with p. 532
+
+- `all-of-it` **(chosen)**: All of the heat of those rooms. Pass their area as part of S_A.
+- `not-covered`: The text gives no shares for such a house.
+- `half-all-the-same`: Half, as the table has for part B. The other half is then provided by nobody. To calculate it, leave that emitter out of equivalent-emitter-of-a-group.
+
+Status: No official answer known.
+
+### What if there is another heater, or a connection for one, in the room of a wood stove with a thermostat?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `heater-in-the-day-room` · Part A on p. 533
+
+- `not-covered` **(chosen)**: The room is then not part A, and the text gives no shares.
+- `shares-by-hand`: Take the shares of a wood stove without a thermostat, for which p. 534 has another heater in part A. To calculate it, pass wood-by-hand.
+- `ignored`: Take the shares of p. 533 all the same.
+
+Status: No official answer known.
+
+### What if a wood stove with a thermostat provides no more than the other emitters together?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `wood-that-is-not-the-main-heating` · The condition on p. 533
+
+- `same-shares` **(chosen)**: The shares stay the same, and wood is not the main energy.
+- `not-allowed`: The table does not apply. The text gives no other one.
+- `shares-by-hand`: Take the shares of p. 534, where the stove is only a help. To calculate it, pass wood-by-hand.
+
+Status: No official answer known.
+
+### What are the shares in a house with two stoves?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `second-stove` · pp. 532 and 536, which allow another stove above 100 m²
+
+- `one-run-for-each` **(chosen)**: Run the component for each stove, with the rooms of the other in S_hors. Use the shares of parts A and B of both runs, and count the bathrooms once.
+- `not-covered`: The text gives no shares.
+
+Status: No official answer known.
+
+### Is a stove with automatic control, as sheet 8.2 describes it, the same as a stove with a room thermostat in sheet 8.1?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `two-names-for-the-control` · p. 532 against Table 88, p. 518
+
+- `same` **(chosen)**: Yes. The kind of stove gives both the shares here and the variation in time there.
+- `asked-apart`: No. Page 532 also asks that the stove can be stopped by hand. A stove with a thermostat and without such a stop then has the shares of wood-by-hand, and still 2 K in Table 88. To calculate it, choose stove_control apart from poele.
+
+Status: No official answer known.
+
+### Do the limits for warm air units without ducts also hold for a stove?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `limits-of-an-air-unit` · §8.2.3.1, p. 531, against §8.2.4 and §8.2.5, pp. 532–536
+
+- `not-for-stoves` **(chosen)**: No. Only the limit of 100 m² holds, which the sections on stoves repeat.
+- `for-stoves-too`: Yes. A stove then helps to heat at most one storey above its own, and must be able to give 1.3 times the need of part A at the design temperature, or it serves only its own room. To calculate it, move the other rooms to S_hors.
+
+Status: No official answer known.
+
+### Which shares does a wood stove have in a flat?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `wood-stove-in-a-flat` · The table on p. 530 and the heading of §8.2.4, p. 532
+
+- `not-covered` **(chosen)**: The text gives none.
+- `shares-of-a-house`: The same as in a house. To calculate it, run the component for the flat.
+
+Status: No official answer known.
+
+### What is the electricity for light of a group?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `light-of-a-group` · Eq. 2510, p. 1391, which adds a value of each group that no equation gives
+
+- `input-of-the-sheet` **(chosen)**: Wecl, which Table 337 lists as the use of light of the group.
+- `nothing`: It is not defined. Count only the light of car parks and of halls and stairs.
+
+In 2012: Eq. 319, p. 226, adds the light of the group straight from the hourly value.
+
+Status: Settled by Table 337.
+
+### Which use gets the electricity that a boiler takes for its own fan and controls?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `own-electricity-of-a-generator` · Sheet 13.4, which does not name it. Table 338, p. 1389, and Eq. 2505, p. 1390
+
+- `use-that-it-serves` **(chosen)**: To heating, cooling or hot water. Give it as electricity with that poste.
+- `pumps`: To the pumps. Give it with the networks of pipes.
+
+In 2012: Eq. 312, p. 224, has networks of pipes only too.
+
+Status: Settled by Annexe II.
 
 ### What is the share of the horizontal windows?
 
@@ -4528,6 +4810,40 @@ In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of
 
 Status: No official answer known.
 
+### Which share of the panels on the plot does a building get in an hour when no building uses electricity?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `nobody-uses-electricity` · Eq. 2525, p. 1393, which then divides 0 by 0
+
+- `as-printed`: Undefined.
+- `none` **(chosen)**: None.
+- `equal-parts`: The same share for every building of the project.
+
+In 2012: No panels on a plot were found.
+
+Status: No official answer known.
+
+### What is TAP in an hour when the building uses no electricity?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `the-building-uses-nothing` · Eq. 2529, p. 1394, which then divides 0 by 0, and the note below it, which speaks of TAC only
+
+- `as-printed`: Undefined.
+- `zero` **(chosen)**: 0, as the note does for TAC.
+
+In 2012: Nothing comparable was found.
+
+Status: No official answer known.
+
+### How much of the solar electricity belongs to one zone, and does the balance of a zone close?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `production-of-a-zone` · Eqs. 2532 to 2534 and 2536, p. 1394. The first two use a production of the zone that no equation gives
+
+- `not-calculated` **(chosen)**: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
+- `by-use`: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
+
+In 2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
+
+Status: No official answer known.
+
 ### Does a restart begin for people who return on a day on which the season is closed?
 
 [Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `return-out-of-season` · §8.5.3.3, pp. 560–561, with Table 91, p. 557, and p. 554
@@ -4607,6 +4923,50 @@ In 2012: Table 87, p. 541, asks for the same hours and is silent too.
 
 Status: Ours. No official answer known.
 
+### What holds for a group that no generation serves?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `group-without-a-generation` · The condition above Eq. 840, p. 554
+
+- `own-season` **(chosen)**: It keeps its own season.
+- `refuse`: There is no result, because there is nothing to take a maximum of.
+
+In 2012: The same condition (p. 538).
+
+Status: No official answer known.
+
+### What is id_raccord_reseau if some networks of a generation can be shut off and others cannot?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `one-type-per-generation` · Table 90, p. 552, against p. 551
+
+- `permanent` **(chosen)**: 1 for all its groups. It is 0 only if every network can be shut off.
+- `by-group`: 1 for a group whose own network cannot be shut off, and 0 for the others.
+
+In 2012: The same words (p. 535) and table (p. 536).
+
+Status: No official answer known.
+
+### What is id_raccord_reseau for electric radiators, stoves and other equipment without pipes?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `equipment-without-pipes` · Table 90, p. 552, with p. 588
+
+- `can-be-shut-off` **(chosen)**: 0. Each group keeps its own season.
+- `permanent`: 1. All groups on the same generation share a season.
+
+In 2012: Nothing on it in the sheet (pp. 535 to 539). The sheets on networks were not looked at.
+
+Status: No official answer known.
+
+### What does Aut_ch_eff equal in Th-D?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `summer-comfort` · §8.4.3, p. 554, with Eq. 91, p. 93, and Eq. 78, p. 88
+
+- `own-season` **(chosen)**: The season of the group itself. Pass no generation, as in Th-B.
+- `as-in-the-energy-calculation`: The same as in Th-C. Pass the generations.
+
+In 2012: The same sentence (p. 538). Its comfort calculation, Th-E, was not looked at for this.
+
+Status: No official answer known.
+
 ### What does day 1 compare with?
 
 [Start and end of the seasons](components/season-dates.yaml), `day-one` · Eq. 92, p. 94, with p. 85
@@ -4651,6 +5011,17 @@ Status: No official answer known.
 In 2012: Its sums run over whole days, and the test is made at the first step of the day (pp. 84 to 91).
 
 Status: The number of hours is settled by the text. Which hour drops out is not.
+
+### When does a generation serve a group for heating, or for cooling?
+
+[Days on which the heaters or coolers may run](components/season-of-a-generation.yaml), `who-is-served` · §8.4.3.1, p. 554, with Table 90, p. 552, and p. 588
+
+- `whole-path` **(chosen)**: If some path from the generation to the group can do it. The network between groups must have the function (idfonction_ch or idfonction_fr with dp above), and so must the network inside the group (with ds above) if the path goes to emitters. On a path through an air handling unit there is only the first.
+- `first-network-only`: If a network between groups that leads to it has the function, whatever the network inside the group can do.
+
+In 2012: The same table (p. 536) and the same words (p. 538).
+
+Status: No official answer known. The rule is our construction from inputs that have no other use.
 
 ### What is Aut_ch_eff in Th-D?
 
@@ -5660,6 +6031,128 @@ In 2012: Page 222 takes the same means and does not help.
 
 Status: No official answer known.
 
+### What is the efficiency in an hour in which the stove burns nothing?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `efficiency-without-demand` · Eq. 1236, p. 747
+
+- `as-printed`: Zero divided by zero. There is no result.
+- `zero` **(chosen)**: 0.
+- `measured-value`: The measured efficiency, which Eq. 1236 gives in every other hour.
+
+In 2012: Eq. 1209, p. 712, is the same.
+
+Status: No official answer known.
+
+### Which power counts for a stove that can burn at several?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `several-powers` · P_ngen in Table 141, p. 744, with §8.22.3.1.2, p. 746
+
+- `nominal` **(chosen)**: The nominal one only. At a lower demand the stove burns at nominal power for part of the hour.
+- `power-of-the-hour`: The power at which it burns, with the efficiency measured there. The sheet has no input for it.
+
+In 2012: Page 711 has the same sentence.
+
+Status: The text itself settles it.
+
+### Is the average efficiency the one at nominal power?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `average-or-nominal-efficiency` · eta_H_sys_n in Table 141, p. 744, and Eq. 1228, p. 746
+
+- `nominal` **(chosen)**: Yes. Pass the efficiency measured at nominal power.
+- `average-of-several`: No. Pass an average over several powers. The text does not say which powers, or with what weights.
+
+In 2012: Table 127, p. 709, and Eq. 1201, p. 711, are the same.
+
+Status: No official answer known.
+
+### Is the stove a generation of its own, or one heater of a generation that it shares with the other heaters of the house?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `own-generation` · p. 653 and Eq. 1026, p. 677, with p. 532
+
+- `own` **(chosen)**: Of its own. It is asked for the heat of its own emitters.
+- `shared`: Shared. The heat of all emitters is added up and divided again, without priority in proportion to the nominal powers. Not calculated here.
+
+In 2012: Page 656 divides the demand in the same way.
+
+Status: No official answer known.
+
+### Does a stove that stores heat, or that still burns, warm the room in a later hour?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `heat-that-is-released-later` · Eq. 1226, p. 746, with NF EN 15250 in Table 141, p. 744
+
+- `same-hour` **(chosen)**: No. All heat is given in the hour in which it is asked, and never more than is asked.
+- `later`: Yes. The sheet has no formula for it.
+
+In 2012: Page 711 has the same equations for the same standards.
+
+Status: No official answer known.
+
+### Is the energy of the wood counted on its lower or on its higher heating value?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `heating-value` · eta_H_sys_n in Table 141, p. 744, and Eq. 1231, p. 746
+
+- `as-measured` **(chosen)**: On the one that the efficiency was measured with. Nothing is converted.
+- `converted`: On the other one. Multiply or divide the wood by 1.08, the ratio that Table 136 (p. 732) gives for wood. Not calculated here.
+
+In 2012: Table 127, p. 709, says nothing about it either.
+
+Status: No official answer known.
+
+### What if the efficiency or the power was not measured by one of the four standards?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `value-that-is-not-known` · Table 141, p. 744, whose column for a conventional value has no number
+
+- `refused` **(chosen)**: There is no result. The value must be given.
+- `own-estimate`: Take an estimate. The sheet offers none.
+
+In 2012: Table 127, p. 709, is the same.
+
+Status: No official answer known.
+
+### Is the efficiency lowered if it is declared by the maker and not certified?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `proof-of-the-value` · eta_H_sys_n in Table 141, p. 744, against sheet 8.20, pp. 719 and 720
+
+- `unchanged` **(chosen)**: No. The value is taken as it was measured, whatever its proof.
+- `lowered`: Yes, as for gas stoves. To calculate it, lower the value before passing it.
+
+In 2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
+
+Status: No official answer known.
+
+### What happens with a power or an efficiency of 0, or above 100?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `limits-of-the-table` · Table 141, p. 744, with Eqs. 1227 and 1228, p. 746
+
+- `refused` **(chosen)**: All of them are refused.
+- `zero-allowed`: 0 is allowed, as the table has it. The formulas then divide by 0, so this is not calculated here.
+
+In 2012: Table 127, p. 709, has the same limits.
+
+Status: No official answer known.
+
+### What does the stove do if the demand is below 0?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `negative-demand` · Eq. 1226, p. 746
+
+- `refused` **(chosen)**: Such a demand is refused.
+- `as-printed`: The minimum lets it through, and the energy of the wood is negative. The domain excludes this.
+
+In 2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
+
+Status: No official answer known.
+
+### Does the heat that is left over go to another heater or to the next hour?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `what-becomes-of-the-rest` · Table 141, p. 745
+
+- `decided-elsewhere` **(chosen)**: This sheet only returns it. The control of the generation decides, and Q_req already holds what came from earlier.
+- `added-here`: This sheet keeps it and adds it to the demand of the next hour.
+
+In 2012: Table 127, p. 710, has the same description.
+
+Status: Sheet 8.17 settles it.
+
 ### Does the day change at midnight UTC or at midnight legal time?
 
 [Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
@@ -5935,6 +6428,26 @@ Status: Table 52 and p. 319 settle the symbol. No official answer known on the w
 In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383.
+
+### Do the bathrooms and the rooms out of reach count in the condition?
+
+[Which part of a house a stove heats](components/emitter-shares-with-a-stove.yaml), `rooms-in-the-condition` · The condition on p. 533
+
+- `whole-house` **(chosen)**: Yes, the emitters of the whole house.
+- `rooms-of-the-stove`: No, only the emitters in parts A and B.
+
+Status: No official answer known. The text supports the choice.
+
+### Is the electricity of one ventilation system counted, or that of all systems of the group?
+
+[Energy that a group, a zone or a building uses in one hour](components/energy-use-of-a-zone-or-building.yaml), `several-ventilation-systems` · Eq. 2504, p. 1390, whose first term has the index s and no sum
+
+- `all` **(chosen)**: That of all systems.
+- `one`: That of one system. Give only that one to calculate it.
+
+In 2012: Eq. 311, p. 224, prints the same term without a sum, below the same sentence.
+
+Status: Settled by the sentence on p. 1390.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each outlet?
 
@@ -6344,6 +6857,28 @@ In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42
 
 Status: No official answer known. No other reading was found.
 
+### When the building makes more than it uses, which source does it use?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `solar-first` · The sentences above Eq. 2530, p. 1394
+
+- `as-printed` **(chosen)**: Both, in proportion to what each makes.
+- `solar-first`: The solar electricity first, and then the other. The first sentence names them in that order, with the word for "then" between them.
+
+In 2012: Nothing comparable was found.
+
+Status: Settled by p. 1394.
+
+### Does all production lower the electricity imported, or only what is used in the same hour?
+
+[Electricity that a building makes, uses itself and imports in one hour](components/own-electricity-of-a-building.yaml), `all-production-or-what-is-used` · Eqs. 2527, 2529 and 2535, p. 1394
+
+- `same-hour` **(chosen)**: Only what is used in the same hour, plug loads included.
+- `all`: All of it, as in 2012. Not calculated here.
+
+In 2012: Eqs. 133 and 134, p. 115, take all production of the year off the energy used. This is a change of the method.
+
+Status: Settled by Eq. 2527.
+
 ### Over what does the sum run?
 
 [Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `sum-over-the-bridges` · Eq. 440, p. 1362, which adds up the groups and leaves the bridge l of ψl free
@@ -6426,6 +6961,26 @@ Status: The text itself, for the description that names a clock.
 - `in-the-file`: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
 
 In 2012: Eq. 49, p. 75, writes θei.
+
+Status: The text itself.
+
+### Can other groups also start the season of a group earlier, or only keep it on longer?
+
+[Days on which a group is really heated or cooled](components/running-season-of-a-group.yaml), `earlier-start` · Eq. 840, p. 554, with p. 551
+
+- `both` **(chosen)**: Both.
+
+In 2012: The same words and figure (p. 535) and formula (p. 538).
+
+Status: The text itself.
+
+### In which time is the first hour of the day counted?
+
+[Days on which the heaters or coolers may run](components/season-of-a-generation.yaml), `which-clock` · Table 90, p. 552, with Table 1, p. 29, and p. 31
+
+- `utc` **(chosen)**: In UTC.
+
+In 2012: The table of the sheet has the same words (p. 536). The definition was not looked up there.
 
 Status: The text itself.
 
@@ -6732,6 +7287,17 @@ Status: The sentence on p. 260.
 In 2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition IMOIS ≤ 2.
 
 Status: No official answer known.
+
+### How can an energy be compared with a power, and a loss follow from a power?
+
+[Wood stove or insert that heats a house](components/wood-stove.yaml), `power-over-one-hour` · Eqs. 1226 to 1228 and 1234, pp. 746–747
+
+- `one-hour-at-full-power` **(chosen)**: The power stands for the energy of one hour. A stove of 6 kW gives at most 6000 Wh in a time step.
+- `as-printed`: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+
+In 2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
+
+Status: The text itself settles it.
 
 ### What is the highest temperature of a day that stays below 0 °C?
 

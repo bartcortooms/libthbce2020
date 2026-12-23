@@ -1,0 +1,220 @@
+id: own-electricity-of-a-building
+title: Electricity that a building makes, uses itself and imports in one hour
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.4.3.4, 13.4.3.5.1 and 13.4.3.5.2, Eqs. 2518 to 2538
+  sheet: 13.4, the hourly energy balance
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A building can make electricity, with solar panels or with a generator that gives heat and electricity together. In each hour it uses what it makes, as far as it can. The rest of its electricity is
+  imported. Every use gets the same share of its own electricity, plug loads too. So a part of the solar electricity goes to appliances that Cep does not count.
+how_to_use: >
+  Run it once per hour for the whole building, after energy-use-of-a-zone-or-building, and give every use of electricity, the plug loads too. A use that the building does not have can be left out. Without plug loads the results are wrong. Take the
+  uses of the building, or those of each of its zones: every use is multiplied by the same share (Eqs. 2535 and 2536). Each W_elec_IMP is an amount Q_imp of cep-of-a-building with energie elec. Its poste is the use that you gave: ch, fr, ecs, ecl, auxvent and auxdist
+  for the W_elec_cons results of the same name, deplacement for W_elec_cons_depl, and mobilier for the plug loads.
+  Each hour stands alone, and nothing is stored for the next. What one building does not use is not passed on to another.
+  What is left of the production is exported (Eq. 2469, p. 1376). It changes nothing in Cep.
+  Eqs. 2539 to 2541 (p. 1395) are not calculated here. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
+  result yearly. Eq. 2539 divides the fuel by the floor area, and Eq. 2541 adds it to electricity in Wh. The words speak of heat supplied, and the formula takes fuel. Eq. 2540 adds up generators, while Eq. 2539 seems to be for the whole building already. Nothing is said for
+  a generator that is off, which gives 0 divided by 0.
+
+indexes:
+  use: { meaning: 'one amount of electricity that the building uses, for heating, cooling, hot water, light, ventilation, pumps, lifts or plug loads. There may be any number of them, in any order: fewer than these eight, or several for one use, for example one for each zone. The list may be empty, and then nothing is used. The order only links each W_elec_cons to its W_elec_IMP' }
+  field: { meaning: 'one set of solar panels on the building, printed PV' }
+  field_projet: { meaning: 'one set of solar panels on the plot, described for the whole project, printed PV_projet' }
+  other: { meaning: 'one of the other buildings of the project, which share the panels on the plot' }
+  generation: { meaning: 'the part of one group in the electricity of one generation that makes heat and electricity' }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 2524 and 2525 add powers in W (Table 325, p. 1341) and call the result energy. The 2012 method prints the factor 1 h in the same sum (Eq. 116, p. 113)' }
+
+inputs:
+  W_elec_cons: { unit: Wh, per: use, meaning: 'electricity used. It is one of the W_elec_cons results of energy-use-of-a-zone-or-building, or W_cef_mobilier for the plug loads' }
+  P_ond: { unit: W, per: field, meaning: 'power that the panels on the building give after the inverter (Eq. 2374, p. 1354)' }
+  P_ond_projet: { unit: W, per: field_projet, meaning: 'the same for panels on the plot' }
+  W_elec_tous_usages_autre: { unit: Wh, per: other, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, meaning: 'electricity that the other building uses in this hour, with its plug loads' }
+  Q_ef_prelec: { unit: Wh, per: generation, meaning: 'electricity that the generation makes, attributed to the group (Table 250, p. 947)' }
+
+equations:
+  W_elec_tous_usages: { unit: Wh, eq: '2518, 2519', page: 1392, is: 'sum_over(use, W_elec_cons)', meaning: 'electricity that the building uses, with the plug loads. The two equations add seven uses first and the plug loads after' }
+  E_elec_prod_coge: { unit: Wh, eq: '2520 to 2522', page: 1392, is: 'sum_over(generation, Q_ef_prelec)', meaning: 'electricity made together with heat' }
+  E_elec_prod_PV_integre: { unit: Wh, eq: '2524', page: 1393, is: 'sum_over(field, P_ond * one_hour)', meaning: 'electricity of the panels on the building. See the reading panels-on-the-plot-twice' }
+  W_elec_projet: { unit: Wh, eq: '2525', page: 1393, is: 'W_elec_tous_usages + sum_over(other, W_elec_tous_usages_autre)', meaning: 'electricity that all buildings of the project use: the sum below the line. The name is ours' }
+  part_bat: { unit: '1', eq: '2525', page: 1393, is: W_elec_tous_usages / W_elec_projet, meaning: 'share of this building in it. The name is ours. See the reading nobody-uses-electricity' }
+  E_elec_prod_PV_parcelle: { unit: Wh, eq: '2525', page: 1393, is: 'sum_over(field_projet, P_ond_projet * one_hour) * part_bat', meaning: 'the part of this building in the electricity of the panels on the plot' }
+  E_elec_prod_PV: { unit: Wh, eq: '2523', page: 1392, is: E_elec_prod_PV_integre + E_elec_prod_PV_parcelle, meaning: 'electricity of all solar panels' }
+  E_elec_prod_tot: { unit: Wh, eq: '2526', page: 1393, is: E_elec_prod_PV + E_elec_prod_coge, meaning: 'electricity that the building makes' }
+  E_elec_prod_AC: { unit: Wh, eq: '2527', page: 1394, is: 'min(E_elec_prod_tot, W_elec_tous_usages)', meaning: 'the part of it that the building uses itself' }
+  TAC: { unit: '1', eq: '2528', page: 1394, is: E_elec_prod_AC / E_elec_prod_tot if E_elec_prod_tot > 0 else 0, meaning: 'share of the production that the building uses itself. The 0 is in the note below Eq. 2529' }
+  TAP: { unit: '1', eq: '2529', page: 1394, is: E_elec_prod_AC / W_elec_tous_usages, meaning: 'share of the electricity used that the building makes itself. See the reading the-building-uses-nothing' }
+  E_elec_prod_PV_AC: { unit: Wh, eq: '2530', page: 1394, is: TAC * E_elec_prod_PV, meaning: 'solar electricity that the building uses itself. See the reading solar-first' }
+  E_elec_prod_coge_AC: { unit: Wh, eq: '2531', page: 1394, is: TAC * E_elec_prod_coge, meaning: 'the same for electricity made together with heat' }
+  W_elec_IMP: { unit: Wh, per: use, eq: '2535, 2536', page: 1394, is: W_elec_cons * (1 - TAP), meaning: 'electricity imported for this use' }
+  W_elec_tous_usages_IMP: { unit: Wh, eq: '2537, 2538', page: '1394, 1395', is: 'sum_over(use, W_elec_IMP)', meaning: 'electricity imported for all uses, with the plug loads' }
+
+outputs: [W_elec_tous_usages, E_elec_prod_coge, E_elec_prod_PV, E_elec_prod_tot, E_elec_prod_AC, TAC, TAP, E_elec_prod_PV_AC, E_elec_prod_coge_AC, W_elec_IMP, W_elec_tous_usages_IMP]
+
+readings:
+  panels-on-the-plot-twice:
+    kind: contradiction
+    question: Does the production of the panels on the building include those on the plot?
+    where: The sentence above Eq. 2524, p. 1392, against Eq. 2524, p. 1393
+    options:
+      as-printed:
+        says: No. The equation adds the panels that belong to the building.
+      with-the-plot:
+        says: Yes. The sentence speaks of the panels of the project and of the building.
+        sets:
+          E_elec_prod_PV_integre: 'sum_over(field, P_ond * one_hour) + sum_over(field_projet, P_ond_projet * one_hour)'
+    chosen: as-printed
+    because: Eq. 2525 adds this building's share of the panels on the plot. With both, that share would be counted twice, and the rest given to every building in full.
+    in_2012: Eq. 116, p. 113, adds the panels of the building for each hour, and the sentence above it speaks of the building only. No panels on a plot were found.
+    status: Settled by Eqs. 2523 and 2525.
+  nobody-uses-electricity:
+    kind: gap
+    question: Which share of the panels on the plot does a building get in an hour when no building uses electricity?
+    where: Eq. 2525, p. 1393, which then divides 0 by 0
+    options:
+      as-printed:
+        says: Undefined.
+      none:
+        says: None.
+        sets:
+          part_bat: W_elec_tous_usages / W_elec_projet if W_elec_projet > 0 else 0
+      equal-parts:
+        says: The same share for every building of the project.
+        sets:
+          part_bat: W_elec_tous_usages / W_elec_projet if W_elec_projet > 0 else 1 / (1 + count(other))
+    chosen: none
+    because: >
+      The text does not say. The choice changes no import, because nothing is used. It changes how much the building is said to make and to export: with this choice that electricity is given to no building.
+    in_2012: No panels on a plot were found.
+    status: No official answer known.
+  the-building-uses-nothing:
+    kind: gap
+    question: What is TAP in an hour when the building uses no electricity?
+    where: Eq. 2529, p. 1394, which then divides 0 by 0, and the note below it, which speaks of TAC only
+    options:
+      as-printed:
+        says: Undefined.
+      zero:
+        says: 0, as the note does for TAC.
+        sets:
+          TAP: E_elec_prod_AC / W_elec_tous_usages if W_elec_tous_usages > 0 else 0
+    chosen: zero
+    because: The text does not say. No import depends on it, because every use is 0.
+    in_2012: Nothing comparable was found.
+    status: No official answer known.
+  solar-first:
+    kind: wording
+    question: When the building makes more than it uses, which source does it use?
+    where: The sentences above Eq. 2530, p. 1394
+    options:
+      as-printed:
+        says: Both, in proportion to what each makes.
+      solar-first:
+        says: The solar electricity first, and then the other. The first sentence names them in that order, with the word for "then" between them.
+        sets:
+          E_elec_prod_PV_AC: 'min(E_elec_prod_PV, W_elec_tous_usages)'
+          E_elec_prod_coge_AC: E_elec_prod_AC - min(E_elec_prod_PV, W_elec_tous_usages)
+    chosen: as-printed
+    because: The second sentence says that the division follows the production of each, and Eqs. 2530 and 2531 do that.
+    in_2012: Nothing comparable was found.
+    status: Settled by p. 1394.
+  plug-loads-in-the-import:
+    kind: contradiction
+    question: Does the electricity imported for all uses contain that for plug loads?
+    where: Eqs. 2537 and 2538, pp. 1394 and 1395, which add the same uses as Eqs. 2514 and 2518, pp. 1391 and 1392
+    options:
+      with:
+        says: Yes. Plug loads are one of the uses here.
+      without:
+        says: No. Take the W_elec_IMP of the plug loads off the result.
+    chosen: with
+    because: >
+      The name says all uses, and Table 337 (p. 1387) and the sentence above Eq. 2527 count plug loads among the uses of electricity. In Eqs. 2514 and 2518 the same sum has to leave them out: see plug-loads-among-the-uses in energy-use-of-a-zone-or-building.
+      Without them, use, own electricity and import would not balance. Cep does not depend on this total.
+    in_2012: Nothing comparable was found.
+    status: No official answer known.
+  production-of-a-zone:
+    kind: gap
+    question: How much of the solar electricity belongs to one zone, and does the balance of a zone close?
+    where: Eqs. 2532 to 2534 and 2536, p. 1394. The first two use a production of the zone that no equation gives
+    options:
+      not-calculated:
+        says: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
+      by-use:
+        says: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
+    chosen: not-calculated
+    because: >
+      Eqs. 2520 to 2522 give the electricity made together with heat for a group, a zone and the building. Eqs. 2523 to 2525 give the solar electricity for the building only. Table 332 (p. 1366) lists that of a zone, without a formula.
+      The two rules for a zone differ. Eq. 2536 lowers its import by the electricity it uses, and Eqs. 2532 to 2534 give it own electricity by what it produces. So what a zone uses less what it imports is its own electricity only if production is divided by use. Eq. 2534 does not
+      divide it so. For the building, the sums over the zones agree, if the zones together have all its production.
+    in_2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
+    status: No official answer known.
+  all-production-or-what-is-used:
+    kind: wording
+    question: Does all production lower the electricity imported, or only what is used in the same hour?
+    where: Eqs. 2527, 2529 and 2535, p. 1394
+    options:
+      same-hour:
+        says: Only what is used in the same hour, plug loads included.
+      all:
+        says: All of it, as in 2012. Not calculated here.
+    chosen: same-hour
+    because: Eq. 2527 takes the smaller of production and use in each hour, and the sentence above it says that plug loads are included.
+    in_2012: Eqs. 133 and 134, p. 115, take all production of the year off the energy used. This is a change of the method.
+    status: Settled by Eq. 2527.
+
+domain:
+  - { require: W_elec_cons >= 0, per: use, because: a use does not take a negative amount of electricity }
+  - { require: P_ond >= 0, per: field, because: 'at night the sunlight on the panels is 0, and then Eqs. 2372 (p. 1350) and 2374 (p. 1354) give 0. The sheets on panels have no term for electricity that an inverter takes. A negative value would also give a TAP below 0, where Table 337 (p. 1388) has 0 to 1' }
+  - { require: P_ond_projet >= 0, per: field_projet, because: as for the panels on the building }
+  - { require: W_elec_tous_usages_autre >= 0, per: other, because: a building does not use a negative amount of electricity }
+  - { require: Q_ef_prelec >= 0, per: generation, because: 'a generator makes electricity or none. What it uses itself is in the uses' }
+
+properties:
+  - name: what is used comes from outside or from the building itself
+    zero: W_elec_tous_usages - W_elec_tous_usages_IMP - E_elec_prod_AC
+  - name: a building either imports or exports
+    zero: min(W_elec_tous_usages_IMP, E_elec_prod_tot - E_elec_prod_AC)
+  - name: the two sources add up to what the building uses itself
+    zero: E_elec_prod_PV_AC + E_elec_prod_coge_AC - E_elec_prod_AC
+  - name: both rates lie between 0 and 1
+    true: TAC >= 0 and TAC <= 1 and TAP >= 0 and TAP <= 1
+  - name: the source that makes more is used more, in proportion
+    zero: E_elec_prod_PV_AC * E_elec_prod_coge - E_elec_prod_coge_AC * E_elec_prod_PV
+  - name: without production everything is imported
+    when: E_elec_prod_tot == 0
+    true: TAC == 0 and TAP == 0 and W_elec_tous_usages_IMP == W_elec_tous_usages
+  - name: no use imports more than it takes
+    per: use
+    true: W_elec_IMP >= 0 and W_elec_IMP <= W_elec_cons
+  - name: every use has the same share of own electricity
+    per: use
+    zero: W_elec_IMP * W_elec_tous_usages - W_elec_cons * W_elec_tous_usages_IMP
+  - name: a single building has all the panels on its plot
+    when: count(other) == 0 and W_elec_tous_usages > 0
+    zero: 'E_elec_prod_PV - sum_over(field, P_ond * one_hour) - sum_over(field_projet, P_ond_projet * one_hour)'
+  - name: what panels do not make comes from the generators
+    zero: 'E_elec_prod_tot - E_elec_prod_PV - sum_over(generation, Q_ef_prelec)'
+  - name: buildings share the panels on the plot as they use electricity
+    zero: >
+      (E_elec_prod_PV - sum_over(field, P_ond * one_hour)) * (W_elec_tous_usages + sum_over(other, W_elec_tous_usages_autre)) - sum_over(field_projet, P_ond_projet * one_hour) * W_elec_tous_usages
+  - name: twice the energy everywhere gives twice every amount and the same rates
+    scale: { by: '2', of: [W_elec_cons, P_ond, P_ond_projet, W_elec_tous_usages_autre, Q_ef_prelec], grows: [W_elec_tous_usages, E_elec_prod_coge, E_elec_prod_PV, E_elec_prod_tot, E_elec_prod_AC, E_elec_prod_PV_AC, E_elec_prod_coge_AC, W_elec_IMP, W_elec_tous_usages_IMP] }
+  - name: more use never lowers what is imported
+    rises: { by: '100', of: [W_elec_cons], outputs: [W_elec_tous_usages, E_elec_prod_AC, TAC, W_elec_tous_usages_IMP] }
+  - name: more sun never lowers the part that the building makes itself
+    rises: { by: '100', of: [P_ond], outputs: [E_elec_prod_PV, E_elec_prod_tot, E_elec_prod_AC, TAP, E_elec_prod_PV_AC] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding of a few sums, quotients and products. When own electricity covers almost all use, 1 − TAP loses digits, but its error stays about 1e-16 of the electricity used.

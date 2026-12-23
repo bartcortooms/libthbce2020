@@ -211,6 +211,12 @@ class Links(unittest.TestCase):
         self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
         self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
 
+    def test_a_value_can_come_from_one_of_several_components(self):
+        source = Component(yaml.load(TEXT, Loader=yaml.BaseLoader))
+        taker = Component({'id': 'taker', 'inputs': {'rise': {'unit': 'K', 'from': ['toy', 'toy.P', 'later'], 'run': 'warm'}}, 'outputs': []})
+        self.assertEqual([link[2:] for link in taker.links()], [('toy', 'rise'), ('toy', 'P'), ('later', 'rise')])
+        self.assertEqual(broken_links({'taker': taker, 'toy': source}), (['taker: rise: toy has no output P'], ['taker.rise from later']))
+
     def test_a_component_that_does_not_exist_yet_is_listed_apart(self):
         taker = Component({'id': 'taker', 'inputs': {'x': {'unit': 'W', 'from': 'later.y'}}, 'outputs': []})
         self.assertEqual(broken_links({'taker': taker}), ([], ['taker.x from later']))

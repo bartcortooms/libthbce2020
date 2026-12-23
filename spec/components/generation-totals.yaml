@@ -1,6 +1,6 @@
 id: generation-totals
 title: Energy and warnings of all heaters together
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,8 +16,8 @@ summary: >
 how_to_use: >
   Run it once per generation and per hour, after all its heaters and tanks. A generation is a set of heaters that work together for one or more services (p. 653). phi_vc_tot goes to recovered-losses, which takes the share of each group. The sum here is not shared.
   For a house with electric radiators and an electric tank we take two generations (reading one-generation-or-two of generation-control). Run it for each. For the tank pass 0 for Q_rep_ch and id_relance_ch, because its generation heats no rooms.
-  Do not multiply anything here by a number of equal heaters. joule-generator takes the power of all of them, and tank-totals has multiplied already.
-  It covers heating and hot water made with electricity, the cells Qcef(1;50) and Qcef(3;50) of the table. Eq. 1056 adds up every other service and energy in the same way.
+  Do not multiply anything here by a number of equal heaters. joule-generator takes the power of all of them, and wood-stove and tank-totals have multiplied already.
+  It covers heating and hot water made with electricity, the cells Qcef(1;50) and Qcef(3;50) of the table. Eq. 1056 adds up every other service and energy in the same way. The wood of a stove is not added here: it is Q_cef_1_40 of wood-stove, one generation by itself.
   Left out: the auxiliaries of heat sources (Eqs. 1053 to 1055, p. 687), the electricity that a heater produces (second line of Eq. 1058) and the same warnings for cooling (Eqs. 1062 to 1064, pp. 688–689).
   The page divides neither the electricity, nor phi_vc_tot, nor the warnings among groups. But Eq. 2497 (p. 1389) needs the electricity with gen and gr above it, and Table 110 (p. 659) writes phi_vc_tot in that way. The text does not say how to share the electricity. With one group there is nothing to share.
   Table 110 also says that phi_vc_tot includes auxiliaries that become heat in the rooms, and Eq. 1058 has no term for them. An electric heater has none (Eq. 1065, p. 692). The count looks at the whole generation, so whether the radiators and the water heater form one generation or two decides whether their hours are added.
@@ -35,10 +35,10 @@ constants:
   limite_long: { unit: h, value: '72', eq: '1061', page: 688, meaning: limit for the second warning. The name is ours }
 
 inputs:
-  Q_cef_1_50: { unit: Wh, per: gnr, from: joule-generator, meaning: electricity that the heater used for heating }
+  Q_cef_1_50: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: 'electricity that the heater used for heating. For a stove that of its fan' }
   Q_cef_3_50: { unit: Wh, per: gnr, from: joule-generator, meaning: 'electricity that the heater used for hot water. For the element of a tank take Q_cef_3_50 of tank-totals' }
   W_rechauffe: { unit: Wh, per: dp_e, meaning: 'electricity of the heater that keeps a shared hot water loop warm (Eq. 1746, p. 1080)' }
-  phi_vc: { unit: Wh, per: gnr, from: joule-generator, meaning: heat that the heater loses inside the heated volume }
+  phi_vc: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: heat that the heater loses inside the heated volume }
   phi_vc_sto: { unit: Wh, per: sto, from: tank-totals, meaning: 'heat that a set of equal tanks loses inside the heated volume (Eq. 1961, p. 1163). It is for all tanks of the set, and 0 if the generation stands outside' }
   Q_rep_ch: { unit: Wh, meaning: 'heating still missing at the end of this hour, Eq. 1028 (p. 677): Q_req_tot_ar of generation-control less Q_fou of the heater. generation-control itself gives it only in the next hour, as Q_rep_1. 0 without heating. See the reading heat-that-waits-for-the-season' }
   Q_rep_ecs: { unit: Wh, meaning: 'the same for hot water made without a tank. 0 with a tank. See the reading rest-of-a-tank' }

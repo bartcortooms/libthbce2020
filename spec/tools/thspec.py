@@ -349,11 +349,12 @@ class Component:
         return cls(yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
 
     def links(self):
-        """(name, item, component, output) for every input or state that names its source. `from: a` means the output of the same name."""
+        """(name, item, component, output) for every input or state that names its source, once for each source. `from: a` means the output of the same name."""
         for section in ('inputs', 'state'):
             for name, item in (self.data.get(section) or {}).items():
-                if item.get('from'):
-                    source, _, output = item['from'].partition('.')
+                sources = item.get('from') or []
+                for link in [sources] if isinstance(sources, str) else sources:
+                    source, _, output = link.partition('.')
                     yield name, item, source, output or name
 
     def broken_link(self, name, item, output, other):
@@ -365,7 +366,7 @@ class Component:
             return f'{self.id}: {name} has another unit in {other.id}'
         if runs and item.get('run') not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
-        if item.get('run') and not runs:
+        if item.get('run') and not runs and isinstance(item['from'], str):
             return f'{self.id}: {name} names a run, and {other.id} has only one'
         return None
 
