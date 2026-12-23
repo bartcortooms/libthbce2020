@@ -53,12 +53,20 @@ interface LanesView {
   narrow: boolean
   off?: ((row: number) => boolean) | undefined
 }
+/** About how wide a title and its key are, in pixels. */
+const wordsWide = (words: string[]) => words.reduce((acc, word) => acc + word.length * 6.9 + 27, 0)
 export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }: LanesView) {
   const left = narrow ? 40 : 46,
     right = 8,
-    titleRoom = narrow ? 34 : 21,
     gap = 10
-  const H = lanes.reduce((acc, lane) => acc + lane.height + titleRoom + gap, 0) + 18
+  // The key goes beside the title of its lane, or under it where the width is short.
+  const named = (lane: Lane) => [...(lane.lines ?? []), ...(lane.stacks ?? [])].filter(item => item.name),
+    apart = (lane: Lane) =>
+      narrow ||
+      wordsWide([lane.title, lane.unit, L('avant', 'before'), ...named(lane).map(item => item.name!)]) > W - left,
+    roomOf = (lane: Lane) => (narrow || (apart(lane) && named(lane).length) ? 34 : 21),
+    titleRoom = roomOf(lanes[0])
+  const H = lanes.reduce((acc, lane) => acc + lane.height + roomOf(lane) + gap, 0) + 18
   const band = (W - left - right) / count,
     x = (i: number) => left + band * (i + 0.5),
     rows = Array.from({ length: count }, (_, i) => around(from + i))
@@ -69,6 +77,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
   }
   const svg = s('svg.lanes', {
     viewBox: `0 0 ${W} ${H}`,
+    style: { 'max-width': W + 'px' },
     role: 'img',
     'aria-label':
       dayLabel(legal(from)[0]) +
@@ -88,13 +97,13 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
   })
   let y0 = 0
   for (const lane of lanes) {
-    const top = y0 + titleRoom,
+    const top = y0 + roomOf(lane),
       low = top + lane.height,
       { lines = [], stacks = [] } = lane
     // The title of a lane carries its key, so no separate legend is needed.
     const title = s(
       'text.laneTitle',
-      { x: left, y: y0 + (narrow ? 11 : 13) },
+      { x: left, y: y0 + (narrow ? 12 : 13) },
       s('tspan.t', lane.title),
       lane.unit ? s('tspan.keyName', ' ' + lane.unit) : null
     )
@@ -103,12 +112,12 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
       .map(item => ({ ...item, block: stacks.includes(item) }))
     if ((lane.wasTotal || lines.some(line => line.was)) && keys.length)
       keys.push({ name: L('avant', 'before'), colour: palette.mark })
-    const second = narrow && keys.length ? s('text.laneTitle', { x: left, y: y0 + 27 }) : title
+    const second = apart(lane) && keys.length ? s('text.laneTitle', { x: left, y: y0 + 27 }) : title
     keys.forEach((item, i) =>
       second.append(
         s(
           'tspan.key',
-          { fill: item.colour, dx: narrow ? (i ? 7 : 0) : 12 },
+          { fill: item.colour, dx: second !== title ? (i ? 7 : 0) : 12 },
           item.dash ? '┅ ' : item.block ? '■ ' : '━ '
         ),
         s('tspan.keyName', item.name)
@@ -199,7 +208,7 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     if (count > 24 && clock === (narrow ? 12 : 13))
       svg.append(text(x(i), foot + 8, dayLabel(day) + (narrow ? '' : ', ' + clockOf(13)), 'axis dayName', 'middle'))
     else if (
-      (count > 24 && !narrow && (clock === 6 || clock === 19)) ||
+      (count > 24 && !narrow && band * 6 > 76 && (clock === 6 || clock === 19)) ||
       (count === 24 && clock % (narrow ? 6 : 4) === 0)
     )
       svg.append(text(x(i), foot + 8, clockOf(clock), 'axis', 'middle'))
@@ -323,6 +332,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
     total = dh.reduce((p, q) => p + q, 0)
   const svg = s('svg.lanes.season', {
     viewBox: `0 0 ${W} ${H}`,
+    style: { 'max-width': W + 'px' },
     role: 'img',
     'aria-label': L(
       `La saison chaude, jour par jour, du ${dayLabel(first)} au ${dayLabel(last - 1)} : ${hot} jours ajoutent des degrés-heures, au plus ${n(Math.max(...dh), 0)} °C·h le ${dayLabel(first + dh.indexOf(Math.max(...dh)))}.`,
@@ -388,7 +398,7 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
     svg.append(
       s(
         'text.laneTitle',
-        { x: left, y: 11 },
+        { x: left, y: 12 },
         key(palette.felt, L('ressenti', 'felt'), '━ ', 0),
         key(palette.ink, L('limite', 'limit'), '┅ '),
         key(palette.cooling, L('dehors', 'outside')),
@@ -401,8 +411,8 @@ export function season({ W, H, run, before, hour, onPick, narrow }: SeasonView) 
         'text.laneTitle',
         { x: left + 4, y: 13 },
         s('tspan.keyName', L('Maximum de chaque jour :', 'Maximum of each day:')),
-        key(palette.felt, L('ressenti dans la maison', 'felt in the house')),
-        key(palette.ink, L('limite de confort', 'comfort limit'), '┅ '),
+        key(palette.felt, W < 960 ? L('ressenti', 'felt') : L('ressenti dans la maison', 'felt in the house')),
+        key(palette.ink, W < 960 ? L('limite', 'limit') : L('limite de confort', 'comfort limit'), '┅ '),
         key(palette.cooling, L('dehors', 'outside')),
         key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
         before ? key(palette.mark, L('maison de départ', 'starting house')) : ''

@@ -8,6 +8,7 @@ import { drawHouse } from './house3d.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
+import { within } from './screen.ts'
 import { animate, ease, spread, text } from './tools.ts'
 import type { NeedRun, Run } from './types.ts'
 import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
@@ -120,30 +121,47 @@ const partOf = (id: string): Path =>
 const sourceOf = (values: Record<string, number>, id: string) =>
   id in values ? id : id.startsWith('window') ? 'window' : id.startsWith('roof') ? 'roof' : id
 
+/** The longest names, where their column is narrow. */
+const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
+  bridges: L('Jonctions', 'Junctions'),
+  ...(open ? { air: L('Air et ouvertures', 'Air and openings') } : {})
+})
+
 let azimuth = -34
 export function flowPicture({
+  W,
   narrow,
   onPick,
   canPick
 }: {
+  /** The width there is. Words and columns of words keep their size, the house and the bands take the rest. */
+  W: number
   narrow: boolean
   onPick: (key: Offered) => void
   canPick: (key: Offered | undefined) => boolean
 }) {
-  const W = narrow ? 358 : 1100,
-    H = narrow ? 412 : 356,
+  const tight = !narrow && W < 960,
+    H = Math.round(narrow ? 352 + within(0, (W - 400) * 0.3, 50) : within(324, W * 0.3236, 460)),
     across = narrow ? W : H
-  const svg = s('svg.flow', { viewBox: `0 0 ${W} ${H}`, role: 'group' })
+  const svg = s('svg.flow', { viewBox: `0 0 ${W} ${H}`, role: 'group', style: { 'max-width': W + 'px' } })
   const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
-  const from = narrow ? 52 : 218,
-    mid = narrow ? 206 : 548,
-    to = narrow ? 352 : 866,
+  const from = narrow ? 50 : tight ? 190 : 218,
+    to = narrow ? H - 58 : W - (tight ? 204 : 234),
+    mid = (from + to) / 2 + (narrow ? 3 : 6),
     tip = narrow ? 9 : 12
   const bands = s('g'),
     labels = s('g'),
     top = s('g')
   // Behind the house the flows fade out, so a long thin house does not show where they meet.
-  const reach = narrow ? 46 : 96,
+  const tall = narrow ? H - 186 : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
+    house = {
+      width: tall * 1.518,
+      height: tall,
+      x: narrow ? (W - tall * 1.518) / 2 : mid - tall * 0.759,
+      y: mid - tall / 2
+    }
+  if (!narrow) house.y = (H - tall) / 2 + 11
+  const reach = tall * (narrow ? 0.28 : 0.35),
     stop0 = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
     near = mid - reach,
     far = mid + reach
@@ -219,6 +237,7 @@ export function flowPicture({
     }
     drawing = drawHouse(plan.shape, {
       azimuth,
+      size: [house.width, house.height],
       label: L(
         'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
         'The house. Left and right arrows turn it, Enter on a part changes it.'
@@ -268,8 +287,7 @@ export function flowPicture({
         azimuth = next
       }
     })
-    const [width, height, x, y] = narrow ? [252, 166, 53, 118] : [416, 274, 340, 52]
-    for (const [key, value] of Object.entries({ width, height, x, y })) drawing.svg.setAttribute(key, value)
+    for (const [key, value] of Object.entries(house)) drawing.svg.setAttribute(key, String(value))
     top.replaceChildren(drawing.svg)
   }
   function light(part?: Path) {
@@ -281,7 +299,7 @@ export function flowPicture({
       .forEach(node => node.classList.toggle('on', node.dataset.part === part))
   }
   function paint(values: Balance) {
-    const words = pathNames(narrow, open()),
+    const words = tight ? { ...pathNames(false, open()), ...briefNames(open()) } : pathNames(narrow, open()),
       full = pathNames(false, open()),
       sides: Record<Side, Stream[]> = { left: [], right: [] }
     for (const side of ['left', 'right'] as const)
@@ -292,7 +310,7 @@ export function flowPicture({
             id,
             value,
             size: value * scale.k,
-            room: narrow ? 0 : Math.max(38, value * scale.k + 6)
+            room: 0
           } as Stream)
       }
     bands.replaceChildren()
@@ -301,6 +319,7 @@ export function flowPicture({
       const left = side === 'left',
         whole = list.reduce((acc, item) => acc + item.size, 0)
       if (narrow) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.size + 4)
+      else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.size + 6)
       let inner = (narrow ? W / 2 : H / 2 + 8) - whole / 2,
         outer = (across - list.reduce((acc, item) => acc + item.room, 0)) / 2
       for (const item of list) {
@@ -429,7 +448,11 @@ export function flowPicture({
       growing = false
       const all = [next, ...others].map(item => balance(item, months)),
         total = Math.max(1e-6, ...all.map(incoming))
-      scale = { total, sum: Math.max(1e-6, incoming(all[0])), k: (narrow ? 150 : 176) / total }
+      scale = {
+        total,
+        sum: Math.max(1e-6, incoming(all[0])),
+        k: (narrow ? Math.min(210, W * 0.42) : H * 0.494) / total
+      }
       dens = density(plan, months)
       densMax = Math.max(
         1e-6,

@@ -3,7 +3,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
-import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
+import { declare, defaults, families, inFamily, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.ts'
@@ -282,6 +282,13 @@ describe('Atelier houses and weather', () => {
     const saved = { ...defaults, glass: 0.9 }
     expect({ ...saved, ...changesBetween(defaults, saved)[0].back }).toEqual(defaults)
     expect(changesBetween(defaults, { ...dragged, protectedU: 0.7 }).map(item => item.key)).toEqual(['glass', 'protectedU'])
+  })
+
+  it('has a family and a short name of its own for every equipment package', () => {
+    const listed = families().flatMap(([, , packages]) => packages)
+    expect([...listed].sort()).toEqual([...systemKeys].sort())
+    for (const [, , packages] of families()) expect(new Set(packages.map(key => inFamily()[key])).size).toBe(packages.length)
+    for (const key of listed) expect(inFamily()[key]?.length).toBeLessThanOrEqual(17)
   })
 
   it('offers only houses the calculation accepts, and names each of them apart', () => {

@@ -4,6 +4,7 @@ import { L, rich } from './i18n.ts'
 import { go, state } from './store.ts'
 import { askedHere, questionPanel, questionRow } from './asking.ts'
 import { jumps } from './jumps.ts'
+import { phone } from './screen.ts'
 import { around } from './tools.ts'
 import type { Child } from './dom.ts'
 import type { Near, NeedCurves, Run } from './types.ts'
@@ -22,13 +23,18 @@ export function head(title: string, lead: string, tools: Child) {
   const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
   return panel ? h('div', panel, words) : state.near ? words : h('div', words, questionRow())
 }
-export type Segment = [text: string, pressed: boolean, act: () => void]
+/** `short` is what a phone shows of it. */
+export type Segment = [text: string, pressed: boolean, act: () => void, short?: string]
 export const segment = (label: string, items: Segment[], cls = '') =>
   h(
     'div.seg' + cls,
     { role: 'group', 'aria-label': label },
-    items.map(([text, pressed, act]) =>
-      h('button', { type: 'button', 'aria-pressed': String(pressed), onclick: act }, text)
+    items.map(([text, pressed, act, short]) =>
+      h(
+        'button',
+        { type: 'button', 'aria-pressed': String(pressed), 'aria-label': text, onclick: act },
+        phone() && short ? short : text
+      )
     )
   )
 export const distance = () =>
@@ -37,9 +43,11 @@ export const distance = () =>
     h('span', L('Durée affichée', 'Time shown')),
     segment(
       L('Distance', 'Distance'),
-      [L('L’année', 'The year'), L('Trois jours', 'Three days'), L('Une heure', 'One hour')].map(
-        (text, near): Segment => [text, state.near === near, () => go({ near: near as Near })]
-      )
+      [
+        [L('L’année', 'The year'), L('L’année', 'Year')],
+        [L('Trois jours', 'Three days'), L('3 jours', '3 days')],
+        [L('Une heure', 'One hour'), L('1 heure', '1 hour')]
+      ].map(([text, short], near): Segment => [text, state.near === near, () => go({ near: near as Near }), short])
     )
   )
 export function steps(run: Run) {

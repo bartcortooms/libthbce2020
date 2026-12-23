@@ -12,7 +12,7 @@ import { flowPicture } from './flow.ts'
 import { season } from './lanes.ts'
 import { choices } from './options.ts'
 import { distance, head, segment } from './picture-words.ts'
-import { phone } from './screen.ts'
+import { phone, within } from './screen.ts'
 import { total } from './sum.ts'
 import { legal, monthOfDay } from './tools.ts'
 import type { Flows } from './energy.ts'
@@ -43,7 +43,7 @@ export const leave = () => {
   picture = undefined
 }
 
-export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean) {
+export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const list = [...periods()].reverse(),
     single = typeof state.period === 'number',
     picked = single ? [state.period as number] : list.find(([id]) => id === state.period)![2]
@@ -81,9 +81,9 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       '.small'
     )
   ]
-  const key = [narrow, L('fr', 'en')].join()
+  const key = [narrow, W, L('fr', 'en')].join()
   if (!picture?.show || pictureKey !== key) {
-    picture = flowPicture({ narrow, onPick: choose, canPick })
+    picture = flowPicture({ W: narrow ? Math.min(560, W) : W, narrow, onPick: choose, canPick })
     pictureKey = key
   }
   picture.show!(
@@ -128,7 +128,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
 export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: boolean, W: number) {
   const chart = season({
       W,
-      H: narrow ? 300 : 340,
+      H: Math.round(narrow ? 300 : within(310, W * 0.31, 430)),
       run,
       before,
       hour: state.hour,
@@ -168,7 +168,7 @@ const fuelWords = (f: Flows) =>
     .filter(([id]) => f.sources[id] >= 500)
     .map(([id, name]) => kwh(f.sources[id] / 1000) + ' ' + name)
     .join(L(' et ', ' and '))
-export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean) {
+export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const f = annual(run),
     others =
       state.before && state.before.curves.energy
@@ -197,7 +197,17 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
       L(`La maison achète **${fuelWords(f)}** par an.`, `The house buys **${fuelWords(f)}** a year.`) + second + third,
       distance()
     ),
-    h('div.frame', energyPicture({ run, flows: f, others, before: before && annual(before), narrow })),
+    h(
+      'div.frame',
+      energyPicture({
+        W: narrow ? Math.min(560, W) : W,
+        run,
+        flows: f,
+        others,
+        before: before && annual(before),
+        narrow
+      })
+    ),
     total(run, before)
   ]
 }

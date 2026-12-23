@@ -167,7 +167,9 @@ export function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narro
     ...(ofPump
       ? [
           {
-            title: L('Chaleur donnée par kWh consommé pour chauffer', 'Heat given per kWh used for heating'),
+            title: narrow
+              ? L('Chaleur donnée par kWh consommé', 'Heat given per kWh used')
+              : L('Chaleur donnée par kWh consommé pour chauffer', 'Heat given per kWh used for heating'),
             unit: '',
             height: 48,
             zero: true,

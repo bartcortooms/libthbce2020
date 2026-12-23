@@ -65,7 +65,8 @@ export function renderStage() {
   endReplay()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
-  el('image').dataset.narrow = isNarrow() as unknown as string
+  root.dataset.narrow = isNarrow() as unknown as string
+  root.dataset.near = String(state.near)
   if (state.fig === 'what') {
     leave()
     fill(root, ranking(isNarrow()))
@@ -101,7 +102,7 @@ export function renderStage() {
   if (state.fig !== 'bbio' || state.near) leave()
   const parts: Node[] =
     state.near === 2
-      ? oneHour(run, other, narrow)
+      ? oneHour(run, other, narrow, W)
       : state.near === 1
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)

@@ -4,6 +4,7 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { spread, text } from './tools.ts'
+import { within } from './screen.ts'
 import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
@@ -21,6 +22,7 @@ interface Origin {
 }
 type Outcome = 'rooms' | 'pipes' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
 interface EnergyView {
+  W: number
   run: EnergyRun
   flows: Flows
   others?: Flows[]
@@ -48,19 +50,24 @@ const sourceNames = (narrow: boolean) => ({
  * `flows` comes from annual() or hourly(). `others` share its scale, `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
  */
-export function energyPicture({ run, flows: f, others = [], before, narrow }: EnergyView) {
-  const W = narrow ? 358 : 1100,
-    H = narrow ? 374 : 340,
+export function energyPicture({ W, run, flows: f, others = [], before, narrow }: EnergyView) {
+  const tight = !narrow && W < 960,
+    H = Math.round(narrow ? 352 : within(326, W * 0.31, 440)),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
   const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun) : 0)
   const size = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + surplus(x)
   const across = narrow ? W : H,
-    k = (narrow ? 172 : 218) / Math.max(f.hourly ? 200 : 1, ...[f, ...others].map(size)),
-    svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img' })
+    k = (narrow ? Math.min(240, W * 0.48) : H * 0.64) / Math.max(f.hourly ? 200 : 1, ...[f, ...others].map(size)),
+    svg = s('svg.flow.energy', { viewBox: `0 0 ${W} ${H}`, role: 'img', style: { 'max-width': W + 'px' } })
   const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
-  const A = narrow ? { a: 58, m0: 172, m1: 216, b: 330 } : { a: 214, m0: 462, m1: 652, b: 862 },
+  // Between its two columns of words, the machine stands a little before the middle.
+  const start = tight ? 166 : 214,
+    end = W - (tight ? 224 : 238),
+    centre = start + (end - start) * 0.53,
+    half = within(88, (end - start) * 0.147, 120)
+  const A = narrow ? { a: 52, m0: 158, m1: 202, b: 308 } : { a: start, m0: centre - half, m1: centre + half, b: end },
     t = 9
   const stream = (
     a0: number,

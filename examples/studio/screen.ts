@@ -20,7 +20,15 @@ export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 const wide = 880
 /** The picture is drawn narrow on a phone, and wherever its column is no wider than one. */
 export const isNarrow = () => el('stage').clientWidth < (phone() ? wide : 840)
-/** A chart over time takes the width there is, so its words keep their size. The other upright pictures have one size. */
-export const breadth = (narrow: boolean) => (narrow ? Math.max(330, Math.min(840, el('stage').clientWidth - 28)) : 1100)
-/** Whether a picture has to be drawn again when its column goes from one width to another. */
-export const reflows = (from: number, to: number) => from !== to && (from < wide || to < wide)
+/** The width a picture is drawn at: the width it has, so that its words keep one size and its shapes take the rest. */
+export const breadth = (narrow: boolean) => {
+  const has = el('image').clientWidth
+  return narrow ? Math.max(330, Math.min(840, has)) : Math.max(790, Math.min(1720, has))
+}
+/** `value` when it lies between two bounds, the nearest bound otherwise. */
+export const within = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value))
+/** The two pictures of one hour share a width: the first is the larger, up to where it gains nothing more. */
+export function twoColumns(W: number, gap = 26): [number, number] {
+  const first = Math.round(within(470, Math.min((W - gap) * 0.63, W - gap - 318), 900))
+  return [first, Math.min(640, W - gap - first)]
+}

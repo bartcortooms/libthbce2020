@@ -8,24 +8,27 @@ import type { HeatRun, NeedCurves, NeedRun, SummerCurves } from './types.ts'
 
 type Node = 'Air' | 'Surface' | 'Mass'
 /** The house as the network of temperatures that Th-B solves for this hour. */
-export function network(run: NeedRun, hour: number, narrow: boolean) {
-  // Where things stand, wide or on a phone: outside box, exchange label, node, entering arrow, its details.
-  const at = narrow
-    ? { W: 358, box: [2, 50], label: 97, nx: 188, r: 32, shell: 52, from: 284, list: 290 }
-    : { W: 760, box: [16, 70], label: 160, nx: 356, r: 37, shell: 120, from: 540, list: 552 }
+export function network(run: NeedRun, hour: number, narrow: boolean, W: number) {
+  // Where things stand: outside box, exchange label, node, entering arrow, its details. The words keep their size.
+  const box = narrow ? [2, 50] : [8, 58],
+    list = narrow ? W - 68 : W - Math.max(152, W * 0.27),
+    from = list - (narrow ? 6 : 12),
+    r = narrow ? 32 : 36,
+    nx = (box[0] + box[1] + from) / 2 + (narrow ? 20 : 0)
+  const at = { box, list, from, r, nx, label: (box[0] + box[1] + nx - r) / 2, shell: narrow ? 52 : (from - nx) * 0.62 }
   const v = (key: keyof NeedCurves) => run.curves.need[key][hour]
   const t = { air: v('air'), surface: v('surface'), mass: v('mass') },
     out = v('out')
   const svg = s('svg.network', {
-    viewBox: `0 0 ${at.W} ${narrow ? 440 : 432}`,
+    viewBox: `0 0 ${W} ${narrow ? 432 : 404}`,
     role: 'img',
+    style: { 'max-width': W + 'px' },
     'aria-label': L(
       `La maison en trois températures. Dehors ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, masse ${n(t.mass, 1)} °C.`,
       `The house as three temperatures. Outside ${n(out, 1)} °C, air ${n(t.air, 1)} °C, surfaces ${n(t.surface, 1)} °C, mass ${n(t.mass, 1)} °C.`
     )
   })
-  const { nx } = at,
-    ys = { air: 92, surface: 214, mass: 336 }
+  const ys = { air: 90, surface: 208, mass: 326 }
   const exchange = {
     air: v('airOutside') * (out - t.air),
     surface: v('surfaceOutside') * (out - t.surface),
@@ -63,14 +66,14 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
   const towardsHouse = (q: number) => palette[q >= 0 ? 'arrow-warm' : 'arrow-cold'],
     skin = temperature(out)
   svg.append(
-    s('path.shell', { d: `M${nx - at.shell} 408V62L${nx} 14 ${nx + at.shell} 62V408Z` }),
-    s('rect.outside', { x: at.box[0], y: 48, width: at.box[1], height: 332, rx: 6, fill: css(skin) }),
+    s('path.shell', { d: `M${nx - at.shell} 396V60L${nx} 12 ${nx + at.shell} 60V396Z` }),
+    s('rect.outside', { x: at.box[0], y: 46, width: at.box[1], height: 324, rx: 6, fill: css(skin) }),
     s(
       'text.big',
-      { x: at.box[0] + at.box[1] / 2, y: 220, 'text-anchor': 'middle', style: { fill: inkOn(skin) } },
+      { x: at.box[0] + at.box[1] / 2, y: 215, 'text-anchor': 'middle', style: { fill: inkOn(skin) } },
       n(out, 1) + '°'
     ),
-    text(at.box[0] + at.box[1] / 2, 38, L('Dehors', 'Outside'), 'word', 'middle')
+    text(at.box[0] + at.box[1] / 2, 36, L('Dehors', 'Outside'), 'word', 'middle')
   )
   const through = {
     air: L('air renouvelé', 'air renewal'),
@@ -93,7 +96,7 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
     svg.append(
       arrow(at.box[0] + at.box[1] + 2, y, nx - at.r - 3, y, q, towardsHouse(q)),
       text(at.label, y - 17, n(Math.abs(q), 0) + ' W', 'word', 'middle'),
-      text(at.label, y + 26, through[key], 'val', 'middle'),
+      text(at.label, y + 23, through[key], 'val', 'middle'),
       arrow(at.from, y, nx + at.r + 3, y, enter[key], towardsHouse(enter[key]))
     )
     const parts = (
@@ -125,7 +128,7 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
     svg.append(
       s('circle.node', { cx: nx, cy: y, r: at.r, fill: css(tone) }),
       s('text.big', { x: nx, y: y + 8, 'text-anchor': 'middle', style: { fill: inkOn(tone) } }, n(t[key], 1) + '°'),
-      narrow ? text(nx + 24, y - 30, names[key], 'word') : text(nx - 46, y - 26, names[key], 'word', 'end')
+      text(nx + at.r * 0.75, y - at.r + 2, names[key], 'word')
     )
   }
   if (Math.abs(supply) >= 1)
@@ -133,12 +136,12 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
       arrow(
         at.box[0] + at.box[1] + 2,
         ys.air + 52,
-        nx - at.r * 0.82 - 3,
-        ys.air + at.r * 0.62 + 6,
+        nx - at.r * 0.66 - 4,
+        ys.air + at.r * 0.75 + 8,
         supply,
         towardsHouse(supply)
       ),
-      text(at.label, ys.air + 69, n(Math.abs(supply), 0) + ' W', 'word', 'middle'),
+      text(at.label, ys.air + 70, n(Math.abs(supply), 0) + ' W', 'word', 'middle'),
       text(at.label, ys.air + 83, L('air entrant', 'supply air'), 'val', 'middle')
     )
   const beside = nx + (narrow ? 14 : 24),
@@ -151,7 +154,7 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
     text(beside, (ys.surface + ys.mass) / 2 + lift, n(Math.abs(up.surface), 0) + ' W', 'val'),
     text(
       nx,
-      narrow ? 402 : 398,
+      388,
       (store >= 0 ? L('La masse met de côté ', 'The mass stores ') : L('La masse rend ', 'The mass gives back ')) +
         n(Math.abs(store), 0) +
         ' W',
@@ -159,19 +162,20 @@ export function network(run: NeedRun, hour: number, narrow: boolean) {
       'middle'
     )
   )
+  const step = (W - 14) / 4
   if (narrow)
     [[L('soleil', 'sun'), palette.sun], [L('occupants', 'people'), palette.people], system, envelope].forEach(
       ([label, colour], i) =>
         svg.append(
-          s('rect', { x: 6 + i * 86, y: 422, width: 11, height: 11, rx: 2, fill: colour }),
-          text(21 + i * 86, 432, label, 'val')
+          s('rect', { x: 6 + i * step, y: 413, width: 11, height: 11, rx: 2, fill: colour }),
+          text(21 + i * step, 423, label, 'val')
         )
     )
   return svg
 }
 
 /** The hour of Th-D read as a thermometer set across a section of the house. */
-export function thermometer(run: HeatRun, hour: number, narrow: boolean, before: HeatRun | undefined) {
+export function thermometer(run: HeatRun, hour: number, narrow: boolean, before: HeatRun | undefined, W: number) {
   const v = (key: keyof SummerCurves) => run.curves.summer[key][hour],
     out = v('out'),
     felt = v('felt'),
@@ -183,17 +187,17 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
       [v('mass'), L('Masse', 'Mass')]
     ],
     counts = v('excess') > 0
-  const W = narrow ? 358 : 640,
-    H = 420,
+  const H = 400,
     all = [out, felt, limit, ...inside.map(([value]) => value), was ?? felt]
   const lo = Math.min(...all, limit - 2) - 1.5,
     hi = Math.max(...all) + 1.5,
     y = linear(lo, hi, H - 26, 34),
-    x0 = narrow ? 104 : 190,
-    x1 = narrow ? 350 : 600
+    x0 = narrow ? 104 : W * 0.28,
+    x1 = W - (narrow ? 8 : 24)
   const svg = s('svg.thermo', {
     viewBox: `0 0 ${W} ${H}`,
     role: 'img',
+    style: { 'max-width': W + 'px' },
     'aria-label':
       L(
         `Dehors ${n(out, 1)} °C. Dans la maison, ressentie ${n(felt, 1)} °C, limite ${n(limit, 1)} °C, `,
@@ -205,8 +209,8 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
   svg.append(s('path.shell', { d: `M${x0} ${H - 14}V26L${(x0 + x1) / 2} 4 ${x1} 26V${H - 14}Z` }))
   for (const mark of ticks(lo, hi, 7))
     svg.append(
-      s('line.grid', { x1: 34, x2: x1, y1: y(mark), y2: y(mark) }),
-      text(28, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
+      s('line.grid', { x1: 40, x2: x1, y1: y(mark), y2: y(mark) }),
+      text(35, y(mark) + 4, n(mark, 1) + '°', 'axis', 'end')
     )
   if (counts)
     svg.append(
@@ -251,14 +255,14 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
       text(x1 - 24, (y(felt) + y(limit)) / 2 + 5, '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'),
       text(x1 - 24, (y(felt) + y(limit)) / 2 + 22, L('pendant une heure', 'for one hour'), 'val bare', 'end')
     )
-  const xs = narrow ? [126, 168, 210] : [240, 315, 395]
+  const xs = [0, 1, 2].map(i => x0 + (narrow ? 20 + i * 45 : (x1 - x0) * (0.12 + 0.18 * i)))
   const dot = (x: number, value: number, label: string, below: boolean) =>
     svg.append(
       s('circle.node', { cx: x, cy: y(value), r: 9, fill: css(temperature(value)) }),
       text(x, y(value) + (below ? 25 : -28), label, 'word', 'middle'),
       text(x, y(value) + (below ? 39 : -14), n(value, 1) + '°', 'val', 'middle')
     )
-  dot(narrow ? 68 : 110, out, L('Dehors', 'Outside'), y(out) < 60)
+  dot(narrow ? 71 : (x0 + 40) / 2, out, L('Dehors', 'Outside'), y(out) < 60)
   inside.forEach(([value, label], i) => dot(xs[i], value, label, value < felt - 0.4 || y(value) < 60))
   return svg
 }

@@ -41,7 +41,17 @@ export function renderTop() {
     el('top'),
     h(
       'p.brand',
-      h('b', 'Atelier Th-BCE'),
+      h('b', 'Atelier', h('span', ' Th-BCE')),
+      // On a phone the notice is this one word under the name: what the tool is not comes with what it is.
+      h(
+        'button.unofficial',
+        {
+          type: 'button',
+          title: L('Outil non officiel, sans valeur d’attestation', 'Unofficial tool, certifies nothing'),
+          onclick: () => go({ sheet: 'origin' })
+        },
+        L('non officiel', 'unofficial')
+      ),
       h('span', L('comprendre le calcul RE2020 sur une maison', 'understand the RE2020 calculation on one house')),
       h('span.official', origin())
     ),
@@ -159,19 +169,23 @@ function margins(run: Run | undefined) {
     value && Math.abs(value) < 0.5 * 10 ** -precision
       ? '< ' + n(10 ** -precision, precision)
       : n(Math.abs(value), precision)
+  const share = amount((100 * first.headroom) / first.maximum, 1) + L(' %', '%')
   const label = first.above
     ? L('Dépassement', 'Excess')
-    : entries.length > 1
+    : entries.length > 1 && !phone()
       ? L('Marge minimale', 'Least headroom')
       : L('Marge', 'Headroom')
   return {
-    label: [
-      label + ' · ' + meta[key].short + ' ',
-      h('b', amount(first.headroom, key === 'dh' ? 0 : 2) + ' ' + meta[key].unit),
-      ' (' + amount((100 * first.headroom) / first.maximum, 1) + L(' %', '%'),
-      first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')),
-      ')'
-    ],
+    // A phone has room for the share only. The amounts are in the list it opens.
+    label: phone()
+      ? [label + ' · ' + meta[key].short + ' ' + share]
+      : [
+          label + ' · ' + meta[key].short + ' ',
+          h('b', amount(first.headroom, key === 'dh' ? 0 : 2) + ' ' + meta[key].unit),
+          ' (' + share,
+          first.above ? null : h('span.ofCeiling', L(' du plafond', ' of the ceiling')),
+          ')'
+        ],
     lines: entries.map(([id, item]) =>
       h(
         'span',
@@ -371,8 +385,7 @@ export function renderVerdict() {
       mine,
       other || mine ? null : h('p', about() + '.'),
       details(state.busy ? undefined : reference(), shown())
-    ),
-    h('p.official', origin())
+    )
   )
 }
 

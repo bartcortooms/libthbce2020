@@ -10,7 +10,7 @@ import { heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { network, thermometer } from './moment.ts'
 import { distance, head, outOfSeason, steps } from './picture-words.ts'
-import { breadth } from './screen.ts'
+import { twoColumns } from './screen.ts'
 import { legal, startOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, HeatRun, NeedRun, ShownRun } from './types.ts'
@@ -35,14 +35,18 @@ function late(service: string, carried: number, owed: number) {
     : ''
 }
 
-export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boolean) {
+export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
   const { hour } = state as { hour: number },
     s = run.curves as Required<Curves>,
     title = stamp(hour, true).replace(' · ', ', '),
-    tools = [distance(), steps(run)]
+    tools = [distance(), steps(run)],
+    upright = Math.min(560, W),
+    [first, second] = narrow ? [upright, upright] : twoColumns(W)
+  const pair = (...pictures: Element[]) =>
+    h('div.frame.two', { style: narrow ? {} : { 'grid-template-columns': `${first}px ${second}px` } }, pictures)
   const day = (lanes: Lane[]) =>
     lanesChart({
-      W: narrow ? Math.min(480, breadth(true)) : 400,
+      W: second,
       from: startOf(legal(hour)[0]),
       count: 24,
       hour,
@@ -81,7 +85,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
         ),
         tools
       ),
-      h('div.frame.two', network(run as NeedRun, hour, narrow), day(needLanes(need, before?.curves.need, true, false)))
+      pair(network(run as NeedRun, hour, narrow, first), day(needLanes(need, before?.curves.need, true, false)))
     ]
   }
   if (state.fig === 'dh') {
@@ -120,9 +124,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
           : ''
     return [
       head(title, lead + windows + heated, tools),
-      h(
-        'div.frame.two',
-        thermometer(run as HeatRun, hour, narrow, before as HeatRun | undefined),
+      pair(
+        thermometer(run as HeatRun, hour, narrow, before as HeatRun | undefined, first),
         day(heatLanes(summer, before?.curves.summer, true, false))
       )
     ]
@@ -137,5 +140,8 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
   lead +=
     late(L('Le chauffage', 'Heating'), f.carried, f.owed) +
     late(L('La climatisation', 'Air conditioning'), f.coldCarried, f.coldOwed)
-  return [head(title, lead, tools), h('div.frame', energyPicture({ run: run as EnergyRun, flows: f, narrow }))]
+  return [
+    head(title, lead, tools),
+    h('div.frame', energyPicture({ W: narrow ? upright : W, run: run as EnergyRun, flows: f, narrow }))
+  ]
 }
