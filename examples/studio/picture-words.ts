@@ -4,7 +4,8 @@ import { L, rich } from './i18n.ts'
 import { go, state } from './store.ts'
 import { askedHere, questionPanel, questionRow } from './asking.ts'
 import { jumps } from './jumps.ts'
-import { phone } from './screen.ts'
+import { computed } from './figures.ts'
+import { phone, slim } from './screen.ts'
 import { around } from './tools.ts'
 import type { Child } from './dom.ts'
 import type { Near, NeedCurves, Run } from './types.ts'
@@ -15,6 +16,24 @@ export const outOfSeason = (need: NeedCurves, hours: number[]) =>
     'hors de la saison de refroidissement, la méthode **ne compte pas de froid**',
     'outside the cooling season the method **counts no cooling**'
   ) + (hours.every(r => !need.opening[r]) ? L(' et garde les fenêtres fermées', ' and keeps the windows shut') : '')
+
+/** The weather of Bbio and Cep in a sentence. DH names its own year, with a heatwave: the same date is not as hot in both. */
+export const inTypical = (run: Run, part = '') =>
+  run.inputs.climate === 'csv'
+    ? part
+      ? part + L(' de votre année météo', ' of your weather year')
+      : L('Sur votre année météo', 'In your weather year')
+    : part
+      ? part + L(' d’une année type', ' of a typical year')
+      : L('En une année type', 'In a typical year')
+/** The same beside a date, where the two pictures are read one after the other. */
+export const typicalYear = (run: Run) =>
+  run.inputs.climate === 'csv'
+    ? L('votre année météo', 'your weather year')
+    : computed(run.report.dh)
+      ? L('année type, sans la canicule du DH', 'typical year, without the heatwave of DH')
+      : L('année type', 'typical year')
+export const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1)
 
 /** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
 export function head(title: string, lead: string, tools: Child) {
@@ -68,12 +87,15 @@ export function steps(run: Run) {
     'div.jumps',
     step(-1),
     step(1),
-    jumps(run).map(([label, hour]) =>
-      h(
-        'button.chip',
-        { type: 'button', 'aria-pressed': String(state.hour === hour), onclick: () => go({ hour }) },
-        label
-      )
-    )
+    // On a phone the peaks stand with the year under the picture, and leave this row to the picture.
+    slim()
+      ? null
+      : jumps(run).map(([label, hour]) =>
+          h(
+            'button.chip',
+            { type: 'button', 'aria-pressed': String(state.hour === hour), onclick: () => go({ hour }) },
+            label
+          )
+        )
   )
 }

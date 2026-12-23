@@ -7,7 +7,7 @@ import { annual } from './energy.ts'
 import { standIn } from './jumps.ts'
 import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
-import { distance, head, outOfSeason, steps } from './picture-words.ts'
+import { distance, head, outOfSeason, steps, typicalYear } from './picture-words.ts'
 import { around, sum, windowOf } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
@@ -66,7 +66,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
           )
         : ''
     return [
-      head(title, range + '.' + gap + overheated, [distance(), steps(run)]),
+      head(title, range + ', ' + typicalYear(run) + '.' + gap + overheated, [distance(), steps(run)]),
       h('div.frame', chart(needLanes(need, b?.need, narrow, true, hours.length > 0)))
     ]
   }
@@ -92,7 +92,10 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
   return [
     head(
       L('Quand la maison achète', 'When the house buys'),
-      L(`${range} : **${n(bought, 1)} kWh** achetés.`, `${range}: **${n(bought, 1)} kWh** bought.`) +
+      L(
+        `${range}, ${typicalYear(run)} : **${n(bought, 1)} kWh** achetés.`,
+        `${range}, ${typicalYear(run)}: **${n(bought, 1)} kWh** bought.`
+      ) +
         (ofPump
           ? L(
               ' Pour chauffer, une pompe à chaleur donne plus qu’elle ne consomme : ce rapport ([[cop|COP]]) change avec le temps qu’il fait.',

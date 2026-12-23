@@ -141,19 +141,19 @@ export function flowPicture({
   canPick: (key: Offered | undefined) => boolean
 }) {
   const tight = !narrow && W < 960,
-    H = Math.round(narrow ? 352 + within(0, (W - 400) * 0.3, 50) : within(324, W * 0.3236, 460)),
+    H = Math.round(narrow ? 362 + within(0, (W - 400) * 0.3, 50) : within(324, W * 0.3236, 460)),
     across = narrow ? W : H
   const svg = s('svg.flow', { viewBox: `0 0 ${W} ${H}`, role: 'group', style: { 'max-width': W + 'px' } })
   const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
   const from = narrow ? 50 : tight ? 190 : 218,
-    to = narrow ? H - 58 : W - (tight ? 204 : 234),
+    to = narrow ? H - 71 : W - (tight ? 204 : 234),
     mid = (from + to) / 2 + (narrow ? 3 : 6),
     tip = narrow ? 9 : 12
   const bands = s('g'),
     labels = s('g'),
     top = s('g')
   // Behind the house the flows fade out, so a long thin house does not show where they meet.
-  const tall = narrow ? H - 186 : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
+  const tall = narrow ? H - 199 : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
     house = {
       width: tall * 1.518,
       height: tall,
@@ -199,7 +199,7 @@ export function flowPicture({
     current: Balance = {},
     target: Balance = {},
     stop: (() => void) | undefined,
-    scale: { total: number; sum: number; k: number },
+    scale: { least: number; sum: number; k: number; wider: number },
     lit: Path | undefined,
     dens: Record<string, number>,
     densMax: number,
@@ -305,7 +305,7 @@ export function flowPicture({
     for (const side of ['left', 'right'] as const)
       for (const id of order[side]) {
         const value = Math.max(0, side === 'left' ? (values[id] ?? 0) : -(values[id] ?? 0))
-        if (value > scale.total * 0.004)
+        if (value > scale.least)
           sides[side].push({
             id,
             value,
@@ -383,15 +383,14 @@ export function flowPicture({
         if (narrow) {
           // When many names share a phone's width, every other one steps up a line.
           const x = Math.min(W - 26, Math.max(26, item.at)),
-            y = left ? 14 : H - 32,
+            y = left ? 14 : H - 45,
             up = close && rank % 2 ? (left ? 0 : 13) : 0
           if (!(close && item.size < 3 && rank % 2))
             label.append(
               text(x, y + up, words[item.id], 'word', 'middle'),
-              text(x, y + 14 + up, value, 'val', 'middle')
+              text(x, y + 14 + up, value, 'val', 'middle'),
+              Math.abs(change) >= 1 ? text(x, y + 28 + up, signed(change, 0), 'change', 'middle') : ''
             )
-          if (Math.abs(change) >= 1 && !up && !(close && rank % 2))
-            label.append(text(x, y + 28, signed(change, 0), 'change', 'middle'))
         } else {
           const x = left ? from - 12 : to + 22,
             anchor = left ? 'end' : 'start'
@@ -446,19 +445,27 @@ export function flowPicture({
       months = nextMonths
       plan = planOf(next)
       growing = false
-      const all = [next, ...others].map(item => balance(item, months)),
-        total = Math.max(1e-6, ...all.map(incoming))
+      const houses = [next, ...others],
+        all = houses.map(item => balance(item, months)),
+        most = (spans: number[][]) =>
+          Math.max(1e-6, ...houses.flatMap(item => spans.map(span => incoming(balance(item, span))))),
+        darkest = (spans: number[][]) =>
+          Math.max(1e-6, ...houses.flatMap(item => spans.flatMap(span => Object.values(density(planOf(item), span)))))
+      // The year and its seasons share one scale, so they compare by eye. A month would be a thread on it: the months
+      // have a wider scale of their own, by a whole number that the picture gives.
+      const seasons = periods().map(([, , list]) => list),
+        singles = Array.from({ length: 12 }, (_, month) => [month]),
+        alone = months.length === 1,
+        total = most(seasons),
+        wider = alone ? Math.max(1, Math.floor(total / most(singles))) : 1
       scale = {
-        total,
+        least: 0.004 * Math.max(...all.map(incoming)),
         sum: Math.max(1e-6, incoming(all[0])),
-        k: (narrow ? Math.min(210, W * 0.42) : H * 0.494) / total
+        k: ((narrow ? Math.min(210, W * 0.42) : H * 0.494) / total) * wider,
+        wider
       }
       dens = density(plan, months)
-      densMax = Math.max(
-        1e-6,
-        ...Object.values(dens),
-        ...others.flatMap(item => Object.values(density(planOf(item), months)))
-      )
+      densMax = darkest(alone ? singles : seasons)
       before = reference ? balance(reference, months) : undefined
       target = all[0]
       if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
@@ -488,6 +495,8 @@ export function flowPicture({
       paint(current)
     },
     /** What the colours of the house mean: the darkest value, absent when no part can be coloured. */
-    top: () => (Object.keys(dens ?? {}).length ? densMax : undefined)
+    top: () => (Object.keys(dens ?? {}).length ? densMax : undefined),
+    /** How many times wider than those of the year the bands are drawn. */
+    wider: () => scale.wider
   }
 }

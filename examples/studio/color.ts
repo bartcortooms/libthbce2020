@@ -49,13 +49,13 @@ export const palette = {
   'flow-people': '#ddd5dc',
   'flow-mass': '#dadee3',
   'flow-loss': '#cbd8e4',
-  // Uses of energy, and where it comes from
-  'use-heating': '#d0854f',
+  // Uses of energy, and where it comes from. Heating is the red of the needs; orange is kept for heat that is too much.
+  'use-heating': '#bd604b',
   'use-water': '#9f6a9d',
   'use-light': '#d6ab4c',
   'use-fans': '#35997e',
   'use-cooling': '#4b7fb8',
-  'made-heating': '#e0b89c',
+  'made-heating': '#dda99a',
   'made-water': '#cdb3cc',
   'made-lost': '#dfe3e8',
   'made-pipes': '#eceef1',

@@ -11,7 +11,7 @@ type Node = 'Air' | 'Surface' | 'Mass'
 export function network(run: NeedRun, hour: number, narrow: boolean, W: number) {
   // Where things stand: outside box, exchange label, node, entering arrow, its details. The words keep their size.
   const box = narrow ? [2, 50] : [8, 58],
-    list = narrow ? W - 68 : W - Math.max(152, W * 0.27),
+    list = narrow ? W - 68 : W - Math.max(180, W * 0.27),
     from = list - (narrow ? 6 : 12),
     r = narrow ? 32 : 36,
     nx = (box[0] + box[1] + from) / 2 + (narrow ? 20 : 0)
@@ -82,7 +82,9 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
   }
   const names = { air: L('Air', 'Air'), surface: L('Surfaces', 'Surfaces'), mass: L('Masse', 'Mass') }
   const cools = v('cooling') > v('heating'),
-    system = cools ? [L('refroidissement', 'cooling'), palette.cooling] : [L('chauffage', 'heating'), palette.heating]
+    system = cools
+      ? [narrow ? L('froid', 'cooling') : L('refroidissement', 'cooling'), palette.cooling]
+      : [L('chauffage', 'heating'), palette.heating]
   // The glass re-emits part of its sun to the surfaces; the fabric takes sun and gives heat to the sky.
   const envelope = [L('vitres, parois', 'glass, fabric'), palette['flow-opaque']]
   for (const [key, suffix] of [
