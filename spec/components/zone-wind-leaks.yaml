@@ -1,0 +1,399 @@
+id: zone-wind-leaks
+title: Wind pressure coefficients and leakage of a zone
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.6.3.1.3 to 5.6.3.1.5, 5.6.3.3.1 and 5.6.3.3.3
+  sheet: 5.6 C_VEN_Débits_d'air_Cep
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  How strongly the wind presses on a building depends on its height and on whether air can cross it. How much air leaks
+  through its envelope depends on the area of walls, windows and roof and on how airtight they are. This component turns
+  that description into the coefficients that the air balance of the zone needs.
+how_to_use: >
+  Run it once per zone. Nothing in it changes during the year. Every output but h_moy, delta_trav_zone and Q_4Pa_surf is an input of
+  zone-air-balance under the same name. That component also puts the leaks at their heights and divides those of the facades over four
+  places. An imaginary hall has no envelope: leave it out of the list of groups. Eqs. 148 and 149, the shares of the air
+  inlets, are not here, because zone-air-balance uses the inlets of each group directly.
+
+indexes:
+  group: { meaning: one group of rooms of the zone }
+
+constants:
+  dP_ref_2: { unit: Pa, value: '4', eq: '150 and Table 21', page: '141, 151', meaning: pressure difference at which the permeability is measured. Eq. 150 prints the number 4 }
+  id_ecrantage: { unit: '1', value: '1', section: 5.6.3.1.3, page: 145, meaning: 'shelter from the wind: 0 open, 1 normal, 2 sheltered. Always normal. Table 21 (p. 138) lists it as an input with this value as the convention' }
+  Cp_v_24: { unit: '1', value: '0.05', table: '24', page: 145, meaning: windward facades of a zone that air cannot cross }
+  Cp_s_24: { unit: '1', value: '-0.05', table: '24', page: 145, meaning: leeward facades of such a zone }
+  Cp_t_24: { unit: '1', value: '0', table: '24', page: 145, meaning: roof of such a zone }
+  h_1: { unit: m, value: '15', table: '23', page: 145, meaning: mean height that separates the first two rows. The name is ours }
+  h_2: { unit: m, value: '50', table: '23', page: 145, meaning: mean height that separates the last two. The name is ours }
+  h_min_tirage: { unit: m, value: '3', eq: '138', page: 146, meaning: height below which air does not move between storeys. The name is ours }
+  k_ech: { unit: '1', value: '1.2', section: 5.6.3.3.3, page: 153, meaning: factor on a value measured on a sample of dwellings or buildings. The name is ours }
+  dQ_travaux: { unit: m**3/(h*m**2), value: '0.3', section: 5.6.3.3.3, page: 153, meaning: added when work that can cause leaks remains to be done. The name is ours }
+
+tables:
+  T22:
+    unit: '1'
+    by: [Usage_number]
+    table: '22'
+    page: 143, 144
+    meaning: '1 if air can cross the zone from one facade to another in winter. Use 2, flats, has no value of its own: see crossing_flats. The table gives 0 to hotels at night (8, 9) and to use 19. For use 20 see the reading night-part-of-hospitals'
+    values: { '1': '1', '3': '1', '4': '1', '5': '1', '6': '1', '7': '1', '8': '0', '9': '0', '10': '1', '11': '1', '12': '1', '13': '1', '14': '1', '15': '1', '16': '1', '17': '1', '18': '1', '19': '0', '20': '1', '21': '1', '22': '1', '23': '1', '24': '1', '25': '1', '26': '1', '27': '1', '28': '1' }
+  T23_v:
+    unit: '1'
+    by: [rang_23, id_23]
+    table: '23'
+    page: 145
+    meaning: windward facades, by row of height (1 below 15 m, 2 from 15 to 50 m, 3 above 50 m) and shelter
+    values: { '1': { '0': '0.50', '1': '0.25', '2': '0.05' }, '2': { '0': '0.65', '1': '0.45', '2': '0.25' }, '3': { '0': '0.80' } }
+  T23_s:
+    unit: '1'
+    by: [rang_23, id_23]
+    table: '23'
+    page: 145
+    meaning: leeward facades
+    values: { '1': { '0': '-0.70', '1': '-0.50', '2': '-0.30' }, '2': { '0': '-0.70', '1': '-0.50', '2': '-0.30' }, '3': { '0': '-0.70' } }
+  T23_t:
+    unit: '1'
+    by: [rang_23, id_23]
+    table: '23'
+    page: 145
+    meaning: 'roof, from the column for more than 80° from the vertical. The note below the table prescribes it for every use. In 2012 houses and flats took the column for 30° to 60°, −0.20 (p. 180)'
+    values: { '1': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '2': { '0': '-0.70', '1': '-0.60', '2': '-0.50' }, '3': { '0': '-0.70' } }
+  T30:
+    unit: m**3/(h*m**2)
+    by: [Usage_number]
+    table: '30'
+    page: 153, 154
+    meaning: 'default permeability. In 2012 houses and flats had none (p. 189)'
+    values: { '1': '0.6', '2': '1', '3': '1.7', '4': '1.7', '5': '1.7', '6': '1.7', '7': '1.7', '8': '1.7', '9': '1.7', '10': '1.7', '11': '1.7', '12': '1.7', '13': '1.7', '14': '1.7', '15': '1.7', '16': '1.7', '17': '3', '18': '1.7', '19': '1.7', '20': '1.7', '21': '1.7', '22': '3', '23': '3', '24': '3', '25': '1.7', '26': '1.7', '27': '1.7', '28': '1.7' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57)' }
+  i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 where people live or stay the night (Table 4, p. 57)' }
+  logements_traversants_ete: { unit: '1', meaning: '1 if the flats of the zone count as crossing for summer comfort (p. 143), otherwise 0. Only read for use 2. A building with flats of both kinds needs two zones' }
+  portes_detalonnees: { unit: '1', meaning: '1 if the inside doors on the way from one facade to the other leave a gap underneath (p. 143), otherwise 0. Only read for use 2' }
+  h_zone: { unit: m, meaning: height between the lowest and the highest point of the zone (Table 21) }
+  h_plancher: { unit: m, meaning: 'height of the lowest point of the zone above the ground outside (Table 21). Negative below ground' }
+  origine_Q_4Pa: { unit: choice, one_of: [measured, sampled, default], meaning: 'where the permeability comes from: a test of this building or an approved quality procedure (measured), a test of a sample (sampled), or Table 30 (default). The default is only for buildings to which article 19 of the arrêté sets no requirement (p. 154)' }
+  travaux_restants: { unit: '1', meaning: '1 if work that can make a dwelling leakier remains to be done after delivery and nothing was prepared to avoid it (p. 153), otherwise 0. Always 0 for other uses than houses and flats, of which the page does not speak' }
+  Q_4Pa_mesure: { unit: m**3/(h*m**2), per: group, meaning: 'measured leakage at 4 Pa per m² of envelope without the lowest floor, before the two corrections. It serves for facades and roof alike: p. 151 speaks of two indices, but Eq. 150 has one. With default it is not used: pass any number that is not negative' }
+  A_gr_opv: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls within 30° of the vertical (Eq. 287, p. 287)' }
+  A_gr_ophh: { unit: m**2, per: group, from: opaque-walls, meaning: 'opaque walls that face up, so roofs (Eq. 287, p. 287)' }
+  A_baies_v: { unit: m**2, per: group, from: group-windows, meaning: 'windows within 30° of the vertical (Eq. 279, p. 279). None can face down: p. 225 limits the slope of a window to 90°, although p. 146 would make one at 100° a facade' }
+  A_baies_h: { unit: m**2, per: group, from: group-windows, meaning: 'windows in the roof (Eq. 281, p. 280)' }
+
+equations:
+  crossing_flats: { unit: '1', basis: 'The two conditions in the list on p. 143. The name is ours', is: 1 if logements_traversants_ete == 1 and portes_detalonnees == 1 else 0, meaning: 1 if air can cross flats. See the reading two-conditions-for-flats }
+  delta_trav_zone: { unit: '1', basis: 'Table 22, pp. 143–144', is: 'crossing_flats if Usage_number == ''2'' else T22[Usage_number]', meaning: 1 if air can cross the zone from one facade to another with windows and inside doors closed }
+  h_moy: { unit: m, basis: 'The formula on p. 145 cannot be calculated as printed, because no page defines h_plafond. This is what it meant in 2012. See the reading mean-height', is: h_plancher + 0.5 * h_zone, meaning: 'height of the middle of the zone above the ground' }
+  rang_h: { unit: '1', basis: 'The rows of Table 23, p. 145. The number is ours', is: 1 if h_moy <= h_1 else (2 if h_moy <= h_2 else 3), meaning: class of height. See the reading exactly-at-a-limit }
+  rang_23: { unit: '1', basis: 'The rows of Table 23, p. 145. The name is ours', is: rang_h, meaning: row of Table 23 that is read. See the reading above-fifty-metres }
+  id_23: { unit: '1', basis: 'The rows of Table 23, p. 145. The name is ours', is: id_ecrantage if rang_h < 3 else 0, meaning: shelter for which Table 23 is read. See the reading above-fifty-metres }
+  Cp_v: { unit: '1', per: group, basis: 'Tables 23 and 24, p. 145', is: 'T23_v[rang_23, id_23] if delta_trav_zone == 1 else Cp_v_24', meaning: 'pressure coefficient of the windward facades. See the reading height-of-zone-or-group. Table 21 (p. 139) calls it that of the roof, by mistake' }
+  Cp_s: { unit: '1', per: group, basis: 'Tables 23 and 24, p. 145', is: 'T23_s[rang_23, id_23] if delta_trav_zone == 1 else Cp_s_24', meaning: 'the same for the leeward facades' }
+  Cp_t: { unit: '1', per: group, basis: 'Tables 23 and 24, p. 145', is: 'T23_t[rang_23, id_23] if delta_trav_zone == 1 else Cp_t_24', meaning: 'the same for the roof' }
+  delta_permea_verticale: { unit: '1', eq: '138', page: 146, is: 0 if i_hebergement == 1 or h_zone < h_min_tirage else 1, meaning: 1 if air can move between the storeys of the zone }
+
+  A_f: { unit: m**2, per: group, section: 5.6.3.1.5, page: 146, basis: 'The definition in words on p. 146', is: A_gr_opv + A_baies_v, meaning: area of the facades }
+  A_t: { unit: m**2, per: group, section: 5.6.3.1.5, page: 146, basis: 'The definition in words on p. 146', is: A_gr_ophh + A_baies_h, meaning: area of the roofs. See the reading floors-above-open-air }
+  A_f_zone: { unit: m**2, eq: '139', page: 146, is: 'sum_over(group, A_f)', meaning: area of the facades of the zone }
+  A_t_zone: { unit: m**2, eq: '139', page: 146, is: 'sum_over(group, A_t)', meaning: area of the roofs of the zone }
+  Rat_f: { unit: '1', per: group, eq: '140', page: 146, is: A_f / A_f_zone, meaning: 'share of the group in the facades. Table 21 (p. 139) divides by the area of the roofs, by mistake' }
+  Rat_t: { unit: '1', per: group, eq: '140', page: 146, is: A_t / A_t_zone, meaning: share of the group in the roofs }
+
+  Q_4Pa_ech: { unit: m**3/(h*m**2), per: group, basis: 'The first correction on p. 153. The name is ours', is: k_ech * Q_4Pa_mesure if origine_Q_4Pa == 'sampled' else Q_4Pa_mesure, meaning: measured permeability after the correction for a sample }
+  Q_4Pa_surf: { unit: m**3/(h*m**2), per: group, basis: 'The rules on pp. 153–154', is: 'T30[Usage_number] if origine_Q_4Pa == ''default'' else Q_4Pa_ech + dQ_travaux * travaux_restants', meaning: 'permeability of the envelope at 4 Pa. The page fixes the order: first the factor, then the addition' }
+  C_def_facade_zone: { unit: m**3/(h*Pa**(2/3)), eq: '150', page: 151, is: 'sum_over(group, A_f * Q_4Pa_surf / dP_ref_2**(2/3))', meaning: leakage coefficient of all facades of the zone }
+  C_def_toit_zone: { unit: m**3/(h*Pa**(2/3)), eq: '150', page: 151, is: 'sum_over(group, A_t * Q_4Pa_surf / dP_ref_2**(2/3))', meaning: leakage coefficient of all roofs of the zone }
+  C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, eq: Table 29, page: 152, is: Rat_f * C_def_facade_zone, meaning: 'leakage coefficient of all facades of the group. Table 29 puts a quarter of it at each of four places, which zone-air-balance does. The labels of the four are mixed up there, but all four are equal. Table 21 (p. 140) gives no unit. By Eq. 150 the flow is per hour, and zone-air-balance divides it by 3600: see its reading hours-and-seconds' }
+  C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, eq: Table 29, page: 152, is: Rat_t * C_def_toit_zone, meaning: leakage coefficient of the roof of the group }
+
+outputs: [delta_trav_zone, h_moy, Cp_v, Cp_s, Cp_t, delta_permea_verticale, Q_4Pa_surf, C_def_facade, C_def_toit]
+
+readings:
+  mean-height:
+    kind: error
+    question: What is the mean height of the zone?
+    where: The formula below Table 24, p. 145, with Table 21, p. 138
+    options:
+      as-printed:
+        says: 'h_zone + 0.5 h_plafond. No page defines h_plafond. As the ceiling height of a storey it would add half a storey to the height of the zone, and the level of the floor would not count. Not calculated here.'
+      middle-of-the-zone:
+        says: h_plancher + 0.5 h_zone, the height of the floor plus half that of the zone.
+      zone-plus-half-the-floor:
+        says: h_zone + 0.5 h_plancher, with the least change to the printed letters.
+        sets:
+          h_moy: h_zone + 0.5 * h_plancher
+    chosen: middle-of-the-zone
+    because: >
+      In 2012 the same formula stood beside another definition: h_zone was the height of the floor above the ground and h_plafond
+      that of the ceiling. Table 21 of 2020 calls the floor h_plancher, gives h_zone a new meaning and drops h_plafond, but the
+      formula was not changed. In the new names the formula of 2012 is h_plancher + 0.5 h_zone, if the height of the ceiling was
+      that above the floor. The words "hauteur moyenne" fit. The third option gives twice this height at the ground floor. It
+      matters when the result passes 15 or 50 m, and only if air can cross the zone.
+    in_2012: Page 180 prints the same formula. Table 22, p. 174, defines both heights.
+    status: No official answer known for 2020. Read from the definitions of the previous official text.
+  exactly-at-a-limit:
+    kind: gap
+    question: Which row of Table 23 holds at a mean height of exactly 15 m or 50 m?
+    where: Table 23, p. 145
+    options:
+      lower-row:
+        says: That for the lower zones.
+      higher-row:
+        says: That for the higher zones.
+        sets:
+          rang_h: 1 if h_moy < h_1 else (2 if h_moy < h_2 else 3)
+    chosen: lower-row
+    because: The table prints below 15 m, between 15 and 50 m, and above 50 m, all without equality. Nothing favours either row. We had to choose one, so that a real building at 15 m is not refused.
+    in_2012: Table 23, p. 179, is the same.
+    status: No official answer known. Our choice.
+  above-fifty-metres:
+    kind: contradiction
+    question: Which coefficients hold above 50 m?
+    where: Table 23 and the sentence above it, p. 145
+    options:
+      as-printed:
+        says: Those for normal shelter, which is always assumed. The table has no such row above 50 m, so they cannot be read.
+      open-row:
+        says: Those of the only row for that height, which is for an open site.
+      row-below:
+        says: Those for normal shelter between 15 and 50 m.
+        sets:
+          id_23: id_ecrantage
+          rang_23: min(rang_h, 2)
+    chosen: open-row
+    because: >
+      It is the only printed row for this height. The other option would leave the row unused. Against it, the sentence above the table makes normal shelter
+      the convention without an exception. The windward coefficient is 0.80 against 0.45, the leeward one −0.70 against −0.50 and that of the roof −0.70 against −0.60.
+    in_2012: Table 23, p. 179, has the same rows, and the text on pp. 179–180 prints no convention for the shelter.
+    status: No official answer known.
+  direction-of-the-wind:
+    kind: wording
+    question: Does the direction of the wind decide which facades are windward?
+    where: Footnote 3 to Table 23, p. 145, with Tables 27 to 29, pp. 151–152
+    options:
+      fixed-halves:
+        says: No. Half of the leaks of the facades are always windward and half leeward, also in a zone with one facade.
+      by-sector:
+        says: Yes. A facade within 60° of the wind is windward and the others are leeward. Not calculated here, because no input gives directions.
+    chosen: fixed-halves
+    because: >
+      Tables 27 to 29 share the leaks equally without asking for a direction, and the footnote says that the direction is not considered further. Its 60° only
+      tell for which winds the coefficients are valid.
+    in_2012: Tables 27 to 29, pp. 186–187, share the leaks in the same way.
+    status: The words of the page.
+  height-of-zone-or-group:
+    kind: wording
+    question: Does each group have its own mean height, and so its own row of Table 23?
+    where: The last sentence of p. 145
+    options:
+      zone:
+        says: No. The height of the zone decides for all its groups.
+      group:
+        says: Yes. Not calculated here, because the inputs give only the height of the zone.
+    chosen: zone
+    because: The page defines h_moy for the zone, and the sentence speaks of the height of the zone "et donc" of the group. It does say that a coefficient of a group can have different values, which also fits groups of different zones.
+    in_2012: Page 180 has the same sentence.
+    status: The words of the page. No official answer known.
+  slope-of-the-roof:
+    kind: wording
+    question: Does the real slope of the roof choose the column of Table 23?
+    where: Table 23 and the note below it, p. 145
+    options:
+      always-flat:
+        says: No. The column for more than 80° from the vertical holds for every use.
+      real-slope:
+        says: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+    chosen: always-flat
+    because: The note says so, "quel que soit l'usage". The other two columns are then never used.
+    in_2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
+    status: The words of the page.
+  night-part-of-hospitals:
+    kind: gap
+    question: Is the 1 for use 20, the night part of health establishments, meant?
+    where: Table 22, p. 144
+    options:
+      as-printed:
+        says: Yes. Air can cross such a zone.
+      like-the-others:
+        says: No. It should be 0, as for hotels at night (8, 9) and use 19.
+        sets:
+          delta_trav_zone: "0 if Usage_number == '20' else (crossing_flats if Usage_number == '2' else T22[Usage_number])"
+    chosen: as-printed
+    because: The table calls itself conventional and gives no reason for any value. Uses 19 and 20 are alike, and only this one differs, but nothing on the page shows a misprint.
+    in_2012: Table 22, p. 174, has an indicator that the user enters.
+    status: As printed. No official answer known.
+  two-conditions-for-flats:
+    kind: wording
+    question: Must flats meet both conditions of the list to count as crossing in winter?
+    where: The list on p. 143
+    options:
+      both:
+        says: Yes. They cross in the sense of summer comfort, and the inside doors leave a gap.
+      either:
+        says: One is enough.
+        sets:
+          crossing_flats: 1 if logements_traversants_ete == 1 or portes_detalonnees == 1 else 0
+    chosen: both
+    because: The list has no "and" or "or". The two items form one description of the flats, and the second begins with "dont", so it goes on from the first. A gap under the doors lets no air across a flat with one facade.
+    in_2012: Table 22, p. 174, only has an indicator that the user enters.
+    status: The words of the page. No official answer known.
+  floors-above-open-air:
+    kind: contradiction
+    question: Does the lowest floor count as a roof?
+    where: The definitions on p. 146, against Table 31, p. 164, and Figures 18 and 19, pp. 131–132
+    options:
+      as-defined:
+        says: 'Yes, if it is above open air. A "toit" is any opaque wall more than 30° from the vertical. Not calculated here, because the lowest floors are not among the inputs.'
+      without-the-lowest-floor:
+        says: No. Only what faces up counts.
+    chosen: without-the-lowest-floor
+    because: >
+      Table 31 has an area of horizontal walls without the lowest floor, called A_toit,perm and meant for the calculation of
+      permeability. Figure 18 passes it to the calculation of the air flows. Table 21 also calls A_t the area of the roofs. A
+      floor would otherwise leak at the height of the roof.
+    in_2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
+    status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+  walls-beside-unheated-rooms:
+    kind: contradiction
+    question: Do walls to an unheated room count?
+    where: §5.6.3.1.5, p. 146, against Table 21, p. 138, and Table 31, p. 164
+    options:
+      all-that-lose-heat:
+        says: Yes. Every wall of the envelope that loses heat counts.
+      outdoors-only:
+        says: No. Page 146 speaks of opaque walls that face outdoors. Not calculated here. Give smaller areas to follow it.
+    chosen: all-that-lose-heat
+    because: >
+      Tables 21 and 31 define the areas by the loss of heat. Table 31 names them as those for the permeability. The words of p. 146 describe what a user enters.
+    in_2012: Table 22, p. 174, and pp. 181 and 219 say the same.
+    status: No official answer known.
+  exactly-thirty-degrees:
+    kind: gap
+    question: Is a wall at exactly 30° from the vertical a facade or a roof?
+    where: The definitions on p. 146, against Eqs. 279, 281 and 287, pp. 279–280 and 287
+    options:
+      facade:
+        says: A facade.
+      roof:
+        says: A roof. Not calculated here, because the inputs are already sorted.
+    chosen: facade
+    because: Page 146 leaves out equality. The sheets that calculate the areas count a slope of 60° from the horizontal, so 30° from the vertical, as vertical.
+    in_2012: Page 181 leaves it out too.
+    status: Read in other sheets of the same text (5.14 and 5.16).
+  zone-without-facade-or-roof:
+    kind: gap
+    question: What is the share of a group when the zone has no roof, or no facade?
+    where: Eq. 140, p. 146
+    options:
+      as-printed:
+        says: 0/0, which has no value.
+      zero:
+        says: 0. The group then has no such leak.
+        sets:
+          Rat_f: A_f / A_f_zone if A_f_zone > 0 else 0
+          Rat_t: A_t / A_t_zone if A_t_zone > 0 else 0
+    chosen: zero
+    because: The ratio only multiplies a coefficient that is 0 in this case, so any finite value gives 0. Page 153 says that a group without a roof has four leaks instead of five.
+    in_2012: Eq. 249, p. 181, is the same.
+    status: Algebra.
+  groups-with-different-permeability:
+    kind: contradiction
+    question: What if the groups of a zone have different permeabilities?
+    where: Eq. 150 and Table 29, pp. 151–152, against Table 21, p. 138
+    options:
+      shared-by-area:
+        says: Add up the leaks of the zone and share them out by area, as printed. Every group then gets the same leakage per m².
+      own-value:
+        says: Each group keeps its own.
+        sets:
+          C_def_facade: A_f * Q_4Pa_surf / dP_ref_2**(2/3)
+          C_def_toit: A_t * Q_4Pa_surf / dP_ref_2**(2/3)
+    chosen: shared-by-area
+    because: >
+      It is what the formulas print. Table 21 wants one value for the whole zone, and then both options are equal. Against it, Eq. 150 gives each group its own symbol, and
+      p. 136 says in bold that the permeability is defined for the group. The total of the zone is the same.
+    in_2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the remark in Table 22, p. 174.
+    status: No official answer known. No effect if all groups have one value, as Table 21 wants.
+  remaining-work-and-default-values:
+    kind: gap
+    question: Is 0.3 m³/(h·m²) also added to a default value?
+    where: The two corrections and the sentence before Table 30, p. 153
+    options:
+      measured-only:
+        says: No. Only to a value from a test.
+      default-too:
+        says: Yes.
+        sets:
+          Q_4Pa_surf: '(T30[Usage_number] if origine_Q_4Pa == ''default'' else Q_4Pa_ech) + dQ_travaux * travaux_restants'
+    chosen: measured-only
+    because: The text raises the values "obtenues" and treats this as an exception to entering a measured value. The default values come after it, under "Enfin", without a condition of this kind.
+    in_2012: Page 189 has a table of default values and no corrections.
+    status: No official answer known.
+
+domain:
+  - { require: i_hebergement == 0 or i_hebergement == 1, because: it is an indicator }
+  - { require: (logements_traversants_ete == 0 or logements_traversants_ete == 1) and (portes_detalonnees == 0 or portes_detalonnees == 1), because: they are indicators }
+  - { require: travaux_restants == 0 or travaux_restants == 1, because: it is an indicator }
+  - { require: travaux_restants == 0 or Usage_number == '1' or Usage_number == '2', because: 'p. 153 adds 0.3 for work that affects dwellings ("logements"). It names no other use' }
+  - { require: h_zone >= 0, because: 'Table 21 (p. 138) gives this bound' }
+  - { require: Q_4Pa_mesure >= 0, per: group, because: 'Table 21 (p. 138) gives this bound' }
+  - { require: A_gr_opv >= 0 and A_gr_ophh >= 0 and A_baies_v >= 0 and A_baies_h >= 0, per: group, because: an area is not negative }
+
+properties:
+  - name: the groups together leak as much as the zone
+    zero: sum_over(group, C_def_facade + C_def_toit) - C_def_facade_zone - C_def_toit_zone
+  - name: at 4 Pa the zone leaks its permeability times its area
+    zero: sum_over(group, C_def_facade + C_def_toit)**3 * dP_ref_2**2 - sum_over(group, (A_gr_opv + A_gr_ophh + A_baies_v + A_baies_h) * Q_4Pa_surf)**3
+  - name: with one permeability in the zone, so do the facades of each group
+    when: max_over(group, Q_4Pa_surf) == min_over(group, Q_4Pa_surf)
+    zero: sum_over(group, abs(C_def_facade**3 * dP_ref_2**2 - ((A_gr_opv + A_baies_v) * Q_4Pa_surf)**3))
+  - name: and its roof
+    when: max_over(group, Q_4Pa_surf) == min_over(group, Q_4Pa_surf)
+    zero: sum_over(group, abs(C_def_toit**3 * dP_ref_2**2 - ((A_gr_ophh + A_baies_h) * Q_4Pa_surf)**3))
+  - name: twice the envelope leaks twice as much
+    scale: { by: '2', of: [A_gr_opv, A_gr_ophh, A_baies_v, A_baies_h], grows: [C_def_facade, C_def_toit] }
+  - name: wind presses on the windward side and draws on the leeward side and at most draws on the roof
+    per: group
+    true: Cp_v > 0 and Cp_s < 0 and Cp_t <= 0
+  - name: a zone that air cannot cross feels little of the wind
+    per: group
+    when: delta_trav_zone == 0
+    true: Cp_v == 5 / 100 and Cp_v + Cp_s == 0 and Cp_t == 0
+  - name: people who sleep in a zone, or a low zone, keep the air on its storey
+    true: delta_permea_verticale == (1 if i_hebergement == 0 and h_zone >= h_min_tirage else 0)
+  - name: raising a zone never weakens the wind on it
+    rises: { by: '7', of: [h_plancher], outputs: [Cp_v, h_moy] }
+  - name: air cannot cross the night part of hotels nor use 19, and flats decide for themselves
+    true: delta_trav_zone == (0 if Usage_number == '8' or Usage_number == '9' or Usage_number == '19' else (logements_traversants_ete * portes_detalonnees if Usage_number == '2' else 1))
+  - name: a measured value stands as it is when no work remains
+    per: group
+    when: origine_Q_4Pa == 'measured' and travaux_restants == 0
+    zero: Q_4Pa_surf - Q_4Pa_mesure
+  - name: remaining work adds the same amount after a sample, whose value counts for a fifth more
+    per: group
+    when: origine_Q_4Pa == 'sampled'
+    zero: 5 * Q_4Pa_surf - 6 * Q_4Pa_mesure - 5 * dQ_travaux * travaux_restants
+  - name: more leaks in the test never give fewer in the calculation
+    rises: { by: '0.7', of: [Q_4Pa_mesure], outputs: [Q_4Pa_surf, C_def_facade, C_def_toit] }
+  - name: the mean height is halfway between the lowest and the highest point
+    zero: (h_plancher + h_zone - h_moy) - (h_moy - h_plancher)
+  - name: between two opposite facades of a crossing zone the wind makes a larger difference the higher the zone is
+    per: group
+    when: delta_trav_zone == 1
+    true: Cp_v - Cp_s == (3 / 4 if h_moy <= h_1 else (19 / 20 if h_moy <= h_2 else 3 / 2))
+  - name: up to 50 m the roof of a crossing zone feels a tenth more suction than the leeward side, above it the same
+    per: group
+    when: delta_trav_zone == 1
+    true: Cp_s - Cp_t == (1 / 10 if h_moy <= h_2 else 0)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: Sums, products and one cube root. Nothing is rounded.

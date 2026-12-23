@@ -91,4 +91,25 @@ NAMED = {
     'refused-slope-above-180': {**BARE, 'beta': '181'},
     'refused-half-a-horizon': {**BARE, 'F_E_Az_dir': '0.5'},
     'refused-half-a-tree': {**BARE, 'F_E_Az_cad_dir': '0.5'},
+    'north-wall-counted-from-minus-180': {**BEHIND, 'alpha': '-180'},
+    'south-wall-with-alpha-360': {**LOGGIA, 'alpha': '360'},
+    'refused-loggia-around-a-window-without-width': {**BEHIND, 'l_p': '0', 'd_vg': '1'},
+    'refused-overhang-behind-the-sun-without-height': {**BEHIND, 'h_p': '0', 'd_hm': '1'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'psi_prime: psi_k < 0 -> psi_k <= 0': 'The two forms differ by a full turn, which changes no sine or cosine.',
+    'd_lg: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_vg_dir: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'd_ld: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_vd_dir: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'd_h: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_h_dir: cos(phi) >= cos_min -> cos(phi) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_h_dif: d_hm > 0 -> d_hm >= 0': 'Without an overhang θg is 90°, so that both forms give 1.',
+    'dh_E: cos(phi_E) >= cos_min -> cos(phi_E) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_E_LV_dir: cos(phi_E) >= cos_min -> cos(phi_E) > cos_min': 'No direction in decimals has a cosine of exactly 0.00001.',
+    'F_E_LV_dir: dh_E < hp_E -> dh_E <= hp_E': 'The two are equal at a height of 0 only, where the plane hides nothing. Any other tangent is no decimal number.',
+    'domain: gamma >= -pi() / 2 -> gamma > -pi() / 2': 'No decimal number is equal to π/2.',
+    'domain: gamma <= pi() / 2 -> gamma < pi() / 2': 'No decimal number is equal to π/2.',
 }

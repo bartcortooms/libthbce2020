@@ -5,13 +5,18 @@ A list is written with commas and without spaces.
 """
 import json
 import random
+import re
 import subprocess
 import sys
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 
 import samples
 from check import flat
 from thspec import ROOT, Component, SpecError
 from vectors import number
+
+NUDGE = Decimal('1e-9')
 
 
 def write(value):
@@ -22,6 +27,13 @@ def read(text, like):
     if isinstance(like, list):
         return [read(t, like[0] if like else 0.0) for t in text.split(',')] if text else []
     return text if isinstance(like, str) else float(text)
+
+
+def decimal(value):
+    """A drawn value as a program can read it: a fraction such as 1/3 becomes the nearest double. Both sides then calculate with that."""
+    if isinstance(value, list):
+        return [decimal(v) for v in value]
+    return repr(float(Fraction(value))) if isinstance(value, str) and re.fullmatch(r'-?\d+/\d+', value) else value
 
 
 def ask(command, cases):
@@ -40,14 +52,42 @@ def distance(found, wanted):
     return abs(found - wanted)
 
 
+def neighbours(given):
+    """The same case with one number moved a little to either side. Only numbers without an exact binary form: rounding cannot move the others."""
+    for name, value in given.items():
+        for place, one in enumerate(value if isinstance(value, list) else [value]):
+            try:
+                moved = [str(Decimal(str(one)) + step) for step in (NUDGE, -NUDGE)]
+                if Fraction(str(one)) == Fraction(float(one)):
+                    continue
+            except InvalidOperation:
+                continue
+            for new in moved:
+                yield {**given, name: [*value[:place], new, *value[place + 1:]] if isinstance(value, list) else new}
+
+
+def at_a_limit(component, given, agrees):
+    """Whether the program gives the result of the specification just beside this case. Then rounding may have decided a comparison."""
+    for near in neighbours(given):
+        try:
+            values = component.run(near)
+        except SpecError:
+            continue
+        if agrees({n: number(values[n]) for n in component.data['outputs']}):
+            return True
+    return False
+
+
 def compare(component, command, count):
     allowed = float(component.data['accuracy']['absolute'])
     cases = json.loads((ROOT / 'vectors' / f'{component.id}.json').read_text(encoding='utf8'))['cases']
     todo = [(c['id'], c['given'], None if c['expect'] == 'refused' else c['expect']) for c in cases if not c.get('readings')]
+    partial = sum(expect == {} for _, _, expect in todo)
+    todo = [case for case in todo if case[2] != {}]
     written = len(todo)
     rng = random.Random('compare')
     for index in range(count):
-        given = samples.of(component.id).draw(rng)
+        given = {k: decimal(v) for k, v in samples.of(component.id).draw(rng).items()}
         try:
             values = component.run(given)
             wanted = {n: number(values[n]) for n in component.data['outputs']}
@@ -59,18 +99,27 @@ def compare(component, command, count):
     def scale(value):
         numbers = [abs(v) for v in flat(value) if not isinstance(v, str)]
         return max([1.0, *numbers]) if relative else 1.0
-    worst, wrong = 0, []
-    for (name, _, wanted), found in zip(todo, ask(command, [given for _, given, _ in todo])):
+    worst, wrong, limits = 0, [], []
+    for (name, given, wanted), found in zip(todo, ask(command, [given for _, given, _ in todo])):
         if wanted is None or found is None:
             if wanted is not found:
                 wrong.append(f'{name}: ' + ('must be refused' if wanted is None else 'refused'))
             continue
-        gap = max(distance(read(found[n], v), v) / scale(v) for n, v in wanted.items())
+        def far(expected, found=found):
+            return max(distance(read(found[n], v), v) / scale(v) for n, v in expected.items())
+        gap = far(wanted)
+        if not gap <= allowed and name.startswith('random ') and at_a_limit(component, given, lambda near: far(near) <= 10 * float(NUDGE) + allowed):
+            limits.append(name)
+            continue
         worst = max(worst, gap)
         if not gap <= allowed:
             wrong.append(f'{name}: off by {gap}')
     refused = sum(w is None for _, _, w in todo)
     print(f'{component.id}: {written} written and {count} random cases, {refused} to refuse, {len(wrong)} wrong, largest difference {worst:.2e}')
+    if partial:
+        print(f'{partial} written cases left out: they only hold intermediate values')
+    if limits:
+        print(f'{len(limits)} random cases lie exactly at a limit, where rounding can decide: ' + ', '.join(limits[:5]))
     print('\n'.join(wrong[:20]))
     return not wrong
 

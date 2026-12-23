@@ -34,9 +34,10 @@ function step (parameters, previous, mean) {
   return { flow: result.heatFlow, end: inactive ? previous : celsius(result.finalTemperature) }
 }
 
-/** The library's own means. It wants every hour from the first, so hours that are too old to count get 20 °C. */
+/** The library's own means. It wants every hour from the first, so hours that the case leaves out get 20 °C. */
+const LEFT_OUT = 20
 function libraryMeans (g) {
-  const at = hour => g.theta_mq_past[g.hour - hour - 1] ?? 20
+  const at = hour => g.theta_mq_past[g.hour - hour - 1] ?? LEFT_OUT
   const history = new DhAdditionalInertiaHistory({ groupId: 'group', initialDailyMass: kelvin(at(0)) })
   for (let hour = 1; hour < g.hour; hour++) history.push({ groupId: 'group', endHour: hour, dailyMass: kelvin(at(hour)) })
   return ['sequential', 'annual'].map(kind => celsius(history.getHistoryMean(kind, g.hour)))
@@ -57,6 +58,11 @@ describe('the heat stored over two weeks and over the year', () => {
       it(`refuses ${id}`, () => { expect(() => inertia(given)).toThrow() })
       continue
     }
+    if (given.C_mq_surf === 0) {
+      // A known difference: the library wants a daily mass that can store heat.
+      it(`refuses ${id}, which the specification calculates`, () => { expect(() => inertia(given)).toThrow('positive daily capacity') })
+      continue
+    }
     it(`agrees on ${id}, given the two means`, () => {
       const { sequential, annual } = inertia(given)
       const weeks = step(sequential, given.theta_ms_previous, intermediate.theta_mq_24h)
@@ -72,7 +78,7 @@ describe('the heat stored over two weeks and over the year', () => {
     // A known difference: the library follows the reading as-printed of hours-in-the-means. It adds one more hour, the
     // 25th or the 337th, and divides by 24 or 336 all the same. Its means are too high by that one term.
     it(`has the means of ${id}, plus one printed term too many`, () => {
-      const extra = period => given.hour > period ? given.theta_mq_past[period] / period : 0
+      const extra = period => given.hour > period ? (given.theta_mq_past[period] ?? LEFT_OUT) / period : 0
       const [day, weeks] = libraryMeans(given)
       expect(day).toBeCloseTo(intermediate.theta_mq_24h + extra(24), 8)
       expect(weeks).toBeCloseTo(intermediate.theta_mq_NBjseq + extra(336), 8)

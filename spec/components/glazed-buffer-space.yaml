@@ -1,0 +1,242 @@
+id: glazed-buffer-space
+title: Hourly heat balance of a veranda or other glazed space
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.4.3.3
+  sheet: 5.4 Espaces tampons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A veranda or winter garden is not heated, but the sun warms it and its floor and walls keep that heat for a few hours. This component gives its
+  temperature at the end of each hour. From that follows how much heat the walls and windows between the house and the veranda lose, or
+  gain, compared with outdoors. The veranda also takes away part of the sun and light on those windows.
+how_to_use: >
+  Run it once per hour for each glazed space, after buffer-space-heated-side and glazed-buffer-space-control. Pass theta_et to the next hour. Give b_therm and b_solaire
+  to every wall and bridge that faces the space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and
+  b_solaire_l. window-heat-and-light takes the three names that end in _b. A water heater cannot take its heat from a glazed space (p. 124). A space
+  counts as glazed if most of its outer surface, without the floor, is glass (p. 118). One that is heated below 12 °C counts too, but its heating is not in this balance.
+
+indexes:
+  face: { meaning: 'an outer wall of the space, of glass or not, that touches the outdoor air. The floor is not one of them' }
+
+constants:
+  C_m_et_surf: { unit: kJ/(m**2*K), value: '200', table: '19', page: 120, meaning: 'heat capacity of the space per m² of floor. The table gives the value by convention. See the reading heat-capacity' }
+  eta_app_sol_et: { unit: '1', value: '0.8', table: '19', page: 122, meaning: 'share of the sun behind the glass that warms the space. Also p. 126' }
+  eta_att_Sw: { unit: '1', value: '0.9', table: '19', page: 122, meaning: further reduction of the sun that passes on to the house }
+  eta_att_Tl: { unit: '1', value: '0.9', table: '19', page: 122, meaning: the same for light }
+  C_v_air: { unit: Wh/(m**3*K), value: '0.34', table: '19', page: 122, meaning: 'heat capacity of air. Eqs. 123 and 124 print the number' }
+  kJ_per_Wh: { unit: kJ/Wh, value: '3.6', table: '19', page: 122, meaning: 'the table prints its inverse, KkJ_Wh = 1/3.6' }
+  Cw: { unit: '1', value: '0.001', table: '19', page: 122, meaning: weight of the wind }
+  Cst: { unit: m/(K*s**2), value: '0.0035', table: '19', page: 122, meaning: weight of the difference in temperature }
+  s_per_half_h: { unit: s/h, value: '1800', eq: '121', page: 126, meaning: 'the printed 1800: 3600 s in an hour, and half of the opening through which the air comes in' }
+  b_min: { unit: '1', value: '-15', eq: '126', page: 127, meaning: lowest factor }
+  b_max: { unit: '1', value: '1', eq: '126', page: 127, meaning: highest factor }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 125 leaves it out' }
+
+inputs:
+  A_ue: { unit: m**2, per: face, meaning: area }
+  U_ue: { unit: W/(m**2*K), per: face, meaning: thermal transmittance. Blinds do not change it (p. 113) }
+  S_we_sp: { unit: '1', per: face, meaning: 'share of the sun that enters without a blind, 0 to 1' }
+  S_we_ap: { unit: '1', per: face, meaning: 'the same behind a closed blind. Eq. 118 has one blind position for all walls, so give S_we_sp for a wall without a blind: that is our rule' }
+  T_le_sp: { unit: '1', per: face, meaning: 'share of the light that enters without a blind, 0 to 1' }
+  T_le_ap: { unit: '1', per: face, meaning: 'the same behind a closed blind. As above, give T_le_sp for a wall without a blind' }
+  Rouv_max: { unit: '1', per: face, meaning: 'share of the area that can be opened at most, 0 to 1' }
+  Drp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: direct sunlight on the wall after shading. Printed Drp* }
+  Dfp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: the same for diffuse light from the sky }
+  Rrp_ev: { unit: W/m**2, per: face, from: shading-by-masks, meaning: the same for light reflected by the ground }
+  A_et: { unit: m**2, meaning: floor area of the space }
+  U_et_pb: { unit: W/(m**2*K), meaning: equivalent thermal transmittance of its floor }
+  Q_v_et_base: { unit: m**3/h, meaning: 'outdoor air that leaks in or enters by inlets, without opened walls. 1 m³/h per m² of floor by default (p. 126). See the reading base-flow' }
+  Httf_et: { unit: m, meaning: stack height for the air through opened walls }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'corrected wind speed, as Eq. 121 and Table 19 print it. Table 14 (p. 104) lists Vvent' }
+  theta_i_eq: { unit: degC, from: buffer-space-heated-side, meaning: 'indoor temperature that the space sees (Eq. 108, p. 123), from the previous hour' }
+  H_et_th_int_eq: { unit: W/K, from: buffer-space-heated-side, meaning: 'conductance between the heated rooms and the space (Eq. 107, p. 123)' }
+  Rprot_et: { unit: '1', from: glazed-buffer-space-control, meaning: 'how far the blinds are closed, 0 to 1 (Eqs. 99 and 100)' }
+  Rouv_et_eff: { unit: '1', from: glazed-buffer-space-control, meaning: 'how far the walls are open, as a share of what is possible (Eq. 105)' }
+
+state:
+  theta_et_previous: { unit: degC, meaning: theta_et of the previous hour, initial: '10 °C (Table 19, p. 119)' }
+
+equations:
+  H_et_th_ext: { unit: W/K, eq: '115', page: 125, is: 'sum_over(face, A_ue * U_ue) + U_et_pb * A_et', meaning: conductance to outdoors through walls and floor. Thermal bridges are left out on purpose }
+  C_m_et: { unit: Wh/K, eq: '116', page: 125, is: C_m_et_surf * A_et / kJ_per_Wh, meaning: heat capacity of the space. Table 19 prints °C as its unit }
+  I_sr: { unit: W/m**2, per: face, eq: '117', page: 126, is: Drp_ev + Dfp_ev + Rrp_ev, meaning: all sunlight on the wall }
+  S_we: { unit: '1', per: face, eq: '118', page: 126, is: Rprot_et * S_we_ap + (1 - Rprot_et) * S_we_sp, meaning: share of the sun that enters with the blinds as they are }
+  F_s_et: { unit: W, eq: '119', page: 126, is: 'eta_app_sol_et * sum_over(face, S_we * A_ue * I_sr)', meaning: solar heat that warms the space }
+  Aouv_et: { unit: m**2, eq: '120', page: 126, is: 'Rouv_et_eff * sum_over(face, Rouv_max * A_ue)', meaning: open area }
+  Q_v_surv_ouv:
+    unit: m**3/h
+    eq: '121'
+    page: 126
+    is: s_per_half_h * Aouv_et * sqrt(Cw * V_ventc**2 + Cst * Httf_et * abs(theta_ext - theta_et_previous))
+    meaning: 'outdoor air through the opened walls. It crosses from no other side of the building (p. 126)'
+  Q_v_et_ent: { unit: m**3/h, eq: '122', page: 126, is: Q_v_et_base + Q_v_surv_ouv, meaning: 'all outdoor air that enters. No equation has air from the house' }
+  Phi_et: { unit: W, eq: '123', page: 127, is: F_s_et + (H_et_th_ext + C_v_air * Q_v_et_ent) * theta_ext + H_et_th_int_eq * theta_i_eq, meaning: 'heat towards the space, counted from 0 °C' }
+  H_et: { unit: W/K, eq: '124', page: 127, is: H_et_th_ext + C_v_air * Q_v_et_ent + H_et_th_int_eq, meaning: conductance to outdoors and to the rooms together }
+  theta_et:
+    unit: degC
+    eq: '125'
+    page: 127
+    is: Phi_et / H_et - (Phi_et / H_et - theta_et_previous) * exp(-(H_et / C_m_et) * one_hour)
+    meaning: air temperature of the space at the end of the hour. It moves towards Phi_et / H_et. Eq. 126 uses it for the whole hour, although p. 125 announces an equilibrium temperature of the hour
+  b_therm:
+    unit: '1'
+    eq: '126'
+    page: 127
+    is: 'max(b_min, min(b_max, (theta_i_eq - theta_et) / (theta_i_eq - theta_ext)))'
+    meaning: >
+      reduction of the heat loss through walls and bridges that face the space. Negative when the sun makes it warmer than the rooms in winter. When it is hotter outdoors than
+      indoors, a space hotter than both would need a factor above 1, and the limit makes it count as outdoor air. See the reading equal-temperatures
+  b_solaire: { unit: '1', eq: '127', page: 127, is: 'eta_att_Sw * (sum_over(face, S_we * A_ue) / sum_over(face, A_ue))', meaning: reduction of the sun on what lies behind the space }
+  T_le: { unit: '1', per: face, eq: '128', page: 127, is: Rprot_et * T_le_ap + (1 - Rprot_et) * T_le_sp, meaning: share of the light that enters with the blinds as they are }
+  b_ecl: { unit: '1', eq: '129', page: 127, is: 'eta_att_Tl * (sum_over(face, T_le * A_ue) / sum_over(face, A_ue))', meaning: reduction of the light on the windows behind the space }
+  b_therm_b: { unit: '1', basis: b_therm under the name that window-heat-and-light uses. Ours., is: b_therm, meaning: reduction of the heat loss through the windows that face the space. See the reading windows-while-the-space-is-open }
+  b_solaire_b: { unit: '1', basis: Another name for b_solaire. Ours., is: b_solaire, meaning: b_solaire under the name that window-heat-and-light uses }
+  b_ecl_b: { unit: '1', basis: Another name for b_ecl. Ours., is: b_ecl, meaning: 'b_ecl under the name that window-heat-and-light, shutter-closing and shutter-automation use' }
+
+outputs: [theta_et, b_therm, b_solaire, b_ecl, b_therm_b, b_solaire_b, b_ecl_b, Q_v_surv_ouv, Q_v_et_ent]
+
+readings:
+  equal-temperatures:
+    kind: gap
+    question: What is the factor when it is exactly as warm outdoors as indoors?
+    where: Eq. 126, p. 127
+    options:
+      no-reduction:
+        says: It is 1, as if there were no space.
+        sets:
+          b_therm: '1 if theta_i_eq == theta_ext else max(b_min, min(b_max, (theta_i_eq - theta_et) / (theta_i_eq - theta_ext)))'
+      refuse:
+        says: Eq. 126 divides by zero, so there is no result.
+      by-the-side:
+        says: It is −15 if the space is warmer than the rooms, 1 if it is colder and 0 if it is equal, which is what Eq. 126 gives when it is a trace colder outdoors.
+        sets:
+          b_therm: '(b_min if theta_et > theta_i_eq else (b_max if theta_et < theta_i_eq else 0)) if theta_i_eq == theta_ext else max(b_min, min(b_max, (theta_i_eq - theta_et) / (theta_i_eq - theta_ext)))'
+    chosen: no-reduction
+    because: >
+      The text gives no value, and a calculation of a whole year must go on. The factor multiplies the difference between indoors and outdoors, so any value gives almost no heat flow. The
+      rule is ours. We take 1 because it cannot enlarge the heat flow if the rooms change temperature within the hour, as −15 would. With a space warmer than the rooms Eq. 126
+      jumps there, from −15 when it is a trace colder outdoors to 1 when it is a trace warmer. theta_et does not depend on the choice.
+    in_2012: Eq. 165, p. 140, divides by the same difference.
+    status: No official answer known.
+  windows-while-the-space-is-open:
+    kind: contradiction
+    question: Which factor do the windows of the house get while the walls of the space are open?
+    where: Eq. 126, p. 127, and p. 118, against p. 178
+    options:
+      one:
+        says: 1, as p. 178 says. The windows then lose heat as if they faced outdoors. Walls and bridges keep the factor of Eq. 126.
+        sets:
+          b_therm_b: 1 if Q_v_surv_ouv > 0 else b_therm
+      as-calculated:
+        says: That of Eq. 126, in every hour.
+    chosen: one
+    because: >
+      Page 178, which tells how the windows use the factors, names exactly this case. Against it, p. 118 applies the same factors to windows, walls and bridges alike, Eqs. 120 to 126 already
+      count the air of the open walls, and no equation on pp. 118 to 127 or on p. 232 has the exception. We take the case to be that air flows through the open walls. So a space of which no wall can open keeps the factor of Eq. 126.
+    in_2012: Page 234 has the same sentence, and Eq. 165 (p. 140) no exception.
+    status: No official answer known.
+  heat-capacity:
+    kind: gap
+    question: May a project give its own heat capacity instead of 200 kJ/(m²K)?
+    where: Table 19, p. 120, and Table 14, p. 105
+    options:
+      fixed:
+        says: No. The 200 is the same for every space.
+      own-value:
+        says: Yes. The 200 is for projects that know nothing better. The caller then replaces the constant.
+    chosen: fixed
+    because: >
+      Table 19 prints 200 in its column of conventional values. Against it, it lists the capacity among the properties of the space, with a range from 0, and Table 14 has the same
+      range and no conventional value. The text calls it a daily capacity and uses it for hourly steps.
+    in_2012: Table 19, p. 133, prints the same range and the same 200.
+    status: No official answer known.
+  base-flow:
+    kind: contradiction
+    question: Is the air that leaks in given as a flow or as a number of air changes?
+    where: Table 14, p. 105, against Table 19, p. 120, and p. 126
+    options:
+      flow:
+        says: As a flow in m³/h, by default 1 per m² of floor.
+      air-changes:
+        says: As air changes per hour. The caller multiplies them by the volume of the space.
+    chosen: flow
+    because: Eq. 122 adds a flow, Table 19 lists it, and Figure 15 (p. 107) names it among the inputs. Table 14 lists air changes but no volume to go with them.
+    in_2012: The same. Table 14 (p. 117) lists air changes, Table 19 (p. 133) and p. 139 a flow with the same default.
+    status: No official answer known. No formula changes.
+
+domain:
+  - { per: face, require: A_ue >= 0 and U_ue >= 0, because: 'Tables 14 and 19 give 0 as the minimum' }
+  - { per: face, require: 0 <= S_we_sp and S_we_sp <= 1 and 0 <= S_we_ap and S_we_ap <= 1, because: 'they are shares (Table 19, p. 121)' }
+  - { per: face, require: 0 <= T_le_sp and T_le_sp <= 1 and 0 <= T_le_ap and T_le_ap <= 1, because: the same }
+  - { per: face, require: 0 <= Rouv_max and Rouv_max <= 1, because: the same }
+  - { per: face, require: Drp_ev >= 0 and Dfp_ev >= 0 and Rrp_ev >= 0, because: an irradiance is not negative }
+  - { require: 'sum_over(face, A_ue) > 0', because: 'Eqs. 127 and 129 divide by the area of the outer walls' }
+  - { require: A_et > 0, because: Eq. 125 divides by the heat capacity }
+  - { require: U_et_pb >= 0 and Q_v_et_base >= 0 and Httf_et >= 0, because: 'Table 19 (p. 120) gives 0 as the minimum' }
+  - { require: V_ventc >= 0, because: a speed is not negative }
+  - { require: H_et_th_int_eq > 0, because: 'a buffer space touches at least one wall or window of a group (p. 118). Eq. 125 divides by H_et, which is then positive' }
+  - { require: 0 <= Rprot_et and Rprot_et <= 1 and 0 <= Rouv_et_eff and Rouv_et_eff <= 1, because: 0 is open for a blind and shut for a wall. 1 is the other end }
+
+properties:
+  - name: the temperature moves towards that of a steady balance and does not pass it
+    true: min(theta_et_previous, Phi_et / H_et) <= theta_et and theta_et <= max(theta_et_previous, Phi_et / H_et)
+  - name: without sun the space stays between the temperatures around it and its own last one
+    when: 'sum_over(face, Drp_ev + Dfp_ev + Rrp_ev) == 0'
+    true: min(theta_ext, theta_i_eq, theta_et_previous) <= theta_et and theta_et <= max(theta_ext, theta_i_eq, theta_et_previous)
+  - name: in a steady state what enters leaves
+    zero: 'eta_app_sol_et * sum_over(face, S_we * A_ue * (Drp_ev + Dfp_ev + Rrp_ev)) - (H_et_th_ext + C_v_air * Q_v_et_ent) * (Phi_et / H_et - theta_ext) - H_et_th_int_eq * (Phi_et / H_et - theta_i_eq)'
+  - name: more sun never cools the space
+    rises: { by: '50', of: [Drp_ev, Dfp_ev, Rrp_ev], outputs: [theta_et] }
+  - name: warmer rooms and a warmer past never cool the space
+    when: Rouv_et_eff == 0
+    rises: { by: '3', of: [theta_i_eq, theta_et_previous], outputs: [theta_et] }
+  - name: with shut walls warmer weather never cools it
+    when: Rouv_et_eff == 0
+    rises: { by: '3', of: [theta_ext], outputs: [theta_et] }
+  - name: more wind never brings less air
+    rises: { by: '2', of: [V_ventc], outputs: [Q_v_surv_ouv, Q_v_et_ent] }
+  - name: on another scale of temperature everything is warmer by as much and the factors stay
+    shift: { by: '7', of: [theta_ext, theta_i_eq, theta_et_previous], outputs: [theta_et] }
+  - name: a space twice as large has the same temperature
+    scale: { by: '2', of: [A_ue, A_et, Q_v_et_base, H_et_th_int_eq], grows: [Q_v_surv_ouv, Q_v_et_ent] }
+  - name: with shut walls only the leaks bring air
+    when: Rouv_et_eff == 0
+    true: Q_v_surv_ouv == 0 and Q_v_et_ent == Q_v_et_base
+  - name: with open blinds their properties do not count
+    when: Rprot_et == 0
+    scale: { by: '0.5', of: [S_we_ap, T_le_ap] }
+  - name: with closed blinds only those of the blinds count
+    when: Rprot_et == 1
+    scale: { by: '0.5', of: [S_we_sp, T_le_sp] }
+  - name: half as much light through the glass gives half as much in the house and nothing else
+    scale: { by: '0.5', of: [T_le_sp, T_le_ap], grows: [b_ecl, b_ecl_b] }
+  - name: the factors stay within their limits
+    true: b_min <= b_therm and b_therm <= b_max and 0 <= b_solaire and b_solaire <= eta_att_Sw and 0 <= b_ecl and b_ecl <= eta_att_Tl
+  - name: the factor of the sun lies between those of the least and the most transparent wall
+    true: eta_att_Sw * min_over(face, S_we) <= b_solaire and b_solaire <= eta_att_Sw * max_over(face, S_we)
+  - name: between its limits the factor is the drop to the space divided by the drop to outdoors
+    when: b_min < b_therm and b_therm < b_max
+    zero: b_therm * (theta_i_eq - theta_ext) - (theta_i_eq - theta_et)
+  - name: when it is colder outdoors than indoors, the factor is 1 only for a space no warmer than outdoors and −15 only for a very warm one
+    when: theta_i_eq > theta_ext
+    true: (b_therm < b_max or theta_et <= theta_ext) and (b_therm > b_min or theta_et > theta_i_eq)
+  - name: the windows get the same factor as the walls, unless air flows through open walls
+    when: Q_v_et_ent == Q_v_et_base
+    true: b_therm_b == b_therm
+  - name: with open walls the windows lose heat as if they faced outdoors
+    when: Q_v_et_ent > Q_v_et_base
+    true: b_therm_b == b_max
+  - name: windows get the same sun and light as the space lets through
+    true: b_solaire_b == b_solaire and b_ecl_b == b_ecl
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: >
+    A few sums, a square root and an exponential. When indoors and outdoors differ by a small fraction of a degree, Eq. 126 loses digits. The cases stay at 0.1 K or more, or exactly 0.

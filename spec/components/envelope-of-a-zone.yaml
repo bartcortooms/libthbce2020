@@ -1,0 +1,238 @@
+id: envelope-of-a-zone
+title: Areas, windows and air tightness of a zone
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3, Eqs. 2377 and 2387 to 2401
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Beside Bbio the method reports what a zone is made of: how much wall, roof, floor and window it has, also per square metre of floor, which way the windows face,
+  how long the thermal bridges are, and how much air leaks through a square metre of envelope. No result here changes Bbio.
+how_to_use: >
+  Run it once per zone, with all its groups. For the air tightness of the building (Eq. 2401), run it with the groups of all its zones and read Q4Pa_surf_zn: weighing the zones by their areas gives the same.
+  Of the other results the sheet defines only the reference area for the building too (Eq. 2378, see bbio-of-a-zone-or-building). Areas are those of the walls that lose heat, before any reduction by a buffer space.
+
+indexes:
+  group: { meaning: one group of rooms of the zone }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats. Only the option as-printed of the reading categories-outside-homes uses it' }
+  categorie_CE1_CE2: { unit: choice, per: group, one_of: ['1', '2'], meaning: 'category of the group, 1 for CE1 and 2 for CE2 (p. 990). See the reading numbers-of-the-categories' }
+  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group (Eqs. 2375 and 2376)' }
+  A_gr_op: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of all opaque walls (Eq. 286, p. 286)' }
+  A_gr_opv: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of the vertical opaque walls (Eq. 287, p. 287)' }
+  A_gr_ophh: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of the opaque walls that face up (Eq. 287)' }
+  A_gr_ophb: { unit: m**2, per: group, from: opaque-walls, meaning: 'area of the opaque walls that face down (Eq. 287)' }
+  A_baies: { unit: m**2, per: group, from: group-windows, meaning: 'area of all windows (Eq. 282, p. 280)' }
+  A_baies_v: { unit: m**2, per: group, from: group-windows, meaning: 'area of the vertical windows (Eq. 279, p. 279)' }
+  A_baies_h: { unit: m**2, per: group, from: group-windows, meaning: 'area of the windows in the roof (Eq. 281, p. 280)' }
+  A_baies_sud: { unit: m**2, per: group, from: group-windows, meaning: 'area assigned to the south (Eq. 272, p. 278)' }
+  A_baies_nord: { unit: m**2, per: group, from: group-windows, meaning: 'area assigned to the north (Eq. 274, p. 279)' }
+  A_baies_ouest: { unit: m**2, per: group, from: group-windows, meaning: 'area assigned to the west (Eq. 276, p. 279)' }
+  A_baies_est: { unit: m**2, per: group, from: group-windows, meaning: 'area assigned to the east (Eq. 278, p. 279)' }
+  L_gr_pt: { unit: m, per: group, from: thermal-bridges, meaning: 'total length of the thermal bridges (Eq. 310, p. 305)' }
+  Q_4Pa_surf: { unit: m**3/(h*m**2), per: group, from: zone-wind-leaks, meaning: 'air that leaks through 1 m² of envelope at a pressure of 4 Pa (pp. 153–154). See the reading which-permeability. Page 138 wants the same value for all groups of a zone, and Eq. 2400 then returns it. We accept different ones, as Eq. 2401 needs them' }
+
+equations:
+  SREF_zn: { unit: m**2, eq: '2377', page: 1359, is: 'sum_over(group, SREF_gr)', meaning: 'reference area of the zone' }
+  S_CE1_zn: { unit: m**2, eq: '2387', page: 1360, is: 'sum_over(group, SREF_gr if categorie_CE1_CE2 == ''1'' else 0 * SREF_gr) if Usage_number == ''1'' or Usage_number == ''2'' else 0 * SREF_zn', meaning: 'reference area of the groups of category CE1. See the reading categories-outside-homes' }
+  S_CE2_zn: { unit: m**2, eq: '2387', page: 1360, is: 'sum_over(group, SREF_gr if categorie_CE1_CE2 == ''2'' else 0 * SREF_gr) if Usage_number == ''1'' or Usage_number == ''2'' else 0 * SREF_zn', meaning: 'reference area of the groups of category CE2. See the reading categories-outside-homes' }
+  A_op_zn: { unit: m**2, eq: '2388', page: 1360, is: 'sum_over(group, A_gr_op)', meaning: 'area of the opaque walls' }
+  A_opv_zn: { unit: m**2, eq: '2389', page: 1360, is: 'sum_over(group, A_gr_opv)', meaning: 'area of the vertical opaque walls' }
+  A_ophh_zn: { unit: m**2, eq: '2390', page: 1360, is: 'sum_over(group, A_gr_ophh)', meaning: 'area of the roofs and other opaque walls that face up' }
+  A_ophb_zn: { unit: m**2, eq: '2391', page: 1360, is: 'sum_over(group, A_gr_ophb)', meaning: 'area of the lowest floors and other opaque walls that face down' }
+  A_op_surf_zn: { unit: '1', eq: '2388', page: 1360, is: 'A_opv_zn / SREF_zn', meaning: 'opaque walls per m² of floor. The line is printed with the name of the next ratio. See the reading ratio-of-the-opaque-walls' }
+  A_opv_surf_zn: { unit: '1', eq: '2389', page: 1360, is: 'A_opv_zn / SREF_zn', meaning: 'vertical opaque walls per m² of floor' }
+  A_ophh_surf_zn: { unit: '1', eq: '2390', page: 1360, is: 'A_ophh_zn / SREF_zn', meaning: 'roofs and other opaque walls that face up per m² of floor' }
+  A_ophb_surf_zn: { unit: '1', eq: '2391', page: 1360, is: 'A_ophb_zn / SREF_zn', meaning: 'lowest floors and other opaque walls that face down per m² of floor' }
+  A_T_gr: { unit: m**2, per: group, eq: '2392', page: 1360, is: 'A_gr_op + A_baies_v + A_baies_h', meaning: 'area of the whole envelope of the group' }
+  A_T_zn: { unit: m**2, eq: '2392', page: 1360, is: 'sum_over(group, A_T_gr)', meaning: 'the same for the zone' }
+  A_T_surf_zn: { unit: '1', eq: '2392', page: 1360, is: 'A_T_zn / SREF_zn', meaning: 'the same per m² of floor' }
+  A_T_perm_gr: { unit: m**2, per: group, eq: '2393', page: 1361, is: 'A_gr_ophh + A_gr_opv + A_baies_v + A_baies_h', meaning: 'area of the envelope that counts for air tightness, so without the opaque walls that face down, of the group. A floor above open air is one of those, because Eq. 287 looks only at the slope' }
+  A_T_perm_zn: { unit: m**2, eq: '2393', page: 1361, is: 'sum_over(group, A_T_perm_gr)', meaning: 'the same for the zone' }
+  A_T_perm_surf_zn: { unit: '1', eq: '2393', page: 1361, is: 'A_T_perm_zn / SREF_zn', meaning: 'the same per m² of floor' }
+  A_baies_zn: { unit: m**2, eq: '2394', page: 1361, is: 'sum_over(group, A_baies)', meaning: 'area of the windows' }
+  A_baies_surf_zn: { unit: '1', eq: '2394', page: 1361, is: 'A_baies_zn / SREF_zn', meaning: 'windows per m² of floor' }
+  A_sud_zn: { unit: m**2, eq: '2395', page: 1361, is: 'sum_over(group, A_baies_sud)', meaning: 'the sum above the line of the share to the south. The name is ours' }
+  A_nord_zn: { unit: m**2, eq: '2396', page: 1361, is: 'sum_over(group, A_baies_sud)', meaning: 'the sum above the line of the share to the north. The name is ours. See the reading south-in-every-direction' }
+  A_ouest_zn: { unit: m**2, eq: '2397', page: 1361, is: 'sum_over(group, A_baies_sud)', meaning: 'the sum above the line of the share to the west. The name is ours. See the reading south-in-every-direction' }
+  A_est_zn: { unit: m**2, eq: '2398', page: 1361, is: 'sum_over(group, A_baies_sud)', meaning: 'the sum above the line of the share to the east. The name is ours. See the reading south-in-every-direction' }
+  Part_baies_sud_zn: { unit: '1', eq: '2395', page: 1361, is: 'A_sud_zn / A_baies_zn', meaning: 'share of all windows that faces south' }
+  Part_baies_nord_zn: { unit: '1', eq: '2396', page: 1361, is: 'A_nord_zn / A_baies_zn', meaning: 'share of all windows that faces north' }
+  Part_baies_ouest_zn: { unit: '1', eq: '2397', page: 1361, is: 'A_ouest_zn / A_baies_zn', meaning: 'share of all windows that faces west' }
+  Part_baies_est_zn: { unit: '1', eq: '2398', page: 1361, is: 'A_est_zn / A_baies_zn', meaning: 'share of all windows that faces east' }
+  Part_baies_horiz_zn: { unit: '1', basis: 'The sentence above Eq. 2395, p. 1361, announces the horizontal windows too, and no equation follows. This one is ours. See the reading share-in-the-roof', is: 'sum_over(group, A_baies_h) / A_baies_zn', meaning: 'share of all windows that lies in the roof, at any slope that group-windows does not call vertical' }
+  L_PT_zn: { unit: m, eq: '2399', page: 1361, is: 'sum_over(group, L_gr_pt)', meaning: 'length of the thermal bridges' }
+  L_PT_surf_zn: { unit: 1/m, eq: '2399', page: 1361, is: 'L_PT_zn / SREF_zn', meaning: 'the same per m² of floor' }
+  Q4Pa_surf_zn: { unit: m**3/(h*m**2), eq: '2400, 2401', page: 1361, is: '1 / A_T_perm_zn * sum_over(group, Q_4Pa_surf * A_T_perm_gr)', meaning: 'air that leaks through 1 m² of envelope at 4 Pa, on average. Eq. 2401 does the same for the building with an area that the sheet does not define. We take the sum of the zones' }
+
+outputs: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_op_surf_zn, A_opv_zn, A_opv_surf_zn, A_ophh_zn, A_ophh_surf_zn, A_ophb_zn, A_ophb_surf_zn, A_T_zn, A_T_surf_zn, A_T_perm_zn, A_T_perm_surf_zn, A_baies_zn, A_baies_surf_zn, Part_baies_sud_zn, Part_baies_nord_zn, Part_baies_ouest_zn, Part_baies_est_zn, Part_baies_horiz_zn, L_PT_zn, L_PT_surf_zn, Q4Pa_surf_zn]
+
+readings:
+  south-in-every-direction:
+    kind: error
+    question: Which windows are counted for the north, the west and the east?
+    where: Eqs. 2396 to 2398, p. 1361
+    options:
+      as-printed:
+        says: Those that face south, in all four equations.
+      own-direction:
+        says: Those that face that way.
+        sets:
+          A_nord_zn: sum_over(group, A_baies_nord)
+          A_ouest_zn: sum_over(group, A_baies_ouest)
+          A_est_zn: sum_over(group, A_baies_est)
+    chosen: own-direction
+    because: The names on the left are north, west and east. As printed the four shares are always equal, and a house with all its windows to the south would have four shares of 1.
+    in_2012: Eqs. 181 to 183, p. 161, print the area of each direction.
+    status: Shown from the equations. The previous official text prints it.
+  ratio-of-the-opaque-walls:
+    kind: error
+    question: What does the second line of Eq. 2388 define?
+    where: Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
+    options:
+      as-printed:
+        says: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
+      all-opaque-walls:
+        says: All opaque walls per m² of floor.
+        sets:
+          A_op_surf_zn: A_op_zn / SREF_zn
+    chosen: all-opaque-walls
+    because: >
+      The line stands below the area of all opaque walls, and in the equations around it the second line divides the area of the first. It can also be a copy that should not be there. Then A_op_surf_zn is a result that nobody asked for.
+    in_2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
+    status: The repetition is shown. No official answer known on what was meant.
+  share-in-the-roof:
+    kind: gap
+    question: What is the share of the horizontal windows?
+    where: The sentence above Eq. 2395, p. 1361, which has no equation for it, and Eqs. 272 to 281, pp. 278–280
+    options:
+      all-roof-windows:
+        says: That of all windows below 60°, which Eq. 281 calls horizontal.
+      flat-only:
+        says: That of the windows at 0°, as Eq. 280 has it for a group. Not calculated here, because group-windows does not give their area.
+      none:
+        says: There is none. The text defines four shares. Ignore Part_baies_horiz_zn then.
+    chosen: all-roof-windows
+    because: >
+      Eq. 281 gives an area per group, as the other shares use, and with it the five shares add up to 1. That holds only if the four areas by direction are those of vertical windows, as in the chosen option of the reading
+      area-by-direction in group-windows. As Eqs. 272 to 278 are printed, the four already contain the roof windows, and the five would add up to more than 1. We refuse such areas.
+    in_2012: Page 161 has four shares and no horizontal one.
+    status: No official answer known.
+  which-permeability:
+    kind: gap
+    question: Is the leak in Eq. 2400 the value that was entered, or the one after the corrections for sampling and remaining work?
+    where: Eq. 2400, p. 1361, against p. 153, which uses the same symbol for the value entered
+    options:
+      after-the-corrections:
+        says: The one with which the calculation goes on, after the factor 1.2 and the addition of 0.3. It is the output of zone-wind-leaks.
+      as-entered:
+        says: The measured value. To calculate it, pass Q_4Pa_mesure.
+    chosen: after-the-corrections
+    because: The two corrections make the value that stands for this building, and the air flows are calculated with it. The text does not say which of the two it reports.
+    in_2012: >
+      Eq. 194, p. 163, has the same symbol and another formula: the inverse of a sum of inverses. For two equal groups that leak 0.6 it gives 0.15. Eq. 2400 is a mean weighted by area and gives 0.6.
+    status: No official answer known.
+  numbers-of-the-categories:
+    kind: contradiction
+    question: Which numbers stand for the categories CE1 and CE2?
+    where: Table 331, p. 1356, against Eq. 2387, p. 1360
+    options:
+      one-and-two:
+        says: 1 for CE1 and 2 for CE2.
+      zero-and-one:
+        says: 0 and 1, as the table lists. To calculate it, turn them into 1 and 2 first.
+    chosen: one-and-two
+    because: Eq. 2387 tests for 1 and 2, and p. 990 writes 1=CE1 and 2=CE2 for the same quantity.
+    in_2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
+    status: Settled by p. 990.
+  categories-outside-homes:
+    kind: gap
+    question: What are the areas of the categories in a zone that is not a home?
+    where: Eq. 2387, p. 1360, which starts with the condition that the use is 1 or 2 and has no other branch
+    options:
+      as-printed:
+        says: The text gives none. This component returns 0 then.
+      every-use:
+        says: The same sums.
+        sets:
+          S_CE1_zn: "sum_over(group, SREF_gr if categorie_CE1_CE2 == '1' else 0 * SREF_gr)"
+          S_CE2_zn: "sum_over(group, SREF_gr if categorie_CE1_CE2 == '2' else 0 * SREF_gr)"
+    chosen: every-use
+    because: The condition can be a remnant. The reference area already differs with the use (Eqs. 2375 and 2376, p. 1359), so the sum needs no second branch. No sentence of the sheet says so.
+    in_2012: Eqs. 173 and 174, p. 160, have both branches, each with the area that belongs to the use.
+    status: No official answer known for 2020. The previous official text prints the sums for every use.
+  nothing-to-divide-by:
+    kind: gap
+    question: What are the shares of a zone without windows, and the air tightness of one without walls, roof and windows?
+    where: Eqs. 2395 to 2398 and 2400, p. 1361
+    options:
+      undefined:
+        says: They have no value, because the equations divide by 0. Such a zone is then refused.
+      zero:
+        says: They are 0.
+        sets:
+          Part_baies_sud_zn: 0 if A_baies_zn == 0 else A_sud_zn / A_baies_zn
+          Part_baies_nord_zn: 0 if A_baies_zn == 0 else A_nord_zn / A_baies_zn
+          Part_baies_ouest_zn: 0 if A_baies_zn == 0 else A_ouest_zn / A_baies_zn
+          Part_baies_est_zn: 0 if A_baies_zn == 0 else A_est_zn / A_baies_zn
+          Part_baies_horiz_zn: 0 if A_baies_zn == 0 else sum_over(group, A_baies_h) / A_baies_zn
+          Q4Pa_surf_zn: sum_over(group, 0 * Q_4Pa_surf) if A_T_perm_zn == 0 else 1 / A_T_perm_zn * sum_over(group, Q_4Pa_surf * A_T_perm_gr)
+    chosen: zero
+    because: The other results must still have a value. It is a convention, which group-windows also takes. A 0 for the air tightness then means that there is nothing to leak through, not that the walls are tight.
+    in_2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) >= 1, because: a zone has at least one group }
+  - { require: SREF_gr >= 0, per: group, because: an area is not negative }
+  - { require: SREF_zn > 0, because: the ratios divide by it }
+  - { require: A_gr_opv >= 0 and A_gr_ophh >= 0 and A_gr_ophb >= 0, per: group, because: an area is not negative }
+  - { require: A_baies_h >= 0, per: group, because: an area is not negative }
+  - { require: A_baies_sud >= 0 and A_baies_nord >= 0 and A_baies_ouest >= 0 and A_baies_est >= 0, per: group, because: an area is not negative }
+  - { require: A_baies_v >= 0, per: group, because: an area is not negative }
+  - { require: A_baies_sud + A_baies_nord + A_baies_ouest + A_baies_est <= A_baies_v * (1 + 1 / 10 ** 6), per: group, because: 'a vertical window faces one direction at most. See the reading share-in-the-roof. The margin is for rounding' }
+  - { require: abs(A_gr_op - A_gr_opv - A_gr_ophh - A_gr_ophb) <= A_gr_op / 10 ** 6, per: group, because: 'every opaque wall is of one of the three kinds (Eq. 287, p. 287). The margin is for rounding' }
+  - { require: abs(A_baies - A_baies_v - A_baies_h) <= A_baies / 10 ** 6, per: group, because: 'Eq. 282 (p. 280) gives this sum. The margin is for rounding' }
+  - { require: L_gr_pt >= 0 and Q_4Pa_surf >= 0, per: group, because: neither a length nor a leak is negative }
+
+properties:
+  - name: the shares add up to 1 if each vertical window counts for one direction
+    when: A_baies_zn > 0 and sum_over(group, abs(A_baies_sud + A_baies_nord + A_baies_ouest + A_baies_est - A_baies_v)) == 0 * A_baies_zn
+    true: abs(Part_baies_sud_zn + Part_baies_nord_zn + Part_baies_ouest_zn + Part_baies_est_zn + Part_baies_horiz_zn - 1) <= 3 / 10 ** 6
+  - name: the shares never add up to more than 1
+    true: Part_baies_sud_zn + Part_baies_nord_zn + Part_baies_ouest_zn + Part_baies_est_zn + Part_baies_horiz_zn <= 1 + 3 / 10 ** 6
+  - name: the share to the south is that of the windows to the south
+    zero: Part_baies_sud_zn * A_baies_zn - sum_over(group, A_baies_sud)
+  - name: the share to the north is that of the windows to the north
+    zero: Part_baies_nord_zn * A_baies_zn - sum_over(group, A_baies_nord)
+  - name: the share to the west is that of the windows to the west
+    zero: Part_baies_ouest_zn * A_baies_zn - sum_over(group, A_baies_ouest)
+  - name: the share to the east is that of the windows to the east
+    zero: Part_baies_est_zn * A_baies_zn - sum_over(group, A_baies_est)
+  - name: the envelope is what is opaque and what is glass
+    true: abs(A_T_zn - A_op_zn - A_baies_zn) <= A_T_zn * 3 / 10 ** 6
+  - name: only the opaque walls that face down do not count for air tightness
+    true: abs(A_T_zn - A_T_perm_zn - A_ophb_zn) <= A_T_zn * 3 / 10 ** 6
+  - name: the whole envelope leaks as much as its groups together
+    zero: Q4Pa_surf_zn * A_T_perm_zn - sum_over(group, Q_4Pa_surf * (A_gr_ophh + A_gr_opv + A_baies_v + A_baies_h))
+  - name: the two categories together are the zone
+    zero: S_CE1_zn + S_CE2_zn - SREF_zn
+  - name: the ratio of all opaque walls is that of the three kinds together
+    true: abs(A_op_surf_zn - A_opv_surf_zn - A_ophh_surf_zn - A_ophb_surf_zn) <= A_op_surf_zn * 3 / 10 ** 6
+  - name: the vertical walls are what is left without roofs and floors
+    true: abs(A_opv_surf_zn * SREF_zn - sum_over(group, A_gr_op - A_gr_ophh - A_gr_ophb)) <= A_op_zn * 3 / 10 ** 6
+  - name: and the roofs what is left without vertical walls and floors
+    true: abs(A_ophh_surf_zn * SREF_zn - sum_over(group, A_gr_op - A_gr_opv - A_gr_ophb)) <= A_op_zn * 3 / 10 ** 6
+  - name: four such zones together have the same ratios
+    scale: { by: '4', of: [SREF_gr, A_gr_op, A_gr_opv, A_gr_ophh, A_gr_ophb, A_baies, A_baies_v, A_baies_h, A_baies_sud, A_baies_nord, A_baies_ouest, A_baies_est, L_gr_pt], grows: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_opv_zn, A_ophh_zn, A_ophb_zn, A_T_zn, A_T_perm_zn, A_baies_zn, L_PT_zn] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums and one division.

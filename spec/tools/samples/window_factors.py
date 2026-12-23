@@ -87,6 +87,15 @@ TRACKING = {
 }
 BACKWARDS = {**TRACKING, 'gamma_p_b': '50', **{name: TRACKING[name][::-1] for name in ['gamma_s', *LISTS]}}
 
+# The 14 factors of a blind in the order of LISTS, when everything comes through and the solar factors have three parts.
+ALL_OF_IT = ['0.5', '0.25', '0.25'] * 3 + ['1', '0.5', '1', '1', '0.5']
+
+
+def every_height(*values):
+    """The same 14 factors at every height of the sun, and when it is vertical."""
+    return {name: v for key, value in zip(LISTS, values) for name, v in ((key, [value] * 6), (key[:-2] + '_90', value))}
+
+
 # Cases chosen for a reason. The name says which.
 NAMED = {
     'roller-blind-in-th-c': CLOTH,
@@ -122,4 +131,14 @@ NAMED = {
     'refused-solar-factor-above-one': {**CLOTH, **three('sp_c', '0.9', '0.2', '0')},
     'refused-more-diffused-than-transmitted': {**CLOTH, 'Tlid_ap': '0.2'},
     'refused-opening-larger-than-the-window': {**CLOTH, 'Rouvmax_b': '1.2'},
+    'sun-straight-below': {**CLOTH, 'gamma_p_b': '-90'},
+    'cloth-that-keeps-nothing-out': {
+        **CLOTH, **{k: v for which in ('sp_c', 'sp_e', 'ap_c', 'ap_e') for k, v in three(which, '0.5', '0.25', '0.25').items()}, 'Tli_ap': '1'},
+    'slats-that-keep-nothing-out': {**FIXED, **every_height(*ALL_OF_IT)},
+    'slats-that-let-nothing-in': {**FIXED, **every_height(*['0'] * 14)},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: abs(sum_over(height, weight) - 1) < 1e-06 -> abs(sum_over(height, weight) - 1) <= 1e-06': 'The heights are fixed, so that the weights always add up to 1.',
 }

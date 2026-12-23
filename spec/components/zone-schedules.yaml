@@ -1,0 +1,232 @@
+id: zone-schedules
+title: What a zone does in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.1.3.2, 4.1.3.4, 4.1.3.6.1, 4.1.3.6.2, 4.1.3.6.7 to 4.1.3.6.11, 4.1.3.6.13 and 4.1.3.6.14
+  sheet: 4.1 C_EIN_Scénarios conventionnels
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The calculation assumes the same way of life for every building of one use. For each hour a timetable says whether people are
+  there, which temperatures they set, and whether ventilation, lighting and hot water run. One table describes the week and another the weeks of the
+  year. This component combines the two for one hour.
+how_to_use: >
+  Run it once per zone and per hour. The timetables and setpoints are not in the PDF: p. 1409 refers to a workbook with one sheet
+  per use. legal-time gives the place in its tables: the month m, the week s of the month, the weekday jsem and the hour h_jour, in legal time. Each input
+  named p_a_ is the value of week s of month m, and each input named p_s_ is that of hour h_jour of weekday jsem. The last 25 hours of the year have no month or week, see days-after-week-52 there.
+  Pass i_occ_zone to occupants-and-internal-gains, shutter-closing, shutter-automation, window-opening and summer-degree-hours.
+  Pass I_ecl to artificial-lighting. The setpoint of summer-comfort-limit is not theta_iifr but theta_iifr_plus, an input
+  here. The occupancy for shutters, which also has a value −1, needs the whole day and is in occupancy-for-shutters.
+
+tables:
+  T4_hebergement:
+    unit: '1'
+    by: [Usage_number]
+    table: '4'
+    page: 57
+    meaning: 1 where people live or stay the night
+    values: { '1': '1', '2': '1', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '1', '9': '1', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0', '15': '0', '16': '0', '17': '0', '18': '0', '19': '1', '20': '1', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
+  T4_enseignement:
+    unit: '1'
+    by: [Usage_number]
+    table: '4'
+    page: 57
+    meaning: 1 for schools, universities and school restaurants
+    values: { '1': '0', '2': '0', '3': '0', '4': '1', '5': '1', '6': '0', '7': '1', '8': '0', '9': '0', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0', '15': '0', '16': '0', '17': '0', '18': '0', '19': '0', '20': '0', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '1', '27': '1', '28': '0' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels and so on. A zone has one use. The numbers differ from those of 2012' }
+  p_a_occ: { unit: '1', meaning: '1 in a week in which the zone is used, 0 in holidays' }
+  p_s_occ: { unit: '1', meaning: '1 in an hour of the week in which people are there, otherwise 0' }
+  p_a_mob: { unit: '1', meaning: factor of the week for the use of lifts and shared rooms }
+  p_s_mob: { unit: '1', meaning: the same for the hour of the week }
+  p_a_ch: { unit: '1', meaning: 'heating in this week: 1 as in the weekly table, 0 reduced for less than 48 hours, −1 reduced for longer. See the reading holidays-in-the-setpoints' }
+  p_s_ch: { unit: '1', meaning: 'heating in this hour of the week: 1 normal, 0 reduced for less than 48 hours, −1 reduced for longer' }
+  p_a_fr: { unit: '1', meaning: the same as p_a_ch for cooling }
+  p_s_fr: { unit: '1', meaning: the same as p_s_ch for cooling }
+  p_a_vent: { unit: '1', meaning: factor of the week for ventilation }
+  p_s_vent: { unit: '1', meaning: 'the same for the hour of the week. 1 is the flow for an occupied zone' }
+  p_a_light: { unit: '1', meaning: factor of the week for lighting }
+  p_s_light: { unit: '1', meaning: 'the same for the hour of the week. 1 if lighting is allowed' }
+  p_a_ECS: { unit: '1', meaning: 'factor of the week for hot water. It may be above 1, see the reading factors-or-indicators of hot-water-needs' }
+  p_s_ECS: { unit: '1', meaning: share of the weekly hot water that falls in this hour of the week }
+  theta_iich_plus: { unit: degC, meaning: 'heating setpoint in normal occupation. Printed θiich with a + above, like the next five' }
+  theta_iich_0: { unit: degC, meaning: heating setpoint when reduced for less than 48 hours }
+  theta_iich_minus: { unit: degC, meaning: heating setpoint when reduced for more than 48 hours }
+  theta_iifr_plus: { unit: degC, meaning: cooling setpoint in normal occupation }
+  theta_iifr_0: { unit: degC, meaning: cooling setpoint when reduced for less than 48 hours }
+  theta_iifr_minus: { unit: degC, meaning: cooling setpoint when reduced for more than 48 hours }
+
+equations:
+  i_hebergement: { unit: '1', basis: 'Table 4, p. 57', is: 'T4_hebergement[Usage_number]', meaning: 1 where people live or stay the night }
+  i_enseignement: { unit: '1', basis: 'Table 4, p. 57', is: 'T4_enseignement[Usage_number]', meaning: 1 for a use that belongs to teaching }
+  p_ch: { unit: '1', basis: 'Table 5, p. 58, written as a formula: each of its nine cells is the smaller of the two values, so 0 and −1 give −1', is: 'min(p_a_ch, p_s_ch)', meaning: 'heating in this hour: 1 normal, 0 reduced for less than 48 hours, −1 for longer. Printed as the product ⊗' }
+  p_fr: { unit: '1', basis: 'The same, Table 5, p. 58', is: 'min(p_a_fr, p_s_fr)', meaning: the same for cooling }
+  theta_iich: { unit: degC, eq: '30', page: 59, is: theta_iich_minus if p_ch == -1 else (theta_iich_0 if p_ch == 0 else theta_iich_plus), meaning: 'heating setpoint in this hour, the same for all groups of the zone' }
+  theta_iifr: { unit: degC, eq: '30', page: 59, is: theta_iifr_minus if p_fr == -1 else (theta_iifr_0 if p_fr == 0 else theta_iifr_plus), meaning: 'cooling setpoint in this hour, the same for all groups of the zone' }
+  Uk: { unit: '1', eq: '31', page: 60, is: p_a_mob * p_s_mob, meaning: 'how much lifts are used in this hour, on the scale of the timetable. Sheet 10.1 divides it by its total over the year (Eq. 2306, p. 1308)' }
+  I_vent: { unit: '1', eq: '45', page: 61, is: p_a_vent * p_s_vent, meaning: '1 if the ventilation runs as in occupation, otherwise 0. See the reading indicators-or-shares' }
+  ah: { unit: '1', eq: '46', page: 62, is: p_a_ECS * p_s_ECS, meaning: 'share of the hot water of an ordinary week that is drawn in this hour. The page calls it a percentage and prints no factor 100. In the workbook the 168 shares of a week add up to about 1' }
+  i_vac: { unit: '1', eq: '48', page: 62, is: p_a_occ, meaning: '0 in holidays and 1 in the other weeks, so the reverse of what the name suggests' }
+  i_ecs: { unit: '1', eq: '47', page: 62, is: 0 if i_enseignement == 1 and i_vac == 0 else 1, meaning: '1 if the hot water circuit of the zone may run. It stops only in the holidays of schools' }
+  i_occ_zone: { unit: '1', eq: '49', page: 62, is: p_a_occ * p_s_occ, meaning: '1 if the zone is occupied in this hour, otherwise 0. People who sleep are there' }
+  I_ecl: { unit: '1', eq: '54', page: 63, is: p_a_light * p_s_light, meaning: '1 if lighting is allowed in this hour, otherwise 0. See the reading indicators-or-shares' }
+  p_ch_s: { unit: '1', eq: '55', page: 63, is: p_s_ch, meaning: 'heating in this hour according to the week alone, for the restart after a reduction. See the reading restart-in-holidays' }
+  p_fr_s: { unit: '1', eq: '55', page: 63, is: p_s_fr, meaning: the same for cooling }
+
+outputs: [i_hebergement, i_enseignement, theta_iich, theta_iifr, Uk, I_vent, ah, i_vac, i_ecs, i_occ_zone, I_ecl, p_ch_s, p_fr_s]
+
+readings:
+  indicators-or-shares:
+    kind: contradiction
+    question: Are the factors for lifts, ventilation and lighting 0 or 1, or can they lie between?
+    where: Table 3, pp. 52–53, and Table 6, p. 58, with Eqs. 31, 45 and 54, against the workbook to which p. 1409 refers
+    options:
+      shares:
+        says: They can lie between. × is the ordinary product, which is also that of Table 6 for 0 and 1.
+      logical-and:
+        says: 'They are 0 or 1, as Table 3 prints. A program that stores them so makes 1 of every value above 0.'
+        sets:
+          Uk: 1 if p_a_mob > 0 and p_s_mob > 0 else 0
+          I_vent: 1 if p_a_vent > 0 and p_s_vent > 0 else 0
+          I_ecl: 1 if p_a_light > 0 and p_s_light > 0 else 0
+    chosen: shares
+    because: >
+      The workbook has fractions for lifts in most uses, for ventilation in shops, for lighting in shops and the night part of hospitals, and for both in one week of the two industrial uses. Page 502 calls the
+      same mobility an indicator too, but Eq. 2306 (p. 1308) divides it by its yearly total, which spreads the energy over the hours and needs shares to do it well.
+      Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means.
+    in_2012: 'Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.'
+    status: The official workbook settles that there are fractions, not what they do in the other sheets.
+  half-a-week:
+    kind: contradiction
+    question: What holds in a week whose factor for occupation, heating or cooling is one half?
+    where: Tables 5 and 6, p. 58, and Eqs. 30, 49 and 50, pp. 59 and 62, against the workbook, sheets of the two industrial uses (23 and 24)
+    options:
+      undefined:
+        says: Nothing that the text defines. The component refuses it.
+      whole-week:
+        says: The week counts as an ordinary one. To calculate it, pass 1.
+      holidays:
+        says: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
+    chosen: undefined
+    because: >
+      The workbook has 0.5 in the last week of December for these factors, in these two uses only. The two tables have no such row, and Eq. 30 then gives no setpoint. The half probably
+      stands for half a week or half the staff, but nothing says so.
+    in_2012: The tables are the same (p. 64). Its scenarios for industry were not looked at.
+    status: No official answer known. Open for industrial buildings.
+  holidays-in-the-setpoints:
+    kind: contradiction
+    question: Which value of the yearly factor for heating and cooling stands for holidays?
+    where: Table 3, p. 53, against Table 5, p. 58
+    options:
+      minus-one:
+        says: −1, a row of Table 5. A 0 is then a week reduced for less than 48 hours, as the table gives it.
+      zero-as-short:
+        says: >
+          0, from Table 3, put through Table 5 as it is printed. The setpoint in holidays is then that of less than 48 hours. To calculate it, pass 0.
+      zero:
+        says: 0, because Table 3 lets the factor run from 0 to 1 and calls it holidays or not. The setpoint is then that of more than 48 hours too.
+        sets:
+          p_ch: -1 if p_a_ch == 0 else min(p_a_ch, p_s_ch)
+          p_fr: -1 if p_a_fr == 0 else min(p_a_fr, p_s_fr)
+    chosen: minus-one
+    because: >
+      Table 5 has a row for −1 and gives −1 all along it, and holidays last longer than 48 hours. The workbook writes −1 in the weeks of
+      holidays and explains it as a reduction of more than 48 hours. No sheet of it has 0 there; the two industrial uses have 0.5 in one week, see half-a-week. The lower bound in Table 3 is then wrong.
+    in_2012: The same table of truth (Table 5, p. 64).
+    status: The official workbook settles it.
+  hot-water-while-the-circuit-stops:
+    kind: contradiction
+    question: Does a school draw hot water in a week in which its hot water circuit stops?
+    where: Eqs. 46 and 47, p. 62, with the workbook, sheet of primary schools (use 4), third week of December
+    options:
+      as-given:
+        says: Both results stand as the equations give them. The sheets that use them decide.
+      none:
+        says: No. Without the circuit no water is drawn.
+        sets:
+          ah: 0 if i_enseignement == 1 and p_a_occ == 0 else p_a_ECS * p_s_ECS
+    chosen: as-given
+    because: >
+      The two equations do not look at each other. In that week the workbook has 0 for the occupation and −1 for heating, but 1 for hot water, ventilation and lighting. It is the only such
+      week in the 28 uses, so it may be a slip there.
+    in_2012: Eqs. 38 and 39, p. 68, are the same.
+    status: The equations. No official answer known.
+  restart-in-holidays:
+    kind: wording
+    question: Does the information for the restart after a reduction know about holidays?
+    where: Eq. 55 and the sentence above it, p. 63, with Table 41, p. 256
+    options:
+      week-only:
+        says: No. It is the value of the weekly table, also in a week of holidays.
+      with-the-year:
+        says: Yes. It is the value that chooses the setpoint, with the weeks of the year in it.
+        sets:
+          p_ch_s: p_ch
+          p_fr_s: p_fr
+    chosen: week-only
+    because: >
+      Eq. 55 prints the weekly factor, and the names end in s like it. Against it, the sentence wants to tell a daily restart from one after a long
+      absence, and the longest absence is a holiday. In such a week the outputs can say normal while the setpoint is reduced. A sheet that uses them should look at theta_iich too.
+    in_2012: Eq. 47, p. 69, is the same.
+    status: The equation. No official answer known.
+
+domain:
+  - { require: (p_a_occ == 0 or p_a_occ == 1) and (p_s_occ == 0 or p_s_occ == 1), because: 'Table 3 (p. 52) and Table 6 (p. 58) have these two values. See the reading half-a-week' }
+  - { require: (p_a_ch == -1 or p_a_ch == 0 or p_a_ch == 1) and (p_s_ch == -1 or p_s_ch == 0 or p_s_ch == 1), because: Table 5 (p. 58) has these three values }
+  - { require: (p_a_fr == -1 or p_a_fr == 0 or p_a_fr == 1) and (p_s_fr == -1 or p_s_fr == 0 or p_s_fr == 1), because: Table 5 (p. 58) has these three values }
+  - { require: p_a_mob >= 0 and p_a_mob <= 1 and p_s_mob >= 0 and p_s_mob <= 1, because: 'Table 3 (p. 52) has the bounds 0 and 1' }
+  - { require: p_a_vent >= 0 and p_a_vent <= 1 and p_s_vent >= 0 and p_s_vent <= 1, because: 'Table 3 (p. 53) has the bounds 0 and 1' }
+  - { require: p_a_light >= 0 and p_a_light <= 1 and p_s_light >= 0 and p_s_light <= 1, because: 'Table 3 (p. 53) has the bounds 0 and 1' }
+  - { require: p_a_ECS >= 0 and p_s_ECS >= 0, because: 'a share of the water is not negative. Table 3 prints an upper bound of 1, which the workbook passes' }
+
+properties:
+  - name: in normal use the setpoints are the normal ones
+    true: (p_a_ch + p_s_ch != 2 or theta_iich == theta_iich_plus) and (p_a_fr + p_s_fr != 2 or theta_iifr == theta_iifr_plus)
+  - name: a long reduction in the year or in the week decides, whatever the other says
+    when: p_a_ch == -1 or p_s_ch == -1
+    zero: theta_iich - theta_iich_minus
+  - name: and so for cooling
+    when: p_a_fr == -1 or p_s_fr == -1
+    zero: theta_iifr - theta_iifr_minus
+  - name: a short reduction in one of them gives the middle setpoint if the other is normal or short too
+    when: p_a_ch * p_s_ch == 0 and p_a_ch + p_s_ch >= 0
+    zero: theta_iich - theta_iich_0
+  - name: and so for cooling with a short reduction
+    when: p_a_fr * p_s_fr == 0 and p_a_fr + p_s_fr >= 0
+    zero: theta_iifr - theta_iifr_0
+  - name: nobody is there in holidays, and in other weeks the week decides
+    true: i_occ_zone == (0 if p_a_occ == 0 else p_s_occ)
+  - name: the sign of holidays is that of the weeks of the year
+    zero: i_vac - p_a_occ
+  - name: the restart follows the weekly tables, each its own
+    true: p_ch_s == p_s_ch and p_fr_s == p_s_fr
+  - name: in a week with factor 1 the hour decides alone
+    true: (p_a_mob != 1 or Uk == p_s_mob) and (p_a_vent != 1 or I_vent == p_s_vent) and (p_a_light != 1 or I_ecl == p_s_light)
+  - name: and in an hour with factor 1 the week decides alone
+    true: (p_s_mob != 1 or Uk == p_a_mob) and (p_s_vent != 1 or I_vent == p_a_vent) and (p_s_light != 1 or I_ecl == p_a_light)
+  - name: half the factor of the week gives half the use of lifts, ventilation and lighting
+    scale: { by: '1/2', of: [p_a_mob, p_a_vent, p_a_light], grows: [Uk, I_vent, I_ecl] }
+  - name: people live or stay the night in homes, the night part of hotels, and health establishments with beds or at night
+    true: i_hebergement == (1 if Usage_number == '1' or Usage_number == '2' or Usage_number == '8' or Usage_number == '9' or Usage_number == '19' or Usage_number == '20' else 0)
+  - name: the uses for teaching are the schools, the universities and the school restaurants
+    true: i_enseignement == (1 if Usage_number == '4' or Usage_number == '5' or Usage_number == '7' or Usage_number == '26' or Usage_number == '27' else 0)
+  - name: hot water follows both factors
+    scale: { by: '3', of: [p_a_ECS], grows: [ah] }
+  - name: and the share of the hour
+    scale: { by: '3', of: [p_s_ECS], grows: [ah] }
+  - name: in an ordinary week the share of the hot water is that of the hour
+    when: p_a_ECS == 1
+    zero: ah - p_s_ECS
+  - name: the hot water circuit runs in every week of an office, and in a primary school in the weeks of lessons
+    when: Usage_number == '3' or Usage_number == '4'
+    true: i_ecs == (p_a_occ if Usage_number == '4' else 1)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: Values from tables and products of two numbers. Nothing is rounded.

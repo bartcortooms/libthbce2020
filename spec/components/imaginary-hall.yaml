@@ -1,0 +1,147 @@
+id: imaginary-hall
+title: Air of the imaginary hall between the groups of a zone
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.6.3.7, Eq. (1), with 5.5.3.1 and 5.5.3.2, Eq. 130
+  sheet: 5.6 C_VEN_Débits_d'air_Cep
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Groups of rooms exchange air only through a hall. A zone without a hall of its own gets an imaginary one: airtight, without heat
+  gains and without mass. Its air is the mixture of what the groups give to it in this hour. This component calculates the temperature and the humidity of that mixture.
+how_to_use: >
+  Run it once per zone and per hour, but only if at least one group gives air to the hall and the zone has no real hall (a circulation group, p. 158).
+  The order within an hour is that of p. 134: first zone-air-balance, then the heat balance of every group that gives air to the hall (q_m_hall < 0), then this component,
+  then the groups that receive air. Those take theta_hall and omega_hall in air-entering-a-group. A zone of one group needs none of this.
+  In exact numbers a group then takes no air from the hall if none gives any. A solved balance can leave a trace, such as 1e-12 kg/s in one group: ignore it.
+  A zone has at most one real hall (p. 158). It is calculated like any other group, between the two others. Each group that gives it air is then a flow of its own.
+
+indexes:
+  group: { meaning: one group of rooms of the zone that gives air to the hall or receives it }
+
+constants:
+  C_a: { unit: J/(kg*K), value: '1006', table: '52', page: 311, meaning: 'specific heat of dry air, only for an option that is not chosen' }
+  C_v: { unit: J/(kg*K), value: '1830', table: '52', page: 311, meaning: 'specific heat of water vapour, likewise' }
+
+inputs:
+  q_m_hall: { unit: kg/s, per: group, from: zone-air-balance, meaning: 'air that the group takes from the hall, negative if it gives air to it (Eqs. 168 and 170, p. 157). Page 134 calls a group that gives air an entry group, and p. 157 calls it an extracting one. See the reading direction-of-the-hall-flow of zone-air-balance' }
+  theta_i: { unit: degC, per: group, meaning: 'air temperature of the group at the end of this hour, theta_i_end of group-heat-balance. Not used for a group that takes air from the hall: give any number, such as that of the previous hour. See the reading temperature-of-the-giving-group' }
+
+state:
+  omega_i_fin: { unit: '1', per: group, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: Not stated in this sheet. See the reading first-hour of zone-air-balance. }
+
+equations:
+  q_into_hall: { unit: kg/s, per: group, eq: 'the last item of §5.6.3.8', page: 159, is: 'max(0, -q_m_hall)', meaning: 'air that the group gives to the hall, Qmaj in Eq. (1). The name is ours' }
+  q_hall: { unit: kg/s, eq: '(1)', page: 158, is: 'sum_over(group, q_into_hall)', meaning: 'all air that enters the hall, the sum below the line. The name is ours' }
+  theta_hall: { unit: degC, eq: '(1), and 130', page: '158, 133', is: 'sum_over(group, theta_i * q_into_hall) / q_hall', meaning: 'air temperature of the hall, printed θi,fin with hall' }
+  omega_hall: { unit: '1', eq: '(1), and 130', page: '158, 133', is: 'sum_over(group, omega_i_fin * q_into_hall) / q_hall', meaning: 'kg of water vapour per kg of dry air in the hall, printed ωi,fin with hall. Table 20 (p. 130) calls it relative humidity, but its unit is kg/kg. Eq. 130 has a stray e and an index v for ve' }
+
+outputs: [theta_hall, omega_hall]
+
+readings:
+  temperature-of-the-giving-group:
+    kind: contradiction
+    question: Which temperature of a group does its air bring to the hall?
+    where: Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131, with Eq. (1), p. 158, and p. 133
+    options:
+      end-of-this-hour:
+        says: That at the end of this hour.
+      mean-of-this-hour:
+        says: The mean over this hour. No formula changes. The caller then gives theta_i_mean of group-heat-balance.
+      end-of-the-previous-hour:
+        says: That at the end of the previous hour. No formula changes. The caller then gives theta_i_fin of zone-air-balance.
+    chosen: end-of-this-hour
+    because: >
+      Page 134 calculates the giving groups first, takes the temperature that their heat balance has just given, and only then treats the hall and the receiving groups. With values of the previous hour this order would
+      serve no purpose. Page 133 does use the previous hour for these flows, but because their temperatures are not yet known when the pressures are calculated. Against it, Table 21 gives the sheet of Eq. (1)
+      only the temperature at h − 1, and Figure 18 lets the calculation of air flows give Tmaj from that value. Page 159 writes Ti,g for this air, without the mark fin of the table.
+      End or mean is not said for the giving group. The hall gets a final temperature (Table 20, p. 130), so we take the end. A mean would fit the heat of a whole hour better.
+    in_2012: Page 147 has the same steps, and p. 146 the same sentence and equation. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
+    status: No official answer known.
+  humidity-of-the-giving-group:
+    kind: wording
+    question: Is the humidity of a group that gives air that of this hour or of the previous one?
+    where: Eq. (1), p. 158, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
+    options:
+      previous-hour:
+        says: That at the end of the previous hour.
+      this-hour:
+        says: That at the end of this hour. No formula changes. The caller then gives the new value of each group that gives air.
+    chosen: previous-hour
+    because: >
+      Page 159 gives this air the humidity with the mark fin, and Table 21 defines that as the value at the end of hour h − 1. Eq. 174 has the mark prev for the same air, and p. 548 says that the value of
+      h − 1 serves the exchanges between groups. Against it, Eq. (1) writes ωaj(h), and p. 134 calculates the giving groups first. But the balance of water comes only after heating and cooling (p. 548),
+      and that order is about temperatures. The temperature then belongs to another hour than the humidity.
+    in_2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
+    status: Settled by Table 21, Eq. 174 and p. 548.
+  mixed-now-or-an-hour-before:
+    kind: contradiction
+    question: Do the groups that take air get the mixture of this hour or that of the previous one?
+    where: Eq. (1), p. 158, and steps 1 to 3 on p. 134, against Eq. 174, p. 159
+    options:
+      this-hour:
+        says: That of this hour, made of the flows of this hour.
+      previous-hour:
+        says: That of the previous hour. No formula changes. The caller keeps the two results for one hour before using them.
+    chosen: this-hour
+    because: >
+      Page 134 treats the hall before the groups that take air from it, because its temperature and humidity are needed to go on. Eq. (1) has the hour h on both sides. Against it, Eq. 174 gives the humidity of the hall
+      the mark prev. With a mixture of the previous hour, heat and water would appear or vanish in a hall that holds neither. We take prev as the hour of the values that are mixed.
+    in_2012: The steps are on pp. 147–148, Eq. 169 is on p. 146 and Eq. 286 with the mark prev on p. 195.
+    status: Read in another sheet of the same text (5.5). No official answer known.
+  mean-by-mass:
+    kind: gap
+    question: Is the temperature of the mixture the mean by mass?
+    where: Eq. (1), p. 158
+    options:
+      as-printed:
+        says: Yes.
+      by-heat:
+        says: No. The mixture keeps the heat of its parts, and moist air holds a little more.
+        sets:
+          theta_hall: sum_over(group, theta_i * q_into_hall * (C_a + C_v * omega_i_fin)) / sum_over(group, q_into_hall * (C_a + C_v * omega_i_fin))
+    chosen: as-printed
+    because: >
+      The page is explicit. Eq. 337 (p. 315) counts the vapour, so heat is not kept exactly when the giving groups differ in both temperature and humidity.
+      For 1 kg at 25 °C with 0.012 and 1 kg at 18 °C with 0.006, the difference is 0.02 K.
+    in_2012: Eq. 169, p. 146, is the same.
+    status: The formula as printed.
+  no-air-to-the-hall:
+    kind: gap
+    question: What is the air of the hall when no group gives any?
+    where: Eq. (1), p. 158
+    options:
+      no-value:
+        says: It has none. Do not run this component in that hour.
+      previous-value:
+        says: It keeps that of the previous hour. Not calculated here.
+    chosen: no-value
+    because: The formula is then 0/0. The flows to and from the hall add up to 0 (Eqs. 167 and 168), so no group takes air from it either, apart from the trace that a solved balance leaves, and nothing needs the value. The imaginary hall has no mass that could remember one.
+    in_2012: Eq. 169, p. 146, is the same.
+    status: Algebra.
+
+domain:
+  - { require: q_hall > 0, because: 'Eq. (1) divides by it. See the reading no-air-to-the-hall' }
+
+properties:
+  - name: the heat that the mixture lacks against one part is what it has too much against the others
+    zero: sum_over(group, q_into_hall * (theta_i - theta_hall))
+  - name: no water is lost
+    zero: sum_over(group, q_into_hall * omega_i_fin) - q_hall * omega_hall
+  - name: the mixture is not colder than the coldest group nor warmer than the warmest
+    true: theta_hall >= min_over(group, theta_i) and theta_hall <= max_over(group, theta_i)
+  - name: 5 K more in every group makes the hall 5 K warmer
+    shift: { by: '5', of: [theta_i], outputs: [theta_hall] }
+  - name: more water in every group gives as much more in the hall
+    shift: { by: '0.001', of: [omega_i_fin], outputs: [omega_hall] }
+  - name: twice the flows give the same mixture
+    scale: { by: '2', of: [q_m_hall], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: Sums, products and quotients. Nothing is rounded.

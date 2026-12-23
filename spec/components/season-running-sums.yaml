@@ -1,0 +1,339 @@
+id: season-running-sums
+title: Needs and discomfort of the last four weeks
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '4.6.3.1.1 to 4.6.3.1.3 and 4.6.3.2.2 to 4.6.3.2.4, Eqs. 68 to 75 and 82 to 86'
+  sheet: 4.6 C_Ein_Détermination des saisons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A season starts when the rooms have been too cold or too warm for long enough, and ends when almost no heat or cold is needed any more. This component keeps the four numbers behind that, each
+  over up to 28 days: degree-hours too cold and too warm, and the mean need of heat and of cold in Wh per m² and hour. It says which numbers run on a day, when they start again and how they grow.
+how_to_use: >
+  Run it once per group and per day j, at 9 h legal time, after season-day-totals. Pass the results to season-of-the-day, and the eight running values to the next day under the names that end in _1.
+  Each line of the list is one day from nine to nine. The line with age 0 ended just now and started at 9 h on day j − 1. It carries the permissions Aut_ch_pro and Aut_ch_eff of day j − 1, which held during it.
+  In Th-B the two are equal (Eq. 91, p. 93). In Th-C Aut_ch_eff comes from Eqs. 839 to 841 (pp. 554–555). For Th-D see season-of-the-day.
+  A sum or mean that is not calculated on a day is 0 here, and the number of days or hours beside it is 0 too. That is not a need of 0.
+  The first six properties below compare the sums with the list of days. They hold if yesterday's values come from the same days, as they do in a run of a year.
+  Eqs. 70, 72, 75, 84 and 86 add the newest day and take away the oldest. In ordinary floating-point arithmetic MG_dh_ch, MG_dh_fr, MG_bch or MG_bfr can then end a hair below 0 where it should be 0, and season-of-the-day refuses that.
+  So add up the most recent days afresh each day, which gives the same with the chosen readings, or take a result that only rounding brought below 0 as 0. The hours and the numbers of days are whole numbers and stay exact.
+
+indexes:
+  day: { meaning: 'one past day, from 9 h to 9 h legal time. Give the last 29, or all since 9 h on day 1 if there are fewer' }
+
+constants:
+  h_semaines_4: { unit: '1', value: '672', eq: '71, 72, 75, 85, 86', page: '87, 92', meaning: hours in 28 days }
+  h_semaine: { unit: '1', value: '168', eq: '73', page: 87, meaning: hours in the first week after a restart }
+  h_jour: { unit: '1', value: '24', eq: '74', page: 87, meaning: hours by which the mean grows each day }
+  jours_max: { unit: '1', value: '28', section: 4.6.3.1.1, page: 86, meaning: 'days in four weeks, the full length of a sum' }
+
+inputs:
+  j: { unit: '1', from: legal-time, meaning: 'day of the simulation, 1 to 365' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 8, p. 82)' }
+  age: { unit: '1', per: day, meaning: 'how many days ago this day ended: 0 for the one that ends at 9 h today, 28 for the oldest. The lines may come in any order' }
+  Nb_h_occ_jour: { unit: h, per: day, from: season-day-totals, meaning: occupied hours }
+  DH_ch_jour: { unit: K*h, per: day, from: season-day-totals, meaning: degree-hours too cold }
+  DH_fr_jour: { unit: K*h, per: day, from: season-day-totals, meaning: degree-hours too warm }
+  B_ch_jour: { unit: Wh, per: day, from: season-day-totals, meaning: heating need }
+  B_fr_jour: { unit: Wh, per: day, from: season-day-totals, meaning: 'cooling need, as a positive number' }
+  Aut_ch_pro: { unit: '1', per: day, from: season-of-the-day, meaning: '1 if the heating season of the group was on when this day started, otherwise 0' }
+  Aut_ch_eff: { unit: '1', per: day, meaning: '1 if the heating really could run then, otherwise 0. It can stay on because of other groups on the same generator (p. 551)' }
+
+state:
+  Nb_redemarrage_1: { unit: '1', from: season-of-the-day, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
+  Nb_j_integration_ch_1: { unit: '1', meaning: yesterday's Nb_j_integration_ch, initial: '0, our convention for a sum that has not started. It holds for all states below' }
+  Nb_h_occ_somme_ch_1: { unit: h, meaning: yesterday's Nb_h_occ_somme_ch, initial: '0' }
+  MG_dh_ch_1: { unit: K*h, meaning: yesterday's MG_dh_ch, initial: '0' }
+  Nb_h_total_somme_ch_1: { unit: '1', meaning: yesterday's Nb_h_total_somme_ch, initial: '0' }
+  MG_bch_1: { unit: Wh/m**2, meaning: yesterday's MG_bch, initial: '0' }
+  Nb_h_occ_somme_fr_1: { unit: h, meaning: yesterday's Nb_h_occ_somme_fr, initial: '0' }
+  MG_dh_fr_1: { unit: K*h, meaning: yesterday's MG_dh_fr, initial: '0' }
+  MG_bfr_1: { unit: Wh/m**2, meaning: yesterday's MG_bfr, initial: '0' }
+
+equations:
+  pro_j1: { unit: '1', basis: 'Aut_ch_pro(j − 1), pp. 86–88', is: 'sum_over(day, Aut_ch_pro if age == 0 else 0)', meaning: 'yesterday''s permission of the group. This name and the next four are ours' }
+  pro_j8: { unit: '1', basis: 'Aut_ch_pro(j − 8), p. 87', is: 'sum_over(day, Aut_ch_pro if age == 7 else 0)', meaning: the permission of eight days ago }
+  eff_test: { unit: '1', basis: 'Aut_ch_eff(j − 2), p. 86', is: 'sum_over(day, Aut_ch_eff if age == 1 else 0)', meaning: whether heating could still run on the day that decides if the cold sum may start }
+  jours_ch: { unit: '1', eq: '78', page: 88, is: 'sum_over(day, Aut_ch_pro if age <= 6 else 0)', meaning: 'the sum of Aut_ch_pro from j − 7 to j − 1: days with heating among the last seven' }
+  age_parti: { unit: '1', eq: '70, 72, 75, 84, 86', page: '86, 87, 92', is: jours_max - 1, meaning: 'age of the day that leaves a full sum. Printed as 9 h of day j − 28 to 9 h of day j − 27, which is age 27' }
+
+  compte_dh_ch: { unit: '1', basis: 'The two situations on p. 86. The name is ours', is: 1 if pro_j1 == 0 and (j >= 253 or (j >= 57 and j <= 182 and eff_test == 0)) else 0, meaning: 1 if the cold sum runs today }
+  Nb_j_integration_ch: { unit: '1', basis: 'Table 8, p. 84, names it and prints no formula. This one says which of Eqs. 68, 69 and 70 applies: 1, 2 to 28, and 28 from then on', is: '0 if compte_dh_ch == 0 else min(jours_max, Nb_j_integration_ch_1 + 1)', meaning: number of days in the cold sum }
+  Nb_h_occ_somme_ch:
+    unit: h
+    eq: '68, 69, 70'
+    page: 86
+    is: >
+      0 if Nb_j_integration_ch == 0 else (sum_over(day, Nb_h_occ_jour if age == 0 else 0) if Nb_j_integration_ch == 1
+      else (Nb_h_occ_somme_ch_1 + sum_over(day, Nb_h_occ_jour if age == 0 else 0) if Nb_j_integration_ch_1 < jours_max
+      else Nb_h_occ_somme_ch_1 + sum_over(day, Nb_h_occ_jour if age == 0 else 0) - sum_over(day, Nb_h_occ_jour if age == age_parti else 0)))
+    meaning: occupied hours in the days of the cold sum
+  MG_dh_ch:
+    unit: K*h
+    eq: '68, 69, 70'
+    page: 86
+    is: >
+      0 if Nb_j_integration_ch == 0 else (sum_over(day, DH_ch_jour if age == 0 else 0) if Nb_j_integration_ch == 1
+      else (MG_dh_ch_1 + sum_over(day, DH_ch_jour if age == 0 else 0) if Nb_j_integration_ch_1 < jours_max
+      else MG_dh_ch_1 + sum_over(day, DH_ch_jour if age == 0 else 0) - sum_over(day, DH_ch_jour if age == age_parti else 0)))
+    meaning: degree-hours too cold. A sum, although its name stands for a mean
+
+  jours_73: { unit: '1', eq: '73', page: 87, is: '1', meaning: 'days whose need Eq. 73 adds up. Printed from 9 h of day j − 1 to 9 h of day j. The name is ours' }
+  apres_redemarrage: { unit: '1', basis: 'The condition above Eq. 73, p. 87. The name is ours', is: 1 if Nb_redemarrage_1 > 0 and pro_j1 == 1 and pro_j8 == 0 else 0, meaning: 1 if Eq. 73 applies }
+  compte_bch: { unit: '1', basis: 'Page 86, §4.6.3.1.2. The name is ours', is: 1 if j >= 57 and j <= 182 and pro_j1 == 1 else 0, meaning: 1 if the mean heating need is calculated today }
+  Nb_h_total_somme_ch:
+    unit: '1'
+    eq: '71 to 75'
+    page: 87
+    is: '0 if compte_bch == 0 else (h_semaines_4 if j == 57 else (h_semaine if apres_redemarrage == 1 else min(h_semaines_4, Nb_h_total_somme_ch_1 + h_jour)))'
+    meaning: 'hours behind the mean heating need, a number of steps. Table 8 gives it in hours. Dividing by it as a number leaves Wh/m², the unit of the threshold'
+  MG_bch:
+    unit: Wh/m**2
+    eq: '71 to 75'
+    page: 87
+    is: >
+      0 if compte_bch == 0 else (sum_over(day, B_ch_jour if age < jours_max else 0) / A_gr / Nb_h_total_somme_ch if j == 57
+      else (sum_over(day, B_ch_jour if age < jours_73 else 0) / A_gr / Nb_h_total_somme_ch if apres_redemarrage == 1
+      else ((Nb_h_total_somme_ch_1 * MG_bch_1 + sum_over(day, B_ch_jour if age == 0 else 0) / A_gr) / Nb_h_total_somme_ch if Nb_h_total_somme_ch_1 < h_semaines_4
+      else MG_bch_1 + (sum_over(day, B_ch_jour if age == 0 else 0) - sum_over(day, B_ch_jour if age == age_parti else 0)) / A_gr / Nb_h_total_somme_ch)))
+    meaning: 'mean heating need of one hour, per m² of floor. 2 Wh/m² is thus 48 Wh/m² per day'
+
+  premiers_jours: { unit: '1', eq: '82', page: 91, is: '1', meaning: 'days in the first warm sum, on day 8. Printed from 9 h of day j − 1 to 9 h of day j. The name is ours' }
+  fin_extension: { unit: '1', basis: 'Page 91: the sum grows for the three weeks after day 8. The name is ours', is: 8 + 21, meaning: last day on which the warm sum grows }
+  Nb_j_integration_fr: { unit: '1', basis: 'Table 8, p. 84, names it and prints no formula. This one counts the days that Eqs. 82 to 84 add up', is: '0 if j < 8 or j > 182 else premiers_jours + min(j, fin_extension) - 8', meaning: number of days in the warm sum }
+  Nb_h_occ_somme_fr:
+    unit: h
+    eq: '82, 83, 84'
+    page: '91, 92'
+    is: >
+      0 if Nb_j_integration_fr == 0 else (sum_over(day, Nb_h_occ_jour if age < premiers_jours else 0) if j == 8
+      else (Nb_h_occ_somme_fr_1 + sum_over(day, Nb_h_occ_jour if age == 0 else 0) if j <= fin_extension
+      else Nb_h_occ_somme_fr_1 + sum_over(day, Nb_h_occ_jour if age == 0 else 0) - sum_over(day, Nb_h_occ_jour if age == age_parti else 0)))
+    meaning: occupied hours in the days of the warm sum
+  MG_dh_fr:
+    unit: K*h
+    eq: '82, 83, 84'
+    page: '91, 92'
+    is: >
+      0 if Nb_j_integration_fr == 0 else (sum_over(day, DH_fr_jour if age < premiers_jours else 0) if j == 8
+      else (MG_dh_fr_1 + sum_over(day, DH_fr_jour if age == 0 else 0) if j <= fin_extension
+      else MG_dh_fr_1 + sum_over(day, DH_fr_jour if age == 0 else 0) - sum_over(day, DH_fr_jour if age == age_parti else 0)))
+    meaning: degree-hours too warm. A sum too
+
+  Nb_h_total_somme_fr: { unit: '1', eq: '85, 86', page: 92, is: h_semaines_4 if j >= 246 else 0, meaning: hours behind the mean cooling need }
+  MG_bfr:
+    unit: Wh/m**2
+    eq: '85, 86'
+    page: 92
+    is: >
+      0 if j < 246 else (sum_over(day, B_fr_jour if age < jours_max else 0) / A_gr / Nb_h_total_somme_fr if j == 246
+      else MG_bfr_1 + (sum_over(day, B_fr_jour if age == 0 else 0) - sum_over(day, B_fr_jour if age == age_parti else 0)) / A_gr / Nb_h_total_somme_fr)
+    meaning: mean cooling need of one hour, per m² of floor
+
+outputs: [jours_ch, Nb_j_integration_ch, Nb_h_occ_somme_ch, MG_dh_ch, Nb_h_total_somme_ch, MG_bch, Nb_j_integration_fr, Nb_h_occ_somme_fr, MG_dh_fr, Nb_h_total_somme_fr, MG_bfr]
+
+readings:
+  day-that-leaves:
+    kind: error
+    question: Which day leaves a full sum when a new one comes in?
+    where: Eqs. 70, 72, 75, 84 and 86, pp. 86, 87 and 92, against Eqs. 71 and 85
+    options:
+      as-printed:
+        says: The day from 9 h of day j − 28 to 9 h of day j − 27.
+      the-oldest:
+        says: The day before that one, from 9 h of day j − 29 to 9 h of day j − 28.
+        sets:
+          age_parti: jours_max
+    chosen: the-oldest
+    because: >
+      Yesterday's sum ran from 9 h of day j − 29 to 9 h of day j − 1 (Eq. 71, written for j − 1). Today's must run from j − 28 to j, so what leaves is the day from j − 29 to j − 28. The printed one
+      is still inside the four weeks. As printed, the first day of the sum would stay in it for good. The page calls this step a shift of the sum and Table 8 (p. 81) speaks of the 28 days before day j.
+      In whole numbers of days, without rounding, the result is the same as adding up the 28 most recent days.
+    in_2012: Eqs. 61, 63, 65, 72, 74 and 76, pp. 84 to 90, take away day j − 28 where the sum of the day before starts with day j − 29. It is the same slip.
+    status: Shown from the equations. No official answer known.
+  first-week-after-a-restart:
+    kind: error
+    question: How many days enter the first mean after a restart?
+    where: Eq. 73, p. 87
+    options:
+      as-printed:
+        says: One day, from 9 h of day j − 1, divided by the 168 hours of a week.
+      seven-days:
+        says: Seven days, from 9 h of day j − 7, divided by 168.
+        sets:
+          jours_73: '7'
+    chosen: seven-days
+    because: >
+      A need of one day over 168 hours is a seventh of the mean. Table 8 (p. 83) defines the divisor as the hours over which the needs are added. Eq. 74 multiplies the mean by it to get the sum
+      back, and would carry the six missing days along. As printed, heating would stop again a week after the restart unless that day needed more than 336 Wh/m².
+    in_2012: The method has no restart (Eq. 67, p. 86).
+    status: Shown from the equations. No official answer known.
+  start-of-the-warm-sum:
+    kind: contradiction
+    question: Does the sum of degree-hours too warm start with one day or with a week?
+    where: Eq. 82, p. 91, against the sentence above Eq. 83, p. 91, and p. 90
+    options:
+      one-day-and-three-weeks:
+        says: >
+          One day on day 8, as Eq. 82 prints, and one more on each of the next 21 days. That makes 22 days, not four weeks. From day 30 on Eq. 84 takes away days that were never added.
+      one-week:
+        says: The seven days since 9 h on day 1. Three more weeks make 28 days on day 29.
+        sets:
+          premiers_jours: '7'
+      one-day-until-four-weeks:
+        says: One day on day 8, and one more each day until there are 28, on day 35.
+        sets:
+          fin_extension: 8 + 27
+    chosen: one-week
+    because: >
+      Page 90 gives the sum a length of one to four weeks, and p. 91 says that it reaches four weeks in the three weeks after day 8. Only a week at the start does both. Against it, Eq. 82 prints one day in
+      both of its sums. The cold sum does start with one day, as p. 86 says in words, and Eqs. 82 to 84 have the form of Eqs. 68 to 70. The other two options agree from day 35 on. As printed, the days 1 to 6 are taken away without having been added,
+      so the sum stays short by them until day 182, and can fall below 0. Nb_j_integration_fr then counts days that it no longer holds.
+    in_2012: Eq. 70, p. 89, starts with the week before day 8 and the occupied hours of an ordinary week.
+    status: No official answer known. The previous official text supports the choice.
+  start-of-the-restart-sum:
+    kind: contradiction
+    question: After heating stops in spring, from which day are the degree-hours too cold added up?
+    where: §4.6.3.1.1, p. 86, against Eq. 78, p. 88
+    options:
+      two-days-after:
+        says: From day s + 2, if s is the first day without heating. The first sum covers the day from 9 h of s + 1.
+      one-day-after:
+        says: From day s + 1, when Eq. 78 makes its first test. The first sum covers the day from 9 h of s, the first without heating.
+        sets:
+          eff_test: 'sum_over(day, Aut_ch_eff if age == 0 else 0)'
+    chosen: two-days-after
+    because: >
+      Page 86 says it twice, with Aut_ch_eff(j − 2) = 0 and as the second day after the stop. Eq. 78 already tests when Aut_ch_eff(j − 1) = 0, a day earlier, after one day without heating, but there is
+      no sum to test then. It counts as 0, so heating cannot restart on that day. Against it, p. 86 also says that the sum is calculated when the need to restart is
+      examined, which is from s + 1 on. The choice leaves the degree-hours of the first day without heating out for good.
+      The page does not say what happens if other groups make the heating run again and it then stops once more (Th-C). Here the sum then starts afresh.
+    in_2012: The method has no restart.
+    status: No official answer known.
+  cold-sum-in-the-comfort-period:
+    kind: gap
+    question: In Th-D, does the sum of degree-hours too cold go on through the days of the adaptive comfort period?
+    where: §4.6.3.1.1, p. 86, with Eqs. 77 and 80, pp. 88–89
+    options:
+      goes-on:
+        says: Yes. It runs on every day on which the heating is off and could start again, whatever the reason.
+      starts-afresh:
+        says: No. It stops in the period and starts with one day after it. This component does not know the period, so the option is not calculated.
+    chosen: goes-on
+    because: >
+      The two situations on p. 86 are heating that is off in spring and the time from day 253 until heating starts. Neither mentions the period. With this choice heating can come back on the first day after the period, because of cold
+      hours during it. The words on p. 86 describe one start in autumn, and do not foresee heating that the period stops again.
+    in_2012: The method has no such period.
+    status: No official answer known.
+  before-the-first-week:
+    kind: wording
+    question: Is the mean heating need calculated in the first six days after a restart?
+    where: The sentence above Eq. 73, p. 87, and p. 86, §4.6.3.1.2
+    options:
+      not-before-a-week:
+        says: No. It starts a week after the restart. Until then it is 0 here and must not be tested.
+        sets:
+          compte_bch: 1 if j >= 57 and j <= 182 and pro_j1 == 1 and (Nb_redemarrage_1 == 0 or jours_ch == 7) else 0
+      by-the-condition:
+        says: Yes, whenever Aut_ch_pro(j − 1) = 1 and Aut_ch_pro(j − 8) = 0. After a stop of a week or more that is true on each of these days. After a shorter stop it is not, and there is no mean of yesterday to go on with, so such a day is refused.
+    chosen: not-before-a-week
+    because: >
+      Pages 86 and 87 say in words that the calculation starts after a week. The condition is true on that day, but also earlier. The season does not depend on the choice: Eq. 78 lets
+      heating stop only after seven days with heating, and Eq. 73 starts afresh on the seventh.
+    in_2012: The method has no restart.
+    status: The text itself.
+  sum-or-mean:
+    kind: contradiction
+    question: Are MG_dh_ch and MG_dh_fr sums or means?
+    where: Table 8, p. 83, against Eqs. 68 to 70 and 82 to 84, and pp. 85 and 90
+    options:
+      sums:
+        says: Sums, as the equations print. The threshold of 40 °C.h is one for a sum.
+      means:
+        says: Means, as the table and the letters MG say. No equation divides, so this option is not calculated.
+    chosen: sums
+    because: The equations add and never divide, p. 85 and p. 90 say sum, and the unit is °C.h. The table also speaks of gaps Δθop_diff, a name that the sheet has nowhere else. They are the gaps of Eqs. 68 and 82.
+    in_2012: The same table (p. 82) and the same sums (pp. 84 and 89).
+    status: The equations.
+  clock-change:
+    kind: gap
+    question: What happens to the 672 hours when the clock changes?
+    where: Eqs. 71 to 75, 85 and 86, pp. 87 and 92, with p. 31
+    options:
+      twenty-eight-days:
+        says: The sums run from 9 h to 9 h over 28 days. In spring that is 671 hours and in autumn 673. The divisor stays 672.
+      last-672-hours:
+        says: The sums run over the last 672 hours, whatever the clock says. The totals of whole days cannot give that, so it is not calculated here.
+    chosen: twenty-eight-days
+    because: >
+      The limits of the sums are in legal time and in days, and the divisor is printed as a number. Table 8 (p. 81) says both, 28 days and 672 steps. The options differ by one hour, out of 672 or, after a restart,
+      out of 168 or more, for four weeks after each change.
+    in_2012: Its days start at the first step of the day of the weather file (pp. 84 to 91), so the question does not arise.
+    status: No official answer known.
+
+domain:
+  - { require: j >= 1 and j <= 365 and j == floor(j), because: days are counted from 1 to 365 }
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: 'count(day) == min(29, j - 1)', because: 'all days since 9 h on day 1 must be there, up to 29' }
+  - { require: age >= 0 and age < count(day) and age == floor(age), per: day, because: the days follow each other without a gap }
+  - { require: 'sum_over(day, 2 ** (-age)) == 2 - 2 ** (1 - count(day))', because: 'each age must be there once. The sum 1 + 1/2 + 1/4 + ... has this value only if all are different' }
+  - { require: Aut_ch_pro == 0 or Aut_ch_pro == 1, per: day, because: it is an indicator }
+  - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, per: day, because: it is an indicator }
+  - { require: Nb_h_occ_jour >= 0 and DH_ch_jour >= 0 and DH_fr_jour >= 0 and B_ch_jour >= 0 and B_fr_jour >= 0, per: day, because: they are sums of numbers that are not negative }
+  - { require: Nb_redemarrage_1 >= 0 and Nb_redemarrage_1 == floor(Nb_redemarrage_1), because: it counts restarts }
+  - { require: Nb_j_integration_ch_1 >= 0 and Nb_j_integration_ch_1 <= jours_max and Nb_j_integration_ch_1 == floor(Nb_j_integration_ch_1), because: a sum holds at most 28 days }
+  - { require: compte_bch == 0 or j == 57 or apres_redemarrage == 1 or Nb_h_total_somme_ch_1 >= h_semaine, because: 'a mean can only go on if there was one yesterday. The shortest is that of a week' }
+
+properties:
+  - name: the cold sum is that of its most recent days
+    zero: 'MG_dh_ch - sum_over(day, DH_ch_jour if age < Nb_j_integration_ch else 0)'
+  - name: with the occupied hours of the same days
+    zero: 'Nb_h_occ_somme_ch - sum_over(day, Nb_h_occ_jour if age < Nb_j_integration_ch else 0)'
+  - name: the warm sum is that of its most recent days
+    zero: 'MG_dh_fr - sum_over(day, DH_fr_jour if age < Nb_j_integration_fr else 0)'
+  - name: with the occupied hours of those days
+    zero: 'Nb_h_occ_somme_fr - sum_over(day, Nb_h_occ_jour if age < Nb_j_integration_fr else 0)'
+  - name: the mean heating need times its hours and the floor is the need of its most recent days
+    zero: '(MG_bch * Nb_h_total_somme_ch * A_gr - sum_over(day, B_ch_jour if 24 * age < Nb_h_total_somme_ch else 0))'
+  - name: the mean cooling need times its hours and the floor is the need of the last 28 days
+    zero: '(MG_bfr * Nb_h_total_somme_fr * A_gr - sum_over(day, B_fr_jour if 24 * age < Nb_h_total_somme_fr else 0))'
+  - name: from day 57 to day 182 the cold sum never runs beside the mean heating need
+    true: Nb_j_integration_ch == 0 or Nb_h_total_somme_ch == 0
+  - name: in the ten weeks without heating neither runs
+    when: j >= 183 and j <= 252
+    true: Nb_j_integration_ch == 0 and Nb_h_total_somme_ch == 0
+  - name: in the first eight weeks neither runs
+    when: j <= 56
+    true: Nb_j_integration_ch == 0 and Nb_h_total_somme_ch == 0
+  - name: from day 253 on the cold sum runs until heating starts
+    when: j >= 253
+    true: 'Nb_h_total_somme_ch == 0 and (Nb_j_integration_ch > 0) == (sum_over(day, Aut_ch_pro if age == 0 else 0) == 0)'
+  - name: two days after the end of the heating the cold sum has begun
+    when: j >= 59 and j <= 182
+    true: '(Nb_j_integration_ch > 0) == (sum_over(day, Aut_ch_pro if age == 0 else 0) == 0 and sum_over(day, Aut_ch_eff if age == 1 else 0) == 0)'
+  - name: while heating runs in spring, its mean need is known, except in the first week after a restart
+    when: j >= 57 and j <= 182
+    true: '(Nb_h_total_somme_ch > 0) == (sum_over(day, Aut_ch_pro if age == 0 else 0) == 1 and (Nb_redemarrage_1 == 0 or sum_over(day, Aut_ch_pro if age < 7 else 0) == 7))'
+  - name: after four weeks a sum is as long as it gets
+    when: j >= 29 and j <= 182
+    true: Nb_j_integration_fr == 28
+  - name: the warm sum starts with a week and grows by a day each day
+    when: j >= 8 and j <= 29
+    true: Nb_j_integration_fr == j - 1
+  - name: it is not needed on other days
+    when: j < 8 or j > 182
+    true: Nb_j_integration_fr == 0
+  - name: the days of the last week are counted with the season of the group and not with that of its equipment
+    zero: jours_ch - sum_over(day, Aut_ch_pro if age < 7 else 0)
+  - name: twice the floor with twice the needs has the same means
+    scale: { by: '2', of: [A_gr, B_ch_jour, B_fr_jour], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding of short sums. A program that shifts a sum day after day adds a little rounding each time. One that adds up the most recent days afresh does not, and gives the same result.

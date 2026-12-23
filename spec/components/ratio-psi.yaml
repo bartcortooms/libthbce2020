@@ -1,0 +1,116 @@
+id: ratio-psi
+title: Heat lost through the thermal bridges per square metre of floor
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3.6, Eq. 440
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Where a floor meets an outside wall, or a wall a window, heat finds a shorter way out. Ratio_psi adds up these thermal bridges for the whole building and divides them by the floor area. It does not enter Bbio, which counts the
+  bridges hour by hour.
+how_to_use: >
+  Run it once per building, with the linear bridges of all its groups. The Th-Bat rules, which Annexe IV of the same arrêté approves (edition of 29 April 2026), want the result shown with two significant figures (§1.4.1, p. 19).
+  We leave it unrounded. The sheet prints no limit beside it.
+
+indexes:
+  bridge: { meaning: 'one linear thermal bridge of the building where walls or floors meet, of which at least one touches the outdoors, the ground or an unheated space (Th-Bat rules, §1.3.4 and §1.4.1, pp. 16 and 19). See the reading which-bridges' }
+
+inputs:
+  Psi_l: { unit: W/(m*K), per: bridge, meaning: 'linear thermal transmittance (Table 331, p. 1356), the input Psi_l of thermal-bridges' }
+  l_l: { unit: m, per: bridge, meaning: 'length, the input l_l of thermal-bridges' }
+  b_l: { unit: '1', per: bridge, meaning: 'fixed reduction of the loss by the unheated space beside the bridge. It is 1 if at least one of the walls touches the outdoors, the ground, a crawl space or an unheated cellar, and follows §1.5 of the Th-Bat rules (p. 21) otherwise. It is not b_therm_l. See the reading which-reduction' }
+  SREF: { unit: m**2, from: bbio-of-a-zone-or-building, meaning: 'reference area of the building (Eq. 2378). The Th-Bat rules also write SRT in a sentence on p. 19, but their formula and p. 1362 have the reference area' }
+
+equations:
+  H_psi: { unit: W/K, basis: 'Eq. 440, p. 1362, prints Σ over the groups of ψl · b · l_PT^gr, where l_PT^gr is the total length of the group. No ψl or b belongs to a whole group, so that sum cannot be calculated. This is the sum of Formula 1 of the Th-Bat rules, p. 19', is: 'sum_over(bridge, Psi_l * b_l * l_l)', meaning: 'the part above the line, heat lost through all bridges per kelvin. The name is ours. See the reading sum-over-the-bridges' }
+  Ratio_psi: { unit: W/(m**2*K), eq: '440', page: 1362, is: H_psi / SREF, meaning: 'the same per m² of floor. The number 440 is out of order here, and p. 369 has another equation with it' }
+
+outputs: [H_psi, Ratio_psi]
+
+readings:
+  sum-over-the-bridges:
+    kind: wording
+    question: Over what does the sum run?
+    where: Eq. 440, p. 1362, which adds up the groups and leaves the bridge l of ψl free
+    options:
+      every-bridge:
+        says: Over every bridge of every group, each with its own length.
+      total-length:
+        says: Over the groups. Each has one ψ, one b and its total length, which works only if all bridges of a group are alike. Not calculated here.
+    chosen: every-bridge
+    because: The Th-Bat rules, to which the text above the equation refers, print ψ × b × l of the bridge concerned under one sum (§1.4.1, Formula 1, p. 19).
+    in_2012: Eq. 86, p. 108, leaves the same l free.
+    status: Settled by the Th-Bat rules.
+  which-bridges:
+    kind: wording
+    question: Do bridges with a very small ψ count?
+    where: Section 13.1.3.6, p. 1362, and the Th-Bat rules, §1.3.4, p. 16
+    options:
+      all-junctions:
+        says: Yes, every junction between walls or floors.
+      without-the-smallest:
+        says: No. Those below 0.03 W/(m·K) may be neglected. To calculate it, leave them out.
+    chosen: all-junctions
+    because: >
+      Page 1362 speaks of all thermal bridges of the junctions. The Th-Bat rules allow the small ones to be neglected and do not require it. With them the ratio is never lower. Bridges inside a wall, such as studs and
+      fixings, do not count in either option: they belong to the U of that wall (p. 20). Nor do bridges at a point, which have no length.
+    in_2012: Page 108 also speaks of all thermal bridges.
+    status: Both are allowed by the Th-Bat rules.
+  which-reduction:
+    kind: wording
+    question: Is b the reduction factor that the calculation finds for each hour?
+    where: Eq. 440, p. 1362, against Eqs. 111 and 126, pp. 124 and 127, and Eq. 304, p. 301
+    options:
+      fixed:
+        says: No. It is the fixed factor of the Th-Bat rules.
+      hourly:
+        says: Yes. The ratio would then change from hour to hour, and the text names no hour. Not calculated here.
+    chosen: fixed
+    because: >
+      The Th-Bat rules define b below their Formula 1 (§1.4.1, p. 19). A bridge with a wall that touches the outdoors, a crawl space or an unheated cellar has 1. For other unheated spaces p. 19 refers to a part 0, which does not exist. For the same sentence p. 20 has part 1.5, which gives the factor (p. 21).
+      So b is 1 above a cellar, even where the hourly calculation counts a reduction.
+    in_2012: Eq. 86, p. 108, has no b.
+    status: Settled by the Th-Bat rules.
+  vertical-bridges-only:
+    kind: contradiction
+    question: Do all bridges count, or only vertical ones?
+    where: Table 331, p. 1356, which calls ψl that of the vertical bridge l, against §13.1.3.6, p. 1362
+    options:
+      all:
+        says: All.
+      vertical:
+        says: Only vertical ones. To calculate it, leave out the others.
+    chosen: all
+    because: Page 1362 speaks of all thermal bridges. The Th-Bat rules (§1.4.1, p. 19) make no difference between vertical and horizontal ones.
+    in_2012: Page 108 also says all.
+    status: Settled by p. 1362.
+
+domain:
+  - { require: SREF > 0, because: the loss is divided by it }
+  - { require: l_l >= 0, per: bridge, because: a length is not negative }
+  - { require: Psi_l >= 0, per: bridge, because: 'Table 50 (p. 299) gives 0 as its minimum. A corner measured on the outside can have a negative value, which the text does not discuss' }
+  - { require: b_l >= 0 and b_l <= 1, per: bridge, because: 'Formula 4 of the Th-Bat rules (p. 21) divides one loss of the unheated space by that loss and another' }
+
+properties:
+  - name: the bridges lose no more than they would to the outdoors
+    true: 'Ratio_psi * SREF <= sum_over(bridge, Psi_l * l_l) * (1 + 1 / 10 ** 12)'
+  - name: the loss is that of the whole floor area
+    zero: Ratio_psi * SREF - H_psi
+  - name: with all bridges twice as long the ratio is twice as high
+    scale: { by: '2', of: [l_l], grows: [H_psi, Ratio_psi] }
+  - name: with half the reduction factor half as much is lost
+    scale: { by: '0.5', of: [b_l], grows: [H_psi, Ratio_psi] }
+  - name: twice the building with twice the bridges has the same ratio
+    scale: { by: '2', of: [l_l, SREF], grows: [H_psi] }
+  - name: twice the transmittance, twice the loss
+    scale: { by: '2', of: [Psi_l], grows: [H_psi, Ratio_psi] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of a sum and one division.

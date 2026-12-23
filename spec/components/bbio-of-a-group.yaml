@@ -1,0 +1,80 @@
+id: bbio-of-a-group
+title: Bbio of a group of rooms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3, Eqs. 2382 to 2386
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Bbio is one number for the needs of a whole year, in points. This component adds up the twelve months of one group of rooms and
+  weighs them. Light counts for 5, heat and cold for 2.
+how_to_use: >
+  Run it once per group, with the twelve results of monthly-needs-of-a-group. The three yearly needs go to bbio-of-a-zone-or-building.
+  Do not add up the Bbio of groups.
+
+indexes:
+  month: { meaning: 'one of the twelve months, in any order' }
+
+constants:
+  alpha_1: { unit: m**2/kWh, value: '2', table: '331', page: 1358, meaning: 'points for 1 kWh/m² of heat. Printed α1, without a unit' }
+  alpha_2: { unit: m**2/kWh, value: '2', table: '331', page: 1358, meaning: points for 1 kWh/m² of cold }
+  beta: { unit: m**2/kWh, value: '5', table: '331', page: 1358, meaning: points for 1 kWh/m² of artificial light }
+
+inputs:
+  B_Ch_mois: { unit: kWh/m**2, per: month, from: monthly-needs-of-a-group, meaning: heating need of the month (Eq. 2379) }
+  B_Fr_mois: { unit: kWh/m**2, per: month, from: monthly-needs-of-a-group, meaning: 'cooling need of the month, as a positive number (Eq. 2380)' }
+  B_Ecl_mois: { unit: kWh/m**2, per: month, from: monthly-needs-of-a-group, meaning: electricity for artificial light in the month (Eq. 2381) }
+
+equations:
+  B_Ch_annuel: { unit: kWh/m**2, eq: '2382', page: 1359, is: 'sum_over(month, B_Ch_mois)', meaning: heating need of the year }
+  B_Fr_annuel: { unit: kWh/m**2, eq: '2383', page: 1359, is: 'sum_over(month, B_Fr_mois)', meaning: cooling need of the year }
+  B_Ecl_annuel: { unit: kWh/m**2, eq: '2384', page: 1359, is: 'sum_over(month, B_Ecl_mois)', meaning: electricity for artificial light in the year }
+  Bbio_pts_mois: { unit: '1', per: month, eq: '2385', page: 1359, is: alpha_1 * B_Ch_annuel + alpha_2 * B_Fr_annuel + beta * B_Ecl_annuel, meaning: 'points of the month. See the reading yearly-needs-in-the-monthly-points' }
+  Bbio_pts_annuel: { unit: '1', eq: '2386', page: 1360, is: 'sum_over(month, Bbio_pts_mois)', meaning: Bbio of the group in points }
+
+outputs: [B_Ch_annuel, B_Fr_annuel, B_Ecl_annuel, Bbio_pts_mois, Bbio_pts_annuel]
+
+readings:
+  yearly-needs-in-the-monthly-points:
+    kind: error
+    question: Are the points of a month found from the needs of that month or of the whole year?
+    where: Eqs. 2385 and 2386, pp. 1359–1360
+    options:
+      as-printed:
+        says: From the needs of the year. All months then have the same points, and their sum counts the year twelve times.
+      of-the-month:
+        says: From the needs of that month.
+        sets:
+          Bbio_pts_mois: alpha_1 * B_Ch_mois + alpha_2 * B_Fr_mois + beta * B_Ecl_mois
+      of-the-year-once:
+        says: The left side should be the points of the year, and Eq. 2386 is one sum too many. The year is then the same as with of-the-month, but no equation gives the points of a month. Not calculated here.
+    chosen: of-the-month
+    because: >
+      Eq. 2385 names the points of month m, and its right side has nothing that depends on m. Eq. 2386 adds twelve of them. As printed, Bbio would be twelve times the
+      weighted needs of the year. Annexe II, §5.2.1 (Eq. 127, page numbered 94), gives the weighted needs, once. Table 331 (p. 1357) lists points per month.
+    in_2012: Eqs. 93 and 94, p. 109, weigh the needs of the month and then add the twelve months. Eqs. 210 and 211, p. 166, do the same for a zone.
+    status: Shown from the equations and from Annexe II. The previous official text prints the monthly needs.
+
+domain:
+  - { require: count(month) == 12, because: 'Eqs. 2382 to 2386 add twelve months' }
+  - { require: B_Ch_mois >= 0 and B_Fr_mois >= 0 and B_Ecl_mois >= 0, per: month, because: 'monthly-needs-of-a-group gives sizes, also for cooling' }
+
+properties:
+  - name: the points of the year are the weighted needs of the year, once
+    zero: Bbio_pts_annuel - 2 * (B_Ch_annuel + B_Fr_annuel + 2.5 * B_Ecl_annuel) * alpha_1 / 2
+  - name: no month has more points than the year
+    true: 'max_over(month, Bbio_pts_mois) <= Bbio_pts_annuel * (1 + 1 / 10 ** 12)'
+  - name: twice the needs, twice the Bbio
+    scale: { by: '2', of: [B_Ch_mois, B_Fr_mois, B_Ecl_mois], grows: [B_Ch_annuel, B_Fr_annuel, B_Ecl_annuel, Bbio_pts_mois, Bbio_pts_annuel] }
+  - name: more heat never lowers any result
+    rises: { by: '1', of: [B_Ch_mois] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums of twelve terms.

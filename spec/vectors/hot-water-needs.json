@@ -2387,7 +2387,70 @@
    "expect": "refused"
   },
   {
-   "id": "random-32",
+   "id": "correction-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     0
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -2465,7 +2528,7 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -2528,7 +2591,7 @@
    }
   },
   {
-   "id": "random-34",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -2606,7 +2669,7 @@
    }
   },
   {
-   "id": "random-35",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -2669,7 +2732,7 @@
    }
   },
   {
-   "id": "random-36",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -2732,7 +2795,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -2795,7 +2858,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -2858,7 +2921,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -2936,7 +2999,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -3014,7 +3077,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -3092,7 +3155,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -3170,7 +3233,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -3248,7 +3311,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -3311,7 +3374,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -3404,7 +3467,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
@@ -3467,7 +3530,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
@@ -3545,7 +3608,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",

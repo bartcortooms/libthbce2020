@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Sixteen trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Thirty-seven trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -69,14 +69,64 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | running-mean-outdoor-temperature and adaptive-comfort-period | 5 | 4 | The deleted reading on the altitude correction of the averaged temperature. The meaning of an input still said "at the site", and the reviewer took the question as answered |
 | legal-time | 5 | 5 | – |
 | zone-air-balance | 5 | 4 | The deleted reading on the altitude of the roof leak. The reviewer's list had it. Another reading mentions the same table in passing, and the reviewer took the question as answered |
+| shutter-closing | 5 | 5 | – |
+| summer-comfort-limit and summer-degree-hours | 5 | 5 | – |
+| window-opening | 5 | 5 | – |
+| shutter-automation and yesterdays-highest-temperature | 5 | 4 | The deleted reading on the day to which the temperature at midnight belongs. The reviewer's list had it, and the reviewer took the order of the printed lines as the answer |
+| zone-schedules and occupancy-for-shutters | 5 | 5 | – |
+| occupants-and-internal-gains | 5 | 5 | – |
+| zone-wind-leaks | 5 | 5 | – |
+| bbio-ventilation | 5 | 5 | – |
+| window-airflow | 5 | 5 | – |
+| monthly-needs-of-a-group, bbio-of-a-group and bbio-of-a-zone-or-building | 5 | 5 | – |
+| bbio-ventilation-flows | 5 | 5 | – |
+| imaginary-hall and air-entering-a-group | 5 | 5 | – |
+| glazed-buffer-space-control | 5 | 5 | – |
+| buffer-space-heated-side, unglazed-buffer-space and glazed-buffer-space | 5 | 5 | – |
+| water-balance-of-a-group | 5 | 4 | the question which volume of the group counts |
+| season-of-the-day and season-dates | 5 | 5 | – |
+| weekly-occupied-hours, season-day-totals and season-running-sums | 5 | 5 | – |
+| heating-and-cooling-need | 5 | 5 | – |
+| envelope-of-a-zone, winter-and-occupation-means, losses-of-a-zone and ratio-psi | 5 | 4 | The deleted reading on whose months count, those of the calendar or of the scenarios. The reviewer quoted the symbol that shows the problem, as evidence on another question |
+| unheated-space-factor and unheated-space-factor-default | 5 | 5 | – (one of them was one changed cell among 384) |
+| comfort-gaps | 5 | 4 | The deleted reading on which temperature counts. The reviewer listed the item, judged that two pages settle it, and did not mention a third page that can be read otherwise |
 
-Of the thirty-one readings deleted in these trials, twenty-five were noticed. Four of the six others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the seventy-three readings deleted in these trials, sixty-three were noticed. Six of the ten others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
 **A mistake of ours.** `mutate.py` counted a case that must be refused as proof that an error was caught, and planted some errors twice. Both are corrected, and the numbers here are from the corrected tool.
 
 **A fault that every check agreed on.** The tool that writes test cases turned the code of a département, `'44'`, into the number 44. The component then refused it, so 116 ordinary cases said "must be refused". The check of the cases made the same conversion and agreed. The library refused the number too, so its tests passed. The blind implementer found it, on one of three examples: "either the refusal comes from a rule the spec does not state, or the expectation is wrong". Codes now stay text, and a case may be refused only if its name says so. No other component was affected. Two checks that share a tool are one check.
+
+**What no test can see.** One planted error in `heating-and-cooling-need` swapped the shares of convection and radiation in Eq. 804. Both are 0.5 in the Bbio, so every result stays the same, and every program and case agrees. The reviewer found it on the page. It would matter to whoever reuses the formula with other shares. Tests check results, a review checks what is written, and neither replaces the other.
+
+**Faults of our own tools.** Three so far that a wrong result could have hidden behind, or a right program could have failed on. A choice written '44' became the number 44. Random values were passed as 691365/252896, which no program reads as a number: a correct one then refused 4,071 of 5,000 cases. And intermediate values stood under `expect`, where a program must answer them. Each was found because a correct program failed, so the reverse, a fault that lets a wrong program pass, needs the planted errors.
+
+**Rounding at a limit, and what it can hide.** Two of 5,000 random cases of `window-opening` failed against a program that was right. The room was at 15.9 °C and the limit at 19.9 − 1 − 2 − 1. The specification calculates exactly, floating point gives 15.899999999999999. `compare.py` first excused every case that agrees when one number moves by a billionth. A program with a planted error, `>` in place of `≥`, then passed: all 146 written cases missed it, and the 17 random cases that showed it were excused. Now a case is excused only if a number that decides has no exact binary form. The good program has 0 wrong of 5,000 and the broken one 50. The written cases need one exactly at each limit, in whole numbers or halves. `mutate.py` now checks that: it swaps every `<` with `≤` and every `>` with `≥`. In the first 30 components about 200 swaps went unnoticed. After 49 new cases there are none left: a case notices the swap, or the sampler says why no case can. None of the comparisons themselves turned out wrong.
+
+## A whole year of one house
+
+Every component had passed on its own. To see whether they fit together, the programs written blind from them were joined into one calculation: 8,760 hours of an invented house of 100 m² in invented weather, from walls and sun to Bbio. 36 programs ran unchanged. For the heat balance of a group the formulas were translated from the component.
+
+**It agrees with the library when both read the text the same way.**
+
+| Calculated by | Bbio in points |
+| --- | --- |
+| The specification, with the readings it chose | 52.957825 |
+| The specification, with the library's choice in two readings | 53.863104 |
+| The library | 53.863103 |
+
+Almost all of the 0.9 point comes from one reading: whether windows follow the room temperature while people sleep (`nights-and-absences` of `window-opening`). We know no official answer. The other, half or whole of a gap that is too warm, moves this house by 0.001 point. The comparison was made after the list of open points was written, and no number was changed to come closer.
+
+**What only the year showed.**
+
+- A sum that adds the newest day and takes off the oldest ended at −7·10⁻¹⁵ instead of 0. The next component refuses negative sums, so the year stopped, in five of six houses. `season-running-sums` now says what to do.
+- The sheet that compares the room with the limits of comfort (4.5) had been left out, and without it no season starts. It is now `comfort-gaps`.
+- No component gave the order of the steps within an hour, or all first values in one place.
+- In summer two right programs drift apart. Air that is 10⁻⁹ K warmer moves the specification's own year by up to 0.04 K, because a window opens or stays shut on the temperature that it makes. Such results can be compared by month and year, and not hour by hour to many digits.
+
+**What it does not show.** It is one house and one year, without a buffer space, air inlets, automatic shutters or a second group. The authors of the components and of the library have read the same text and in part each other's notes, so both can share a mistake. Neither has been compared here with the official engine.
 
 ## Two changes made on the way
 

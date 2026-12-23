@@ -1,0 +1,145 @@
+id: season-dates
+title: Start and end of the seasons
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.6.3.4.1, Eq. 92
+  sheet: 4.6 C_Ein_Détermination des saisons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The report on a project gives the dates on which the heating season and the cooling season of each group start and end. This component finds them from the permissions of each day.
+how_to_use: >
+  Run it once per group and per day, after season-of-the-day, and pass the four dates to the next day under the names that end in _1. The dates of day 365 are the result.
+  Nothing else in sheet 4.6 uses them. A date is the day on which the permission changed, at 9 h. The last day with heating is thus the day before j_fin_ch. 0 means that there was no change, see no-change.
+
+inputs:
+  j: { unit: '1', from: legal-time, meaning: 'day of the simulation, 1 to 365' }
+  Aut_ch_pro: { unit: '1', from: season-of-the-day, meaning: 1 if the group is in its heating season on day j }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: 1 if it is in its cooling season on day j }
+
+state:
+  Aut_ch_pro_1: { unit: '1', meaning: yesterday's Aut_ch_pro, initial: 'Not stated by the text. It has no effect on day 1, see the reading day-one' }
+  Aut_fr_pro_1: { unit: '1', meaning: yesterday's Aut_fr_pro, initial: 'Not stated either, and without effect' }
+  j_debut_ch_1: { unit: '1', meaning: j_debut_ch found so far, initial: '0, our sign for no date. It holds for all four' }
+  j_fin_ch_1: { unit: '1', meaning: j_fin_ch found so far, initial: '0' }
+  j_debut_fr_1: { unit: '1', meaning: j_debut_fr found so far, initial: '0' }
+  j_fin_fr_1: { unit: '1', meaning: j_fin_fr found so far, initial: '0' }
+
+equations:
+  veille_ch: { unit: '1', basis: 'Aut_ch_pro(j − 1) in Eq. 92, p. 94. The name is ours', is: Aut_ch_pro_1, meaning: permission to compare with }
+  veille_fr: { unit: '1', basis: 'Aut_fr_pro(j − 1) in Eq. 92, p. 94. The name is ours', is: Aut_fr_pro_1, meaning: the same for cooling }
+  j_debut_ch: { unit: '1', eq: '92', page: 94, is: j if veille_ch < Aut_ch_pro else j_debut_ch_1, meaning: day on which the heating season started }
+  j_fin_ch: { unit: '1', eq: '92', page: 94, is: j if veille_ch > Aut_ch_pro else j_fin_ch_1, meaning: 'day on which it ended, the first without it' }
+  j_debut_fr: { unit: '1', eq: '92', page: 94, is: j if veille_fr < Aut_fr_pro else j_debut_fr_1, meaning: day on which the cooling season started }
+  j_fin_fr: { unit: '1', eq: '92', page: 94, is: j if veille_fr > Aut_fr_pro else j_fin_fr_1, meaning: 'day on which it ended, the first without it' }
+
+outputs: [j_debut_ch, j_fin_ch, j_debut_fr, j_fin_fr]
+
+readings:
+  more-than-one-start:
+    kind: contradiction
+    question: Which date counts when heating stops or starts twice?
+    where: Eq. 92 and the sentence above it, p. 94, against Eqs. 67 and 78, pp. 85 and 88
+    options:
+      the-last:
+        says: The last one. Each change replaces the date before.
+      the-first:
+        says: The first one.
+        sets:
+          j_debut_ch: j if veille_ch < Aut_ch_pro and j_debut_ch_1 == 0 else j_debut_ch_1
+          j_fin_ch: j if veille_ch > Aut_ch_pro and j_fin_ch_1 == 0 else j_fin_ch_1
+    chosen: the-last
+    because: >
+      The page calls the dates unique for a group. But heating can come back in spring, and then it stops twice and, with the autumn, starts twice. The equations give the date a new value at
+      each change, so the last stays. For the end that is the stop that p. 85 calls final, and for the start the one in autumn. If heating does not start in autumn, the date left is that
+      of the restart in spring. The restart itself is not visible in the four dates. In Th-D the adaptive comfort period can add more
+      stops and starts, and the last one stays there too.
+    in_2012: Eq. 84, p. 93, is the same, and there heating could not come back in spring.
+    status: The equations, followed as printed.
+  day-one:
+    kind: gap
+    question: What does day 1 compare with?
+    where: Eq. 92, p. 94, with p. 85
+    options:
+      nothing:
+        says: Nothing. The heating season is already running when the year starts, so day 1 is no start.
+        sets:
+          veille_ch: Aut_ch_pro if j == 1 else Aut_ch_pro_1
+          veille_fr: Aut_fr_pro if j == 1 else Aut_fr_pro_1
+      a-day-without-heating:
+        says: A permission of 0. The heating season then starts on day 1, until the start in autumn replaces the date.
+        sets:
+          veille_ch: 0 if j == 1 else Aut_ch_pro_1
+          veille_fr: 0 if j == 1 else Aut_fr_pro_1
+    chosen: nothing
+    because: >
+      Page 85 gives heating an initial value of 1 at the first step, so there is no change on day 1. The options differ in a year in which heating never starts again, or if the first start is kept (more-than-one-start).
+    in_2012: Page 83 has the same initial value.
+    status: The text itself for heating. Cooling is 0 on day 1 in any case.
+  no-change:
+    kind: gap
+    question: What is the date of a season that never starts or never ends?
+    where: Eq. 92, p. 94
+    options:
+      zero:
+        says: 0, a number that is no day. Whoever shows the date should say that there is none.
+      ends-of-the-year:
+        says: Day 1 for a start and day 365 for an end. This option is not calculated.
+    chosen: zero
+    because: >
+      Eq. 92 gives a date only on a day of change, and the text says nothing about the other case. It happens without cooling, with cooling that still runs on day 365, and with heating that does not start in autumn. Day 365 would look like a real stop.
+    in_2012: Eq. 84, p. 93, has the same gap.
+    status: Our convention. No official answer known.
+  group-or-building:
+    kind: contradiction
+    question: Are these the dates of a group or of a building?
+    where: The line above Eq. 92, p. 94, and Table 8, p. 82, against Eq. 92
+    options:
+      group:
+        says: Of a group. Run it for each.
+      building:
+        says: Of a building. The text gives no rule that would make one date of those of several groups.
+    chosen: group
+    because: >
+      The four symbols carry the mark of a group, and p. 94 says that the dates are unique for a group. Table 8 and the line above the equation say building.
+    in_2012: Table 8, p. 81, and p. 93 have the same words.
+    status: The equations.
+
+domain:
+  - { require: j >= 1 and j <= 365 and j == floor(j), because: days are counted from 1 to 365 }
+  - { require: Aut_ch_pro == 0 or Aut_ch_pro == 1, because: it is an indicator }
+  - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
+  - { require: Aut_ch_pro_1 == 0 or Aut_ch_pro_1 == 1, because: it is an indicator }
+  - { require: Aut_fr_pro_1 == 0 or Aut_fr_pro_1 == 1, because: it is an indicator }
+  - { require: j_debut_ch_1 >= 0 and j_debut_ch_1 < j and j_debut_ch_1 == floor(j_debut_ch_1), because: a date found so far is an earlier day or 0 }
+  - { require: j_fin_ch_1 >= 0 and j_fin_ch_1 < j and j_fin_ch_1 == floor(j_fin_ch_1), because: the same }
+  - { require: j_debut_fr_1 >= 0 and j_debut_fr_1 < j and j_debut_fr_1 == floor(j_debut_fr_1), because: the same }
+  - { require: j_fin_fr_1 >= 0 and j_fin_fr_1 < j and j_fin_fr_1 == floor(j_fin_fr_1), because: the same }
+
+properties:
+  - name: a day without a change leaves the dates of heating as they are
+    when: j == 1 or Aut_ch_pro == Aut_ch_pro_1
+    true: j_debut_ch == j_debut_ch_1 and j_fin_ch == j_fin_ch_1
+  - name: and those of cooling
+    when: j == 1 or Aut_fr_pro == Aut_fr_pro_1
+    true: j_debut_fr == j_debut_fr_1 and j_fin_fr == j_fin_fr_1
+  - name: when heating starts today is its start, and its end stays
+    when: j > 1 and Aut_ch_pro == 1 and Aut_ch_pro_1 == 0
+    true: j_debut_ch == j and j_fin_ch == j_fin_ch_1
+  - name: when heating stops today is its end, and its start stays
+    when: j > 1 and Aut_ch_pro == 0 and Aut_ch_pro_1 == 1
+    true: j_fin_ch == j and j_debut_ch == j_debut_ch_1
+  - name: when cooling starts today is its start, and its end stays
+    when: j > 1 and Aut_fr_pro == 1 and Aut_fr_pro_1 == 0
+    true: j_debut_fr == j and j_fin_fr == j_fin_fr_1
+  - name: when cooling stops today is its end, and its start stays
+    when: j > 1 and Aut_fr_pro == 0 and Aut_fr_pro_1 == 1
+    true: j_fin_fr == j and j_debut_fr == j_debut_fr_1
+
+accuracy:
+  absolute: '1e-9'
+  basis: The results are whole numbers.

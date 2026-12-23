@@ -65,4 +65,11 @@ NAMED = {
     'refused-sun-through-walls-that-conduct-nothing': {**ORDINARY, 'H_Th_op': '0', 'H_Th_pt': '0'},
     'refused-sun-through-windows-that-conduct-nothing': {**ORDINARY, 'H_TH_b': '0'},
     'refused-air-that-leaves': {**ORDINARY, 'q_entering': ['0.03', '-0.01']},
+    'room-side-without-heat-capacity': {**ORDINARY, **SMALL_MASS, 'C_mq_surf_entered': '0'},
+    'refused-no-floor': {**ORDINARY, 'A_gr': '0'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: C_a + C_v * omega_ma > 0 -> C_a + C_v * omega_ma >= 0': 'The limit, −503/915 kg/kg, is no decimal number.',
 }

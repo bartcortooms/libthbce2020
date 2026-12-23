@@ -761,7 +761,63 @@
    }
   },
   {
-   "id": "random-14",
+   "id": "refused-air-without-contact-to-the-surfaces",
+   "origin": "evaluator",
+   "given": {
+    "dt": 1,
+    "H_gei": 45,
+    "H_ges": 28,
+    "H_gemq": 52,
+    "H_gis": 0,
+    "H_gmqs": 2275,
+    "C_mq": 16500,
+    "A_baies": 20,
+    "theta_ei_eq": 6,
+    "theta_es": 5,
+    "theta_em": 5.5,
+    "phi_i": 350,
+    "phi_l": 15,
+    "phi_la": 120,
+    "phi_mq": 600,
+    "phi_sys_conv": 900,
+    "phi_sys_rad_s": 150,
+    "phi_sys_rad_mq": 200,
+    "phi_mq_seq": 0,
+    "phi_mq_ann": 0,
+    "theta_mq_previous": 19
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-mass-without-contact-to-the-surfaces",
+   "origin": "evaluator",
+   "given": {
+    "dt": 1,
+    "H_gei": 45,
+    "H_ges": 28,
+    "H_gemq": 52,
+    "H_gis": 1551,
+    "H_gmqs": 0,
+    "C_mq": 16500,
+    "A_baies": 20,
+    "theta_ei_eq": 6,
+    "theta_es": 5,
+    "theta_em": 5.5,
+    "phi_i": 350,
+    "phi_l": 15,
+    "phi_la": 120,
+    "phi_mq": 600,
+    "phi_sys_conv": 900,
+    "phi_sys_rad_s": 150,
+    "phi_sys_rad_mq": 200,
+    "phi_mq_seq": 0,
+    "phi_mq_ann": 0,
+    "theta_mq_previous": 19
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -812,7 +868,7 @@
    }
   },
   {
-   "id": "random-15",
+   "id": "random-17",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -863,7 +919,7 @@
    }
   },
   {
-   "id": "random-16",
+   "id": "random-18",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -914,7 +970,7 @@
    }
   },
   {
-   "id": "random-17",
+   "id": "random-19",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -965,7 +1021,7 @@
    }
   },
   {
-   "id": "random-18",
+   "id": "random-20",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1016,7 +1072,7 @@
    }
   },
   {
-   "id": "random-19",
+   "id": "random-21",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1067,7 +1123,7 @@
    }
   },
   {
-   "id": "random-20",
+   "id": "random-22",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1118,7 +1174,7 @@
    }
   },
   {
-   "id": "random-21",
+   "id": "random-23",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1169,7 +1225,7 @@
    }
   },
   {
-   "id": "random-22",
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1220,7 +1276,7 @@
    }
   },
   {
-   "id": "random-23",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1271,7 +1327,7 @@
    }
   },
   {
-   "id": "random-24",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1322,7 +1378,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1373,7 +1429,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1424,7 +1480,7 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1475,7 +1531,7 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1526,7 +1582,7 @@
    }
   },
   {
-   "id": "random-29",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1577,7 +1633,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1628,7 +1684,7 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1679,7 +1735,7 @@
    }
   },
   {
-   "id": "random-32",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "dt": 1,
@@ -1730,7 +1786,7 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "dt": 1,

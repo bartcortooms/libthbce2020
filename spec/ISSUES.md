@@ -6,12 +6,23 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 16 |
-| Contradictions | Two places in the text disagree | 65 |
-| Gaps | The text does not say what to do, or leaves something undefined | 62 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 21 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
+| Contradictions | Two places in the text disagree | 168 |
+| Gaps | The text does not say what to do, or leaves something undefined | 174 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 70 |
 
 ## Errors
+
+### Does air that goes from a group to the hall count in the sum of water?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `water-of-air-that-leaves` · The general line of Eq. 174, p. 159, against its other two lines and Eq. 173
+
+- `as-printed`: Yes. The general line has no condition, so this air counts as negative, with the humidity of the hall. If this group is the hall, with that of the group that takes the air.
+- `only-what-enters` **(chosen)**: No. Only air that enters brings water.
+
+In 2012: Eqs. 285 and 286, p. 195, are the same.
+
+Status: Settled by the other lines. No official correction known.
 
 ### Does the division by 1000 give the electricity in Wh?
 
@@ -35,6 +46,111 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
 
 Status: Units and algebra.
+
+### Are the points of a month found from the needs of that month or of the whole year?
+
+[Bbio of a group of rooms](components/bbio-of-a-group.yaml), `yearly-needs-in-the-monthly-points` · Eqs. 2385 and 2386, pp. 1359–1360
+
+- `as-printed`: From the needs of the year. All months then have the same points, and their sum counts the year twelve times.
+- `of-the-month` **(chosen)**: From the needs of that month.
+- `of-the-year-once`: The left side should be the points of the year, and Eq. 2386 is one sum too many. The year is then the same as with of-the-month, but no equation gives the points of a month. Not calculated here.
+
+In 2012: Eqs. 93 and 94, p. 109, weigh the needs of the month and then add the twelve months. Eqs. 210 and 211, p. 166, do the same for a zone.
+
+Status: Shown from the equations and from Annexe II. The previous official text prints the monthly needs.
+
+### How do the needs of several groups become that of the zone or the building?
+
+[Bbio of a zone or of the building](components/bbio-of-a-zone-or-building.yaml), `sum-of-needs-per-square-metre` · The paragraphs for each zone and for each building, p. 1360, and p. 1355
+
+- `as-printed`: Add the needs per square metre of the groups.
+- `energy-over-area` **(chosen)**: Add the energy of the groups and divide it by their area together.
+
+In 2012: Eqs. 87, 89 and 91, pp. 108–109, add the energy of all groups and divide it by the area of the building. Eqs. 204, 206 and 208, pp. 165–166, do the same for a zone.
+
+Status: Shown from the equations. The previous official text prints it.
+
+### What is the temperature of the extracted air before the fan?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `temperature-of-the-extracted-air` · Eq. 376, p. 324, with Table 55, p. 322
+
+- `as-printed`: Eq. 376 repeats Eq. 375, the power of the supply fan. Nothing then defines Textr1, so Eq. 377 cannot be calculated.
+- `air-of-the-group` **(chosen)**: That of the air in the group at the end of the previous hour, θi,fin.
+
+In 2012: Eq. 515, p. 367, under the same sentence, prints Textr1 = θi,fin of the group.
+
+Status: Read in the sheet and in the previous official text. No official correction known.
+
+### Which flow does Eq. 382 take?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `flow-in-H_vent` · Eq. 382, p. 325, with Table 55, pp. 322–323, and Eqs. 655 and 672, pp. 408 and 410
+
+- `as-printed`: The volume flow in m³/h. Times J/(kg·K) this does not give W/K, the unit in Table 55. Not calculated here, because a formula with the wrong unit cannot be written in this format. The result would be about 3,000 times too high.
+- `mass-flow` **(chosen)**: The mass flow of the supplied air in kg/s.
+- `mass-flow-extracted`: The mass flow of the extracted air in kg/s.
+- `volume-with-0.34`: The volume flow, with the 0.34 of Eqs. 377 and 379 in the place of Cpa.
+
+In 2012: Eq. 521, p. 368, is the same. The table on p. 365 does not have the mass flow.
+
+Status: No official answer known. It does not touch the Bbio, because H_vent is only reported.
+
+### By what is the temperature of each group weighted?
+
+[What an unheated space sees of the heated rooms beside it](components/buffer-space-heated-side.yaml), `weight-of-a-group` · Eq. 108, p. 123
+
+- `total`: By the total conductance, as printed. The fraction then reduces to the sum of the temperatures.
+- `own` **(chosen)**: By the conductance of the group itself, so that the result is an average.
+
+In 2012: Eq. 147, p. 136, prints the conductance of the group.
+
+Status: No official answer known. The print of 2012 and the heat flow agree.
+
+### Does half of a gap that is too warm count, or the whole gap?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
+
+- `as-printed`: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+- `whole-gap` **(chosen)**: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
+
+In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
+
+Status: No official answer known. Two editions print it.
+
+### Which windows are counted for the north, the west and the east?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `south-in-every-direction` · Eqs. 2396 to 2398, p. 1361
+
+- `as-printed`: Those that face south, in all four equations.
+- `own-direction` **(chosen)**: Those that face that way.
+
+In 2012: Eqs. 181 to 183, p. 161, print the area of each direction.
+
+Status: Shown from the equations. The previous official text prints it.
+
+### What does the second line of Eq. 2388 define?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `ratio-of-the-opaque-walls` · Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
+
+- `as-printed`: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
+- `all-opaque-walls` **(chosen)**: All opaque walls per m² of floor.
+
+In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
+
+Status: The repetition is shown. No official answer known on what was meant.
+
+### What happens to the opening while the temperature falls?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `falling-temperature` · The last six lines of Eq. 104, p. 117, against Figure 17, p. 115
+
+- `as-printed`: Half open from fer1 up, and unchanged below it. The third line, for the values between fer2 and fer1, can never apply.
+- `half-open-after-an-absence` **(chosen)**: Unchanged from fer1 up, except half open if every group was empty in the previous hour. Between fer2 and fer1 the opening closes along the branch on the left of the figure.
+- `half-open-if-a-group-was-empty`: As the option above, but one empty group is enough.
+- `unchanged`: Unchanged from fer1 up, always, as the figure draws it. Below it as the options above.
+- `always-half-open`: Half open from fer1 up, always. Below it as the options above.
+
+In 2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
+
+Status: No official answer known for 2020. The previous official text prints the condition for windows.
 
 ### How much sunlight reaches the light walls?
 
@@ -106,6 +222,17 @@ In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under
 
 Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
 
+### What stands between the first temperature and the fraction for the air and the surface point?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `missing-plus-signs` · Eqs. 825 and 826, p. 528, first and second line
+
+- `plus` **(chosen)**: A plus sign, as in the other lines.
+- `nothing`: Nothing, so a multiplication. Kelvins would be multiplied by degrees, so this option is not calculated here.
+
+In 2012: Eq. 888, p. 526, prints all plus signs for the end of the hour and Eq. 889 lacks the same two for the means. Both are printed to the end of the line.
+
+Status: Shown from the equations.
+
 ### What does Eq. 1689 define for collective housing?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `adults-in-collective-housing` · Eq. 1689, p. 1056, against Eq. 1685 on the same page
@@ -150,6 +277,28 @@ Status: No official answer known. Regular classes of the official rules are refu
 
 Status: The text gives the rule. Its physical fault has no official answer known.
 
+### In which unit are the needs that are weighed?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2379 to 2381, p. 1359, against Table 331, pp. 1356–1357
+
+- `as-printed`: As the equations stand, without a factor. The numbers are then watt-hours.
+- `kilowatt-hours` **(chosen)**: Divide by 1000.
+
+In 2012: Eqs. 87 to 90, p. 108, also print no factor. Page 1146 explains it. The needs are in Wh/m² inside the calculation and are shown in kWh/m².
+
+Status: Settled by Annexe II.
+
+### Does a cooling need raise Bbio?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `sign-of-the-cooling-need` · Eqs. 2380 and 2385, p. 1359, against Eq. 810, p. 524
+
+- `as-printed`: The need goes in as Eq. 810 gives it, zero or negative. Cooling then lowers Bbio. The next components refuse a negative need, so this option ends here.
+- `size` **(chosen)**: The size of the need goes in.
+
+In 2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
+
+Status: Shown from the equations. No official answer known.
+
 ### Which way does the transmittance change between 120° and 150°?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `interpolation-of-overhanging-walls` · Eq. 294, second formula, p. 292
@@ -173,6 +322,62 @@ In 2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running me
 
 Status: Read in another sheet of the same text (4.5). No official answer known.
 
+### Is the cooling need a positive number here?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `sign-of-the-cooling-need` · Eqs. 85, 86 and 90, pp. 92–93, against Eq. 810, p. 524
+
+- `as-printed`: The need as Eq. 810 gives it, which is never above 0.
+- `size` **(chosen)**: The size of the need, without its sign.
+
+In 2012: Eqs. 73 to 76 and 80, pp. 90–91, print the same sums and the same test. Eq. 874, p. 522, also gives a negative need.
+
+Status: Shown from the equations. No official answer known.
+
+### On which days does the adaptive comfort period stop the heating and start the cooling in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `test-of-the-comfort-period` · Eqs. 76, 77 and 80, pp. 88–89, and Eq. 88, p. 93, against Table 8, p. 81, and Eq. 90, p. 93
+
+- `as-printed`: On all days. The equations test whether the indicator is ≥ 0, and it is 0 or 1.
+- `in-the-period` **(chosen)**: On the days of the period, when the indicator is 1.
+
+In 2012: The method has no such period.
+
+Status: Shown from the equations. No official answer known.
+
+### Which day leaves a full sum when a new one comes in?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `day-that-leaves` · Eqs. 70, 72, 75, 84 and 86, pp. 86, 87 and 92, against Eqs. 71 and 85
+
+- `as-printed`: The day from 9 h of day j − 28 to 9 h of day j − 27.
+- `the-oldest` **(chosen)**: The day before that one, from 9 h of day j − 29 to 9 h of day j − 28.
+
+In 2012: Eqs. 61, 63, 65, 72, 74 and 76, pp. 84 to 90, take away day j − 28 where the sum of the day before starts with day j − 29. It is the same slip.
+
+Status: Shown from the equations. No official answer known.
+
+### How many days enter the first mean after a restart?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `first-week-after-a-restart` · Eq. 73, p. 87
+
+- `as-printed`: One day, from 9 h of day j − 1, divided by the 168 hours of a week.
+- `seven-days` **(chosen)**: Seven days, from 9 h of day j − 7, divided by 168.
+
+In 2012: The method has no restart (Eq. 67, p. 86).
+
+Status: Shown from the equations. No official answer known.
+
+### What does the minimum in Eqs. 2544 and 2545 compare?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `garbled-minimum` · Eqs. 2544 and 2545, p. 1401, with the paragraph on the maximum above them and Table 339, p. 1398
+
+- `setpoint-plus-two-and-the-limit` **(chosen)**: The setpoint plus Δθop_min_max, 2 °C, and the limit of category 1 from Eq. 2543.
+- `no-maximum`: Nothing. The limit of category 1 holds as it is.
+- `always-plus-two`: Nothing. What can still be read is the setpoint plus an allowance of category 1, 2 °C, whatever the weather.
+
+In 2012: The method has Eq. 2543 with the setpoint of the hour (Eq. 50, p. 75) and no maximum.
+
+Status: The words of the page. No official answer known.
+
 ### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
@@ -194,6 +399,71 @@ Status: No official answer known.
 In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
 
 Status: Geometry. No official answer known.
+
+### Are the values of Table 6 in W/(m.K) or in W/(m²K)?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `unit-of-table-6` · Heading of Table 6, p. 26, against Formula 7, p. 21
+
+- `per-area` **(chosen)**: W/(m²K).
+- `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
+
+Status: No official correction known.
+
+### To which group does a window between south-east and south belong, from 315° to 360°?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `once-round-the-compass` · Eq. 253, p. 270, with Table 41, p. 257
+
+- `as-printed`: To none in the first way of grouping, whose groups run from −45° to 315°. The same holds for negative angles below −45°, and for all of them in the second way.
+- `by-direction` **(chosen)**: To the group of its real direction, so to the south in the first way. An angle and the same one plus 360° are equal.
+
+In 2012: Eq. 421, p. 318, prints the same bounds.
+
+Status: No official answer known. Two editions agree on the bounds.
+
+### Which density turns the volume that passes an opening into a mass?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `density-by-direction` · Eqs. 160 and 161, pp. 155–156
+
+- `as-printed`: The page names two densities and prints the same words, ΔP = P_ext − P_int, as the condition of each. It cannot be calculated.
+- `by-direction` **(chosen)**: That of the group when air leaves (ΔP ≤ 0). When air enters, rho_AN for an inlet and rho_ext for a leak.
+
+In 2012: Eqs. 271 and 272, p. 191, print ΔP ≤ 0 and ΔP > 0 with these densities. The comparisons were lost in 2020.
+
+Status: No official answer known for 2020. The previous official text prints it.
+
+### Which flow belongs to which height?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `labels-high-and-low` · Tables 26 and 29, pp. 150 and 152
+
+- `as-printed`: The row for the high openings holds the flows marked b, for low, and the other row those marked h. One cell of Table 29 repeats vb where sb belongs.
+- `by-altitude` **(chosen)**: b is at z_b and h is at z_h.
+
+In 2012: Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside low. 2020 corrected the altitudes and not the flows.
+
+Status: No result depends on it.
+
+### What is C_p in the formula of H_v_def?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `specific-heat-in-H_v_def` · The equation numbered (34), p. 156, against Table 21, p. 141
+
+- `as-printed`: C_p, which Table 21 defines as the pressure coefficients of the wind. They have no unit, so the result would be in kg/s and is not calculated here.
+- `specific-heat-of-air` **(chosen)**: C_pa, the specific heat of air, 1006 J/(kg·K).
+
+In 2012: Eq. 273, p. 191, also prints C_p.
+
+Status: Units. No official answer known. The previous official text prints the same.
+
+### What is the mean height of the zone?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `mean-height` · The formula below Table 24, p. 145, with Table 21, p. 138
+
+- `as-printed`: h_zone + 0.5 h_plafond. No page defines h_plafond. As the ceiling height of a storey it would add half a storey to the height of the zone, and the level of the floor would not count. Not calculated here.
+- `middle-of-the-zone` **(chosen)**: h_plancher + 0.5 h_zone, the height of the floor plus half that of the zone.
+- `zone-plus-half-the-floor`: h_zone + 0.5 h_plancher, with the least change to the printed letters.
+
+In 2012: Page 180 prints the same formula. Table 22, p. 174, defines both heights.
+
+Status: No official answer known for 2020. Read from the definitions of the previous official text.
 
 ## Contradictions
 
@@ -229,6 +499,50 @@ Status: No official answer known.
 In 2012: The method has the same comfort limits (Eq. 50, p. 75) and no such period.
 
 Status: The text prints the number. No official answer known.
+
+### Is the temperature of air from the hall or another group that of this hour or of the previous one?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `temperature-from-another-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131
+
+- `this-hour` **(chosen)**: That of this hour. The groups are calculated in the order of p. 134.
+- `previous-hour`: That at the end of the previous hour. No formula changes. The caller then gives the old value, and the order of the groups no longer matters.
+
+In 2012: Pages 147 and 148 have the same steps. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
+
+Status: No official answer known.
+
+### At which temperature does air enter that comes through inlets behind a buffer space?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `air-from-a-buffer-space` · §5.6.3.8, p. 159, against Table 52, p. 307, and p. 142, with the remark on p. 315
+
+- `outdoor-temperature`: At that of outdoors, like all air through the envelope.
+- `buffer-temperature` **(chosen)**: At that of the buffer space, with the outdoor humidity. Inlets on the outdoors get the outdoor temperature as theta_o.
+
+In 2012: Table 54, p. 352, the remark on p. 358 and the list on p. 194 have the same conflict.
+
+Status: No official answer known. The previous official text has the same conflict.
+
+### Does the air that a system blows into a real hall count?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `supplied-air-of-a-hall` · The line of Eq. 173 for the hall, p. 159, against the list above it and Eq. 174, p. 160
+
+- `counted` **(chosen)**: Yes, like in any other group.
+- `left-out`: No. Leave the entry out for a hall.
+
+In 2012: Page 194 and Eqs. 285 and 286, p. 195, have the same difference.
+
+Status: Settled by the rest of the page. No official correction known.
+
+### Are the flows turned into dry air before they enter the balances?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `dry-or-moist-air` · §5.6.1, p. 136, against Eq. 173, p. 159, with the densities of p. 142
+
+- `as-they-come` **(chosen)**: No. They are used as zone-air-balance and the ventilation give them.
+- `divided`: Yes. Each is divided by 1 + omega, because those components multiply by the density of moist air. The flow through windows stays as it is, because the density of Eq. 255 (p. 271) has no water in it. This is not exact when fresh air by windows is the larger term of Eq. 256, because Eq. 162 takes that one with moist air.
+
+In 2012: Page 172 calls the flows dry air, p. 178 has the same densities, and Eq. 285 on p. 195 no conversion.
+
+Status: No official answer known. The previous official text prints the same.
 
 ### In which unit does the module enter, and in which does the flow come out?
 
@@ -282,6 +596,252 @@ Status: No official answer known for 2020. The previous official text has the ch
 - `type-1`: Pages 220 and 471 give type 1 to the windows of ordinary rooms. Read with the formulas of p. 483, their light would count as that of roof windows spread evenly over a large hall. The input names keep their 2 here.
 
 In 2012: The light has no types there (Table 74, p. 482). It does not help.
+
+Status: No official answer known.
+
+### Does the flow change between occupied and empty hours?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `constant-flow` · §6.1.3, p. 324, against pp. 334 to 336
+
+- `flow-of-the-hour` **(chosen)**: It may. The caller gives the flow of this hour.
+- `one-flow`: No. The same flow holds in every hour. Not calculated here, because the flows are inputs.
+
+In 2012: Page 367 has the same sentence, and Eqs. 543 and 544, p. 377, the same weighted mean for homes.
+
+Status: The words of sheet 6.2 for other uses. No effect on homes with the weekly mean.
+
+### Which formulas give the flow of a home in the Bbio?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `formulas-for-homes` · §6.2.3.1.3, p. 335, against §6.2.3.2.1 on the same page
+
+- `weekly-mean` **(chosen)**: Eq. 403, with the high and normal flows of Eqs. 387 to 390. The flow is the same in every hour.
+- `as-other-uses`: Eqs. 400 to 402, the section that p. 335 names first. The high flow holds in occupied hours and the normal flow in empty ones.
+
+In 2012: Page 375 sends homes to §8.2.3.1.1.2, the section with their highest and lowest flows, and p. 376 to the weekly mean of Eqs. 543 and 544.
+
+Status: Read in the sheet and in the previous official text. No official correction known.
+
+### Does the high flow of a home run in hours of its own, or is it spread over the week?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `weekly-mean-or-hour-by-hour` · Eq. 403, p. 336, against Eqs. 404 and 405, p. 337
+
+- `spread` **(chosen)**: It is spread. Eq. 403 counts it for 14 of the 168 hours, and every hour has the same flow.
+- `hour-by-hour`: An indicator of the hour, CTRL_vent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator. The nearest thing is Table 67, p. 425, for hybrid ventilation, with 11 to 12 h and 18 to 19 h in houses, 11 to 13 h and 18 to 20 h in flats.
+
+In 2012: Page 377 has the mean of Eqs. 543 and 544 with the same note, and no hourly formula. Table 68, p. 453, has the same hours for hybrid ventilation.
+
+Status: Read in the sheet and in the previous official text. No official answer known.
+
+### Does the Bbio count 14 hours at the high flow in every home?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `hours-at-the-high-flow` · The second Table 57, p. 336, and notes 1 and 3, p. 337
+
+- `always-14` **(chosen)**: Yes.
+- `hours-added`: No. If one device sets all outlets to the high flow, each command adds its hours, so a kitchen and a bathroom make 28. Not calculated here.
+- `as-installed`: No. The table has 7 hours with a timer, and 28 in flats with natural or hybrid ventilation. Not calculated here.
+
+In 2012: Page 377 has both notes, and its table has no line for the Bbio.
+
+Status: The words of the page. No official answer known.
+
+### Does a home with humidity-controlled ventilation get other flows in the Bbio?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `humidity-controlled-ventilation` · The formula without a number on p. 332 and note 4, p. 337, against p. 331
+
+- `same-as-any-home` **(chosen)**: No. It gets the flows that hygiene rules ask for.
+- `from-the-assessment`: Yes. Its normal flow follows from the mean flow in the technical assessment of the product. Not calculated here. The caller can give that normal flow.
+
+In 2012: Page 377 has a note like note 4, and p. 373 says that flows in the Bbio are hygiene flows.
+
+Status: No official answer known.
+
+### Does the Bbio system use the formulas for ventilation with both a supply and an extract fan?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `formulas-for-two-fans` · §§6.2.3.1.3 and 6.2.3.2.1, pp. 333 and 335, against pp. 333, 337 and 338
+
+- `formulas-for-other-systems` **(chosen)**: No. It uses the sections that p. 335 names, whose title is about systems other than these.
+- `formulas-for-two-fans`: Yes, Eqs. 391 to 398 and 406 to 411. Not calculated here, because they need flows that the Bbio does not define. The excess would then follow §6.2.3.3.2, p. 338, which names no value for the Bbio.
+
+In 2012: The best evidence. The title on p. 373 leaves out only air handling units with a variable flow, so a constant system with two fans belonged to that section, and the reference for the Bbio (pp. 375 and 376) fitted. The title has changed since, and the reference has stayed.
+
+Status: The words of the page, and the previous official text.
+
+### Do the flows of the Bbio depend on the ventilation that will be installed?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `system-of-the-building` · §6.1.3, p. 324, and §§6.2.3.1.3 and 6.2.3.2.1, p. 335, against pp. 332, 336, 337 and 338
+
+- `conventional` **(chosen)**: No. Every building gets the flows and the system of the Bbio, also one with natural ventilation or with fresh air by opening windows.
+- `installed`: Yes, for those two. Not calculated here. Natural ventilation then has no flows to give (note 2, p. 332), and airing by windows has an excess of its own (p. 338).
+
+In 2012: Page 367 names the same single system.
+
+Status: The words of p. 324.
+
+### Does the flow in a building that is not a home change with occupancy?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `constant-or-by-occupancy` · §6.1.3, p. 324, against §6.2.3, p. 331, and Eqs. 399 to 408, p. 334
+
+- `two-flows` **(chosen)**: Yes. One flow in occupied hours and another in empty ones.
+- `one-flow`: No. The flow of occupied hours holds all the time.
+
+In 2012: Page 367 has the word constant, and p. 373 the two flows.
+
+Status: Settled by p. 334, which is the more specific.
+
+### Which flow belongs to an hour whose indicator lies between 0 and 1?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `partly-occupied` · p. 331 and Table 56, p. 327, with the schedules of the uses
+
+- `occupied-above-zero` **(chosen)**: The full flow of occupied hours.
+- `only-one-is-occupied`: The flow of empty hours, unless the indicator is exactly 1.
+- `weighted`: A mean of the two flows, weighted with the indicator.
+
+In 2012: Page 373 also has only true and false.
+
+Status: No official answer known.
+
+### Does the conductance of a window follow its shutters from hour to hour?
+
+[What an unheated space sees of the heated rooms beside it](components/buffer-space-heated-side.yaml), `shutters-of-the-window` · Eq. 106 and the sentence under Eq. 107, p. 123, against Table 14, p. 104
+
+- `once` **(chosen)**: No. It is calculated once, without closed shutters.
+- `previous-hour`: Yes. The caller gives the value of the previous hour every hour.
+- `this-hour`: Yes. The caller gives the value of this hour every hour.
+
+In 2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116) the previous hour, and Table 19 (p. 132) no hour.
+
+Status: No official answer known.
+
+### Which of the gaps is the cold one?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `descriptions-in-table-7` · Table 7, p. 73, against Eqs. 60 and 61, p. 77
+
+- `equations` **(chosen)**: The one with ch, against the heating setpoint. Those with fr are warm.
+- `table-7`: The table describes them the other way round: ch as the gap to the cooling setpoint when it is too warm, and fr as the gap to the heating setpoint when it is too cold.
+
+In 2012: Page 72 has the same descriptions.
+
+Status: Settled by the equations and Table 8.
+
+### Do the limits of the categories follow the setpoint of this hour or that of normal occupation?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-of-the-limits` · Eq. 58, p. 76, against Eq. 2543, p. 1401, and the note on p. 1400
+
+- `of-this-hour` **(chosen)**: Of this hour, as Eq. 58 prints. A reduced setpoint then raises the limits.
+- `of-normal-occupation`: Of normal occupation, as Eq. 2543 prints. To calculate it, run the component again with theta_iifr_plus of zone-schedules as theta_iifr, and take only the results of the three categories from that run.
+
+In 2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
+
+Status: The equation of this sheet. No official answer known.
+
+### Which numbers stand for the categories CE1 and CE2?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `numbers-of-the-categories` · Table 331, p. 1356, against Eq. 2387, p. 1360
+
+- `one-and-two` **(chosen)**: 1 for CE1 and 2 for CE2.
+- `zero-and-one`: 0 and 1, as the table lists. To calculate it, turn them into 1 and 2 first.
+
+In 2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
+
+Status: Settled by p. 990.
+
+### Which factor do the windows of the house get while the walls of the space are open?
+
+[Hourly heat balance of a veranda or other glazed space](components/glazed-buffer-space.yaml), `windows-while-the-space-is-open` · Eq. 126, p. 127, and p. 118, against p. 178
+
+- `one` **(chosen)**: 1, as p. 178 says. The windows then lose heat as if they faced outdoors. Walls and bridges keep the factor of Eq. 126.
+- `as-calculated`: That of Eq. 126, in every hour.
+
+In 2012: Page 234 has the same sentence, and Eq. 165 (p. 140) no exception.
+
+Status: No official answer known.
+
+### Is the air that leaks in given as a flow or as a number of air changes?
+
+[Hourly heat balance of a veranda or other glazed space](components/glazed-buffer-space.yaml), `base-flow` · Table 14, p. 105, against Table 19, p. 120, and p. 126
+
+- `flow` **(chosen)**: As a flow in m³/h, by default 1 per m² of floor.
+- `air-changes`: As air changes per hour. The caller multiplies them by the volume of the space.
+
+In 2012: The same. Table 14 (p. 117) lists air changes, Table 19 (p. 133) and p. 139 a flow with the same default.
+
+Status: No official answer known. No formula changes.
+
+### Does the opening that people want go on changing while they sleep?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `while-people-sleep` · Eqs. 104 and 105, against §5.3.3.1.2, p. 112, and the text above Eq. 105, p. 117
+
+- `stops` **(chosen)**: No. Rouv_et_req keeps its value of the evening until the morning.
+- `goes-on`: Yes, by Eq. 104 in every hour. The real opening then follows one hour behind.
+
+In 2012: The same equations and sentences, on pp. 124, 129 and 130.
+
+Status: No official answer known.
+
+### Is it the opening that people wanted in the evening that is kept, or the one that was real?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `which-opening-is-kept` · Eq. 105 against the sentence above it, p. 117, and Table 15
+
+- `wanted`: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+- `real` **(chosen)**: The real one. Walls that were shut because of the weather stay shut.
+
+In 2012: The same sentence and the same equation (144), on p. 130.
+
+Status: No official answer known.
+
+### Do all open walls stay open at night, or only a share of them?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `share-open-at-night` · Eq. 105 against the sentence above it, p. 117, and Table 14, p. 106
+
+- `all`: All of them, as the equation prints.
+- `a-share` **(chosen)**: Only the share Part_ouv_et_inocc. The rest is shut.
+
+In 2012: The same sentence and the same equation (144), on p. 130.
+
+Status: No official answer known.
+
+### From when to when do people sleep?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `start-or-end-of-the-hour` · Eq. 103 and the sentence above it, p. 115, with p. 31
+
+- `end`: Eq. 103 looks at the end of the hour. People sleep from 22 to 6 h.
+- `start`: It looks at the start. They sleep from 23 to 7 h.
+- `whole-night` **(chosen)**: From 22 to 7 h, as the sentence says. The signs of Eq. 103 do not give that with either end of the hour.
+
+In 2012: Eq. 142 and the sentence above it, p. 129, are the same.
+
+Status: No official answer known.
+
+### May the walls be open when it is warmer outdoors than inside?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `sign-of-the-difference` · Eq. 102 and Table 17, p. 114, against Table 15, p. 110
+
+- `minus-6` **(chosen)**: Yes, up to 6 °C warmer. That is what the printed −6 gives.
+- `plus-6`: No. It must be at least 6 °C cooler outdoors.
+
+In 2012: Table 17 and Eq. 141, p. 127, print the same. For the windows of the house Table 36 (p. 241) has −6 when people open them and Table 37 (p. 242) +2 for automatic ones, so the sign looks deliberate.
+
+Status: No official answer known.
+
+### Do people open the walls by the temperature of the space alone, or by that of the rooms too?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `which-temperature` · Figure 17, p. 115, against Eq. 104, p. 117, and §5.3.3.2, p. 112
+
+- `theta_et_regul` **(chosen)**: By the higher of the two, as Eq. 104 prints.
+- `theta_et`: By that of the space, as the axis of the figure says. It would also need the temperature of the space two hours ago, which no table lists. Not calculated here.
+
+In 2012: The same figure and equation, on pp. 128 and 129.
+
+Status: No official answer known.
+
+### Do people react to the operative temperature of the rooms or to that of the air?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `temperature-of-the-rooms` · Eq. 98, p. 112, against Table 14, p. 104, and Figure 15, p. 107
+
+- `operative` **(chosen)**: To the operative temperature, theta_op_1.
+- `air`: To the air temperature at the end of the previous hour. The caller gives that instead.
+
+In 2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
 
 Status: No official answer known.
 
@@ -406,6 +966,62 @@ In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the sam
 
 Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
 
+### Does a building without a cooling system have a cooling need in Bbio?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `homes-without-cooling` · Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
+
+- `as-printed`: No. The power is never below 0 if the group has no cooling system.
+- `always` **(chosen)**: Yes. The need is calculated for every group.
+
+In 2012: Eq. 871, p. 520, prints the same condition, and Eq. 874, p. 522, the same Rat_eff.
+
+Status: Settled by Annexe II for the need. How the sheets of Annexe III get there is ours.
+
+### Is the 10 of the equations a power in W, or in W per square metre?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `trial-power` · Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
+
+- `ten-watts`: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs.
+- `per-square-metre` **(chosen)**: 10 W/m², so 10 × A_gr for the group. The power that comes out is then in W.
+
+In 2012: Page 519 has the same contradiction. Just above Eq. 868 it prints 10 × Agr for the runs, and Eq. 870 prints 10. Table 77, p. 511, also has 10 kW.
+
+Status: Shown from the equations.
+
+### Which need carries the name Qsys, the one before or the one after the season is applied?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `need-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809, 810 and 824, pp. 524 and 528
+
+- `two-needs` **(chosen)**: There are two. The seasons are found from the need before, and Bbio from the need after.
+- `one-need`: The need after the season serves for both.
+
+In 2012: Table 8, p. 80, also leaves the seasons out of account. Eq. 874, p. 522, has the same Qsys as Eq. 810.
+
+Status: Settled by Table 8.
+
+### Does the thermostat see the mean of the hour, its start or its end?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `moment-that-the-thermostat-sees` · Table 81, pp. 511–512, against Eqs. 801 and 804, pp. 521–522
+
+- `mean` **(chosen)**: The mean of the hour, also to decide whether there is a need at all.
+- `end`: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
+- `start`: The start, to decide whether there is a need. No equation gives that temperature. Not calculated here.
+
+In 2012: Eq. 865, p. 518, prints the means, and Table 77, pp. 510–511, has the same words start and end.
+
+Status: Settled by the equations and p. 522.
+
+### Can the variation in time be 0 in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `variations-of-zero` · Table 81, p. 508, which allows no less than 0.2 for heating and no more than −0.4 for cooling, against p. 513
+
+- `zero` **(chosen)**: Yes.
+- `limits-of-the-table`: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. Not calculated here.
+
+In 2012: The limits of Table 77, p. 507, are 0 for both.
+
+Status: Settled by p. 513 and by Annexe II.
+
 ### Is the limit 392 or 500 litres per adult equivalent and per week?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-limit-per-adult` · Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
@@ -449,6 +1065,29 @@ Status: The official workbook settles it.
 In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
 
 Status: No official answer known.
+
+### Which temperature of a group does its air bring to the hall?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `temperature-of-the-giving-group` · Steps 1 to 3 on p. 134, against Table 21, p. 137, and Figure 18, p. 131, with Eq. (1), p. 158, and p. 133
+
+- `end-of-this-hour` **(chosen)**: That at the end of this hour.
+- `mean-of-this-hour`: The mean over this hour. No formula changes. The caller then gives theta_i_mean of group-heat-balance.
+- `end-of-the-previous-hour`: That at the end of the previous hour. No formula changes. The caller then gives theta_i_fin of zone-air-balance.
+
+In 2012: Page 147 has the same steps, and p. 146 the same sentence and equation. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
+
+Status: No official answer known.
+
+### Do the groups that take air get the mixture of this hour or that of the previous one?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mixed-now-or-an-hour-before` · Eq. (1), p. 158, and steps 1 to 3 on p. 134, against Eq. 174, p. 159
+
+- `this-hour` **(chosen)**: That of this hour, made of the flows of this hour.
+- `previous-hour`: That of the previous hour. No formula changes. The caller keeps the two results for one hour before using them.
+
+In 2012: The steps are on pp. 147–148, Eq. 169 is on p. 146 and Eq. 286 with the mark prev on p. 195.
+
+Status: Read in another sheet of the same text (5.5). No official answer known.
 
 ### What is the legal time when the sum passes 24?
 
@@ -558,6 +1197,83 @@ In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
 
+### Which empty hours count as an absence by day?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `words-or-loops` · Table 3, p. 54, against Eq. 52, p. 62, with pp. 191 and 192
+
+- `loops` **(chosen)**: Those of an absence that starts in hour 7 or later and ends in hour 22 or earlier, as the program finds them. All other empty hours are −1.
+- `words`: All empty hours of the day, as Table 3 describes them. No page says when the day starts and ends, so this option takes the hours 7 to 22 of Eq. 52.
+
+In 2012: Table 3 (p. 61), the loops of Eq. 44 (p. 68) and the sentence on weekends (p. 262) are the same.
+
+Status: The program, supported by the sheet that uses it. No official answer known.
+
+### Do halls and stairs count in the area from which the adults in collective housing are calculated?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `circulation-in-collective-housing` · Eqs. 33 and 34, p. 60, against Eqs. 1682 and 1687, pp. 1055–1056
+
+- `dwelling-rooms` **(chosen)**: No. Only the area of the dwelling rooms counts.
+- `whole-zone`: Yes. The whole useful area counts, as in the sheet on hot water.
+
+In 2012: Eqs. 25 and 26, p. 66, are the same.
+
+Status: The equations of this sheet. No official answer known on why the two differ.
+
+### Which of the two formulas is for houses and which for collective housing?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `formula-of-houses-and-of-flats` · Eqs. 32 and 35, p. 60, against the legend of Figure 3, p. 19
+
+- `as-in-the-equations` **(chosen)**: Eq. 32, with 30 and 70 m², is for houses and Eq. 35, with 10 and 50 m², for collective housing.
+- `as-in-the-figure`: The other way round.
+
+In 2012: Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.
+
+Status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
+
+### Is the share of a kind of room taken of the zone or of the group?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `share-of-the-zone-or-of-the-group` · Table 3, p. 52, and Eqs. 29 and 42, pp. 58 and 61, against p. 69 and the workbook to which p. 1409 refers
+
+- `zone` **(chosen)**: Of the zone. All its groups then have the same mix of rooms.
+- `group`: Of the group, which can have its own mix. To calculate it, pass the shares of the group: in uses other than homes the zone's area cancels out, and the result is right for that group. In collective housing the number of adults would still need the share in the zone.
+
+In 2012: Eqs. 20 to 22, p. 64, and Eq. 34, p. 67, are the same.
+
+Status: The equations. No official answer known.
+
+### Do people count in a kind of room that has a rate above 0 while the zone is empty?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `rate-while-the-zone-is-empty` · Eqs. 37 and 38, pp. 60–61, against the workbook to which p. 1409 refers
+
+- `both-factors` **(chosen)**: No. The occupancy of the zone multiplies the rate, so an empty zone has nobody.
+- `rate-alone`: Yes. The rate of the kind of room says it all.
+
+In 2012: Eqs. 29 and 30, pp. 66 and 67, print both factors, and the figure on p. 25 shows 0 W too.
+
+Status: The equations. No official answer known on the purpose of those rates.
+
+### Can the factors of the week for people, heat and moisture lie between 0 and 1?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `weekly-factor-of-a-room` · Section 4.1.3.5, p. 59, against Table 3, p. 53, and the workbook
+
+- `any-value` **(chosen)**: Yes, any value from 0 to 1.
+- `zero-or-one`: No, only 0 or 1, as p. 59 says. A half would have to become one of them, and nothing says which. To calculate it, pass 0 or 1.
+
+In 2012: Page 65 has the same words.
+
+Status: The official workbook settles it.
+
+### Do the appliances in homes give heat in the week of holidays?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `appliances-in-holidays` · Pages 21 and 22, against the workbook, sheets of houses and of collective housing, last week of December
+
+- `none` **(chosen)**: No. The factor of the week is 0, as in the workbook.
+- `as-when-people-are-out`: Yes, 1.1 W/m² instead of 5.7, as when people are out. To calculate it, pass 1 for t_a_ch and 0.2 for t_s_ch.
+
+In 2012: Page 25 has the same 5.7 and 1.1 W/m². Its timetables were not looked at.
+
+Status: The official workbook. No official answer known on why it differs from the text.
+
 ### Does f_ce = 1 mean conditions c or conditions e?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `direction-of-the-interpolation` · Eqs. 292 and 293, p. 291, against Table 48, p. 290
@@ -623,6 +1339,208 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
+
+### Do all bridges count, or only vertical ones?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `vertical-bridges-only` · Table 331, p. 1356, which calls ψl that of the vertical bridge l, against §13.1.3.6, p. 1362
+
+- `all` **(chosen)**: All.
+- `vertical`: Only vertical ones. To calculate it, leave out the others.
+
+In 2012: Page 108 also says all.
+
+Status: Settled by p. 1362.
+
+### Which date counts when heating stops or starts twice?
+
+[Start and end of the seasons](components/season-dates.yaml), `more-than-one-start` · Eq. 92 and the sentence above it, p. 94, against Eqs. 67 and 78, pp. 85 and 88
+
+- `the-last` **(chosen)**: The last one. Each change replaces the date before.
+- `the-first`: The first one.
+
+In 2012: Eq. 84, p. 93, is the same, and there heating could not come back in spring.
+
+Status: The equations, followed as printed.
+
+### Are these the dates of a group or of a building?
+
+[Start and end of the seasons](components/season-dates.yaml), `group-or-building` · The line above Eq. 92, p. 94, and Table 8, p. 82, against Eq. 92
+
+- `group` **(chosen)**: Of a group. Run it for each.
+- `building`: Of a building. The text gives no rule that would make one date of those of several groups.
+
+In 2012: Table 8, p. 81, and p. 93 have the same words.
+
+Status: The equations.
+
+### Above which temperature does an hour count as too warm for the start of cooling?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `limit-of-the-hot-gap` · Eqs. 82 to 84, pp. 91–92, against §4.6.3.2.1 with Tables 9 and 10, p. 91
+
+- `setpoint`: Above the cooling setpoint, as Eqs. 82 to 84 print it.
+- `category-1` **(chosen)**: Above the comfort limit of category 1. Table 9 gives that gap for Cat_amb = 1, and Table 10 gives Cat_amb = 1 for every use.
+
+In 2012: Eqs. 70 to 72, p. 89, print Δθop_inc,fr, without "cons". Table 10, p. 89, has category 3 for homes and 1 for other uses.
+
+Status: No official answer known. The previous official text supports the choice.
+
+### Are the needs those before or after the season has switched the equipment off?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `needs-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809 and 810, p. 524, and p. 80
+
+- `before` **(chosen)**: Before, as Table 8 says of the needs at the emitters. For those at the generators, take them as the generators see them. Table 8 does not say it of them.
+- `after`: After. The need is then 0 on a day without the season. To calculate it, pass Q_sys_ch and Q_sys_fr of heating-and-cooling-need.
+
+In 2012: Table 8, p. 80, has the same words.
+
+Status: The text of Table 8 for the emitters. Nothing is said for the generators.
+
+### Are the needs of the emitters in Wh or kWh?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `unit-of-the-needs` · Table 8, p. 81, against p. 510, Eq. 810, p. 524, and the threshold in Table 8, p. 82
+
+- `watt-hours` **(chosen)**: In Wh, as p. 510 lists them and as the threshold of 2 Wh/m² needs them.
+- `kilowatt-hours`: In kWh. Multiply by 1000 before passing them here. Compared with 2 Wh/m² without that, they would be a thousand times too small.
+
+In 2012: Table 8, p. 80, has the same two units.
+
+Status: The sheet that produces the number.
+
+### Is the need at the generators that of the group or that of the whole project?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `whose-generators` · Table 8, p. 81, against §4.6.3.1.3, p. 87
+
+- `of-the-group` **(chosen)**: The part that belongs to the group.
+- `of-the-project`: The sum over all generators of the project. To calculate it, pass that sum. Divided by the floor of one group it is too large as soon as there are several.
+
+In 2012: Table 8, p. 80, has the same words.
+
+Status: The text on pp. 87 and 1389.
+
+### Does a day run from nine to nine or from midnight to midnight?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `calendar-days` · Table 8, p. 81, and the introduction, p. 80, against Eqs. 68 to 86 and pp. 86, 88, 91 and 92
+
+- `from-nine` **(chosen)**: From nine to nine, legal time. The test for day j is made at 9 h of that day.
+- `from-midnight`: From midnight to midnight, days j − 28 to j − 1, with the test at the start of day j. To calculate it, pass those hours.
+
+In 2012: Pages 79, 80 and 84 to 91 use whole days and a test at the first step of the day.
+
+Status: The equations.
+
+### Does a group with cooling have a cooling season in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `cooling-season-in-summer-comfort` · §13.5.3.1, p. 1399, with p. 90, against Eqs. 88 and 90, p. 93, and p. 90
+
+- `never` **(chosen)**: No. In Th-D every group counts as one without cooling, and such a group has no cooling season. The conditions for Th-D in Eqs. 88 and 90 then have no effect.
+- `as-in-the-project`: Yes. The season of the group follows Eqs. 87 to 90, with the conditions for Th-D. Only the equipment stays off.
+- `every-group`: Yes, every group, also one without cooling. The season follows Eqs. 87 to 90 for all, so that two groups which differ only in their equipment are treated alike.
+
+In 2012: Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.
+
+Status: No official answer known. Uncertain.
+
+### From which hour does a decision hold, and what does that mean for the first day of the adaptive comfort period?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `when-the-decision-holds` · The introduction, p. 80, and p. 85, against pp. 86, 88, 91 and 92
+
+- `from-nine` **(chosen)**: From 9 h legal time until 9 h the next day. In Th-D heating can still run in the hours before 9 h on the first day of the period.
+- `from-midnight`: For all hours of day j, as the introduction and the index j suggest. The sums of day j end at 9 h, so the first nine hours would need them before they are known.
+- `never-in-the-period`: From 9 h, but in Th-D heating also stops with the first hour of the period. The caller has to do that for these hours.
+
+In 2012: Page 79 has the same introduction, and there the sums are made at the first step of the day (pp. 84 to 90).
+
+Status: No official answer known.
+
+### If the adaptive comfort period interrupts the heating in Th-D, does heating come back as after any other stop?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `stop-by-the-comfort-period` · Eqs. 77, 78, 80 and 81, pp. 88–89, against p. 85
+
+- `counted` **(chosen)**: Yes. It needs a cold sum at the threshold. In spring Eq. 78 counts every return and does not ask why the heating had stopped, so a later stop is final. The same holds if the last day of the first eight weeks lies in the period.
+- `only-after-a-stop-by-need`: No. Only a return after a stop for lack of need counts. That takes a memory of why the heating stopped, for which the text has no variable, so it is not calculated here.
+- `suspended`: No. The season goes on under the period, and heating is back on the first day after it, as in the first eight weeks. This needs the same memory and is not calculated here.
+
+In 2012: The method has neither the period nor a restart.
+
+Status: The equations, followed as printed. No official answer known.
+
+### Does a group without a cooling system have a cooling season in Th-B?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `cooling-in-bbio` · Annexe III, p. 90, against Annexe II of the same arrêté, §5.2.1, page numbered 93
+
+- `every-group` **(chosen)**: Yes. The caller passes i_clim = 1 in Th-B, whatever the project has.
+- `only-with-a-system`: No. The caller passes 0 for a group without one, as in Th-C, and its permission is 0 all year.
+
+In 2012: Page 88 has the same sentence as p. 90. The other texts of that edition were not looked at.
+
+Status: Annexe II, for the needs. That it also settles i_clim here is our conclusion. No official answer known.
+
+### Is the threshold for a start always 40 °C.h?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `forty-or-less` · The introduction, p. 80, and Table 8, pp. 82–83, against Eqs. 78, 81 and 88, pp. 88, 89 and 93
+
+- `by-occupied-hours` **(chosen)**: No. It is 40 °C.h times the share of the occupied hours of four ordinary weeks, and at least 20.
+- `always-forty`: Yes, as the introduction reads.
+
+In 2012: Eqs. 69 and 78, pp. 87 and 91, print the same factor.
+
+Status: The equations.
+
+### What if heating comes back in spring less than a week before day 183?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `first-week-and-day-183` · Eq. 79, p. 88, against p. 85
+
+- `the-ban-wins` **(chosen)**: It stops on day 183.
+- `the-week-first`: It runs for a week, as p. 85 says for the second stop. This option is not calculated.
+
+In 2012: The method has no restart.
+
+Status: The equations.
+
+### In Th-D, does the comfort period start the cooling season in the first week of the year, or again after it has ended?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `comfort-period-outside-the-starting-time` · Page 90 against Eqs. 87 and 90, pp. 92–93
+
+- `days-8-to-182-only` **(chosen)**: No. Only Eq. 88 has that condition. In the first week cooling is off, and from day 246 on it does not start again.
+- `whenever`: Yes. Page 90 names the first day of the period without a limit. This option is not calculated.
+
+In 2012: The method has no such period.
+
+Status: The equations.
+
+### Does the sum of degree-hours too warm start with one day or with a week?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `start-of-the-warm-sum` · Eq. 82, p. 91, against the sentence above Eq. 83, p. 91, and p. 90
+
+- `one-day-and-three-weeks`: One day on day 8, as Eq. 82 prints, and one more on each of the next 21 days. That makes 22 days, not four weeks. From day 30 on Eq. 84 takes away days that were never added.
+- `one-week` **(chosen)**: The seven days since 9 h on day 1. Three more weeks make 28 days on day 29.
+- `one-day-until-four-weeks`: One day on day 8, and one more each day until there are 28, on day 35.
+
+In 2012: Eq. 70, p. 89, starts with the week before day 8 and the occupied hours of an ordinary week.
+
+Status: No official answer known. The previous official text supports the choice.
+
+### After heating stops in spring, from which day are the degree-hours too cold added up?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `start-of-the-restart-sum` · §4.6.3.1.1, p. 86, against Eq. 78, p. 88
+
+- `two-days-after` **(chosen)**: From day s + 2, if s is the first day without heating. The first sum covers the day from 9 h of s + 1.
+- `one-day-after`: From day s + 1, when Eq. 78 makes its first test. The first sum covers the day from 9 h of s, the first without heating.
+
+In 2012: The method has no restart.
+
+Status: No official answer known.
+
+### Are MG_dh_ch and MG_dh_fr sums or means?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `sum-or-mean` · Table 8, p. 83, against Eqs. 68 to 70 and 82 to 84, and pp. 85 and 90
+
+- `sums` **(chosen)**: Sums, as the equations print. The threshold of 40 °C.h is one for a sum.
+- `means`: Means, as the table and the letters MG say. No equation divides, so this option is not calculated.
+
+In 2012: The same table (p. 82) and the same sums (pp. 84 and 89).
+
+Status: The equations.
 
 ### Do the trees have leaves in the first hour of the season, 2161?
 
@@ -700,6 +1618,194 @@ Status: No official answer known.
 In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
 
 Status: No official answer known. The choice changes no result that both options give.
+
+### Is the hour that ends at midnight hour 24 or hour 0?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `midnight` · Table 33, pp. 180 and 182, against p. 31
+
+- `twenty-four` **(chosen)**: Hour 24, as this sheet counts. With an end at 24 the day lasts until midnight.
+- `zero`: Hour 0, as p. 31 counts. The last hour before midnight can then never belong to the day, because no day starts before 1.
+
+In 2012: Table 39, p. 250, also counts the hour from 1 to 24, and p. 41 has the same sentence as p. 31.
+
+Status: No official answer known. No effect unless the day ends at 24.
+
+### Is the table of the automatic control conventional, or does the project give it?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `own-table` · p. 185, p. 194 and the empty Figures 48 and 51, pp. 206 and 209, against §5.9.3.3.2, p. 205
+
+- `conventional` **(chosen)**: Conventional. Figures 44 and 45 print it.
+- `own`: The project gives it. The caller then replaces the values of M_Rprot1_auto. The formulas stay the same.
+
+In 2012: Pages 265 and 276 leave the table to the user, and no conventional one follows the manual ones (pp. 267 to 274). Figures 44 and 45 are new in 2020.
+
+Status: No official answer known.
+
+### Is the light compared with Eclim_auto taken before or after the buffer space?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `which-light` · Figures 32, 48 and 51, pp. 194, 206 and 209, against Figures 44 and 45, p. 205, and Eqs. 186 to 191
+
+- `after` **(chosen)**: After it, Etp**, as Figures 44 and 45 and the equations print.
+- `before`: Before it, Etp*, as the three empty figures print.
+
+In 2012: The empty figures print Etp* (pp. 265, 276 and 279), Eqs. 364 and 365 (p. 276) Etp**.
+
+Status: No official answer known. No effect without a buffer space.
+
+### Which operative temperature decides?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `which-temperature` · §5.9.3.2.8, p. 193, and Figures 44 and 45, p. 205, against p. 206 and Table 33, p. 181
+
+- `end-of-the-previous-hour` **(chosen)**: The one at the end of the previous hour.
+- `mean-of-the-previous-hour`: Its mean over the previous hour, as Table 33 describes the two limits. The caller gives it as theta_op_1. The formulas stay the same.
+- `mean-of-this-hour`: Its mean over the present hour, as p. 206 says. It depends on how far the shutter is closed, so the two would have to be solved together. Not calculated here.
+
+In 2012: Page 264 says the same as p. 193, and p. 275 the same as p. 206.
+
+Status: No official answer known.
+
+### Is a manual roller blind on the outside raised in strong wind when the zone is empty?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `wind-in-an-empty-zone` · Eq. 193, p. 212, against the sentences on pp. 209 and 211
+
+- `as-the-equation` **(chosen)**: No. Eq. 193 has no condition on the wind. In an occupied zone Eq. 192 raises both shares.
+- `always`: Yes. Both sentences say that the blinds are raised above the limit, without an exception.
+
+In 2012: Page 282 prints Eqs. 370 and 371 with the same difference, and pp. 279 and 281 the same sentences.
+
+Status: No official answer known. The previous official text has the same contradiction.
+
+### With automatic control, does one wind limit raise all blinds?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `one-wind-limit-or-two` · The paragraph below Figure 51, p. 209, against Eqs. 190 and 191, and Table 33, p. 181
+
+- `two` **(chosen)**: No. People raise theirs from Vventlim_manu_se and the control raises the others from Vventlim_auto.
+- `one`: Yes. The paragraph has one conventional limit and sets both ratios to 0. The caller then gives 10 m/s as Vventlim_auto. The formulas stay the same.
+
+In 2012: Page 279 has the same paragraph, and Table 39, p. 251, the same two limits.
+
+Status: No official answer known.
+
+### Does strong wind also open shutters?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `shutters-in-the-wind` · The paragraph below Figure 51, p. 209, and Table 33, p. 181, against Eqs. 186 to 189, pp. 206 to 208
+
+- `never` **(chosen)**: No. The equations for shutters have no condition on the wind.
+- `like-blinds`: Yes. The paragraph says movable protections, and Table 33 lists Vventlim_auto for shutters and blinds together.
+
+In 2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
+
+Status: No official answer known.
+
+### Is the limit compared with the corrected wind speed?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `which-wind-speed` · The paragraph below Figure 51, p. 209, against Eqs. 190 to 192, Table 33, p. 180, and p. 206
+
+- `corrected` **(chosen)**: Yes, V_ventc.
+- `not-corrected`: No, with the real speed. The caller then gives the speed before the correction. The formulas stay the same.
+
+In 2012: Page 279 has the same word, and Table 39, p. 250, and p. 275 the corrected speed.
+
+Status: No official answer known.
+
+### Is the blind raised when the wind is exactly at the limit?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `exactly-at-the-wind-limit` · Eqs. 190 to 192, pp. 209 and 211, against the sentences on the same pages
+
+- `raised` **(chosen)**: Yes. The equations print ≥.
+- `not-raised`: No. The sentences say above the limit.
+
+In 2012: Pages 279 to 282 have the same sentences and the same sign.
+
+Status: No official answer known.
+
+### Was a day hot if its highest temperature was exactly 26.5 °C?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `exactly-at-the-temperature-limit` · Figure 32, p. 194, and the first paragraph of p. 216, against Figures 35 to 40-3, pp. 197 to 202, and Eqs. 201, 203 and 204
+
+- `hot` **(chosen)**: Yes. The tables with the values print <= and the equations ≥.
+- `not-hot`: No. The text on p. 216 says above the limit.
+
+In 2012: Figure 27, p. 265, is the same general view, and Figures 30 to 41 include the limit. The paragraph on summer comfort is new.
+
+Status: No official answer known.
+
+### Is 26.5 °C compared with the highest or with the mean temperature of the day before?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `highest-or-mean` · Table 33, p. 181, against §5.9.3.2.1 and Eq. 175, p. 187, and Table 33, p. 183
+
+- `highest` **(chosen)**: The highest.
+- `mean`: The mean, as the table describes the limit. The caller then gives the mean as Topj_1_max. The formulas stay the same.
+
+In 2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353, p. 257, calculates the maximum.
+
+Status: No official answer known.
+
+### Does a presence detector still matter after a hot day in the summer comfort calculation?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `detector-after-a-hot-day` · The last aim listed on p. 216, against Table 34, p. 218, and the first paragraph of p. 216
+
+- `through-the-ordinary-values` **(chosen)**: Yes, where an ordinary value is still used: in the light limits, and at night where that value lies below the maximum. For the blinds of a restaurant on a summer night that is 20 % without a detector and 15 % with it.
+- `not-at-all`: No, as the list says. Both cases would then need one row, and no page says which. Not calculated here.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### After a hot day in the summer comfort calculation, do the ratios at night and in empty rooms change too?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `only-the-ratio-in-the-dark` · The first paragraph of p. 216, against Table 34, p. 218
+
+- `all-of-the-table` **(chosen)**: Yes. Table 34 prints values for empty rooms and for the night.
+- `occupied-by-day-only`: No. The paragraph says that only the values Rprot0 change.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### Is the limit that of sheet 4.5?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators` · The note on p. 1400, against §13.5.3.3, p. 1401, and Eq. 58, p. 76
+
+- `this-sheet` **(chosen)**: No. This sheet adds a maximum and a night to it.
+- `sheet-4-5`: Yes, strictly, as the note says: the limit of Eq. 58, without maximum or night. That equation also takes the setpoint of the hour, θiifr(h), which is not an input here. In hours with the normal setpoint it is the same number. To calculate it, take theta_op_inc_max_C1 of comfort-gaps.
+
+In 2012: Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).
+
+Status: The more specific text. No official answer known.
+
+### Is the gap 0 outside the adaptive comfort period?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `outside-the-period` · Eq. 2546 against the words beside it, p. 1402
+
+- `as-calculated` **(chosen)**: Not always. The formula is used as it is on every day.
+- `forced-to-zero`: Yes, as the page says. It is set to 0 there.
+
+In 2012: The method has neither the gap nor the period.
+
+Status: The equation. No official answer known.
+
+### Is the temperature that of the end of the hour or its mean over the hour?
+
+[Degree-hours of summer discomfort](components/summer-degree-hours.yaml), `end-or-mean` · Table 339, p. 1397, against the note on p. 1400 with Table 7, p. 72
+
+- `end` **(chosen)**: The end of the hour, as Table 339 says.
+- `mean`: The mean, as in sheet 4.5, to which the note calls these calculations strictly identical.
+
+In 2012: Table 7 (p. 71) has the same mean at zero power for the comfort indicators.
+
+Status: The table of this sheet. No official answer known.
+
+### Does an hour exactly at the limit count as too warm?
+
+[Degree-hours of summer discomfort](components/summer-degree-hours.yaml), `at-the-limit` · Eqs. 2548 to 2550, p. 1403, against the descriptions in Table 339, p. 1397, and Eq. 59, p. 77
+
+- `counts` **(chosen)**: Yes. The three equations print ≥.
+- `does-not-count`: No. The table says above the limit.
+
+In 2012: Eq. 51 (p. 76) has the strict sign. The three counts of this sheet do not exist.
+
+Status: The equations. No official answer known.
 
 ### What is the corrected height of the sun when it is behind a window?
 
@@ -846,6 +1952,111 @@ In 2012: The same prints: a sum without a condition on p. 350, "vertical" and m�
 
 Status: No official answer known. The choice changes L_gr_pt only.
 
+### Can the factor worked out beforehand be negative?
+
+[Unheated space without glass](components/unglazed-buffer-space.yaml), `range-of-the-factor` · Table 14, p. 105, against Table 19, p. 120
+
+- `from-minus-5` **(chosen)**: Yes, down to −5.
+- `from-0`: No, it lies between 0 and 1.
+
+In 2012: The same two ranges, in Table 14 (p. 117) and Table 19 (p. 133).
+
+Status: No official answer known. The choice decides which inputs are refused and changes no formula.
+
+### Is the heat capacity of air 0.33 or 0.34 Wh/(m³K)?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `heat-capacity-of-air` · Formula 6 against the line below Formula 7, p. 21
+
+- `as-printed` **(chosen)**: 0.33 for a flow in Formula 6, and 0.34 for the flow per m² that gives UV,ue.
+- `always-0.34`: 0.34 in both places.
+- `always-0.33`: 0.33 in both places. Here this is the same as the first option. unheated-space-factor-default would change.
+
+Status: No official answer known.
+
+### Is a space heated to exactly 12 °C an unheated space?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `exactly-12-degrees` · Definition of "espace chauffé", p. 7, against Annexe III, p. 118
+
+- `unheated` **(chosen)**: Yes. A heated space is heated to more than 12 °C.
+- `heated`: No. An unheated space is heated to less than 12 °C, or not at all.
+
+Status: No official answer known.
+
+### Does a veranda have a fixed factor or one for each hour?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `veranda` · Tables 2 to 6, pp. 22 to 26, against Annexe III, p. 118
+
+- `each-hour` **(chosen)**: In the hourly calculation glazed-buffer-space gives its factors, if its outer surface is mostly glass. The default serves only where the rules ask for a fixed factor, as in Formulas 1 to 3.
+- `fixed`: It has the factor of the tables all year, as an input of unglazed-buffer-space.
+
+Status: No official answer known.
+
+### In which unit do the scenarios give the moisture?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `moisture-per-hour-or-per-second` · Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
+
+- `kg-per-hour` **(chosen)**: In kg/h. Eq. 830 needs kg/s, so divide by 3600.
+- `kg-per-second`: In kg/s, as Table 89 says of the same values.
+
+In 2012: Table 85, p. 528, and Eq. 893, p. 530, are the same.
+
+Status: Settled by the size of the numbers.
+
+### Is the mass of air in the group that of dry air or of moist air?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `dry-or-moist-air` · Eqs. 829 and 831, pp. 546–547, and Table 89, p. 544, with Eq. 132, p. 142
+
+- `density-as-printed` **(chosen)**: Multiply the volume by the printed density, which includes the water vapour.
+- `dry-air`: Divide that density by 1 + omega_i_fin. The flows must then be given in dry air too.
+
+In 2012: Page 528, Eqs. 892 and 894, pp. 530–531, and Eq. 241, p. 178, are the same.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Do the windows in façades enter the groups of directions, or those in roofs?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `roof-or-facade` · Eq. 253, p. 270, against Eq. 252 and the text above it, p. 269
+
+- `as-eq-253`: Those with a slope below 60°, in roofs.
+- `facades` **(chosen)**: Those with a slope of 60° or more, in façades.
+
+In 2012: Eq. 421, p. 318, has no condition on the slope.
+
+Status: No official answer known.
+
+### Does Sors follow from Eqs. 252 and 253, or from its description in Table 41?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `sors-in-table-41` · Table 41, p. 258, against Eqs. 252 and 253, pp. 269 and 270
+
+- `equations` **(chosen)**: From the equations.
+- `table-41`: From the table. It is the square root of the sum of the products of the open areas of the four groups, two by two.
+
+In 2012: Eqs. 420 and 421, pp. 317–318, print the formula that the table describes.
+
+Status: No official answer known.
+
+### Must all rooms of a group be tall for the second exception, or most of them?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `mostly-tall-rooms` · The second exception for Httf, p. 266, against Is_grandvolume in Table 41, p. 257
+
+- `mostly` **(chosen)**: Most of them.
+- `all`: All of them.
+
+In 2012: Page 315 has no condition on the rooms. The difference in height of the group decides.
+
+Status: No official answer known.
+
+### Does Eq. 248 take the opening of this hour or of the previous one?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `opening-of-which-hour` · Table 41, p. 258, against Eq. 248, p. 267, and p. 265
+
+- `this-hour` **(chosen)**: Of this hour, as window-opening has just calculated it.
+- `previous-hour`: Of the previous hour. The caller then gives that value as Rouv_b.
+
+In 2012: Table 44, p. 312, describes it as the opening at hour h.
+
+Status: No official answer known.
+
 ### What is the default solar factor of glazing that lets in less than 0.1?
 
 [Solar and light factors of one window](components/window-factors.yaml), `dark-glazing` · Eq. 215, p. 238, against Table 35, p. 225
@@ -902,6 +2113,209 @@ In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 
 
 Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
 
+### Does a window start to open 2 °C below the temperature of full opening, where it also starts to close?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `start-of-opening` · Eqs. 242 and 243, against Figure 62, p. 262
+
+- `two-degrees` **(chosen)**: Yes, as the equations print it. It opens over 2 °C and closes over 1 °C, and the two branches start at the same temperature.
+- `one-degree`: No, 1 °C below it. It then opens over 1 °C and closes over 1 °C, with 1 °C between the two branches, as in the figure.
+
+In 2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
+
+Status: No official answer known for 2020. The previous official text agrees with the figure.
+
+### Which share of an automatic window do people operate if they cannot overrule the control?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `automatic-without-override` · Table 41, p. 257, against Eq. 247, p. 264
+
+- `as-eq-247`: The same share as elsewhere. Eq. 247 makes no difference.
+- `none` **(chosen)**: None. The control operates the whole window.
+
+In 2012: Page 241 has one kind of automatic control only.
+
+Status: No official answer known.
+
+### Does the share of windows within reach count twice in an automatic window that people overrule?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `share-counted-twice` · Eq. 246 against Eq. 247 and the words between them, p. 264
+
+- `as-printed` **(chosen)**: Yes. Eq. 247 makes the overruled share Pocc × 0.5, and Eq. 246 multiplies it by Pocc again.
+- `once`: No. The overruled share consists of windows within reach already.
+
+In 2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
+
+Status: No official answer known. Two editions agree.
+
+### Are January and February those of the calendar or those of the scenarios?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `months-of-the-calendar` · Eq. 2404, p. 1362, which prints m = 1 and 2, against Eqs. 2407 and 2408, which print IMOIS ≤ 2
+
+- `calendar` **(chosen)**: Those of the calendar, which IMOIS counts.
+- `scenarios`: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS, and take H_ges_hiver_gr from that run.
+
+In 2012: Eq. 198, p. 163, prints IMOIS ≤ 2 for the windows too.
+
+Status: No official answer known for 2020. The previous official text prints IMOIS.
+
+### Whose occupation selects the hours of the mean flows?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `occupied-zone-or-group` · Table 331, p. 1356, which lists the occupation of the group, against p. 1364
+
+- `zone` **(chosen)**: That of the zone.
+- `group`: That of the group. To calculate it, pass it as i_occ_zone.
+
+In 2012: Page 222 names iocczone too.
+
+Status: Settled by p. 1364.
+
+### From where are the altitudes in Eqs. 136 and 137 measured?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
+
+- `as-printed` **(chosen)**: From sea level. Each altitude includes that of the site and the height of the floor.
+- `from-the-floor`: From the lowest point of the zone, where P_ib is said to be.
+- `from-the-ground`: From the ground outside, without the altitude of the site.
+
+In 2012: Pages 184 and 188 print the same altitudes, and p. 172 the same definition of P_ib. This is weak evidence: Table 22, p. 174, defines h_zone as the height of the floor above the ground and has no h_plancher, so formulas and table did not match there.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Without vertical air transfer, are the leaks and the inlets at the same heights?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `heights-of-leaks-and-inlets` · Pages 149 and 152, and Eq. 167, p. 157
+
+- `each-its-own` **(chosen)**: No. The inlets are at 0.92 of the storey, and the leaks at 0.25 and 0.75 of it.
+- `heights-of-the-leaks`: Yes, both at the heights of the leaks.
+- `height-of-the-inlets`: Yes, both at the single height of the inlets. The roof leak stays at the top.
+
+In 2012: Pages 184 and 188 print the same formulas, and Eq. 279, p. 192, the same symbols.
+
+Status: No official answer known. The previous official text prints the same.
+
+### At which altitude is the leak of the roof?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `altitude-of-the-roof-leak` · Tables 28 and 29, against the list below them, p. 152
+
+- `list` **(chosen)**: At z_t, which counts at most 15 m or 3 m of the zone.
+- `tables`: At h_zone, as the tables print, without the altitude of the site or a limit.
+
+In 2012: Tables 28 and 29, p. 187, and the list on p. 188 contradict each other in the same way.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Does a positive q_m_hall go from the hall to the group?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `direction-of-the-hall-flow` · Eqs. 168 and 170 and the sentence below them, pp. 157–158, against §5.6.3.8 and Eq. 173, p. 159
+
+- `into-the-group` **(chosen)**: Yes. It completes the balance of the group, and what enters is positive.
+- `into-the-hall`: No. A positive value goes from the group to the hall, as the bold sentence on p. 158 says. Eq. 168 then needs the opposite sign.
+
+In 2012: Page 193 prints the same equations and the same sentences, and p. 194 the same use.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Are the mass flows those of dry air or of moist air?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `dry-or-moist-air` · §5.6.1, p. 136, against Eqs. 131 to 134, p. 142, and 160 and 161, pp. 155–156
+
+- `densities-as-printed` **(chosen)**: Multiply by the printed densities. They include the water vapour, so the result is the mass of moist air.
+- `dry-air`: Divide each density by 1 + omega where it makes a mass flow, and not in Eqs. 136 and 137. The flows of the ventilation systems must then be given in dry air too.
+
+In 2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Are the factors for lifts, ventilation and lighting 0 or 1, or can they lie between?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `indicators-or-shares` · Table 3, pp. 52–53, and Table 6, p. 58, with Eqs. 31, 45 and 54, against the workbook to which p. 1409 refers
+
+- `shares` **(chosen)**: They can lie between. × is the ordinary product, which is also that of Table 6 for 0 and 1.
+- `logical-and`: They are 0 or 1, as Table 3 prints. A program that stores them so makes 1 of every value above 0.
+
+In 2012: Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.
+
+Status: The official workbook settles that there are fractions, not what they do in the other sheets.
+
+### What holds in a week whose factor for occupation, heating or cooling is one half?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `half-a-week` · Tables 5 and 6, p. 58, and Eqs. 30, 49 and 50, pp. 59 and 62, against the workbook, sheets of the two industrial uses (23 and 24)
+
+- `undefined` **(chosen)**: Nothing that the text defines. The component refuses it.
+- `whole-week`: The week counts as an ordinary one. To calculate it, pass 1.
+- `holidays`: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
+
+In 2012: The tables are the same (p. 64). Its scenarios for industry were not looked at.
+
+Status: No official answer known. Open for industrial buildings.
+
+### Which value of the yearly factor for heating and cooling stands for holidays?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `holidays-in-the-setpoints` · Table 3, p. 53, against Table 5, p. 58
+
+- `minus-one` **(chosen)**: −1, a row of Table 5. A 0 is then a week reduced for less than 48 hours, as the table gives it.
+- `zero-as-short`: 0, from Table 3, put through Table 5 as it is printed. The setpoint in holidays is then that of less than 48 hours. To calculate it, pass 0.
+- `zero`: 0, because Table 3 lets the factor run from 0 to 1 and calls it holidays or not. The setpoint is then that of more than 48 hours too.
+
+In 2012: The same table of truth (Table 5, p. 64).
+
+Status: The official workbook settles it.
+
+### Does a school draw hot water in a week in which its hot water circuit stops?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `hot-water-while-the-circuit-stops` · Eqs. 46 and 47, p. 62, with the workbook, sheet of primary schools (use 4), third week of December
+
+- `as-given` **(chosen)**: Both results stand as the equations give them. The sheets that use them decide.
+- `none`: No. Without the circuit no water is drawn.
+
+In 2012: Eqs. 38 and 39, p. 68, are the same.
+
+Status: The equations. No official answer known.
+
+### Which coefficients hold above 50 m?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `above-fifty-metres` · Table 23 and the sentence above it, p. 145
+
+- `as-printed`: Those for normal shelter, which is always assumed. The table has no such row above 50 m, so they cannot be read.
+- `open-row` **(chosen)**: Those of the only row for that height, which is for an open site.
+- `row-below`: Those for normal shelter between 15 and 50 m.
+
+In 2012: Table 23, p. 179, has the same rows, and the text on pp. 179–180 prints no convention for the shelter.
+
+Status: No official answer known.
+
+### Does the lowest floor count as a roof?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `floors-above-open-air` · The definitions on p. 146, against Table 31, p. 164, and Figures 18 and 19, pp. 131–132
+
+- `as-defined`: Yes, if it is above open air. A "toit" is any opaque wall more than 30° from the vertical. Not calculated here, because the lowest floors are not among the inputs.
+- `without-the-lowest-floor` **(chosen)**: No. Only what faces up counts.
+
+In 2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
+
+Status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors.
+
+### Do walls to an unheated room count?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `walls-beside-unheated-rooms` · §5.6.3.1.5, p. 146, against Table 21, p. 138, and Table 31, p. 164
+
+- `all-that-lose-heat` **(chosen)**: Yes. Every wall of the envelope that loses heat counts.
+- `outdoors-only`: No. Page 146 speaks of opaque walls that face outdoors. Not calculated here. Give smaller areas to follow it.
+
+In 2012: Table 22, p. 174, and pp. 181 and 219 say the same.
+
+Status: No official answer known.
+
+### What if the groups of a zone have different permeabilities?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `groups-with-different-permeability` · Eq. 150 and Table 29, pp. 151–152, against Table 21, p. 138
+
+- `shared-by-area` **(chosen)**: Add up the leaks of the zone and share them out by area, as printed. Every group then gets the same leakage per m².
+- `own-value`: Each group keeps its own.
+
+In 2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the remark in Table 22, p. 174.
+
+Status: No official answer known. No effect if all groups have one value, as Table 21 wants.
+
 ## Gaps
 
 ### What are the two days when no day reaches 16 °C?
@@ -915,6 +2329,29 @@ Status: No official answer known for 2020. The same reading is made in the compo
 In 2012: The method has no such period.
 
 Status: A convention for the two numbers. No official answer known.
+
+### Does the air through open windows belong in the list?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `air-through-open-windows` · §5.6.3.8 and Eq. 173, p. 159, with pp. 255 and 271
+
+- `a-flow-of-its-own` **(chosen)**: Yes, as outdoor air. See also the reading airing-by-windows.
+- `not-counted`: No. Only the flows of Eq. 173 count. Leave the entry out.
+- `heat-only`: Only in the balance of heat, not in that of water. Not calculated here, because both balances take the same list.
+
+In 2012: Page 194 names the same three sources.
+
+Status: Read in another sheet of the same text (5.13).
+
+### What if no air at all enters the group in an hour?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `no-air-enters` · Eq. 173, p. 159, with Eqs. 335 and 336, p. 315, and Eq. 831, p. 547
+
+- `sums-of-zero` **(chosen)**: Both sums are 0. The next components decide what that means.
+- `refuse`: Refuse the hour. Not calculated here, because a group without air is possible.
+
+In 2012: Eq. 285, p. 195, is the same.
+
+Status: Algebra.
 
 ### How is a fixed inlet described?
 
@@ -993,6 +2430,219 @@ Status: No official answer known.
 In 2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### When one system serves several groups, which extracted air warms the supplied air of a group?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
+
+- `own-group` **(chosen)**: The air of that group. In effect every group has its own exchanger.
+- `mixed`: The air of all groups, mixed in proportion to their flows. All groups then get the same supplied air. Not calculated here, because it needs the other groups.
+
+In 2012: Eqs. 516 and 517, pp. 367–368, have the same indexes.
+
+Status: No official answer known.
+
+### What does the fan do to the temperature when no air passes?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `no-air` · Eqs. 377 and 379, pp. 324–325
+
+- `as-printed`: 0/0, which has no value.
+- `nothing` **(chosen)**: Nothing.
+
+In 2012: Eqs. 516 and 518, pp. 367–368, are the same.
+
+Status: Algebra.
+
+### Does the exchanger warm the supplied air when less air is drawn out of the group than is blown in?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `exchanger-without-extracted-air` · Eq. 378, p. 325
+
+- `always-half` **(chosen)**: Yes. The efficiency stays 0.5, and the exchanger works with the air of the group itself.
+- `only-with-extracted-air`: Without extracted air it does nothing.
+
+In 2012: Eq. 517, p. 368, is the same.
+
+Status: The formula as printed. No official answer known.
+
+### Does the exchanger also work when recovery warms a house that is already too warm?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `recovery-all-year` · §6.1.3, pp. 324–325, with Table 55, p. 322
+
+- `all-year` **(chosen)**: Yes, in every hour.
+- `bypass`: No. Air passes by it when that cools the group better.
+
+In 2012: The sheet on pp. 365–368 has none either.
+
+Status: Inferred. No official answer known.
+
+### What are the normal and the high flow of a home?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `flows-of-a-home` · §6.2.3, p. 331, and Table 56, pp. 327–328
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for four values, for air drawn out and air blown in.
+- `supply-equals-extraction`: The component asks for the same four values, but blows in as much as it draws out.
+
+In 2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
+
+Status: No answer in this text. The values lie outside it.
+
+### How is the flow of a home shared between its groups, or that of a system between several homes?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `part-of-each-group` · The first paragraph of chapter 6, p. 321, with §6.2.3, pp. 331–332
+
+- `by-rooms` **(chosen)**: Each group gets the flows of its own rooms.
+- `by-area`: Each group gets a part by its floor area. No formula changes. The caller then gives that part.
+
+In 2012: Page 373 also defines the flows for the group, and adds them up in the same way.
+
+Status: No official answer known.
+
+### Does a group that is not a home get the full flow both blown in and drawn out?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `both-directions` · Eqs. 399 to 408, p. 334, with sheet 6.1, p. 324
+
+- `both` **(chosen)**: Yes. As much air is blown in as is drawn out, in every group.
+- `every-mouth`: Yes, and every mouth gets it. A group with two extraction mouths then loses twice as much air. Not calculated here, because the mouths are not an input.
+- `one-of-the-two`: No. Isouf makes a group one with extraction or one with supply. Not calculated here, because nothing says which groups get which.
+
+In 2012: Pages 373 and 375 leave both flows to the user.
+
+Status: No official answer known.
+
+### To what does the lowest flow of 60 m³/h belong?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `floor-of-60` · Eqs. 405 and 408, p. 334
+
+- `group` **(chosen)**: To each group. A zone of three groups then moves at least 180 m³/h in empty hours.
+- `zone`: To the zone or the system, shared among its groups. Not calculated here, because it needs the other groups.
+
+In 2012: The sheet has no such floor on pp. 373 to 378.
+
+Status: The formula as printed. No official answer known.
+
+### Can a group get more air when it is empty than when it is occupied?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `more-air-without-people` · Eqs. 399 to 408 and Table 56-1, pp. 334–335
+
+- `as-printed` **(chosen)**: Yes. This happens in a small group, for offices below 15 m², and in every group of the night part of hotels with 3 to 5 stars.
+- `never-more`: No. The flow of occupied hours is the limit.
+
+In 2012: The sheet has no such table on pp. 373 to 378.
+
+Status: The formula as printed. No official answer known.
+
+### Which cooling setpoint does a group without a cooling system have?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
+
+- `as-in-the-scenario` **(chosen)**: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
+- `twenty-eight-in-homes`: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
+- `none`: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
+
+In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
+
+Status: Read from Eq. 30 and p. 1402. No official answer known.
+
+### What is the share of the horizontal windows?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `share-in-the-roof` · The sentence above Eq. 2395, p. 1361, which has no equation for it, and Eqs. 272 to 281, pp. 278–280
+
+- `all-roof-windows` **(chosen)**: That of all windows below 60°, which Eq. 281 calls horizontal.
+- `flat-only`: That of the windows at 0°, as Eq. 280 has it for a group. Not calculated here, because group-windows does not give their area.
+- `none`: There is none. The text defines four shares. Ignore Part_baies_horiz_zn then.
+
+In 2012: Page 161 has four shares and no horizontal one.
+
+Status: No official answer known.
+
+### Is the leak in Eq. 2400 the value that was entered, or the one after the corrections for sampling and remaining work?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `which-permeability` · Eq. 2400, p. 1361, against p. 153, which uses the same symbol for the value entered
+
+- `after-the-corrections` **(chosen)**: The one with which the calculation goes on, after the factor 1.2 and the addition of 0.3. It is the output of zone-wind-leaks.
+- `as-entered`: The measured value. To calculate it, pass Q_4Pa_mesure.
+
+In 2012: Eq. 194, p. 163, has the same symbol and another formula: the inverse of a sum of inverses. For two equal groups that leak 0.6 it gives 0.15. Eq. 2400 is a mean weighted by area and gives 0.6.
+
+Status: No official answer known.
+
+### What are the areas of the categories in a zone that is not a home?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `categories-outside-homes` · Eq. 2387, p. 1360, which starts with the condition that the use is 1 or 2 and has no other branch
+
+- `as-printed`: The text gives none. This component returns 0 then.
+- `every-use` **(chosen)**: The same sums.
+
+In 2012: Eqs. 173 and 174, p. 160, have both branches, each with the area that belongs to the use.
+
+Status: No official answer known for 2020. The previous official text prints the sums for every use.
+
+### What are the shares of a zone without windows, and the air tightness of one without walls, roof and windows?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `nothing-to-divide-by` · Eqs. 2395 to 2398 and 2400, p. 1361
+
+- `undefined`: They have no value, because the equations divide by 0. Such a zone is then refused.
+- `zero` **(chosen)**: They are 0.
+
+In 2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
+
+Status: No official answer known.
+
+### What is the factor when it is exactly as warm outdoors as indoors?
+
+[Hourly heat balance of a veranda or other glazed space](components/glazed-buffer-space.yaml), `equal-temperatures` · Eq. 126, p. 127
+
+- `no-reduction` **(chosen)**: It is 1, as if there were no space.
+- `refuse`: Eq. 126 divides by zero, so there is no result.
+- `by-the-side`: It is −15 if the space is warmer than the rooms, 1 if it is colder and 0 if it is equal, which is what Eq. 126 gives when it is a trace colder outdoors.
+
+In 2012: Eq. 165, p. 140, divides by the same difference.
+
+Status: No official answer known.
+
+### May a project give its own heat capacity instead of 200 kJ/(m²K)?
+
+[Hourly heat balance of a veranda or other glazed space](components/glazed-buffer-space.yaml), `heat-capacity` · Table 19, p. 120, and Table 14, p. 105
+
+- `fixed` **(chosen)**: No. The 200 is the same for every space.
+- `own-value`: Yes. The 200 is for projects that know nothing better. The caller then replaces the constant.
+
+In 2012: Table 19, p. 133, prints the same range and the same 200.
+
+Status: No official answer known.
+
+### Which wind limit holds for outside blinds if the project gives none?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `wind-limit` · Table 15, p. 110
+
+- `as-in-2012` **(chosen)**: 15 m/s.
+- `none`: There is no default. The project must give a limit.
+
+In 2012: Table 15, p. 122, prints 15 m/s as the conventional value.
+
+Status: No official answer known for 2020. The previous official text prints 15 m/s.
+
+### Do the blinds move while people sleep and it is already light?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `blinds-at-dawn` · Eq. 100, p. 114, against §5.3.3.1.2, p. 112
+
+- `as-by-day` **(chosen)**: Yes. Eq. 100 holds in every hour.
+- `as-in-the-evening`: No. They stay all night as they were when people went to bed, open or closed, also in the dark.
+
+In 2012: Eq. 139 (p. 126) and the sentence on p. 124 are the same.
+
+Status: No official answer known. It matters on warm summer mornings and evenings, when it is light and people sleep.
+
+### What do the state inputs hold in the first hour of the year?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `first-hour` · Eqs. 98, 100, 104 and 105
+
+- `shut-and-open` **(chosen)**: Walls shut (0), blinds open (0), nobody absent (1), and the temperature people react to equal to 10 °C, that of the space. The rooms have their own initial temperature.
+- `free`: Whatever the caller likes.
+
+In 2012: Table 15 (p. 121) also gives 10 °C for the space and no value for the rest.
+
+Status: No official answer known.
 
 ### Is a mass flow that of dry air or of moist air?
 
@@ -1174,6 +2824,28 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does heating that reacts to people in the room lower the setpoint in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
+
+- `never` **(chosen)**: No.
+- `if-the-project-has-it`: Yes, by 0.15 K. To calculate it, pass a theta_iich that is 0.15 lower.
+
+In 2012: Eq. 864, p. 518, has no such term.
+
+Status: No official answer known. Pages 168 and 513 support the choice.
+
+### Do ceiling fans change the cooling setpoint in Th-B?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `ceiling-fans` · Below Eq. 800, p. 521, which introduces δθconsfr, against the equation, which does not contain it
+
+- `never` **(chosen)**: No.
+- `if-the-project-has-them`: Yes. The text does not say how. To calculate it, add the change to theta_iifr.
+
+In 2012: Eq. 864, p. 518, and the text below it do not mention fans.
+
+Status: Settled for Th-B by p. 993. What the term does in Th-C stays open.
+
 ### How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `dwelling-with-two-systems` · Table 276, p. 1050, and Table 271, p. 1043, with Figure 182, p. 1045
@@ -1195,6 +2867,28 @@ Status: No official answer known.
 In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
 
 Status: No official answer known.
+
+### Is the temperature of the mixture the mean by mass?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mean-by-mass` · Eq. (1), p. 158
+
+- `as-printed` **(chosen)**: Yes.
+- `by-heat`: No. The mixture keeps the heat of its parts, and moist air holds a little more.
+
+In 2012: Eq. 169, p. 146, is the same.
+
+Status: The formula as printed.
+
+### What is the air of the hall when no group gives any?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `no-air-to-the-hall` · Eq. (1), p. 158
+
+- `no-value` **(chosen)**: It has none. Do not run this component in that hour.
+- `previous-value`: It keeps that of the previous hour. Not calculated here.
+
+In 2012: Eq. 169, p. 146, is the same.
+
+Status: Algebra.
 
 ### Does the offset come from the calendar of p. 56 or from the weather file?
 
@@ -1244,6 +2938,92 @@ Status: No official answer known.
 - `summer-comfort-only` **(chosen)**: In Th-D only.
 
 Status: No official answer known.
+
+### Which hour gives the loss of a wall, a floor or a bridge beside a buffer space?
+
+[Heat losses of a zone in winter](components/losses-of-a-zone.yaml), `losses-that-change` · Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 304, pp. 293 and 301
+
+- `constant`: The equations write no hour, so the losses do not change. Beside a glazed buffer space, whose reduction factor changes, there is then no result.
+- `winter-mean` **(chosen)**: The mean over January and February, as for the windows. To calculate it, pass that mean of each input.
+
+In 2012: Eqs. 196, 197, 199 and 200, pp. 163–164, write no hour either.
+
+Status: No official answer known.
+
+### Does the reported loss of a wall or a bridge include the reduction by a buffer space?
+
+[Heat losses of a zone in winter](components/losses-of-a-zone.yaml), `with-the-buffer-space` · Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 296, p. 293, and Eqs. 304 and 305, p. 301
+
+- `reduced` **(chosen)**: Yes, as Eqs. 295 and 304 give it. These are the outputs of opaque-walls and thermal-bridges.
+- `without-the-space`: No. The loss is that without a buffer space, as in Eqs. 296 and 305. To calculate it, pass the sums of those. They do not change with the hour.
+
+Status: No official answer known.
+
+### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `which-month` · Eqs. 2379 to 2384, p. 1359, which only write that the hour is in the month
+
+- `calendar` **(chosen)**: Those of the calendar, 31 days for January.
+- `scenarios`: Those of the scenarios. To calculate it, pass the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+
+In 2012: Eqs. 87 to 89, p. 108, do not say it either.
+
+Status: No official answer known. It changes the months, not the Bbio of the year.
+
+### What does a group with a reference area of 0 add to Bbio?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `group-without-area` · Eqs. 2379 to 2381, p. 1359, which divide by that area
+
+- `refused` **(chosen)**: It has no result. The component refuses it.
+- `energy-counts`: Its energy still counts for the zone, whose area is not 0. Not calculated here, because the next components take needs per square metre of the group.
+
+In 2012: Eqs. 87, p. 108, and 204, p. 165, divide only by the area of the building or the zone. There the energy of such a group would count.
+
+Status: No official answer known.
+
+### Does the light of shared halls, stairs and car parks count in Bbio?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `light-outside-the-rooms` · Eq. 2381, p. 1359, beside sheets 7.2 (p. 502) and 10.4 (p. 1327)
+
+- `groups-only` **(chosen)**: No. Only the light of the groups counts.
+- `all-light`: Yes. Those sheets give it per zone or per car park, not per group. Not calculated here.
+
+In 2012: Eq. 91, p. 109, also adds only the lighting of the groups.
+
+Status: No page says it in words.
+
+### Are 7 and 22 numbers of hours in the table or times on the clock?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `hours-7-and-22` · Eq. 52, p. 62, with the calendar on p. 56
+
+- `numbers` **(chosen)**: Numbers of the table. An absence by day starts at 6 h or later and ends at 22 h or earlier.
+- `start-of-the-hour`: Times at which the hour starts. It then starts at 7 h or later and ends at 23 h or earlier.
+
+In 2012: Eq. 44, p. 68, has the same loops.
+
+Status: The numbering of p. 56. No official answer known.
+
+### How many dwellings has a zone of houses?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `dwellings-in-a-house` · Table 3, p. 53, and Eq. 32, p. 60, with Figure 11, p. 66
+
+- `as-many-as-there-are` **(chosen)**: All the dwellings in the zone.
+- `one-if-not-attached`: One, if the building counts as a detached house, even if it holds two dwellings. To calculate it, pass 1.
+
+In 2012: Eq. 24, p. 66, has no number of dwellings for houses.
+
+Status: The purpose of the formula. No official answer known.
+
+### How many of the people of a zone are in a group?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `people-of-a-group` · Table 3, p. 53, against Eqs. 37 and 38, pp. 60–61
+
+- `by-area` **(chosen)**: A part in proportion to its floor area.
+- `all`: All of them. The number is that of the zone.
+
+In 2012: Page 67 stops at the same point.
+
+Status: The rule of the next two equations. No official answer known.
 
 ### What happens with a declared transmittance of zero?
 
@@ -1352,6 +3132,107 @@ Status: No official answer known. The choice changes no result that both options
 - `local-correction`: They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be calculated here.
 
 In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+
+Status: No official answer known.
+
+### What does day 1 compare with?
+
+[Start and end of the seasons](components/season-dates.yaml), `day-one` · Eq. 92, p. 94, with p. 85
+
+- `nothing` **(chosen)**: Nothing. The heating season is already running when the year starts, so day 1 is no start.
+- `a-day-without-heating`: A permission of 0. The heating season then starts on day 1, until the start in autumn replaces the date.
+
+In 2012: Page 83 has the same initial value.
+
+Status: The text itself for heating. Cooling is 0 on day 1 in any case.
+
+### What is the date of a season that never starts or never ends?
+
+[Start and end of the seasons](components/season-dates.yaml), `no-change` · Eq. 92, p. 94
+
+- `zero` **(chosen)**: 0, a number that is no day. Whoever shows the date should say that there is none.
+- `ends-of-the-year`: Day 1 for a start and day 365 for an end. This option is not calculated.
+
+In 2012: Eq. 84, p. 93, has the same gap.
+
+Status: Our convention. No official answer known.
+
+### Which need counts in Th-D?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `needs-in-summer-comfort` · §§4.6.3.1.2 and 4.6.3.1.3, pp. 86–87, and §§4.6.3.2.3 and 4.6.3.2.4, p. 92
+
+- `at-the-generators` **(chosen)**: The one at the generators, as in Th-C.
+- `at-the-emitters`: The one at the emitters, as in Th-B.
+
+In 2012: Pages 85, 86 and 90 reserve each section for one of two calculations. Its comfort calculation, Th-E, needed neither, because its seasons were fixed (Eqs. 82 and 83, p. 92).
+
+Status: No official answer known.
+
+### Does the hour at 9 h belong to the day that ends, to the day that starts, or to both?
+
+[Needs and discomfort of one day, for the seasons](components/season-day-totals.yaml), `both-ends-at-nine` · The limits of the sums in Eqs. 68 to 75, pp. 86–87, and 82 to 86, pp. 91–92, with Table 8, p. 81, and p. 80
+
+- `nine-to-nine` **(chosen)**: To one of them. A day is the time between nine o'clock and nine o'clock, 24 hours.
+- `twenty-five-terms`: To both, as both limits are printed. The hour then counts twice in a sum built up day by day, and Eqs. 71 and 85 have 673 terms. To calculate it, pass 25 hours. On the day in autumn with 25 hours that makes 26, which is refused.
+- `eight-to-eight`: To the day that starts, if hleg = 9 is the hour that ends at 9 h. The test at that hour then sees the time from 8 to 8 h. To calculate it, pass those 24 hours.
+
+In 2012: Its sums run over whole days, and the test is made at the first step of the day (pp. 84 to 91).
+
+Status: The number of hours is settled by the text. Which hour drops out is not.
+
+### What is Aut_ch_eff in Th-D?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `effective-season-in-summer-comfort` · Eq. 78, p. 88, with §4.6.3.3, p. 93, and §8.4.3, p. 554
+
+- `given-by-the-caller` **(chosen)**: The component asks for it, as in Th-C.
+- `own-season`: The permission of the group itself, as in Th-B.
+
+In 2012: Page 92 has the same rule for Bbio. Its comfort calculation has fixed seasons.
+
+Status: No official answer known.
+
+### Does a group without a heating system have a heating season?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `group-without-heating` · §4.6.3.1, pp. 85 to 89, against p. 90
+
+- `the-same-rules` **(chosen)**: Yes, by the same equations. Heating is allowed for the first eight weeks, can stop from day 57 on, and can start again when the rooms are cold.
+- `never`: No, as for a group without cooling. No input here says that there is no heating system, so the caller then sets Aut_ch_pro to 0.
+
+In 2012: The same. Page 88 has the exception for cooling only.
+
+Status: No official answer known.
+
+### What is the threshold if the ordinary week has no occupied hour?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `nobody-ever-there` · Eqs. 78 and 81, pp. 88–89, and Eq. 88, p. 93
+
+- `only-where-it-decides` **(chosen)**: It is not known, but it is at least half of 40 °C.h, whatever the share. Below that no season starts. A sum of half or more on a day on which it is tested is refused.
+- `half`: Half of 40 °C.h. Such a sum then starts the season. This option is not calculated.
+- `refuse`: There is none, so there is no result, not even on days on which no start is tested. This option is not calculated.
+
+In 2012: The same division and the same maximum (pp. 87 and 91).
+
+Status: Algebra. No official answer known.
+
+### In Th-D, does the sum of degree-hours too cold go on through the days of the adaptive comfort period?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `cold-sum-in-the-comfort-period` · §4.6.3.1.1, p. 86, with Eqs. 77 and 80, pp. 88–89
+
+- `goes-on` **(chosen)**: Yes. It runs on every day on which the heating is off and could start again, whatever the reason.
+- `starts-afresh`: No. It stops in the period and starts with one day after it. This component does not know the period, so the option is not calculated.
+
+In 2012: The method has no such period.
+
+Status: No official answer known.
+
+### What happens to the 672 hours when the clock changes?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `clock-change` · Eqs. 71 to 75, 85 and 86, pp. 87 and 92, with p. 31
+
+- `twenty-eight-days` **(chosen)**: The sums run from 9 h to 9 h over 28 days. In spring that is 671 hours and in autumn 673. The divisor stays 672.
+- `last-672-hours`: The sums run over the last 672 hours, whatever the clock says. The totals of whole days cannot give that, so it is not calculated here.
+
+In 2012: Its days start at the first step of the day of the weather file (pp. 84 to 91), so the question does not arise.
 
 Status: No official answer known.
 
@@ -1477,6 +3358,200 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54
 
 Status: No official answer known.
 
+### Does the clock look at the legal time at the start or at the end of the hour?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `start-or-end-of-the-hour` · Eq. 182, p. 191, and Table 33, p. 180, with p. 31
+
+- `end` **(chosen)**: At the end. A day from 8 to 18 lasts from 8 to 18 h.
+- `start`: At the start. It then lasts from 9 to 19 h.
+
+In 2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
+
+Status: No official answer known.
+
+### What if the day ends before it starts, for example from 7 to 1 h?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `a-day-past-midnight` · Eq. 182, p. 191
+
+- `always-night` **(chosen)**: The condition is then never met, so it is always night.
+- `past-midnight`: The day runs past midnight and ends on the next morning. If both times are equal, it lasts 24 hours.
+
+In 2012: Page 262 prints the same condition.
+
+Status: No official answer known.
+
+### What happens when the temperature is exactly at one of the two limits?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `exactly-at-a-limit` · §5.9.3.2.8 and Figure 31, p. 193
+
+- `keep` **(chosen)**: The control keeps what it had, as between the limits.
+- `switch`: It changes at the limit itself, where Figure 31 draws the vertical line.
+
+In 2012: Page 264 has the same conditions and the same figure.
+
+Status: No official answer known.
+
+### Between the two temperatures, does the control keep the column or the ratio?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `what-is-remembered` · §5.9.3.2.8 and Figure 31, p. 193
+
+- `the-column` **(chosen)**: The column, warm or cool. When night falls, or people leave, the ratio changes to that of the same column in the new situation.
+- `the-ratio`: The ratio itself. The shutter then does not move until the room gets warmer or cooler than the limits.
+
+In 2012: Page 264 is the same.
+
+Status: No official answer known.
+
+### Does the control go on watching the temperature while the wind holds the blind up?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `while-the-wind-blows` · §5.9.3.2.8, p. 193, and Eqs. 190 and 191, pp. 209 and 210
+
+- `goes-on` **(chosen)**: Yes. branche follows the temperature in every hour.
+- `stops`: No. After the wind the control takes up what it had before. In such an hour the caller passes branche_previous on instead of branche. The formulas stay the same.
+
+Status: No official answer known. No effect on shutters and on blinds indoors.
+
+### Does the automatic control follow another table in Th-D after a hot day?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `table-in-th-d` · Eqs. 202 to 204, pp. 216 and 217, and Table 34, p. 218
+
+- `same-table` **(chosen)**: No. Figures 44 and 45 hold in Th-D too.
+- `table-34`: Yes, that of Table 34, in the adaptive period when the day before reached its limit. That table has no row for an automatic control, so this cannot be calculated.
+
+Status: No official answer known.
+
+### What does branche_previous hold in the first hour of the year?
+
+[What an automatic shutter or roller blind does](components/shutter-automation.yaml), `first-hour` · §5.9.3.2.8, p. 193
+
+- `cool` **(chosen)**: 0. The room counts as cool until it gets warmer than the upper limit.
+- `warm`: 1. It counts as warm until it gets cooler than the lower limit.
+
+In 2012: Page 264 says nothing either.
+
+Status: No official answer known.
+
+### What if the two indicators of occupancy disagree?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `two-indicators-of-occupancy` · Eqs. 183 and 188 to 193, pp. 192 and 208 to 212, with Table 33, p. 180
+
+- `each-as-printed` **(chosen)**: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
+- `only-gpm`: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+
+In 2012: Pages 262, 278 and 282 use the two in the same places.
+
+Status: No official answer known. No effect if the scenarios agree.
+
+### Who decides between day and night where someone overrules the automatic control?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `day-of-an-overruled-window` · Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
+
+- `the-clock` **(chosen)**: The clock of the automatic control (Eq. 182), as for the other windows.
+- `the-light`: The light on the window and the occupancy (Eq. 183), as for manual management.
+
+In 2012: Pages 262 and 276 are the same.
+
+Status: No official answer known.
+
+### After a hot day in the summer comfort calculation, which column holds for a window with a second protection?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `second-protection-switched-off` · Eq. 201 and the paragraph above it, p. 216, against Eqs. 186 to 192, pp. 206 to 212
+
+- `as-without` **(chosen)**: The column for a window without one, with the light. Is_PM2_active takes the place of PM2.
+- `as-present`: The column for a window with one, as the equations test PM2 itself. Table 34 then changes nothing for occupied rooms by day.
+
+In 2012: Page 287 has a simpler rule for summer comfort (Th-E): the first protection is closed for 90 or 100 %, and the second counts for nothing.
+
+Status: No official answer known.
+
+### Does Table 34 also apply when the group is not in its cooling season?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `hot-days-outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
+
+- `whenever-hot` **(chosen)**: Yes. Only the adaptive comfort period and the day before count. The ordinary value inside max and min (valeur Th-BC) and the light limit Eclman are those of the season.
+- `with-the-hot-summer-row`: Yes, and the ordinary values and the light limit are then those of a hot day in summer, whatever the season.
+- `cooling-season`: No. Only the summer rows of the tables distinguish hot days.
+
+In 2012: Page 287 has another rule for summer comfort, without seasons or hot days.
+
+Status: No official answer known.
+
+### Does strong wind still raise the blinds when Table 34 applies?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `wind-after-a-hot-day` · §5.9.3.6, pp. 216 to 218
+
+- `raised` **(chosen)**: Yes, as in the other calculations.
+- `not-raised`: No. Table 34 gives the ratio. An automatic control still raises its own blinds.
+
+In 2012: Page 287 does not mention the wind for summer comfort either.
+
+Status: No official answer known.
+
+### Is the 50 % for roller blinds at night a value or a maximum?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `a-ratio-or-a-maximum` · Table 34, p. 218
+
+- `value` **(chosen)**: A value. Homes, offices and teaching print 50 % alone. The blinds are then closed further than the 10 to 20 % of an ordinary night.
+- `maximum`: A maximum, as for the shutters of the same families. The blinds then stay as on an ordinary night.
+
+In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### What holds for the uses that Figure 34 does not list?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `uses-without-a-row` · Table 33, p. 182, against §5.9.3.3.1 and Figure 34, pp. 195 and 196
+
+- `refuse` **(chosen)**: Table 33 admits the numbers 1 to 31. Figure 34 has 28 rows. The other numbers have no values and are refused here.
+
+In 2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and speaks of 34 uses.
+
+Status: No official answer known.
+
+### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
+
+- `end` **(chosen)**: At the end. The limit of a home adapts from 6 to 22 h.
+- `start`: At the start. It adapts from 7 to 23 h.
+
+In 2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
+
+Status: No official answer known.
+
+### What is Δθconf_adapt outside the summer comfort calculation?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `gap-in-other-modes` · The condition above Eq. 2546, p. 1402, and Eq. 2542, p. 1400, with p. 262 and pp. 993 and 998
+
+- `zero` **(chosen)**: 0. Windows and fans then follow the setpoint alone.
+- `same-formula`: The same as in Th-D.
+
+In 2012: The method has no such gap.
+
+Status: A convention. No official answer known.
+
+### Which effects make up the correction Δθcorr_syst?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `what-the-correction-contains` · Eq. 2547, p. 1403, Table 339, p. 1397, and Figure 215, p. 1399, with Eq. 1661, p. 1001
+
+- `fans-only` **(chosen)**: That of the fans alone, Δθop^BA. It is a matter of which number is passed.
+- `air-speed-and-humidity`: That of the fans and one of humidity together. No page gives the second or says how to join them, so this option is not calculated.
+
+In 2012: The method has no such correction.
+
+Status: Open for direct humidification. No official answer known.
+
+### Whose running mean holds in the hour after midnight in legal time, when the day in UTC has not ended?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `day-of-the-running-mean` · Eq. 2543, with the index j, and Eqs. 2544 and 2545, with h, p. 1401
+
+- `utc-day` **(chosen)**: That of the day in UTC, for which running-mean-outdoor-temperature gives it.
+- `legal-day`: That of the new legal day. It is only a matter of which number is passed as theta_rm, so this option is not calculated.
+
+In 2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
+
+Status: No official answer known.
+
 ### At which moment of the hour does the position of the sun hold?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `moment-of-the-sun-position` · Table 1, pp. 28–29
@@ -1510,6 +3585,320 @@ Status: No official answer known.
 - `one-without-a-buffer` **(chosen)**: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
 
 In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### Is the heat that a water heater takes from the space a negative or a positive number?
+
+[Unheated space without glass](components/unglazed-buffer-space.yaml), `sign-of-the-heat` · Eqs. 109 and 110, p. 124, and Table 19, p. 119
+
+- `negative` **(chosen)**: Negative. In winter Eq. 110 then raises the factor, and the space becomes colder.
+- `positive`: Positive. The formulas stay the same, and the water heater then warms the space.
+
+In 2012: Eq. 149, p. 137, has the same minus sign. It uses Due, the conductance from the space to outdoors, where 2020 has a term with b_et_ns and H_et_th_int_eq. The two are equal if b_et_ns is Due divided by the sum of Due and H_et_th_int_eq.
+
+Status: No official answer known. Page 820 settles the sign of the generator.
+
+### Does only the heat for hot water count, or all heat that the generator exchanges with the space?
+
+[Unheated space without glass](components/unglazed-buffer-space.yaml), `which-heat-counts` · Eq. 109, p. 124, and Table 19, p. 119, with Eq. 1338, p. 821
+
+- `all-of-a-water-heater` **(chosen)**: All heat of a generator that makes hot water, also when it heats or cools rooms. Cooling gives heat to the space, a positive number.
+- `hot-water`: Only the part for hot water, Eq. 1333.
+- `every-generator`: All heat of every generator that draws on the space, also one that makes no hot water.
+
+Status: No official answer known.
+
+### What happens with a water heater when Eq. 110 divides by zero, because it is exactly as warm outdoors as indoors or because b_et_ns is 0?
+
+[Unheated space without glass](components/unglazed-buffer-space.yaml), `division-by-zero` · Eqs. 110, 111 and 114, p. 124, with Table 19, p. 120, which allows 0
+
+- `from-the-heat-balance` **(chosen)**: The space gets the temperature of its heat balance, which needs neither division. With b_et_ns = 0 the factor is the product of Eqs. 110 and 111, in which b_et_ns cancels. At equal temperatures it keeps its value b_et_ns.
+- `no-correction`: The factor keeps its value b_et_ns, as if no heat were taken in that hour.
+- `refuse`: There is no result.
+
+In 2012: Eq. 149, p. 137, divides by the same difference.
+
+Status: No official answer known.
+
+### Is b_therm kept between −15 and 1, as for a glazed space?
+
+[Unheated space without glass](components/unglazed-buffer-space.yaml), `limits-of-the-factor` · Eq. 111, p. 124, against Eq. 126, p. 127
+
+- `none` **(chosen)**: No. Eq. 111 stands as printed.
+- `as-for-a-glazed-space`: Yes, with the limits of Eq. 126.
+
+In 2012: Eq. 150, p. 137, prints no limit either.
+
+Status: No official answer known. It matters only with a water heater in the space.
+
+### When does air from the house count?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `air-from-the-house` · The line on Qiu, p. 21, "généralement nul"
+
+- `zero-unless-known` **(chosen)**: Q_iu is 0, unless the project has a system that blows air from the house into the space.
+- `always-zero`: It is 0 in every project. The caller gives 0.
+
+Status: No official answer known.
+
+### Does the door between the house and the garage count, and how?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `door-to-the-house` · §1.5.1, p. 21, with §1.3.3.1, p. 13
+
+- `as-a-wall` **(chosen)**: Yes. Its area times its transmittance is part of H_iu, and it is an opaque wall in the hourly calculation.
+- `left-out`: No.
+
+Status: No official answer known.
+
+### Do the losses H_ue and H_iu include thermal bridges?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `thermal-bridges-of-the-space` · Formula 5, p. 21, which does not define them, with the definition of H on p. 8
+
+- `counted` **(chosen)**: Yes, area times transmittance plus length times ψ.
+- `left-out`: No, area times transmittance only.
+
+Status: No official answer known.
+
+### How does a wall to another unheated space count, for example between a garage and the attic above it?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `another-unheated-space` · The line on Aue, p. 21, against the line on Due
+
+- `as-outdoors` **(chosen)**: As if the other space were as cold as outdoors. The wall is part of H_ue and of A_ue, and air from there is part of Q_ue.
+- `left-out`: Not at all.
+- `together`: The temperatures of both spaces follow from one balance. Not calculated here.
+
+Status: No official answer known.
+
+### May the default air loss of Table 6 be used in the calculation?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `default-air-in-formula-4` · Formula 7, p. 21, with §1.5.2.2, p. 26
+
+- `allowed` **(chosen)**: Yes, if the air flow is not known.
+- `only-in-the-tables`: No, it serves only to enter Tables 2 to 5. The calculation needs a flow.
+
+Status: No official answer known.
+
+### Does a space that touches several groups of rooms have one factor or one for each group?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `several-groups` · The line on Diu, p. 21, "du volume chauffé", with Annexe III, p. 118
+
+- `one` **(chosen)**: One. H_iu and Q_iu are the sums over all heated rooms that touch the space.
+- `each`: One for each group, with the walls of that group only.
+
+Status: No official answer known.
+
+### Does a space with large permanent openings count as outdoors, with a factor 1?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `open-space` · Note 1 of Table 1, p. 13, against §1.5.1, p. 21
+
+- `still-a-space` **(chosen)**: No. It has a factor like any other unheated space.
+- `outdoors`: Yes, from 0.005 m² of openings per m³. The factor is then 1.
+
+Status: No official answer known.
+
+### Does the floor of the space on the ground count in its heat loss H_ue and its outer area A_ue?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `floor-on-the-ground` · §1.5.1, p. 21, with Formula 230, p. 240
+
+- `left-out` **(chosen)**: No.
+- `counted`: Yes, in both.
+- `loss-only`: Its loss counts in H_ue. Its area does not count in A_ue.
+
+Status: No official answer known.
+
+### Does this factor apply to a crawl space or an unheated basement?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `crawl-space-or-basement` · §1.4.1, p. 19, with §1.4.2 and §1.4.3, p. 20, against §1.5.1, p. 21
+
+- `one` **(chosen)**: No. Their factor is 1, and they are no buffer space in the hourly calculation.
+- `calculated`: Yes, as for any unheated space.
+
+Status: No official answer known.
+
+### May the resistance Ru of an uninsulated attic or garage replace the factor?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `resistance-instead` · §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
+
+- `factor` **(chosen)**: Use the factor. The wall keeps its own transmittance.
+- `resistance`: Add Ru to the resistance of the wall, which then faces outdoors with a factor 1. The outer envelope of the space must be uninsulated. It is for an insulated ceiling below an attic that is not in use (Table 58, p. 239), or for a small space beside the building, such as a garage (Formula 230, p. 240). Not calculated here.
+
+Status: Both ways are official. The choice is the project's.
+
+### When may a project take the default instead of the calculation?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `when-allowed` · §1.5.2.1, p. 22, "en absence de toute justification particulière"
+
+- `without-the-losses` **(chosen)**: If it has no calculation of the losses of the space. A known air flow may still replace Table 6.
+- `always`: Whenever it likes.
+
+Status: No official answer known.
+
+### When does a side count as insulated if its walls differ?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `insulated-side` · Tables 2 to 5, pp. 22 to 25, with the definition on p. 7
+
+- `every-opaque-wall` **(chosen)**: If each opaque wall of that side has a transmittance of at most 0.5 W/(m²K). Doors and windows do not decide.
+- `everything`: If each wall, door and window of that side has a transmittance of at most 0.5 W/(m²K).
+- `larger-part`: If more than half of its area has a transmittance of at most 0.5 W/(m²K).
+- `on-average`: If the average transmittance of the side, weighted by area, is at most 0.5 W/(m²K).
+
+Status: No official answer known.
+
+### What is the air loss of a space that Table 6 does not name, such as a workshop of a house or the attic of an office?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `space-not-in-table-6` · Table 6, p. 26
+
+- `as-other` **(chosen)**: A space of a house has 3 W/(m²K), as "autres dépendances" of flats and other buildings. An attic of any building has the values for the attic of a house.
+- `no-default`: There is none. The flow must be known. Not calculated here.
+
+Status: No official answer known.
+
+### Is the area of an attic that of its floor or that of its roof?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `area-of-an-attic` · The line on Ac, p. 27, "la surface du comble"
+
+- `floor` **(chosen)**: Its floor.
+- `roof`: The slopes of the roof. The caller gives that area.
+
+Status: No official answer known.
+
+### What is the factor for a wall to a building next door?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `building-next-door` · Last row of Table 6, p. 27, "Bâtiments adjacents chauffés par intermittence autres que d'habitation (b = 0,2)"
+
+- `fixed` **(chosen)**: 0.2 if it is heated from time to time and is no dwelling, whatever its losses and whatever stands beside it. A dwelling, or a building that is heated all the time, is a heated space: its wall loses nothing.
+- `default-only`: 0.2 only for want of a calculation with Formula 4. The rest is the same.
+- `after-the-tertiary-list`: 0.2 only beside an office or another building that is no dwelling.
+
+Status: No official answer known.
+
+### How is an attic ventilated whose openings are exactly 0.0003 or 0.003 of its area?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `exact-limits` · Table 6, p. 26
+
+- `the-stronger` **(chosen)**: As in the class above, with more air.
+- `the-weaker`: As in the class below.
+- `weakly-at-both`: Weakly ventilated at both limits.
+
+Status: No official answer known.
+
+### What is the value between two columns?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `between-the-columns` · Tables 2 and 4, pp. 22 and 24, against the notes under Tables 3 and 5, pp. 23 and 25
+
+- `interpolate` **(chosen)**: Interpolate in all four tables.
+- `next-column`: Take the next column to the right, with the larger loss. Tables 3 and 5 are interpolated.
+- `next-column-everywhere`: Take the next column to the right in all four tables.
+- `no-value`: There is no value in Tables 2 and 4. Use Formula 4. Not calculated here.
+
+Status: No official answer known.
+
+### Is the ratio of the areas interpolated too?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `between-the-rows` · The notes under Tables 3 and 5, pp. 23 and 25
+
+- `steps` **(chosen)**: No. A row holds for its whole range, limit included.
+- `interpolate`: Yes, with each value at the upper limit of its row. Not calculated here.
+
+Status: No official answer known.
+
+### What if U_V_ue is above 9 W/(m²K)?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `beyond-the-last-column` · Tables 2 to 5, pp. 22 to 25
+
+- `refuse` **(chosen)**: There is no value. Use Formula 4.
+- `last-column`: The value under 9. Not calculated here.
+- `extend`: Go on along the line from 7 to 9, which can pass 1. Not calculated here.
+
+Status: No official answer known.
+
+### What is the humidity of a group before the first hour of the year?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `first-hour` · Table 89, p. 544, Eq. 834, p. 548, and Table 21, p. 137
+
+- `outdoor-air` **(chosen)**: That of the outdoor air in the first hour, we of outdoor-climate. The caller gives it as omega_i_fin.
+- `other-value`: Any other plausible value, which the caller chooses and reports.
+
+In 2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
+
+Status: Ours. No official answer known.
+
+### What is the humidity after an hour in which no air enters?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `no-air-enters` · Eq. 831, p. 547
+
+- `as-printed`: A division by zero, so no value.
+- `moisture-stays` **(chosen)**: All moisture given off in the group stays in its air.
+
+In 2012: Eqs. 892 and 894, pp. 530–531, are the same.
+
+Status: Algebra, from the equation on p. 546.
+
+### Which volume of the group counts?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-volume` · Table 89, p. 544
+
+- `air-inside` **(chosen)**: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
+- `another-volume`: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+
+In 2012: Table 85, p. 528, says the same.
+
+Status: No official answer known.
+
+### What if the air comes out more humid than it can be at its temperature?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `damp-air` · Eqs. 829 to 834, pp. 546–548
+
+- `no-limit` **(chosen)**: Keep the value. Nothing condenses.
+- `limit-at-saturation`: Limit it to the humidity of saturated air. Not calculated here, because the section on the Bbio gives no such value for the air of the group.
+
+In 2012: Pages 530 to 532 have no limit either.
+
+Status: The formulas as printed.
+
+### What is Sors if fewer than two groups have open windows?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `windows-in-one-group` · Eqs. 252 and 253, with the note and the box, pp. 269 and 270
+
+- `outside-the-method`: It is not defined. Eq. 252 divides by 0, and the note under it assumes at least two groups. The hour then has no result, so this option is not calculated here.
+- `no-wind` **(chosen)**: 0. The wind does not drive air through the group, and only the difference in temperature counts. This holds too for a group with open windows in the roof only, or with none.
+- `as-not-crossed`: 0, and the group then follows Eq. 251, as one that air cannot cross. The same goes for a group with roof windows only.
+
+In 2012: With one group C_corr is 1 (Eq. 420, p. 317), and Eq. 422 (p. 318) is then the same as Eq. 418 (p. 316). Both add the effects of wind and temperature, where 2020 takes the larger.
+
+Status: No official answer known.
+
+### Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `tall-buildings-and-windy-sites` · The note on dCp, p. 270
+
+- `always-this-value` **(chosen)**: 0.75 as well.
+- `another-value`: Another one. The text gives none, so this option is not calculated here.
+
+In 2012: The method has no such coefficient.
+
+Status: No official answer known.
+
+### Which difference in height counts in a group of several houses with different ones?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `several-houses` · The first exception for Httf, p. 266
+
+- `smallest` **(chosen)**: That of the house where it is smallest. If it is 4 m or less there, the general 1.5 m holds.
+- `whole-group`: That between the lowest and the highest opening of all the houses together.
+- `one-group-each`: None. Such houses must be separate groups.
+
+In 2012: Page 315 takes the difference over the whole group for houses, whatever it is. Houses had no limit of 4 m then.
+
+Status: No official answer known.
+
+### Which closing ratio counts if the shutter stands differently in the two shares of a window?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `two-shares-of-a-window` · Eq. 239, pp. 253 and 254, against Eq. 209, p. 232
+
+- `average` **(chosen)**: The average of Eq. 209, once for the window.
+- `each-share`: Each its own. Eqs. 239, 248 and 249 then run for each share, and the two open areas are added. This needs the two ratios and the shares, which are no inputs here, so it is not calculated.
+
+In 2012: Eq. 416, p. 316, takes no account of a protection.
 
 Status: No official answer known.
 
@@ -1583,6 +3972,244 @@ In 2012: The same section, p. 297, ends with a sentence that leaves buffer space
 
 Status: No official answer known.
 
+### How does the opening move between the two branches of Figure 62?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `path-between-the-branches` · Figure 62, p. 262, and Table 41, p. 256
+
+- `by-the-direction` **(chosen)**: If the room got warmer in the last hour, the window can only open further, along the branch on the right. If it got cooler, it can only close, along the one on the left. Elsewhere it stays as it was.
+- `between-the-branches`: The window stays as it was, unless that lies outside the area between the two branches at the present temperature. Then it moves to the nearest branch.
+- `on-one-branch-or-the-other`: The window follows the branch on the right in every hour in which the room gets warmer, and the branch on the left in every hour in which it cools down. The opening then jumps when the temperature turns.
+- `whole-loop`: Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It would have to remember the branch, so this option is not calculated here.
+- `half-open-after-an-absence`: As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs the occupation of that hour, so this option is not calculated here.
+
+In 2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
+
+Status: No official answer known for 2020. The previous official text prints the chosen rule, with the half-open window.
+
+### What does the opening by room temperature do at night and while nobody is there?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `nights-and-absences` · The sentence above Figure 62, p. 262, and Eq. 245, p. 263
+
+- `kept` **(chosen)**: It keeps its last value. At night in an occupied zone the window stays as people left it, apart from the noise and the outdoor temperature. After an absence people find that value again, except in Th-B.
+- `every-occupied-hour`: It follows Figure 62 at night too, and keeps its value in an absence.
+- `every-hour`: It follows Figure 62 in every hour. In an absence no window opens by hand anyway.
+- `shut`: It is 0 outside the hours that the sentence names. No manual window is then open at night.
+- `whole-opening-in-lodgings`: In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
+
+In 2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too.
+
+Status: No official answer known.
+
+### Which opening of the previous hour does Figure 62 start from?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `which-previous-opening` · Figure 62, p. 262, and Table 41, p. 258
+
+- `by-room-temperature` **(chosen)**: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
+- `of-the-window`: The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the previous hour, so this option is not calculated here.
+
+In 2012: Eqs. 345 and 346, pp. 244–245, use the previous ratio by room temperature. Eq. 351, p. 247, uses the previous Rouv, for the nights only.
+
+Status: No official answer known for 2020. The previous official text prints the chosen option.
+
+### Does this sheet count the hour by its start or by its end?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `start-or-end-of-the-hour` · Table 42, p. 261, and the condition on p. 262, against p. 31
+
+- `start` **(chosen)**: By its start. The day of Table 42 runs from 7 to 22 h, and people adapt the opening from 8 to 23 h.
+- `end`: By its end, as the formula of p. 31 gives it. Those periods are then 6 to 21 h and 7 to 22 h.
+- `each-its-own`: Table 42 by the start and the condition by the end. Both periods are then 7 to 22 h.
+
+In 2012: Table 38, p. 246, and the sentence above Eq. 350, p. 247. Page 41 has the formula for the end of the hour.
+
+Status: No official answer known.
+
+### Do the windows of a cooled group open during the cooling season?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `cooled-groups` · The hypotheses on p. 255, against Eqs. 240 and 246, pp. 260 and 264
+
+- `as-the-equations`: Yes. No equation looks at it.
+- `shut-in-the-cooling-season` **(chosen)**: No, on no day of the cooling season of the group, except in Th-B.
+- `shut-while-cooling-is-on`: They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
+
+In 2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
+
+Status: The sentence on p. 255. No official answer known on the indicator.
+
+### Is the window shut above the limit when that limit lies below the end of the ramp?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `cool-room` · Figure 61, p. 261
+
+- `shut-above-the-limit` **(chosen)**: Yes, at any outdoor temperature.
+- `ramp-ends-at-the-limit`: Yes, and the ramp is steeper, so that the window is fully open just at the limit. In Th-B the text shortens the ramp in this way for a low setpoint (p. 263).
+- `ramp-first`: No. Up to the end of the ramp the ramp counts, and the limit only above it.
+
+In 2012: Eqs. 339 and 340, p. 242, test the ramp first.
+
+Status: No official answer known for 2020. The previous official text prints the other option.
+
+### Is the window open when the outdoor temperature is exactly the limit?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `exactly-at-the-limit` · Figure 61, p. 261, which draws a vertical line there
+
+- `open` **(chosen)**: Yes. It is shut above the limit only.
+- `shut`: No.
+
+In 2012: Eqs. 339 and 340, p. 242, have the window open at the limit.
+
+Status: No official answer known for 2020. The previous official text prints the chosen option.
+
+### What do the state inputs hold in the first hour of the year?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `first-hour` · Table 41, p. 256, and Figure 62, p. 262
+
+- `shut-and-steady` **(chosen)**: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
+- `open-and-steady`: The same with both openings at 1.
+
+Status: No official answer known.
+
+### What are the mean flows of a zone that is never occupied?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `never-occupied` · Eqs. 2409 to 2411, p. 1364
+
+- `undefined`: They have no value, because the equations divide by 0 hours. Such a zone is then refused, also for its losses in winter.
+- `zero` **(chosen)**: They are 0.
+
+In 2012: Page 222 takes the same means and does not help.
+
+Status: No official answer known.
+
+### Does the day change at midnight UTC or at midnight legal time?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
+
+- `utc` **(chosen)**: At midnight UTC.
+- `legal`: At midnight legal time, one or two hours earlier. The caller then gives j_leg as j and h_jour as IHJ. The formulas stay the same. The last hour then falls on day 366, which the domain must allow.
+
+In 2012: Eq. 353, p. 257, prints the same condition, and Table 39, p. 250, lists the number at the same place.
+
+Status: No official answer known.
+
+### What do the state inputs hold in the first hour of the year?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `first-hour` · Eq. 175 and its note, p. 187
+
+- `start-again-at-zero` **(chosen)**: Topjmax_previous is 0 °C, as at the start of every other day, and theta_op_1 is the temperature with which the group starts.
+- `only-the-year`: The same, but theta_op_1 is 0 °C, so that the start does not count as a temperature of day 1.
+
+In 2012: The note on p. 257 gives the same start for the day before, and says that it has little effect. The text of 2020 says none.
+
+Status: No official answer known.
+
+### Where are flows per hour converted to flows per second?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `hours-and-seconds` · Eqs. 150, 151 and 161, pp. 151, 153 and 156, against Table 21, pp. 138–141, and §5.6.3.10, p. 160
+
+- `as-printed`: Nowhere for leaks and inlets. The mass flow through a leak would be 3600 times too large beside those of the fans. The units forbid it, so it is not calculated here.
+- `convert-where-needed` **(chosen)**: Divide the volume of Eq. 151 by 3600 in Eq. 161. Multiply that of Eq. 141 by 3600 in §5.6.3.10.
+
+In 2012: Eqs. 260, p. 186, 261, p. 189, and 272, p. 191, print no conversion either.
+
+Status: Units. No official answer known. The previous official text prints the same.
+
+### What is the air outside an inlet that takes its air from a buffer space?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `inlets-behind-a-buffer-space` · Eqs. 134 and 136 and the text between Eqs. 133 and 134, pp. 142–143
+
+- `only-the-density-of-the-entering-air` **(chosen)**: It has the temperature T_air_out in Eq. 134. In Eq. 136 the inlet keeps the full wind and the density of the outdoor air.
+- `pressure-of-the-buffer-space`: The pressure outside the inlet is that inside the buffer space. The text does not calculate that pressure, so neither does this component.
+
+In 2012: Page 178 defines T_AN with the same T_air_out.
+
+Status: No official answer known. The previous official text prints the same.
+
+### What is the pressure of a zone whose envelope has no leaks?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `zone-without-leaks` · Eq. 167, p. 157, and Table 21, p. 138, which allows a permeability of 0
+
+- `as-printed`: Solve Eq. 167 in every case. It may have no solution, one, or many. With closed anti-backflow devices, for example, no inside pressure lets blown-in air out.
+- `where-one-exists` **(chosen)**: Solve Eq. 167 if the inlets are fixed and either some of them let air flow back or the fans draw out more than they blow in. Refuse the other zones without leaks.
+
+In 2012: Eq. 279, p. 192, and Table 22, p. 174, are the same.
+
+Status: A limit of this component. No official answer known.
+
+### What are the temperature and the humidity of a group before the first hour of the year?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `first-hour` · Table 21, p. 137, against Table 19, p. 119
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for both, because its sheet gives neither.
+- `nineteen-degrees`: The temperature is 19 °C, as Table 19 gives for the same quantity. The humidity must still be supplied.
+
+In 2012: Page 132 gives the same 19 °C in the sheet on buffer spaces.
+
+Status: No official answer known.
+
+### Do Eqs. 171 and 172 look at each opening or at the total of the group?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `each-opening-or-their-sum` · Eqs. 171 and 172, pp. 157–158
+
+- `each-opening` **(chosen)**: At each opening. Air that enters windward and leaves leeward counts in both.
+- `total-of-the-group`: At the totals of Eq. 169. Only the difference then counts as fresh air.
+
+In 2012: Eqs. 283 and 284, p. 193, are the same.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Which row of Table 23 holds at a mean height of exactly 15 m or 50 m?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-at-a-limit` · Table 23, p. 145
+
+- `lower-row` **(chosen)**: That for the lower zones.
+- `higher-row`: That for the higher zones.
+
+In 2012: Table 23, p. 179, is the same.
+
+Status: No official answer known. Our choice.
+
+### Is the 1 for use 20, the night part of health establishments, meant?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `night-part-of-hospitals` · Table 22, p. 144
+
+- `as-printed` **(chosen)**: Yes. Air can cross such a zone.
+- `like-the-others`: No. It should be 0, as for hotels at night (8, 9) and use 19.
+
+In 2012: Table 22, p. 174, has an indicator that the user enters.
+
+Status: As printed. No official answer known.
+
+### Is a wall at exactly 30° from the vertical a facade or a roof?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-thirty-degrees` · The definitions on p. 146, against Eqs. 279, 281 and 287, pp. 279–280 and 287
+
+- `facade` **(chosen)**: A facade.
+- `roof`: A roof. Not calculated here, because the inputs are already sorted.
+
+In 2012: Page 181 leaves it out too.
+
+Status: Read in other sheets of the same text (5.14 and 5.16).
+
+### What is the share of a group when the zone has no roof, or no facade?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `zone-without-facade-or-roof` · Eq. 140, p. 146
+
+- `as-printed`: 0/0, which has no value.
+- `zero` **(chosen)**: 0. The group then has no such leak.
+
+In 2012: Eq. 249, p. 181, is the same.
+
+Status: Algebra.
+
+### Is 0.3 m³/(h·m²) also added to a default value?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `remaining-work-and-default-values` · The two corrections and the sentence before Table 30, p. 153
+
+- `measured-only` **(chosen)**: No. Only to a value from a test.
+- `default-too`: Yes.
+
+In 2012: Page 189 has a table of default values and no corrections.
+
+Status: No official answer known.
+
 ## Unclear wording
 
 ### What happens on day 0, where the first search starts, and when does a search stop?
@@ -1595,6 +4222,28 @@ In 2012: The method has no such period.
 
 Status: The text itself, read as a whole.
 
+### Is the humidity of air from the hall or another group that of this hour or of the previous one?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `humidity-from-another-group` · The lists of §5.6.3.8, p. 159, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour. For an imaginary hall, the mixture of such values with the flows of this hour. See the reading mixed-now-or-an-hour-before of imaginary-hall.
+- `this-hour`: That at the end of this hour. No formula changes. The caller then gives the new value.
+
+In 2012: Table 22, p. 173, the lists on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
+
+Status: Settled by Table 21, Eq. 174 and p. 548.
+
+### If a group gets its fresh air by opening windows, is that air both supplied air and air through windows?
+
+[Air that enters a group](components/air-entering-a-group.yaml), `airing-by-windows` · Eqs. 162 and 164, p. 156, and the lists of p. 159, with Eq. 256, p. 271
+
+- `once` **(chosen)**: No. It is already in the flow through the windows, which is the larger of the two needs. Leave the entry of the system out.
+- `twice`: Yes. Add q_m_spec_souffle of that system as well. No formula changes. The caller then gives both entries.
+
+In 2012: Page 319 says the same as p. 271, and Eq. 276, p. 192, is Eq. 164.
+
+Status: Settled by p. 271.
+
 ### Is the hyphen in front of the unnumbered formula a minus sign?
 
 [Air flow through one air inlet](components/air-inlets.yaml), `hyphen-before-the-upper-piece` · Above Eq. 143, p. 148
@@ -1605,6 +4254,40 @@ Status: The text itself, read as a whole.
 In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, with its number in the margin. The curve (Figure 14, p. 182) is positive there too.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Over which groups does the sum for the building run?
+
+[Bbio of a zone or of the building](components/bbio-of-a-zone-or-building.yaml), `groups-of-the-building` · The paragraph for each building, p. 1360, which repeats that the groups belong to the zone
+
+- `all-groups` **(chosen)**: Over all groups of all its zones.
+- `one-zone`: Over the groups of one zone.
+
+In 2012: Eqs. 87 to 90, p. 108, run over the groups of the building.
+
+Status: Settled by p. 1355.
+
+### Does the lowest flow of 60 m³/h also hold for a use whose Param_inoccupation is 0?
+
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `floor-where-the-table-has-0` · Eqs. 405 and 408 and Table 56-1, pp. 334–335
+
+- `still-60` **(chosen)**: Yes.
+- `no-ventilation`: No. A 0 means that ventilation stops in empty hours.
+
+In 2012: The sheet has no such floor on pp. 373 to 378.
+
+Status: The formula as printed.
+
+### Which operative temperature is θop,moy(0;0)?
+
+[How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `which-temperature` · Table 7, p. 72, and pp. 75 and 79, with Table 52, p. 311, and §5.21.3.14, p. 319
+
+- `mean-of-this-hour` **(chosen)**: The mean over this hour, without power in this hour. The hour starts from the real state of the group, which earlier hours may have heated or cooled.
+- `end-of-this-hour`: That at the end of the same run. To calculate it, pass theta_op_end.
+- `whole-year-without-systems`: The mean over this hour in a second simulation, in which nothing heats or cools the group from the start of the year. To calculate it, pass the temperature of that simulation.
+
+In 2012: Pages 71 and 74 have the same symbol and words.
+
+Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
 
 ### Which area does Eq. 317 multiply?
 
@@ -1638,6 +4321,28 @@ In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sh
 
 Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
 
+### Is the extra heating before people come back part of Bbio?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `restart-after-an-absence` · Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
+
+- `left-out` **(chosen)**: No. The restart temperatures do not count.
+- `as-printed`: Yes. Take MAX(θiich; θiich_relance) and MIN(θiifr; θiifr_relance). This component has no such inputs, so this option is not calculated here. Pass those temperatures as the setpoints instead.
+
+In 2012: Eq. 864, p. 518, prints the same MAX and MIN, without the correction for presence.
+
+Status: Settled by p. 168.
+
+### Is the temperature to reach the setpoint with or without the corrections?
+
+[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `setpoint-to-reach` · Eq. 802, p. 521, which prints θich and θifr and defines them nowhere
+
+- `corrected` **(chosen)**: With them, so θi_eq,ch or θi_eq,fr.
+- `initial`: Without them, so θiich or θiifr.
+
+In 2012: Eq. 866, p. 518, and Table 77, p. 511, print the same.
+
+Status: Settled by Table 81. No effect in Th-B.
+
 ### Is the temperature of the cold water corrected for the altitude of the site?
 
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `altitude-of-the-cold-water` · Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
@@ -1648,6 +4353,17 @@ Status: No official answer known for 2020. The previous official text uses θei 
 In 2012: Page 41 prints the same correction, and p. 942 the same description.
 
 Status: The text itself, read as a whole.
+
+### Is the humidity of a group that gives air that of this hour or of the previous one?
+
+[Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `humidity-of-the-giving-group` · Eq. (1), p. 158, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour.
+- `this-hour`: That at the end of this hour. No formula changes. The caller then gives the new value of each group that gives air.
+
+In 2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
+
+Status: Settled by Table 21, Eq. 174 and p. 548.
 
 ### Does the weekday change at midnight in legal time or in UTC?
 
@@ -1709,6 +4425,61 @@ In 2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
 
 Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
 
+### Are the monthly needs those of one month, or a rate per year?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `yearly-unit-for-a-month` · Table 331, p. 1357, unit kWh/(m².an)
+
+- `of-one-month` **(chosen)**: The need of one month in kWh/m². Twelve of them add up to the year.
+- `yearly-rate`: A rate per year, twelve times as high. Not calculated here.
+
+In 2012: Page 109 also calls the points of the year a sum of twelve months.
+
+Status: Settled by the equations.
+
+### Whose use decides between living area and useful area, that of the zone or that of the building?
+
+[Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `use-that-decides-the-area` · Eqs. 2375 and 2376, p. 1359, which name the use of the group, against p. 16, which speaks of buildings
+
+- `zone` **(chosen)**: That of the zone, which its groups share. In a building with flats and offices the living area of the flats and the useful area of the offices are added up.
+- `building`: One use for the whole building. To calculate it, pass that use for every group.
+
+In 2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
+
+Status: Settled by p. 57 and the equations.
+
+### Do the loops include their last hour?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `last-hour-of-a-loop` · Eq. 52, p. 62
+
+- `included` **(chosen)**: Yes. "De 7 à 22" includes 22, and an absence is filled up to its last hour.
+- `excluded`: No, as in some programming languages. An absence that ends in hour 22 would be night, and the last hour of others would stay −1. This option is not calculated.
+
+In 2012: Eq. 44, p. 68, has the same words.
+
+Status: The words of the page.
+
+### Which product joins the week and the holidays?
+
+[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `product-with-the-holidays` · Eq. 53 and the sentence below it, p. 62, with Tables 5 and 6, p. 58
+
+- `table-5` **(chosen)**: That of Table 5, whose cells are the smaller of the two values.
+- `ordinary-product`: The product of two numbers.
+
+In 2012: Eq. 45, p. 68, is the same.
+
+Status: The page settles it.
+
+### Which area of a house counts for the number of adults?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `useful-or-habitable-area-of-a-house` · The formula above Eq. 32, p. 60, against pp. 19 to 21
+
+- `useful` **(chosen)**: The useful area of the zone, with all its kinds of rooms.
+- `habitable`: The area of the dwelling rooms, as in collective housing.
+
+In 2012: Eq. 24, p. 66, takes the area of the group, which p. 64 calls useful.
+
+Status: The formula settles it.
+
 ### Which walls does the last case of Eq. 287 cover?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `what-otherwise-covers` · Eq. 287, p. 287
@@ -1740,6 +4511,39 @@ Status: The text itself.
 In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
 
 Status: No official answer known. No other reading was found.
+
+### Over what does the sum run?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `sum-over-the-bridges` · Eq. 440, p. 1362, which adds up the groups and leaves the bridge l of ψl free
+
+- `every-bridge` **(chosen)**: Over every bridge of every group, each with its own length.
+- `total-length`: Over the groups. Each has one ψ, one b and its total length, which works only if all bridges of a group are alike. Not calculated here.
+
+In 2012: Eq. 86, p. 108, leaves the same l free.
+
+Status: Settled by the Th-Bat rules.
+
+### Do bridges with a very small ψ count?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `which-bridges` · Section 13.1.3.6, p. 1362, and the Th-Bat rules, §1.3.4, p. 16
+
+- `all-junctions` **(chosen)**: Yes, every junction between walls or floors.
+- `without-the-smallest`: No. Those below 0.03 W/(m·K) may be neglected. To calculate it, leave them out.
+
+In 2012: Page 108 also speaks of all thermal bridges.
+
+Status: Both are allowed by the Th-Bat rules.
+
+### Is b the reduction factor that the calculation finds for each hour?
+
+[Heat lost through the thermal bridges per square metre of floor](components/ratio-psi.yaml), `which-reduction` · Eq. 440, p. 1362, against Eqs. 111 and 126, pp. 124 and 127, and Eq. 304, p. 301
+
+- `fixed` **(chosen)**: No. It is the fixed factor of the Th-Bat rules.
+- `hourly`: Yes. The ratio would then change from hour to hour, and the text names no hour. Not calculated here.
+
+In 2012: Eq. 86, p. 108, has no b.
+
+Status: Settled by the Th-Bat rules.
 
 ### Which 24 hours does the average for day j cover?
 
@@ -1773,6 +4577,47 @@ In 2012: Eq. 49, p. 75, writes θei.
 
 Status: The text itself.
 
+### Which occupied hours stand in Eq. 78?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `occupied-hours-without-a-suffix` · Eq. 78, p. 88, against Table 8, p. 83, and Eq. 81, p. 89
+
+- `those-of-the-cold-sum` **(chosen)**: Nb_h_occ_somme_ch. The equation prints Nb_h_occ_somme, a name that Table 8 does not have.
+
+In 2012: Table 8, p. 82, and Eqs. 69 and 78, pp. 87 and 91, have one name without a suffix.
+
+Status: The text itself.
+
+### Does Eq. 89 give a group without cooling a cooling season from day 183 to 245?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `summer-without-cooling` · Eq. 89, p. 93, against p. 90
+
+- `not-without-cooling` **(chosen)**: No. Its permission is 0 all year.
+
+In 2012: Page 88 has the same sentence and the same condition beside the picture, and p. 91 the same equation without it.
+
+Status: The text itself.
+
+### The indicator of the adaptive comfort period carries an hour. Which hour decides for the day?
+
+[Heating season, cooling season or neither](components/season-of-the-day.yaml), `hour-of-the-indicator` · Eqs. 76, 77, 80, 88 and 90, pp. 88–93, with Table 8, p. 81, against Eq. 2, p. 33
+
+- `any-hour-of-day-j` **(chosen)**: Any. Eq. 2 gives a whole day one value, that of the day in UTC. At 9 h legal time that is day j.
+
+In 2012: The method has no such period.
+
+Status: The text itself.
+
+### Is the mean heating need calculated in the first six days after a restart?
+
+[Needs and discomfort of the last four weeks](components/season-running-sums.yaml), `before-the-first-week` · The sentence above Eq. 73, p. 87, and p. 86, §4.6.3.1.2
+
+- `not-before-a-week` **(chosen)**: No. It starts a week after the restart. Until then it is 0 here and must not be tested.
+- `by-the-condition`: Yes, whenever Aut_ch_pro(j − 1) = 1 and Aut_ch_pro(j − 8) = 0. After a stop of a week or more that is true on each of these days. After a shorter stop it is not, and there is no mean of yesterday to go on with, so such a day is refused.
+
+In 2012: The method has no restart.
+
+Status: The text itself.
+
 ### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
 
 [Shading of a surface by masks](components/shading-by-masks.yaml), `which-side-is-left` · §3.2.3.11 and Figure 7, p. 42, with Eq. 19
@@ -1784,6 +4629,82 @@ In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
 
 Status: No official answer known. It follows from the signs in the equation.
 
+### In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `the-wind-and-in-all-cases` · Eq. 192, pp. 211 and 212
+
+- `raised` **(chosen)**: Yes. The equation gives 0 for both shares above the limit.
+- `overwritten`: No. The value from the table follows "dans tous les cas", which taken literally replaces that 0.
+
+In 2012: Page 282 prints Eq. 370 with the same words.
+
+Status: The text itself. The only reading in which every line has an effect.
+
+### Can the season be 2 and 4 at the same time?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `season-two-and-four` · Eq. 181, p. 191
+
+- `either` **(chosen)**: No. Seasons 2 and 4 both count as between seasons.
+
+In 2012: Eq. 359, p. 261, prints the same.
+
+Status: The text itself. The only reading with a meaning.
+
+### Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `motor-in-table-34` · Table 34, p. 218, with Table 33, p. 182, and Eq. 180, p. 190
+
+- `with-a-motor` **(chosen)**: With a motor. That is type-GPM 3.
+- `by-hand`: Moved by hand. That is type-GPM-manu 3, the number by which the other tables are read.
+
+In 2012: The method has no such table.
+
+Status: The text itself, by the name.
+
+### Which values hold in the summer comfort calculation when Table 34 does not apply?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `same-values-as-which-section` · Eqs. 202 to 204, pp. 216 and 217
+
+- `ordinary` **(chosen)**: Those of the other calculations, §5.9.3.4. Table 34 has rows for operation by hand only, so an automatic control keeps its own values.
+
+In 2012: The method has no such rule.
+
+Status: The text itself, read as a whole.
+
+### In which uses does the limit stop adapting at night?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `uses-with-a-night` · The sentence in bold and Table 340, p. 1401, with Table 4, p. 57
+
+- `three-named` **(chosen)**: In the three that the sentence names, uses 1, 2 and 19.
+- `all-lodging`: In all uses where people stay the night: also hotels (8 and 9) and the night part of health establishments (20).
+- `dwellings-only`: In houses and flats. A health establishment is not a home.
+
+In 2012: The limit does not depend on the use.
+
+Status: The list as printed. No official answer known.
+
+### Do fans raise the limit or lower the temperature that people feel?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `sign-of-the-correction` · Eq. 2547, p. 1403, and Table 339, p. 1397, against Table 256, p. 990, and the title of §8.32.3.4, p. 1000
+
+- `raise-the-limit` **(chosen)**: They raise the limit. Their correction is a positive number and is added.
+- `signed-effect`: They change the temperature felt. A cooling effect is a negative number, and the limit moves the other way.
+
+In 2012: The method has no such correction.
+
+Status: The equation. No official answer known.
+
+### Does the maximum of 2 °C above the setpoint hold for the limit after the correction too?
+
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `maximum-and-correction` · The paragraph on the maximum, p. 1401, with Eq. 2547, p. 1403
+
+- `before` **(chosen)**: No. The maximum comes first, and fans can take the limit further.
+- `after`: Yes. The corrected limit is never more than 2 °C above the setpoint.
+
+In 2012: The method has neither the maximum nor the correction.
+
+Status: The equation. No official answer known.
+
 ### Does "*l" after a name multiply by the length?
 
 [Thermal bridges of a group](components/thermal-bridges.yaml), `star-before-the-index` · Eq. 299, p. 301, and Eq. 306, p. 302, against Table 50, p. 299
@@ -1792,6 +4713,96 @@ Status: No official answer known. It follows from the signs in the equation.
 - `product-with-the-length`: Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
 
 In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
+
+Status: No official answer known.
+
+### Is the factor the gap between the space and outdoors, or between the house and the space?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `what-the-factor-measures` · The first sentence of §1.5, p. 21, against Formula 4
+
+- `house-to-space` **(chosen)**: The gap between the house and the space, divided by the gap between the house and outdoors.
+- `space-to-outdoors`: The gap between the space and outdoors. That is 1 − b.
+
+Status: Settled by the formula.
+
+### Can the factor be below 0 or above 1?
+
+[How cold a garage or attic is, from its heat losses](components/unheated-space-factor.yaml), `outside-0-and-1` · Formula 4, p. 21, against Annexe III, Table 19, p. 120, which allows −5 to 1
+
+- `never` **(chosen)**: No. Losses are not negative, so Formula 4 gives 0 to 1.
+- `by-a-heat-balance`: Yes, for a space with a heat source such as a boiler. The rules print nothing for it. Not calculated here.
+
+Status: Settled for Formula 4. No use of the lower limit −5 is known.
+
+### Which resistance of the surfaces belongs in the transmittance of a wall between the house and the space?
+
+[How cold a garage or attic is, from the default tables](components/unheated-space-factor-default.yaml), `resistance-of-the-surfaces` · Note 2 of Table 1, p. 13
+
+- `inside-twice` **(chosen)**: The inside value on both faces.
+- `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
+
+Status: Settled by the note.
+
+### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `which-density` · Eq. 831, p. 547, against the second note on p. 548. Table 89 (p. 544) does not list the symbol
+
+- `end-of-the-previous-hour` **(chosen)**: From the temperature and the humidity at the end of the previous hour. That is the rho_int which zone-air-balance gives in this hour.
+- `of-the-previous-hour`: The rho_int that zone-air-balance gave in the previous hour, so made from the values one hour older. No formula changes. The caller then gives that value.
+
+In 2012: Page 532 has the same note.
+
+Status: Settled by p. 548.
+
+### Must the moisture of kitchens, toilets and bathrooms be taken out of the inputs?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `kitchens-and-bathrooms` · §8.3.3.1, p. 546, with p. 22
+
+- `not-again` **(chosen)**: No. The scenarios are used as they are.
+- `taken-out`: Yes. Leave out the moisture of such rooms. No formula changes. The caller then gives a lower w_int.
+
+In 2012: Page 530 has the same sentence.
+
+Status: Settled by p. 22 for homes. For other uses no official answer known.
+
+### Does air from another group bring the humidity of this hour or of the previous one?
+
+[Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `air-from-another-group` · Eq. 831, p. 547, against §8.3.3.3, p. 548
+
+- `previous-hour` **(chosen)**: That at the end of the previous hour. Then no group waits for another one.
+- `this-hour`: That of this hour, as the mark (h) of ωmaj suggests. Not calculated here, because all groups would then have to be solved together.
+
+In 2012: Page 532 says the same.
+
+Status: Settled by p. 548.
+
+### Do holidays lower this number?
+
+[Occupied hours of an ordinary week](components/weekly-occupied-hours.yaml), `weeks-of-absence` · Eq. 66 and the sentence above it, p. 85, with Table 8, p. 82
+
+- `weekly-table-only` **(chosen)**: No. Only the table of the week counts, without the factor for the weeks of the year.
+
+In 2012: Eq. 58, p. 83, is the same.
+
+Status: The text itself.
+
+### Can the air that the wind drives in leave through roof windows?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `roof-windows-as-outlet` · Eqs. 250, 252 and 253, pp. 268 to 270
+
+- `yes` **(chosen)**: Yes. Aouv in Aouv − Aouv_n is the open area of all windows, as in Eq. 250.
+- `no`: No. There it is the open area of the windows in façades only.
+
+Status: The sentence on p. 269.
+
+### Is the factor 1/4 fixed, or is it 1 over the number of groups with open windows?
+
+[Outdoor air through open windows](components/window-airflow.yaml), `four-directions-or-open-ones` · Eqs. 252 and 253 and the note between them, pp. 269 and 270
+
+- `four` **(chosen)**: Fixed. Sors is an average over four directions of the wind, and a side without open windows adds 0.
+- `open-groups`: 1 over the number of groups of façade windows that are open. With two equal sides Sors is then twice as large.
+
+In 2012: Eq. 420, p. 317, is another formula, without such a factor.
 
 Status: No official answer known.
 
@@ -1805,3 +4816,144 @@ Status: No official answer known.
 In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
 
 Status: No official answer known for 2020. The previous official text has one name.
+
+### Which setpoint for cooling limits the opening in Th-B?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `setpoint-in-th-b` · The two replacements and the sentence below them, p. 263, and Table 41, p. 256
+
+- `of-this-hour` **(chosen)**: The one in force in this hour, which the scenario may set higher in some hours.
+- `of-normal-occupation`: That of normal occupation, as in Eqs. 242 and 243.
+
+Status: No official answer known.
+
+### Does an automatic control stop at night and in absences, as people do?
+
+[How far a window is opened against the heat](components/window-opening.yaml), `automatic-at-night` · p. 264, against pp. 260 and 262
+
+- `every-hour` **(chosen)**: No. It follows Figure 62 in every hour.
+- `as-people`: Yes. Outside occupied hours by day its opening by room temperature keeps its last value.
+
+In 2012: Eq. 346, p. 245, has no condition on the hour or the occupation.
+
+Status: The sentence on p. 260.
+
+### Is it the mean of all hours of January and February, or the mean of the two monthly means?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `mean-over-two-months` · Eqs. 2404, 2407 and 2408, p. 1362
+
+- `all-hours` **(chosen)**: The mean of all their hours. January then counts for a little more, because it is longer.
+- `two-monthly-means`: The mean of each month first, then the mean of the two.
+
+In 2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition IMOIS ≤ 2.
+
+Status: No official answer known.
+
+### What is the highest temperature of a day that stays below 0 °C?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `day-below-zero` · Eq. 175, p. 187
+
+- `zero` **(chosen)**: 0 °C, because the maximum starts again at 0 every day, as printed.
+- `real-maximum`: The real one. The first value of the day then starts the maximum.
+
+In 2012: Eq. 353, p. 257, prints the same 0.
+
+Status: The text itself.
+
+### To which day does the temperature at midnight belong?
+
+[Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `last-hour-of-the-day` · Eq. 175, p. 187
+
+- `old-day` **(chosen)**: To the day that ends. The maximum is taken first and handed over after that.
+- `new-day`: To the day that starts. The handover then comes first.
+
+In 2012: Eq. 353, p. 257, has the same order.
+
+Status: The text itself.
+
+### Must the inlets of all groups first be added up and then shared out?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `share-of-the-zone-inlet` · Eq. (17), Table 26 and Eqs. 147 to 149, p. 150
+
+- `as-printed`: Add the curves of all groups, then give each group its share by the ratio of the flows (Eq. 147) or of the modules (Eqs. 148 and 149). Without any inlet the ratio is 0/0. With the ratio of the modules, air that flows back would follow a mixture of the r of all groups.
+- `own-inlet` **(chosen)**: Use a quarter of the inlets of the group itself at each place.
+
+In 2012: Eqs. 256 to 259 and the same two sentences are on p. 185.
+
+Status: Algebra, given that each group keeps its r.
+
+### Is the air drawn out by ventilation a negative number?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `sign-of-the-extracted-air` · Eqs. 154, 156, 159, 163, 165 and 166, pp. 155–156, against Eqs. 167 and 168, p. 157
+
+- `negative` **(chosen)**: Yes. Eqs. 167 and 168 then add it.
+- `positive`: No. Eqs. 167 and 168 would then count extracted air as air that enters. The component refuses it.
+
+In 2012: Page 172 has the same convention, and Eqs. 265 to 278, pp. 190–192, the same signs.
+
+Status: Read in other sheets of the same text (6.2 and 13.1). No official answer known.
+
+### Which flow through the leaks does H_v_def take?
+
+[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `flow-in-H_v_def` · The equation numbered (34), p. 156, and Table 21, p. 139
+
+- `as-printed` **(chosen)**: The flow q_m of Eq. 161, summed with its sign over the leaks. Air that leaves counts against air that enters, and the result can be negative.
+- `entering-air`: Only the air that enters, which is what must be heated.
+
+In 2012: Eq. 273, p. 191, is the same.
+
+Status: No official answer known. The previous official text prints the same.
+
+### Does the information for the restart after a reduction know about holidays?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `restart-in-holidays` · Eq. 55 and the sentence above it, p. 63, with Table 41, p. 256
+
+- `week-only` **(chosen)**: No. It is the value of the weekly table, also in a week of holidays.
+- `with-the-year`: Yes. It is the value that chooses the setpoint, with the weeks of the year in it.
+
+In 2012: Eq. 47, p. 69, is the same.
+
+Status: The equation. No official answer known.
+
+### Does the direction of the wind decide which facades are windward?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `direction-of-the-wind` · Footnote 3 to Table 23, p. 145, with Tables 27 to 29, pp. 151–152
+
+- `fixed-halves` **(chosen)**: No. Half of the leaks of the facades are always windward and half leeward, also in a zone with one facade.
+- `by-sector`: Yes. A facade within 60° of the wind is windward and the others are leeward. Not calculated here, because no input gives directions.
+
+In 2012: Tables 27 to 29, pp. 186–187, share the leaks in the same way.
+
+Status: The words of the page.
+
+### Does each group have its own mean height, and so its own row of Table 23?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `height-of-zone-or-group` · The last sentence of p. 145
+
+- `zone` **(chosen)**: No. The height of the zone decides for all its groups.
+- `group`: Yes. Not calculated here, because the inputs give only the height of the zone.
+
+In 2012: Page 180 has the same sentence.
+
+Status: The words of the page. No official answer known.
+
+### Does the real slope of the roof choose the column of Table 23?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `slope-of-the-roof` · Table 23 and the note below it, p. 145
+
+- `always-flat` **(chosen)**: No. The column for more than 80° from the vertical holds for every use.
+- `real-slope`: Yes. A roof at 45° gets −0.20 and not −0.60 with normal shelter. Not calculated here, because no input gives the slope.
+
+In 2012: Page 180 took the column for 30° to 60° for houses and flats, and that for more than 80° for the others.
+
+Status: The words of the page.
+
+### Must flats meet both conditions of the list to count as crossing in winter?
+
+[Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `two-conditions-for-flats` · The list on p. 143
+
+- `both` **(chosen)**: Yes. They cross in the sense of summer comfort, and the inside doors leave a gap.
+- `either`: One is enough.
+
+In 2012: Table 22, p. 174, only has an indicator that the user enters.
+
+Status: The words of the page. No official answer known.

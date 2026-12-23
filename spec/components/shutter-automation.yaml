@@ -1,0 +1,350 @@
+id: shutter-automation
+title: What an automatic shutter or roller blind does
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.9.3.2.2, 5.9.3.2.6 to 5.9.3.2.8, 5.9.3.3.2 and the automatic part of 5.9.3.4, for shutters and roller blinds. 5.9.3.6 for Th-D
+  sheet: 5.9 C_BAT_Gestion_protections_mobiles
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  For one window and one hour, how far an automatic control wants its shutter or roller blind closed. A clock tells day from night. A
+  table then gives the ratio from the season, from whether anyone is there, from the light on the window, and from whether the room is warm or
+  cool. Between two temperatures the control keeps the last of these, warm or cool, so that the shutter does not move up and down all day.
+how_to_use: >
+  Run it once per hour and per window with automatic management, before shutter-closing, which takes Jour_auto and
+  Rprot1_auto. That component raises roller blinds in strong wind and adds the windows where people overrule the control.
+  Pass branche to the next hour as branche_previous, also when the wind holds the blind up. The table is the same in every
+  calculation: see the reading table-in-th-d. Three limits and the hours of a clock with set times have no printed value: the project must give them.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: hours in a day }
+
+tables:
+  F34_homes:
+    unit: '1'
+    by: [Usage_number]
+    table: Figure 34
+    page: 195 and 196
+    meaning: '1 for the family of homes, hotels and other lodging, 0 for the other uses, which p. 205 joins into one family'
+    values: {
+      '1': '1', '2': '1', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '1', '9': '1', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0',
+      '15': '0', '16': '0', '17': '0', '18': '0', '19': '1', '20': '0', '21': '0', '22': '0', '23': '0', '24': '0', '25': '0', '26': '0', '27': '0', '28': '0' }
+  M_Rprot1_auto:
+    unit: '1'
+    by: [homes, i_occ_zone, saison_GPM, colonne, branche]
+    table: Figures 44 and 45
+    page: 205
+    meaning: 'closing ratio, 0 open and 1 closed. The last key is 1 for the printed column of a warm room and 0 for that of a cool one. In an occupied home the page closes further in a cool summer night (90 %) than in a warm one (50 %), unlike by day. See the reading own-table'
+    values:
+      1:
+        1:
+          1: { 1: { 1: '0', 0: '0' }, 2: { 1: '0', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          2: { 1: { 1: '0', 0: '0' }, 2: { 1: '0.5', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          3: { 1: { 1: '0.5', 0: '0' }, 2: { 1: '1', 0: '0.75' }, 3: { 1: '0.5', 0: '0.9' } }
+        0:
+          1: { 1: { 1: '0', 0: '0' }, 2: { 1: '0', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          2: { 1: { 1: '0', 0: '0' }, 2: { 1: '0.5', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          3: { 1: { 1: '1', 0: '0.75' }, 2: { 1: '1', 0: '0.75' }, 3: { 1: '0.5', 0: '0.5' } }
+      0:
+        1:
+          1: { 1: { 1: '0', 0: '0' }, 2: { 1: '0', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          2: { 1: { 1: '0', 0: '0' }, 2: { 1: '0.5', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          3: { 1: { 1: '0.5', 0: '0' }, 2: { 1: '1', 0: '0.75' }, 3: { 1: '0', 0: '0' } }
+        0:
+          1: { 1: { 1: '0', 0: '0' }, 2: { 1: '0', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          2: { 1: { 1: '0', 0: '0' }, 2: { 1: '0.5', 0: '0' }, 3: { 1: '1', 0: '1' } }
+          3: { 1: { 1: '1', 0: '0.75' }, 2: { 1: '1', 0: '0.75' }, 3: { 1: '0', 0: '0' } }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Figure 34 (pp. 195 and 196), as in shutter-closing' }
+  Saison_gr: { unit: '1', meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
+  Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
+  b_ecl_b: { unit: '1', meaning: 'reduction of the light by a buffer space (Eq. 113 or 129). 1 without a buffer space' }
+  type_horl: { unit: choice, one_of: [none, twilight, set-times], meaning: 'how the control tells day from night: not at all, by the light, or by hours that the project gives. Printed 0, 1 and 2' }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. See the reading start-or-end-of-the-hour' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by one option of the reading start-or-end-of-the-hour' }
+  Hj_debut_1: { unit: h, meaning: 'legal time at which the day starts in winter, with set times (Figure 29, p. 191, printed empty). The project gives it, as the five below. No effect with another clock' }
+  Hj_debut_2: { unit: h, meaning: the same between seasons }
+  Hj_debut_3: { unit: h, meaning: the same in summer }
+  Hj_fin_1: { unit: h, meaning: legal time at which the day ends in winter }
+  Hj_fin_2: { unit: h, meaning: the same between seasons }
+  Hj_fin_3: { unit: h, meaning: the same in summer }
+  Eclim_auto: { unit: lx, meaning: 'light on the window from which it counts as bright. Table 33 (p. 181) prints no conventional value' }
+  Toph_1limh_auto: { unit: degC, meaning: 'operative temperature above which the room counts as warm. No conventional value' }
+  Toph_1limb_auto: { unit: degC, meaning: 'operative temperature below which it counts as cool. No conventional value' }
+
+state:
+  theta_op_1: { unit: degC, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). See the reading which-temperature', initial: Not stated in this sheet }
+  branche_previous: { unit: '1', meaning: 'branche of the previous hour', initial: Not stated. See the reading first-hour }
+  Rprot1_auto_previous: { unit: '1', meaning: 'Rprot1_auto of the previous hour. Used by one option of the reading what-is-remembered', initial: 'Not stated, and a matter for the caller' }
+
+equations:
+  homes: { unit: '1', basis: 'The two families of p. 205, named here.', is: 'F34_homes[Usage_number]', meaning: '1 for the table of homes (Figure 44), 0 for the other (Figure 45)' }
+  saison_GPM: { unit: '1', eq: '181', page: 191, is: 1 if Saison_gr == 3 else (3 if Saison_gr == 1 else 2), meaning: '1 winter, 2 between seasons, 3 summer, as in shutter-closing. The page prints season 2 and 4 where only 2 or 4 can be meant: see the reading season-two-and-four there' }
+  Etp_b: { unit: lx, eq: '176', page: 187, is: b_ecl_b * Etp_ev, meaning: 'light on the window itself. Printed Etp**' }
+  Hj_debut: { unit: h, basis: 'The first row of Figure 29, p. 191.', is: Hj_debut_1 if saison_GPM == 1 else (Hj_debut_2 if saison_GPM == 2 else Hj_debut_3), meaning: start of the day in this season }
+  Hj_fin: { unit: h, basis: 'The second row of Figure 29, p. 191.', is: Hj_fin_1 if saison_GPM == 1 else (Hj_fin_2 if saison_GPM == 2 else Hj_fin_3), meaning: end of the day in this season }
+  heure: { unit: h, basis: 'The Hleg of Eq. 182, named here.', is: Hleg, meaning: hour at which the clock looks. See the reading start-or-end-of-the-hour }
+  heure_24: { unit: h, basis: See the reading midnight, is: heure, meaning: 'the same, counted as this sheet counts' }
+  jour_horloge: { unit: '1', eq: '182', page: 191, is: 1 if Hj_debut < heure_24 and heure_24 <= Hj_fin else 0, meaning: '1 between the two set times. See the reading a-day-past-midnight' }
+  Jour_auto: { unit: '1', eq: '182', page: 191, is: "1 if type_horl == 'none' else ((1 if Etp_b != 0 else 0) if type_horl == 'twilight' else jour_horloge)", meaning: '1 by day and 0 at night. Printed Jour' }
+  Etp_seuil: { unit: lx, basis: 'The light in the head of Figures 44 and 45, p. 205.', is: Etp_b, meaning: light that is compared with Eclim_auto. See the reading which-light }
+  colonne: { unit: '1', basis: 'The columns of Figures 44 and 45, p. 205, numbered here.', is: 3 if Jour_auto == 0 else (2 if Etp_seuil >= Eclim_auto else 1), meaning: '1 day with little light, 2 bright day, 3 night' }
+  branche:
+    unit: '1'
+    basis: 'Figure 31, p. 193, which prints no formula. This one is ours.'
+    is: 1 if theta_op_1 > Toph_1limh_auto else (0 if theta_op_1 < Toph_1limb_auto else branche_previous)
+    meaning: '1 when the control takes the room for warm, 0 for cool. Between the two temperatures it keeps the last one. See the readings exactly-at-a-limit and what-is-remembered'
+  Rprot1_auto:
+    unit: '1'
+    eq: '186, 187, 190, 191'
+    page: 207 to 210
+    is: 'M_Rprot1_auto[homes, i_occ_zone, saison_GPM, colonne, branche]'
+    meaning: 'closing ratio that the control asks for, before the wind is considered: 0 open, 1 closed'
+
+outputs: [Jour_auto, Rprot1_auto, branche]
+
+readings:
+  start-or-end-of-the-hour:
+    kind: gap
+    question: Does the clock look at the legal time at the start or at the end of the hour?
+    where: Eq. 182, p. 191, and Table 33, p. 180, with p. 31
+    options:
+      end:
+        says: At the end. A day from 8 to 18 lasts from 8 to 18 h.
+      start:
+        says: At the start. It then lasts from 9 to 19 h.
+        sets:
+          heure: Hleg_deb
+    chosen: end
+    because: >
+      The formula on p. 31 gives the end of the hour, as the reading of the same name in legal-time explains. The form Hj_debut < Hleg ≤ Hj_fin fits it: the hours that end after 8 and
+      not after 18 are those between the two times. Table 33 counts from 1 to 24, as ends of hours do. Against it, the sheet
+      says only legal time, other sheets use the start (p. 462), and p. 31 wants the hour below 24. The choice shifts the day of
+      the clock by one hour.
+    in_2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
+    status: No official answer known.
+  midnight:
+    kind: contradiction
+    question: Is the hour that ends at midnight hour 24 or hour 0?
+    where: Table 33, pp. 180 and 182, against p. 31
+    options:
+      twenty-four:
+        says: Hour 24, as this sheet counts. With an end at 24 the day lasts until midnight.
+        sets:
+          heure_24: one_day if heure == 0 else heure
+      zero:
+        says: Hour 0, as p. 31 counts. The last hour before midnight can then never belong to the day, because no day starts before 1.
+    chosen: twenty-four
+    because: Table 33 gives 1 to 24 both for the hour and for the times it is compared with. Page 31 only says how the legal time is found.
+    in_2012: Table 39, p. 250, also counts the hour from 1 to 24, and p. 41 has the same sentence as p. 31.
+    status: No official answer known. No effect unless the day ends at 24.
+  a-day-past-midnight:
+    kind: gap
+    question: What if the day ends before it starts, for example from 7 to 1 h?
+    where: Eq. 182, p. 191
+    options:
+      always-night:
+        says: The condition is then never met, so it is always night.
+      past-midnight:
+        says: The day runs past midnight and ends on the next morning. If both times are equal, it lasts 24 hours.
+        sets:
+          jour_horloge: 1 if (Hj_debut < heure_24 and heure_24 <= Hj_fin if Hj_debut < Hj_fin else Hj_debut < heure_24 or heure_24 <= Hj_fin) else 0
+    chosen: always-night
+    because: >
+      The condition is printed without an exception. The result is hardly what such a project wants, and no page forbids these times. A program should warn of them.
+    in_2012: Page 262 prints the same condition.
+    status: No official answer known.
+  own-table:
+    kind: contradiction
+    question: Is the table of the automatic control conventional, or does the project give it?
+    where: p. 185, p. 194 and the empty Figures 48 and 51, pp. 206 and 209, against §5.9.3.3.2, p. 205
+    options:
+      conventional:
+        says: Conventional. Figures 44 and 45 print it.
+      own:
+        says: The project gives it. The caller then replaces the values of M_Rprot1_auto. The formulas stay the same.
+    chosen: conventional
+    because: >
+      Page 205 calls these values conventional and prints them for every use. Against it, p. 185 calls the tables input data "au moins initialement", p. 186 defines this one window by window, and
+      p. 194 says that the user defines them. Table 33 (p. 181) gives them no conventional value.
+    in_2012: Pages 265 and 276 leave the table to the user, and no conventional one follows the manual ones (pp. 267 to 274). Figures 44 and 45 are new in 2020.
+    status: No official answer known.
+  which-light:
+    kind: contradiction
+    question: Is the light compared with Eclim_auto taken before or after the buffer space?
+    where: Figures 32, 48 and 51, pp. 194, 206 and 209, against Figures 44 and 45, p. 205, and Eqs. 186 to 191
+    options:
+      after:
+        says: After it, Etp**, as Figures 44 and 45 and the equations print.
+      before:
+        says: Before it, Etp*, as the three empty figures print.
+        sets:
+          Etp_seuil: Etp_ev
+    chosen: after
+    because: The figures with the values and all four equations agree, and §5.9.3.2.8 (p. 193) names Etp** too.
+    in_2012: The empty figures print Etp* (pp. 265, 276 and 279), Eqs. 364 and 365 (p. 276) Etp**.
+    status: No official answer known. No effect without a buffer space.
+  which-temperature:
+    kind: contradiction
+    question: Which operative temperature decides?
+    where: §5.9.3.2.8, p. 193, and Figures 44 and 45, p. 205, against p. 206 and Table 33, p. 181
+    options:
+      end-of-the-previous-hour:
+        says: The one at the end of the previous hour.
+      mean-of-the-previous-hour:
+        says: Its mean over the previous hour, as Table 33 describes the two limits. The caller gives it as theta_op_1. The formulas stay the same.
+      mean-of-this-hour:
+        says: Its mean over the present hour, as p. 206 says. It depends on how far the shutter is closed, so the two would have to be solved together. Not calculated here.
+    chosen: end-of-the-previous-hour
+    because: Page 193 says it in words, the figures with the values print θop_fin(h−1), and Table 33 (p. 180) lists it as the input.
+    in_2012: Page 264 says the same as p. 193, and p. 275 the same as p. 206.
+    status: No official answer known.
+  exactly-at-a-limit:
+    kind: gap
+    question: What happens when the temperature is exactly at one of the two limits?
+    where: §5.9.3.2.8 and Figure 31, p. 193
+    options:
+      keep:
+        says: The control keeps what it had, as between the limits.
+      switch:
+        says: It changes at the limit itself, where Figure 31 draws the vertical line.
+        sets:
+          branche: 1 if theta_op_1 >= Toph_1limh_auto else (0 if theta_op_1 <= Toph_1limb_auto else branche_previous)
+    chosen: keep
+    because: The conditions for both columns are printed with a strict sign. The figure shows both values at the limit and settles nothing.
+    in_2012: Page 264 has the same conditions and the same figure.
+    status: No official answer known.
+  what-is-remembered:
+    kind: gap
+    question: Between the two temperatures, does the control keep the column or the ratio?
+    where: §5.9.3.2.8 and Figure 31, p. 193
+    options:
+      the-column:
+        says: The column, warm or cool. When night falls, or people leave, the ratio changes to that of the same column in the new situation.
+      the-ratio:
+        says: The ratio itself. The shutter then does not move until the room gets warmer or cooler than the limits.
+        sets:
+          Rprot1_auto: >
+            Rprot1_auto_previous if Toph_1limb_auto <= theta_op_1 and theta_op_1 <= Toph_1limh_auto
+            else M_Rprot1_auto[homes, i_occ_zone, saison_GPM, colonne, branche]
+    chosen: the-column
+    because: >
+      The page defines the two ratios for one given situation, and the axis of the figure has nothing but the temperature. With the other option a shutter could stay open at night
+      in winter because the room is between two temperatures, although both printed columns close it. Against it, the figure
+      shows ratios and not columns. No page says what happens when the situation changes.
+    in_2012: Page 264 is the same.
+    status: No official answer known.
+  while-the-wind-blows:
+    kind: gap
+    question: Does the control go on watching the temperature while the wind holds the blind up?
+    where: §5.9.3.2.8, p. 193, and Eqs. 190 and 191, pp. 209 and 210
+    options:
+      goes-on:
+        says: Yes. branche follows the temperature in every hour.
+      stops:
+        says: No. After the wind the control takes up what it had before. In such an hour the caller passes branche_previous on instead of branche. The formulas stay the same.
+    chosen: goes-on
+    because: >
+      Page 193 lets the control depend on the temperature and on nothing else, and the wind replaces only the ratio. Against it, p. 209 evaluates the automatic ratio only when the wind is below its limit.
+      The choice matters after a windy spell in which the temperature passed a limit and came back between the two.
+    status: No official answer known. No effect on shutters and on blinds indoors.
+  table-in-th-d:
+    kind: gap
+    question: Does the automatic control follow another table in Th-D after a hot day?
+    where: Eqs. 202 to 204, pp. 216 and 217, and Table 34, p. 218
+    options:
+      same-table:
+        says: No. Figures 44 and 45 hold in Th-D too.
+      table-34:
+        says: Yes, that of Table 34, in the adaptive period when the day before reached its limit. That table has no row for an automatic control, so this cannot be calculated.
+    chosen: same-table
+    because: >
+      Outside those days the equations keep the values of §5.9.3.3.2, which are the automatic ones. On those days they point to Table 34 without excluding an automatic control, but its rows for
+      shutters and roller blinds all carry the names of manual ratios, and p. 216 says that only the ratios without light of the manual tables change.
+    status: No official answer known.
+  first-hour:
+    kind: gap
+    question: What does branche_previous hold in the first hour of the year?
+    where: §5.9.3.2.8, p. 193
+    options:
+      cool:
+        says: 0. The room counts as cool until it gets warmer than the upper limit.
+      warm:
+        says: 1. It counts as warm until it gets cooler than the lower limit.
+    chosen: cool
+    because: >
+      The pages are silent. If the year starts in season 3, both columns of Figures 44 and 45 are equal, so the choice has an effect only if the
+      temperature stays between the limits from the first hour until the season changes. If it starts in season 4, heating with cooling allowed, the row between seasons applies, and
+      the choice has an effect from the first bright hour until the temperature passes a limit. Both options are a matter for the caller and
+      change no formula here.
+    in_2012: Page 264 says nothing either.
+    status: No official answer known.
+
+domain:
+  - { require: Saison_gr == 1 or Saison_gr == 2 or Saison_gr == 3 or Saison_gr == 4, because: 'Table 33 (p. 180) has four seasons' }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is a yes or no }
+  - { require: Etp_ev >= 0, because: light cannot be negative }
+  - { require: b_ecl_b >= 0, because: it multiplies light }
+  - { require: 0 <= Hleg_deb and Hleg_deb <= 23 * one_hour and Hleg_deb == floor(Hleg_deb / one_hour) * one_hour, because: legal-time gives a whole number from 0 to 23 }
+  - { require: Hleg == (Hleg_deb + one_hour if Hleg_deb < 23 * one_hour else 0), because: 'the hour ends one hour after its start, and legal-time writes midnight as 0' }
+  - { require: "type_horl != 'set-times' or (one_hour <= Hj_debut_1 and Hj_debut_1 <= one_day and one_hour <= Hj_debut_2 and Hj_debut_2 <= one_day and one_hour <= Hj_debut_3 and Hj_debut_3 <= one_day)", because: 'Table 33 (p. 182) gives 1 to 24. With another clock any number will do' }
+  - { require: "type_horl != 'set-times' or (one_hour <= Hj_fin_1 and Hj_fin_1 <= one_day and one_hour <= Hj_fin_2 and Hj_fin_2 <= one_day and one_hour <= Hj_fin_3 and Hj_fin_3 <= one_day)", because: the same }
+  - { require: Eclim_auto >= 0, because: 'Table 33 (p. 181) gives this limit' }
+  - { require: Toph_1limb_auto <= Toph_1limh_auto, because: 'Figure 31 (p. 193) has them in this order. Equal limits make a control without a memory, except exactly at the limit' }
+  - { require: branche_previous == 0 or branche_previous == 1, because: it is a yes or no }
+  - { require: 0 <= Rprot1_auto_previous and Rprot1_auto_previous <= 1, because: 0 is open and 1 is closed }
+
+properties:
+  - name: the ratio is a share, and day and branch are a yes or no
+    true: 0 <= Rprot1_auto and Rprot1_auto <= 1 and (Jour_auto == 0 or Jour_auto == 1) and (branche == 0 or branche == 1)
+  - name: in the heating season shutters are open by day to let the sun in, and closed at night to keep the heat in
+    when: Saison_gr == 3
+    zero: Rprot1_auto + Jour_auto - 1
+  - name: without a clock it is always day
+    when: "type_horl == 'none'"
+    true: Jour_auto == 1
+  - name: a twilight clock sees day exactly when light reaches the window
+    when: "type_horl == 'twilight'"
+    true: (Jour_auto == 1 and b_ecl_b * Etp_ev > 0) or (Jour_auto == 0 and b_ecl_b * Etp_ev == 0)
+  - name: by day a warmer room never opens the shutter
+    when: Jour_auto == 1
+    rises: { by: '2', of: [theta_op_1], outputs: [Rprot1_auto, branche] }
+  - name: by day more light never opens it
+    when: Jour_auto == 1
+    rises: { by: '9000', of: [Etp_ev], outputs: [Rprot1_auto] }
+  - name: between the two temperatures the branch stays
+    when: Toph_1limb_auto <= theta_op_1 and theta_op_1 <= Toph_1limh_auto
+    zero: branche - branche_previous
+  - name: outside them the past does not matter
+    when: branche_previous == 0 and (theta_op_1 < Toph_1limb_auto or theta_op_1 > Toph_1limh_auto)
+    shift: { by: '1', of: [branche_previous], outputs: [] }
+  - name: a room above the upper limit counts as warm, and one below the lower limit as cool
+    when: theta_op_1 < Toph_1limb_auto or theta_op_1 > Toph_1limh_auto
+    true: (branche == 1 and theta_op_1 > Toph_1limh_auto) or (branche == 0 and theta_op_1 < Toph_1limb_auto)
+  - name: only differences of temperature count
+    shift: { by: '3', of: [theta_op_1, Toph_1limb_auto, Toph_1limh_auto], outputs: [] }
+  - name: only the ratio of the light to its limit counts
+    scale: { by: '3', of: [Etp_ev, Eclim_auto], grows: [] }
+  - name: the hour matters only with set times
+    when: "type_horl != 'set-times' and Hleg_deb < 22 * one_hour"
+    shift: { by: '1', of: [Hleg, Hleg_deb], outputs: [] }
+  - name: set times and the hour can move together
+    when: "Hleg_deb < 22 * one_hour and max(Hj_debut_1, Hj_debut_2, Hj_debut_3, Hj_fin_1, Hj_fin_2, Hj_fin_3) <= 23 * one_hour"
+    shift: { by: '1', of: [Hleg, Hleg_deb, Hj_debut_1, Hj_debut_2, Hj_debut_3, Hj_fin_1, Hj_fin_2, Hj_fin_3], outputs: [] }
+  - name: in the cooling season the times of the other seasons do not count
+    when: Saison_gr == 1 and max(Hj_debut_1, Hj_debut_2, Hj_fin_1, Hj_fin_2) <= 23 * one_hour
+    shift: { by: '1', of: [Hj_debut_1, Hj_debut_2, Hj_fin_1, Hj_fin_2], outputs: [] }
+  - name: seasons 2 and 4 count the same
+    when: Saison_gr == 2
+    shift: { by: '2', of: [Saison_gr], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Every result is a value of a table or a yes or no. Rounding decides only when a temperature or the light is exactly at its limit.

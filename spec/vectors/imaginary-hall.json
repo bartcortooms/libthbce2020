@@ -1,0 +1,1297 @@
+{
+ "component": "imaginary-hall",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-three-groups-imaginary-hall",
+   "why": "A and B feed C through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     -0.021,
+     -0.01,
+     0.031
+    ],
+    "theta_i": [
+     20.6,
+     18.9,
+     22.4
+    ],
+    "omega_i_fin": [
+     0.0074,
+     0.0063,
+     0.0118
+    ]
+   },
+   "expect": {
+    "theta_hall": 20.0516129032258,
+    "omega_hall": 0.00704516129032258
+   }
+  },
+  {
+   "id": "reader-two-givers-two-takers-imaginary-hall",
+   "why": "A and B feed C and D",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     -0.021,
+     -0.01,
+     0.027,
+     0.004
+    ],
+    "theta_i": [
+     20.6,
+     18.9,
+     22.4,
+     21.2
+    ],
+    "omega_i_fin": [
+     0.0074,
+     0.0063,
+     0.0118,
+     0.0088
+    ]
+   },
+   "expect": {
+    "theta_hall": 20.0516129032258,
+    "omega_hall": 0.00704516129032258
+   }
+  },
+  {
+   "id": "reader-group-that-air-only-leaves",
+   "why": "every envelope flow and extraction of W is outward; all its entering air comes from A through an imaginary hall",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     -0.02725,
+     0.02725
+    ],
+    "theta_i": [
+     19.8,
+     23.1
+    ],
+    "omega_i_fin": [
+     0.0061,
+     0.0107
+    ]
+   },
+   "expect": {
+    "theta_hall": 19.8,
+    "omega_hall": 0.0061
+   }
+  },
+  {
+   "id": "reader-balanced-in-the-zone-only",
+   "why": "blown in = extracted for the zone, not for each group",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     -0.01,
+     0.01
+    ],
+    "theta_i": [
+     20.1,
+     21.7
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.0081
+    ]
+   },
+   "expect": {
+    "theta_hall": 20.1,
+    "omega_hall": 0.007
+   }
+  },
+  {
+   "id": "reader-balanced-in-every-group",
+   "why": "blown in = extracted in each group and envelope flows cancel; no exchange",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     0.0,
+     0.0
+    ],
+    "theta_i": [
+     20.1,
+     21.7
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.0081
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-no-flow-imaginary-hall",
+   "why": "nothing moves; Eq. (1) is 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "q_m_hall": [
+     0.0,
+     0.0
+    ],
+    "theta_i": [
+     20.1,
+     18.3
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.0062
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "one-group-gives-to-one",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.02,
+     0.02
+    ],
+    "theta_i": [
+     21,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006
+    ]
+   },
+   "expect": {
+    "theta_hall": 21,
+    "omega_hall": 0.007
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.02,
+     0
+    ],
+    "q_hall": 0.02
+   }
+  },
+  {
+   "id": "two-groups-give",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.02,
+     -0.01,
+     0.03
+    ],
+    "theta_i": [
+     21,
+     18,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006,
+     0.005
+    ]
+   },
+   "expect": {
+    "theta_hall": 20,
+    "omega_hall": 0.006666666666666667
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.02,
+     0.01,
+     0
+    ],
+    "q_hall": 0.03
+   }
+  },
+  {
+   "id": "six-groups",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.02,
+     0.01,
+     -0.03,
+     0.035,
+     -0.01,
+     0.015
+    ],
+    "theta_i": [
+     20,
+     19,
+     22,
+     18,
+     24,
+     17
+    ],
+    "omega_i_fin": [
+     0.006,
+     0.005,
+     0.007,
+     0.008,
+     0.009,
+     0.004
+    ]
+   },
+   "expect": {
+    "theta_hall": 21.666666666666668,
+    "omega_hall": 0.007
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.02,
+     0,
+     0.03,
+     0,
+     0.01,
+     0
+    ],
+    "q_hall": 0.06
+   }
+  },
+  {
+   "id": "group-without-exchange",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.02,
+     0,
+     0.02
+    ],
+    "theta_i": [
+     21,
+     40,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.02,
+     0.006
+    ]
+   },
+   "expect": {
+    "theta_hall": 21,
+    "omega_hall": 0.007
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.02,
+     0,
+     0
+    ],
+    "q_hall": 0.02
+   }
+  },
+  {
+   "id": "flows-that-do-not-quite-balance",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.02,
+     0.0200001
+    ],
+    "theta_i": [
+     21,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006
+    ]
+   },
+   "expect": {
+    "theta_hall": 21,
+    "omega_hall": 0.007
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.02,
+     0
+    ],
+    "q_hall": 0.02
+   }
+  },
+  {
+   "id": "very-little-air",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -1e-06,
+     1e-06
+    ],
+    "theta_i": [
+     21,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006
+    ]
+   },
+   "expect": {
+    "theta_hall": 21,
+    "omega_hall": 0.007
+   },
+   "intermediate": {
+    "q_into_hall": [
+     1e-06,
+     0
+    ],
+    "q_hall": 1e-06
+   }
+  },
+  {
+   "id": "refused-no-air-to-the-hall",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     0
+    ],
+    "theta_i": [
+     21,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-only-taking",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0.01,
+     0.02
+    ],
+    "theta_i": [
+     21,
+     19
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.006
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-groups",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [],
+    "theta_i": [],
+    "omega_i_fin": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0.049,
+     -0.075
+    ],
+    "theta_i": [
+     25,
+     31.5
+    ],
+    "omega_i_fin": [
+     0.0172,
+     0.0111
+    ]
+   },
+   "expect": {
+    "theta_hall": 31.5,
+    "omega_hall": 0.0111
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0.075
+    ],
+    "q_hall": 0.075
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     0.049,
+     0.018,
+     0.017,
+     -0.042
+    ],
+    "theta_i": [
+     21.1,
+     13.6,
+     16.9,
+     17.9,
+     23.7
+    ],
+    "omega_i_fin": [
+     0.0048,
+     0.0078,
+     0.0132,
+     0.0166,
+     0.0015
+    ]
+   },
+   "expect": {
+    "theta_hall": 23.7,
+    "omega_hall": 0.0015
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0,
+     0,
+     0,
+     0.042
+    ],
+    "q_hall": 0.042
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0.048,
+     -0.022
+    ],
+    "theta_i": [
+     20.5,
+     12.6
+    ],
+    "omega_i_fin": [
+     0.0054,
+     0.0117
+    ]
+   },
+   "expect": {
+    "theta_hall": 12.6,
+    "omega_hall": 0.0117
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0.022
+    ],
+    "q_hall": 0.022
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.064,
+     -0.007,
+     -0.022
+    ],
+    "theta_i": [
+     29,
+     21.1,
+     10.9
+    ],
+    "omega_i_fin": [
+     0.0074,
+     0.0097,
+     0.0144
+    ]
+   },
+   "expect": {
+    "theta_hall": 24.123655913978496,
+    "omega_hall": 0.009229032258064516
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.064,
+     0.007,
+     0.022
+    ],
+    "q_hall": 0.093
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.068,
+     0,
+     0.01,
+     -0.085
+    ],
+    "theta_i": [
+     30.8,
+     12.6,
+     20,
+     24.9
+    ],
+    "omega_i_fin": [
+     0.0136,
+     0.0076,
+     0.0016,
+     0.0027
+    ]
+   },
+   "expect": {
+    "theta_hall": 27.522222222222222,
+    "omega_hall": 0.007544444444444445
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.068,
+     0,
+     0,
+     0.085
+    ],
+    "q_hall": 0.153
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     -0.1
+    ],
+    "theta_i": [
+     21.9,
+     22.3
+    ],
+    "omega_i_fin": [
+     0.0095,
+     0.0061
+    ]
+   },
+   "expect": {
+    "theta_hall": 22.3,
+    "omega_hall": 0.0061
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0.1
+    ],
+    "q_hall": 0.1
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.024,
+     0.081
+    ],
+    "theta_i": [
+     17.6,
+     17.2
+    ],
+    "omega_i_fin": [
+     0.005,
+     0.0038
+    ]
+   },
+   "expect": {
+    "theta_hall": 17.6,
+    "omega_hall": 0.005
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.024,
+     0
+    ],
+    "q_hall": 0.024
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.015,
+     0.018
+    ],
+    "theta_i": [
+     15.8,
+     16.5
+    ],
+    "omega_i_fin": [
+     0.0103,
+     0.0095
+    ]
+   },
+   "expect": {
+    "theta_hall": 15.8,
+    "omega_hall": 0.0103
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.015,
+     0
+    ],
+    "q_hall": 0.015
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.015,
+     0.015,
+     -0.078,
+     -0.046
+    ],
+    "theta_i": [
+     28.5,
+     20.3,
+     17.6,
+     29.1
+    ],
+    "omega_i_fin": [
+     0.0048,
+     0.0056,
+     0.0076,
+     0.0198
+    ]
+   },
+   "expect": {
+    "theta_hall": 22.58201438848921,
+    "omega_hall": 0.01133525179856115
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.015,
+     0,
+     0.078,
+     0.046
+    ],
+    "q_hall": 0.139
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.056,
+     -0.06
+    ],
+    "theta_i": [
+     21,
+     11.5
+    ],
+    "omega_i_fin": [
+     0.017,
+     0.0123
+    ]
+   },
+   "expect": {
+    "theta_hall": 16.086206896551722,
+    "omega_hall": 0.01456896551724138
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.056,
+     0.06
+    ],
+    "q_hall": 0.116
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     0.007,
+     0,
+     -0.046
+    ],
+    "theta_i": [
+     18.3,
+     20.9,
+     11.9,
+     27.6
+    ],
+    "omega_i_fin": [
+     0.002,
+     0.0147,
+     0.0034,
+     0.0094
+    ]
+   },
+   "expect": {
+    "theta_hall": 27.6,
+    "omega_hall": 0.0094
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0,
+     0,
+     0.046
+    ],
+    "q_hall": 0.046
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0.053,
+     -0.061,
+     0
+    ],
+    "theta_i": [
+     16.9,
+     21.4,
+     14.3
+    ],
+    "omega_i_fin": [
+     0.0132,
+     0.0009,
+     0.0161
+    ]
+   },
+   "expect": {
+    "theta_hall": 21.4,
+    "omega_hall": 0.0009
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0.061,
+     0
+    ],
+    "q_hall": 0.061
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     0.022,
+     0,
+     -0.086
+    ],
+    "theta_i": [
+     28.3,
+     28.8,
+     20.8,
+     29.2
+    ],
+    "omega_i_fin": [
+     0.0002,
+     0.0083,
+     0.0142,
+     0.0002
+    ]
+   },
+   "expect": {
+    "theta_hall": 29.2,
+    "omega_hall": 0.0002
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0,
+     0,
+     0.086
+    ],
+    "q_hall": 0.086
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0.05,
+     0.052,
+     0,
+     -0.053,
+     -0.051
+    ],
+    "theta_i": [
+     10.3,
+     11.4,
+     31,
+     19,
+     31.3
+    ],
+    "omega_i_fin": [
+     0.0031,
+     0.0173,
+     0.0014,
+     0.0043,
+     0.0077
+    ]
+   },
+   "expect": {
+    "theta_hall": 25.03173076923077,
+    "omega_hall": 0.005967307692307692
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0,
+     0,
+     0.053,
+     0.051
+    ],
+    "q_hall": 0.104
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.093,
+     0
+    ],
+    "theta_i": [
+     21.2,
+     29.7
+    ],
+    "omega_i_fin": [
+     0.0195,
+     0.0088
+    ]
+   },
+   "expect": {
+    "theta_hall": 21.2,
+    "omega_hall": 0.0195
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.093,
+     0
+    ],
+    "q_hall": 0.093
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     -0.028,
+     -0.054
+    ],
+    "theta_i": [
+     13,
+     23.3,
+     19.1
+    ],
+    "omega_i_fin": [
+     0.0147,
+     0.0009,
+     0.0029
+    ]
+   },
+   "expect": {
+    "theta_hall": 20.534146341463416,
+    "omega_hall": 0.0022170731707317074
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0.028,
+     0.054
+    ],
+    "q_hall": 0.082
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.053,
+     0
+    ],
+    "theta_i": [
+     28.9,
+     10.6
+    ],
+    "omega_i_fin": [
+     0.0046,
+     0.007
+    ]
+   },
+   "expect": {
+    "theta_hall": 28.9,
+    "omega_hall": 0.0046
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.053,
+     0
+    ],
+    "q_hall": 0.053
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.092,
+     -0.027,
+     -0.053
+    ],
+    "theta_i": [
+     23.7,
+     24.8,
+     29.6
+    ],
+    "omega_i_fin": [
+     0.0166,
+     0.0036,
+     0.0078
+    ]
+   },
+   "expect": {
+    "theta_hall": 25.690697674418605,
+    "omega_hall": 0.011847674418604652
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.092,
+     0.027,
+     0.053
+    ],
+    "q_hall": 0.172
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.029,
+     -0.077
+    ],
+    "theta_i": [
+     22.1,
+     26.9
+    ],
+    "omega_i_fin": [
+     0.0069,
+     0.0172
+    ]
+   },
+   "expect": {
+    "theta_hall": 25.58679245283019,
+    "omega_hall": 0.014382075471698114
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.029,
+     0.077
+    ],
+    "q_hall": 0.106
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.022,
+     -0.048,
+     0,
+     0.076,
+     0
+    ],
+    "theta_i": [
+     23,
+     29.8,
+     19.7,
+     26.6,
+     13.8
+    ],
+    "omega_i_fin": [
+     0.0132,
+     0.0038,
+     0.0186,
+     0.0164,
+     0.0111
+    ]
+   },
+   "expect": {
+    "theta_hall": 27.662857142857142,
+    "omega_hall": 0.006754285714285714
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.022,
+     0.048,
+     0,
+     0,
+     0
+    ],
+    "q_hall": 0.07
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.034,
+     -0.086
+    ],
+    "theta_i": [
+     18.8,
+     15.1
+    ],
+    "omega_i_fin": [
+     0.0078,
+     0.001
+    ]
+   },
+   "expect": {
+    "theta_hall": 16.148333333333333,
+    "omega_hall": 0.002926666666666667
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.034,
+     0.086
+    ],
+    "q_hall": 0.12
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.01,
+     0,
+     0,
+     0,
+     0.074
+    ],
+    "theta_i": [
+     14.2,
+     14.8,
+     23.6,
+     26.2,
+     30.8
+    ],
+    "omega_i_fin": [
+     0.0157,
+     0.0183,
+     0.0038,
+     0.0002,
+     0.0057
+    ]
+   },
+   "expect": {
+    "theta_hall": 14.2,
+    "omega_hall": 0.0157
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.01,
+     0,
+     0,
+     0,
+     0
+    ],
+    "q_hall": 0.01
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.084,
+     -0.054,
+     0,
+     0,
+     -0.004
+    ],
+    "theta_i": [
+     30.7,
+     21.3,
+     12,
+     11.8,
+     30.4
+    ],
+    "omega_i_fin": [
+     0.0088,
+     0.0098,
+     0.0034,
+     0.0084,
+     0.0125
+    ]
+   },
+   "expect": {
+    "theta_hall": 27.116901408450705,
+    "omega_hall": 0.009284507042253521
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.084,
+     0.054,
+     0,
+     0,
+     0.004
+    ],
+    "q_hall": 0.142
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.036,
+     -0.08
+    ],
+    "theta_i": [
+     17.5,
+     26.1
+    ],
+    "omega_i_fin": [
+     0.0009,
+     0.0021
+    ]
+   },
+   "expect": {
+    "theta_hall": 23.43103448275862,
+    "omega_hall": 0.0017275862068965517
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.036,
+     0.08
+    ],
+    "q_hall": 0.116
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     0,
+     0,
+     -0.019
+    ],
+    "theta_i": [
+     14.1,
+     19.4,
+     29.3
+    ],
+    "omega_i_fin": [
+     0.0123,
+     0.004,
+     0.0145
+    ]
+   },
+   "expect": {
+    "theta_hall": 29.3,
+    "omega_hall": 0.0145
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0,
+     0,
+     0.019
+    ],
+    "q_hall": 0.019
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.033,
+     -0.05
+    ],
+    "theta_i": [
+     12.8,
+     26.8
+    ],
+    "omega_i_fin": [
+     0.019,
+     0.0001
+    ]
+   },
+   "expect": {
+    "theta_hall": 21.233734939759035,
+    "omega_hall": 0.007614457831325301
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.033,
+     0.05
+    ],
+    "q_hall": 0.083
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "q_m_hall": [
+     -0.029,
+     -0.013,
+     0.098,
+     0
+    ],
+    "theta_i": [
+     14.2,
+     11.3,
+     16.6,
+     13.9
+    ],
+    "omega_i_fin": [
+     0.0064,
+     0.0026,
+     0.0007,
+     0.0156
+    ]
+   },
+   "expect": {
+    "theta_hall": 13.302380952380952,
+    "omega_hall": 0.005223809523809524
+   },
+   "intermediate": {
+    "q_into_hall": [
+     0.029,
+     0.013,
+     0,
+     0
+    ],
+    "q_hall": 0.042
+   }
+  }
+ ]
+}

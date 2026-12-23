@@ -83,4 +83,5 @@ NAMED = {
     'refused-fourth-type': first('type_baie_l', '3'),
     'refused-negative-sunlight': first('F_s1_b', '-5'),
     'refused-negative-light': first('Flt2_b', '-5'),
+    'slope-of-60-on-every-side': around(['60'] * 4, ['0', '90', '180', '270']),
 }

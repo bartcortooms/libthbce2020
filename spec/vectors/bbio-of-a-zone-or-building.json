@@ -1,0 +1,1421 @@
+{
+ "component": "bbio-of-a-zone-or-building",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Result for bat. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     103.7
+    ],
+    "B_Ch_annuel": [
+     2.34310511089682
+    ],
+    "B_Fr_annuel": [
+     0.820636451301832
+    ],
+    "B_Ecl_annuel": [
+     0.286595949855352
+    ]
+   },
+   "expect": {
+    "SREF": 103.7,
+    "B_Ch": 2.34310511089682,
+    "B_Fr": 0.820636451301832,
+    "B_Ecl": 0.286595949855352,
+    "Bbio_pts": 7.76046287367406
+   }
+  },
+  {
+   "id": "reader-zone-of-three-groups",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     120.5,
+     62,
+     33.5
+    ],
+    "B_Ch_annuel": [
+     2.39960165975104,
+     1.72698387096774,
+     5.08931343283582
+    ],
+    "B_Fr_annuel": [
+     0.840697095435685,
+     0.621290322580645,
+     1.75271641791045
+    ],
+    "B_Ecl_annuel": [
+     0.296763485477178,
+     0.215274193548387,
+     0.618507462686567
+    ]
+   },
+   "expect": {
+    "SREF": 216,
+    "B_Ch": 2.62368981481481,
+    "B_Fr": 0.919166666666667,
+    "B_Ecl": 0.323273148148148,
+    "Bbio_pts": 8.7020787037037
+   }
+  },
+  {
+   "id": "reader-zone-of-three-groups-plain-sum",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "readings": {
+    "sum-of-needs-per-square-metre": "as-printed"
+   },
+   "given": {
+    "SREF_gr": [
+     120.5,
+     62,
+     33.5
+    ],
+    "B_Ch_annuel": [
+     2.39960165975104,
+     1.72698387096774,
+     5.08931343283582
+    ],
+    "B_Fr_annuel": [
+     0.840697095435685,
+     0.621290322580645,
+     1.75271641791045
+    ],
+    "B_Ecl_annuel": [
+     0.296763485477178,
+     0.215274193548387,
+     0.618507462686567
+    ]
+   },
+   "expect": {
+    "SREF": 216,
+    "B_Ch": 9.2158989635546,
+    "B_Fr": 3.21470383592678,
+    "B_Ecl": 1.13054514171213,
+    "Bbio_pts": 30.5139313075234
+   }
+  },
+  {
+   "id": "reader-two-uses-zn1",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     210,
+     147.5
+    ],
+    "B_Ch_annuel": [
+     2.28647619047619,
+     2.13270508474576
+    ],
+    "B_Fr_annuel": [
+     0.809904761904762,
+     0.740338983050847
+    ],
+    "B_Ecl_annuel": [
+     0.282285714285714,
+     0.271457627118644
+    ]
+   },
+   "expect": {
+    "SREF": 357.5,
+    "B_Ch": 2.22303216783217,
+    "B_Fr": 0.781202797202797,
+    "B_Ecl": 0.277818181818182,
+    "Bbio_pts": 7.39756083916084
+   }
+  },
+  {
+   "id": "reader-two-uses-zn2",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Result for zn2. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     90.5,
+     50
+    ],
+    "B_Ch_annuel": [
+     2.79938121546961,
+     1.96112
+    ],
+    "B_Fr_annuel": [
+     1.01171270718232,
+     0.65824
+    ],
+    "B_Ecl_annuel": [
+     0.355027624309392,
+     0.248
+    ]
+   },
+   "expect": {
+    "SREF": 140.5,
+    "B_Ch": 2.50106761565836,
+    "B_Fr": 0.885921708185053,
+    "B_Ecl": 0.316939501779359,
+    "Bbio_pts": 8.35867615658363
+   }
+  },
+  {
+   "id": "reader-two-uses-building",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Result for bat. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     210,
+     147.5,
+     90.5,
+     50
+    ],
+    "B_Ch_annuel": [
+     2.28647619047619,
+     2.13270508474576,
+     2.79938121546961,
+     1.96112
+    ],
+    "B_Fr_annuel": [
+     0.809904761904762,
+     0.740338983050847,
+     1.01171270718232,
+     0.65824
+    ],
+    "B_Ecl_annuel": [
+     0.282285714285714,
+     0.271457627118644,
+     0.355027624309392,
+     0.248
+    ]
+   },
+   "expect": {
+    "SREF": 498,
+    "B_Ch": 2.30147389558233,
+    "B_Fr": 0.810746987951807,
+    "B_Ecl": 0.288855421686747,
+    "Bbio_pts": 7.66871887550201
+   }
+  },
+  {
+   "id": "reader-two-uses-building-from-its-zones",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Result for bat. The parts are the zones",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     357.5,
+     140.5
+    ],
+    "B_Ch_annuel": [
+     2.22303216783217,
+     2.50106761565836
+    ],
+    "B_Fr_annuel": [
+     0.781202797202797,
+     0.885921708185053
+    ],
+    "B_Ecl_annuel": [
+     0.277818181818182,
+     0.316939501779359
+    ]
+   },
+   "expect": {
+    "SREF": 498,
+    "B_Ch": 2.30147389558233,
+    "B_Fr": 0.810746987951807,
+    "B_Ecl": 0.288855421686747,
+    "Bbio_pts": 7.66871887550201
+   }
+  },
+  {
+   "id": "reader-two-uses-building-plain-sum",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Result for bat. The parts are the groups",
+   "origin": "independent-reading",
+   "readings": {
+    "sum-of-needs-per-square-metre": "as-printed"
+   },
+   "given": {
+    "SREF_gr": [
+     210,
+     147.5,
+     90.5,
+     50
+    ],
+    "B_Ch_annuel": [
+     2.28647619047619,
+     2.13270508474576,
+     2.79938121546961,
+     1.96112
+    ],
+    "B_Fr_annuel": [
+     0.809904761904762,
+     0.740338983050847,
+     1.01171270718232,
+     0.65824
+    ],
+    "B_Ecl_annuel": [
+     0.282285714285714,
+     0.271457627118644,
+     0.355027624309392,
+     0.248
+    ]
+   },
+   "expect": {
+    "SREF": 498,
+    "B_Ch": 9.17968249069157,
+    "B_Fr": 3.22019645213793,
+    "B_Ecl": 1.15677096571375,
+    "Bbio_pts": 30.5836127142277
+   }
+  },
+  {
+   "id": "reader-split-in-two",
+   "why": "Two identical groups: a house cut in two halves should keep its Bbio; the plain sum doubles it. Result for bat. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     60,
+     60
+    ],
+    "B_Ch_annuel": [
+     2.01066666666667,
+     2.01066666666667
+    ],
+    "B_Fr_annuel": [
+     0.726666666666667,
+     0.726666666666667
+    ],
+    "B_Ecl_annuel": [
+     0.255,
+     0.255
+    ]
+   },
+   "expect": {
+    "SREF": 120,
+    "B_Ch": 2.01066666666667,
+    "B_Fr": 0.726666666666667,
+    "B_Ecl": 0.255,
+    "Bbio_pts": 6.74966666666667
+   }
+  },
+  {
+   "id": "reader-split-in-two-plain-sum",
+   "why": "Two identical groups: a house cut in two halves should keep its Bbio; the plain sum doubles it. Result for bat. The parts are the groups",
+   "origin": "independent-reading",
+   "readings": {
+    "sum-of-needs-per-square-metre": "as-printed"
+   },
+   "given": {
+    "SREF_gr": [
+     60,
+     60
+    ],
+    "B_Ch_annuel": [
+     2.01066666666667,
+     2.01066666666667
+    ],
+    "B_Fr_annuel": [
+     0.726666666666667,
+     0.726666666666667
+    ],
+    "B_Ecl_annuel": [
+     0.255,
+     0.255
+    ]
+   },
+   "expect": {
+    "SREF": 120,
+    "B_Ch": 4.02133333333333,
+    "B_Fr": 1.45333333333333,
+    "B_Ecl": 0.51,
+    "Bbio_pts": 13.4993333333333
+   }
+  },
+  {
+   "id": "reader-one-group-without-needs",
+   "why": "A zone in which one group has no needs at all: its area still counts in the weighted reading and does not count in the plain sum. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     90,
+     30
+    ],
+    "B_Ch_annuel": [
+     2.69977777777778,
+     0
+    ],
+    "B_Fr_annuel": [
+     0.945555555555556,
+     0
+    ],
+    "B_Ecl_annuel": [
+     0.330222222222222,
+     0
+    ]
+   },
+   "expect": {
+    "SREF": 120,
+    "B_Ch": 2.02483333333333,
+    "B_Fr": 0.709166666666667,
+    "B_Ecl": 0.247666666666667,
+    "Bbio_pts": 6.70633333333333
+   }
+  },
+  {
+   "id": "reader-one-group-without-needs-plain-sum",
+   "why": "A zone in which one group has no needs at all: its area still counts in the weighted reading and does not count in the plain sum. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "readings": {
+    "sum-of-needs-per-square-metre": "as-printed"
+   },
+   "given": {
+    "SREF_gr": [
+     90,
+     30
+    ],
+    "B_Ch_annuel": [
+     2.69977777777778,
+     0
+    ],
+    "B_Fr_annuel": [
+     0.945555555555556,
+     0
+    ],
+    "B_Ecl_annuel": [
+     0.330222222222222,
+     0
+    ]
+   },
+   "expect": {
+    "SREF": 120,
+    "B_Ch": 2.69977777777778,
+    "B_Fr": 0.945555555555556,
+    "B_Ecl": 0.330222222222222,
+    "Bbio_pts": 8.94177777777778
+   }
+  },
+  {
+   "id": "reader-mixed-uses-in-one-zone",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. Result for zn1. The parts are the groups",
+   "origin": "independent-reading",
+   "given": {
+    "SREF_gr": [
+     70,
+     50,
+     46
+    ],
+    "B_Ch_annuel": [
+     1.75942857142857,
+     1.92768,
+     1.58465217391304
+    ],
+    "B_Fr_annuel": [
+     0.587571428571429,
+     0.67536,
+     0.555
+    ],
+    "B_Ecl_annuel": [
+     0.217142857142857,
+     0.2384,
+     0.193826086956522
+    ]
+   },
+   "expect": {
+    "SREF": 166,
+    "B_Ch": 1.76167469879518,
+    "B_Fr": 0.604987951807229,
+    "B_Ecl": 0.217084337349398,
+    "Bbio_pts": 5.81874698795181
+   }
+  },
+  {
+   "id": "a-house-of-one-group",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     100
+    ],
+    "B_Ch_annuel": [
+     25
+    ],
+    "B_Fr_annuel": [
+     8
+    ],
+    "B_Ecl_annuel": [
+     1.6
+    ]
+   },
+   "expect": {
+    "SREF": 100,
+    "B_Ch": 25,
+    "B_Fr": 8,
+    "B_Ecl": 1.6,
+    "Bbio_pts": 74
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "the-same-house-cut-into-two-equal-groups",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     50,
+     50
+    ],
+    "B_Ch_annuel": [
+     25,
+     25
+    ],
+    "B_Fr_annuel": [
+     8,
+     8
+    ],
+    "B_Ecl_annuel": [
+     1.6,
+     1.6
+    ]
+   },
+   "expect": {
+    "SREF": 100,
+    "B_Ch": 25,
+    "B_Fr": 8,
+    "B_Ecl": 1.6,
+    "Bbio_pts": 74
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "a-small-poor-group-beside-a-large-good-one",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     10,
+     190
+    ],
+    "B_Ch_annuel": [
+     80,
+     20
+    ],
+    "B_Fr_annuel": [
+     0,
+     10
+    ],
+    "B_Ecl_annuel": [
+     4,
+     1
+    ]
+   },
+   "expect": {
+    "SREF": 200,
+    "B_Ch": 23,
+    "B_Fr": 9.5,
+    "B_Ecl": 1.15,
+    "Bbio_pts": 70.75
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-group-only-heats-the-other-only-cools",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     60,
+     40
+    ],
+    "B_Ch_annuel": [
+     30,
+     0
+    ],
+    "B_Fr_annuel": [
+     0,
+     12
+    ],
+    "B_Ecl_annuel": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF": 100,
+    "B_Ch": 18,
+    "B_Fr": 4.8,
+    "B_Ecl": 0,
+    "Bbio_pts": 45.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-needed",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     100
+    ],
+    "B_Ch_annuel": [
+     0
+    ],
+    "B_Fr_annuel": [
+     0
+    ],
+    "B_Ecl_annuel": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF": 100,
+    "B_Ch": 0,
+    "B_Fr": 0,
+    "B_Ecl": 0,
+    "Bbio_pts": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [],
+    "B_Ch_annuel": [],
+    "B_Fr_annuel": [],
+    "B_Ecl_annuel": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     0,
+     100
+    ],
+    "B_Ch_annuel": [
+     25,
+     25
+    ],
+    "B_Fr_annuel": [
+     8,
+     8
+    ],
+    "B_Ecl_annuel": [
+     1.6,
+     1.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cooling-as-a-negative-number",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     100
+    ],
+    "B_Ch_annuel": [
+     25
+    ],
+    "B_Fr_annuel": [
+     -8
+    ],
+    "B_Ecl_annuel": [
+     1.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     33.1,
+     183.5,
+     366.1,
+     339.9
+    ],
+    "B_Ch_annuel": [
+     21,
+     24.3,
+     18.4,
+     5.5
+    ],
+    "B_Fr_annuel": [
+     2,
+     3.2,
+     2.9,
+     26.6
+    ],
+    "B_Ecl_annuel": [
+     4.3,
+     2.7,
+     0.5,
+     4.1
+    ]
+   },
+   "expect": {
+    "SREF": 922.6,
+    "B_Ch": 14.914199002818123,
+    "B_Fr": 11.658822891827445,
+    "B_Ecl": 2.400195100802081,
+    "Bbio_pts": 65.14701929330154
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     247.1,
+     396.7
+    ],
+    "B_Ch_annuel": [
+     26.7,
+     42.8
+    ],
+    "B_Fr_annuel": [
+     19.7,
+     21.6
+    ],
+    "B_Ecl_annuel": [
+     6,
+     4.4
+    ]
+   },
+   "expect": {
+    "SREF": 643.8,
+    "B_Ch": 36.62058092575334,
+    "B_Fr": 20.87075178626903,
+    "B_Ecl": 5.014103758931345,
+    "Bbio_pts": 140.05318421870146
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     236.3,
+     53.5
+    ],
+    "B_Ch_annuel": [
+     24.7,
+     4.5
+    ],
+    "B_Fr_annuel": [
+     29.2,
+     29.4
+    ],
+    "B_Ecl_annuel": [
+     2.9,
+     0.7
+    ]
+   },
+   "expect": {
+    "SREF": 289.8,
+    "B_Ch": 20.97087646652864,
+    "B_Fr": 29.236922015182884,
+    "B_Ecl": 2.493857832988268,
+    "Bbio_pts": 112.88488612836439
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     329.3,
+     109.5,
+     161.8,
+     309.8,
+     266.7,
+     138.4
+    ],
+    "B_Ch_annuel": [
+     54.9,
+     45.8,
+     33.1,
+     25.8,
+     31.5,
+     28.9
+    ],
+    "B_Fr_annuel": [
+     15.2,
+     22.2,
+     24.1,
+     4.2,
+     17.5,
+     29.9
+    ],
+    "B_Ecl_annuel": [
+     4.3,
+     4.2,
+     0.3,
+     0.6,
+     1.6,
+     5.7
+    ]
+   },
+   "expect": {
+    "SREF": 1315.5,
+    "B_Ch": 37.12877232991258,
+    "B_Fr": 16.29966552641581,
+    "B_Ecl": 2.5282478145191942,
+    "Bbio_pts": 119.49811478525275
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     183.9,
+     20.6
+    ],
+    "B_Ch_annuel": [
+     44.8,
+     31.8
+    ],
+    "B_Fr_annuel": [
+     7.9,
+     29.5
+    ],
+    "B_Ecl_annuel": [
+     4.3,
+     4
+    ]
+   },
+   "expect": {
+    "SREF": 204.5,
+    "B_Ch": 43.49046454767726,
+    "B_Fr": 10.075843520782396,
+    "B_Ecl": 4.2697799511002446,
+    "Bbio_pts": 128.48151589242053
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     19,
+     36.3,
+     299.2
+    ],
+    "B_Ch_annuel": [
+     36.6,
+     29.2,
+     10.1
+    ],
+    "B_Fr_annuel": [
+     23.5,
+     0.8,
+     17
+    ],
+    "B_Ecl_annuel": [
+     0.6,
+     0.8,
+     5.5
+    ]
+   },
+   "expect": {
+    "SREF": 354.5,
+    "B_Ch": 13.476107193229902,
+    "B_Fr": 15.689534555712271,
+    "B_Ecl": 4.7561071932299015,
+    "Bbio_pts": 82.11181946403386
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     15.2,
+     140.9
+    ],
+    "B_Ch_annuel": [
+     10.2,
+     37.3
+    ],
+    "B_Fr_annuel": [
+     10.7,
+     25.6
+    ],
+    "B_Ecl_annuel": [
+     2.8,
+     5.8
+    ]
+   },
+   "expect": {
+    "SREF": 156.1,
+    "B_Ch": 34.66117873158232,
+    "B_Fr": 24.14913516976297,
+    "B_Ecl": 5.507879564381806,
+    "Bbio_pts": 145.16002562459963
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     339.7,
+     96.4,
+     273.9
+    ],
+    "B_Ch_annuel": [
+     7.2,
+     18,
+     44.9
+    ],
+    "B_Fr_annuel": [
+     3.1,
+     11.3,
+     26.3
+    ],
+    "B_Ecl_annuel": [
+     2.6,
+     4.1,
+     4.9
+    ]
+   },
+   "expect": {
+    "SREF": 710,
+    "B_Ch": 23.21007042253521,
+    "B_Fr": 13.163323943661972,
+    "B_Ecl": 3.690943661971831,
+    "Bbio_pts": 91.20150704225352
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     295.5,
+     15.1,
+     127.4,
+     207.5,
+     298.5,
+     364.5
+    ],
+    "B_Ch_annuel": [
+     35,
+     48,
+     20,
+     31,
+     12.9,
+     53.8
+    ],
+    "B_Fr_annuel": [
+     10.8,
+     2.7,
+     25.5,
+     2.1,
+     26.4,
+     7.8
+    ],
+    "B_Ecl_annuel": [
+     1.8,
+     0.8,
+     4,
+     3.8,
+     3.5,
+     3.6
+    ]
+   },
+   "expect": {
+    "SREF": 1308.5,
+    "B_Ch": 33.250706916316396,
+    "B_Fr": 13.481176920137562,
+    "B_Ecl": 3.2090408865112723,
+    "Bbio_pts": 109.50897210546427
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     49.4,
+     124
+    ],
+    "B_Ch_annuel": [
+     33.9,
+     59.1
+    ],
+    "B_Fr_annuel": [
+     1.8,
+     2.4
+    ],
+    "B_Ecl_annuel": [
+     2.4,
+     5
+    ]
+   },
+   "expect": {
+    "SREF": 173.4,
+    "B_Ch": 51.92076124567474,
+    "B_Fr": 2.229065743944637,
+    "B_Ecl": 4.259284890426759,
+    "Bbio_pts": 129.59607843137255
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     136.6,
+     352.1,
+     321,
+     197.4
+    ],
+    "B_Ch_annuel": [
+     40.2,
+     46.8,
+     16.1,
+     23.3
+    ],
+    "B_Fr_annuel": [
+     22.8,
+     25.4,
+     26.8,
+     4.1
+    ],
+    "B_Ecl_annuel": [
+     0,
+     4.7,
+     1,
+     2.2
+    ]
+   },
+   "expect": {
+    "SREF": 1007.1,
+    "B_Ch": 31.513375037235626,
+    "B_Fr": 21.318597954522886,
+    "B_Ecl": 2.3931585741237216,
+    "Bbio_pts": 117.62973885413564
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     284.3,
+     289.9,
+     129.9,
+     113.7
+    ],
+    "B_Ch_annuel": [
+     20.5,
+     47.7,
+     6.8,
+     58.7
+    ],
+    "B_Fr_annuel": [
+     1.7,
+     19.4,
+     9.9,
+     23.4
+    ],
+    "B_Ecl_annuel": [
+     0.9,
+     0.4,
+     2.3,
+     2.8
+    ]
+   },
+   "expect": {
+    "SREF": 817.8,
+    "B_Ch": 33.27695035460993,
+    "B_Fr": 12.293910491562729,
+    "B_Ecl": 1.2092932257275617,
+    "Bbio_pts": 97.18818782098313
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     288.5,
+     365.6,
+     373.9,
+     73.7,
+     355.7
+    ],
+    "B_Ch_annuel": [
+     1,
+     47.3,
+     24.8,
+     55.2,
+     56.3
+    ],
+    "B_Fr_annuel": [
+     9.4,
+     16.6,
+     0.5,
+     21.2,
+     14.8
+    ],
+    "B_Ecl_annuel": [
+     4.6,
+     1.4,
+     2.8,
+     0.5,
+     3
+    ]
+   },
+   "expect": {
+    "SREF": 1457.4,
+    "B_Ch": 34.958316179497736,
+    "B_Fr": 10.837525730753397,
+    "B_Ecl": 2.7376217922327433,
+    "Bbio_pts": 105.27979278166598
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     115.9,
+     352.8,
+     81,
+     245.9,
+     124.6
+    ],
+    "B_Ch_annuel": [
+     17,
+     24,
+     37.3,
+     53.3,
+     33
+    ],
+    "B_Fr_annuel": [
+     8.2,
+     6.9,
+     8.7,
+     13.1,
+     18.2
+    ],
+    "B_Ecl_annuel": [
+     3.6,
+     1.1,
+     4.5,
+     4.2,
+     4.7
+    ]
+   },
+   "expect": {
+    "SREF": 920.2,
+    "B_Ch": 33.33739404477288,
+    "B_Fr": 10.409052379917409,
+    "B_Ecl": 3.0300152140838947,
+    "Bbio_pts": 102.64296891980004
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     202.4,
+     25.8
+    ],
+    "B_Ch_annuel": [
+     36.1,
+     19.1
+    ],
+    "B_Fr_annuel": [
+     13,
+     29
+    ],
+    "B_Ecl_annuel": [
+     1.1,
+     1.4
+    ]
+   },
+   "expect": {
+    "SREF": 228.2,
+    "B_Ch": 34.17800175284838,
+    "B_Fr": 14.808939526730938,
+    "B_Ecl": 1.133917616126205,
+    "Bbio_pts": 103.64347063978965
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     335.1
+    ],
+    "B_Ch_annuel": [
+     44.7
+    ],
+    "B_Fr_annuel": [
+     10.3
+    ],
+    "B_Ecl_annuel": [
+     4.5
+    ]
+   },
+   "expect": {
+    "SREF": 335.1,
+    "B_Ch": 44.7,
+    "B_Fr": 10.3,
+    "B_Ecl": 4.5,
+    "Bbio_pts": 132.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     147,
+     273,
+     343.3
+    ],
+    "B_Ch_annuel": [
+     50.2,
+     11.9,
+     8.8
+    ],
+    "B_Fr_annuel": [
+     4.8,
+     15.8,
+     29.8
+    ],
+    "B_Ecl_annuel": [
+     3.3,
+     2.9,
+     1
+    ]
+   },
+   "expect": {
+    "SREF": 763.3,
+    "B_Ch": 17.881750294772697,
+    "B_Fr": 19.978173719376393,
+    "B_Ecl": 2.1224944320712695,
+    "Bbio_pts": 86.33232018865452
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     308,
+     277.8,
+     267.5,
+     397
+    ],
+    "B_Ch_annuel": [
+     5.3,
+     2.2,
+     1.6,
+     36.6
+    ],
+    "B_Fr_annuel": [
+     2.7,
+     17.5,
+     26.5,
+     16.9
+    ],
+    "B_Ecl_annuel": [
+     2.8,
+     5.4,
+     0.1,
+     1.6
+    ]
+   },
+   "expect": {
+    "SREF": 1250.3,
+    "B_Ch": 13.758106054546909,
+    "B_Fr": 15.589178597136687,
+    "B_Ecl": 2.4189954410941374,
+    "Bbio_pts": 70.78954650883787
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     43.1,
+     278,
+     288.3,
+     356.9,
+     49
+    ],
+    "B_Ch_annuel": [
+     18.5,
+     45.2,
+     44,
+     3.9,
+     18.8
+    ],
+    "B_Fr_annuel": [
+     2.8,
+     6.3,
+     23.8,
+     19.2,
+     22.8
+    ],
+    "B_Ecl_annuel": [
+     1.3,
+     0.8,
+     0.3,
+     0.1,
+     4
+    ]
+   },
+   "expect": {
+    "SREF": 1015.3,
+    "B_Ch": 27.933871762040777,
+    "B_Fr": 16.45159066285827,
+    "B_Ecl": 0.5876194228306905,
+    "Bbio_pts": 91.70902196395154
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     396.4
+    ],
+    "B_Ch_annuel": [
+     33.9
+    ],
+    "B_Fr_annuel": [
+     20.1
+    ],
+    "B_Ecl_annuel": [
+     0.3
+    ]
+   },
+   "expect": {
+    "SREF": 396.4,
+    "B_Ch": 33.9,
+    "B_Fr": 20.1,
+    "B_Ecl": 0.3,
+    "Bbio_pts": 109.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     144.4,
+     104.8,
+     142.6,
+     320,
+     125
+    ],
+    "B_Ch_annuel": [
+     44.3,
+     18.4,
+     49.1,
+     27.2,
+     28.6
+    ],
+    "B_Fr_annuel": [
+     23.3,
+     26.3,
+     13.6,
+     9.7,
+     6.5
+    ],
+    "B_Ecl_annuel": [
+     1.5,
+     4.3,
+     5,
+     4.4,
+     0.3
+    ]
+   },
+   "expect": {
+    "SREF": 836.8,
+    "B_Ch": 32.989842256214146,
+    "B_Fr": 14.312404397705546,
+    "B_Ecl": 3.37684034416826,
+    "Bbio_pts": 111.4886950286807
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "SREF_gr": [
+     313.8,
+     300.8,
+     286.9,
+     156.8,
+     120.8,
+     141.3
+    ],
+    "B_Ch_annuel": [
+     51.9,
+     19.3,
+     30.5,
+     38,
+     52.2,
+     43.3
+    ],
+    "B_Fr_annuel": [
+     10.9,
+     5.4,
+     21.6,
+     6.8,
+     6.9,
+     1.3
+    ],
+    "B_Ecl_annuel": [
+     5.4,
+     2.1,
+     4,
+     2.6,
+     0.1,
+     6
+    ]
+   },
+   "expect": {
+    "SREF": 1320.4,
+    "B_Ch": 37.28003635262042,
+    "B_Fr": 10.09181308694335,
+    "B_Ecl": 3.5908512571947893,
+    "Bbio_pts": 112.69795516510149
+   },
+   "intermediate": {}
+  }
+ ]
+}

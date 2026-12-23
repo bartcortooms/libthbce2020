@@ -1,0 +1,142 @@
+id: yesterdays-highest-temperature
+title: Highest temperature of the day before
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.9.3.2.1
+  sheet: 5.9 C_BAT_Gestion_protections_mobiles
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People close their shutters further on the day after a hot one. This component keeps the highest operative temperature of the
+  day so far and hands it over at the end of the day.
+how_to_use: >
+  Run it once per hour and per group, before shutter-closing, which takes Topj_1_max. Pass both results to the next hour. The value handed over holds for the
+  24 hours of the new day.
+
+inputs:
+  j: { unit: '1', from: legal-time, meaning: 'day of the year, 1 to 365. See the reading utc-or-legal-day' }
+  IHJ: { unit: h, from: legal-time, meaning: 'hour of that day, 1 to 24. The day number goes up in hour 1' }
+
+state:
+  theta_op_1: { unit: degC, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1), which is theta_op_end of group-heat-balance', initial: 'Not stated in this sheet. See the reading first-hour' }
+  Topjmax_previous: { unit: degC, meaning: Topjmax of the previous hour, initial: 'Not stated. See the reading first-hour' }
+  Topj_1_max_previous: { unit: degC, meaning: Topj_1_max of the previous hour, initial: 'Not used on day 1. Give any finite number' }
+
+constants:
+  first_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: number of the first hour of a day }
+
+equations:
+  jour_nouveau: { unit: '1', basis: 'The condition of Eq. 175, p. 187, that the number of the day goes up.', is: 1 if IHJ == first_hour and j > 1 else 0, meaning: 1 in the first hour of every day but the first }
+  Topj_cumul: { unit: degC, eq: '175', page: 187, is: 'max(Topjmax_previous, theta_op_1)', meaning: 'highest value until the end of the previous hour. The first line of Eq. 175, named here' }
+  Topj_1_max:
+    unit: degC
+    eq: '175'
+    page: 187
+    is: 0 if j == 1 else (Topj_cumul if jour_nouveau == 1 else Topj_1_max_previous)
+    meaning: 'highest operative temperature of the day before, from the values at the end of each hour. 0 on day 1, as the note under Eq. 175 says. Table 33 (p. 181) describes the limits it is compared with by the mean of the day: see the reading highest-or-mean of shutter-closing'
+  Topjmax:
+    unit: degC
+    eq: '175'
+    page: 187
+    is: 0 if jour_nouveau == 1 else Topj_cumul
+    meaning: 'highest value of the present day so far. It starts again at 0 °C. See the reading day-below-zero'
+
+outputs: [Topj_1_max, Topjmax]
+
+readings:
+  day-below-zero:
+    kind: wording
+    question: What is the highest temperature of a day that stays below 0 °C?
+    where: Eq. 175, p. 187
+    options:
+      zero:
+        says: 0 °C, because the maximum starts again at 0 every day, as printed.
+      real-maximum:
+        says: The real one. The first value of the day then starts the maximum.
+        sets:
+          Topj_cumul: 'theta_op_1 if IHJ == 2 * first_hour else max(Topjmax_previous, theta_op_1)'
+    chosen: zero
+    because: >
+      The page prints the 0. It is not the true maximum of such a day, but the value is only compared with limits of 26.5 °C (Table 33, p. 181), so both options close the shutters alike.
+    in_2012: Eq. 353, p. 257, prints the same 0.
+    status: The text itself.
+  last-hour-of-the-day:
+    kind: wording
+    question: To which day does the temperature at midnight belong?
+    where: Eq. 175, p. 187
+    options:
+      old-day:
+        says: To the day that ends. The maximum is taken first and handed over after that.
+      new-day:
+        says: To the day that starts. The handover then comes first.
+        sets:
+          Topj_1_max: 0 if j == 1 else (Topjmax_previous if jour_nouveau == 1 else Topj_1_max_previous)
+          Topjmax: 'max(0, theta_op_1) if jour_nouveau == 1 else Topj_cumul'
+    chosen: old-day
+    because: >
+      The page prints the maximum first. In hour 1 of a new day the previous hour is the last one of the day before, so its end belongs there.
+      With the other option a temperature would count for the day after the one in which it was reached.
+    in_2012: Eq. 353, p. 257, has the same order.
+    status: The text itself.
+  utc-or-legal-day:
+    kind: gap
+    question: Does the day change at midnight UTC or at midnight legal time?
+    where: Eq. 175, p. 187, and Table 33, p. 180, with p. 31
+    options:
+      utc:
+        says: At midnight UTC.
+      legal:
+        says: At midnight legal time, one or two hours earlier. The caller then gives j_leg as j and h_jour as IHJ. The formulas stay the same. The last hour then falls on day 366, which the domain must allow.
+    chosen: utc
+    because: >
+      Table 1 (p. 28) gives the number of the day, 1 to 365, and starts and ends the time steps in UTC. Page 29 gives the hour of the day in UTC. In legal time the last hour of the year falls on day 366.
+      The same table calls the hour of the annual calculation UTC+1, which fits neither option. Against UTC, Table 33 (p. 180) lists this number with the scenarios, beside the legal hour, and the temperature serves to say how people behave, who live by legal time.
+      The choice moves the handover by one or two hours. The maximum itself changes only if the hottest hour lies near midnight.
+    in_2012: Eq. 353, p. 257, prints the same condition, and Table 39, p. 250, lists the number at the same place.
+    status: No official answer known.
+  first-hour:
+    kind: gap
+    question: What do the state inputs hold in the first hour of the year?
+    where: Eq. 175 and its note, p. 187
+    options:
+      start-again-at-zero:
+        says: Topjmax_previous is 0 °C, as at the start of every other day, and theta_op_1 is the temperature with which the group starts.
+      only-the-year:
+        says: The same, but theta_op_1 is 0 °C, so that the start does not count as a temperature of day 1.
+    chosen: start-again-at-zero
+    because: >
+      The note gives a value for the day before only. Page 187 sets the running maximum to 0 at every change of day. The two options differ on day 2 at most, and only if the group
+      starts warmer than it is at the end of any hour of day 1. Both are a matter for the caller and change no formula here. The note says that the value of day 1 has no effect because it serves only in summer. In Th-D it serves in the adaptive period (p. 216), which is not defined by the season.
+    in_2012: The note on p. 257 gives the same start for the day before, and says that it has little effect. The text of 2020 says none.
+    status: No official answer known.
+
+domain:
+  - { require: 1 <= j and j <= 365 and j == floor(j), because: 'days are counted from 1 to 365 (Table 33, p. 180). Only the option legal of the reading utc-or-legal-day needs 366' }
+  - { require: first_hour <= IHJ and IHJ <= 24 * first_hour and IHJ == floor(IHJ / first_hour) * first_hour, because: a day has 24 hours }
+
+properties:
+  - name: nothing is known of a day before the first
+    when: j == 1
+    zero: Topj_1_max
+  - name: within a day the value of the day before stays
+    when: IHJ > first_hour and j > 1
+    zero: Topj_1_max - Topj_1_max_previous
+  - name: within a day the maximum never falls and covers the last hour
+    when: IHJ > first_hour
+    true: Topjmax >= Topjmax_previous and Topjmax >= theta_op_1 and (Topjmax == Topjmax_previous or Topjmax == theta_op_1)
+  - name: at the change of day nothing is lost
+    when: IHJ == first_hour and j > 1
+    true: Topj_1_max >= Topjmax_previous and Topj_1_max >= theta_op_1 and (Topj_1_max == Topjmax_previous or Topj_1_max == theta_op_1) and Topjmax == 0
+  - name: on another scale of temperature the same formula holds within a day
+    when: IHJ > first_hour and j > 1
+    shift: { by: '7', of: [theta_op_1, Topjmax_previous, Topj_1_max_previous] }
+  - name: a warmer past never lowers a result
+    rises: { by: '2', of: [theta_op_1, Topjmax_previous, Topj_1_max_previous] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Every result is one of the given temperatures or 0.

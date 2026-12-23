@@ -1,12 +1,17 @@
 """Plant every small error of a few kinds in a component, one at a time, and report which ones the checks catch.
 
-python3 spec/tools/mutate.py component [--list]
+python3 spec/tools/mutate.py component [--list] [--comparisons]
 
 An error counts as caught by "units" if check() reports it, and by "properties" if a property breaks on random inputs.
 "crash" counts errors that leave no result for any random input, so that the first run shows them.
 "cases" counts errors that only the independent cases in vectors/<component>.json reveal.
 "silent" errors change no output on the random inputs. "missed" errors change a result and nothing here notices: only
 a reading of the official text, or a test case from another source, can find those.
+
+A "comparison" error swaps < and <=, or > and >=, in a formula or in the domain. It shows only exactly at the limit, so all
+cases in the file are tried, also those of the evaluator, and no random inputs. Without a case that notices it, it is missed. Where
+no case can tell the two forms apart, AT_THE_LIMIT in the sampler says why, and the error counts as silent.
+--comparisons tries this kind only, which is much faster, and always lists what is missed.
 """
 import ast
 import copy
@@ -92,6 +97,44 @@ def mutants(component):
         yield 'constant', f'{name} = {data["constants"][name]["value"]}', data
 
 
+SWAPS = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt}
+
+
+def swapped(text):
+    """Every formula with one comparison swapped, after a label that shows which."""
+    for index, node in enumerate(ast.walk(parse(text))):
+        for place in range(len(node.ops) if isinstance(node, ast.Compare) else 0):
+            tree = parse(text)
+            node = list(ast.walk(tree))[index]
+            printed = ast.unparse(node)
+            if type(node.ops[place]) in SWAPS:
+                node.ops[place] = SWAPS[type(node.ops[place])]()
+                yield f'{printed} -> {ast.unparse(node)}', ast.unparse(tree)
+
+
+def comparisons(component):
+    """Every swap in the chosen formulas, in the functions that they use, and in the domain."""
+    chosen = copy.deepcopy(component.data)
+    chosen['equations'] = component.equations()
+    chosen['readings'] = {}
+    places = [(name, chosen['equations'][name], 'zero' if 'zero' in item else 'is') for name, item in chosen['equations'].items()]
+    functions = chosen.get('functions') or {}
+    used, texts = {}, [item[field] for _, item, field in places]
+    while texts:
+        called = {n.func.id for n in ast.walk(parse(texts.pop())) if isinstance(n, ast.Call)}
+        for name in sorted(called & functions.keys() - used.keys()):
+            used[name] = functions[name]
+            texts.append(functions[name]['is'])
+    places += [(f'{name}()', item, 'is') for name, item in used.items()]
+    places += [('domain', item, 'require') for item in chosen.get('domain') or []]
+    for name, item, field in places:
+        printed = item[field]
+        for label, formula in swapped(printed):
+            item[field] = formula
+            yield f'{name}: {label}', Component(copy.deepcopy(chosen))
+        item[field] = printed
+
+
 def runs_in_order(component):
     known = {n for s in GIVEN for n in (component.data.get(s) or {})}
     for name, item in component.equations().items():
@@ -105,6 +148,15 @@ def far(found, wanted):
     if isinstance(wanted, str):
         return found != wanted
     return abs(float(real(found)) - wanted) > 1e-8 * max(1, abs(wanted))
+
+
+def notices(case, changed):
+    refused = case['expect'] == 'refused'
+    try:
+        wrong = changed.run(case['given'], case.get('readings'))
+    except (SpecError, ZeroDivisionError):
+        return not refused
+    return refused or any(far(x, y) for n, v in {**({} if case.get('origin') == 'evaluator' else case.get('intermediate', {})), **case['expect']}.items() for x, y in zip(flat(wrong[n]), flat(v)))
 
 
 def judge(component, data, cases, truth, independent=()):
@@ -123,43 +175,48 @@ def judge(component, data, cases, truth, independent=()):
             crashes += 1
     if crashes == len(cases):
         return 'crash'
-    for case in independent:
-        refused = case['expect'] == 'refused'
-        try:
-            wrong = changed.run(case['given'], case.get('readings'))
-            if refused:
-                return 'cases'
-            if any(far(x, y) for n, v in case['expect'].items() for x, y in zip(flat(wrong[n]), flat(v))):
-                return 'cases'
-        except (SpecError, ZeroDivisionError):
-            if not refused:
-                return 'cases'
+    if any(notices(case, changed) for case in independent):
+        return 'cases'
     return 'missed' if differs else 'silent'
 
 
 if __name__ == '__main__':
     component = Component.load(sys.argv[1])
-    rng, cases, truth = random.Random(7), [], []
-    while len(cases) < 12:
-        given = samples.of(component.id).draw(rng)
-        try:
-            truth.append(component.run(given))
-            cases.append(given)
-        except SpecError:
-            pass
+    only = '--comparisons' in sys.argv
     path = ROOT / 'vectors' / f'{component.id}.json'
     cases_on_file = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
-    independent = [case for case in cases_on_file if case['origin'] != 'evaluator']
     counts, missed = Counter(), []
-    for kind, label, data in mutants(component):
-        verdict = judge(component, data, cases, truth, independent)
-        counts[kind, verdict] += 1
-        if verdict == 'missed':
-            missed.append(f'{kind}: {label}')
+    if not only:
+        rng, cases, truth = random.Random(7), [], []
+        while len(cases) < 12:
+            given = samples.of(component.id).draw(rng)
+            try:
+                truth.append(component.run(given))
+                cases.append(given)
+            except SpecError:
+                pass
+        independent = [case for case in cases_on_file if case['origin'] != 'evaluator']
+        for kind, label, data in mutants(component):
+            verdict = judge(component, data, cases, truth, independent)
+            counts[kind, verdict] += 1
+            if verdict == 'missed':
+                missed.append(f'{kind}: {label}')
+    # A case with readings follows other formulas than the chosen ones.
+    chosen_cases = [case for case in cases_on_file if not case.get('readings')]
+    reasons, labels = getattr(samples.of(component.id), 'AT_THE_LIMIT', {}), set()
+    for label, changed in comparisons(component):
+        reason = reasons.get(label)
+        labels.add(label)
+        found = any(notices(case, changed) for case in chosen_cases)
+        verdict = 'cases' if found else 'silent' if reason else 'missed'
+        counts['comparison', verdict] += 1
+        if verdict == 'missed' or (found and reason):
+            missed.append(f'comparison: {label}' + (' is noticed, but AT_THE_LIMIT says that no case can' if found else ''))
+    missed += [f'comparison: AT_THE_LIMIT names an unknown one: {label}' for label in reasons if label not in labels]
     verdicts = ('units', 'crash', 'properties', 'cases', 'missed', 'silent')
     print(f'{"":14}' + ''.join(f'{v:>12}' for v in verdicts))
     for kind in sorted({k for k, _ in counts}):
         print(f'{kind:14}' + ''.join(f'{counts[kind, v]:12}' for v in verdicts))
     print(f'{"total":14}' + ''.join(f'{sum(n for (_, w), n in counts.items() if w == v):12}' for v in verdicts))
-    if '--list' in sys.argv:
+    if only or '--list' in sys.argv:
         print('\n'.join(missed))

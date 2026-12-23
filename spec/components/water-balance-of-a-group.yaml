@@ -1,0 +1,224 @@
+id: water-balance-of-a-group
+title: Humidity of the air in a group at the end of an hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.3.3.1 to 8.3.3.3, Eqs. 829 to 831 and 834, as far as the Bbio needs them
+  sheet: 8.3 C_Emi_Bilan hydrique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Entering air brings water vapour, people and activities add some, and leaving air takes it away. As much dry air leaves as enters (p. 546). This component gives the humidity of the air
+  at the end of the hour. In the Bbio cooling takes no water out of the air, and walls and furniture hold none.
+how_to_use: >
+  Run it once per group and per hour, after heating and cooling (p. 548). Before it come occupants-and-internal-gains, zone-air-balance and air-entering-a-group.
+  Keep omega_i_end. In the next hour it is omega_i_fin, the humidity at the end of the previous hour, in zone-air-balance, bbio-ventilation, imaginary-hall and
+  air-entering-a-group (as omega_o), and here. All of them must still use the old value in this hour, also for groups that are calculated later. For the first hour of the year see the reading first-hour.
+  An imaginary hall has no balance of its own. A real hall has one, like any group. Table 89 also lists the mean humidity of the hour. No equation of the section on the Bbio
+  gives it or needs it, so it is not here.
+
+constants:
+  T: { unit: s, value: '3600', eq: '834', page: 548, meaning: length of the time step }
+  s_per_h: { unit: s/h, value: '3600', basis: 'The scenarios give kg/h and Table 89 asks for kg/s. See the reading moisture-per-hour-or-per-second', meaning: seconds in an hour }
+
+inputs:
+  sum_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'all air that enters the group in this hour (Eq. 173, p. 159): the flows with which the heat balance of the same hour was calculated. Page 546 wants them at the step h, in kg/s. In the Bbio heating and cooling do not change them' }
+  sum_omega_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'water vapour that enters with it (Eq. 174, pp. 159–160). Can be slightly negative, because the outdoor humidity can' }
+  w_int_occ: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'moisture of the people in the group (Eq. 40, p. 61). Table 89 writes Aω_int_occ' }
+  w_int: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'other moisture in the group (Eq. 44, p. 61). Table 89 writes Aω_int_hors_occ. 0 in homes (p. 22)' }
+  V: { unit: m**3, meaning: 'volume of the group (Table 89, p. 544). See the reading which-volume' }
+  rho_int: { unit: kg/m**3, from: zone-air-balance, meaning: 'density of the air of the group, calculated in this hour from the temperature and humidity at the end of the previous one (Eq. 132, p. 142). Printed ρi,g(h−1). See the reading which-density' }
+
+state:
+  omega_i_fin: { unit: '1', meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). This is omega_i_end of that hour', initial: Not stated in the text. See the reading first-hour. }
+
+equations:
+  Aw_int_occ: { unit: kg/s, table: '89', page: 544, basis: 'The conversion is not printed. See the reading moisture-per-hour-or-per-second', is: w_int_occ / s_per_h, meaning: 'moisture of the people, printed Aω_int_occ' }
+  Aw_int_hors_occ: { unit: kg/s, table: '89', page: 544, basis: As above, is: w_int / s_per_h, meaning: 'other moisture, printed Aω_int_hors_occ' }
+  A_int: { unit: kg/s, eq: '830', page: 546, is: Aw_int_occ + Aw_int_hors_occ, meaning: 'all moisture given off inside the group, printed Aω_int. The ωint of Eq. 44 (p. 61) has nearly the same name and leaves the people out' }
+  m_air: { unit: kg, eq: '831, the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
+  A_w: { unit: '1', eq: '831 with the values of 834', page: '547, 548', is: (sum_omega_Qma + A_int) / sum_Qma - omega_i_fin, meaning: 'how far the humidity would move if this hour went on for ever. Printed A. In the Bbio the share of the emitter is 1 and the flow over a cold coil 0' }
+  B_w: { unit: 1/s, eq: '831 with the values of 834', page: '547, 548', is: sum_Qma / m_air, meaning: 'part of the air that is renewed per second. Printed B' }
+  omega_i_end: { unit: '1', eq: 831 and 834, page: '547, 548', is: omega_i_fin + A_w * (1 - exp(-B_w * T)), meaning: 'kg of water vapour per kg of dry air in the group at the end of this hour, printed ωi,g,fin(h)' }
+
+outputs: [omega_i_end]
+
+readings:
+  first-hour:
+    kind: gap
+    question: What is the humidity of a group before the first hour of the year?
+    where: Table 89, p. 544, Eq. 834, p. 548, and Table 21, p. 137
+    options:
+      outdoor-air:
+        says: That of the outdoor air in the first hour, we of outdoor-climate. The caller gives it as omega_i_fin.
+      other-value:
+        says: Any other plausible value, which the caller chooses and reports.
+    chosen: outdoor-air
+    because: >
+      The two tables list the value of the previous hour and give no first one. Other sheets do give first values, such as 19 °C for the air of the groups (Table 19, p. 119), and none was found for humidity in a text
+      search. The outdoor value needs no number of our own and is what an empty, aired group tends to. The choice fades fast: where half of the air is renewed per hour, 1 % of the
+      difference is left after 9 hours. Whoever compares two programs should start both alike.
+    in_2012: Table 85, p. 528, and Eq. 897, p. 532, give none either.
+    status: Ours. No official answer known.
+  no-air-enters:
+    kind: gap
+    question: What is the humidity after an hour in which no air enters?
+    where: Eq. 831, p. 547
+    options:
+      as-printed:
+        says: A division by zero, so no value.
+      moisture-stays:
+        says: All moisture given off in the group stays in its air.
+        sets:
+          A_w: (sum_omega_Qma + A_int) / sum_Qma - omega_i_fin if sum_Qma > 0 else 0
+          omega_i_end: omega_i_fin + (A_w * (1 - exp(-B_w * T)) if sum_Qma > 0 else A_int * T / m_air)
+    chosen: moisture-stays
+    because: This is what Eq. 829 (p. 546), of which Eq. 831 is the solution, gives without entering air. It is also the limit of Eq. 831 for ever smaller flows.
+    in_2012: Eqs. 892 and 894, pp. 530–531, are the same.
+    status: Algebra, from the equation on p. 546.
+  moisture-per-hour-or-per-second:
+    kind: contradiction
+    question: In which unit do the scenarios give the moisture?
+    where: Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
+    options:
+      kg-per-hour:
+        says: In kg/h. Eq. 830 needs kg/s, so divide by 3600.
+      kg-per-second:
+        says: In kg/s, as Table 89 says of the same values.
+        sets:
+          Aw_int_occ: w_int_occ / s_per_h * 3600
+          Aw_int_hors_occ: w_int / s_per_h * 3600
+    chosen: kg-per-hour
+    because: >
+      Page 21 gives 0.055 kg per hour for an adult at rest, and Eq. 40 multiplies such a value by the number of people. Table 3 (pp. 52–55) gives the results of Eqs. 40 and 44 in kg/h, for every use. Eq. 830 adds two terms without a factor, so the conversion is not
+      printed. In kg/s one person would give off 200 kg in an hour.
+    in_2012: Table 85, p. 528, and Eq. 893, p. 530, are the same.
+    status: Settled by the size of the numbers.
+  dry-or-moist-air:
+    kind: contradiction
+    question: Is the mass of air in the group that of dry air or of moist air?
+    where: Eqs. 829 and 831, pp. 546–547, and Table 89, p. 544, with Eq. 132, p. 142
+    options:
+      density-as-printed:
+        says: Multiply the volume by the printed density, which includes the water vapour.
+      dry-air:
+        says: Divide that density by 1 + omega_i_fin. The flows must then be given in dry air too.
+        sets:
+          m_air: V * rho_int / (1 + omega_i_fin)
+    chosen: density-as-printed
+    because: >
+      Table 89 calls the flows dry air and counts humidity per kg of dry air. The equation prints the density of sheet 5.6 without a correction, and p. 548 refers to that sheet.
+      zone-air-balance and air-entering-a-group take the flows with the vapour in them too. In the exponent only the ratio of flow and mass counts, and most of the difference cancels. What remains is that the moisture given off
+      is spread over about 1 % too much air at 0.01 kg/kg.
+    in_2012: Page 528, Eqs. 892 and 894, pp. 530–531, and Eq. 241, p. 178, are the same.
+    status: No official answer known. The previous official text prints the same.
+  which-density:
+    kind: wording
+    question: Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
+    where: Eq. 831, p. 547, against the second note on p. 548. Table 89 (p. 544) does not list the symbol
+    options:
+      end-of-the-previous-hour:
+        says: From the temperature and the humidity at the end of the previous hour. That is the rho_int which zone-air-balance gives in this hour.
+      of-the-previous-hour:
+        says: The rho_int that zone-air-balance gave in the previous hour, so made from the values one hour older. No formula changes. The caller then gives that value.
+    chosen: end-of-the-previous-hour
+    because: The note says that in step h + 1 the density follows from the humidity and the temperature of step h. The difference is small, about 0.3 % for each kelvin between the two hours.
+    in_2012: Page 532 has the same note.
+    status: Settled by p. 548.
+  which-volume:
+    kind: gap
+    question: Which volume of the group counts?
+    where: Table 89, p. 544
+    options:
+      air-inside:
+        says: That of the air inside the group, measured between the inner faces of its walls, floor and ceiling.
+      another-volume:
+        says: Another one, such as the volume by outer dimensions. No formula changes. The caller then gives that value.
+    chosen: air-inside
+    because: >
+      The table says only volume of the group. In Eq. 829 it holds the air of the group, times the density of that air. The volume decides how fast the humidity follows,
+      not towards which value.
+    in_2012: Table 85, p. 528, says the same.
+    status: No official answer known.
+  kitchens-and-bathrooms:
+    kind: wording
+    question: Must the moisture of kitchens, toilets and bathrooms be taken out of the inputs?
+    where: §8.3.3.1, p. 546, with p. 22
+    options:
+      not-again:
+        says: No. The scenarios are used as they are.
+      taken-out:
+        says: Yes. Leave out the moisture of such rooms. No formula changes. The caller then gives a lower w_int.
+    chosen: not-again
+    because: >
+      Page 546 says that this vapour plays no part because it is extracted directly. In homes the moisture other than that of people is already 0 by convention (p. 22). For other uses Eq. 43 (p. 61) gives moisture per kind of room, and
+      neither page asks to leave a room out.
+    in_2012: Page 530 has the same sentence.
+    status: Settled by p. 22 for homes. For other uses no official answer known.
+  air-from-another-group:
+    kind: wording
+    question: Does air from another group bring the humidity of this hour or of the previous one?
+    where: Eq. 831, p. 547, against §8.3.3.3, p. 548
+    options:
+      previous-hour:
+        says: That at the end of the previous hour. Then no group waits for another one.
+      this-hour:
+        says: That of this hour, as the mark (h) of ωmaj suggests. Not calculated here, because all groups would then have to be solved together.
+    chosen: previous-hour
+    because: >
+      Page 548 says that the value at the end of the previous hour feeds the exchanges between groups, and Eq. 174 (pp. 159–160) prints the humidity of the other groups and of the hall with the mark prev. The mark (h) then is that of the flow. The price is small: a group gives off water at its humidity during the hour, and its neighbour
+      receives it at the humidity before. So each group balances exactly, and two groups together do not quite.
+    in_2012: Page 532 says the same.
+    status: Settled by p. 548.
+  damp-air:
+    kind: gap
+    question: What if the air comes out more humid than it can be at its temperature?
+    where: Eqs. 829 to 834, pp. 546–548
+    options:
+      no-limit:
+        says: Keep the value. Nothing condenses.
+      limit-at-saturation:
+        says: Limit it to the humidity of saturated air. Not calculated here, because the section on the Bbio gives no such value for the air of the group.
+    chosen: no-limit
+    because: >
+      The equations have no limit, and p. 548 says that in the Bbio no water is taken out on cold coils. A result slightly below 0 is kept for the same reason: it comes from an outdoor humidity below 0,
+      which p. 31 allows.
+    in_2012: Pages 530 to 532 have no limit either.
+    status: The formulas as printed.
+
+domain:
+  - { require: sum_Qma >= 0, because: it is a sum of flows that enter }
+  - { require: sum_Qma > 0 or sum_omega_Qma == 0, because: without air no vapour enters either }
+  - { require: w_int_occ >= 0 and w_int >= 0, because: people and activities give off moisture and take none }
+  - { require: V > 0, because: 'Eq. 831 divides by the mass of the air in the group. Table 89 lets the volume be 0, but a group has air' }
+  - { require: rho_int > 0, because: likewise }
+
+properties:
+  - name: the humidity moves towards that of the entering air and the moisture together, and never past it
+    true: (omega_i_end - omega_i_fin) * (sum_omega_Qma + A_int - sum_Qma * omega_i_fin) >= 0 and (sum_omega_Qma + A_int - sum_Qma * omega_i_end) * (sum_omega_Qma + A_int - sum_Qma * omega_i_fin) >= 0
+  - name: what is left of the distance to go falls with the share of the air that has been renewed
+    zero: (sum_omega_Qma + A_int - sum_Qma * omega_i_end) - (sum_omega_Qma + A_int - sum_Qma * omega_i_fin) * exp(-sum_Qma * T / (V * rho_int))
+  - name: without entering air the water given off is in the air of the group
+    when: sum_Qma == 0
+    zero: (omega_i_end - omega_i_fin) * V * rho_int - A_int * T
+  - name: the air never gains more water than has entered and been given off
+    when: sum_omega_Qma >= 0 and omega_i_fin >= 0
+    true: (omega_i_end - omega_i_fin) * V * rho_int <= (sum_omega_Qma + A_int) * T
+  - name: moisture of people and of activities counts alike
+    zero: A_int * s_per_h - w_int_occ - w_int
+  - name: more moisture never gives drier air
+    rises: { by: '0.1', of: [w_int_occ], outputs: [omega_i_end] }
+  - name: more humid air at the start never gives drier air at the end
+    rises: { by: '0.001', of: [omega_i_fin], outputs: [omega_i_end] }
+  - name: a group twice as large with twice the air, vapour and moisture has the same humidity
+    scale: { by: '2', of: [sum_Qma, sum_omega_Qma, w_int_occ, w_int, V], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: >
+    One exponential. For very little entering air, 1 − exp(−x) loses digits while A_w grows. Use a function made for it, such as expm1, or keep in mind that
+    double precision without it still holds the tolerance down to about 10⁻¹⁰ kg/s.

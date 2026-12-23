@@ -1,6 +1,6 @@
 id: group-gains
 title: Where the heat gains of a group go
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -40,12 +40,12 @@ inputs:
       lands on them
   F_s1: { unit: W, from: group-windows, meaning: sunlight that enters through the windows as short-wave radiation. Table 52 calls it φs1 among the inputs and φsd elsewhere }
   F_s3: { unit: W, from: group-windows, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
-  phi_int_conv: { unit: W, meaning: 'convective heat from appliances and other uses, without the occupants' }
-  phi_int_occ_conv: { unit: W, meaning: convective heat from the occupants }
+  phi_int_conv: { unit: W, from: occupants-and-internal-gains, meaning: 'convective heat from appliances and other uses, without the occupants' }
+  phi_int_occ_conv: { unit: W, from: occupants-and-internal-gains, meaning: convective heat from the occupants }
   phi_recup_conv: { unit: W, meaning: 'recoverable losses of the systems, convective part. Negative if a cold system takes heat, which the text does not say' }
   F_ecl_c: { unit: W, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
-  phi_int_rad: { unit: W, meaning: 'radiant heat from appliances and other uses, without the occupants' }
-  phi_int_occ_rad: { unit: W, meaning: radiant heat from the occupants }
+  phi_int_rad: { unit: W, from: occupants-and-internal-gains, meaning: 'radiant heat from appliances and other uses, without the occupants' }
+  phi_int_occ_rad: { unit: W, from: occupants-and-internal-gains, meaning: radiant heat from the occupants }
   phi_recup_rad: { unit: W, meaning: 'recoverable losses of the systems, radiant part. Negative as above' }
   F_ecl_r: { unit: W, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
   phi_sys_rad: { unit: W, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say' }

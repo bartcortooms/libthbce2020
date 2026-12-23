@@ -1,0 +1,438 @@
+id: window-airflow
+title: Outdoor air through open windows
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.12, 5.13.3.2 and 5.13.3.3
+  sheet: 5.12 C_BAT_Perméabilité_des_PM and 5.13 C_BAT_Surventilation naturelle par ouverture des baies pour le confort thermique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Outdoor air that comes in through the windows of a group when people open them against the heat. A shutter in front of a window lets less
+  air through. The flow then follows from the open area, the wind and the difference in temperature. Where air can cross from one side
+  of the building to another, the directions that the windows face count too.
+how_to_use: >
+  Run it once per hour for each group, after window-opening, window-factors and the shutters. Give one entry for each window on the outdoors that can open. Page 255
+  leaves out "portes d'accès ou de communication avec d'autres locaux" and does not say whether a glazed door to a garden is one of them.
+  In a cooled group window-opening shuts the windows in the cooling season (its reading cooled-groups). The flow for fresh air stays.
+  Qma_j enters the group at the outdoor temperature (p. 257), and does not take part in the pressure balance (p. 255). Aouvmax_b comes from the
+  share Rouvmax_b of window-factors. Table 44 (p. 267) has default values for that share: 0.8 for a side-hung window that opens to 90°, 0.4 for one hinged at the top or the bottom that opens
+  to 15° and for a sliding window, 0.2 for a tilt-and-turn window that tilts by 7°. Where a part of the window is fixed, the share must allow for it.
+
+indexes:
+  window: a window of the group that gives on the outdoors and can open
+  system: a ventilation system s that airs the group by opening its windows
+
+constants:
+  c_max: { unit: '1', value: '1', eq: '248', page: 267, meaning: largest corrected opening }
+  Httf_gen: { unit: m, value: '1.5', section: 5.13.3.2.3, page: 266, meaning: stack height in the general case }
+  dz_min: { unit: m, value: '4', section: 5.13.3.2.3, page: 266, meaning: 'difference in height above which the two exceptions apply' }
+  Httf_max: { unit: m, value: '15', section: 5.13.3.2.3, page: 266, meaning: largest stack height. Also Table 41 (p. 257) }
+  beta_toit: { unit: '1', value: '60', eq: '252, 253', page: '269, 270', meaning: slope in degrees below which a window is a roof window }
+  demi_quart: { unit: '1', value: '45', eq: '253', page: 270, meaning: 'half the width of a group of directions, in degrees. Also the turn between the two ways of grouping' }
+  s_per_h: { unit: s/h, value: '3600', eq: '251, 254, 256', page: '269, 270, 271', meaning: the printed 3600 }
+  Cw: { unit: '1', value: '0.001', table: '41', page: 259, meaning: weight of the wind in a group that air does not cross }
+  Cst: { unit: m/(K*s**2), value: '0.0035', table: '41', page: 259, meaning: weight of the difference in temperature }
+  dCp: { unit: '1', value: '0.75', table: '41', page: 259, meaning: 'difference between the pressure coefficients of the sides that face the wind and of those that do not. Also p. 270' }
+  Cd_go: { unit: '1', value: '0.6', table: '41', page: 259, meaning: discharge coefficient of large openings. Also p. 270 }
+  V_ventmax: { unit: m/s, value: '3', table: '41', page: 259, meaning: 'largest wind speed that counts where air crosses the group. Also p. 271. Eq. 251 has no such limit' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '41', page: 259, meaning: density of air at theta_ref }
+  theta_ref: { unit: degC, value: '19', table: '41', page: 259, meaning: temperature for that density }
+  T_0: { unit: K, value: '273', eq: '255', page: 271, meaning: the printed 273 that turns °C into kelvins }
+
+tables:
+  Taux_passage_air:
+    unit: '1'
+    by: [Typo_PM]
+    table: '40'
+    page: 253
+    meaning: 'share of the air that passes through a closed protection. Printed Taux_passage_air_PM, in %'
+    values: { '0': '0', '1': '0.1', '2': '0.25', '3': '0.5', '4': '0.75', '5': '1' }
+  T43:
+    unit: '1'
+    by: [Usage_number]
+    table: '43'
+    page: '265, 266'
+    meaning: '1 if air can cross the group, by convention. The table gives no number for flats (2): the 0 here is never used'
+    values: {
+      '1': '1', '2': '0', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0', '9': '0', '10': '0', '11': '0', '12': '0', '13': '0', '14': '0',
+      '15': '0', '16': '0', '17': '1', '18': '1', '19': '0', '20': '0', '21': '0', '22': '1', '23': '1', '24': '1', '25': '1', '26': '0', '27': '0', '28': '1' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone by its number in Table 43 (p. 265), such as 1 houses, 2 flats, 3 offices' }
+  flats_crossed: { unit: choice, one_of: ['no', 'yes'], meaning: 'for flats only: whether air can cross the group. That depends on whether inner doors can be opened between façades with different directions (p. 265). No effect in other uses' }
+  tall: { unit: choice, one_of: ['no', houses, tall-rooms], meaning: 'whether the group is one of the two exceptions on p. 266: houses, or tall rooms. See the reading mostly-tall-rooms' }
+  dz_ouv: { unit: m, meaning: 'difference in height between the bottom of the lowest opening part and the top of the highest one. In a group of tall rooms, that of the room where it is smallest. In houses, that of each dwelling: see the reading several-houses. No effect in other groups' }
+  Rouv_b: { unit: '1', per: window, from: window-opening, meaning: 'opening asked for in this hour, as a share of Aouvmax_b. See the reading opening-of-which-hour' }
+  Aouvmax_b: { unit: m**2, per: window, from: window-factors, meaning: largest area of the window that can be opened }
+  Rprot: { unit: '1', per: window, from: window-heat-and-light, meaning: 'closing ratio of the first movable protection in this hour: 0 open or no protection, 1 closed. Printed Rprot,b. The second protection does not count (p. 253). See the reading two-shares-of-a-window' }
+  Typo_PM: { unit: choice, per: window, one_of: ['0', '1', '2', '3', '4', '5'], meaning: 'how well the first protection lets air through when closed (Table 40, p. 253): 0 insulating, or the default, and then a closed one lets no air through, 1 less than 10 % open, 2 from 10 to 30 %, 3 from 30 to 50 %, 4 more than 50 % or pushed outwards, 5 no protection. The table puts 30 % in two classes. Table 39 (p. 252) stops at 4' }
+  alpha_b: { unit: '1', per: window, meaning: 'direction that the window faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east' }
+  beta_b: { unit: '1', per: window, meaning: 'slope in degrees: 0 faces up, 90 is vertical' }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'wind speed at a height of 10 m after the local correction, Ventc on p. 41. Table 41 (p. 256) says neither, and prints its unit as h' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  q_m_aeration: { unit: kg/s, per: system, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
+
+state:
+  theta_i_fin: { unit: degC, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value }
+
+functions:
+  in_group:
+    of: { alpha: '1', ref: '1' }
+    unit: '1'
+    eq: '253'
+    page: 270
+    is: 1 if alpha >= ref - demi_quart and alpha < ref + demi_quart else 0
+    meaning: 1 if the direction alpha belongs to the group around ref
+  crossing:
+    of: { A_n: m**2, A: m**2 }
+    unit: m**2
+    eq: '252, 253'
+    page: '269, 270'
+    is: 0 * A if A_n == 0 else 1 / sqrt(1 / A_n**2 + 1 / (A - A_n)**2)
+    meaning: 'opening that has the same effect as A_n and all the others one behind the other. The sum in the text skips the groups with A_n = 0'
+  crossing_or_none:
+    of: { A_n: m**2, A: m**2 }
+    unit: m**2
+    basis: For the reading windows-in-one-group only
+    is: 0 * A if A_n == 0 or A_n == A else 1 / sqrt(1 / A_n**2 + 1 / (A - A_n)**2)
+    meaning: the same, and 0 if there are no others
+
+equations:
+  Aouvmax_ac_PM: { unit: m**2, per: window, eq: '239', page: 254, is: 'Aouvmax_b * (Rprot * Taux_passage_air[Typo_PM] + (1 - Rprot))', meaning: largest open area behind the protection as it stands }
+  Rouv_corrige: { unit: '1', per: window, eq: '248', page: 267, is: 'Rouv_b if Aouvmax_ac_PM == 0 else min(c_max, Rouv_b * Aouvmax_b / Aouvmax_ac_PM)', meaning: 'opening as a share of that area. People open the window further behind a shutter to keep the same open area, as far as they can' }
+  Aouv_b: { unit: m**2, per: window, eq: '249', page: 268, is: Rouv_corrige * Aouvmax_ac_PM, meaning: open area of the window }
+  Aouv: { unit: m**2, eq: '250', page: 268, is: 'sum_over(window, Aouv_b)', meaning: 'open area of the group, roof windows included' }
+  Httf: { unit: m, section: 5.13.3.2.3, page: 266, basis: The text gives this in words, is: "min(dz_ouv, Httf_max) if tall != 'no' and dz_ouv > dz_min else Httf_gen", meaning: 'stack height: difference in height that drives the flow when it is cooler outside than inside, or warmer. Shutters do not change it (p. 267)' }
+  delta_trav_surv: { unit: '1', table: '43', page: '265, 266', basis: Table 43 and the sentence above it, is: "(1 if flats_crossed == 'yes' else 0) if Usage_number == '2' else T43[Usage_number]", meaning: 1 if air can cross the group through its open windows }
+  compte: { unit: '1', per: window, eq: '253', page: 270, is: 1 if beta_b < beta_toit else 0, meaning: '1 if the window enters a group of directions. The condition on the slope in Eq. 253, named here. See the reading roof-or-facade' }
+  alpha_1: { unit: '1', per: window, basis: 'The angle of Eq. 253, named here', is: alpha_b, meaning: direction of the window for the first way of grouping. See the reading once-round-the-compass }
+  alpha_2: { unit: '1', per: window, basis: 'The angle of Eq. 253, named here', is: alpha_b, meaning: the same for the second way }
+  Aouv_1_1: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_1, 0) * Aouv_b)', meaning: 'first way of grouping, k = 1: open area towards the south. Printed Aouv_n, here with k and n' }
+  Aouv_1_2: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_1, 90) * Aouv_b)', meaning: towards the west }
+  Aouv_1_3: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_1, 180) * Aouv_b)', meaning: towards the north }
+  Aouv_1_4: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_1, 270) * Aouv_b)', meaning: towards the east }
+  Aouv_2_1: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_2, demi_quart) * Aouv_b)', meaning: 'second way of grouping, k = 2: towards the south-west' }
+  Aouv_2_2: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_2, demi_quart + 90) * Aouv_b)', meaning: towards the north-west }
+  Aouv_2_3: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_2, demi_quart + 180) * Aouv_b)', meaning: towards the north-east }
+  Aouv_2_4: { unit: m**2, eq: '253', page: 270, is: 'sum_over(window, compte * in_group(alpha_2, demi_quart + 270) * Aouv_b)', meaning: towards the south-east }
+  Aouv_tot: { unit: m**2, eq: '252, 253', page: '269, 270', is: Aouv, meaning: 'the Aouv of Eqs. 252 and 253, named here. See the reading roof-windows-as-outlet' }
+  parts_1: { unit: '1', eq: '252, 253', page: '269, 270', is: 4, meaning: 'the 4 of the printed 1/4, for the first way of grouping, named here. See the reading four-directions-or-open-ones' }
+  parts_2: { unit: '1', eq: '252, 253', page: '269, 270', is: 4, meaning: the same for the second way }
+  Sors_1: { unit: m**2, eq: '253', page: 270, is: '(crossing(Aouv_1_1, Aouv_tot) + crossing(Aouv_1_2, Aouv_tot) + crossing(Aouv_1_3, Aouv_tot) + crossing(Aouv_1_4, Aouv_tot)) / parts_1 if delta_trav_surv == 1 else 0 * Aouv', meaning: 'open area that counts for air crossing the group, by the first way of grouping. We give 0 where air cannot cross, and the text nothing' }
+  Sors_2: { unit: m**2, eq: '253', page: 270, is: '(crossing(Aouv_2_1, Aouv_tot) + crossing(Aouv_2_2, Aouv_tot) + crossing(Aouv_2_3, Aouv_tot) + crossing(Aouv_2_4, Aouv_tot)) / parts_2 if delta_trav_surv == 1 else 0 * Aouv', meaning: the same by the second way }
+  Sors: { unit: m**2, eq: '253', page: 270, is: 'min(Sors_1, Sors_2)', meaning: 'the smaller of the two. See the readings windows-in-one-group and sors-in-table-41' }
+  tirage: { unit: (m/s)**2, eq: '251, 254', page: '269, 270', is: Cst * Httf * abs(theta_ext - theta_i_fin), meaning: 'effect of the difference in temperature, named here' }
+  Qv_non_traversant: { unit: m**3/h, eq: '251', page: 269, is: 's_per_h * (Aouv / 2) * max(Cw * V_ventc**2, tirage)**0.5', meaning: 'flow in a group that air cannot cross: it comes in and goes out on the same side' }
+  Qv_traversant: { unit: m**3/h, eq: '254', page: 270, is: 's_per_h * max(Cd_go * Sors * min(V_ventc, V_ventmax) * dCp**0.5, Aouv / 2 * tirage**0.5)', meaning: flow in a group that air can cross }
+  Qv_surv_ouv_gr: { unit: m**3/h, eq: '251, 254', page: '269, 270', is: Qv_traversant if delta_trav_surv == 1 else Qv_non_traversant, meaning: 'volume flow through the open windows. Printed Qv,surv,ouv^gr, and Qv_surv^gr in Table 41' }
+  rho_ext: { unit: kg/m**3, eq: '255', page: 271, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_ext), meaning: 'density of the outdoor air. Table 41 (p. 258) prints its symbol as θext' }
+  Qma_j: { unit: kg/s, eq: '256', page: 271, is: 'max(Qv_surv_ouv_gr / s_per_h * rho_ext, sum_over(system, q_m_aeration))', meaning: 'mass flow of outdoor air into the group through its windows: the larger of the flows against the heat and for fresh air' }
+
+outputs: [Aouv_b, Aouv, Sors, Qv_surv_ouv_gr, Qma_j]
+
+readings:
+  roof-or-facade:
+    kind: contradiction
+    question: Do the windows in façades enter the groups of directions, or those in roofs?
+    where: Eq. 253, p. 270, against Eq. 252 and the text above it, p. 269
+    options:
+      as-eq-253:
+        says: Those with a slope below 60°, in roofs.
+      facades:
+        says: Those with a slope of 60° or more, in façades.
+        sets:
+          compte: 1 if beta_b >= beta_toit else 0
+    chosen: facades
+    because: >
+      The text says so in words and gives the reason: roof windows count as sheltered from the wind. Eq. 252 has the same condition. With that of Eq. 253, wind would never drive air
+      through a house without roof windows. Roof windows then count on the sheltered side: see the next reading.
+    in_2012: Eq. 421, p. 318, has no condition on the slope.
+    status: No official answer known.
+  roof-windows-as-outlet:
+    kind: wording
+    question: Can the air that the wind drives in leave through roof windows?
+    where: Eqs. 250, 252 and 253, pp. 268 to 270
+    options:
+      'yes':
+        says: Yes. Aouv in Aouv − Aouv_n is the open area of all windows, as in Eq. 250.
+      'no':
+        says: No. There it is the open area of the windows in façades only.
+        sets:
+          Aouv_tot: sum_over(window, compte * Aouv_b)
+    chosen: 'yes'
+    because: The symbol is that of Eq. 250, and the text counts roof windows as sheltered from the wind, so that air can leave there.
+    status: The sentence on p. 269.
+  once-round-the-compass:
+    kind: error
+    question: To which group does a window between south-east and south belong, from 315° to 360°?
+    where: Eq. 253, p. 270, with Table 41, p. 257
+    options:
+      as-printed:
+        says: To none in the first way of grouping, whose groups run from −45° to 315°. The same holds for negative angles below −45°, and for all of them in the second way.
+      by-direction:
+        says: To the group of its real direction, so to the south in the first way. An angle and the same one plus 360° are equal.
+        sets:
+          alpha_1: alpha_b - 360 * floor((alpha_b + demi_quart) / 360)
+          alpha_2: alpha_b - 360 * floor(alpha_b / 360)
+    chosen: by-direction
+    because: >
+      Page 269 groups the windows by ±45° around the four points of the compass, which leaves no gap. Table 41 counts the directions up to 270° for the east, so 330° is a usual
+      value. As printed, turning a building would change the flow.
+    in_2012: Eq. 421, p. 318, prints the same bounds.
+    status: No official answer known. Two editions agree on the bounds.
+  windows-in-one-group:
+    kind: gap
+    question: What is Sors if fewer than two groups have open windows?
+    where: Eqs. 252 and 253, with the note and the box, pp. 269 and 270
+    options:
+      outside-the-method:
+        says: It is not defined. Eq. 252 divides by 0, and the note under it assumes at least two groups. The hour then has no result, so this option is not calculated here.
+      no-wind:
+        says: 0. The wind does not drive air through the group, and only the difference in temperature counts. This holds too for a group with open windows in the roof only, or with none.
+        sets:
+          Sors_1: '(crossing_or_none(Aouv_1_1, Aouv_tot) + crossing_or_none(Aouv_1_2, Aouv_tot) + crossing_or_none(Aouv_1_3, Aouv_tot) + crossing_or_none(Aouv_1_4, Aouv_tot)) / parts_1 if delta_trav_surv == 1 else 0 * Aouv'
+          Sors_2: '(crossing_or_none(Aouv_2_1, Aouv_tot) + crossing_or_none(Aouv_2_2, Aouv_tot) + crossing_or_none(Aouv_2_3, Aouv_tot) + crossing_or_none(Aouv_2_4, Aouv_tot)) / parts_2 if delta_trav_surv == 1 else 0 * Aouv'
+      as-not-crossed:
+        says: 0, and the group then follows Eq. 251, as one that air cannot cross. The same goes for a group with roof windows only.
+        sets:
+          Sors_1: '(crossing_or_none(Aouv_1_1, Aouv_tot) + crossing_or_none(Aouv_1_2, Aouv_tot) + crossing_or_none(Aouv_1_3, Aouv_tot) + crossing_or_none(Aouv_1_4, Aouv_tot)) / parts_1 if delta_trav_surv == 1 else 0 * Aouv'
+          Sors_2: '(crossing_or_none(Aouv_2_1, Aouv_tot) + crossing_or_none(Aouv_2_2, Aouv_tot) + crossing_or_none(Aouv_2_3, Aouv_tot) + crossing_or_none(Aouv_2_4, Aouv_tot)) / parts_2 if delta_trav_surv == 1 else 0 * Aouv'
+          Qv_surv_ouv_gr: Qv_traversant if delta_trav_surv == 1 and Sors > 0 else Qv_non_traversant
+    chosen: no-wind
+    because: >
+      This adds no rule to the text. The group counts as crossed by convention (Table 43), which leads to Eq. 254, and nothing on these pages leads back to Eq. 251. The term of Eq. 252 tends to 0 as the
+      other openings get smaller, so there is no jump. The sum is empty if only roof windows are open. The case is common: in a house it occurs whenever only one side is open, and the
+      box on p. 270 wants it even for two sides that face nearly the same way. Against it, the box says that one group has a "coefficient correctif de 1". That coefficient is not in the formulas of
+      2020. In 2012 it gave the flow of a group that air cannot cross, which speaks for the last option. As chosen, a house with one open side gets less air in a strong wind than an office.
+    in_2012: >
+      With one group C_corr is 1 (Eq. 420, p. 317), and Eq. 422 (p. 318) is then the same as Eq. 418 (p. 316). Both add the effects of wind and temperature, where 2020 takes the larger.
+    status: No official answer known.
+  four-directions-or-open-ones:
+    kind: wording
+    question: Is the factor 1/4 fixed, or is it 1 over the number of groups with open windows?
+    where: Eqs. 252 and 253 and the note between them, pp. 269 and 270
+    options:
+      four:
+        says: Fixed. Sors is an average over four directions of the wind, and a side without open windows adds 0.
+      open-groups:
+        says: 1 over the number of groups of façade windows that are open. With two equal sides Sors is then twice as large.
+        sets:
+          parts_1: max(1, (1 if Aouv_1_1 > 0 else 0) + (1 if Aouv_1_2 > 0 else 0) + (1 if Aouv_1_3 > 0 else 0) + (1 if Aouv_1_4 > 0 else 0))
+          parts_2: max(1, (1 if Aouv_2_1 > 0 else 0) + (1 if Aouv_2_2 > 0 else 0) + (1 if Aouv_2_3 > 0 else 0) + (1 if Aouv_2_4 > 0 else 0))
+    chosen: four
+    because: >
+      Both equations print 1/4 before the sum. The note says that Sors is based on the groups that are not 0, and the condition under the sum already does that: their term would divide by 0. The
+      note does not mention the factor.
+    in_2012: Eq. 420, p. 317, is another formula, without such a factor.
+    status: No official answer known.
+  sors-in-table-41:
+    kind: contradiction
+    question: Does Sors follow from Eqs. 252 and 253, or from its description in Table 41?
+    where: Table 41, p. 258, against Eqs. 252 and 253, pp. 269 and 270
+    options:
+      equations:
+        says: From the equations.
+      table-41:
+        says: From the table. It is the square root of the sum of the products of the open areas of the four groups, two by two.
+        sets:
+          Sors_1: sqrt(Aouv_1_1 * (Aouv_1_2 + Aouv_1_3 + Aouv_1_4) + Aouv_1_2 * (Aouv_1_3 + Aouv_1_4) + Aouv_1_3 * Aouv_1_4) if delta_trav_surv == 1 else 0 * Aouv
+          Sors_2: sqrt(Aouv_2_1 * (Aouv_2_2 + Aouv_2_3 + Aouv_2_4) + Aouv_2_2 * (Aouv_2_3 + Aouv_2_4) + Aouv_2_3 * Aouv_2_4) if delta_trav_surv == 1 else 0 * Aouv
+    chosen: equations
+    because: >
+      Page 269 says that Sors is "désormais" calculated with Eq. 252, so the table seems to describe an earlier version. Openings one behind the other combine as in that equation. The unit m in
+      the table fits neither.
+    in_2012: Eqs. 420 and 421, pp. 317–318, print the formula that the table describes.
+    status: No official answer known.
+  tall-buildings-and-windy-sites:
+    kind: gap
+    question: Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
+    where: The note on dCp, p. 270
+    options:
+      always-this-value:
+        says: 0.75 as well.
+      another-value:
+        says: Another one. The text gives none, so this option is not calculated here.
+    chosen: always-this-value
+    because: The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259).
+    in_2012: The method has no such coefficient.
+    status: No official answer known.
+  several-houses:
+    kind: gap
+    question: Which difference in height counts in a group of several houses with different ones?
+    where: The first exception for Httf, p. 266
+    options:
+      smallest:
+        says: That of the house where it is smallest. If it is 4 m or less there, the general 1.5 m holds.
+      whole-group:
+        says: That between the lowest and the highest opening of all the houses together.
+      one-group-each:
+        says: None. Such houses must be separate groups.
+    chosen: smallest
+    because: >
+      The exception holds only if the difference is above 4 m in each dwelling, and the text then speaks of "cette valeur" as if there were one. For tall rooms it names the smallest. The options
+      are a matter for the caller: they change no formula here.
+    in_2012: 'Page 315 takes the difference over the whole group for houses, whatever it is. Houses had no limit of 4 m then.'
+    status: No official answer known.
+
+  mostly-tall-rooms:
+    kind: contradiction
+    question: Must all rooms of a group be tall for the second exception, or most of them?
+    where: The second exception for Httf, p. 266, against Is_grandvolume in Table 41, p. 257
+    options:
+      mostly:
+        says: Most of them.
+      all:
+        says: All of them.
+    chosen: mostly
+    because: >
+      Table 41 defines the entry that decides, and says "majoritairement". Page 266 speaks of groups made up of tall rooms, which does not exclude a small room beside them. The options are a
+      matter for the caller. They change no formula here.
+    in_2012: Page 315 has no condition on the rooms. The difference in height of the group decides.
+    status: No official answer known.
+  opening-of-which-hour:
+    kind: contradiction
+    question: Does Eq. 248 take the opening of this hour or of the previous one?
+    where: Table 41, p. 258, against Eq. 248, p. 267, and p. 265
+    options:
+      this-hour:
+        says: Of this hour, as window-opening has just calculated it.
+      previous-hour:
+        says: Of the previous hour. The caller then gives that value as Rouv_b.
+    chosen: this-hour
+    because: >
+      Eq. 248 prints Rouv(h), and p. 265 calculates the flow once the opening of each window is known. Table 41 calls the same Rouv(h) an output of the previous step.
+    in_2012: Table 44, p. 312, describes it as the opening at hour h.
+    status: No official answer known.
+  two-shares-of-a-window:
+    kind: gap
+    question: Which closing ratio counts if the shutter stands differently in the two shares of a window?
+    where: Eq. 239, pp. 253 and 254, against Eq. 209, p. 232
+    options:
+      average:
+        says: The average of Eq. 209, once for the window.
+      each-share:
+        says: >
+          Each its own. Eqs. 239, 248 and 249 then run for each share, and the two open areas are added. This needs the two ratios and the shares, which are no inputs here, so it is not calculated.
+    chosen: average
+    because: >
+      Sheet 5.12 has one Rprot for each window (Table 39, p. 252), and Eq. 209 is where the text makes one ratio out of two. The choice matters because of the minimum in Eq. 248. With one share shut
+      and the other bare, the average lets people make up in one share for what is lost in the other.
+    in_2012: Eq. 416, p. 316, takes no account of a protection.
+    status: No official answer known.
+
+domain:
+  - { require: "tall != 'houses' or Usage_number == '1'", because: 'the first exception on p. 266 is for houses only' }
+  - { require: dz_ouv >= 0, because: it is the height of a top above a bottom }
+  - { require: 0 <= Rouv_b and Rouv_b <= 1, per: window, because: 0 is shut and 1 is as far as the window can go }
+  - { require: Aouvmax_b >= 0, per: window, because: it is an area }
+  - { require: 0 <= Rprot and Rprot <= 1, per: window, because: 0 is open and 1 is closed }
+  - { require: -180 <= alpha_b and alpha_b <= 360, per: window, because: 'the same range as in sun-and-sky-on-a-surface. Table 35 (p. 225) gives 0 to 360, and negative angles are another way to write the same directions' }
+  - { require: 0 <= beta_b and beta_b <= 90, per: window, because: 'Table 35 (p. 225) gives 0° and 90° as the limits for a window' }
+  - { require: V_ventc >= 0, because: it is a speed }
+  - { require: theta_ext > -T_0 and theta_i_fin > -T_0, because: 'nothing is colder than −273 °C, and Eq. 255 divides by the distance to it' }
+  - { require: q_m_aeration >= 0, per: system, because: it is a flow into the group }
+
+properties:
+  - name: the open area is what people ask for, or all that the shutter leaves
+    per: window
+    zero: Aouv_b - min(Rouv_b * Aouvmax_b, Aouvmax_ac_PM)
+  - name: an open shutter does not matter
+    per: window
+    when: Rprot == 0 or Typo_PM == '5'
+    zero: Aouv_b - Rouv_b * Aouvmax_b
+  - name: no air passes a closed insulating shutter
+    per: window
+    when: Rprot == 1 and Typo_PM == '0'
+    zero: Aouv_b
+  - name: a closed roller shutter lets a tenth of the air through
+    per: window
+    when: Rprot == 1 and Typo_PM == '1'
+    zero: 10 * Aouvmax_ac_PM - Aouvmax_b
+  - name: one with small gaps a quarter
+    per: window
+    when: Rprot == 1 and Typo_PM == '2'
+    zero: 4 * Aouvmax_ac_PM - Aouvmax_b
+  - name: one with large gaps half
+    per: window
+    when: Rprot == 1 and Typo_PM == '3'
+    zero: 2 * Aouvmax_ac_PM - Aouvmax_b
+  - name: and a venetian blind three quarters
+    per: window
+    when: Rprot == 1 and Typo_PM == '4'
+    zero: 4 * Aouvmax_ac_PM - 3 * Aouvmax_b
+  - name: with every window shut only the flow for fresh air is left
+    when: Aouv == 0
+    zero: Qma_j - sum_over(system, q_m_aeration)
+  - name: turning the building by 45° changes nothing
+    when: count(window) > 0 and max_over(window, alpha_b) <= 315
+    shift: { by: '45', of: [alpha_b], outputs: [] }
+  - name: nor does turning it by 180°
+    when: count(window) > 0 and max_over(window, alpha_b) <= 180
+    shift: { by: '180', of: [alpha_b], outputs: [] }
+  - name: the area that counts for crossing is at most a quarter of the open area
+    true: 0 <= Sors and 4 * Sors <= Aouv
+  - name: air cannot cross a group with roof windows only
+    when: count(window) > 0 and max_over(window, beta_b) < 60
+    zero: Sors
+  - name: nor one with all windows within 45° of the south-west
+    when: count(window) > 0 and min_over(window, alpha_b) >= 0 and max_over(window, alpha_b) < 90 and min_over(window, beta_b) >= 60
+    zero: Sors
+  - name: with two sides that are open equally wide, crossing counts for the open area divided by 4√2
+    when: delta_trav_surv == 1 and Aouv > 0 and Aouv_1_1 == Aouv / 2 and Aouv_1_3 == Aouv / 2 and (Aouv_2_1 == 0 or Aouv_2_1 == Aouv / 2) and (Aouv_2_2 == 0 or Aouv_2_2 == Aouv / 2) and (Aouv_2_3 == 0 or Aouv_2_3 == Aouv / 2)
+    zero: 32 * Sors**2 - Aouv**2
+  - name: twice the window area gives twice the flow
+    scale: { by: '2', of: [Aouvmax_b, q_m_aeration], grows: [Aouv_b, Aouv, Sors, Qv_surv_ouv_gr, Qma_j] }
+  - name: opening every window further never gives less air
+    when: count(window) > 0 and max_over(window, Rouv_b) <= 0.9
+    rises: { by: '0.1', of: [Rouv_b] }
+  - name: raising the shutters never gives less air
+    when: count(window) > 0 and min_over(window, Rprot) >= 0.2
+    rises: { by: '-0.2', of: [Rprot] }
+  - name: more wind never gives less air
+    rises: { by: '1.5', of: [V_ventc] }
+  - name: above 3 m/s the wind no longer matters where air crosses the group
+    when: delta_trav_surv == 1 and V_ventc >= V_ventmax
+    shift: { by: '2', of: [V_ventc], outputs: [] }
+  - name: where it does not, and it is as warm outside as inside, the flow follows the wind at any speed
+    when: delta_trav_surv == 0 and theta_ext == theta_i_fin and sum_over(system, q_m_aeration) == 0
+    scale: { by: '2', of: [V_ventc], grows: [Qv_surv_ouv_gr, Qma_j] }
+  - name: without wind it does not matter whether air can cross the group
+    when: V_ventc == 0
+    zero: Qv_traversant - Qv_non_traversant
+  - name: a warmer room never gives less air when it is cooler outside
+    when: theta_i_fin >= theta_ext
+    rises: { by: '3', of: [theta_i_fin] }
+  - name: without wind, a stack height 2.25 times as large gives 1.5 times the flow
+    when: V_ventc == 0 and tall != 'no' and dz_ouv > dz_min and 2.25 * dz_ouv <= Httf_max and sum_over(system, q_m_aeration) == 0
+    scale: { by: '2.25', of: [dz_ouv], grows: [Qv_surv_ouv_gr, Qma_j], grows_by: '1.5' }
+  - name: at 19 °C a cubic metre of outdoor air weighs 1.2 kg
+    when: theta_ext == theta_ref and sum_over(system, q_m_aeration) == 0
+    zero: Qma_j * s_per_h - rho_ref * Qv_surv_ouv_gr
+  - name: only the larger of the two flows counts
+    zero: (Qma_j - sum_over(system, q_m_aeration)) * (Qma_j * s_per_h - Qv_surv_ouv_gr * rho_ext)
+  - name: and it is never less than the flow for fresh air
+    true: Qma_j >= sum_over(system, q_m_aeration)
+  - name: air crosses houses, shops, changing rooms, air terminals, workshops and sports halls, and no other buildings but flats
+    when: Usage_number != '2'
+    zero: delta_trav_surv - (1 if Usage_number == '1' or Usage_number == '17' or Usage_number == '18' or Usage_number == '22' or Usage_number == '23' or Usage_number == '24' or Usage_number == '25' or Usage_number == '28' else 0)
+  - name: 'these are eight of the 28 uses, whichever one is calculated'
+    true: >
+      T43['1'] == 1 and T43['2'] == 0 and T43['3'] == 0 and T43['4'] == 0 and T43['5'] == 0 and T43['6'] == 0 and T43['7'] == 0 and T43['8'] == 0 and T43['9'] == 0 and T43['10'] == 0 and T43['11'] == 0 and T43['12'] == 0 and T43['13'] == 0 and T43['14'] == 0 and T43['15'] == 0 and T43['16'] == 0 and T43['17'] == 1 and T43['18'] == 1 and T43['19'] == 0 and T43['20'] == 0 and T43['21'] == 0 and T43['22'] == 1 and T43['23'] == 1 and T43['24'] == 1 and T43['25'] == 1 and T43['26'] == 0 and T43['27'] == 0 and T43['28'] == 1
+  - name: every façade window is in exactly one group, in both ways of grouping
+    zero: abs(Aouv_1_1 + Aouv_1_2 + Aouv_1_3 + Aouv_1_4 - sum_over(window, compte * Aouv_b)) + abs(Aouv_2_1 + Aouv_2_2 + Aouv_2_3 + Aouv_2_4 - sum_over(window, compte * Aouv_b))
+  - name: flats count as crossed if they are
+    when: Usage_number == '2'
+    zero: delta_trav_surv - (1 if flats_crossed == 'yes' else 0)
+  - name: the stack height lies between 1.5 and 15 m
+    true: Httf_gen <= Httf and Httf <= Httf_max
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. In the last digits Aouv may differ from the area of the only open group. Eq. 252 then gives a number close to 0 in place of 0, which is within this limit.
+    For the option as-not-crossed that number decides between two equations. Test there whether at least two groups have open windows, with those in the roof as one.

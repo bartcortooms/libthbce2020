@@ -8430,7 +8430,285 @@
    "expect": "refused"
   },
   {
-   "id": "random-36",
+   "id": "sun-and-trees-at-the-horizon",
+   "origin": "evaluator",
+   "given": {
+    "gamma": 0,
+    "psi": -0.6,
+    "alpha": 0,
+    "h": 4000,
+    "horizon": "described",
+    "trees": "described",
+    "i": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36
+    ],
+    "gamma_i": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "gamma_i_cad": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "i_sun": 15,
+    "F_E_Az_dir": 0,
+    "F_E_Az_cad_dir": 0
+   },
+   "intermediate": {
+    "phi_deg": -34.37746770784939,
+    "phi_behind": 145.6225322921506,
+    "gamma_sun": 0,
+    "gamma_sun_cad": 0,
+    "T_simul": 4000,
+    "in_leaf": 1
+   }
+  },
+  {
+   "id": "north-surface-with-alpha-minus-180",
+   "origin": "evaluator",
+   "given": {
+    "gamma": 0.5,
+    "psi": 0.45,
+    "alpha": -180,
+    "h": 4000,
+    "horizon": "described",
+    "trees": "described",
+    "i": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36
+    ],
+    "gamma_i": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     20,
+     35,
+     38,
+     30,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "gamma_i_cad": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     40,
+     45,
+     45,
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "i_sun": 3,
+    "F_E_Az_dir": 1,
+    "F_E_Az_cad_dir": 1
+   },
+   "intermediate": {
+    "phi_deg": 205.78310078088705,
+    "phi_behind": 25.783100780887043,
+    "gamma_sun": 3,
+    "gamma_sun_cad": 0,
+    "T_simul": 4000,
+    "in_leaf": 1
+   }
+  },
+  {
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "gamma": 0.98,
@@ -8569,7 +8847,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "gamma": 0.46,
@@ -8708,7 +8986,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "gamma": 0.66,
@@ -8847,7 +9125,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "gamma": 1.18,
@@ -8986,7 +9264,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "gamma": 0.25,
@@ -9125,7 +9403,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "gamma": 0.41,
@@ -9264,7 +9542,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "gamma": 1.12,
@@ -9403,7 +9681,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "gamma": 0.52,
@@ -9542,7 +9820,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "gamma": 0.36,
@@ -9681,7 +9959,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "gamma": 0.27,
@@ -9820,7 +10098,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "gamma": 0.21,
@@ -9959,7 +10237,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "gamma": 0.73,
@@ -10098,7 +10376,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "gamma": 0.05,
@@ -10237,7 +10515,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "gamma": 0.09,
@@ -10376,7 +10654,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "gamma": 0.43,
@@ -10515,7 +10793,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "gamma": 1.23,
@@ -10654,7 +10932,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "gamma": 0.29,
@@ -10793,7 +11071,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "gamma": 0.87,
@@ -10932,7 +11210,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "gamma": 0,
@@ -11071,7 +11349,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "gamma": 0.53,
@@ -11210,7 +11488,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "gamma": 0.8,
@@ -11349,7 +11627,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "gamma": 0.64,
@@ -11488,7 +11766,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "gamma": 0,
@@ -11627,7 +11905,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "gamma": 0.85,
@@ -11766,7 +12044,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "gamma": 0.98,

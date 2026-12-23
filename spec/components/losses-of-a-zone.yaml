@@ -1,0 +1,99 @@
+id: losses-of-a-zone
+title: Heat losses of a zone in winter
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3.5, Eqs. 2402 to 2406 and 2408
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  How much heat does a zone lose for each kelvin between indoors and outdoors, and through what: the roof, the walls, the windows, the lowest floors, the thermal bridges and the ventilation?
+  This component adds up the groups of the zone. No result here changes Bbio.
+how_to_use: >
+  Run it once per zone, with all its groups. The two winter means come from winter-and-occupation-means. The loss through the leaks (Eq. 2407) belongs to the whole zone already: take H_v_def_hiver from there.
+  Beside a buffer space opaque-walls and thermal-bridges give another loss each hour. Take the mean of all hours of January and February first, as winter-and-occupation-means does for the windows.
+  The sheet gives no total of the seven losses.
+
+indexes:
+  group: { meaning: one group of rooms of the zone }
+
+inputs:
+  H_gr_Th_ophh: { unit: W/K, per: group, from: opaque-walls, meaning: 'loss per kelvin of the group through the roofs and other opaque walls that face up (Eq. 287, p. 287). See the reading losses-that-change' }
+  H_gr_Th_opv: { unit: W/K, per: group, from: opaque-walls, meaning: 'loss per kelvin of the group through the vertical opaque walls (Eq. 287). See the reading losses-that-change' }
+  H_ges_hiver_gr: { unit: W/K, per: group, from: winter-and-occupation-means, meaning: 'loss per kelvin of the group through the windows, on average in January and February' }
+  H_gr_Th_ophb: { unit: W/K, per: group, from: opaque-walls, meaning: 'loss per kelvin of the group through the lowest floors and other opaque walls that face down (Eq. 287). See the reading losses-that-change' }
+  H_Th_pt: { unit: W/K, per: group, from: thermal-bridges, meaning: 'loss per kelvin of the group through the thermal bridges (Eq. 307, p. 305). See the reading losses-that-change' }
+  H_vent_hiver_gr: { unit: W/K, per: group, from: winter-and-occupation-means, meaning: 'loss per kelvin of the group through the conventional ventilation, on average in January and February' }
+
+equations:
+  H_th_ophh_zn: { unit: W/K, eq: '2402', page: 1361, is: 'sum_over(group, H_gr_Th_ophh)', meaning: 'loss per kelvin of the zone through the roofs and other opaque walls that face up' }
+  H_th_opv_zn: { unit: W/K, eq: '2403', page: 1361, is: 'sum_over(group, H_gr_Th_opv)', meaning: 'loss per kelvin of the zone through the vertical opaque walls' }
+  H_ges_hiver_zn: { unit: W/K, eq: '2404', page: 1362, is: 'sum_over(group, H_ges_hiver_gr)', meaning: 'loss per kelvin of the zone through the windows, on average in January and February' }
+  H_th_ophb_zn: { unit: W/K, eq: '2405', page: 1362, is: 'sum_over(group, H_gr_Th_ophb)', meaning: 'loss per kelvin of the zone through the lowest floors and other opaque walls that face down' }
+  H_th_PT_zn: { unit: W/K, eq: '2406', page: 1362, is: 'sum_over(group, H_Th_pt)', meaning: 'loss per kelvin of the zone through the thermal bridges' }
+  H_vent_hiver_zn: { unit: W/K, eq: '2408', page: 1362, is: 'sum_over(group, H_vent_hiver_gr)', meaning: 'loss per kelvin of the zone through the conventional ventilation, on average in January and February' }
+
+outputs: [H_th_ophh_zn, H_th_opv_zn, H_ges_hiver_zn, H_th_ophb_zn, H_th_PT_zn, H_vent_hiver_zn]
+
+readings:
+  losses-that-change:
+    kind: gap
+    question: Which hour gives the loss of a wall, a floor or a bridge beside a buffer space?
+    where: Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 304, pp. 293 and 301
+    options:
+      constant:
+        says: The equations write no hour, so the losses do not change. Beside a glazed buffer space, whose reduction factor changes, there is then no result.
+      winter-mean:
+        says: The mean over January and February, as for the windows. To calculate it, pass that mean of each input.
+    chosen: winter-mean
+    because: >
+      Eqs. 295 and 304 multiply by a reduction factor, and Eqs. 111 and 126 (pp. 124 and 127) give that factor for each hour. Other losses of the same section change too, and there p. 1362 takes the winter mean. Without
+      such a space both options give the same number. Against it, the text takes a mean only where it says so.
+    in_2012: Eqs. 196, 197, 199 and 200, pp. 163–164, write no hour either.
+    status: No official answer known.
+
+  with-the-buffer-space:
+    kind: gap
+    question: Does the reported loss of a wall or a bridge include the reduction by a buffer space?
+    where: Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 296, p. 293, and Eqs. 304 and 305, p. 301
+    options:
+      reduced:
+        says: Yes, as Eqs. 295 and 304 give it. These are the outputs of opaque-walls and thermal-bridges.
+      without-the-space:
+        says: No. The loss is that without a buffer space, as in Eqs. 296 and 305. To calculate it, pass the sums of those. They do not change with the hour.
+    chosen: reduced
+    because: >
+      Eq. 287 (p. 287) adds up H_Th_k, the symbol of Eq. 295 and not that of Eq. 296, and Eqs. 2402 to 2405 take its results. For the bridges Eqs. 304 and 305 print the same symbol, and we do as for the walls.
+      The section on the results says nothing about buffer spaces.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) >= 1, because: a zone has at least one group }
+  - { require: H_vent_hiver_gr >= 0, per: group, because: 'the ventilation of Bbio brings no heat. The other losses can be negative beside a buffer space, as their components say' }
+
+properties:
+  - name: twice H_gr_Th_ophh is twice H_th_ophh_zn and changes nothing else
+    scale: { by: '2', of: [H_gr_Th_ophh], grows: [H_th_ophh_zn] }
+  - name: twice H_gr_Th_opv is twice H_th_opv_zn and changes nothing else
+    scale: { by: '2', of: [H_gr_Th_opv], grows: [H_th_opv_zn] }
+  - name: twice H_ges_hiver_gr is twice H_ges_hiver_zn and changes nothing else
+    scale: { by: '2', of: [H_ges_hiver_gr], grows: [H_ges_hiver_zn] }
+  - name: twice H_gr_Th_ophb is twice H_th_ophb_zn and changes nothing else
+    scale: { by: '2', of: [H_gr_Th_ophb], grows: [H_th_ophb_zn] }
+  - name: twice H_Th_pt is twice H_th_PT_zn and changes nothing else
+    scale: { by: '2', of: [H_Th_pt], grows: [H_th_PT_zn] }
+  - name: twice H_vent_hiver_gr is twice H_vent_hiver_zn and changes nothing else
+    scale: { by: '2', of: [H_vent_hiver_gr], grows: [H_vent_hiver_zn] }
+  - name: nothing is lost on the way from the groups to the zone
+    zero: >
+      H_th_ophh_zn + H_th_opv_zn + H_th_ophb_zn + H_ges_hiver_zn + H_th_PT_zn + H_vent_hiver_zn
+      - sum_over(group, H_gr_Th_ophh + H_gr_Th_opv + H_gr_Th_ophb + H_ges_hiver_gr + H_Th_pt + H_vent_hiver_gr)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums.

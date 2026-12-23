@@ -6,7 +6,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 | Key | Content |
 | --- | --- |
-| `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. Pages and equation numbers refer to that edition. Other editions number them differently |
+| `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. It may be another document than Annexe III. Pages and equation numbers refer to that document and edition. Other editions number them differently |
 | `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
 | `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
@@ -52,7 +52,7 @@ A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs a
 
 ### Choices and tables
 
-A quantity whose unit is `choice` holds one of the words in its `one_of`. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
+A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
 
 ### Functions
 
@@ -88,7 +88,7 @@ They come from physics or algebra and not from the formulas, so they can reveal 
 
 ### The questions implementers asked
 
-- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it.
+- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. `tools/compare.py` counts these random cases apart.
 - **An empty list** is allowed unless a condition excludes it. All lists of one index have the same length. Refuse them otherwise.
 - **An input that a choice makes irrelevant** must still be a finite number, or a word it allows. Its other conditions apply unless they say otherwise.
 - **How a case reaches your program**, and what it does with an unknown name or an empty line, is up to you. For `tools/compare.py`: one case per line, as `name=value` separated by spaces, lists with commas. Answer each line with the outputs in the same form, or with `refused`.

@@ -37,4 +37,5 @@ NAMED = {
     'refused-hour-0': {'h': '0'},
     'refused-hour-8761': {'h': '8761'},
     'refused-half-an-hour': {'h': '10.5'},
+    **{f'last-week-of-month-{n}': hour(end - 3, 12) for n, end in enumerate(MONTH_ENDS, 1)},
 }

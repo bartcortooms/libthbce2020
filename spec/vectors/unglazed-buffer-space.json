@@ -1,0 +1,1799 @@
+{
+ "component": "unglazed-buffer-space",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-garage",
+   "why": "garage beside two groups, no water heater; both readings of Eq. 108",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 5.70519326683292
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-garage-108-literal",
+   "why": "garage beside two groups, no water heater; both readings of Eq. 108",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 36.9,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 8.425
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-garage-heat-pump",
+   "why": "two evaporators, positive power; printed minus against heat balance plus",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -420,
+     -265
+    ]
+   },
+   "expect": {
+    "b_therm": 1.01673292711621,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 3.14284912718204
+   },
+   "intermediate": {
+    "C_corr_therm": 1.1961563848426
+   }
+  },
+  {
+   "id": "reader-garage-heat-pump-108-literal",
+   "why": "two evaporators, positive power; printed minus against heat balance plus",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 36.9,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -420,
+     -265
+    ]
+   },
+   "expect": {
+    "b_therm": 0.926487884765698,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 5.86265586034913
+   },
+   "intermediate": {
+    "C_corr_therm": 1.08998574678317
+   }
+  },
+  {
+   "id": "reader-leaky",
+   "why": "very leaky space",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.99,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "b_therm": 0.994876506492184,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": -4.38078678304239
+   },
+   "intermediate": {
+    "C_corr_therm": 1.00492576413352
+   }
+  },
+  {
+   "id": "reader-leaky-limit",
+   "why": "b_et_ns = 1: evaporators have no effect",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "b_therm": 1.0,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": -4.5
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0
+   }
+  },
+  {
+   "id": "reader-tight",
+   "why": "very tight, well coupled to the group",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.02,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "b_therm": 0.497897636234051,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 7.18289526184539
+   },
+   "intermediate": {
+    "C_corr_therm": 24.8948818117025
+   }
+  },
+  {
+   "id": "reader-tight-limit-off",
+   "why": "b_et_ns = 0 without evaporator",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.0,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 18.7679551122195
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-no-difference-off",
+   "why": "theta_i_eq = theta_ext without evaporator",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 24,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 24.0
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-no-difference-on",
+   "why": "theta_i_eq = theta_ext with evaporator: singular, limit of theta_et exists, b_therm does not",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here. The temperature is the limit that the reader gives. He gives no factor.",
+   "given": {
+    "theta_ext": 24,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "theta_et": 22.2980049875312
+   }
+  },
+  {
+   "id": "reader-small-difference-on",
+   "why": "difference 0.1 K: b_therm explodes, no bound printed for unglazed spaces",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 23.9,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "b_therm": 17.8699501246883,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 22.2130049875312
+   },
+   "intermediate": {
+    "C_corr_therm": 21.0234707349274
+   }
+  },
+  {
+   "id": "reader-summer-on",
+   "why": "outside warmer than inside",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 31.5,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.6,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "b_therm": -0.00515378221113882,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 23.9613466334165
+   },
+   "intermediate": {
+    "C_corr_therm": -0.0085896370185647
+   }
+  },
+  {
+   "id": "reader-negative-b",
+   "why": "negative b_et_ns, allowed by Table 19 (-5), forbidden by Table 14 (0)",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": -0.4,
+    "Phi_rejet_gnr_previous": [
+     -420,
+     -265
+    ]
+   },
+   "expect": {
+    "b_therm": 1.15617398641796,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 0.999925187032419
+   },
+   "intermediate": {
+    "C_corr_therm": -2.8904349660449
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-1",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 2.0,
+    "theta_i_eq": 19.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 4.55
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-4",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.2,
+    "theta_i_eq": 19.1543640897756,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 7.29315461346633
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-hour-2",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 1.1,
+    "theta_i_eq": 18.9153366583541,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -380.0,
+     -210.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.973881046199931,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 1.56531795511222
+   },
+   "intermediate": {
+    "C_corr_therm": 1.14574240729404
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.3,
+    "theta_i_eq": 18.3526184538653,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -455.0,
+     -0.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.963069697321118,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 3.85589775561097
+   },
+   "intermediate": {
+    "C_corr_therm": 1.13302317331896
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-hour-2",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 1.1,
+    "theta_i_eq": 18.8990979381443,
+    "H_et_th_int_eq": 38.8,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -380.0,
+     -210.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.97814850746809,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 1.4889368556701
+   },
+   "intermediate": {
+    "C_corr_therm": 1.15076294996246
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.3,
+    "theta_i_eq": 18.3469696969697,
+    "H_et_th_int_eq": 39.6,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -455.0,
+     -0.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.964540328265029,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 3.83356060606061
+   },
+   "intermediate": {
+    "C_corr_therm": 1.13475332737062
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-1-110-minus-hour-4",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 5.2,
+    "theta_i_eq": 19.1449494949495,
+    "H_et_th_int_eq": 39.6,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 7.29174242424242
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 0.0
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-1-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here.",
+   "given": {
+    "theta_ext": 3.3,
+    "theta_i_eq": 18.3376288659794,
+    "H_et_th_int_eq": 38.8,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     -455.0,
+     -0.0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.966974599801186,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 3.79662371134021
+   },
+   "intermediate": {
+    "C_corr_therm": 1.13761717623669
+   }
+  },
+  {
+   "id": "reader-garage-heat-pump-heat-given",
+   "why": "two evaporators, positive power; printed minus against heat balance plus",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     420,
+     265
+    ]
+   },
+   "expect": {
+    "b_therm": 0.68326707288379,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 8.26753740648379
+   },
+   "intermediate": {
+    "C_corr_therm": 0.8038436151574,
+    "Phi_rejet": 685.0
+   }
+  },
+  {
+   "id": "reader-leaky-heat-given",
+   "why": "very leaky space",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.99,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "b_therm": 0.985123493507816,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": -4.15385411471322
+   },
+   "intermediate": {
+    "C_corr_therm": 0.995074235866481,
+    "Phi_rejet": 455.0
+   }
+  },
+  {
+   "id": "reader-leaky-limit-heat-given",
+   "why": "b_et_ns = 1: evaporators have no effect",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "b_therm": 1.0,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": -4.5
+   },
+   "intermediate": {
+    "C_corr_therm": 1.0,
+    "Phi_rejet": 455.0
+   }
+  },
+  {
+   "id": "reader-tight-heat-given",
+   "why": "very tight, well coupled to the group",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.02,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "b_therm": -0.457897636234051,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 29.4222967581047
+   },
+   "intermediate": {
+    "C_corr_therm": -22.8948818117025,
+    "Phi_rejet": 455.0
+   }
+  },
+  {
+   "id": "reader-tight-limit-on-heat-given",
+   "why": "b_et_ns = 0 with evaporator: Eq. 110 singular, limit given",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number. The values are the limits that the reader gives.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "theta_et": 30.1145885286783,
+    "b_therm": -0.487650649218419
+   }
+  },
+  {
+   "id": "reader-tight-limit-on",
+   "why": "b_et_ns = 0 with evaporator: Eq. 110 singular, limit given",
+   "origin": "independent-reading",
+   "note": "The reader counts the heat taken as positive and prints a plus in Eq. 110. The sign of the input is turned here. The values are the limits that the reader gives.",
+   "given": {
+    "theta_ext": -4.5,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     -310,
+     -145
+    ]
+   },
+   "expect": {
+    "theta_et": 7.4213216957606,
+    "b_therm": 0.487650649218419
+   }
+  },
+  {
+   "id": "reader-no-difference-on-heat-given",
+   "why": "theta_i_eq = theta_ext with evaporator: singular, limit of theta_et exists, b_therm does not",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number. The values are the limits that the reader gives.",
+   "given": {
+    "theta_ext": 24,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "theta_et": 25.7019950124688
+   }
+  },
+  {
+   "id": "reader-small-difference-on-heat-given",
+   "why": "difference 0.1 K: b_therm explodes, no bound printed for unglazed spaces",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": 23.9,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "b_therm": -16.1699501246883,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 25.6169950124688
+   },
+   "intermediate": {
+    "C_corr_therm": -19.0234707349274,
+    "Phi_rejet": 455.0
+   }
+  },
+  {
+   "id": "reader-summer-on-heat-given",
+   "why": "outside warmer than inside",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": 31.5,
+    "theta_i_eq": 24.0,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": 0.6,
+    "Phi_rejet_gnr_previous": [
+     310,
+     145
+    ]
+   },
+   "expect": {
+    "b_therm": 1.20515378221114,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 33.0386533665835
+   },
+   "intermediate": {
+    "C_corr_therm": 2.00858963701856,
+    "Phi_rejet": 455.0
+   }
+  },
+  {
+   "id": "reader-negative-b-heat-given",
+   "why": "negative b_et_ns, allowed by Table 19 (-5), forbidden by Table 14 (0)",
+   "origin": "independent-reading",
+   "note": "The heat is given to the space here, as the printed formula takes a positive number.",
+   "given": {
+    "theta_ext": 3.4,
+    "theta_i_eq": 18.7679551122195,
+    "H_et_th_int_eq": 40.1,
+    "b_et_ns": -0.4,
+    "Phi_rejet_gnr_previous": [
+     420,
+     265
+    ]
+   },
+   "expect": {
+    "b_therm": -1.95617398641796,
+    "b_solaire": 0.0,
+    "b_ecl": 0.0,
+    "theta_et": 48.830349127182
+   },
+   "intermediate": {
+    "C_corr_therm": 4.8904349660449,
+    "Phi_rejet": 685.0
+   }
+  },
+  {
+   "id": "garage-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0.8,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 7,
+    "b_therm_b": 0.8,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "water-heater-in-the-garage",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 1.0666666666666667,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 3,
+    "b_therm_b": 1.0666666666666667,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 1.3333333333333333
+   }
+  },
+  {
+   "id": "water-heater-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.8,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 7,
+    "b_therm_b": 0.8,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "two-water-heaters",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400,
+     -150
+    ]
+   },
+   "expect": {
+    "b_therm": 1.1666666666666667,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 1.5,
+    "b_therm_b": 1.1666666666666667,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -550,
+    "C_corr_therm": 1.4583333333333333
+   }
+  },
+  {
+   "id": "colder-than-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.5,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 1.1666666666666667,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 1.5,
+    "b_therm_b": 1.1666666666666667,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 2.3333333333333335
+   }
+  },
+  {
+   "id": "summer-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "theta_i_eq": 25,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 0.13333333333333333,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 25.8,
+    "b_therm_b": 0.13333333333333333,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 0.16666666666666666
+   }
+  },
+  {
+   "id": "nearly-as-warm-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18.9,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 40.8,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 14.92,
+    "b_therm_b": 40.8,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 51
+   }
+  },
+  {
+   "id": "slightly-warmer-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19.1,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": -39.2,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 15.08,
+    "b_therm_b": -39.2,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": -49
+   }
+  },
+  {
+   "id": "as-warm-outdoors-without-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0.8,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 19,
+    "b_therm_b": 0.8,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "space-as-cold-as-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 4,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "space-as-warm-as-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 19,
+    "b_therm_b": 0,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "boiler-room-warmer-than-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": -0.4,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": -0.4,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 25,
+    "b_therm_b": -0.4,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "boiler-room-with-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": -0.4,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 1.4666666666666666,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -3,
+    "b_therm_b": 1.4666666666666666,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": -3.6666666666666665
+   }
+  },
+  {
+   "id": "lowest-factor",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": -5,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": -5,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 94,
+    "b_therm_b": -5,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "as-warm-outdoors-with-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 0.8,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 15,
+    "b_therm_b": 0.8,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "factor-0-with-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 1.3333333333333333,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -1,
+    "b_therm_b": 1.3333333333333333,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "factor-0-as-warm-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     -400
+    ]
+   },
+   "expect": {
+    "b_therm": 0,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -1,
+    "b_therm_b": 0,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -400,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "generator-that-cools-rooms",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31,
+    "theta_i_eq": 25,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": [
+     400
+    ]
+   },
+   "expect": {
+    "b_therm": 1.4666666666666666,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 33.8,
+    "b_therm_b": 1.4666666666666666,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 400,
+    "C_corr_therm": 1.8333333333333333
+   }
+  },
+  {
+   "id": "refused-factor-above-1",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": 1.01,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-factor-below-minus-5",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 20,
+    "b_et_ns": -5.1,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-conductance",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4,
+    "theta_i_eq": 19,
+    "H_et_th_int_eq": 0,
+    "b_et_ns": 0.8,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.5,
+    "theta_i_eq": 26.2,
+    "H_et_th_int_eq": 48.2,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 1.805,
+    "b_therm_b": 0.85,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.1,
+    "theta_i_eq": 19.5,
+    "H_et_th_int_eq": 83.8,
+    "b_et_ns": 0.22,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0.22,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 16.772,
+    "b_therm_b": 0.22,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.5,
+    "theta_i_eq": 18.3,
+    "H_et_th_int_eq": 43.8,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 18.3,
+    "b_therm_b": 0,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 20.6,
+    "theta_i_eq": 26.8,
+    "H_et_th_int_eq": 30.6,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 20.6,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.6,
+    "theta_i_eq": 24.4,
+    "H_et_th_int_eq": 2.2,
+    "b_et_ns": -2.5,
+    "Phi_rejet_gnr_previous": [
+     0,
+     -353
+    ]
+   },
+   "expect": {
+    "b_therm": -2810.4545454545455,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -537.6909090909091,
+    "b_therm_b": -2810.4545454545455,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -353,
+    "C_corr_therm": 1124.1818181818182
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 10.7,
+    "theta_i_eq": 23.1,
+    "H_et_th_int_eq": 44.9,
+    "b_et_ns": 0.18,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 0.18,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 20.868,
+    "b_therm_b": 0.18,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 31.9,
+    "theta_i_eq": 29.7,
+    "H_et_th_int_eq": 36.4,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -201
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 31.9,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -201,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -2.6,
+    "theta_i_eq": 20.4,
+    "H_et_th_int_eq": 79.2,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -2.6,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -8.2,
+    "theta_i_eq": 21.6,
+    "H_et_th_int_eq": 19,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     211,
+     -325
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -8.2,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -114,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -8.5,
+    "theta_i_eq": 24.7,
+    "H_et_th_int_eq": 64.8,
+    "b_et_ns": 0.95,
+    "Phi_rejet_gnr_previous": [
+     -146,
+     -560
+    ]
+   },
+   "expect": {
+    "b_therm": 0.9664082254945708,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -7.384753086419753,
+    "b_therm_b": 0.9664082254945708,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -706,
+    "C_corr_therm": 1.0172718163100747
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -8.5,
+    "theta_i_eq": 21.3,
+    "H_et_th_int_eq": 2.6,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -47
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -8.5,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -47,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.6,
+    "theta_i_eq": 25.5,
+    "H_et_th_int_eq": 79.3,
+    "b_et_ns": 0.48,
+    "Phi_rejet_gnr_previous": [
+     -669
+    ]
+   },
+   "expect": {
+    "b_therm": 0.755904732446644,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 13.48111475409836,
+    "b_therm_b": 0.755904732446644,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -669,
+    "C_corr_therm": 1.5748015259305084
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.1,
+    "theta_i_eq": 24.2,
+    "H_et_th_int_eq": 19.1,
+    "b_et_ns": 0,
+    "Phi_rejet_gnr_previous": [
+     -155,
+     818
+    ]
+   },
+   "expect": {
+    "b_therm": -4.285437269730464,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 58.91204188481675,
+    "b_therm_b": -4.285437269730464,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 663,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.1,
+    "theta_i_eq": 26.3,
+    "H_et_th_int_eq": 26.5,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -520
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 7.1,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -520,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.1,
+    "theta_i_eq": 21.5,
+    "H_et_th_int_eq": 9.2,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 33.1,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32.7,
+    "theta_i_eq": 17.3,
+    "H_et_th_int_eq": 16.8,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": []
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 32.7,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19.2,
+    "theta_i_eq": 28.2,
+    "H_et_th_int_eq": 4.8,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -466
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 19.2,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -466,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 3.5,
+    "theta_i_eq": 26.3,
+    "H_et_th_int_eq": 46.9,
+    "b_et_ns": 0.62,
+    "Phi_rejet_gnr_previous": [
+     -564
+    ]
+   },
+   "expect": {
+    "b_therm": 0.8204264392324094,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 7.594277185501066,
+    "b_therm_b": 0.8204264392324094,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -564,
+    "C_corr_therm": 1.3232684503748537
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4.1,
+    "theta_i_eq": 19.8,
+    "H_et_th_int_eq": 2.8,
+    "b_et_ns": 1,
+    "Phi_rejet_gnr_previous": [
+     -787
+    ]
+   },
+   "expect": {
+    "b_therm": 1,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -4.1,
+    "b_therm_b": 1,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -787,
+    "C_corr_therm": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4.7,
+    "theta_i_eq": 24.3,
+    "H_et_th_int_eq": 76.1,
+    "b_et_ns": 0.45,
+    "Phi_rejet_gnr_previous": [
+     -74
+    ]
+   },
+   "expect": {
+    "b_therm": 0.46844215868412703,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": 10.715177398160316,
+    "b_therm_b": 0.46844215868412703,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": -74,
+    "C_corr_therm": 1.0409825748536157
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -5.3,
+    "theta_i_eq": 20.7,
+    "H_et_th_int_eq": 72.3,
+    "b_et_ns": 0.85,
+    "Phi_rejet_gnr_previous": [
+     0
+    ]
+   },
+   "expect": {
+    "b_therm": 0.85,
+    "b_solaire": 0,
+    "b_ecl": 0,
+    "theta_et": -1.4,
+    "b_therm_b": 0.85,
+    "b_solaire_b": 0,
+    "b_ecl_b": 0
+   },
+   "intermediate": {
+    "Phi_rejet": 0,
+    "C_corr_therm": 1
+   }
+  }
+ ]
+}

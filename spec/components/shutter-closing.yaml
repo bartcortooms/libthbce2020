@@ -1,0 +1,727 @@
+id: shutter-closing
+title: How far shutters and roller blinds are closed
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.9.3.2 to 5.9.3.4.2, and 5.9.3.6
+  sheet: 5.9 C_BAT_Gestion_protections_mobiles
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  For one window and one hour, how far the shutter or roller blind is closed. The calculation splits the window in two shares:
+  rooms where someone operates it by hand, and the other rooms. Tables give the closing ratio for each share from the use of the building, the season, day or
+  night, and whether the day before was hot. In occupied rooms by day, people close it further as more light falls on the window.
+how_to_use: >
+  Run it once per hour and per window that has a shutter or a roller blind as its first protection, before
+  window-heat-and-light, which takes the three results with the same names. Venetian blinds follow other tables, and the second
+  protection has its own ratio (Eq. 198): neither is here. An automatic control has a table, a clock, light and temperature limits
+  and a memory of its own. That is shutter-automation, which supplies Jour_auto and Rprot1_auto. Without an automatic
+  control these two inputs and Vventlim_auto have no effect, but must still be given.
+
+constants:
+  Topj_1lim_manu: { unit: degC, value: '26.5', table: '33', page: 181, meaning: 'highest operative temperature of the day before from which it counts as hot. Printed twice, for shutters (_v) and for blinds (_se), with one conventional value' }
+  Vventlim_manu_se: { unit: m/s, value: '10', table: '33', page: 181, meaning: wind speed from which people raise a roller blind on the outside. A conventional value }
+
+tables:
+  F34_family:
+    unit: '1'
+    by: [Usage_number]
+    table: Figure 34
+    page: 195 and 196
+    meaning: 'family of uses: 1 homes, hotels and other lodging, 2 offices, 3 teaching, 4 restaurants, 5 hospitals (night part), 6 other'
+    values: {
+      '1': '1', '2': '1', '3': '2', '4': '3', '5': '3', '6': '2', '7': '3', '8': '1', '9': '1', '10': '2', '11': '2', '12': '3', '13': '4', '14': '4',
+      '15': '4', '16': '4', '17': '6', '18': '6', '19': '1', '20': '5', '21': '2', '22': '6', '23': '6', '24': '6', '25': '6', '26': '4', '27': '4', '28': '6' }
+  F34_Pocc:
+    unit: '1'
+    by: [Usage_number]
+    table: Figure 34
+    page: 195 and 196
+    meaning: 'Pocc: share of the windows, in an occupied group, where an occupant can act'
+    values: {
+      '1': '0.5', '2': '0.7', '3': '0.5', '4': '0.7', '5': '0.7', '6': '0.7', '7': '0.7', '8': '0.8', '9': '0.8', '10': '0.8', '11': '0.8', '12': '0.7', '13': '0.9', '14': '0.9',
+      '15': '0.9', '16': '0.9', '17': '0.7', '18': '0.9', '19': '0.8', '20': '0.8', '21': '0.5', '22': '0.9', '23': '0.7', '24': '0.7', '25': '0.9', '26': '0.9', '27': '0.9', '28': '0.9' }
+  F34_Pderog:
+    unit: '1'
+    by: [Usage_number]
+    table: Figure 34
+    page: 195 and 196
+    meaning: 'Pderog: share of the windows in occupied rooms where someone has overruled the automatic control'
+    values: {
+      '1': '0.25', '2': '0.25', '3': '0.25', '4': '0.4', '5': '0.4', '6': '0.4', '7': '0.4', '8': '0.25', '9': '0.25', '10': '0.25', '11': '0.25', '12': '0.4', '13': '0.1', '14': '0.1',
+      '15': '0.1', '16': '0.1', '17': '0.1', '18': '0', '19': '0.25', '20': '0.25', '21': '0.25', '22': '0', '23': '0.1', '24': '0.1', '25': '0', '26': '0.1', '27': '0.1', '28': '0' }
+  Rprot1_manu_occ0:
+    unit: '1'
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'closing ratio in occupied rooms by day without a second protection, in the dark. In 2012 the same values'
+    values:
+      shutter:
+        1: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' } }
+        2: { 2: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 1: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.15' }, 4: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' } }
+        3: { 2: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 1: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.15' }, 4: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' } }
+        4: { 2: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 1: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.15' }, 4: { 1: '0.05', 2: '0.05', 3: '0.15', 4: '0.2' } }
+        5: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' } }
+        6: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+      roller-blind:
+        1: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 3: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.2' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' } }
+        2: { 2: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' } }
+        3: { 2: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' } }
+        4: { 2: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' } }
+        5: { 2: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 1: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.25' }, 4: { 1: '0.1', 2: '0.1', 3: '0.25', 4: '0.3' } }
+        6: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+  Ecl1_manu_occ1:
+    unit: lx
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'illuminance from which the protection is then closed. For blinds of family 1 with override and without detector (Figure 38), 2012 (p. 270) prints 60000 in winter and 40000 after a hot day'
+    values:
+      shutter:
+        1: { 2: { 1: '100000', 2: '100000', 3: '60000', 4: '40000' }, 1: { 1: '100000', 2: '100000', 3: '50000', 4: '30000' }, 3: { 1: '100000', 2: '100000', 3: '80000', 4: '60000' }, 4: { 1: '100000', 2: '100000', 3: '60000', 4: '40000' } }
+        2: { 2: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' }, 1: { 1: '80000', 2: '100000', 3: '70000', 4: '50000' }, 3: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' }, 4: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' } }
+        3: { 2: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' }, 1: { 1: '80000', 2: '100000', 3: '70000', 4: '50000' }, 3: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' }, 4: { 1: '80000', 2: '100000', 3: '80000', 4: '60000' } }
+        4: { 2: { 1: '150000', 2: '150000', 3: '150000', 4: '150000' }, 1: { 1: '150000', 2: '150000', 3: '150000', 4: '150000' }, 3: { 1: '150000', 2: '150000', 3: '150000', 4: '150000' }, 4: { 1: '150000', 2: '150000', 3: '150000', 4: '150000' } }
+        5: { 2: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' }, 1: { 1: '60000', 2: '80000', 3: '20000', 4: '20000' }, 3: { 1: '60000', 2: '80000', 3: '40000', 4: '40000' }, 4: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' } }
+        6: { 2: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 1: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 3: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 4: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' } }
+      roller-blind:
+        1: { 2: { 1: '100000', 2: '60000', 3: '50000', 4: '30000' }, 1: { 1: '60000', 2: '60000', 3: '40000', 4: '30000' }, 3: { 1: '100000', 2: '80000', 3: '60000', 4: '40000' }, 4: { 1: '100000', 2: '60000', 3: '50000', 4: '30000' } }
+        2: { 2: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' }, 1: { 1: '60000', 2: '80000', 3: '20000', 4: '20000' }, 3: { 1: '60000', 2: '80000', 3: '40000', 4: '40000' }, 4: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' } }
+        3: { 2: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' }, 1: { 1: '60000', 2: '80000', 3: '20000', 4: '20000' }, 3: { 1: '60000', 2: '80000', 3: '40000', 4: '40000' }, 4: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' } }
+        4: { 2: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' }, 1: { 1: '60000', 2: '80000', 3: '20000', 4: '20000' }, 3: { 1: '60000', 2: '80000', 3: '40000', 4: '40000' }, 4: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' } }
+        5: { 2: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' }, 1: { 1: '60000', 2: '80000', 3: '20000', 4: '20000' }, 3: { 1: '60000', 2: '80000', 3: '40000', 4: '40000' }, 4: { 1: '60000', 2: '80000', 3: '30000', 4: '30000' } }
+        6: { 2: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 1: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 3: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' }, 4: { 1: '200000', 2: '200000', 3: '200000', 4: '200000' } }
+  Rprot1_manu_occ_PM2:
+    unit: '1'
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'closing ratio in occupied rooms by day with a second protection, lowered or not'
+    values:
+      shutter:
+        1: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.4' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.4' } }
+        2: { 2: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 1: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 3: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.2' }, 4: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' } }
+        3: { 2: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 1: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 3: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.2' }, 4: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' } }
+        4: { 2: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 1: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' }, 3: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.2' }, 4: { 1: '0.05', 2: '0.05', 3: '0.3', 4: '0.3' } }
+        5: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.4' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.4' } }
+        6: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+      roller-blind:
+        1: { 2: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 1: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' }, 3: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.4' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' } }
+        2: { 2: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 1: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 3: { 1: '0.1', 2: '0.15', 3: '0.35', 4: '0.4' }, 4: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' } }
+        3: { 2: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 1: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 3: { 1: '0.1', 2: '0.15', 3: '0.35', 4: '0.4' }, 4: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' } }
+        4: { 2: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 1: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 3: { 1: '0.1', 2: '0.15', 3: '0.35', 4: '0.4' }, 4: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' } }
+        5: { 2: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 1: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' }, 3: { 1: '0.1', 2: '0.15', 3: '0.35', 4: '0.4' }, 4: { 1: '0.1', 2: '0.2', 3: '0.45', 4: '0.5' } }
+        6: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+  Rprot1_manu_occ_night:
+    unit: '1'
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'closing ratio in occupied rooms at night. For blinds of family 1 with override and without detector (Figure 38), 2012 (p. 270) prints 0.2'
+    values:
+      shutter:
+        1: { 2: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 1: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 3: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        2: { 2: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 1: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 3: { 1: '0.3', 2: '0.3', 3: '0.3', 4: '0.3' }, 4: { 1: '0.7', 2: '0.7', 3: '0.7', 4: '0.7' } }
+        3: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        4: { 2: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 1: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        5: { 2: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 1: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 3: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        6: { 2: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 1: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 3: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 4: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' } }
+      roller-blind:
+        1: { 2: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 1: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        2: { 2: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.2' }, 1: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.15' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        3: { 2: { 1: '0.15', 2: '0.15', 3: '0.15', 4: '0.15' }, 1: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        4: { 2: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.2' }, 1: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.15' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        5: { 2: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.2' }, 1: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.15' }, 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        6: { 2: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 1: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+  Rprot1_manu_inocc_day:
+    unit: '1'
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'closing ratio in empty rooms by day, with or without a second protection'
+    values:
+      shutter:
+        1: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.4' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' } }
+        2: { 3: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        3: { 3: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        4: { 3: { 1: '0.05', 2: '0.1', 3: '0.2', 4: '0.4' }, 4: { 1: '0.05', 2: '0.1', 3: '0.2', 4: '0.5' } }
+        5: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.4' }, 4: { 1: '0.1', 2: '0.1', 3: '0.2', 4: '0.5' } }
+        6: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+      roller-blind:
+        1: { 3: { 1: '0.1', 2: '0.2', 3: '0.3', 4: '0.4' }, 4: { 1: '0.1', 2: '0.2', 3: '0.3', 4: '0.6' } }
+        2: { 3: { 1: '0.15', 2: '0.15', 3: '0.25', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        3: { 3: { 1: '0.15', 2: '0.15', 3: '0.25', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        4: { 3: { 1: '0.15', 2: '0.15', 3: '0.25', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        5: { 3: { 1: '0.15', 2: '0.15', 3: '0.25', 4: '0.3' }, 4: { 1: '0.1', 2: '0.1', 3: '0.3', 4: '0.4' } }
+        6: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+  Rprot1_manu_inocc_night:
+    unit: '1'
+    by: [protection, family, type_GPM_manu, row]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: closing ratio in empty rooms at night
+    values:
+      shutter:
+        1: { 3: { 1: '0.7', 2: '0.7', 3: '0.7', 4: '0.7' }, 4: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' } }
+        2: { 3: { 1: '0.3', 2: '0.3', 3: '0.3', 4: '0.3' }, 4: { 1: '0.7', 2: '0.7', 3: '0.7', 4: '0.7' } }
+        3: { 3: { 1: '0.6', 2: '0.6', 3: '0.6', 4: '0.6' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        4: { 3: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        5: { 3: { 1: '0.7', 2: '0.7', 3: '0.7', 4: '0.7' }, 4: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' } }
+        6: { 3: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 4: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' } }
+      roller-blind:
+        1: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        2: { 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.2' }, 4: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.15' } }
+        3: { 3: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' }, 4: { 1: '0.1', 2: '0.1', 3: '0.1', 4: '0.1' } }
+        4: { 3: { 1: '0.8', 2: '0.8', 3: '0.8', 4: '0.8' }, 4: { 1: '0.9', 2: '0.9', 3: '0.9', 4: '0.9' } }
+        5: { 3: { 1: '0.15', 2: '0.15', 3: '0.2', 4: '0.2' }, 4: { 1: '0.1', 2: '0.1', 3: '0.15', 4: '0.15' } }
+        6: { 3: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' }, 4: { 1: '0.2', 2: '0.2', 3: '0.2', 4: '0.2' } }
+  T34_day_occ:
+    unit: '1'
+    by: [family, motor]
+    table: '34'
+    page: 218
+    meaning: 'lowest closing ratio in occupied rooms by day after a hot day, summer comfort only. The column motor is 1 for type-GPM 3 and 0 for the others. For family 6 the table prints a value and no maximum. That gives the same, because the ordinary value is lower'
+    values: { 1: { 1: '0.8', 0: '0.7' }, 2: { 1: '0.8', 0: '0.7' }, 3: { 1: '0.8', 0: '0.7' }, 4: { 1: '0.7', 0: '0.6' }, 5: { 1: '0.8', 0: '0.7' }, 6: { 1: '0.7', 0: '0.7' } }
+  T34_day_inocc:
+    unit: '1'
+    by: [family, motor]
+    table: '34'
+    page: 218
+    meaning: the same for empty rooms
+    values: { 1: { 1: '0.8', 0: '0.7' }, 2: { 1: '0.8', 0: '0.7' }, 3: { 1: '0.8', 0: '0.7' }, 4: { 1: '0.7', 0: '0.6' }, 5: { 1: '0.8', 0: '0.7' }, 6: { 1: '0.6', 0: '0.6' } }
+  T34_night:
+    unit: '1'
+    by: [protection, family]
+    table: '34'
+    page: 218
+    meaning: 'closing ratio at night after a hot day, summer comfort only. A maximum beside the ordinary value of Figures 35 to 40-3 (printed valeur Th-BC), or the value itself for blinds of families 1, 2, 3 and 6 (see T34_night_fixed)'
+    values:
+      shutter: { 1: '0.7', 2: '0.5', 3: '0.5', 4: '0.7', 5: '0.5', 6: '0.7' }
+      roller-blind: { 1: '0.5', 2: '0.5', 3: '0.5', 4: '0.7', 5: '0.5', 6: '0.7' }
+  T34_night_fixed:
+    unit: '1'
+    by: [protection, family]
+    table: '34'
+    page: 218
+    meaning: 'ours: 1 where the table prints the value alone, 0 where it prints =min(value; valeur Th-BC)'
+    values:
+      shutter: { 1: '0', 2: '0', 3: '0', 4: '0', 5: '0', 6: '1' }
+      roller-blind: { 1: '1', 2: '1', 3: '1', 4: '0', 5: '0', 6: '1' }
+
+inputs:
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone. The component hot-water-needs names two of these uses in words. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. See the reading uses-without-a-row' }
+  protection: { unit: choice, one_of: [shutter, roller-blind], meaning: 'the first movable protection. Printed as Type-PM, 1 and 2' }
+  side: { unit: choice, one_of: [outside, inside], meaning: 'where it hangs. Printed as Protext. No effect for a shutter' }
+  management: { unit: choice, one_of: [manual, automatic], meaning: 'automatic is type-GPM 1, manual type-GPM 2 or 3' }
+  drive: { unit: choice, one_of: [by-hand, motor], meaning: 'type-GPM 2 (moved by hand) or 3 (by a motor that a person switches). No effect with automatic management' }
+  presence_detector: { unit: choice, one_of: [absent, present], meaning: 'printed as detec_pres. No effect with manual management' }
+  second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window also has an inside screen against glare. Printed as PM2' }
+  Saison_gr: { unit: '1', meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180)' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
+  i_occ_gpm: { unit: '1', from: occupancy-for-shutters, meaning: 'the same for movable protections: 1 occupied, 0 empty during the day, −1 empty at night or in holidays (Eq. 53, p. 62). No effect with automatic management. See the reading two-indicators-of-occupancy' }
+  Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
+  b_ecl_b: { unit: '1', meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. Table 33 (p. 180) has one per buffer space and does not say what holds for several' }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'corrected wind speed, as the equations print. See the reading which-wind-speed' }
+  Topj_1_max: { unit: degC, from: yesterdays-highest-temperature, meaning: 'highest operative temperature of the group on the day before (Eq. 175, p. 187), from the values at the end of each hour. 0 on the first day of the year. See the reading highest-or-mean' }
+  Jour_auto: { unit: '1', from: shutter-automation, meaning: '1 by day and 0 at night, according to the clock of the automatic control (Eq. 182, p. 191). No effect with manual management' }
+  Rprot1_auto: { unit: '1', from: shutter-automation, meaning: 'closing ratio that the automatic control asks for in this hour, from its table M_Rprot1_auto and with its hysteresis (§5.9.3.2.8). No effect with manual management' }
+  Vventlim_auto: { unit: m/s, meaning: 'wind speed from which the automatic control raises a roller blind on the outside. Table 33 (p. 181) prints no conventional value, so the project must give it. No effect with manual management' }
+
+equations:
+  family: { unit: '1', basis: 'Figure 34, pp. 195 and 196.', is: 'F34_family[Usage_number]', meaning: 'family of uses, 1 to 6, named here. The table F34_family lists them' }
+  type_GPM_manu:
+    unit: '1'
+    eq: '180'
+    page: 190
+    is: "(1 if presence_detector == 'present' else 2) if management == 'automatic' else (3 if drive == 'by-hand' else 4)"
+    meaning: 'which rows of the tables apply: 1 automatic with a detector, 2 automatic without one, 3 moved by hand, 4 moved by a motor'
+  saison_GPM: { unit: '1', eq: '181', page: 191, is: 1 if Saison_gr == 3 else (3 if Saison_gr == 1 else 2), meaning: '1 winter, 2 between seasons, 3 summer. See the reading season-two-and-four' }
+  hot_yesterday: { unit: '1', basis: 'The condition Topj-1_lim_manu <= Topj-1_max of Figures 35 to 40-3, pp. 197 to 202, named here.', is: 1 if Topj_1_max >= Topj_1lim_manu else 0, meaning: 1 if the day before was hot }
+  row: { unit: '1', basis: 'The rows of Figures 35 to 40-3, numbered here.', is: 4 if saison_GPM == 3 and hot_yesterday == 1 else saison_GPM, meaning: '1 winter, 2 between seasons, 3 summer after a cooler day, 4 summer after a hot day' }
+  Etp_b: { unit: lx, eq: '176', page: 187, is: b_ecl_b * Etp_ev, meaning: 'light on the window itself. Printed Etp**' }
+  Jour_manu: { unit: '1', eq: '183', page: 192, is: (1 if Etp_b != 0 else 0) if i_occ_gpm == 1 else (1 if i_occ_gpm == 0 else 0), meaning: '1 by day and 0 at night for a protection operated by people. In occupied hours, night is when no light reaches the window. That holds for the empty rooms of an occupied zone too: Eqs. 188 and 192 have one Jour. The fixed position on p. 191 is for periods when the whole zone is empty' }
+  Jour: { unit: '1', eq: '182, 183', page: '191, 192', is: "Jour_auto if management == 'automatic' else Jour_manu", meaning: 'the one that applies, also for the windows where someone overrules the automatic control. See the reading day-of-an-overruled-window' }
+  partGPM:
+    unit: '1'
+    eq: '178, 179'
+    page: 188
+    is: "(F34_Pocc[Usage_number] * F34_Pderog[Usage_number] if management == 'automatic' else F34_Pocc[Usage_number]) if i_occ_zone == 1 else 0"
+    meaning: 'share of the windows that people operate by hand in this hour: those of occupied rooms, or with automatic management those where someone has overruled it'
+  hot_D:
+    unit: '1'
+    eq: '202, 203, 204'
+    page: '216, 217'
+    is: "1 if calculation == 'Th-D' and is_confort_adaptatif == 1 and hot_yesterday == 1 else 0"
+    meaning: '1 when Table 34 applies: summer comfort, in the adaptive comfort period, after a hot day'
+  second_active: { unit: '1', eq: '201', page: 216, is: "0 if second_protection == 'absent' or hot_D == 1 else 1", meaning: 'whether the second protection counts. Printed Is_PM2_active' }
+  second_counts: { unit: '1', basis: 'See the reading second-protection-switched-off.', is: second_active, meaning: '1 if the column with a second protection applies' }
+  motor: { unit: '1', basis: 'The condition Type_GPM = 3 of Table 34, p. 218, named here.', is: 1 if type_GPM_manu == 4 else 0, meaning: 1 for a protection moved by a motor and without automatic control. See the reading motor-in-table-34 }
+  Rprot0:
+    unit: '1'
+    eq: '186, 188, 190, 192'
+    page: 207 to 212
+    is: >
+      max(T34_day_occ[family, motor], Rprot1_manu_occ0[protection, family, type_GPM_manu, row]) if hot_D == 1
+      else Rprot1_manu_occ0[protection, family, type_GPM_manu, row]
+    meaning: closing ratio by day in the dark, without a second protection
+  Eclman: { unit: lx, eq: '186, 188, 190, 192', page: 207 to 212, is: 'Ecl1_manu_occ1[protection, family, type_GPM_manu, row]', meaning: illuminance from which it is then closed }
+  R_light: { unit: '1', eq: '177', page: '187, 188', is: 1 if Etp_b >= Eclman else Rprot0 + (1 - Rprot0) * Etp_b / Eclman, meaning: 'closing ratio by day without a second protection, named here' }
+  D_night:
+    unit: '1'
+    basis: 'Table 34, p. 218, rows (jour=nuit), named here.'
+    is: 'T34_night[protection, family]'
+    meaning: closing ratio at night after a hot day, or its maximum
+  occ_night:
+    unit: '1'
+    eq: '186, 188, 190, 192'
+    page: 207 to 212
+    is: >
+      (D_night if T34_night_fixed[protection, family] == 1 else min(D_night, Rprot1_manu_occ_night[protection, family, type_GPM_manu, row])) if hot_D == 1
+      else Rprot1_manu_occ_night[protection, family, type_GPM_manu, row]
+    meaning: 'closing ratio in occupied rooms at night, named here'
+  R_occ:
+    unit: '1'
+    eq: '186, 188, 190, 192'
+    page: 207 to 212
+    is: occ_night if Jour == 0 else (Rprot1_manu_occ_PM2[protection, family, type_GPM_manu, row] if second_counts == 1 else R_light)
+    meaning: 'closing ratio by people in occupied rooms, before the wind is considered, named here'
+  row_inocc: { unit: '1', basis: 'The tables for empty rooms have rows for manual management only (Figures 50 and 53, pp. 208 and 211).', is: "type_GPM_manu if management == 'manual' else 3", meaning: 'type_GPM_manu for those tables. With automatic management the value read there has no effect' }
+  inocc_day:
+    unit: '1'
+    eq: '188, 189, 192, 193'
+    page: 208 to 212
+    is: >
+      max(T34_day_inocc[family, motor], Rprot1_manu_inocc_day[protection, family, row_inocc, row]) if hot_D == 1
+      else Rprot1_manu_inocc_day[protection, family, row_inocc, row]
+    meaning: 'closing ratio in empty rooms by day, named here'
+  inocc_night:
+    unit: '1'
+    eq: '188, 189, 192, 193'
+    page: 208 to 212
+    is: >
+      (D_night if T34_night_fixed[protection, family] == 1 else min(D_night, Rprot1_manu_inocc_night[protection, family, row_inocc, row])) if hot_D == 1
+      else Rprot1_manu_inocc_night[protection, family, row_inocc, row]
+    meaning: 'the same at night, named here'
+  blind_outside: { unit: '1', basis: 'The condition Protext = vrai of Eqs. 190 to 192, which apply to roller blinds only.', is: "1 if protection == 'roller-blind' and side == 'outside' else 0", meaning: 1 for a protection that the wind can damage }
+  wind_manu: { unit: '1', eq: '190, 192', page: '209, 211', is: 1 if blind_outside == 1 and V_ventc >= Vventlim_manu_se else 0, meaning: 1 if people raise the blind because of the wind }
+  wind_auto: { unit: '1', eq: '190, 191', page: 209, is: 1 if blind_outside == 1 and V_ventc >= Vventlim_auto else 0, meaning: 1 if the automatic control raises it }
+  wind_empty: { unit: '1', eq: '192, 193', page: '211, 212', is: wind_manu if i_occ_zone == 1 else 0, meaning: '1 if the wind also raises the blinds of empty rooms, without automatic control. See the reading wind-in-an-empty-zone' }
+  Rprot1_partGPM:
+    unit: '1'
+    eq: '186 to 193'
+    page: 206 to 212
+    is: 0 if i_occ_zone == 0 or wind_manu == 1 else R_occ
+    meaning: 'closing ratio of the first protection in the share partGPM: 0 open, 1 closed. 0 in an empty zone, where the share is 0 as well'
+  Rprot1_1_partGPM:
+    unit: '1'
+    eq: '186 to 193'
+    page: 206 to 212
+    is: >
+      (0 if wind_auto == 1 else Rprot1_auto) if management == 'automatic'
+      else (0 if wind_empty == 1 else (inocc_day if Jour == 1 else inocc_night))
+    meaning: closing ratio of the first protection in the other share, 1 − partGPM
+
+outputs: [partGPM, Rprot1_partGPM, Rprot1_1_partGPM]
+
+readings:
+  wind-in-an-empty-zone:
+    kind: contradiction
+    question: Is a manual roller blind on the outside raised in strong wind when the zone is empty?
+    where: Eq. 193, p. 212, against the sentences on pp. 209 and 211
+    options:
+      as-the-equation:
+        says: No. Eq. 193 has no condition on the wind. In an occupied zone Eq. 192 raises both shares.
+      always:
+        says: Yes. Both sentences say that the blinds are raised above the limit, without an exception.
+        sets:
+          wind_empty: wind_manu
+    chosen: as-the-equation
+    because: >
+      Eq. 193 is the more precise. Eq. 191 repeats the condition for an automatic control in an empty zone, and Eq. 197 for manual venetian blinds omits it as well,
+      so the omission looks deliberate: nobody is there to raise the blind. Against it, Eq. 192 also raises the blinds of the empty rooms of an occupied zone, and no page gives this reason.
+    in_2012: Page 282 prints Eqs. 370 and 371 with the same difference, and pp. 279 and 281 the same sentences.
+    status: No official answer known. The previous official text has the same contradiction.
+  the-wind-and-in-all-cases:
+    kind: wording
+    question: In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
+    where: Eq. 192, pp. 211 and 212
+    options:
+      raised:
+        says: Yes. The equation gives 0 for both shares above the limit.
+      overwritten:
+        says: No. The value from the table follows "dans tous les cas", which taken literally replaces that 0.
+        sets:
+          wind_empty: '0'
+    chosen: raised
+    because: >
+      The words "dans tous les cas" are set further in than the condition on the wind, so they stand under its "sinon" and close the cases within it.
+      Otherwise the printed 0 would never have an effect.
+    in_2012: Page 282 prints Eq. 370 with the same words.
+    status: The text itself. The only reading in which every line has an effect.
+  one-wind-limit-or-two:
+    kind: contradiction
+    question: With automatic control, does one wind limit raise all blinds?
+    where: The paragraph below Figure 51, p. 209, against Eqs. 190 and 191, and Table 33, p. 181
+    options:
+      two:
+        says: No. People raise theirs from Vventlim_manu_se and the control raises the others from Vventlim_auto.
+      one:
+        says: Yes. The paragraph has one conventional limit and sets both ratios to 0. The caller then gives 10 m/s as Vventlim_auto. The formulas stay the same.
+    chosen: two
+    because: The equations name two limits, and Table 33 lists both. It gives a conventional value for the manual one only.
+    in_2012: Page 279 has the same paragraph, and Table 39, p. 251, the same two limits.
+    status: No official answer known.
+  shutters-in-the-wind:
+    kind: contradiction
+    question: Does strong wind also open shutters?
+    where: The paragraph below Figure 51, p. 209, and Table 33, p. 181, against Eqs. 186 to 189, pp. 206 to 208
+    options:
+      never:
+        says: No. The equations for shutters have no condition on the wind.
+      like-blinds:
+        says: Yes. The paragraph says movable protections, and Table 33 lists Vventlim_auto for shutters and blinds together.
+        sets:
+          blind_outside: "1 if side == 'outside' else 0"
+    chosen: never
+    because: >
+      The paragraph stands in the section on roller blinds and names them. The limit for operation by people is for roller blinds only (Table 33). A closed
+      shutter withstands wind, which may be the reason, but no page says so.
+    in_2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
+    status: No official answer known.
+  which-wind-speed:
+    kind: contradiction
+    question: Is the limit compared with the corrected wind speed?
+    where: The paragraph below Figure 51, p. 209, against Eqs. 190 to 192, Table 33, p. 180, and p. 206
+    options:
+      corrected:
+        says: Yes, V_ventc.
+      not-corrected:
+        says: No, with the real speed. The caller then gives the speed before the correction. The formulas stay the same.
+    chosen: corrected
+    because: The equations, the list of inputs and the list on p. 206 all name the corrected speed. The word real may only set the speed against the limit.
+    in_2012: Page 279 has the same word, and Table 39, p. 250, and p. 275 the corrected speed.
+    status: No official answer known.
+  exactly-at-the-wind-limit:
+    kind: contradiction
+    question: Is the blind raised when the wind is exactly at the limit?
+    where: Eqs. 190 to 192, pp. 209 and 211, against the sentences on the same pages
+    options:
+      raised:
+        says: Yes. The equations print ≥.
+      not-raised:
+        says: No. The sentences say above the limit.
+        sets:
+          wind_manu: 1 if blind_outside == 1 and V_ventc > Vventlim_manu_se else 0
+          wind_auto: 1 if blind_outside == 1 and V_ventc > Vventlim_auto else 0
+    chosen: raised
+    because: The equations are the more precise, and all print the same sign.
+    in_2012: Pages 279 to 282 have the same sentences and the same sign.
+    status: No official answer known.
+  exactly-at-the-temperature-limit:
+    kind: contradiction
+    question: Was a day hot if its highest temperature was exactly 26.5 °C?
+    where: Figure 32, p. 194, and the first paragraph of p. 216, against Figures 35 to 40-3, pp. 197 to 202, and Eqs. 201, 203 and 204
+    options:
+      hot:
+        says: Yes. The tables with the values print <= and the equations ≥.
+      not-hot:
+        says: No. The text on p. 216 says above the limit.
+        sets:
+          hot_yesterday: 1 if Topj_1_max > Topj_1lim_manu else 0
+    chosen: hot
+    because: Figure 32, a general view without values, has a strict sign on both sides and leaves the case open. Everything that is calculated includes it.
+    in_2012: Figure 27, p. 265, is the same general view, and Figures 30 to 41 include the limit. The paragraph on summer comfort is new.
+    status: No official answer known.
+  highest-or-mean:
+    kind: contradiction
+    question: Is 26.5 °C compared with the highest or with the mean temperature of the day before?
+    where: Table 33, p. 181, against §5.9.3.2.1 and Eq. 175, p. 187, and Table 33, p. 183
+    options:
+      highest:
+        says: The highest.
+      mean:
+        says: The mean, as the table describes the limit. The caller then gives the mean as Topj_1_max. The formulas stay the same.
+    chosen: highest
+    because: Eq. 175 calculates a maximum, all conditions print the index max, and p. 183 calls it the maximum. Only the description of the limit speaks of a mean.
+    in_2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353, p. 257, calculates the maximum.
+    status: No official answer known.
+  season-two-and-four:
+    kind: wording
+    question: Can the season be 2 and 4 at the same time?
+    where: Eq. 181, p. 191
+    options:
+      either:
+        says: No. Seasons 2 and 4 both count as between seasons.
+    chosen: either
+    because: The page prints "et" between two values of one quantity. Read literally, no season would give 2.
+    in_2012: Eq. 359, p. 261, prints the same.
+    status: The text itself. The only reading with a meaning.
+  two-indicators-of-occupancy:
+    kind: gap
+    question: What if the two indicators of occupancy disagree?
+    where: Eqs. 183 and 188 to 193, pp. 192 and 208 to 212, with Table 33, p. 180
+    options:
+      each-as-printed:
+        says: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
+      only-gpm:
+        says: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+    chosen: each-as-printed
+    because: >
+      Each equation names its indicator. Table 33 describes both as following the conventional scenarios, so they should agree. If the zone were
+      occupied while i_occ_gpm is −1, the night values would hold in daylight.
+    in_2012: Pages 262, 278 and 282 use the two in the same places.
+    status: No official answer known. No effect if the scenarios agree.
+  day-of-an-overruled-window:
+    kind: gap
+    question: Who decides between day and night where someone overrules the automatic control?
+    where: Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
+    options:
+      the-clock:
+        says: The clock of the automatic control (Eq. 182), as for the other windows.
+      the-light:
+        says: The light on the window and the occupancy (Eq. 183), as for manual management.
+        sets:
+          Jour: "Jour_auto if management == 'automatic' and i_occ_zone == 0 else Jour_manu"
+    chosen: the-clock
+    because: >
+      Pages 191 and 192 choose the rule by type-GPM, and an overruled window has type-GPM 1. But p. 206 says that it is operated by hand, for which Eq. 183 is made. Without a clock
+      (type_horl 0), Jour is always 1, and the night values of the tables for these windows would never serve.
+      Jour has no other effect here in automatic hours, because Rprot1_auto already contains the day or night of the clock.
+    in_2012: Pages 262 and 276 are the same.
+    status: No official answer known.
+  second-protection-switched-off:
+    kind: gap
+    question: After a hot day in the summer comfort calculation, which column holds for a window with a second protection?
+    where: Eq. 201 and the paragraph above it, p. 216, against Eqs. 186 to 192, pp. 206 to 212
+    options:
+      as-without:
+        says: The column for a window without one, with the light. Is_PM2_active takes the place of PM2.
+      as-present:
+        says: The column for a window with one, as the equations test PM2 itself. Table 34 then changes nothing for occupied rooms by day.
+        sets:
+          second_counts: 0 if second_protection == 'absent' else 1
+    chosen: as-without
+    because: >
+      The text calls the second protection switched off, and Table 34 changes only the ratio Rprot0 of the column without one. No equation prints Is_PM2_active again.
+    in_2012: 'Page 287 has a simpler rule for summer comfort (Th-E): the first protection is closed for 90 or 100 %, and the second counts for nothing.'
+    status: No official answer known.
+  hot-days-outside-the-cooling-season:
+    kind: gap
+    question: Does Table 34 also apply when the group is not in its cooling season?
+    where: §5.9.3.6, pp. 216 and 217
+    options:
+      whenever-hot:
+        says: Yes. Only the adaptive comfort period and the day before count. The ordinary value inside max and min (valeur Th-BC) and the light limit Eclman are those of the season.
+      with-the-hot-summer-row:
+        says: Yes, and the ordinary values and the light limit are then those of a hot day in summer, whatever the season.
+        sets:
+          row: "4 if hot_yesterday == 1 and (saison_GPM == 3 or (calculation == 'Th-D' and is_confort_adaptatif == 1)) else saison_GPM"
+      cooling-season:
+        says: No. Only the summer rows of the tables distinguish hot days.
+        sets:
+          hot_D: "1 if calculation == 'Th-D' and is_confort_adaptatif == 1 and hot_yesterday == 1 and saison_GPM == 3 else 0"
+    chosen: whenever-hot
+    because: >
+      Eqs. 203 and 204 print two conditions and no season. The paragraph speaks of a new row in the tables after a hot day, and there such rows stand under summer only.
+      But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM.
+    in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
+    status: No official answer known.
+  motor-in-table-34:
+    kind: wording
+    question: Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?
+    where: Table 34, p. 218, with Table 33, p. 182, and Eq. 180, p. 190
+    options:
+      with-a-motor:
+        says: With a motor. That is type-GPM 3.
+      by-hand:
+        says: Moved by hand. That is type-GPM-manu 3, the number by which the other tables are read.
+        sets:
+          motor: 1 if type_GPM_manu == 3 else 0
+    chosen: with-a-motor
+    because: >
+      The name is that of type-GPM, apart from the line in it. The stated aim is to keep the differences between kinds of management (p. 216), and on a hot summer
+      day the ordinary tables close a protection with a motor further than one moved by hand, or as far.
+    in_2012: The method has no such table.
+    status: The text itself, by the name.
+  detector-after-a-hot-day:
+    kind: contradiction
+    question: Does a presence detector still matter after a hot day in the summer comfort calculation?
+    where: The last aim listed on p. 216, against Table 34, p. 218, and the first paragraph of p. 216
+    options:
+      through-the-ordinary-values:
+        says: >
+          Yes, where an ordinary value is still used: in the light limits, and at night where that value lies below the maximum. For the blinds of a restaurant on a summer
+          night that is 20 % without a detector and 15 % with it.
+      not-at-all:
+        says: No, as the list says. Both cases would then need one row, and no page says which. Not calculated here.
+    chosen: through-the-ordinary-values
+    because: Table 34 itself makes no difference for the detector, but it refers to the ordinary values, and the light limits are kept. Both depend on it.
+    in_2012: The method has no such table.
+    status: No official answer known.
+  wind-after-a-hot-day:
+    kind: gap
+    question: Does strong wind still raise the blinds when Table 34 applies?
+    where: §5.9.3.6, pp. 216 to 218
+    options:
+      raised:
+        says: Yes, as in the other calculations.
+      not-raised:
+        says: No. Table 34 gives the ratio. An automatic control still raises its own blinds.
+        sets:
+          wind_manu: 1 if blind_outside == 1 and V_ventc >= Vventlim_manu_se and hot_D == 0 else 0
+    chosen: raised
+    because: The section says that much the same principle holds as in the other calculations, and names what differs. The wind is not among it. Neither Eq. 204 nor Table 34 mentions it.
+    in_2012: Page 287 does not mention the wind for summer comfort either.
+    status: No official answer known.
+  only-the-ratio-in-the-dark:
+    kind: contradiction
+    question: After a hot day in the summer comfort calculation, do the ratios at night and in empty rooms change too?
+    where: The first paragraph of p. 216, against Table 34, p. 218
+    options:
+      all-of-the-table:
+        says: Yes. Table 34 prints values for empty rooms and for the night.
+      occupied-by-day-only:
+        says: No. The paragraph says that only the values Rprot0 change.
+        sets:
+          occ_night: Rprot1_manu_occ_night[protection, family, type_GPM_manu, row]
+          inocc_day: Rprot1_manu_inocc_day[protection, family, row_inocc, row]
+          inocc_night: Rprot1_manu_inocc_night[protection, family, row_inocc, row]
+    chosen: all-of-the-table
+    because: >
+      Table 34 is the more precise, and the stated aims include empty rooms and the night. The sentence sets the ratios against the light limits, which stay.
+    in_2012: The method has no such table.
+    status: No official answer known.
+  a-ratio-or-a-maximum:
+    kind: gap
+    question: Is the 50 % for roller blinds at night a value or a maximum?
+    where: Table 34, p. 218
+    options:
+      value:
+        says: A value. Homes, offices and teaching print 50 % alone. The blinds are then closed further than the 10 to 20 % of an ordinary night.
+      maximum:
+        says: A maximum, as for the shutters of the same families. The blinds then stay as on an ordinary night.
+        sets:
+          occ_night: >
+            min(D_night, Rprot1_manu_occ_night[protection, family, type_GPM_manu, row]) if hot_D == 1
+            else Rprot1_manu_occ_night[protection, family, type_GPM_manu, row]
+          inocc_night: >
+            min(D_night, Rprot1_manu_inocc_night[protection, family, row_inocc, row]) if hot_D == 1
+            else Rprot1_manu_inocc_night[protection, family, row_inocc, row]
+    chosen: value
+    because: >
+      The table writes =min where it means a maximum, also for the blinds of restaurants and hospitals. Against it, one stated aim is more night ventilation (p. 216), and
+      a value of 50 % closes these blinds further. With the option maximum, the 70 % for the family other counts as a maximum too.
+    in_2012: The method has no such table.
+    status: No official answer known.
+  same-values-as-which-section:
+    kind: wording
+    question: Which values hold in the summer comfort calculation when Table 34 does not apply?
+    where: Eqs. 202 to 204, pp. 216 and 217
+    options:
+      ordinary:
+        says: Those of the other calculations, §5.9.3.4. Table 34 has rows for operation by hand only, so an automatic control keeps its own values.
+    chosen: ordinary
+    because: >
+      The page refers to §5.9.3.3.2, which holds the tables for automatic control only. The opening sentence says that the calculation is much the same as in
+      the other calculations.
+    in_2012: The method has no such rule.
+    status: The text itself, read as a whole.
+  uses-without-a-row:
+    kind: gap
+    question: What holds for the uses that Figure 34 does not list?
+    where: Table 33, p. 182, against §5.9.3.3.1 and Figure 34, pp. 195 and 196
+    options:
+      refuse:
+        says: Table 33 admits the numbers 1 to 31. Figure 34 has 28 rows. The other numbers have no values and are refused here.
+    chosen: refuse
+    because: 'No page of this sheet gives them a family or a share. The sentence above Figure 34 speaks of 4 uses, which fits neither number.'
+    in_2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and speaks of 34 uses.
+    status: No official answer known.
+
+domain:
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is a yes or no }
+  - { require: Saison_gr == 1 or Saison_gr == 2 or Saison_gr == 3 or Saison_gr == 4, because: 'Table 33 (p. 180) has four seasons' }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is a yes or no }
+  - { require: i_occ_gpm == -1 or i_occ_gpm == 0 or i_occ_gpm == 1, because: 'Table 33 (p. 180) has three values' }
+  - { require: Jour_auto == 0 or Jour_auto == 1, because: it is a yes or no }
+  - { require: Etp_ev >= 0, because: light cannot be negative }
+  - { require: b_ecl_b >= 0, because: 'it multiplies light. Eq. 113 (p. 124) gives 0 behind a buffer space that is not a sunspace, and the window is then always in the dark' }
+  - { require: V_ventc >= 0, because: a speed cannot be negative }
+  - { require: Vventlim_auto >= 0, because: 'Table 33 (p. 181) gives this limit' }
+  - { require: 0 <= Rprot1_auto and Rprot1_auto <= 1, because: '0 is open and 1 is closed. Table 33 (p. 181) gives the same limits for the table it comes from' }
+
+properties:
+  - name: every result is a share between 0 and 1
+    true: 0 <= partGPM and partGPM <= 1 and 0 <= Rprot1_partGPM and Rprot1_partGPM <= 1 and 0 <= Rprot1_1_partGPM and Rprot1_1_partGPM <= 1
+  - name: in an empty zone nobody operates a window
+    when: i_occ_zone == 0
+    true: partGPM == 0 and Rprot1_partGPM == 0
+  - name: people operate at most 28 % of the windows when an automatic control does the rest, and at least half without it
+    when: i_occ_zone == 1
+    true: "partGPM <= 0.28 if management == 'automatic' else partGPM >= 0.5"
+  - name: an automatic control moves the other windows as it asks, unless the wind is above its limit
+    when: management == 'automatic'
+    zero: "Rprot1_1_partGPM - (0 if protection == 'roller-blind' and side == 'outside' and V_ventc >= Vventlim_auto else Rprot1_auto)"
+  - name: a roller blind outside is raised in strong wind while people are there
+    when: "protection == 'roller-blind' and side == 'outside' and V_ventc >= Vventlim_manu_se and i_occ_zone == 1"
+    true: "Rprot1_partGPM == 0 and (Rprot1_1_partGPM == 0 or management == 'automatic')"
+  - name: the wind does not move a shutter, nor a blind on the inside
+    when: "protection == 'shutter' or side == 'inside'"
+    shift: { by: '15', of: [V_ventc], outputs: [] }
+  - name: without strong wind, and for shutters and inside blinds always, no protection is fully open in an occupied zone
+    when: "i_occ_zone == 1 and (protection == 'shutter' or side == 'inside' or V_ventc < Vventlim_manu_se)"
+    true: "Rprot1_partGPM > 0 and (Rprot1_1_partGPM > 0 or management == 'automatic')"
+  - name: light at the limit closes the protection completely by day
+    when: "i_occ_zone == 1 and Jour == 1 and second_protection == 'absent' and b_ecl_b * Etp_ev >= Eclman and (protection == 'shutter' or side == 'inside')"
+    true: Rprot1_partGPM == 1
+  - name: more light never opens it again by day
+    when: Etp_ev > 0
+    rises: { by: '2500', of: [Etp_ev] }
+  - name: with a second protection, or with nobody there, the amount of light does not matter as long as there is some
+    when: "Etp_ev > 0 and (i_occ_zone == 0 or second_protection == 'present' and calculation != 'Th-D')"
+    shift: { by: '2500', of: [Etp_ev], outputs: [] }
+  - name: without automatic control the light does not matter in a night or holiday of the scenario
+    when: "management == 'manual' and i_occ_gpm == -1"
+    shift: { by: '2500', of: [Etp_ev], outputs: [] }
+  - name: without automatic control its clock does not matter
+    when: "management == 'manual' and Jour_auto == 0"
+    shift: { by: '1', of: [Jour_auto], outputs: [] }
+  - name: without automatic control its ratio does not matter
+    when: "management == 'manual' and Rprot1_auto == 0"
+    shift: { by: '1', of: [Rprot1_auto], outputs: [] }
+  - name: without automatic control its wind limit does not matter
+    when: "management == 'manual'"
+    shift: { by: '9', of: [Vventlim_auto], outputs: [] }
+  - name: seasons 2 and 4 count the same
+    when: Saison_gr == 2
+    shift: { by: '2', of: [Saison_gr], outputs: [] }
+  - name: after a cooler day the adaptive comfort period changes nothing
+    when: is_confort_adaptatif == 0 and Topj_1_max < Topj_1lim_manu
+    shift: { by: '1', of: [is_confort_adaptatif], outputs: [] }
+  - name: nor does it in the other calculations
+    when: "calculation != 'Th-D' and is_confort_adaptatif == 0"
+    shift: { by: '1', of: [is_confort_adaptatif], outputs: [] }
+  - name: the day before matters in the cooling season and in the adaptive comfort period only
+    when: "Saison_gr != 1 and (calculation != 'Th-D' or is_confort_adaptatif == 0)"
+    shift: { by: '9', of: [Topj_1_max], outputs: [] }
+  - name: after a hot day the summer comfort calculation keeps shutters at least 60 % closed by day
+    when: "calculation == 'Th-D' and is_confort_adaptatif == 1 and Topj_1_max >= Topj_1lim_manu and protection == 'shutter' and i_occ_zone == 1 and Jour == 1"
+    true: "Rprot1_partGPM >= 0.6 and (Rprot1_1_partGPM >= 0.6 or management == 'automatic')"
+  - name: and leaves them at least 30 % open at night
+    when: "calculation == 'Th-D' and is_confort_adaptatif == 1 and Topj_1_max >= Topj_1lim_manu and protection == 'shutter' and Jour == 0"
+    true: "Rprot1_partGPM <= 0.7 and (Rprot1_1_partGPM <= 0.7 or management == 'automatic')"
+  - name: the same holds for shutters and blinds of an empty zone without automatic control
+    when: "calculation == 'Th-D' and is_confort_adaptatif == 1 and Topj_1_max >= Topj_1lim_manu and management == 'manual' and i_occ_zone == 0 and Jour == 1"
+    true: Rprot1_1_partGPM >= 0.6
+
+accuracy:
+  absolute: '1e-9'
+  basis: >
+    Most results are values of a table or products of two of them. One formula divides by a limit of at least 20000 lx. Rounding decides only when a
+    temperature, a wind speed or the light is exactly at its limit.

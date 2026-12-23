@@ -7,6 +7,8 @@ import yaml
 
 import vectors
 from check import broken_properties, cut_texts
+from compare import at_a_limit
+from mutate import comparisons, notices
 from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
 
 TEXT = """
@@ -78,6 +80,11 @@ class Tool(unittest.TestCase):
 
 
 class Functions(unittest.TestCase):
+    def test_a_negative_number_has_no_fractional_power(self):
+        with self.assertRaises(SpecError):
+            evaluate('x ** (2/3)', {'x': Fraction(-8)})
+        self.assertEqual(evaluate('x ** 3', {'x': Fraction(-2)}), -8)
+
     def test_angles_are_in_radians(self):
         self.assertAlmostEqual(float(evaluate('sin(30 * pi() / 180)', {})), 0.5, places=15)
         self.assertAlmostEqual(float(evaluate('acos(0) * 2 - pi()', {})), 0, places=15)
@@ -122,6 +129,56 @@ class Roots(unittest.TestCase):
         self.assertLess(abs(steep * 3 - 1), 1e-44)
         with self.assertRaises(SpecError):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
+
+
+class AtALimit(unittest.TestCase):
+    LIMIT = Component(yaml.safe_load("""
+id: limit
+constants: { step: { unit: K, value: '4', eq: '1', page: 1, meaning: x } }
+inputs: { set: { unit: K, meaning: x }, room: { unit: K, meaning: x } }
+equations: { open: { unit: '1', eq: '1', page: 1, is: 1 if room >= set - step else 0 } }
+outputs: [open]
+"""))
+
+    def excused(self, given, found):
+        return at_a_limit(self.LIMIT, given, lambda near: near['open'] == found)
+
+    def test_a_case_that_rounding_can_decide_is_excused(self):
+        self.assertTrue(self.excused({'set': '19.9', 'room': '15.9'}, 0))
+
+    def test_a_case_with_exact_numbers_is_not(self):
+        self.assertFalse(self.excused({'set': '19.5', 'room': '15.5'}, 0))
+
+    def test_nor_one_away_from_the_limit(self):
+        self.assertFalse(self.excused({'set': '19.9', 'room': '17.3'}, 0))
+
+
+class Comparisons(unittest.TestCase):
+    TOY = Component(yaml.safe_load("""
+id: toy
+inputs: { x: { unit: '1', meaning: x } }
+functions:
+  inner: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 1 if v < 5 else 0 }
+  outer: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 2 * inner(v) }
+  unused: { of: { v: '1' }, unit: '1', eq: '1', page: 1, is: 1 if v < 7 else 0 }
+equations: { y: { unit: '1', eq: '1', page: 1, is: 1 if x > 9 else 0 } }
+outputs: [y]
+readings:
+  one: { kind: gap, question: x, chosen: ours, because: x, options: { ours: { says: x, sets: { y: 1 if 1 <= x < 3 else outer(x) } } } }
+domain: [{ require: x >= 0, because: x }]
+"""))
+
+    def test_every_swap_in_what_the_chosen_formulas_use(self):
+        self.assertEqual([label for label, _ in comparisons(self.TOY)], [
+            'y: 1 <= x < 3 -> 1 < x < 3', 'y: 1 <= x < 3 -> 1 <= x <= 3', 'inner(): v < 5 -> v <= 5', 'domain: x >= 0 -> x > 0'])
+
+    def test_only_a_case_at_the_limit_notices_a_swap(self):
+        swaps = dict(comparisons(self.TOY))
+        function, domain = swaps['inner(): v < 5 -> v <= 5'], swaps['domain: x >= 0 -> x > 0']
+        self.assertTrue(notices({'given': {'x': '5'}, 'expect': {'y': 0}}, function))
+        self.assertFalse(notices({'given': {'x': '5.5'}, 'expect': {'y': 0}}, function))
+        self.assertTrue(notices({'given': {'x': '0'}, 'expect': {'y': 2}}, domain))
+        self.assertFalse(notices({'given': {'x': '-1'}, 'expect': 'refused'}, domain))
 
 
 if __name__ == '__main__':

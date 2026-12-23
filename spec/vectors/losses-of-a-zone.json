@@ -1,0 +1,1579 @@
+{
+ "component": "losses-of-a-zone",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-base-zn1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     6.5
+    ],
+    "H_gr_Th_opv": [
+     17
+    ],
+    "H_gr_Th_ophb": [
+     8.75
+    ],
+    "H_Th_pt": [
+     14.3105
+    ],
+    "H_ges_hiver_gr": [
+     24.3
+    ],
+    "H_vent_hiver_gr": [
+     14.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 6.5,
+    "H_th_opv_zn": 17,
+    "H_th_ophb_zn": 8.75,
+    "H_th_PT_zn": 14.3105,
+    "H_ges_hiver_zn": 24.3,
+    "H_vent_hiver_zn": 14.5
+   }
+  },
+  {
+   "id": "reader-zone-3-groups-base-zn1",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     6,
+     8.5,
+     10.5
+    ],
+    "H_gr_Th_opv": [
+     16,
+     21,
+     25
+    ],
+    "H_gr_Th_ophb": [
+     8.5,
+     9.75,
+     10.75
+    ],
+    "H_Th_pt": [
+     13.25,
+     18.9225,
+     24.1265
+    ],
+    "H_ges_hiver_gr": [
+     23.5,
+     28.9,
+     32.1
+    ],
+    "H_vent_hiver_gr": [
+     13.5,
+     18.5,
+     22.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 25,
+    "H_th_opv_zn": 62,
+    "H_th_ophb_zn": 29,
+    "H_th_PT_zn": 56.299,
+    "H_ges_hiver_zn": 84.5,
+    "H_vent_hiver_zn": 54.5
+   }
+  },
+  {
+   "id": "reader-building-2-uses-base-zn1",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     7,
+     9.5
+    ],
+    "H_gr_Th_opv": [
+     18,
+     23
+    ],
+    "H_gr_Th_ophb": [
+     9,
+     10.25
+    ],
+    "H_Th_pt": [
+     15.408,
+     21.4505
+    ],
+    "H_ges_hiver_gr": [
+     25.1,
+     30.5
+    ],
+    "H_vent_hiver_gr": [
+     15.5,
+     20.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 16.5,
+    "H_th_opv_zn": 41,
+    "H_th_ophb_zn": 19.25,
+    "H_th_PT_zn": 36.8585,
+    "H_ges_hiver_zn": 55.6,
+    "H_vent_hiver_zn": 36
+   }
+  },
+  {
+   "id": "reader-building-2-uses-base-zn2",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.5,
+     11.5
+    ],
+    "H_gr_Th_opv": [
+     19,
+     27
+    ],
+    "H_gr_Th_ophb": [
+     9.25,
+     11.25
+    ],
+    "H_Th_pt": [
+     16.5425,
+     26.9505
+    ],
+    "H_ges_hiver_gr": [
+     26.6,
+     34.4
+    ],
+    "H_vent_hiver_gr": [
+     16.5,
+     24.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 19,
+    "H_th_opv_zn": 46,
+    "H_th_ophb_zn": 20.5,
+    "H_th_PT_zn": 43.493,
+    "H_ges_hiver_zn": 61,
+    "H_vent_hiver_zn": 41
+   }
+  },
+  {
+   "id": "reader-month-change-base-zn1",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     8
+    ],
+    "H_gr_Th_opv": [
+     20
+    ],
+    "H_gr_Th_ophb": [
+     9.5
+    ],
+    "H_Th_pt": [
+     17.714
+    ],
+    "H_ges_hiver_gr": [
+     27.25
+    ],
+    "H_vent_hiver_gr": [
+     17.583333333333332
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 8,
+    "H_th_opv_zn": 20,
+    "H_th_ophb_zn": 9.5,
+    "H_th_PT_zn": 17.714,
+    "H_ges_hiver_zn": 27.25,
+    "H_vent_hiver_zn": 17.5833333333333
+   }
+  },
+  {
+   "id": "reader-zero-needs-base-zn1",
+   "why": "All needs zero; also no windows (shares are 0/0) and never occupied (mean of nothing): null = undefined. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     6.5
+    ],
+    "H_gr_Th_opv": [
+     17
+    ],
+    "H_gr_Th_ophb": [
+     8.75
+    ],
+    "H_Th_pt": [
+     14.3105
+    ],
+    "H_ges_hiver_gr": [
+     24.3
+    ],
+    "H_vent_hiver_gr": [
+     14.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 6.5,
+    "H_th_opv_zn": 17,
+    "H_th_ophb_zn": 8.75,
+    "H_th_PT_zn": 14.3105,
+    "H_ges_hiver_zn": 24.3,
+    "H_vent_hiver_zn": 14.5
+   }
+  },
+  {
+   "id": "reader-zero-one-group-base-zn1",
+   "why": "A zone in which one group has no needs at all: its area still counts in the weighted reading and does not count in the plain sum. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     6.5,
+     9
+    ],
+    "H_gr_Th_opv": [
+     17,
+     22
+    ],
+    "H_gr_Th_ophb": [
+     8.75,
+     10
+    ],
+    "H_Th_pt": [
+     14.3105,
+     20.168
+    ],
+    "H_ges_hiver_gr": [
+     24.3,
+     29.7
+    ],
+    "H_vent_hiver_gr": [
+     14.5,
+     19.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 15.5,
+    "H_th_opv_zn": 39,
+    "H_th_ophb_zn": 18.75,
+    "H_th_PT_zn": 34.4785,
+    "H_ges_hiver_zn": 54,
+    "H_vent_hiver_zn": 34
+   }
+  },
+  {
+   "id": "reader-use-codes-base-zn1",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     5.5,
+     6,
+     6.5
+    ],
+    "H_gr_Th_opv": [
+     15,
+     16,
+     17
+    ],
+    "H_gr_Th_ophb": [
+     8.25,
+     8.5,
+     8.75
+    ],
+    "H_Th_pt": [
+     12.2265,
+     13.25,
+     14.3105
+    ],
+    "H_ges_hiver_gr": [
+     22.7,
+     23.5,
+     24.3
+    ],
+    "H_vent_hiver_gr": [
+     12.5,
+     13.5,
+     14.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 18,
+    "H_th_opv_zn": 48,
+    "H_th_ophb_zn": 25.5,
+    "H_th_PT_zn": 39.787,
+    "H_ges_hiver_zn": 70.5,
+    "H_vent_hiver_zn": 40.5
+   }
+  },
+  {
+   "id": "reader-split-in-two-base-zn1",
+   "why": "Two identical groups: a house cut in two halves should keep its Bbio; the plain sum doubles it. The drafter had seen this case before drafting. The means of the groups are taken by the script that copies the case, from its hourly values",
+   "origin": "independent-reading",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.5,
+     7.5
+    ],
+    "H_gr_Th_opv": [
+     19,
+     19
+    ],
+    "H_gr_Th_ophb": [
+     9.25,
+     9.25
+    ],
+    "H_Th_pt": [
+     16.5425,
+     16.5425
+    ],
+    "H_ges_hiver_gr": [
+     26.6,
+     26.6
+    ],
+    "H_vent_hiver_gr": [
+     16.5,
+     16.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 15,
+    "H_th_opv_zn": 38,
+    "H_th_ophb_zn": 18.5,
+    "H_th_PT_zn": 33.085,
+    "H_ges_hiver_zn": 53.2,
+    "H_vent_hiver_zn": 33
+   }
+  },
+  {
+   "id": "a-house-of-one-group",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.2
+    ],
+    "H_gr_Th_opv": [
+     21
+    ],
+    "H_ges_hiver_gr": [
+     24
+    ],
+    "H_gr_Th_ophb": [
+     12
+    ],
+    "H_Th_pt": [
+     15
+    ],
+    "H_vent_hiver_gr": [
+     17
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 7.2,
+    "H_th_opv_zn": 21,
+    "H_ges_hiver_zn": 24,
+    "H_th_ophb_zn": 12,
+    "H_th_PT_zn": 15,
+    "H_vent_hiver_zn": 17
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-groups",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.2,
+     0,
+     4
+    ],
+    "H_gr_Th_opv": [
+     21,
+     8,
+     0
+    ],
+    "H_ges_hiver_gr": [
+     24,
+     10,
+     2
+    ],
+    "H_gr_Th_ophb": [
+     12,
+     0,
+     0
+    ],
+    "H_Th_pt": [
+     15,
+     3,
+     1
+    ],
+    "H_vent_hiver_gr": [
+     17,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 11.2,
+    "H_th_opv_zn": 29,
+    "H_ges_hiver_zn": 36,
+    "H_th_ophb_zn": 12,
+    "H_th_PT_zn": 19,
+    "H_vent_hiver_zn": 25
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "a-wall-that-gains-heat-from-a-buffer-space",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.2,
+     0
+    ],
+    "H_gr_Th_opv": [
+     -3,
+     8
+    ],
+    "H_ges_hiver_gr": [
+     24,
+     -1
+    ],
+    "H_gr_Th_ophb": [
+     12,
+     0
+    ],
+    "H_Th_pt": [
+     15,
+     3
+    ],
+    "H_vent_hiver_gr": [
+     17,
+     6
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 7.2,
+    "H_th_opv_zn": 5,
+    "H_ges_hiver_zn": 23,
+    "H_th_ophb_zn": 12,
+    "H_th_PT_zn": 18,
+    "H_vent_hiver_zn": 23
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-lost",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     0
+    ],
+    "H_gr_Th_opv": [
+     0
+    ],
+    "H_ges_hiver_gr": [
+     0
+    ],
+    "H_gr_Th_ophb": [
+     0
+    ],
+    "H_Th_pt": [
+     0
+    ],
+    "H_vent_hiver_gr": [
+     0
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 0,
+    "H_th_opv_zn": 0,
+    "H_ges_hiver_zn": 0,
+    "H_th_ophb_zn": 0,
+    "H_th_PT_zn": 0,
+    "H_vent_hiver_zn": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [],
+    "H_gr_Th_opv": [],
+    "H_ges_hiver_gr": [],
+    "H_gr_Th_ophb": [],
+    "H_Th_pt": [],
+    "H_vent_hiver_gr": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ventilation-that-brings-heat",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     7.2
+    ],
+    "H_gr_Th_opv": [
+     21
+    ],
+    "H_ges_hiver_gr": [
+     24
+    ],
+    "H_gr_Th_ophb": [
+     12
+    ],
+    "H_Th_pt": [
+     15
+    ],
+    "H_vent_hiver_gr": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-7",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     6.6,
+     1.3,
+     6,
+     17.2
+    ],
+    "H_gr_Th_opv": [
+     59.3,
+     6.6,
+     7.6,
+     30.3
+    ],
+    "H_ges_hiver_gr": [
+     44.5,
+     15.2,
+     38.3,
+     44.4
+    ],
+    "H_gr_Th_ophb": [
+     7.1,
+     30,
+     26.6,
+     15.3
+    ],
+    "H_Th_pt": [
+     37.1,
+     4.1,
+     10.3,
+     37.9
+    ],
+    "H_vent_hiver_gr": [
+     13.7,
+     18.3,
+     26.1,
+     17.6
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 31.1,
+    "H_th_opv_zn": 103.8,
+    "H_ges_hiver_zn": 142.4,
+    "H_th_ophb_zn": 79,
+    "H_th_PT_zn": 89.4,
+    "H_vent_hiver_zn": 75.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     3.2
+    ],
+    "H_gr_Th_opv": [
+     43.3
+    ],
+    "H_ges_hiver_gr": [
+     5
+    ],
+    "H_gr_Th_ophb": [
+     17.2
+    ],
+    "H_Th_pt": [
+     27.4
+    ],
+    "H_vent_hiver_gr": [
+     8.2
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 3.2,
+    "H_th_opv_zn": 43.3,
+    "H_ges_hiver_zn": 5,
+    "H_th_ophb_zn": 17.2,
+    "H_th_PT_zn": 27.4,
+    "H_vent_hiver_zn": 8.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     19,
+     16.9,
+     23.7,
+     16,
+     28.5
+    ],
+    "H_gr_Th_opv": [
+     43,
+     38.7,
+     55.1,
+     23.9,
+     12.1
+    ],
+    "H_ges_hiver_gr": [
+     26.6,
+     12.6,
+     21.2,
+     13.4,
+     26.7
+    ],
+    "H_gr_Th_ophb": [
+     26.6,
+     23.3,
+     18.5,
+     26.1,
+     20.3
+    ],
+    "H_Th_pt": [
+     11.8,
+     39.2,
+     36.3,
+     7.9,
+     21.6
+    ],
+    "H_vent_hiver_gr": [
+     2.2,
+     17.8,
+     21.3,
+     20.8,
+     14.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 104.1,
+    "H_th_opv_zn": 172.8,
+    "H_ges_hiver_zn": 100.5,
+    "H_th_ophb_zn": 114.8,
+    "H_th_PT_zn": 116.8,
+    "H_vent_hiver_zn": 76.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     4.9,
+     6.9,
+     8,
+     9.5,
+     27.9
+    ],
+    "H_gr_Th_opv": [
+     52.6,
+     43.7,
+     15.4,
+     3.7,
+     44.3
+    ],
+    "H_ges_hiver_gr": [
+     30.1,
+     16.1,
+     37.6,
+     16.1,
+     38.4
+    ],
+    "H_gr_Th_ophb": [
+     3.1,
+     19.6,
+     23.6,
+     15.1,
+     24.2
+    ],
+    "H_Th_pt": [
+     23,
+     1.9,
+     24.2,
+     19.1,
+     5
+    ],
+    "H_vent_hiver_gr": [
+     25.3,
+     9,
+     5.5,
+     25.5,
+     6.9
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 57.2,
+    "H_th_opv_zn": 159.7,
+    "H_ges_hiver_zn": 138.3,
+    "H_th_ophb_zn": 85.6,
+    "H_th_PT_zn": 73.2,
+    "H_vent_hiver_zn": 72.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     29.1,
+     7.3,
+     29.9
+    ],
+    "H_gr_Th_opv": [
+     3.4,
+     4.6,
+     30.6
+    ],
+    "H_ges_hiver_gr": [
+     45.3,
+     31.2,
+     22.5
+    ],
+    "H_gr_Th_ophb": [
+     20.8,
+     29.7,
+     9.6
+    ],
+    "H_Th_pt": [
+     2.7,
+     13.9,
+     6.5
+    ],
+    "H_vent_hiver_gr": [
+     5.1,
+     20.7,
+     29.4
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 66.3,
+    "H_th_opv_zn": 38.6,
+    "H_ges_hiver_zn": 99,
+    "H_th_ophb_zn": 60.1,
+    "H_th_PT_zn": 23.1,
+    "H_vent_hiver_zn": 55.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     18.4,
+     2.1,
+     24.9,
+     9.3
+    ],
+    "H_gr_Th_opv": [
+     12.9,
+     52.5,
+     40.2,
+     13.2
+    ],
+    "H_ges_hiver_gr": [
+     41.5,
+     4.5,
+     31.4,
+     20.3
+    ],
+    "H_gr_Th_ophb": [
+     22.5,
+     13.2,
+     20.8,
+     21.4
+    ],
+    "H_Th_pt": [
+     22.5,
+     36,
+     10,
+     37.1
+    ],
+    "H_vent_hiver_gr": [
+     25.2,
+     11.3,
+     16.9,
+     25.6
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 54.7,
+    "H_th_opv_zn": 118.8,
+    "H_ges_hiver_zn": 97.7,
+    "H_th_ophb_zn": 77.9,
+    "H_th_PT_zn": 105.6,
+    "H_vent_hiver_zn": 79
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     28.7,
+     24.8,
+     17.7
+    ],
+    "H_gr_Th_opv": [
+     49,
+     56.8,
+     52.3
+    ],
+    "H_ges_hiver_gr": [
+     19.5,
+     49.3,
+     17.9
+    ],
+    "H_gr_Th_ophb": [
+     5.4,
+     22.5,
+     8.8
+    ],
+    "H_Th_pt": [
+     10.3,
+     29.3,
+     8.8
+    ],
+    "H_vent_hiver_gr": [
+     3.2,
+     18.7,
+     8.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 71.2,
+    "H_th_opv_zn": 158.1,
+    "H_ges_hiver_zn": 86.7,
+    "H_th_ophb_zn": 36.7,
+    "H_th_PT_zn": 48.4,
+    "H_vent_hiver_zn": 30.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     12.1,
+     13.3,
+     12.3,
+     2.7
+    ],
+    "H_gr_Th_opv": [
+     42.8,
+     25.1,
+     5.4,
+     9.2
+    ],
+    "H_ges_hiver_gr": [
+     2.5,
+     49.2,
+     21.1,
+     39.4
+    ],
+    "H_gr_Th_ophb": [
+     16.9,
+     23.8,
+     20.4,
+     17.9
+    ],
+    "H_Th_pt": [
+     29.3,
+     33.1,
+     12.8,
+     8.6
+    ],
+    "H_vent_hiver_gr": [
+     17.6,
+     1,
+     13.7,
+     7.4
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 40.4,
+    "H_th_opv_zn": 82.5,
+    "H_ges_hiver_zn": 112.2,
+    "H_th_ophb_zn": 79,
+    "H_th_PT_zn": 83.8,
+    "H_vent_hiver_zn": 39.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     12.9,
+     21.2,
+     28.8,
+     7.1
+    ],
+    "H_gr_Th_opv": [
+     20.7,
+     46.4,
+     46,
+     41.9
+    ],
+    "H_ges_hiver_gr": [
+     8.3,
+     29.8,
+     13.3,
+     44.7
+    ],
+    "H_gr_Th_ophb": [
+     7.1,
+     3.6,
+     23.2,
+     0.8
+    ],
+    "H_Th_pt": [
+     38.6,
+     3.8,
+     21,
+     39.9
+    ],
+    "H_vent_hiver_gr": [
+     4.4,
+     15.3,
+     21.7,
+     23.9
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 70,
+    "H_th_opv_zn": 155,
+    "H_ges_hiver_zn": 96.1,
+    "H_th_ophb_zn": 34.7,
+    "H_th_PT_zn": 103.3,
+    "H_vent_hiver_zn": 65.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     20.1,
+     18.7
+    ],
+    "H_gr_Th_opv": [
+     44.9,
+     54
+    ],
+    "H_ges_hiver_gr": [
+     5.1,
+     25.9
+    ],
+    "H_gr_Th_ophb": [
+     22.4,
+     28
+    ],
+    "H_Th_pt": [
+     12.8,
+     34.6
+    ],
+    "H_vent_hiver_gr": [
+     21.3,
+     27.4
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 38.8,
+    "H_th_opv_zn": 98.9,
+    "H_ges_hiver_zn": 31,
+    "H_th_ophb_zn": 50.4,
+    "H_th_PT_zn": 47.4,
+    "H_vent_hiver_zn": 48.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     28.1,
+     24.3
+    ],
+    "H_gr_Th_opv": [
+     16,
+     39.5
+    ],
+    "H_ges_hiver_gr": [
+     17.8,
+     38.5
+    ],
+    "H_gr_Th_ophb": [
+     25.4,
+     18.3
+    ],
+    "H_Th_pt": [
+     20,
+     39
+    ],
+    "H_vent_hiver_gr": [
+     6.5,
+     28.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 52.4,
+    "H_th_opv_zn": 55.5,
+    "H_ges_hiver_zn": 56.3,
+    "H_th_ophb_zn": 43.7,
+    "H_th_PT_zn": 59,
+    "H_vent_hiver_zn": 35
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     8.2,
+     8
+    ],
+    "H_gr_Th_opv": [
+     12.1,
+     27
+    ],
+    "H_ges_hiver_gr": [
+     43.2,
+     7.9
+    ],
+    "H_gr_Th_ophb": [
+     8.5,
+     9.8
+    ],
+    "H_Th_pt": [
+     38.5,
+     29.5
+    ],
+    "H_vent_hiver_gr": [
+     4.2,
+     28.1
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 16.2,
+    "H_th_opv_zn": 39.1,
+    "H_ges_hiver_zn": 51.1,
+    "H_th_ophb_zn": 18.3,
+    "H_th_PT_zn": 68,
+    "H_vent_hiver_zn": 32.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     28.7,
+     15.7,
+     10.8
+    ],
+    "H_gr_Th_opv": [
+     3.7,
+     38.3,
+     57.1
+    ],
+    "H_ges_hiver_gr": [
+     12.1,
+     15.7,
+     17.4
+    ],
+    "H_gr_Th_ophb": [
+     5.6,
+     12.9,
+     3.3
+    ],
+    "H_Th_pt": [
+     24.8,
+     10.3,
+     7.1
+    ],
+    "H_vent_hiver_gr": [
+     4.6,
+     13,
+     18.7
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 55.2,
+    "H_th_opv_zn": 99.1,
+    "H_ges_hiver_zn": 45.2,
+    "H_th_ophb_zn": 21.8,
+    "H_th_PT_zn": 42.2,
+    "H_vent_hiver_zn": 36.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     25.1,
+     19.8,
+     23
+    ],
+    "H_gr_Th_opv": [
+     16,
+     39.8,
+     24.6
+    ],
+    "H_ges_hiver_gr": [
+     40.4,
+     46,
+     19.3
+    ],
+    "H_gr_Th_ophb": [
+     13.3,
+     10.5,
+     13.2
+    ],
+    "H_Th_pt": [
+     4.2,
+     13.9,
+     23.1
+    ],
+    "H_vent_hiver_gr": [
+     11.1,
+     6.6,
+     28.8
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 67.9,
+    "H_th_opv_zn": 80.4,
+    "H_ges_hiver_zn": 105.7,
+    "H_th_ophb_zn": 37,
+    "H_th_PT_zn": 41.2,
+    "H_vent_hiver_zn": 46.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     4.8,
+     27.6,
+     12.5
+    ],
+    "H_gr_Th_opv": [
+     40.4,
+     40.8,
+     15.2
+    ],
+    "H_ges_hiver_gr": [
+     25.9,
+     36.5,
+     8.6
+    ],
+    "H_gr_Th_ophb": [
+     27.9,
+     17.6,
+     17.2
+    ],
+    "H_Th_pt": [
+     7.6,
+     8.3,
+     15.5
+    ],
+    "H_vent_hiver_gr": [
+     26.2,
+     26.7,
+     4.2
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 44.9,
+    "H_th_opv_zn": 96.4,
+    "H_ges_hiver_zn": 71,
+    "H_th_ophb_zn": 62.7,
+    "H_th_PT_zn": 31.4,
+    "H_vent_hiver_zn": 57.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     9.2,
+     19.7,
+     0.8,
+     24.7
+    ],
+    "H_gr_Th_opv": [
+     40.8,
+     7.3,
+     55.5,
+     32.5
+    ],
+    "H_ges_hiver_gr": [
+     4.3,
+     14.5,
+     40.5,
+     6.7
+    ],
+    "H_gr_Th_ophb": [
+     23.7,
+     3.5,
+     9.7,
+     14.1
+    ],
+    "H_Th_pt": [
+     27.3,
+     0.2,
+     0.7,
+     32.4
+    ],
+    "H_vent_hiver_gr": [
+     29.6,
+     20.2,
+     29.3,
+     11.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 54.4,
+    "H_th_opv_zn": 136.1,
+    "H_ges_hiver_zn": 66,
+    "H_th_ophb_zn": 51,
+    "H_th_PT_zn": 60.6,
+    "H_vent_hiver_zn": 90.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     20.2,
+     0.6,
+     3.2
+    ],
+    "H_gr_Th_opv": [
+     13.8,
+     45.7,
+     57.3
+    ],
+    "H_ges_hiver_gr": [
+     42.9,
+     33.9,
+     5.7
+    ],
+    "H_gr_Th_ophb": [
+     18.8,
+     13.9,
+     5.9
+    ],
+    "H_Th_pt": [
+     23.3,
+     25.7,
+     37
+    ],
+    "H_vent_hiver_gr": [
+     6.6,
+     4.6,
+     4.5
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 24,
+    "H_th_opv_zn": 116.8,
+    "H_ges_hiver_zn": 82.5,
+    "H_th_ophb_zn": 38.6,
+    "H_th_PT_zn": 86,
+    "H_vent_hiver_zn": 15.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     13.9,
+     22.3,
+     8.5
+    ],
+    "H_gr_Th_opv": [
+     51.7,
+     55,
+     6.9
+    ],
+    "H_ges_hiver_gr": [
+     15.1,
+     35.7,
+     8
+    ],
+    "H_gr_Th_ophb": [
+     27.1,
+     17,
+     21.4
+    ],
+    "H_Th_pt": [
+     13.3,
+     34.2,
+     25.6
+    ],
+    "H_vent_hiver_gr": [
+     26.2,
+     3.1,
+     18.4
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 44.7,
+    "H_th_opv_zn": 113.6,
+    "H_ges_hiver_zn": 58.8,
+    "H_th_ophb_zn": 65.5,
+    "H_th_PT_zn": 73.1,
+    "H_vent_hiver_zn": 47.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     11.6
+    ],
+    "H_gr_Th_opv": [
+     22.2
+    ],
+    "H_ges_hiver_gr": [
+     6.7
+    ],
+    "H_gr_Th_ophb": [
+     22
+    ],
+    "H_Th_pt": [
+     19.8
+    ],
+    "H_vent_hiver_gr": [
+     20.2
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 11.6,
+    "H_th_opv_zn": 22.2,
+    "H_ges_hiver_zn": 6.7,
+    "H_th_ophb_zn": 22,
+    "H_th_PT_zn": 19.8,
+    "H_vent_hiver_zn": 20.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     28.8
+    ],
+    "H_gr_Th_opv": [
+     29.4
+    ],
+    "H_ges_hiver_gr": [
+     47.3
+    ],
+    "H_gr_Th_ophb": [
+     8.8
+    ],
+    "H_Th_pt": [
+     35.5
+    ],
+    "H_vent_hiver_gr": [
+     4.3
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 28.8,
+    "H_th_opv_zn": 29.4,
+    "H_ges_hiver_zn": 47.3,
+    "H_th_ophb_zn": 8.8,
+    "H_th_PT_zn": 35.5,
+    "H_vent_hiver_zn": 4.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     6.1
+    ],
+    "H_gr_Th_opv": [
+     10.2
+    ],
+    "H_ges_hiver_gr": [
+     19.6
+    ],
+    "H_gr_Th_ophb": [
+     11.8
+    ],
+    "H_Th_pt": [
+     6.9
+    ],
+    "H_vent_hiver_gr": [
+     21.6
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 6.1,
+    "H_th_opv_zn": 10.2,
+    "H_ges_hiver_zn": 19.6,
+    "H_th_ophb_zn": 11.8,
+    "H_th_PT_zn": 6.9,
+    "H_vent_hiver_zn": 21.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     9.7
+    ],
+    "H_gr_Th_opv": [
+     33.9
+    ],
+    "H_ges_hiver_gr": [
+     31.4
+    ],
+    "H_gr_Th_ophb": [
+     22
+    ],
+    "H_Th_pt": [
+     29.7
+    ],
+    "H_vent_hiver_gr": [
+     16.1
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 9.7,
+    "H_th_opv_zn": 33.9,
+    "H_ges_hiver_zn": 31.4,
+    "H_th_ophb_zn": 22,
+    "H_th_PT_zn": 29.7,
+    "H_vent_hiver_zn": 16.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     12.8
+    ],
+    "H_gr_Th_opv": [
+     56.4
+    ],
+    "H_ges_hiver_gr": [
+     13.3
+    ],
+    "H_gr_Th_ophb": [
+     10.5
+    ],
+    "H_Th_pt": [
+     38.7
+    ],
+    "H_vent_hiver_gr": [
+     25.6
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 12.8,
+    "H_th_opv_zn": 56.4,
+    "H_ges_hiver_zn": 13.3,
+    "H_th_ophb_zn": 10.5,
+    "H_th_PT_zn": 38.7,
+    "H_vent_hiver_zn": 25.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "H_gr_Th_ophh": [
+     0.5,
+     20.6
+    ],
+    "H_gr_Th_opv": [
+     14.7,
+     12
+    ],
+    "H_ges_hiver_gr": [
+     30.4,
+     29.7
+    ],
+    "H_gr_Th_ophb": [
+     8.2,
+     1.4
+    ],
+    "H_Th_pt": [
+     36.7,
+     35.8
+    ],
+    "H_vent_hiver_gr": [
+     19.2,
+     2.1
+    ]
+   },
+   "expect": {
+    "H_th_ophh_zn": 21.1,
+    "H_th_opv_zn": 26.7,
+    "H_ges_hiver_zn": 60.1,
+    "H_th_ophb_zn": 9.6,
+    "H_th_PT_zn": 72.5,
+    "H_vent_hiver_zn": 21.3
+   },
+   "intermediate": {}
+  }
+ ]
+}

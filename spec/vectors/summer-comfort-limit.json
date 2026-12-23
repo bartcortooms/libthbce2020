@@ -1,0 +1,3251 @@
+{
+ "component": "summer-comfort-limit",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-hour-interval-1",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 5,
+    "Hleg_deb": 4,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-interval-2",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-interval-3",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26.74,
+    "dtheta_conf_adapt": 0.74,
+    "theta_op_conf_ch_corr": 27.04
+   }
+  },
+  {
+   "id": "reader-hour-interval-4",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26.74,
+    "dtheta_conf_adapt": 0.74,
+    "theta_op_conf_ch_corr": 27.04
+   }
+  },
+  {
+   "id": "reader-hour-interval-5",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-interval-6",
+   "why": "dwelling, legal hours at both ends of 6<h_leg<=22: 6 night, 7 day, 22 day, 23 night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 24,
+    "Hleg_deb": 23,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-1",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 14,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.42,
+    "theta_op_inc_max_C3": 27.42,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-2",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.7,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.981,
+    "theta_op_inc_max_C3": 27.981,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-3",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 16,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.08,
+    "theta_op_inc_max_C2": 27.08,
+    "theta_op_inc_max_C3": 28.08,
+    "theta_op_conf_ch": 26.08,
+    "dtheta_conf_adapt": 0.08,
+    "theta_op_conf_ch_corr": 26.48
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-4",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26.74,
+    "dtheta_conf_adapt": 0.74,
+    "theta_op_conf_ch_corr": 27.14
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-5",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.8,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.994,
+    "theta_op_inc_max_C2": 28.994,
+    "theta_op_inc_max_C3": 29.994,
+    "theta_op_conf_ch": 27.994,
+    "dtheta_conf_adapt": 1.994,
+    "theta_op_conf_ch_corr": 28.394
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-6",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.9,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.027,
+    "theta_op_inc_max_C2": 29.027,
+    "theta_op_inc_max_C3": 30.027,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-7",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 24,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.72,
+    "theta_op_inc_max_C2": 29.72,
+    "theta_op_inc_max_C3": 30.72,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-1",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 14,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.42,
+    "theta_op_inc_max_C3": 27.42,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-2",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.7,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.981,
+    "theta_op_inc_max_C3": 27.981,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-3",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 16,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.08,
+    "theta_op_inc_max_C2": 27.08,
+    "theta_op_inc_max_C3": 28.08,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-4",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-5",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.8,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.994,
+    "theta_op_inc_max_C2": 28.994,
+    "theta_op_inc_max_C3": 29.994,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-6",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.9,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.027,
+    "theta_op_inc_max_C2": 29.027,
+    "theta_op_inc_max_C3": 30.027,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R2-7",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "always-plus-two"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 24,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.72,
+    "theta_op_inc_max_C2": 29.72,
+    "theta_op_inc_max_C3": 30.72,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-1",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 14,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.42,
+    "theta_op_inc_max_C3": 27.42,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-2",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.7,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.981,
+    "theta_op_inc_max_C3": 27.981,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.4
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-3",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 16,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.08,
+    "theta_op_inc_max_C2": 27.08,
+    "theta_op_inc_max_C3": 28.08,
+    "theta_op_conf_ch": 26.08,
+    "dtheta_conf_adapt": 0.08,
+    "theta_op_conf_ch_corr": 26.48
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-4",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26.74,
+    "dtheta_conf_adapt": 0.74,
+    "theta_op_conf_ch_corr": 27.14
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-5",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.8,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.994,
+    "theta_op_inc_max_C2": 28.994,
+    "theta_op_inc_max_C3": 29.994,
+    "theta_op_conf_ch": 27.994,
+    "dtheta_conf_adapt": 1.994,
+    "theta_op_conf_ch_corr": 28.394
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-6",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 21.9,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.027,
+    "theta_op_inc_max_C2": 29.027,
+    "theta_op_inc_max_C3": 30.027,
+    "theta_op_conf_ch": 28.027,
+    "dtheta_conf_adapt": 2.027,
+    "theta_op_conf_ch_corr": 28.427
+   }
+  },
+  {
+   "id": "reader-running-mean-three-regions-P1-R3-7",
+   "why": "adaptive term below setpoint (14, 15.7), between (16, 18, 21.8), above the cap (21.9, 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "garbled-minimum": "no-maximum"
+   },
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 24,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.72,
+    "theta_op_inc_max_C2": 29.72,
+    "theta_op_inc_max_C3": 30.72,
+    "theta_op_conf_ch": 28.72,
+    "dtheta_conf_adapt": 2.72,
+    "theta_op_conf_ch_corr": 29.12
+   }
+  },
+  {
+   "id": "reader-exactly-at-limit-1",
+   "why": "limit 27.4+0.6=28; temperature below, at, +1, +2, above",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.6
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 28
+   }
+  },
+  {
+   "id": "reader-adaptive-period-1",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0.047,
+    "theta_op_conf_ch_corr": 26.347
+   }
+  },
+  {
+   "id": "reader-adaptive-period-2",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-adaptive-period-3",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-adaptive-period-4",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.71
+   }
+  },
+  {
+   "id": "reader-adaptive-period-P4-gated-1",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.347
+   }
+  },
+  {
+   "id": "reader-adaptive-period-P4-gated-2",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-adaptive-period-P4-gated-3",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-adaptive-period-P4-gated-4",
+   "why": "two hours outside the period (15.9 gives a non-zero gap of 0.047), a cool day inside it, a warm day",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.71
+   }
+  },
+  {
+   "id": "reader-other-setpoints-1",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 24,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 25.75,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 25.75,
+    "dtheta_conf_adapt": 1.75,
+    "theta_op_conf_ch_corr": 26.05
+   }
+  },
+  {
+   "id": "reader-other-setpoints-2",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 24,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 25.75,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 25.75,
+    "dtheta_conf_adapt": 1.75,
+    "theta_op_conf_ch_corr": 26.05
+   }
+  },
+  {
+   "id": "reader-other-setpoints-3",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 28.3
+   }
+  },
+  {
+   "id": "reader-other-setpoints-4",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 25,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 29.05,
+    "theta_op_inc_max_C2": 30.05,
+    "theta_op_inc_max_C3": 31.05,
+    "theta_op_conf_ch": 29.05,
+    "dtheta_conf_adapt": 1.05,
+    "theta_op_conf_ch_corr": 29.35
+   }
+  },
+  {
+   "id": "reader-other-setpoints-P4-gated-1",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 24,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 25.75,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 25.75,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.05
+   }
+  },
+  {
+   "id": "reader-other-setpoints-P4-gated-2",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 15,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 24,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 25.75,
+    "theta_op_inc_max_C2": 26.75,
+    "theta_op_inc_max_C3": 27.75,
+    "theta_op_conf_ch": 25.75,
+    "dtheta_conf_adapt": 1.75,
+    "theta_op_conf_ch_corr": 26.05
+   }
+  },
+  {
+   "id": "reader-other-setpoints-P4-gated-3",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 28.3
+   }
+  },
+  {
+   "id": "reader-other-setpoints-P4-gated-4",
+   "why": "setpoint 24 (gap 1.75 outside the period) and 28 (illustrative values, not from the pages)",
+   "origin": "independent-reading",
+   "readings": {
+    "outside-the-period": "forced-to-zero"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 25,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 29.05,
+    "theta_op_inc_max_C2": 30.05,
+    "theta_op_inc_max_C3": 31.05,
+    "theta_op_conf_ch": 29.05,
+    "dtheta_conf_adapt": 1.05,
+    "theta_op_conf_ch_corr": 29.35
+   }
+  },
+  {
+   "id": "reader-fan-1",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.07,
+    "theta_op_inc_max_C2": 28.07,
+    "theta_op_inc_max_C3": 29.07,
+    "theta_op_conf_ch": 27.07,
+    "dtheta_conf_adapt": 1.07,
+    "theta_op_conf_ch_corr": 28.27
+   }
+  },
+  {
+   "id": "reader-fan-2",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 29.2
+   }
+  },
+  {
+   "id": "reader-fan-3",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 27.2
+   }
+  },
+  {
+   "id": "reader-fan-P6-minus-1",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-correction": "signed-effect"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.07,
+    "theta_op_inc_max_C2": 28.07,
+    "theta_op_inc_max_C3": 29.07,
+    "theta_op_conf_ch": 27.07,
+    "dtheta_conf_adapt": 1.07,
+    "theta_op_conf_ch_corr": 25.87
+   }
+  },
+  {
+   "id": "reader-fan-P6-minus-2",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-correction": "signed-effect"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 26.8
+   }
+  },
+  {
+   "id": "reader-fan-P6-minus-3",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-correction": "signed-effect"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 24.8
+   }
+  },
+  {
+   "id": "reader-fan-P6-cap-after-1",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "maximum-and-correction": "after"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.07,
+    "theta_op_inc_max_C2": 28.07,
+    "theta_op_inc_max_C3": 29.07,
+    "theta_op_conf_ch": 27.07,
+    "dtheta_conf_adapt": 1.07,
+    "theta_op_conf_ch_corr": 28
+   }
+  },
+  {
+   "id": "reader-fan-P6-cap-after-2",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "maximum-and-correction": "after"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28
+   }
+  },
+  {
+   "id": "reader-fan-P6-cap-after-3",
+   "why": "correction 1.2 with adaptive limit between bounds, at cap, and at night",
+   "origin": "independent-reading",
+   "readings": {
+    "maximum-and-correction": "after"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 27.2
+   }
+  },
+  {
+   "id": "reader-usages-1",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-usages-2",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-3",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-usages-4",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-5",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "8",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-6",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "8",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-7",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-8",
+   "why": "night and day for a house, health building with accommodation, hotel, offices",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-1",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-2",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-3",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-4",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-5",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "8",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-6",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "8",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-7",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-usages-P3-hotel-sleeps-8",
+   "why": "night and day for a house, health building with accommodation, hotel, offices, the hotel treated like a dwelling (its usage field is therefore set to logement collectif)",
+   "origin": "independent-reading",
+   "readings": {
+    "uses-with-a-night": "all-lodging"
+   },
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-1-24-1",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-1-24-2",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-1-24-3",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-1-24-4",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-0-23-1",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-0-23-2",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.3
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-0-23-3",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-hour-label-P2-label-0-23-4",
+   "why": "physical legal hours starting at 05:00, 06:00, 21:00, 22:00",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-day-boundary-P5-solar-day-1",
+   "why": "offices, IHJ=24 of day j with legal hour 1 of day j+1 (1 h offset); theta_rm(j)=18, theta_rm(j+1)=19",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "theta_rm": 18,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.74,
+    "theta_op_inc_max_C2": 27.74,
+    "theta_op_inc_max_C3": 28.74,
+    "theta_op_conf_ch": 26.74,
+    "dtheta_conf_adapt": 0.74,
+    "theta_op_conf_ch_corr": 27.04
+   }
+  },
+  {
+   "id": "reader-day-boundary-P5-legal-day-1",
+   "why": "offices, IHJ=24 of day j with legal hour 1 of day j+1 (1 h offset); theta_rm(j)=18, theta_rm(j+1)=19",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.07,
+    "theta_op_inc_max_C2": 28.07,
+    "theta_op_inc_max_C3": 29.07,
+    "theta_op_conf_ch": 27.07,
+    "dtheta_conf_adapt": 1.07,
+    "theta_op_conf_ch_corr": 27.37
+   }
+  },
+  {
+   "id": "reader-mode-4-1",
+   "why": "mode of calculation",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.07,
+    "theta_op_inc_max_C2": 28.07,
+    "theta_op_inc_max_C3": 29.07,
+    "theta_op_conf_ch": 27.07,
+    "dtheta_conf_adapt": 1.07,
+    "theta_op_conf_ch_corr": 27.37
+   }
+  },
+  {
+   "id": "reader-empty-hour-setpoint-P10-setback-1",
+   "why": "empty hour, occupied setpoint 26 kept hour with the setpoint in force, 30 (value invented)",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 19,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 30,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 30,
+    "theta_op_inc_max_C2": 30,
+    "theta_op_inc_max_C3": 30,
+    "theta_op_conf_ch": 30,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 30.3
+   }
+  },
+  {
+   "id": "reader-year-group-1",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.5
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.5
+   }
+  },
+  {
+   "id": "reader-year-group-2",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.81
+   }
+  },
+  {
+   "id": "reader-year-group-3",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.7
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 28.1
+   }
+  },
+  {
+   "id": "reader-year-group-4",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 18,
+    "Hleg_deb": 17,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.7
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 28.1
+   }
+  },
+  {
+   "id": "reader-year-group-5",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.8
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.8
+   }
+  },
+  {
+   "id": "reader-year-group-6",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.6
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.6
+   }
+  },
+  {
+   "id": "reader-year-group-7",
+   "why": "seven hours: night, day, empty, at cap, evening, night, outside period",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0.047,
+    "theta_op_conf_ch_corr": 26.347
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-1",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.1
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.1
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-2",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.61
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-4",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 18,
+    "Hleg_deb": 17,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.7
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-5",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.2
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-6",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.1
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.1
+   }
+  },
+  {
+   "id": "reader-building-one-zone-two-groups-gr2-7",
+   "why": "two groups of 62.5 and 37.5 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0.047,
+    "theta_op_conf_ch_corr": 26.247
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-1",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.61
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-2",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 17,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.1
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.41,
+    "theta_op_inc_max_C2": 27.41,
+    "theta_op_inc_max_C3": 28.41,
+    "theta_op_conf_ch": 26.41,
+    "dtheta_conf_adapt": 0.41,
+    "theta_op_conf_ch_corr": 26.51
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-3",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.8
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-4",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 18,
+    "Hleg_deb": 17,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.8
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-5",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.5
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.5
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-6",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 23,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.3
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28.39,
+    "theta_op_inc_max_C2": 29.39,
+    "theta_op_inc_max_C3": 30.39,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28.3
+   }
+  },
+  {
+   "id": "reader-building-two-zones-gr3-7",
+   "why": "a dwelling zone with two groups and an office zone",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.1
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0.047,
+    "theta_op_conf_ch_corr": 26.147
+   }
+  },
+  {
+   "id": "flat-in-the-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "flat-in-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "flat-hour-that-ends-at-6",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "flat-hour-from-6-to-7",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 7,
+    "Hleg_deb": 6,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "flat-hour-that-ends-at-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "flat-hour-from-22-to-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "flat-hour-before-midnight-called-0",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "flat-hour-before-midnight-called-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 24,
+    "Hleg_deb": 23,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "office-in-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 0,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "hotel-in-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 0,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "health-establishment-with-beds-in-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "health-establishment-night-part-in-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "20",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 0,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "maximum-reached",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 25,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 29.05,
+    "theta_op_inc_max_C2": 30.05,
+    "theta_op_inc_max_C3": 31.05,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 28
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 28,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 2
+   }
+  },
+  {
+   "id": "exactly-at-the-maximum",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 25.4,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 2,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 2
+   }
+  },
+  {
+   "id": "cool-weather-keeps-the-setpoint",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 12,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26,
+    "theta_op_inc_max_C3": 26.76,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 26,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "gap-just-outside-the-period",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 15.9,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.047,
+    "theta_op_inc_max_C2": 27.047,
+    "theta_op_inc_max_C3": 28.047,
+    "theta_op_conf_ch": 26.047,
+    "dtheta_conf_adapt": 0.047,
+    "theta_op_conf_ch_corr": 26.047
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 26.047,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 0.047
+   }
+  },
+  {
+   "id": "low-setpoint-outside-the-period",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 8,
+    "is_confort_adaptatif": 0,
+    "theta_iifr_plus": 22,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 23.44,
+    "theta_op_inc_max_C2": 24.44,
+    "theta_op_inc_max_C3": 25.44,
+    "theta_op_conf_ch": 23.44,
+    "dtheta_conf_adapt": 1.44,
+    "theta_op_conf_ch_corr": 23.44
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 23.44,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.44
+   }
+  },
+  {
+   "id": "fans-raise-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 1.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 28.6
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "fans-at-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.8
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.8
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "gap-in-th-c",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-C",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 27.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "damp-air-lowers-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": -0.4
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.4,
+    "theta_op_inc_max_C2": 28.4,
+    "theta_op_inc_max_C3": 29.4,
+    "theta_op_conf_ch": 27.4,
+    "dtheta_conf_adapt": 1.4,
+    "theta_op_conf_ch_corr": 27
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.4,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 1.4
+   }
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 6.5,
+    "Hleg_deb": 5.5,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-start-and-end-do-not-fit",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 15,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-indicator-of-one-half",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-D",
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "theta_rm": 20,
+    "is_confort_adaptatif": 0.5,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-C",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 16.1,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 22.5,
+    "dtheta_corr_syst": 0.9
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.113,
+    "theta_op_inc_max_C2": 27.113,
+    "theta_op_inc_max_C3": 28.113,
+    "theta_op_conf_ch": 22.5,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 23.4
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 24.5,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "calculation": "Th-C",
+    "Hleg": 16,
+    "Hleg_deb": 15,
+    "theta_rm": 2.4,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.9
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26,
+    "theta_op_inc_max_C2": 26,
+    "theta_op_inc_max_C3": 26,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.9
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 26,
+    "jour": 1,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "calculation": "Th-C",
+    "Hleg": 8,
+    "Hleg_deb": 7,
+    "theta_rm": 17.5,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 2.2
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 26.575,
+    "theta_op_inc_max_C2": 27.575,
+    "theta_op_inc_max_C3": 28.575,
+    "theta_op_conf_ch": 26.575,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 28.775
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 26.575,
+    "jour": 1,
+    "habitation": 0,
+    "ecart_2546": 0.575
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "calculation": "Th-D",
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "theta_rm": 21.6,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 26,
+    "dtheta_corr_syst": 0.5
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 27.928,
+    "theta_op_inc_max_C2": 28.928,
+    "theta_op_inc_max_C3": 29.928,
+    "theta_op_conf_ch": 26,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 26.5
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 27.928,
+    "jour": 0,
+    "habitation": 1,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "27",
+    "calculation": "Th-C",
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "theta_rm": 20.1,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 0.9
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28,
+    "theta_op_inc_max_C2": 28.433,
+    "theta_op_inc_max_C3": 29.433,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 28.9
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 28,
+    "jour": 1,
+    "habitation": 0,
+    "ecart_2546": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "12",
+    "calculation": "Th-D",
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "theta_rm": 16.1,
+    "is_confort_adaptatif": 1,
+    "theta_iifr_plus": 28,
+    "dtheta_corr_syst": 1.7
+   },
+   "expect": {
+    "theta_op_inc_max_C1": 28,
+    "theta_op_inc_max_C2": 28,
+    "theta_op_inc_max_C3": 28.113,
+    "theta_op_conf_ch": 28,
+    "dtheta_conf_adapt": 0,
+    "theta_op_conf_ch_corr": 29.7
+   },
+   "intermediate": {
+    "theta_op_conf_jour": 28,
+    "jour": 0,
+    "habitation": 0,
+    "ecart_2546": 0
+   }
+  }
+ ]
+}

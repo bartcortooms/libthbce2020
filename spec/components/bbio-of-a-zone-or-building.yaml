@@ -1,0 +1,102 @@
+id: bbio-of-a-zone-or-building
+title: Bbio of a zone or of the building
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3, Eqs. 2377 and 2378 and the paragraphs below Eq. 2386
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A building is cut into zones, and a zone into groups of rooms. This component joins the needs of groups into those of the zone or of the
+  building, per square metre of floor, and gives their Bbio. The figure for the building is the one that the regulation judges.
+how_to_use: >
+  For a zone, run it with the groups of that zone. For the building, run it with all groups of all its zones, or with its zones in the place of groups. The result is the same. For the points of one month, pass the needs of
+  that month instead of the year. A house is usually one group in one zone, and then all three levels give the same result. The limit of the regulation, Bbio max, is not part of it.
+
+indexes:
+  group: { meaning: 'one group of rooms of the zone, or of the building' }
+
+constants:
+  alpha_1: { unit: m**2/kWh, value: '2', table: '331', page: 1358, meaning: 'points for 1 kWh/m² of heat. Printed α1, without a unit' }
+  alpha_2: { unit: m**2/kWh, value: '2', table: '331', page: 1358, meaning: points for 1 kWh/m² of cold }
+  beta: { unit: m**2/kWh, value: '5', table: '331', page: 1358, meaning: points for 1 kWh/m² of artificial light }
+
+inputs:
+  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group (Eqs. 2375 and 2376)' }
+  B_Ch_annuel: { unit: kWh/m**2, per: group, from: bbio-of-a-group, meaning: heating need of the group (Eq. 2382) }
+  B_Fr_annuel: { unit: kWh/m**2, per: group, from: bbio-of-a-group, meaning: 'cooling need of the group, as a positive number (Eq. 2383)' }
+  B_Ecl_annuel: { unit: kWh/m**2, per: group, from: bbio-of-a-group, meaning: electricity of the group for artificial light (Eq. 2384) }
+
+equations:
+  SREF: { unit: m**2, eq: '2377, 2378', page: 1359, is: 'sum_over(group, SREF_gr)', meaning: 'reference area, printed with zn for a zone and bat for a building. Eq. 2378 adds the zones, which gives the same' }
+  B_Ch: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Ch_annuel)', meaning: heating need. See the reading sum-of-needs-per-square-metre }
+  B_Fr: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Fr_annuel)', meaning: cooling need }
+  B_Ecl: { unit: kWh/m**2, basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'sum_over(group, B_Ecl_annuel)', meaning: electricity for artificial light }
+  Bbio_pts: { unit: '1', basis: 'Page 1360, below Eq. 2386, says in words that it follows by summation over the groups. No formula is printed', is: 'alpha_1 * B_Ch + alpha_2 * B_Fr + beta * B_Ecl', meaning: 'Bbio in points. The text also gets it by summation over the groups. We weigh the summed needs, as Annexe II (Eq. 127, page numbered 94) does for the building. With the points of bbio-of-a-group the summation gives the same. Page 99 lists Bbio in kWh/m², p. 1357 in points' }
+
+outputs: [SREF, B_Ch, B_Fr, B_Ecl, Bbio_pts]
+
+readings:
+  sum-of-needs-per-square-metre:
+    kind: error
+    question: How do the needs of several groups become that of the zone or the building?
+    where: The paragraphs for each zone and for each building, p. 1360, and p. 1355
+    options:
+      as-printed:
+        says: Add the needs per square metre of the groups.
+      energy-over-area:
+        says: Add the energy of the groups and divide it by their area together.
+        sets:
+          B_Ch: 'sum_over(group, B_Ch_annuel * SREF_gr) / SREF'
+          B_Fr: 'sum_over(group, B_Fr_annuel * SREF_gr) / SREF'
+          B_Ecl: 'sum_over(group, B_Ecl_annuel * SREF_gr) / SREF'
+    chosen: energy-over-area
+    because: >
+      The text says only that the needs of a zone follow by summation over its groups. Added as they are, values per square metre grow with the number of groups: the same house cut
+      into two equal groups would have twice the Bbio. Table 331 (p. 1357) gives the results of a zone and of a building in kWh/(m².an) too, and Eqs. 2377 and 2378 calculate their
+      areas, which the summation would never use.
+    in_2012: Eqs. 87, 89 and 91, pp. 108–109, add the energy of all groups and divide it by the area of the building. Eqs. 204, 206 and 208, pp. 165–166, do the same for a zone.
+    status: Shown from the equations. The previous official text prints it.
+  groups-of-the-building:
+    kind: wording
+    question: Over which groups does the sum for the building run?
+    where: The paragraph for each building, p. 1360, which repeats that the groups belong to the zone
+    options:
+      all-groups:
+        says: Over all groups of all its zones.
+      one-zone:
+        says: Over the groups of one zone.
+    chosen: all-groups
+    because: The paragraph is for the building, and the words are those of the paragraph before it. Page 1355 says that the building is the sum of its zones.
+    in_2012: Eqs. 87 to 90, p. 108, run over the groups of the building.
+    status: Settled by p. 1355.
+
+domain:
+  - { require: count(group) >= 1, because: a building has at least one group }
+  - { require: SREF_gr > 0, per: group, because: 'the needs of the group are per square metre of it. See the reading group-without-area of monthly-needs-of-a-group' }
+  - { require: B_Ch_annuel >= 0 and B_Fr_annuel >= 0 and B_Ecl_annuel >= 0, per: group, because: 'monthly-needs-of-a-group gives sizes, also for cooling' }
+
+properties:
+  - name: the whole is not worse than its worst group, nor better than its best
+    true: >
+      Bbio_pts <= max_over(group, (2 * B_Ch_annuel + 2 * B_Fr_annuel + 5 * B_Ecl_annuel) * alpha_1 / 2) * (1 + 1 / 10 ** 12)
+      and Bbio_pts >= min_over(group, (2 * B_Ch_annuel + 2 * B_Fr_annuel + 5 * B_Ecl_annuel) * alpha_1 / 2) * (1 - 1 / 10 ** 12)
+  - name: the points are those of the groups, weighed by area
+    zero: 'sum_over(group, (2 * B_Ch_annuel + 2 * B_Fr_annuel + 5 * B_Ecl_annuel) * SREF_gr) * alpha_1 / 2 - Bbio_pts * SREF'
+  - name: the heat is that of all groups
+    zero: 'sum_over(group, B_Ch_annuel * SREF_gr) - B_Ch * SREF'
+  - name: and so is the cold
+    zero: 'sum_over(group, B_Fr_annuel * SREF_gr) - B_Fr * SREF'
+  - name: only the proportions of the areas count
+    scale: { by: '3', of: [SREF_gr], grows: [SREF] }
+  - name: twice the needs, twice the Bbio
+    scale: { by: '2', of: [B_Ch_annuel, B_Fr_annuel, B_Ecl_annuel], grows: [B_Ch, B_Fr, B_Ecl, Bbio_pts] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums and one division.

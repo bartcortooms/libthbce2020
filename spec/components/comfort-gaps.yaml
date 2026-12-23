@@ -1,0 +1,203 @@
+id: comfort-gaps
+title: How far a group is too cold or too warm in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.5, Eqs. 56 and 58 to 61
+  sheet: 4.5 C_Ein_Indicateurs de confort
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Would people in the rooms be too cold or too warm in this hour if nothing heated or cooled them, and by how much? Too cold means below the
+  heating setpoint. For too warm there are four limits: the cooling setpoint, and three that rise with the weather of the last days. All four are
+  calculated for every group (p. 75). The
+  method finds its heating and cooling seasons from these gaps.
+how_to_use: >
+  Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. First run group-heat-balance for this hour without any power from emitters, and give its
+  theta_op_mean here as theta_op_moy_0_0. The running mean of Eq. 57 is that of running-mean-outdoor-temperature. The limits here are not those of
+  summer-comfort-limit, which adds a maximum and a night and takes another setpoint: see the reading setpoint-of-the-limits. The sheet also counts the hours with a gap and adds up the gaps over the year (Eqs. 62 to 65,
+  pp. 78 and 79). We found no sheet that uses those totals, and they are left out here.
+  Pages 71 to 79 give the limits no range of validity and no season: they are calculated in every hour. The period of adaptive comfort (p. 32) is not an input here. It counts in season-of-the-day and in the summer comfort (p. 1399).
+
+constants:
+  a_rm: { unit: '1', value: '0.33', eq: '58', page: 76, meaning: how much of a rise of the running mean the limits follow. The name is ours }
+  theta_0: { unit: degC, value: '18.8', eq: '58', page: 76, meaning: limit at a running mean of 0 °C before the allowance of the category. The name is ours }
+  Dtheta_op_inc_C1: { unit: K, value: '2', table: '7', page: 72, meaning: 'allowance in category 1. Not the gap Δθop_inc_C1,fr(h), which has nearly the same symbol' }
+  Dtheta_op_inc_C2: { unit: K, value: '3', table: '7', page: 72, meaning: the same in category 2 }
+  Dtheta_op_inc_C3: { unit: K, value: '4', table: '7', page: 72, meaning: the same in category 3 }
+
+inputs:
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. Page 75 speaks of the occupation of the group, but Eqs. 56 and 59 test this one' }
+  theta_iich: { unit: degC, from: zone-schedules, meaning: heating setpoint in this hour }
+  theta_iifr: { unit: degC, from: zone-schedules, meaning: 'cooling setpoint in this hour. the same for all groups of the zone. See the readings setpoint-without-cooling and setpoint-of-the-limits' }
+  theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 57, p. 76). Equation 1 (p. 32) is the same but for the condition on which it starts at 0: that component asks which one holds. Not the mean radiant temperature, which has the same symbol on p. 319' }
+  theta_op_moy_0_0: { unit: degC, meaning: 'mean operative temperature of the group in this hour without any power from emitters: theta_op_mean of group-heat-balance in that run. Printed θop,moy(0;0). See the reading which-temperature' }
+
+equations:
+  i_inconf_cons_ch: { unit: '1', eq: '56', page: 75, is: '(1 if theta_op_moy_0_0 < theta_iich else 0) if i_occ_zone == 1 else -1', meaning: '1 too cold, 0 not, −1 nobody there. Eq. 56 prints it without cons' }
+  theta_op_inc_max_C1: { unit: degC, eq: '58', page: 76, is: 'max(theta_iifr, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C1)', meaning: upper limit of comfort in category 1 }
+  theta_op_inc_max_C2: { unit: degC, eq: '58', page: 76, is: 'max(theta_iifr, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C2)', meaning: the same in category 2 }
+  theta_op_inc_max_C3: { unit: degC, eq: '58', page: 76, is: 'max(theta_iifr, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C3)', meaning: the same in category 3 }
+  i_inconf_cons_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_iifr else 0) if i_occ_zone == 1 else -1', meaning: '1 warmer than the cooling setpoint, 0 not, −1 nobody there' }
+  i_inconf_C1_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_op_inc_max_C1 else 0) if i_occ_zone == 1 else -1', meaning: the same against the limit of category 1 }
+  i_inconf_C2_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_op_inc_max_C2 else 0) if i_occ_zone == 1 else -1', meaning: and of category 2 }
+  i_inconf_C3_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_op_inc_max_C3 else 0) if i_occ_zone == 1 else -1', meaning: and of category 3 }
+  dtheta_op_inc_cons_ch: { unit: K, eq: '60', page: 77, is: i_inconf_cons_ch * (i_inconf_cons_ch + 1) / 2 * abs(theta_iich - theta_op_moy_0_0), meaning: 'how far the group is below its heating setpoint in an occupied hour, otherwise 0' }
+  dtheta_op_inc_cons_fr: { unit: K, eq: '61', page: 77, is: i_inconf_cons_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_iifr - theta_op_moy_0_0), meaning: 'how far it is above its cooling setpoint in an occupied hour, otherwise 0. See the reading factor-of-the-warm-gap' }
+  dtheta_op_inc_C1_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C1_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C1 - theta_op_moy_0_0), meaning: the same above the limit of category 1 }
+  dtheta_op_inc_C2_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C2_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C2 - theta_op_moy_0_0), meaning: and of category 2 }
+  dtheta_op_inc_C3_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C3_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C3 - theta_op_moy_0_0), meaning: and of category 3 }
+
+outputs: [i_inconf_cons_ch, i_inconf_cons_fr, i_inconf_C1_fr, i_inconf_C2_fr, i_inconf_C3_fr, dtheta_op_inc_cons_ch, dtheta_op_inc_cons_fr, dtheta_op_inc_C1_fr, dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr]
+
+readings:
+  factor-of-the-warm-gap:
+    kind: error
+    question: Does half of a gap that is too warm count, or the whole gap?
+    where: Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
+    options:
+      as-printed:
+        says: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+      whole-gap:
+        says: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
+        sets:
+          dtheta_op_inc_cons_fr: i_inconf_cons_fr * (i_inconf_cons_fr + 1) / 2 * abs(theta_iifr - theta_op_moy_0_0)
+          dtheta_op_inc_C1_fr: i_inconf_C1_fr * (i_inconf_C1_fr + 1) / 2 * abs(theta_op_inc_max_C1 - theta_op_moy_0_0)
+          dtheta_op_inc_C2_fr: i_inconf_C2_fr * (i_inconf_C2_fr + 1) / 2 * abs(theta_op_inc_max_C2 - theta_op_moy_0_0)
+          dtheta_op_inc_C3_fr: i_inconf_C3_fr * (i_inconf_C3_fr + 1) / 2 * abs(theta_op_inc_max_C3 - theta_op_moy_0_0)
+    chosen: whole-gap
+    because: >
+      Table 7 calls the result the distance to the limit, and 2 K too warm is not a distance of 1 K. In Eq. 60 the factor holds the indicator of the gap itself. It is then 1, 0.5 or 0, and
+      the 0.5 meets an indicator of 0, so the factor only removes the −1 of an empty hour. Eq. 61 reads like Eq. 60 with one index not changed. For the print speaks that all four
+      lines have it and that it gives 0 in an empty hour too. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
+    in_2012: Eq. 53, p. 76, prints the same factor in all four lines.
+    status: No official answer known. Two editions print it.
+  which-temperature:
+    kind: wording
+    question: Which operative temperature is θop,moy(0;0)?
+    where: Table 7, p. 72, and pp. 75 and 79, with Table 52, p. 311, and §5.21.3.14, p. 319
+    options:
+      mean-of-this-hour:
+        says: The mean over this hour, without power in this hour. The hour starts from the real state of the group, which earlier hours may have heated or cooled.
+      end-of-this-hour:
+        says: That at the end of the same run. To calculate it, pass theta_op_end.
+      whole-year-without-systems:
+        says: The mean over this hour in a second simulation, in which nothing heats or cools the group from the start of the year. To calculate it, pass the temperature of that simulation.
+    chosen: mean-of-this-hour
+    because: >
+      Table 52 lists θop,moy(0;0)(h) as the mean and θop(0;0)(h) as the value at the end, and Table 7 and p. 75 say mean. Page 319 defines the run with power 0 for one hour, beside the two runs with a trial power, and calls it
+      "évolution libre". Page 79 uses the same words, but for the temperature over all hours of the year, which can be read as the last option. No page that we found asks for such a second simulation.
+      With this choice a heated group looks less cold than one that was never heated.
+      Pages 71 to 79 do not say which openings, blinds and ventilation the run has where the method calculates an hour more than once.
+    in_2012: Pages 71 and 74 have the same symbol and words.
+    status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
+  descriptions-in-table-7:
+    kind: contradiction
+    question: Which of the gaps is the cold one?
+    where: Table 7, p. 73, against Eqs. 60 and 61, p. 77
+    options:
+      equations:
+        says: The one with ch, against the heating setpoint. Those with fr are warm.
+      table-7:
+        says: 'The table describes them the other way round: ch as the gap to the cooling setpoint when it is too warm, and fr as the gap to the heating setpoint when it is too cold.'
+        sets:
+          dtheta_op_inc_cons_ch: i_inconf_cons_fr * (i_inconf_cons_fr + 1) / 2 * abs(theta_iifr - theta_op_moy_0_0)
+          dtheta_op_inc_cons_fr: i_inconf_cons_ch * (i_inconf_cons_ch + 1) / 2 * abs(theta_iich - theta_op_moy_0_0)
+    chosen: equations
+    because: >
+      Table 8 (p. 81) links the gap with ch to cold and the one with fr to heat, as the equations do. Table 7 itself describes the indicators, the hours and the sums with ch as cold and with fr as warm. It also calls the gaps of the three categories cold, though they have no lower limit.
+    in_2012: Page 72 has the same descriptions.
+    status: Settled by the equations and Table 8.
+  setpoint-without-cooling:
+    kind: gap
+    question: Which cooling setpoint does a group without a cooling system have?
+    where: Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
+    options:
+      as-in-the-scenario:
+        says: That of the scenario of its zone, as if it were cooled. zone-schedules gives it.
+      twenty-eight-in-homes:
+        says: 28 °C in homes and 26 °C elsewhere while the zone is occupied, as p. 978 recalls for cooling from the ground, in groups without a cooling system (p. 971). To calculate it, pass 28 in homes.
+      none:
+        says: None, so it is never too warm. To calculate it, use 0 for the four warm gaps.
+    chosen: as-in-the-scenario
+    because: >
+      Equation 30 gives three cooling setpoints to each zone and does not ask whether it is cooled. Page 1402 says that the setpoint belongs to the zone because it comes with the scenarios of occupation, and p. 1399 calculates
+      the summer comfort for all groups, cooled or not. Bbio needs the setpoint for every group: Annexe II of the same arrêté (§5.2.1, page numbered 93) counts the need for cooling even without a system. The official workbook of
+      scenarios of 29 April 2026 has one cooling setpoint per use, normally 26 °C, also in homes, and nothing for a group without cooling. Against it, p. 978 still says 28 °C for homes. In Th-C the choice
+      moves no season, since a group without cooling has none (p. 90).
+    in_2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
+    status: Read from Eq. 30 and p. 1402. No official answer known.
+  setpoint-of-the-limits:
+    kind: contradiction
+    question: Do the limits of the categories follow the setpoint of this hour or that of normal occupation?
+    where: Eq. 58, p. 76, against Eq. 2543, p. 1401, and the note on p. 1400
+    options:
+      of-this-hour:
+        says: Of this hour, as Eq. 58 prints. A reduced setpoint then raises the limits.
+      of-normal-occupation:
+        says: Of normal occupation, as Eq. 2543 prints. To calculate it, run the component again with theta_iifr_plus of zone-schedules as theta_iifr, and take only the results of the three categories from that run.
+    chosen: of-this-hour
+    because: >
+      Each sheet names its setpoint in its own table and equation. No page says why they differ, and p. 1400 even calls the two calculations strictly identical. It matters only in an occupied hour with a reduced setpoint. The workbook of
+      scenarios has no such hour in homes and offices. It has some in other uses, such as shops, some restaurants and industry.
+    in_2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
+    status: The equation of this sheet. No official answer known.
+
+domain:
+  - { require: theta_iifr >= theta_iich, because: 'otherwise a group could be too cold and too warm in the same hour. The pages do not print it. heating-and-cooling-need refuses such setpoints too' }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: 'it is an indicator. Eq. 56 takes everything but 1 as empty' }
+
+properties:
+  - name: an empty hour has no gap
+    when: i_occ_zone == 0
+    zero: dtheta_op_inc_cons_ch + dtheta_op_inc_cons_fr + dtheta_op_inc_C1_fr + dtheta_op_inc_C2_fr + dtheta_op_inc_C3_fr
+  - name: and its indicators are all −1
+    when: i_occ_zone == 0
+    zero: abs(i_inconf_cons_ch + 1) + abs(i_inconf_cons_fr + 1) + abs(i_inconf_C1_fr + 1) + abs(i_inconf_C2_fr + 1) + abs(i_inconf_C3_fr + 1)
+  - name: when it is too cold, warming the group by the gap brings it to the heating setpoint
+    when: i_occ_zone == 1 and theta_op_moy_0_0 < theta_iich
+    zero: theta_op_moy_0_0 + dtheta_op_inc_cons_ch - theta_iich
+  - name: when it is too warm, cooling it by the gap brings it to the cooling setpoint
+    when: i_occ_zone == 1 and theta_op_moy_0_0 > theta_iifr
+    zero: theta_op_moy_0_0 - dtheta_op_inc_cons_fr - theta_iifr
+  - name: and by the gap of a category to the limit of that category
+    when: i_occ_zone == 1 and theta_op_moy_0_0 > theta_op_inc_max_C3
+    zero: >
+      abs(theta_op_moy_0_0 - dtheta_op_inc_C1_fr - theta_op_inc_max_C1) + abs(theta_op_moy_0_0 - dtheta_op_inc_C2_fr - theta_op_inc_max_C2)
+      + abs(theta_op_moy_0_0 - dtheta_op_inc_C3_fr - theta_op_inc_max_C3)
+  - name: between the two setpoints there is no gap at all
+    when: i_occ_zone == 1 and theta_op_moy_0_0 >= theta_iich and theta_op_moy_0_0 <= theta_iifr
+    zero: dtheta_op_inc_cons_ch + dtheta_op_inc_cons_fr + dtheta_op_inc_C1_fr + dtheta_op_inc_C2_fr + dtheta_op_inc_C3_fr
+  - name: no gap is negative, and a more tolerant category never has a larger one
+    true: >
+      dtheta_op_inc_cons_ch >= 0 and dtheta_op_inc_C3_fr >= 0 and dtheta_op_inc_C2_fr >= dtheta_op_inc_C3_fr and dtheta_op_inc_C1_fr >= dtheta_op_inc_C2_fr
+      and dtheta_op_inc_cons_fr >= dtheta_op_inc_C1_fr
+  - name: in an occupied hour an indicator is 1 exactly when its gap is not 0
+    when: i_occ_zone == 1
+    true: >
+      i_inconf_cons_ch == (1 if dtheta_op_inc_cons_ch > 0 else 0) and i_inconf_cons_fr == (1 if dtheta_op_inc_cons_fr > 0 else 0)
+      and i_inconf_C1_fr == (1 if dtheta_op_inc_C1_fr > 0 else 0) and i_inconf_C2_fr == (1 if dtheta_op_inc_C2_fr > 0 else 0) and i_inconf_C3_fr == (1 if dtheta_op_inc_C3_fr > 0 else 0)
+  - name: above the setpoint, the limits are 20.8, 21.8 and 22.8 plus 0.33 times the running mean
+    when: (theta_iifr - 0.33 * theta_rm) / Dtheta_op_inc_C1 < 10.4
+    true: >
+      abs((theta_op_inc_max_C1 - 0.33 * theta_rm) / Dtheta_op_inc_C1 - 10.4) < 0.000001 and abs((theta_op_inc_max_C2 - 0.33 * theta_rm) / Dtheta_op_inc_C1 - 10.9) < 0.000001
+      and abs((theta_op_inc_max_C3 - 0.33 * theta_rm) / Dtheta_op_inc_C1 - 11.4) < 0.000001
+  - name: after cold weather all limits are the cooling setpoint
+    when: (theta_iifr - 0.33 * theta_rm) / Dtheta_op_inc_C1 >= 11.4
+    zero: abs(dtheta_op_inc_C1_fr - dtheta_op_inc_cons_fr) + abs(dtheta_op_inc_C2_fr - dtheta_op_inc_cons_fr) + abs(dtheta_op_inc_C3_fr - dtheta_op_inc_cons_fr)
+  - name: a warmer group is never less too warm
+    rises: { by: '1.5', of: [theta_op_moy_0_0], outputs: [dtheta_op_inc_cons_fr, dtheta_op_inc_C1_fr, dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr] }
+  - name: a cooler one is never less too cold
+    rises: { by: '-1.5', of: [theta_op_moy_0_0], outputs: [dtheta_op_inc_cons_ch] }
+  - name: after cooler weather a group is never less too warm
+    rises: { by: '-3', of: [theta_rm], outputs: [dtheta_op_inc_C1_fr, dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: >
+    A few sums of numbers below 100. An indicator jumps where the temperature equals a limit. The limits of the categories are seldom exact in binary numbers, so rounding can decide an indicator there. The gap is
+    then 0 or close to it either way.

@@ -65,4 +65,15 @@ NAMED = {
     'refused-repeated-hour': {**SHORT, 'age': ['2', *SHORT['age'][1:]]},
     'refused-half-hour': {**SHORT, 'age': ['1.5', *SHORT['age'][1:]]},
     'refused-missing-hour': {**SHORT, 'age': SHORT['age'][1:], 'theta_mq_past': SHORT['theta_mq_past'][1:]},
+    'hour-24-needs-no-history': {**ORDINARY, 'hour': '24', 'age': [], 'theta_mq_past': []},
+    'hour-336-needs-only-the-last-day': {**ORDINARY, **history(24, wave), 'hour': '336'},
+    'daily-mass-without-heat-capacity': {**SHORT, 'C_mq_surf': '0'},
+}
+
+# Limits where no case can tell < from <=. Read by mutate.py.
+AT_THE_LIMIT = {
+    'domain: A_gr > 0 -> A_gr >= 0': 'Refused either way: a resistance is 1 divided by this area.',
+    'domain: A_mq_surf > 0 -> A_mq_surf >= 0': 'Refused either way: a resistance is 1 divided by this area.',
+    'domain: A_ms_surf > 0 -> A_ms_surf >= 0': 'Refused either way: a resistance is 1 divided by this area.',
+    'domain: A_ma_surf > 0 -> A_ma_surf >= 0': 'Refused either way: a resistance is 1 divided by this area.',
 }
