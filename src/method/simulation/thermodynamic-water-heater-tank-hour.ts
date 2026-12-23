@@ -171,7 +171,7 @@ export function prepareThermodynamicWaterHeaterHour(
   const owner = Object.freeze({ assemblyId: tank.assemblyId, tankId: tank.tankId, groupId: tank.groupId,
     generationId: tank.generationId, generatorId: tank.generatorId });
 
-  /** AMB-062 / DEC-005 named start tuple, as for the direct-Joule tank. */
+  /** AMB-062 named start tuple, as for the direct-Joule tank. */
   const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(ambient);
 
   const evaluate = (input: ThermodynamicWaterHeaterHourInput) => {
@@ -230,7 +230,7 @@ export function prepareThermodynamicWaterHeaterHour(
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
     ambientConvention: compareAmbient ? '2025.E1.0.0:TH_D_ECS_ONLY_INDOOR_20C' as const
       : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
-    controllerConvention: 'AMB-062:DEC-005_PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
+    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const,
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'
       ? 'AMB-063:THETA_B_MOY_ECH_PLUS_CAPPED_REQUEST_OVER_6_VTOT' as const

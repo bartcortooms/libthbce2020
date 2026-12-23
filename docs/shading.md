@@ -24,10 +24,10 @@ Each difference is the shutter case minus the bare case, rounded after subtracti
 
 | Annual quantity | Bare | Shutters | Change |
 | --- | ---: | ---: | ---: |
-| Th-B heating need, kWh | 2,189.59 | 2,461.25 | +271.65 |
+| Th-B heating need, kWh | 2,192.97 | 2,464.62 | +271.65 |
 | Th-B cooling need, kWh | 1,621.03 | 1,007.20 | −613.83 |
 | Th-B lighting need, kWh | 135.63 | 145.02 | +9.40 |
-| Bbio, points | 109.20 | 100.82 | −8.39 |
+| Bbio, points | 109.29 | 100.90 | −8.39 |
 | Summer discomfort DH, °C·h | 1,743.04 | 1,226.24 | −516.80 |
 | Imported electricity, kWh | 5,744.45 | 6,085.08 | +340.64 |
 | Cep and Cep,nr, each in kWh of primary energy per m² | 183.75 | 193.79 | +10.05 |

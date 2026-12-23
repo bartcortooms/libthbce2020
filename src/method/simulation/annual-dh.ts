@@ -9,6 +9,7 @@ import { captureRadiatorCoolingField, captureRadiatorIndependentMode, requireRad
 import type { SharedHpJouleHeatingBackupDeclaration } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasGenerationAmbient, requireStandaloneGasHotWaterCheckpoint,
   type StandaloneGasHotWaterInstallation, type StandaloneGasDhHotWaterCheckpoint } from './standalone-gas-hot-water.js';
+import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-ledger.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
@@ -437,7 +438,7 @@ export interface ResidentialDhExtractionAnnualInput<S extends DhResidentialExtra
  * fixed DF and explicitly declared comfort equipment/inertia. Unsupported
  * topology fails before execution; neither Bbio needs nor temperatures enter.
  * @source ✅ Annexe III §§4.1,4.6,5.6,5.21,6.3,8.1,8.3,13.5; REQ045–052.
- * 🔧 First physical predecessor: owner-approved stationary first-hour policy.
+ * 🔧 First physical predecessor: adopted stationary first-hour policy.
  */
 
 /** Explicit conditional run for startup sensitivity; never an automatic fallback. */
@@ -732,8 +733,9 @@ export function simulateResidentialDhInstallation<T extends ResidentialDhInstall
 ): InstalledDhResult<T> {
   if (recording !== undefined && (recording === null || typeof recording.retainHourly !== 'boolean' ||
       (recording.onHour !== undefined && typeof recording.onHour !== 'function') ||
-      (recording.observeBays !== undefined && typeof recording.observeBays !== 'function'))) {
-    throw new TypeError('Th-D recording requires a Boolean retainHourly. Optional onHour and observeBays must be functions.');
+      (recording.observeBays !== undefined && typeof recording.observeBays !== 'function') ||
+      (recording.ledger !== undefined && (typeof recording.ledger?.selects !== 'function' || typeof recording.ledger.emit !== 'function')))) {
+    throw new TypeError('Th-D recording requires a Boolean retainHourly. Optional onHour, observeBays and ledger hooks must be functions.');
   }
   const installed = captureResidentialDhInstallation(input);
   const result = installed.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW'
@@ -763,7 +765,7 @@ interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pr
   readonly comparisonMassFlows: (kind: DhComparisonMassFlows['kind'], ventilation: V,
     previousAir: HumidityAwareAirState<'internal'>) => DhComparisonMassFlows;
   readonly supplyInlets: (ventilation: V, massFlowKgPerS: number) => readonly {
-    id: string; massFlowKgPerS: number; air: HumidityAwareAirState<'supply'> }[];
+    id: string; path: 'mechanical-supply'; massFlowKgPerS: number; air: HumidityAwareAirState<'supply'> }[];
   readonly nextState: (common: DhExtractionStartupState, ventilation: V) => S;
   readonly solveStartup: (seeds: readonly S[], evaluate: (state: Readonly<S>) => S) => DhStartupResult<S, R>;
 }
@@ -776,7 +778,7 @@ function doubleFlowDriver(system: DhDoubleFlowSystem): DhVentilationDriver<DhSta
       kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
       extractKgPerS: systemMassFlows.extractGroupMassKgPerS,
     }),
-    supplyInlets: (ventilation, massFlowKgPerS) => [{ id: 'DF-supply', massFlowKgPerS, air: ventilation.supplyAir }],
+    supplyInlets: (ventilation, massFlowKgPerS) => [{ id: 'DF-supply', path: 'mechanical-supply', massFlowKgPerS, air: ventilation.supplyAir }],
     nextState: (common, ventilation) => ({ ...common, previousSupplyDensity: ventilation.nextSupply.density }),
     solveStartup: solveDhStationaryStartup,
   };
@@ -1313,6 +1315,8 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
 
+  const inLedger = (iteration: number) => recording?.ledger?.selects(iteration) === true;
+
   // Solar/lighting/scenario forcing is prepared ONCE per physical hour. Startup
   // evaluations never advance these producers or the source's season histories.
   const prepareHour = (iteration: number, previousDayMaxOperativeC: Celsius, bufferPrevious?: { readonly airC: number; readonly operativeC: number }) => {
@@ -1337,7 +1341,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const solar = integrator.calculateSolarGains(iteration, climate, new Map([[group.id, saisonGpm]]), {
       endHour: iteration + 1, adaptiveComfortPeriod: control.adaptivePeriod,
       rollingOutdoorTemperature: control.rollingOutdoorTemperatureKelvin,
-    }, { observeBays: recording?.observeBays?.(iteration) === true }).byGroup.get(group.id);
+    }, { observeBays: recording?.observeBays?.(iteration) === true || inLedger(iteration) }).byGroup.get(group.id);
     const internal = integrator.calculateInternalGains(iteration).byGroup.get(group.id);
     if (!solar || !internal) throw new Error(`Missing genuine DH gains at hour ${iteration + 1}.`);
     const glazingOverride = integrator.getHgesOverrideForGroup(group.id);
@@ -1387,16 +1391,16 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const inlets = [
       ...ventilationDriver.supplyInlets(ventilation, flow.supplyMassFlow),
       ...flow.components.filter(part => part.massFlow > 0).map(part => ({
-        id: part.id, massFlowKgPerS: part.massFlow, air: externalAir,
+        id: part.id, path: 'infiltration' as const, massFlowKgPerS: part.massFlow, air: externalAir,
       })),
       // §5.6 Eqs171/173: direct-exterior passive streams bypass the DF exchanger.
       ...flow.passiveInlets.filter(part => part.massFlow > 0).map(part => ({
-        id: `passive-${part.id}`, massFlowKgPerS: part.massFlow, air: externalAir,
+        id: `passive-${part.id}`, path: 'air-inlets' as const, massFlowKgPerS: part.massFlow, air: externalAir,
       })),
       // REQ-027 §5.13.1 excludes opening from pressure equilibrium. Eqs255–256
       // supply a separate exterior stream; actual humidity still enters both
       // sensible capacity and Eq830, despite Eq255's dry19°C density convention.
-      ...(forcing.openingExchange === undefined ? [] : [{ id: 'manual-bay-opening',
+      ...(forcing.openingExchange === undefined ? [] : [{ id: 'manual-bay-opening', path: 'window-airing' as const,
         massFlowKgPerS: forcing.openingExchange.massFlowKgPerS, air: externalAir }]),
     ];
     // Single-group Hall has no physical exchange. Keep the unallocated pressure
@@ -1544,7 +1548,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
         // REQ-093 Eq1035: the cascade's last remainder (the heat pump's without a declared backup).
         generationCarry: sharedHour.service.heatingCarry },
     };
+    const heatSources: ComfortHeatSources | undefined = !inLedger(forcing.iteration) ? undefined : {
+      previousMass: previous.mass, inlets, hotWater: recoveredHeat, generator: generationRecovery,
+      heatingNetwork: (sharedPrevious?.heating ?? heatingOnlyPrevious ?? gasPrevious?.hydraulic ?? sharedGasPrevious?.hydraulic)?.recoveredHydraulicHeat,
+      fanW: ceilingFanHeat };
     return { state, heating, moisture, ventilation, domesticHotWater, injectedRecoveredHeat: recoveredHeat,
+      ...(heatSources === undefined ? {} : { heatSources }),
       ...(standaloneGasPrepared === undefined ? {} : { standaloneGasHotWater: { generation: standaloneGasStep?.generation, ecsDemand: standaloneGasDraw!,
         injectedGenerationRecovery: standaloneGasPrevious!.recoveredGenerationHeat }, nextStandaloneGasHotWaterCheckpoint }),
       ...(manualLogHeating === undefined ? {} : { manualLogHeating, nextManualLogHeatingCheckpoint: manualLogHeating.nextCheckpoint }),
@@ -1872,6 +1881,12 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     if (onHour !== undefined) {
       onHour(comfortHour(forcing, result, dh, contribution, seasonHeatingNeedWh,
         ceilingFanEnsemble === undefined ? ceilingFan : ceilingFanEnsemble));
+    }
+    if (result.heatSources !== undefined) {
+      comfortLedgerHour({ hour: iteration, outdoorC: forcing.climate.temperature, envelope: building.envelope,
+        components: integrator.hasSolarizedBuffers() ? integrator.solarizedEnvelopeComponents(group.id) : components,
+        dailyCapacity: resolvedInertia.dailyCapacity, Hgmqs: resolvedInertia.Hgmqs, forcing, heating: result.heating,
+        sources: result.heatSources }).forEach(recording!.ledger!.emit);
     }
   }
   const heatedPipeLengthProvenance = instantaneousLength !== undefined ? instantaneousLength.provenance

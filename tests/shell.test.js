@@ -40,7 +40,7 @@ describe('a compact annual bioclimatic study', () => {
     expect(hygiene(authorBioclimatic(input))).toBe(hygiene(raw) + 15)
     expect(raw.assumptions.some(item => item.source === input.wetRooms.source && item.inputPath.endsWith('.hygieneFlow'))).toBe(true)
     expect(raw.assumptions.some(item => /^(installation|cep|limits|dh)\./.test(item.inputPath))).toBe(false)
-    expect(raw.bbio.initialization.fixed).toEqual({ air: 'setpoint', mass: 19 })
+    expect(raw.bbio.initialization.fixed).toEqual({ air: 'setpoint', mass: 18 })
     expect(raw.bbio.initialHumidity[0]).toMatchObject({ endHour: 0, humidity: 0.006 })
   })
 
@@ -145,7 +145,7 @@ describe('a compact annual bioclimatic study', () => {
     alternative.envelope.wall.uValue = 0.15
     const run = studyDesigns({ label: 'Existing', input }, [{ label: 'Insulate', input: alternative }], climate)
     const baseline = (await run.next()).value
-    expect(baseline.report.bbio.value).toBeCloseTo(109.20235382, 7)
+    expect(baseline.report.bbio.value).toBeCloseTo(109.29124419, 7)
     const improved = (await run.next()).value
     expect(improved.change.changes.bbio.delta).toBeCloseTo(-8.15, 2)
     expect(improved.change.changes.cep).toBeUndefined()

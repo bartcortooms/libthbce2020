@@ -387,6 +387,7 @@ export class ModuleIntegrator {
   private readonly envelopePermeability: EnvelopePermeabilityReport;
   private hasWarnedAboutVentOverrides: boolean = false;
   private hasWarnedAboutInfiltrationMechanicalTerms: boolean = false;
+  private readonly bayContexts = new Map<Window, string>();
   private surventilationInputsByGroup: ReadonlyMap<ThermalGroup, { traversant: boolean; httf: number }>;
   // Resolve once in the constructor so malformed/unsupported initial
   // declarations fail before annual simulation starts. Re-resolve at each
@@ -704,6 +705,17 @@ export class ModuleIntegrator {
     return this.solarizedBufferRuntime.groupComponents(groupId, this.solarizedBufferForcing);
   }
 
+  /** Names a bay in the messages about its declaration, which is the same at every hour. */
+  private bayContext(window: Window, groupId: string): string {
+    let context = this.bayContexts.get(window);
+    if (context === undefined) {
+      context = `Building '${this.building.id}', group '${groupId}', bay '${window.id}', ` +
+        `mode ${this.mode === CalculationMode.TH_B ? 'Th-B' : this.mode === CalculationMode.TH_D ? 'Th-D' : 'Th-C'}`;
+      this.bayContexts.set(window, context);
+    }
+    return context;
+  }
+
   private resolveBufferedBays(): ReadonlyMap<Window, NonSolarizedBufferBayBoundary> {
     return resolveNonSolarizedBufferBays(this.building, this.mode,
       id => this.solarizedBufferRuntime.ownsInterface(id));
@@ -918,7 +930,7 @@ export class ModuleIntegrator {
           ...bridgeArguments, dhClimate!.adaptiveComfortPeriod, this.recordBridgeAssumption,
           this.dhCalculationBasis.kind === 'OFFICIAL_ENGINE_COMPATIBILITY' &&
           this.dhCalculationBasis.scope !== 'ORDINARY_OPAQUE_SOLAR_C_ONLY'
-            ? 'DIV-004:2025.E1.0.0' : undefined
+            ? 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0' : undefined
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption);
 
@@ -1017,6 +1029,7 @@ export class ModuleIntegrator {
           const thBSolarContext =
             `Building '${this.building.id}', group '${group.id}', bay '${window.id}', ` +
             `mode ${this.mode === CalculationMode.TH_B ? 'Th-B' : this.mode === CalculationMode.TH_D ? 'Th-D' : 'Th-C'}, hour ${hour}`;
+          const bayContext = this.bayContext(window, group.id);
           const buffer = bufferedBays.get(window);
           const solarizedBuffer = this.solarizedBufferRuntime.resultForInterface(window.id, hour + 1);
           let irradiance: ReturnType<SolarCalculator['getWeatherSurfaceIrradiance']>;
@@ -1086,7 +1099,7 @@ export class ModuleIntegrator {
               `Window '${window.id}' illuminance at hour ${hour}`
             );
             // REQ-040: the same source mask acts on both shortwave streams.
-            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, thBSolarContext);
+            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, bayContext);
             this.validateHorizonOrientation(window.orientation, baySolar.azimuthalMasks, `Window '${window.id}'`);
             const horizonFactor = calculateAzimuthalMaskDirectFactor({
               masks: baySolar.azimuthalMasks,
@@ -1499,9 +1512,9 @@ export class ModuleIntegrator {
           } else {
             // REQ-060: Th-C consumes explicit c-condition products, like Th-B (Eq223).
             const components = this.mode === CalculationMode.TH_D
-              ? requireDhSwComponents(window.assembledSolarFactors, thBSolarContext)
-              : requireBbioSwComponents(window.assembledSolarFactors, thBSolarContext);
-            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, thBSolarContext);
+              ? requireDhSwComponents(window.assembledSolarFactors, bayContext)
+              : requireBbioSwComponents(window.assembledSolarFactors, bayContext);
+            const baySolar = requireExteriorAirBaySolarProperties(window.baySolar, bayContext);
             if (venetianOptics !== undefined) {
               // ✅ Eqs219–221: distinct direct/diffuse/reflected protected factors;
               // the actual incident streams above already carry each mask once.
@@ -1523,7 +1536,7 @@ export class ModuleIntegrator {
                     baySolar,
                     solarLossFactor: TH_BCE_SOLAR_LOSS_FACTOR,
                   },
-                  thBSolarContext
+                  bayContext
                 )
               : computeProtectedBbioSolarGains(
                   {
@@ -1531,13 +1544,13 @@ export class ModuleIntegrator {
                     incidentSolar: wattsPerSquareMeter(irradiance.total),
                     bareComponents: components,
                     protectedComponents: this.mode === CalculationMode.TH_D
-                      ? requireDhSwComponents(window.protectedAssembledSolarFactors, `${thBSolarContext} with PM1 in place`)
-                      : requireBbioSwComponents(window.protectedAssembledSolarFactors, `${thBSolarContext} with PM1 in place`),
+                      ? requireDhSwComponents(window.protectedAssembledSolarFactors, `${bayContext} with PM1 in place`)
+                      : requireBbioSwComponents(window.protectedAssembledSolarFactors, `${bayContext} with PM1 in place`),
                     rprot,
                     baySolar,
                     solarLossFactor: TH_BCE_SOLAR_LOSS_FACTOR,
                   },
-                  thBSolarContext
+                  bayContext
                 );
           }
 
