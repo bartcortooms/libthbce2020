@@ -1,7 +1,7 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
 import { h } from './dom.ts'
 import { L, fixed, n, upper } from './i18n.ts'
-import { attempt, change, draw, go, startOf, state } from './store.ts'
+import { attempt, change, go, startOf, state } from './store.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
 import { digits, mains, names, tightest } from './figures.ts'
@@ -12,7 +12,6 @@ import type { Choice, Offered } from './options.ts'
 import type { Figure, Future, Inputs, Patch, Setting } from './types.ts'
 
 /** The visitor wants to say what the figure will do before it is shown. */
-let guessing = false
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
 function walk(event: KeyboardEvent) {
   const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
@@ -137,7 +136,7 @@ function anySize(start: Inputs, now: Inputs) {
           }
           const { patch, blocked } = sizeOffer(size, start)
           fault.textContent = blocked ?? ''
-          if (!blocked) attempt('size', patch, guessing)
+          if (!blocked) attempt('size', patch)
         }
       },
       h('input#exact-size', { type: 'number', inputmode: 'numeric', min, max, step: 1, value: now.size }),
@@ -168,13 +167,11 @@ export function panel(key: Offered) {
         ? (Object.keys(after[i]) as Setting[]).every(
             field => field === 'protectedU' || after[i][field] === tried[field]
           )
-        : list[i].now,
-    // What was guessed or tried is no secret any more.
-    hidden = (i: number) => guessing && !list[i].now && !(on(i) && trial?.stage !== 'ask')
+        : list[i].now
   const ceilings = key === 'zone',
     near = (i: number, k: Figure) => {
       const item = figures(i, k)
-      return item && !hidden(i) ? tightest(item, k) : undefined
+      return item ? tightest(item, k) : undefined
     }
   const cell = (i: number, k: Figure) => {
     const item = figures(i, k),
@@ -190,7 +187,7 @@ export function panel(key: Offered) {
             ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling')
             : L('au-dessus du plafond', 'above the ceiling')
       },
-      hidden(i) ? '?' : !item ? '…' : value === undefined ? '–' : fixed(value, digits[k])
+      !item ? '…' : value === undefined ? '–' : fixed(value, digits[k])
     )
   }
   const spoken = (i: number) =>
@@ -221,7 +218,7 @@ export function panel(key: Offered) {
         'aria-disabled': item.blocked ? 'true' : undefined,
         'aria-label': [words, value, item.blocked, item.follows, ...spoken(i)].filter(Boolean).join(', '),
         onclick: () => {
-          if (!item.blocked && !on(i)) attempt(key, item.patch, guessing)
+          if (!item.blocked && !on(i)) attempt(key, item.patch)
         }
       },
       h(
@@ -259,19 +256,6 @@ export function panel(key: Offered) {
     key === 'example' ? describeButton() : null,
     list.length
       ? [
-          h(
-            'label.guessing',
-            h('input', {
-              type: 'checkbox',
-              'data-key': 'guessing',
-              checked: guessing,
-              onchange: event => {
-                guessing = event.target.checked
-                draw()
-              }
-            }),
-            L('Deviner avant de voir', 'Guess before you see')
-          ),
           h(
             'div.cellHead',
             { 'aria-hidden': 'true' },
@@ -321,16 +305,12 @@ export function panel(key: Offered) {
                 },
                 // The other values of this setting stay as they were tried.
                 onchange: event =>
-                  attempt(
-                    key,
-                    {
-                      ...(Object.fromEntries(
-                        [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
-                      ) as Patch),
-                      [field]: event.target.valueAsNumber
-                    },
-                    guessing
-                  )
+                  attempt(key, {
+                    ...(Object.fromEntries(
+                      [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
+                    ) as Patch),
+                    [field]: event.target.valueAsNumber
+                  })
               })
             )
           })

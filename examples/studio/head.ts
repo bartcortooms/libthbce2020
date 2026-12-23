@@ -286,7 +286,7 @@ function changed(list: Change[]) {
             type: 'button',
             'aria-label': L('Annuler : ', 'Undo: ') + item.label,
             title: L('Annuler ce changement', 'Undo this change'),
-            onclick: () => (state.trial && state.trial.stage !== 'ask' ? giveBack() : change(item.back))
+            onclick: () => (state.trial ? giveBack() : change(item.back))
           },
           '✕'
         )

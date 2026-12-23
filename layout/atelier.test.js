@@ -416,30 +416,6 @@ describe('Several open houses', () => {
         await close()
       }
     )
-
-  it(
-    'a file opened before a guess is answered leaves the house as it was, without the trial',
-    { timeout: 180000 },
-    async () => {
-      const { page, errors, close } = await visit(widths[2])
-      await choose(page, 'wall', 0)
-      await page.locator('[data-key="keep"]').click()
-      const mine = await value(page)
-      await openRow(page, 'bay')
-      await page.locator('[data-key="guessing"]').click()
-      await page.getByRole('radio').last().click()
-      await open(page, study('une.xml', { results: false }))
-      expect(await headline(page)).toBe('Cette étude ne contient pas de Bbio')
-      expect(await page.locator('.trial').count()).toBe(0)
-      await page.locator('.houses summary').click()
-      await page.locator('[data-key="house-0"]').click()
-      await calculated(page)
-      expect(await value(page)).toBe(mine)
-      expect(await page.locator('#verdict .changes li').count()).toBe(1)
-      expect(errors).toEqual([])
-      await close()
-    }
-  )
 })
 
 describe('Opening', () => {
@@ -718,44 +694,25 @@ describe('A useful area of one’s own', () => {
 })
 
 describe('A reload', () => {
-  it(
-    'forgets a guess that waits for its answer, and keeps a change that was calculated',
-    { timeout: 120000 },
-    async () => {
-      const { page, errors, close } = await visit(widths[2])
-      await choose(page, 'wall', 0)
-      await page.locator('[data-key="keep"]').click()
-      const mine = await value(page)
-      const pick = async () => {
-        await page.locator('[data-key="set-bay"]').click()
-        if (!(await page.locator('[data-key="guessing"]').isChecked()))
-          await page.locator('[data-key="guessing"]').click()
-        await page.getByRole('radio').last().click()
-      }
-      await pick()
-      await page.locator('.trial.ask').waitFor()
-      await page.waitForTimeout(600)
-      await page.reload()
-      await calculated(page)
-      expect(await value(page)).toBe(mine)
-      expect(await page.locator('.trial').count()).toBe(0)
-      expect(await page.locator('#verdict .changes li').count()).toBe(1)
-      if (await page.locator('.back').count()) await page.locator('.back').click()
-      await pick()
-      await page.locator('[data-key="guess-1"]').click()
-      await page.locator('.trial.done').waitFor({ timeout: 60000 })
-      await calculated(page)
-      const answered = await value(page)
-      expect(answered).not.toBe(mine)
-      await page.waitForTimeout(600)
-      await page.reload()
-      await calculated(page)
-      expect(await value(page)).toBe(answered)
-      expect(await page.locator('#verdict .changes li').count()).toBe(2)
-      expect(errors).toEqual([])
-      await close()
-    }
-  )
+  it('keeps a change that was calculated', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await choose(page, 'wall', 0)
+    await page.locator('[data-key="keep"]').click()
+    const mine = await value(page)
+    await page.locator('[data-key="set-bay"]').click()
+    await page.getByRole('radio').last().click()
+    await page.locator('.trial.done').waitFor({ timeout: 60000 })
+    await calculated(page)
+    const answered = await value(page)
+    expect(answered).not.toBe(mine)
+    await page.waitForTimeout(600)
+    await page.reload()
+    await calculated(page)
+    expect(await value(page)).toBe(answered)
+    expect(await page.locator('#verdict .changes li').count()).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
 
   it('finds the houses again in this tab, and only there', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
@@ -897,6 +854,101 @@ describe('Before the picture is ready', () => {
       await close()
     }
   )
+})
+
+describe('While a year is calculated', () => {
+  const places = page =>
+      page.evaluate(() =>
+        ['#tabs', '#image', '#year', '.canvas'].map(name =>
+          Math.round(document.querySelector(name).getBoundingClientRect().top + scrollY)
+        )
+      ),
+    done = page =>
+      page.evaluate(() =>
+        ['bbio', 'dh', 'cep'].map(key => Number(document.getElementById('tabs').style.getPropertyValue('--' + key)))
+      ),
+    change = async page => {
+      await page.locator('[data-key="set-wall"]').click()
+      const before = await places(page)
+      await page.locator('.choose .option').first().click()
+      return before
+    }
+  it('each figure fills its line in turn, and nothing covers or moves the picture', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const before = await change(page)
+    await page.waitForFunction(() => {
+      const { style } = document.getElementById('tabs'),
+        at = key => Number(style.getPropertyValue('--' + key))
+      return at('bbio') === 1 && at('dh') > 0 && at('dh') < 1
+    })
+    expect((await done(page))[2]).toBe(0)
+    expect(await places(page)).toEqual(before)
+    expect(await page.locator('#busy').evaluate(node => node.offsetWidth)).toBeLessThan(2)
+    await calculated(page)
+    expect(await places(page)).toEqual(before)
+    expect(await page.locator('.strip .veil').isHidden()).toBe(true)
+    await page.waitForFunction(() => !document.body.dataset.work)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('the new year is written across the strip, once', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference')
+    await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    await change(page)
+    await page.evaluate(() => {
+      window.seen = []
+      new MutationObserver(() =>
+        window.seen.push(parseFloat(document.querySelector('.strip .sweep').style.left))
+      ).observe(document.querySelector('.strip .sweep'), { attributes: true, attributeFilter: ['style'] })
+    })
+    await calculated(page)
+    await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.seen.at(-1) === 100 && document.querySelector('.strip .sweep').hidden)
+    const seen = await page.evaluate(() => window.seen)
+    expect(seen.length).toBeGreaterThan(3)
+    expect(seen).toEqual([...seen].sort((a, b) => a - b))
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe('On a low screen', () => {
+  it('the year does not lie over a picture', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit([1280, 720])
+    for (const figure of ['bbio', 'dh', 'cep']) {
+      await page.locator('#tab-' + figure).click()
+      const [picture, year] = await page.evaluate(() => [
+        Math.max(
+          ...[...document.querySelectorAll('#image .half, #image .frame > svg')].map(
+            node => node.getBoundingClientRect().bottom
+          )
+        ),
+        document.querySelector('.strip').getBoundingClientRect().top
+      ])
+      expect(picture, figure).toBeGreaterThan(300)
+      expect(picture, figure).toBeLessThanOrEqual(year)
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('the answer does not cover the choice that was just made', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit([1280, 720])
+    for (const setting of ['zone', 'bay']) {
+      await page.locator(`[data-key="set-${setting}"]`).click()
+      await page.locator('.choose .option').last().click()
+      await calculated(page)
+      const [choice, answer] = await page.evaluate(() => [
+        document.querySelector('.option[aria-checked="true"]').getBoundingClientRect().bottom,
+        document.querySelector('.trial').getBoundingClientRect().top
+      ])
+      expect(choice, setting).toBeLessThanOrEqual(answer)
+      await page.locator('[data-key="giveback"]').click()
+      await calculated(page)
+      await page.locator('#aside .back').click()
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
 })
 
 /** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
@@ -1118,7 +1170,7 @@ describe('A change on trial', () => {
   const values = page => page.locator('.tabValue b').allInnerTexts()
   for (const size of [widths[0], widths[2], widths[3]])
     it(
-      `${size[0]} px: asks, answers and gives the house back, with the picture in its place`,
+      `${size[0]} px: answers and gives the house back, with the picture in its place`,
       { timeout: 120000 },
       async () => {
         const { page, errors, close } = await visit(size),
@@ -1145,19 +1197,11 @@ describe('A change on trial', () => {
               ).toBeLessThanOrEqual(0)
             await sound(page, where)
           }
-        await page.locator('[data-key="guessing"]').click()
-        const open = await page.locator('.option:not([aria-checked="true"]) .cell').allInnerTexts()
-        expect(new Set(open)).toEqual(new Set(['?']))
         await page.getByRole('radio').last().click()
-        await page.locator('.trial.ask').waitFor()
-        expect(await values(page)).toEqual(own)
-        await still('asked')
-        await page.locator('[data-key="guess1"]').click()
         await still('running')
         await page.locator('.trial.done').waitFor({ timeout: 60000 })
         await calculated(page)
         expect(await page.locator('.trial').innerText()).toContain('le chauffage en moins l’emporte')
-        expect(await page.locator('.trial .said').innerText()).toBe('Vous pensiez qu’il monterait.')
         expect(await page.locator('#said').textContent()).toMatch(/^Le Bbio .+→/)
         await still('answered')
         await page.locator('[data-key="giveback"]').click()
@@ -1688,7 +1732,7 @@ describe('A phone gives its height to the picture', () => {
     const { page, close } = await visit(widths[0])
     const low = () =>
       page
-        .locator('#aside :is(button, summary, .guessing)')
+        .locator('#aside :is(button, summary)')
         .evaluateAll(nodes =>
           nodes
             .filter(node => node.offsetWidth && node.offsetHeight < 43.5)

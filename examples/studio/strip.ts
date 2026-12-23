@@ -23,7 +23,7 @@ import {
   widthOf,
   withEdge
 } from './time.ts'
-import { around, holds, legal, lengthOf, rowOf } from './tools.ts'
+import { animate, around, ease, holds, legal, lengthOf, rowOf } from './tools.ts'
 import type { Key, Reading } from './band.ts'
 import type { Child } from './dom.ts'
 import type { Edge, Moment, Width } from './time.ts'
@@ -132,6 +132,11 @@ function build() {
     foot = h('div.stripFoot'),
     node = h('section.strip', head, h('div.bandBody', clock, track), list)
 
+  let unwrite: (() => void) | undefined
+  function upTo(day: number | undefined) {
+    veil.hidden = sweep.hidden = day === undefined
+    if (day !== undefined) veil.style.left = sweep.style.left = left(day)
+  }
   const words = (i: number) =>
     item.tip ? item.tip(i) : item.name + ' ' + n(item.read(i), item.digits) + ' ' + item.unit
   const across = (event: MouseEvent) => {
@@ -452,8 +457,19 @@ function build() {
     update,
     /** The year as far as a day, for the replay. */
     sweep(day: number | undefined) {
-      veil.hidden = sweep.hidden = day === undefined
-      if (day !== undefined) veil.style.left = sweep.style.left = left(day)
+      unwrite?.()
+      unwrite = undefined
+      upTo(day)
+    },
+    /** A year that has just been calculated is written once, from January to December. */
+    write() {
+      unwrite?.()
+      // Without motion it is there at once.
+      unwrite = animate(
+        800,
+        t => upTo(365 * ease(t)),
+        () => upTo(undefined)
+      )
     }
   }
 }

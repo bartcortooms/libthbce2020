@@ -6,7 +6,9 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
+One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
+
+Each figure is a calculation of its own, so the wait shows in the tabs: a thin line fills under each figure while it is calculated, one after the other. Then the new year is written once across the strip, from January to December. Who asks the browser for less motion sees the lines and the new year without the writing.
 
 | Area | What it holds |
 | --- | --- |
@@ -118,7 +120,7 @@ Open a setting to see its choices with the physical value the calculation uses, 
 
 Another choice of the same setting takes the place of the first, and both are compared with the same house. A change of another setting keeps the one before. The answer follows the tab: the same change has another cause on another figure. When a figure does not move, the answer says why and where the effect is.
 
-**Deviner avant de voir · Guess before you see** hides the figures of the choices and asks whether the figure falls, hardly moves or rises before it is shown. “Hardly” means at most 2 % of the starting figure.
+“Hardly changes” means at most 2 % of the starting figure.
 
 **A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought.
 

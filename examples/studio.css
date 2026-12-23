@@ -173,9 +173,16 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #busy.still { position: static; margin: -12px -22px 12px -20px; }
 #busy b { color: var(--ink); }
 #busy b.bad { color: var(--over); }
-#busy progress { position: absolute; inset: auto 0 0; width: 100%; height: 3px; border-radius: 0; }
-#image, #year, #tabs, #numbers { transition: opacity .25s; }
-[data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
+/* While a year is calculated the picture stays uncovered: this is for who listens. What is pale is still the house before. */
+#busy:not(.still) { inset: auto auto auto 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+/* Three calculations, three figures: each tab has a line that fills while its own is made. */
+#tab-bbio { --done: var(--bbio); } #tab-dh { --done: var(--dh); } #tab-cep { --done: var(--cep); }
+[data-work] .tab:has(.tabValue)::after { content: ""; position: absolute; inset: auto var(--side, 12px) 3px; height: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / calc(100% * var(--done, 0)) 100% no-repeat var(--track); transition: background-size .3s linear; animation: lineIn .3s; }
+[data-work="done"] .tab:has(.tabValue)::after { animation: lineOut .5s forwards; }
+@keyframes lineIn { from { opacity: 0; } } @keyframes lineOut { to { opacity: 0; } }
+#image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
+/* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
+[data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
@@ -194,7 +201,6 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .absent { padding: 34px 0 46px; max-width: 640px; display: grid; gap: 12px; justify-items: start; }
 .absent p { color: var(--soft); }
 .absent.first { min-height: 480px; align-content: center; }
-.absent progress { width: min(320px, 100%); }
 
 svg text { font: 13px var(--ui); fill: var(--ink); }
 .flow .word { font-size: 14.5px; font-weight: 600; }
@@ -347,6 +353,9 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 
 /* What matters most */
 
+/* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
+@media (min-width: 1181px) and (max-height: 890px) { .canvas { height: 44px; } .clock span:nth-child(even) { display: none; } }
+@media (min-width: 1181px) and (max-height: 760px) { .half > svg { max-height: max(250px, calc(100vh - 435px)); } }
 @media (min-width: 1181px) and (max-width: 1400px) { .ofCeiling { display: none; } }
 
 /* Beside the picture */
@@ -550,14 +559,12 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr); } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
 .unmoved { border-top: 1px solid var(--hair); font-size: 13px; margin-top: 10px; } .unmoved summary { padding: 11px 0; color: var(--soft); cursor: pointer; }
 /* One setting. A choice that cannot be calculated stays in its place, with its reason. */
-.guessing { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); margin-top: 8px; cursor: pointer; } .guessing input { margin: 0; width: 15px; height: 15px; }
 .option.blocked { color: var(--faint); cursor: default; } .option.blocked:hover { background: none; } .option.blocked::before { border-style: dashed; background: var(--raised); } .option.blocked .optionWords b { font-weight: 500; }
 .option .cannot { order: 1; grid-column: 2 / -1; font-size: 12px; white-space: nowrap; justify-self: end; } .option:has(.cannot) { grid-template-columns: minmax(0, 1fr) 0 auto; } .optionWords :is(.why, .follows) { display: block; } .optionWords .follows { color: var(--accent); } .optionWords b small { display: inline; font-weight: 400; }
 /* The change on trial. It stands under the settings, so the picture keeps its place. */
 .trial { flex: none; max-height: 68vh; overflow-y: auto; border-top: 2px solid var(--accent); background: var(--tint); padding: 12px 16px 14px; font-size: 13.5px; }
 .trialOf { font-size: 13px; color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: 19px; margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 13px var(--ui); color: var(--soft); }
-.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); } .cause.coming progress { display: block; width: 100%; margin-top: 10px; }
-.guesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 9px 0 4px; } .guesses .second { text-align: center; padding: 8px 4px; font-size: 13px; line-height: 1.2; }
+.cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }
 /* From the house before to the house after, a step for each part that moved. */
@@ -582,7 +589,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (min-width: 1181px) and (max-width: 1400px) {
 
   .verdictLine h1 { font-size: 17px; } .changes li { max-width: 210px; } .verdictLine { gap: 4px 9px; } .changes { gap: 6px 9px; }
-  .tab { padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }
+  .tab { --side: 9px; padding-inline: 9px; column-gap: 4px; } .tabName { font-size: 13px; } .tabName small { margin-left: 3px; } .tabValue b { font-size: 20px; }
   /* Two figures and the name share one line up to 1519 px: “1 250 → 1 346” beside its question. */
 }
 @media (min-width: 1181px) and (max-width: 1519px) { .tab:has(em) .tabName { font-size: 12px; } .tab:has(em) small { font-size: 11.5px; } .tab:has(em) .tabValue b { font-size: 18px; } .tabValue em { font-size: 11px; letter-spacing: -.2px; } }
@@ -593,7 +600,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #page { display: block; } main { padding: 0 0 20px; }
   #verdict { padding: 8px 12px 6px; min-height: 0; } .verdictLine h1 { font-size: 18px; } .verdictLine p { font-size: 12.5px; line-height: 1.35; }
   #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0 4px; }
-  .tab { display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; }
+  .tab { --side: 8px; display: flex; flex-direction: column; align-items: stretch; padding: 7px 8px 6px; }
   .tabName { font-size: 12px; line-height: 1.2; display: block; white-space: normal; } .tabName small { display: block; margin: 0; font-size: 11px; }
   .tabValue b { font-size: 19px; } .tabValue em { font-size: 11.5px; letter-spacing: -.2px; } .standing { font-size: 11.5px; line-height: 1.25; display: block; } .standing small { display: inline; font-size: 11px; } .nrUnit { display: none !important; } .gauge { margin: 5px 0; }
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
@@ -631,7 +638,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #aside { position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   #aside > .close { display: block; position: sticky; top: 0; width: 100%; text-align: right; padding: 9px 16px; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--hair); }
   .own .second, .ownHouse .second, .house > .second.wide { min-height: 44px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
-  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .guessing, .pending, .guesses .second, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
+  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */

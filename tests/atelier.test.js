@@ -20,12 +20,12 @@ import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import {
-  answer,
   attempt,
   change,
   giveBack,
   go,
   keepTrial,
+  openHouses,
   startOf as houseOf,
   state
 } from '../examples/studio/store.ts'
@@ -606,9 +606,9 @@ describe('A change on trial', () => {
     const start = { inputs: { ...defaults } },
       inputs = { ...defaults, inertia: 5 },
       run = { inputs, files: {} }
-    const begin = (guess, bay = 16) => {
+    const begin = (bay = 16) => {
       Object.assign(state, { inputs, files: {}, run, before: start, trial: undefined, busy: false, near: 0 })
-      attempt('bay', { bay }, guess)
+      attempt('bay', { bay })
     }
     /** The year of the trial, as if the worker had answered. */
     const land = () => {
@@ -617,16 +617,17 @@ describe('A change on trial', () => {
       state.busy = false
     }
     try {
-      // While the visitor guesses, nothing has changed and nothing is given away.
-      begin(true)
-      expect(state).toMatchObject({ inputs, run, before: start, trial: { stage: 'ask' } })
+      // Until its year is there, a trial leaves no trace in what is kept.
+      begin()
+      expect(state).toMatchObject({ before: run, trial: { stage: 'run' } })
+      const kept = () => openHouses().find(house => house.id === state.house)
+      expect(kept()).toMatchObject({ inputs, run, before: start })
       giveBack()
-      expect(state).toMatchObject({ run, before: start, trial: undefined })
-      begin(true)
-      answer(-1)
+      expect(state).toMatchObject({ inputs, run, before: start, trial: undefined })
+      begin()
       land()
       expect(state.before).toBe(run)
-      expect(state.trial.guess).toBe(-1)
+      expect(kept()).toMatchObject({ inputs: { ...inputs, bay: 16 }, before: start })
       giveBack()
       expect(state).toMatchObject({ inputs, run, before: start, trial: undefined })
       begin()
@@ -1502,7 +1503,8 @@ describe('Atelier palette', () => {
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'),
       named = [...css.matchAll(/var\(--([\w-]+)\)/g)]
         .map(match => match[1])
-        .filter(name => !['ui', 'text', 'element-colour'].includes(name))
+        // Fonts, a colour set by the drawing, and how much of each calculation is done.
+        .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
   })
 })
