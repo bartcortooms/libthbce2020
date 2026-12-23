@@ -64,6 +64,10 @@ An equation can have `zero` and `between` instead of `is`. Its value is the numb
 
 Every name has a unit, and the units of every formula are checked, including the scale: adding W to kW is an error. `degC` marks a temperature and `K` a difference. Both count as kelvins in the check, so it cannot tell them apart. The `shift` properties do that.
 
+## Rounding
+
+Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou finaux, doivent être fournis arrondis avec un chiffre après la virgule ». We take *fournis* to mean the results that a program shows or hands over. **Nothing is rounded inside a calculation.** The other reading, rounding every step to one decimal, cannot work: an hourly share of 0.028 would become 0, and so would the water it stands for. The text does not say how to round a half. No test case is rounded.
+
 ## Properties
 
 - `true`: this condition holds.

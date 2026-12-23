@@ -1,0 +1,3045 @@
+{
+ "component": "sun-and-sky-on-a-surface",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-E-below-1-deg",
+   "why": "class of Edi, IDn = 0.99 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 0.99,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 99.21364047072242,
+    "E_di": 10850.0
+   }
+  },
+  {
+   "id": "reader-E-below-1-rad",
+   "why": "class of Edi, IDn = 0.99 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 0.99,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 7.1965934035469585,
+    "E_di": 10850.0
+   }
+  },
+  {
+   "id": "reader-E-at-1-deg",
+   "why": "class of Edi, IDn = 1 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 1.0,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 100.21579845527518,
+    "E_di": 10150.0
+   }
+  },
+  {
+   "id": "reader-E-at-1-rad",
+   "why": "class of Edi, IDn = 1 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 1.0,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 7.269286266209049,
+    "E_di": 10150.0
+   }
+  },
+  {
+   "id": "reader-E-at-120-deg",
+   "why": "class of Edi, IDn = 120 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 120.0,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 12025.89581463302,
+    "E_di": 10150.0
+   }
+  },
+  {
+   "id": "reader-E-at-120-rad",
+   "why": "class of Edi, IDn = 120 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 120.0,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 872.3143519450858,
+    "E_di": 10150.0
+   }
+  },
+  {
+   "id": "reader-E-above-120-deg",
+   "why": "class of Edi, IDn = 120.01 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 120.01,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 12026.897972617575,
+    "E_di": 11200.0
+   }
+  },
+  {
+   "id": "reader-E-above-120-rad",
+   "why": "class of Edi, IDn = 120.01 W/m2. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 120.01,
+    "I_di": 87.5,
+    "gamma": 0.4,
+    "psi": -0.85,
+    "alpha": 300,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 872.387044807748,
+    "E_di": 11200.0
+   }
+  },
+  {
+   "id": "reader-A1-front-k-wrap",
+   "why": "sun in front. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 36.055306266041555
+   }
+  },
+  {
+   "id": "reader-A1-front-b",
+   "why": "sun in front. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": 36.055306266041555
+   }
+  },
+  {
+   "id": "reader-A2-behind-k-wrap",
+   "why": "sun behind the surface: Eq. 4 gives 90, Eq. 6 a negative angle. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": 0.85,
+    "alpha": 250.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 90.0
+   }
+  },
+  {
+   "id": "reader-A2-behind-b",
+   "why": "sun behind the surface: Eq. 4 gives 90, Eq. 6 a negative angle. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "sun-behind-a-window": "as-printed"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": 0.85,
+    "alpha": 250.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": -37.460898406973435
+   }
+  },
+  {
+   "id": "reader-A3-grazing-k-wrap",
+   "why": "phi exactly -pi/2: Eq. 4 gives 90, Eq. 6 divides by zero. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": 0.0,
+    "alpha": 90.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 90.0
+   }
+  },
+  {
+   "id": "reader-A4-north-sunrise-k-plus",
+   "why": "north wall, early summer sun in the north-east. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-of-two-azimuths": "as-printed"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": -2.0,
+    "alpha": 180.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 90.0
+   }
+  },
+  {
+   "id": "reader-A4-north-sunrise-k-wrap",
+   "why": "north wall, early summer sun in the north-east. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": -2.0,
+    "alpha": 180.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 16.159045891882464
+   }
+  },
+  {
+   "id": "reader-A4-north-sunrise-b",
+   "why": "north wall, early summer sun in the north-east. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": -2.0,
+    "alpha": 180.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": 16.159045891882464
+   }
+  },
+  {
+   "id": "reader-A5-north-west-k-plus",
+   "why": "wall at 200 deg, evening sun in the north-west: phi printed is beyond pi although the sun is in front. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "readings": {
+    "difference-of-two-azimuths": "as-printed"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": 2.0,
+    "alpha": 200.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 90.0
+   }
+  },
+  {
+   "id": "reader-A5-north-west-k-wrap",
+   "why": "wall at 200 deg, evening sun in the north-west: phi printed is beyond pi although the sun is in front. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": 2.0,
+    "alpha": 200.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 56.41999643035777
+   }
+  },
+  {
+   "id": "reader-A5-north-west-b",
+   "why": "wall at 200 deg, evening sun in the north-west: phi printed is beyond pi although the sun is in front. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.12,
+    "psi": 2.0,
+    "alpha": 200.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": 56.41999643035777
+   }
+  },
+  {
+   "id": "reader-A6-below-horizon-k-wrap",
+   "why": "sun below the horizon. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 143.25,
+    "gamma": -0.05,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": -2.9213102168896885
+   }
+  },
+  {
+   "id": "reader-A6-below-horizon-b",
+   "why": "sun below the horizon. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 143.25,
+    "gamma": -0.05,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": -2.9213102168896885
+   }
+  },
+  {
+   "id": "reader-A7-on-horizon-k-wrap",
+   "why": "sun on the horizon. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.0,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_k": 0.0
+   }
+  },
+  {
+   "id": "reader-A7-on-horizon-b",
+   "why": "sun on the horizon. The reader gave no other inputs: they are those of the reader’s base case, without direct sunlight if the sun is down, and change nothing here",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.0,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "gamma_p_b": 0.0
+   }
+  },
+  {
+   "id": "reader-S1-horizontal-up",
+   "why": "sun up, beta = 0 deg",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 0.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.9507963267948967,
+    "Drp": 355.88403582909933,
+    "Dfp": 143.25,
+    "Rrp": 0.0,
+    "Erp": 37477.09031754353,
+    "Efp": 18336.0,
+    "Errp": 0.0,
+    "Q_er": -75.625,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-roof",
+   "why": "sun up, beta = 35 deg",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.3661004099598026,
+    "Drp": 571.9098731353952,
+    "Dfp": 130.29676517219903,
+    "Rrp": 9.026737000547774,
+    "Erp": 60226.129331866825,
+    "Efp": 16677.985942041476,
+    "Errp": 1261.7104107302016,
+    "Q_er": -61.948373349355,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-vertical",
+   "why": "sun up, beta = 90 deg",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.646652698321105,
+    "Drp": 488.83935930130593,
+    "Dfp": 71.625,
+    "Rrp": 49.913403582909936,
+    "Erp": 51478.22036081106,
+    "Efp": 9168.0,
+    "Errp": 6976.636289692941,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-tilted-down",
+   "why": "sun up, beta = 120 deg",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 120.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.1585574030436143,
+    "Drp": 245.40528561009006,
+    "Dfp": 35.8125,
+    "Rrp": 24.956701791454968,
+    "Erp": 25842.90141530394,
+    "Efp": 4584.0,
+    "Errp": 3488.3181448464707,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-tilted-down-P12b",
+   "why": "same",
+   "origin": "independent-reading",
+   "readings": {
+    "ground-seen-from-below": "share-of-the-view"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 120.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.1585574030436143,
+    "Drp": 245.40528561009006,
+    "Dfp": 35.8125,
+    "Rrp": 74.8701053743649,
+    "Erp": 25842.90141530394,
+    "Efp": 4584.0,
+    "Errp": 10464.954434539412,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-horizontal-down",
+   "why": "sun up, beta = 180 deg",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 180.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.5707963267948966,
+    "Drp": 0.0,
+    "Dfp": 0.0,
+    "Rrp": 0.0,
+    "Erp": 0.0,
+    "Efp": 0.0,
+    "Errp": 0.0,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-horizontal-down-P12b",
+   "why": "same",
+   "origin": "independent-reading",
+   "readings": {
+    "ground-seen-from-below": "share-of-the-view"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 180.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.5707963267948966,
+    "Drp": 0.0,
+    "Dfp": 0.0,
+    "Rrp": 99.82680716581987,
+    "Erp": 0.0,
+    "Efp": 0.0,
+    "Errp": 13953.272579385883,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-vertical-P7b",
+   "why": "same as S1-vertical",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 6041.819212409544,
+    "E_di": 18336.0,
+    "theta": 0.646652698321105,
+    "Drp": 488.83935930130593,
+    "Dfp": 71.625,
+    "Rrp": 49.913403582909936,
+    "Erp": 4822.006584177309,
+    "Efp": 9168.0,
+    "Errp": 2730.813674502469,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S1-roof-P7b",
+   "why": "same as S1-roof",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 6041.819212409544,
+    "E_di": 18336.0,
+    "theta": 0.3661004099598026,
+    "Drp": 571.9098731353952,
+    "Dfp": 130.29676517219903,
+    "Rrp": 9.026737000547774,
+    "Erp": 5641.430300858997,
+    "Efp": 16677.985942041476,
+    "Errp": 493.8620704614381,
+    "Q_er": -61.948373349355,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S2-behind",
+   "why": "sun behind a vertical surface: theta is clipped to pi/2",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 110.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.5707963267948966,
+    "Drp": 0.0,
+    "Dfp": 71.625,
+    "Rrp": 49.913403582909936,
+    "Erp": 0.0,
+    "Efp": 9168.0,
+    "Errp": 6976.636289692941,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S3-behind-tilted",
+   "why": "sun behind the azimuth of a roof but above its plane: direct sun still arrives",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 110.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 1.529766357611052,
+    "Drp": 25.123805593574836,
+    "Dfp": 130.29676517219903,
+    "Rrp": 9.026737000547774,
+    "Erp": 2645.713312644806,
+    "Efp": 16677.985942041476,
+    "Errp": 1261.7104107302016,
+    "Q_er": -61.948373349355,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S4-low-sun",
+   "why": "low sun, IDn in the middle class",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 64.0,
+    "I_di": 21.5,
+    "gamma": 0.02,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 1012.49376020095,
+    "E_di": 2494.0,
+    "theta": 0.19819605357444595,
+    "Drp": 62.747095795135614,
+    "Dfp": 10.75,
+    "Rrp": 2.2779914668373316,
+    "Erp": 992.6725463016575,
+    "Efp": 1247.0,
+    "Errp": 314.2810656549173,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S4-low-sun-P7b",
+   "why": "same",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-sun-height-in-the-illuminance": "radians"
+   },
+   "given": {
+    "I_Dn": 64.0,
+    "I_di": 21.5,
+    "gamma": 0.02,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 168.8691885404576,
+    "E_di": 2494.0,
+    "theta": 0.19819605357444595,
+    "Drp": 62.747095795135614,
+    "Dfp": 10.75,
+    "Rrp": 2.2779914668373316,
+    "Erp": 165.5632992217955,
+    "Efp": 1247.0,
+    "Errp": 312.1721448270493,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S5-astro-at",
+   "why": "gamma exactly 0.0001",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 3.0,
+    "I_di": 2.5,
+    "gamma": 0.0001,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 7.382838815407859,
+    "E_di": 290.0,
+    "theta": 0.19719757622236278,
+    "Drp": 2.9418584527690568,
+    "Dfp": 1.25,
+    "Rrp": 0.25002999999995,
+    "Erp": 7.239755591513034,
+    "Efp": 145.0,
+    "Errp": 36.25009228548504,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S5-astro-below",
+   "why": "gamma just below 0.0001: Jour_astro=0 but Drp is not",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 3.0,
+    "I_di": 2.5,
+    "gamma": 9e-05,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 7.36142555678459,
+    "E_di": 290.0,
+    "theta": 0.1971975714674677,
+    "Drp": 2.9418584555638225,
+    "Dfp": 1.25,
+    "Rrp": 0.25002699999996353,
+    "Erp": 7.218757339743455,
+    "Efp": 145.0,
+    "Errp": 36.2500828160374,
+    "Q_er": 0.0,
+    "Jour_astro": 0
+   }
+  },
+  {
+   "id": "reader-S6-night",
+   "why": "ordinary night: gamma negative, no radiation; only the sky exchange",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 0.0,
+    "I_di": 0.0,
+    "gamma": -0.4,
+    "psi": -2.6,
+    "alpha": 300.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 0.0,
+    "E_di": 0.0,
+    "theta": 1.5707963267948966,
+    "Drp": 0.0,
+    "Dfp": 0.0,
+    "Rrp": 0.0,
+    "Erp": 0.0,
+    "Efp": 0.0,
+    "Errp": 0.0,
+    "Q_er": -61.948373349355,
+    "Jour_astro": 0
+   }
+  },
+  {
+   "id": "reader-S8-sky-0-P14a",
+   "why": "site at 900 m: Te0=4.4 became Te=-0.1; the file gives Te_ciel=-9.35 and dTeciel=-13.75",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 0.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": -0.1,
+    "T_eciel": -9.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.9507963267948967,
+    "Drp": 355.88403582909933,
+    "Dfp": 143.25,
+    "Rrp": 0.0,
+    "Erp": 37477.09031754353,
+    "Efp": 18336.0,
+    "Errp": 0.0,
+    "Q_er": -50.875,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S8-sky-35-P14a",
+   "why": "site at 900 m: Te0=4.4 became Te=-0.1; the file gives Te_ciel=-9.35 and dTeciel=-13.75",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": -0.1,
+    "T_eciel": -9.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.3661004099598026,
+    "Drp": 571.9098731353952,
+    "Dfp": 130.29676517219903,
+    "Rrp": 9.026737000547774,
+    "Erp": 60226.129331866825,
+    "Efp": 16677.985942041476,
+    "Errp": 1261.7104107302016,
+    "Q_er": -41.67436025320246,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S10-sky-sign-P13b",
+   "why": "compare S1-roof (P13a, as printed: negative)",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-sky-exchange": "as-the-table"
+   },
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.62,
+    "psi": -0.85,
+    "alpha": 300.0,
+    "beta": 35.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64500.554979989596,
+    "E_di": 18336.0,
+    "theta": 0.3661004099598026,
+    "Drp": 571.9098731353952,
+    "Dfp": 130.29676517219903,
+    "Rrp": 9.026737000547774,
+    "Erp": 60226.129331866825,
+    "Efp": 16677.985942041476,
+    "Errp": 1261.7104107302016,
+    "Q_er": 61.948373349355,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "reader-S9-P8a",
+   "why": "the same number read as an azimuth or as an hour angle",
+   "origin": "independent-reading",
+   "given": {
+    "I_Dn": 612.5,
+    "I_di": 143.25,
+    "gamma": 0.65,
+    "psi": -1.0,
+    "alpha": 300.0,
+    "beta": 90.0,
+    "alb": 0.2,
+    "alb_ecl": 0.25,
+    "T_e": 8.4,
+    "T_eciel": -5.35
+   },
+   "expect": {
+    "E_Dn": 64751.80927453704,
+    "E_di": 18336.0,
+    "theta": 0.6514634580103529,
+    "Drp": 487.0583349077616,
+    "Dfp": 71.625,
+    "Rrp": 51.39266735133242,
+    "Erp": 51490.46270615668,
+    "Efp": 9168.0,
+    "Errp": 7190.364339970328,
+    "Q_er": 0.0,
+    "Jour_astro": 1
+   }
+  },
+  {
+   "id": "winter-afternoon-on-a-wall",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 540.8248434183067,
+    "Dfp": 45,
+    "Rrp": 29.57386844732708,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 52913.77164660885,
+    "Efp": 5760,
+    "Errp": 3164.9270874992244,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "flat-roof",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 0,
+    "beta": 0,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.2207963267948967,
+    "gamma_p_k": 22.58475858251885,
+    "gamma_p_b": 22.58475858251885,
+    "Drp": 205.7386844732708,
+    "Dfp": 90,
+    "Rrp": 0,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 20129.270874992242,
+    "Efp": 11520,
+    "Errp": 0,
+    "Q_er": -77,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0,
+    "beta_rad": 0,
+    "alpha_k": 0,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": 0.5,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "roof-slope-to-the-east-in-the-morning",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": -1.2,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 270,
+    "beta": 35,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.6712094954943557,
+    "gamma_p_k": 21.387549024291268,
+    "gamma_p_b": 21.387549024291268,
+    "Drp": 469.8420077954392,
+    "Dfp": 81.86184199300463,
+    "Rrp": 5.348373651165391,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 45968.880706988886,
+    "Efp": 10478.315775104593,
+    "Errp": 572.37059374863,
+    "Q_er": -63.074707410252365,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 4.71238898038469,
+    "beta_rad": 0.6108652381980153,
+    "alpha_k": -1.5707963267948966,
+    "psi_k": -1.2,
+    "psi_prime": 5.083185307179586,
+    "phi_ev": 0.3707963267948966,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "east-and-west-are-not-swapped",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": -1.2,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 90,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 3.425981098274609e-59,
+    "Dfp": 45,
+    "Rrp": 29.57386844732708,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 3.3519462670002883e-57,
+    "Efp": 5760,
+    "Errp": 3164.9270874992244,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 1.5707963267948966,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 1.5707963267948966,
+    "psi_k": -1.2,
+    "psi_prime": 5.083185307179586,
+    "phi_ev": -2.7707963267948967,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "overhang-facing-down-steeply",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 130,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.081411911999924,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 282.0495887886584,
+    "Dfp": 16.07455756410573,
+    "Rrp": 10.56415223888554,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 27595.45482388211,
+    "Efp": 2057.5433682055336,
+    "Errp": 1130.551170093417,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 2.2689280275926285,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "floor-above-open-air",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 0,
+    "beta": 180,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 22.58475858251885,
+    "gamma_p_b": 22.58475858251885,
+    "Drp": 3.425981098274609e-59,
+    "Dfp": 0,
+    "Rrp": 0,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 3.3519462670002883e-57,
+    "Efp": 0,
+    "Errp": 0,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0,
+    "beta_rad": 3.141592653589793,
+    "alpha_k": 0,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": 0.5,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "sun-behind-the-wall",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 200,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 3.425981098274609e-59,
+    "Dfp": 45,
+    "Rrp": 29.57386844732708,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 3.3519462670002883e-57,
+    "Efp": 5760,
+    "Errp": 3164.9270874992244,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.490658503988659,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -2.792526803190927,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -2.990658503988659,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "summer-dawn-on-a-north-wall",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 180,
+    "I_di": 40,
+    "gamma": 0.12,
+    "psi": -2.1,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 180,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.0457933594063753,
+    "gamma_p_k": 13.433076738961661,
+    "gamma_p_b": 13.433076738961661,
+    "Drp": 90.2188030363061,
+    "Dfp": 20,
+    "Rrp": 6.154819731200549,
+    "E_Dn": 11177.440361801137,
+    "E_di": 5120,
+    "Erp": 5602.307169174414,
+    "Efp": 2560,
+    "Errp": 645.8076057551472,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.141592653589793,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 3.141592653589793,
+    "psi_k": -2.1,
+    "psi_prime": 4.183185307179587,
+    "phi_ev": 1.0415926535897932,
+    "I_Dh": 21.548197312005485,
+    "gamma_E": 6.875493541569878,
+    "K_Dn": 62.096890898895204,
+    "K_di": 128,
+    "E_Dh": 1338.0760575514714
+   }
+  },
+  {
+   "id": "summer-evening-on-a-north-east-wall",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 180,
+    "I_di": 40,
+    "gamma": 0.12,
+    "psi": 2.2,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 225,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 1.0277943294823828e-59,
+    "Dfp": 20,
+    "Rrp": 6.154819731200549,
+    "E_Dn": 11177.440361801137,
+    "E_di": 5120,
+    "Erp": 6.382283234437067e-58,
+    "Efp": 2560,
+    "Errp": 645.8076057551472,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.9269908169872414,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -2.356194490192345,
+    "psi_k": 2.2,
+    "psi_prime": 2.2,
+    "phi_ev": -1.7269908169872414,
+    "I_Dh": 21.548197312005485,
+    "gamma_E": 6.875493541569878,
+    "K_Dn": 62.096890898895204,
+    "K_di": 128,
+    "E_Dh": 1338.0760575514714
+   }
+  },
+  {
+   "id": "sun-behind-the-ridge-but-seen-by-a-low-roof",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 1,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 200,
+    "beta": 20,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.9172185707790116,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 364.81843198078167,
+    "Dfp": 87.28616793536588,
+    "Rrp": 3.5875809996347208,
+    "E_Dn": 64821.852765462005,
+    "E_di": 11520,
+    "Erp": 39413.67780664157,
+    "Efp": 11172.629495726833,
+    "Errp": 398.4249722508174,
+    "Q_er": -72.35633180051495,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.490658503988659,
+    "beta_rad": 0.3490658503988659,
+    "alpha_k": -2.792526803190927,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -2.990658503988659,
+    "I_Dh": 504.8825908847379,
+    "gamma_E": 57.29577951308232,
+    "K_Dn": 108.03642127577001,
+    "K_di": 128,
+    "E_Dh": 54545.70828362578
+   }
+  },
+  {
+   "id": "night-under-a-cold-sky",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 0,
+    "gamma": 0,
+    "psi": 3,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 30,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0,
+    "Dfp": 0,
+    "Rrp": 0,
+    "E_Dn": 0,
+    "E_di": 0,
+    "Erp": 0,
+    "Efp": 0,
+    "Errp": 0,
+    "Q_er": -66.68395609140178,
+    "Jour_astro": 0
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 0.5235987755982989,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 3,
+    "psi_prime": 3,
+    "phi_ev": 2.2146018366025517,
+    "I_Dh": 0,
+    "gamma_E": 0,
+    "K_Dn": 2.38954889,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "just-before-day",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 2,
+    "gamma": 9e-05,
+    "psi": -2.1,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0,
+    "Dfp": 1,
+    "Rrp": 0.2,
+    "E_Dn": 0,
+    "E_di": 248,
+    "Erp": 0,
+    "Efp": 124,
+    "Errp": 24.8,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 0
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": -2.1,
+    "psi_prime": 4.183185307179587,
+    "phi_ev": -2.8853981633974484,
+    "I_Dh": 0,
+    "gamma_E": 0.0051566201561774085,
+    "K_Dn": 2.453808518928197,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "start-of-day",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 2,
+    "gamma": 0.0001,
+    "psi": -2.1,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0,
+    "Dfp": 1,
+    "Rrp": 0.2,
+    "E_Dn": 0,
+    "E_di": 248,
+    "Erp": 0,
+    "Efp": 124,
+    "Errp": 24.8,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": -2.1,
+    "psi_prime": 4.183185307179587,
+    "phi_ev": -2.8853981633974484,
+    "I_Dh": 0,
+    "gamma_E": 0.005729577951308232,
+    "K_Dn": 2.46094627180262,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "very-low-sun",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 5,
+    "I_di": 3,
+    "gamma": 0.002,
+    "psi": -2.1,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 240,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.00595103648923119,
+    "gamma_p_k": 0.1145933589848018,
+    "gamma_p_b": 0.1145933589848018,
+    "Drp": 4.999911463173053,
+    "Dfp": 1.5,
+    "Rrp": 0.3009999993333335,
+    "E_Dn": 19.04570636131761,
+    "E_di": 348,
+    "Erp": 19.04536911203597,
+    "Efp": 174,
+    "Errp": 34.80380913873284,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 4.188790204786391,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -2.0943951023931957,
+    "psi_k": -2.1,
+    "psi_prime": 4.183185307179587,
+    "phi_ev": -0.005604897606804508,
+    "I_Dh": 0.009999993333334666,
+    "gamma_E": 0.11459155902616464,
+    "K_Dn": 3.809141272263522,
+    "K_di": 116,
+    "E_Dh": 0.03809138732836515
+   }
+  },
+  {
+   "id": "sky-warmer-than-the-air",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": 9,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 10,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.053869887565732,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 296.5263000604014,
+    "Dfp": 89.31634888554936,
+    "Rrp": 0.44929351383626,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 29011.84204009291,
+    "Efp": 11432.492657350318,
+    "Errp": 48.08235401164121,
+    "Q_er": 16.249327924701433,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 0.17453292519943295,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "hardly-any-direct-sunlight",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0.99,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 0.8923609916402061,
+    "Dfp": 45,
+    "Rrp": 9.03394688293809,
+    "E_Dn": 96.86062792353145,
+    "E_di": 11160,
+    "Erp": 87.3077232169046,
+    "Efp": 5580,
+    "Errp": 1119.3213296943736,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 0.33946882938089684,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 124,
+    "E_Dh": 33.2132969437372
+   }
+  },
+  {
+   "id": "direct-sunlight-at-the-first-limit",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 1,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 0.9013747390305112,
+    "Dfp": 45,
+    "Rrp": 9.034289780745546,
+    "E_Dn": 97.83901810457722,
+    "E_di": 10440,
+    "Erp": 88.18961941101476,
+    "Efp": 5220,
+    "Errp": 1047.3548784791653,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 0.34289780745545134,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 116,
+    "E_Dh": 33.54878479165374
+   }
+  },
+  {
+   "id": "direct-sunlight-at-the-second-limit",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 120,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 108.16496868366134,
+    "Dfp": 45,
+    "Rrp": 13.114773689465416,
+    "E_Dn": 11740.682172549266,
+    "E_di": 10440,
+    "Erp": 10582.754329321771,
+    "Efp": 5220,
+    "Errp": 1446.5854174998449,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 41.14773689465416,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 116,
+    "E_Dh": 4025.854174998449
+   }
+  },
+  {
+   "id": "direct-sunlight-above-the-second-limit",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 120.1,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 108.2551061575644,
+    "Dfp": 45,
+    "Rrp": 13.11820266753997,
+    "E_Dn": 11750.466074359723,
+    "E_di": 11520,
+    "Erp": 10591.573291262872,
+    "Efp": 5760,
+    "Errp": 1554.9209053477614,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 41.182026675399705,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 4029.209053477614
+   }
+  },
+  {
+   "id": "high-sun",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 1.5,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 25,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.36890418315165663,
+    "gamma_p_k": 86.1072343004577,
+    "gamma_p_b": 86.1072343004577,
+    "Drp": 559.6338300201744,
+    "Dfp": 85.78385041664924,
+    "Rrp": 6.4506806795570135,
+    "E_Dn": 53004.452157901425,
+    "E_di": 11520,
+    "Erp": 49438.474282079114,
+    "Efp": 10980.332853331103,
+    "Errp": 603.2998554824869,
+    "Q_er": -69.78569960182205,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 0.4363323129985824,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 598.4969919624326,
+    "gamma_E": 85.94366926962348,
+    "K_Dn": 88.34075359650238,
+    "K_di": 128,
+    "E_Dh": 52871.67529520113
+   }
+  },
+  {
+   "id": "two-albedos",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.7,
+    "alb_ecl": 0.4
+   },
+   "expect": {
+    "theta": 0.44786260256545674,
+    "gamma_p_k": 20.827639821990072,
+    "gamma_p_b": 20.827639821990072,
+    "Drp": 540.8248434183067,
+    "Dfp": 45,
+    "Rrp": 103.50853956564478,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 52913.77164660885,
+    "Efp": 5760,
+    "Errp": 6329.854174998449,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": 0.5,
+    "psi_prime": 0.5,
+    "phi_ev": -0.28539816339744833,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "night-with-the-sun-below-the-horizon",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 1.5,
+    "gamma": -0.4,
+    "psi": -2.6,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 30,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0,
+    "Dfp": 1.399519052838329,
+    "Rrp": 0.020096189432334204,
+    "E_Dn": 0,
+    "E_di": 186,
+    "Erp": 0,
+    "Efp": 173.5403625519528,
+    "Errp": 2.491927489609441,
+    "Q_er": -66.68395609140178,
+    "Jour_astro": 0
+   },
+   "intermediate": {
+    "alpha_rad": 0.7853981633974483,
+    "beta_rad": 0.5235987755982989,
+    "alpha_k": 0.7853981633974483,
+    "psi_k": -2.6,
+    "psi_prime": 3.6831853071795866,
+    "phi_ev": 2.8977871437821383,
+    "I_Dh": 0,
+    "gamma_E": -22.91831180523293,
+    "K_Dn": -987.6387874255287,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "east-wall-counted-from-minus-180",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": -1.2,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": -90,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.504260346907525,
+    "gamma_p_k": 21.387549024291268,
+    "gamma_p_b": 21.387549024291268,
+    "Drp": 525.3192507988949,
+    "Dfp": 45,
+    "Rrp": 29.57386844732708,
+    "E_Dn": 58703.410862746336,
+    "E_di": 11520,
+    "Erp": 51396.71968959602,
+    "Efp": 5760,
+    "Errp": 3164.9270874992244,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -1.5707963267948966,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -1.5707963267948966,
+    "psi_k": -1.2,
+    "psi_prime": 5.083185307179586,
+    "phi_ev": 0.3707963267948966,
+    "I_Dh": 205.7386844732708,
+    "gamma_E": 20.053522829578814,
+    "K_Dn": 97.83901810457722,
+    "K_di": 128,
+    "E_Dh": 20129.270874992242
+   }
+  },
+  {
+   "id": "sun-azimuth-rounded-beyond-north",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 180,
+    "I_di": 40,
+    "gamma": 0.12,
+    "psi": 3.1416,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 180,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.1200000002237935,
+    "gamma_p_k": 6.875493541753637,
+    "gamma_p_b": 6.875493541753637,
+    "Drp": 178.70555444887358,
+    "Dfp": 20,
+    "Rrp": 6.154819731200549,
+    "E_Dn": 11177.440361801137,
+    "E_di": 5120,
+    "Erp": 11097.059317638279,
+    "Efp": 2560,
+    "Errp": 645.8076057551472,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.141592653589793,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 3.141592653589793,
+    "psi_k": -3.1415853071795863,
+    "psi_prime": 3.1416,
+    "phi_ev": 7.346410206761537e-06,
+    "I_Dh": 21.548197312005485,
+    "gamma_E": 6.875493541569878,
+    "K_Dn": 62.096890898895204,
+    "K_di": 128,
+    "E_Dh": 1338.0760575514714
+   }
+  },
+  {
+   "id": "sun-azimuth-counted-like-the-surface",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 180,
+    "I_di": 40,
+    "gamma": 0.12,
+    "psi": 4.1,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 225,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.21020960519202167,
+    "gamma_p_k": 6.978671985448655,
+    "gamma_p_b": 6.978671985448655,
+    "Drp": 176.03769581326125,
+    "Dfp": 20,
+    "Rrp": 6.154819731200549,
+    "E_Dn": 11177.440361801137,
+    "E_di": 5120,
+    "Erp": 10931.393591008984,
+    "Efp": 2560,
+    "Errp": 645.8076057551472,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 3.9269908169872414,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": -2.356194490192345,
+    "psi_k": -2.1831853071795866,
+    "psi_prime": 4.1,
+    "phi_ev": 0.17300918301275844,
+    "I_Dh": 21.548197312005485,
+    "gamma_E": 6.875493541569878,
+    "K_Dn": 62.096890898895204,
+    "K_di": 128,
+    "E_Dh": 1338.0760575514714
+   }
+  },
+  {
+   "id": "sun-azimuth-below-minus-pi",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 180,
+    "I_di": 40,
+    "gamma": 0.12,
+    "psi": -3.3,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 160,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.22489017560645483,
+    "gamma_p_k": 7.0011310186008275,
+    "gamma_p_b": 7.0011310186008275,
+    "Drp": 175.4673486680019,
+    "Dfp": 20,
+    "Rrp": 6.154819731200549,
+    "E_Dn": 11177.440361801137,
+    "E_di": 5120,
+    "Erp": 10895.976806555318,
+    "Efp": 2560,
+    "Errp": 645.8076057551472,
+    "Q_er": -4.396675742785749e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 2.792526803190927,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 2.792526803190927,
+    "psi_k": 2.9831853071795864,
+    "psi_prime": 2.9831853071795864,
+    "phi_ev": 0.19065850398865916,
+    "I_Dh": 21.548197312005485,
+    "gamma_E": 6.875493541569878,
+    "K_Dn": 62.096890898895204,
+    "K_di": 128,
+    "E_Dh": 1338.0760575514714
+   }
+  },
+  {
+   "id": "refused-direct-sunlight-from-below-the-horizon",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": -0.01,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-lower-than-straight-below",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 90,
+    "gamma": -20,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sun-height-in-degrees",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 20,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-direction-below-minus-180",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": -181,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-direction-above-360",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 361,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-slope-above-180",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 181,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-irradiance",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": -1,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-diffuse-irradiance",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": -1,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-albedo-above-one",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 1.2,
+    "alb_ecl": 0.2
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-light-albedo-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 600,
+    "I_di": 90,
+    "gamma": 0.35,
+    "psi": 0.5,
+    "T_eciel": -8,
+    "T_e": 6,
+    "alpha": 45,
+    "beta": 90,
+    "alb": 0.2,
+    "alb_ecl": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 587.3,
+    "I_di": 222.5,
+    "gamma": 0.96,
+    "psi": -1.52,
+    "T_eciel": -5,
+    "T_e": -9,
+    "alpha": 0,
+    "beta": 115,
+    "alb": 0.45,
+    "alb_ecl": 0.17
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 87.96413763422402,
+    "gamma_p_b": 87.96413763422402,
+    "Drp": 3.35346449836113e-59,
+    "Dfp": 64.23371838134719,
+    "Rrp": 91.4067590333047,
+    "E_Dn": 63373.30062867363,
+    "E_di": 28480,
+    "Erp": 3.618595501485171e-57,
+    "Efp": 8221.91595281244,
+    "Errp": 3945.5752052207904,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0,
+    "beta_rad": 2.007128639793479,
+    "alpha_k": 0,
+    "psi_k": -1.52,
+    "psi_prime": 4.763185307179587,
+    "phi_ev": -1.52,
+    "I_Dh": 481.11120806317626,
+    "gamma_E": 55.00394833255903,
+    "K_Dn": 107.90618189796292,
+    "K_di": 128,
+    "E_Dh": 51914.87353041379
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0.5,
+    "I_di": 200.7,
+    "gamma": 0.66,
+    "psi": -2.93,
+    "T_eciel": -3.4,
+    "T_e": -6,
+    "alpha": 353,
+    "beta": 173,
+    "alb": 0.2,
+    "alb_ecl": 0.5
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 2.8549842485621747e-62,
+    "Dfp": 0.7479936827933338,
+    "Rrp": 0.14982724056070476,
+    "E_Dn": 52.92254880196783,
+    "E_di": 24886.8,
+    "Erp": 3.0218608644676226e-60,
+    "Efp": 92.7512166663734,
+    "Errp": 46.4360734041832,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 6.161012259539984,
+    "beta_rad": 3.01941960595019,
+    "alpha_k": -0.12217304763960307,
+    "psi_k": -2.93,
+    "psi_prime": 3.3531853071795865,
+    "phi_ev": -2.807826952360397,
+    "I_Dh": 0.3065584259867169,
+    "gamma_E": 37.81521447863433,
+    "K_Dn": 105.84509760393566,
+    "K_di": 124,
+    "E_Dh": 32.44770651987294
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 95.2,
+    "I_di": 0,
+    "gamma": 0.47,
+    "psi": -1.84,
+    "T_eciel": -16.1,
+    "T_e": 9.2,
+    "alpha": 89,
+    "beta": 90,
+    "alb": 0.79,
+    "alb_ecl": 0.72
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 5.43589000926238e-60,
+    "Dfp": 0,
+    "Rrp": 17.030335875394485,
+    "E_Dn": 9753.497640790962,
+    "E_di": 0,
+    "Erp": 5.569216426569305e-58,
+    "Efp": 0,
+    "Errp": 1590.201113756877,
+    "Q_er": -7.945421163748532e-60,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 1.5533430342749532,
+    "beta_rad": 1.5707963267948966,
+    "alpha_k": 1.5533430342749532,
+    "psi_k": -1.84,
+    "psi_prime": 4.443185307179586,
+    "phi_ev": 2.8898422729046334,
+    "I_Dh": 43.1147743680873,
+    "gamma_E": 26.92901637114869,
+    "K_Dn": 102.45270631082943,
+    "K_di": 116,
+    "E_Dh": 4417.225315991325
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 288.6,
+    "gamma": -0.29,
+    "psi": -0.49,
+    "T_eciel": -14.7,
+    "T_e": 20.1,
+    "alpha": 314,
+    "beta": 60,
+    "alb": 0.44,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.8676699547861197,
+    "gamma_p_k": -17.41334265594627,
+    "gamma_p_b": -17.41334265594627,
+    "Drp": 0,
+    "Dfp": 216.45,
+    "Rrp": 31.746,
+    "E_Dn": 0,
+    "E_di": 35786.4,
+    "Erp": 0,
+    "Efp": 26839.8,
+    "Errp": 1789.32,
+    "Q_er": -95.7,
+    "Jour_astro": 0
+   },
+   "intermediate": {
+    "alpha_rad": 5.480333851262195,
+    "beta_rad": 1.0471975511965979,
+    "alpha_k": -0.8028514559173916,
+    "psi_k": -0.49,
+    "psi_prime": 5.793185307179587,
+    "phi_ev": 0.3128514559173916,
+    "I_Dh": 0,
+    "gamma_E": -16.615776058793873,
+    "K_Dn": -510.90673825942747,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 15.3,
+    "gamma": 0.0001,
+    "psi": -2.64,
+    "T_eciel": -26.2,
+    "T_e": -14.1,
+    "alpha": 360,
+    "beta": 28,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0,
+    "Dfp": 14.40454908537079,
+    "Rrp": 0.17909018292584178,
+    "E_Dn": 0,
+    "E_di": 1897.2,
+    "Erp": 0,
+    "Efp": 1786.164086585978,
+    "Errp": 22.20718268280438,
+    "Q_er": -58.760162304761586,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 6.283185307179586,
+    "beta_rad": 0.4886921905584123,
+    "alpha_k": 0,
+    "psi_k": -2.64,
+    "psi_prime": 3.6431853071795866,
+    "phi_ev": -2.64,
+    "I_Dh": 0,
+    "gamma_E": 0.005729577951308232,
+    "K_Dn": 2.46094627180262,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 111.9,
+    "I_di": 296.8,
+    "gamma": 1.41,
+    "psi": 2.52,
+    "T_eciel": 0.8,
+    "T_e": 25.6,
+    "alpha": 171,
+    "beta": 107,
+    "alb": 0.33,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 81.74903761737815,
+    "gamma_p_b": 81.74903761737815,
+    "Drp": 6.389454748282147e-60,
+    "Dfp": 105.01203901914587,
+    "Rrp": 47.550726920060555,
+    "E_Dn": 11436.298636525968,
+    "E_di": 34428.8,
+    "Erp": 6.530090493826942e-58,
+    "Efp": 12181.39652622092,
+    "Errp": 3235.104721259903,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 2.9845130209103035,
+    "beta_rad": 1.8675022996339325,
+    "alpha_k": 2.9845130209103035,
+    "psi_k": 2.52,
+    "psi_prime": 2.52,
+    "phi_ev": -0.46451302091030355,
+    "I_Dh": 110.45650130344985,
+    "gamma_E": 80.78704911344607,
+    "K_Dn": 102.20106020130444,
+    "K_di": 116,
+    "E_Dh": 11288.771539339341
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 469.9,
+    "I_di": 62,
+    "gamma": 0.26,
+    "psi": 2.36,
+    "T_eciel": -16.2,
+    "T_e": 2.2,
+    "alpha": -85,
+    "beta": 70,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 2.6831141967987314e-59,
+    "Dfp": 41.60262444309573,
+    "Rrp": 12.028013333458611,
+    "E_Dn": 42511.9016790201,
+    "E_di": 7936,
+    "Erp": 2.4274161934005247e-57,
+    "Efp": 5325.135928716253,
+    "Errp": 1241.2778906323672,
+    "Q_er": -34.61243850455767,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -1.4835298641951802,
+    "beta_rad": 1.2217304763960306,
+    "alpha_k": -1.4835298641951802,
+    "psi_k": 2.36,
+    "psi_prime": 2.36,
+    "phi_ev": -2.439655442984406,
+    "I_Dh": 120.80215133412368,
+    "gamma_E": 14.896902673401403,
+    "K_Dn": 90.47010359442456,
+    "K_di": 128,
+    "E_Dh": 10928.98314562752
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 111.7,
+    "I_di": 0,
+    "gamma": 1.12,
+    "psi": 3.1,
+    "T_eciel": -13.5,
+    "T_e": 37.3,
+    "alpha": 353,
+    "beta": 84,
+    "alb": 0.92,
+    "alb_ecl": 0.37
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 6.378034811287898e-60,
+    "Dfp": 0,
+    "Rrp": 41.41462810722889,
+    "E_Dn": 12119.867129348775,
+    "E_di": 0,
+    "Erp": 6.920405949791443e-58,
+    "Efp": 0,
+    "Errp": 1807.2255094417571,
+    "Q_er": -29.20525263698238,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 6.161012259539984,
+    "beta_rad": 1.4660765716752369,
+    "alpha_k": -0.12217304763960307,
+    "psi_k": 3.1,
+    "psi_prime": 3.1,
+    "phi_ev": -3.0610122595399836,
+    "I_Dh": 100.5412193911156,
+    "gamma_E": 64.1712730546522,
+    "K_Dn": 108.50373437196755,
+    "K_di": 116,
+    "E_Dh": 10909.097762247322
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0,
+    "I_di": 228.9,
+    "gamma": -1.03,
+    "psi": 2.2,
+    "T_eciel": 0.9,
+    "T_e": 29.6,
+    "alpha": 90,
+    "beta": 146,
+    "alb": 0.52,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.33780173734399666,
+    "gamma_p_k": -64.10285761454985,
+    "gamma_p_b": -64.10285761454985,
+    "Drp": 0,
+    "Dfp": 19.56664982107548,
+    "Rrp": 10.174657906959249,
+    "E_Dn": 0,
+    "E_di": 28383.6,
+    "Erp": 0,
+    "Efp": 2426.264577813359,
+    "Errp": 485.2529155626719,
+    "Q_er": 0,
+    "Jour_astro": 0
+   },
+   "intermediate": {
+    "alpha_rad": 1.5707963267948966,
+    "beta_rad": 2.548180707911721,
+    "alpha_k": 1.5707963267948966,
+    "psi_k": 2.2,
+    "psi_prime": 2.2,
+    "phi_ev": 0.6292036732051034,
+    "I_Dh": 0,
+    "gamma_E": -59.01465289847479,
+    "K_Dn": -13711.098593424087,
+    "K_di": 124,
+    "E_Dh": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 283.3,
+    "I_di": 24.9,
+    "gamma": 0.91,
+    "psi": 1.03,
+    "T_eciel": 21.3,
+    "T_e": 12.2,
+    "alpha": 6,
+    "beta": 180,
+    "alb": 0.44,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 64.93539243790148,
+    "gamma_p_b": 64.93539243790148,
+    "Drp": 1.617634075235328e-59,
+    "Dfp": 0,
+    "Rrp": 0,
+    "E_Dn": 30521.850219115197,
+    "E_di": 3187.2,
+    "Erp": 1.742788032250957e-57,
+    "Efp": 0,
+    "Errp": 0,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.10471975511965978,
+    "beta_rad": 3.141592653589793,
+    "alpha_k": 0.10471975511965978,
+    "psi_k": 1.03,
+    "psi_prime": 1.03,
+    "phi_ev": 0.9252802448803402,
+    "I_Dh": 223.66640945416296,
+    "gamma_E": 52.13915935690491,
+    "K_Dn": 107.73685216772043,
+    "K_di": 128,
+    "E_Dh": 24097.11489024798
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 513.4,
+    "I_di": 0,
+    "gamma": 0.73,
+    "psi": -5.98,
+    "T_eciel": -29.8,
+    "T_e": 15.1,
+    "alpha": -59,
+    "beta": 64,
+    "alb": 0.2,
+    "alb_ecl": 0.98
+   },
+   "expect": {
+    "theta": 1.1038612740305032,
+    "gamma_p_k": 75.24893016855505,
+    "gamma_p_b": 75.24893016855505,
+    "Drp": 231.10780716346684,
+    "Dfp": 0,
+    "Rrp": 19.228535943402406,
+    "E_Dn": 54738.479511872756,
+    "E_di": 0,
+    "Erp": 24640.61154548358,
+    "Efp": 0,
+    "Errp": 10045.675928765259,
+    "Q_er": -108.25575469956267,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -1.0297442586766545,
+    "beta_rad": 1.117010721276371,
+    "alpha_k": -1.0297442586766545,
+    "psi_k": 0.30318530717958647,
+    "psi_prime": 0.30318530717958647,
+    "phi_ev": 1.332929565856241,
+    "I_Dh": 342.37087061089846,
+    "gamma_E": 41.8259190445501,
+    "K_Dn": 106.61955495105718,
+    "K_di": 128,
+    "E_Dh": 36503.42985273998
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 81.5,
+    "I_di": 297.4,
+    "gamma": 0.51,
+    "psi": -2.92,
+    "T_eciel": 17,
+    "T_e": 4.1,
+    "alpha": 4,
+    "beta": 15,
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 1.3199158656991448,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 20.232941664739435,
+    "Dfp": 292.3331703691845,
+    "Rrp": 1.1489349521060117,
+    "E_Dn": 8426.324743040963,
+    "E_di": 34498.4,
+    "Erp": 2091.8937052036604,
+    "Efp": 33910.6477628254,
+    "Errp": 131.56699513667087,
+    "Q_er": 68.5324373752094,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": 0.06981317007977318,
+    "beta_rad": 0.26179938779914946,
+    "alpha_k": 0.06981317007977318,
+    "psi_k": -2.92,
+    "psi_prime": 3.3631853071795863,
+    "phi_ev": -2.989813170079773,
+    "I_Dh": 39.78644562095696,
+    "gamma_E": 29.220847551671984,
+    "K_Dn": 103.3904876446744,
+    "K_di": 116,
+    "E_Dh": 4113.54001439906
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 0.5,
+    "I_di": 436.3,
+    "gamma": 0.77,
+    "psi": 0.59,
+    "T_eciel": -28.9,
+    "T_e": 30.8,
+    "alpha": -153,
+    "beta": 0,
+    "alb": 0.28,
+    "alb_ecl": 0.2
+   },
+   "expect": {
+    "theta": 0.8007963267948967,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 0.34806761931367836,
+    "Dfp": 436.3,
+    "Rrp": 0,
+    "E_Dn": 53.48446728230257,
+    "E_di": 54101.2,
+    "Erp": 37.23242239442275,
+    "Efp": 54101.2,
+    "Errp": 0,
+    "Q_er": -328.35,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -2.670353755551324,
+    "beta_rad": 0,
+    "alpha_k": -2.670353755551324,
+    "psi_k": 0.59,
+    "psi_prime": 0.59,
+    "phi_ev": -3.0228315516282622,
+    "I_Dh": 0.34806761931367836,
+    "gamma_E": 44.11775022507339,
+    "K_Dn": 106.96893456460514,
+    "K_di": 124,
+    "E_Dh": 37.23242239442275
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "I_Dn": 60.2,
+    "I_di": 437.9,
+    "gamma": 1.13,
+    "psi": -0.12,
+    "T_eciel": -3.9,
+    "T_e": 12.8,
+    "alpha": -120,
+    "beta": 180,
+    "alb": 0.2,
+    "alb_ecl": 0.52
+   },
+   "expect": {
+    "theta": 1.5707963267948966,
+    "gamma_p_k": 90,
+    "gamma_p_b": 90,
+    "Drp": 3.4374010352688583e-60,
+    "Dfp": 0,
+    "Rrp": 0,
+    "E_Dn": 6534.404639485981,
+    "E_di": 50796.4,
+    "Erp": 3.731124463892814e-58,
+    "Efp": 0,
+    "Errp": 0,
+    "Q_er": 0,
+    "Jour_astro": 1
+   },
+   "intermediate": {
+    "alpha_rad": -2.0943951023931957,
+    "beta_rad": 3.141592653589793,
+    "alpha_k": -2.0943951023931957,
+    "psi_k": -0.12,
+    "psi_prime": 6.163185307179586,
+    "phi_ev": 1.9743951023931956,
+    "I_Dh": 54.44561380060532,
+    "gamma_E": 64.74423084978302,
+    "K_Dn": 108.5449275662123,
+    "K_di": 116,
+    "E_Dh": 5909.795206284673
+   }
+  }
+ ]
+}

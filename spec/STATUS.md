@@ -8,10 +8,12 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | --- | --- | --- | --- | --- | --- | --- |
 | [air-inlets](components/air-inlets.yaml) | 141–146 | One reader, 23 cases | Yes, then corrected | 0 of 216 | Python, agrees | Agrees, except that it refuses a fixed inlet of size 0 |
 | [artificial-lighting](components/artificial-lighting.yaml), dwellings only | 781, 784, 786, 789, 790 | One reader, 22 cases | Yes, then corrected | 0 of 1,460 | Python, agrees | Agrees |
-| [group-heat-balance](components/group-heat-balance.yaml) | 361–371 | Two readers | Yes, then corrected | 3 of 1,253 | Rust and Python, agree | Agrees |
-| [group-gains](components/group-gains.yaml) | 346–352, 372 | One reader, 74 cases | Yes, then corrected | 0 of 553 | Python, agrees | Agrees where both calculate; stricter in three places |
 | [group-exchanges](components/group-exchanges.yaml) | 311–314, 317, 320, 323–326, 333–345 | One reader, 24 cases | Yes, then corrected | 0 of 366 | Python, agrees, except on negative humidity, which the component accepts since a later comparison | Agrees where both calculate; differences in what each refuses |
+| [group-gains](components/group-gains.yaml) | 346–352, 372 | One reader, 74 cases | Yes, then corrected | 0 of 553 | Python, agrees | Agrees where both calculate; stricter in three places |
+| [group-heat-balance](components/group-heat-balance.yaml) | 361–371 | Two readers | Yes, then corrected | 3 of 1,253 | Rust and Python, agree | Agrees |
+| [group-windows](components/group-windows.yaml) | 257–279 | One reader, 14 cases | Yes, then corrected | 0 of 1,003 | Python, agrees | Agrees, but its area of windows by direction follows the print, where the component takes the vertical windows only |
 | [opaque-walls](components/opaque-walls.yaml) | 283–297 | One reader, 34 cases | Yes, then corrected | 1 of 1,294 | Python, agrees, except on hour 0, which the component refuses since the review | Agrees on the walls. It counts the hours of the year from 0, so its season of planted walls is one hour later |
+| [sun-and-sky-on-a-surface](components/sun-and-sky-on-a-surface.yaml) | 3–18 | One reader, 43 cases | Yes, then corrected | 0 of 1,120 | Python, agrees | Agrees where both calculate. It refuses negative azimuths, a sun azimuth beyond one turn and any sun below the horizon |
 | [thermal-bridges](components/thermal-bridges.yaml) | 299–310 | One reader, 14 cases | Yes, then corrected | 0 of 127 | Python, agrees | Agrees on what it calculates; it has no `H_Th_set_l` or total length |
 
 *Planted errors* are single small changes to a formula or number that change a result. Errors of meaning are harder. See the [journal](JOURNAL.md).

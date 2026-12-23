@@ -6,9 +6,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 7 |
-| Contradictions | Two places in the text disagree | 25 |
-| Gaps | The text does not say what to do, or leaves something undefined | 26 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 11 |
+| Contradictions | Two places in the text disagree | 35 |
+| Gaps | The text does not say what to do, or leaves something undefined | 32 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 6 |
 
 ## Errors
@@ -36,28 +36,6 @@ In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the
 
 Status: Units and algebra.
 
-### Does the outdoor temperature seen by the windows drive the mass?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `glazing-term-in-the-mass-forcing` · Eq. 366, p. 319, against Eq. 367, p. 319
-
-- `as-printed`: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
-- `include-it` **(chosen)**: Add H_ges × theta_es inside the brackets, as in Eq. 367.
-
-In 2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
-
-Status: No official answer known for 2020. The previous official text prints the term.
-
-### Does radiant heat that lands on light interior walls stay in the group?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `heat-on-the-light-walls` · Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
-
-- `as-printed`: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
-- `give-it-to-the-surface-point` **(chosen)**: Add it to phi_s without any loss.
-
-In 2012: Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
-
-Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
-
 ### How much sunlight reaches the light walls?
 
 [Where the heat gains of a group go](components/group-gains.yaml), `sunlight-on-the-light-walls` · Eq. 351, p. 316, against Eqs. 347 and 348, p. 316
@@ -81,6 +59,53 @@ In 2012: Eqs. 486 and 488, p. 360, give θs all the radiant heat that does not r
 
 Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
 
+### Does the outdoor temperature seen by the windows drive the mass?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `glazing-term-in-the-mass-forcing` · Eq. 366, p. 319, against Eq. 367, p. 319
+
+- `as-printed`: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
+- `include-it` **(chosen)**: Add H_ges × theta_es inside the brackets, as in Eq. 367.
+
+In 2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
+
+Status: No official answer known for 2020. The previous official text prints the term.
+
+### Does radiant heat that lands on light interior walls stay in the group?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `heat-on-the-light-walls` · Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
+
+- `as-printed`: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+- `give-it-to-the-surface-point` **(chosen)**: Add it to phi_s without any loss.
+
+In 2012: Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
+
+Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
+
+### Which windows count in the light of types 1 and 2?
+
+[Totals of the windows of a group](components/group-windows.yaml), `type-of-window` · Eqs. 263, 264, 266, 267, 269 and 270, pp. 277–278
+
+- `as-printed`: All nine sums run over the windows of type 0. A window of type 0 has no light under index 1 or 2, so the six totals for those types are always 0, and the light of the other windows disappears. Eq. 267 moreover prints Flt2(1) twice, so Flt2(2) has no equation at all. The 0 that this option gives it is our completion.
+- `the-type-of-the-total` **(chosen)**: The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2).
+- `number-in-brackets-ignored`: Keep the condition and ignore the number in brackets. The totals of types 1 and 2 then repeat that of type 0: its light counts three times, and that of the other windows is lost.
+- `eq-267-gives-type-2-the-light-of-type-1`: Correct the conditions, but in Eq. 267 only the name of the result. Flt2(2) is then the light of the windows of type 1.
+
+In 2012: Eqs. 431 to 433, pp. 323–324, sum over all windows of the group. The types are new in 2020, so it does not help.
+
+Status: No official answer known.
+
+### Which area does the share of a direction multiply?
+
+[Totals of the windows of a group](components/group-windows.yaml), `area-by-direction` · Eqs. 272, 274, 276 and 278, pp. 278–279, against the headings above them
+
+- `as-printed`: The area of all windows, roof windows included. They are then spread over the four directions.
+- `vertical-windows` **(chosen)**: The area of the vertical windows, by which the share was divided. The result is the area that really faces that way.
+- `share-of-all-windows`: Divide by the area of all windows in Eqs. 271, 273, 275 and 277 instead, as the words of Table 45 (p. 274) allow. The areas are those of vertical-windows, and the shares become smaller where there are roof windows.
+
+In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under the same headings. The formula is old, which speaks against this option.
+
+Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
+
 ### Which way does the transmittance change between 120° and 150°?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `interpolation-of-overhanging-walls` · Eq. 294, second formula, p. 292
@@ -91,6 +116,28 @@ Status: No official answer known for 2020. The previous official text gives this
 In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
 
 Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+
+### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
+
+- `radians`: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+- `degrees` **(chosen)**: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+
+In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
+
+Status: No official answer known.
+
+### Is the difference between the two azimuths brought back into −π to π?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `difference-of-two-azimuths` · Eqs. 3 and 4, pp. 39–40
+
+- `as-printed`: Only the two azimuths are brought back. Their difference can reach 2π. With the sun at −120° (early on a summer day) and a wall that faces north (180°), it is −300°, and Eq. 4 treats the sun as behind the wall. For a wall that faces exactly north the text also leaves open whether its azimuth is −180° or 180°, and here the first would give 60°.
+- `brought-back` **(chosen)**: Bring the difference back too. The same sun is then at 60° from the direction of the wall, and in front of it.
+
+In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+
+Status: Geometry. No official answer known.
 
 ## Contradictions
 
@@ -149,40 +196,6 @@ In 2012: The light has no types there (Table 74, p. 482). It does not help.
 
 Status: No official answer known.
 
-### Which temperature does p_top weight?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `operative-temperature-weight` · Table 52, p. 309, against Eq. 371, p. 319
-
-- `radiant-temperature` **(chosen)**: The radiant temperature, as Eq. 371 prints.
-- `surface-temperature`: The surface temperature, as the table describes p_top.
-
-In 2012: Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same temperature as Eq. 371 with 0.5. The table kept the old description.
-
-Status: No official answer known.
-
-### Does heat on the light walls lose a part through the windows, as heat on the windows does?
-
-[Where the heat gains of a group go](components/group-gains.yaml), `window-loss-of-the-light-walls` · Eq. 361, p. 318, with Table 52, p. 310
-
-- `no-loss` **(chosen)**: Keep it apart from phi_l. Only the heat on the windows is reduced by Eq. 361.
-- `the-loss-of-the-windows`: Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To treat the emitters alike, take the option the-loss-of-the-windows for them too.
-- `a-loss-spread-over-both`: Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all radiant heat but sunlight the result is that of no-loss. Sunlight on the light walls then loses a part, taken off here. It has no value if A_mq = A_tparois.
-
-In 2012: Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with the light walls. Sunlight loses nothing.
-
-Status: No official answer known for 2020. The previous official text gives the results of the chosen option.
-
-### Is the heat from the lighting a power or an energy?
-
-[Where the heat gains of a group go](components/group-gains.yaml), `unit-of-the-lighting-heat` · Table 52, p. 307, against Eqs. 346 to 348, p. 316
-
-- `average-power` **(chosen)**: A power in W, the average over the time step.
-- `energy-of-the-step`: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here.
-
-In 2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
-
-Status: Units. It changes no result with a time step of one hour.
-
 ### Is the capacity of Table 53 per m² or times m²?
 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `unit-of-the-heat-capacity` · Head of Table 53, p. 313, against Table 52, p. 308
@@ -234,6 +247,75 @@ Status: No official answer known for 2020. The previous official text has the sa
 In 2012: Against us, Table 54, p. 353, also allows 0. Eqs. 475 and 477, pp. 358–359, then divide by zero as here.
 
 Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Does heat on the light walls lose a part through the windows, as heat on the windows does?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `window-loss-of-the-light-walls` · Eq. 361, p. 318, with Table 52, p. 310
+
+- `no-loss` **(chosen)**: Keep it apart from phi_l. Only the heat on the windows is reduced by Eq. 361.
+- `the-loss-of-the-windows`: Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To treat the emitters alike, take the option the-loss-of-the-windows for them too.
+- `a-loss-spread-over-both`: Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all radiant heat but sunlight the result is that of no-loss. Sunlight on the light walls then loses a part, taken off here. It has no value if A_mq = A_tparois.
+
+In 2012: Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with the light walls. Sunlight loses nothing.
+
+Status: No official answer known for 2020. The previous official text gives the results of the chosen option.
+
+### Is the heat from the lighting a power or an energy?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `unit-of-the-lighting-heat` · Table 52, p. 307, against Eqs. 346 to 348, p. 316
+
+- `average-power` **(chosen)**: A power in W, the average over the time step.
+- `energy-of-the-step`: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here.
+
+In 2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### Which temperature does p_top weight?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `operative-temperature-weight` · Table 52, p. 309, against Eq. 371, p. 319
+
+- `radiant-temperature` **(chosen)**: The radiant temperature, as Eq. 371 prints.
+- `surface-temperature`: The surface temperature, as the table describes p_top.
+
+In 2012: Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same temperature as Eq. 371 with 0.5. The table kept the old description.
+
+Status: No official answer known.
+
+### Which number belongs to which kind of window?
+
+[Totals of the windows of a group](components/group-windows.yaml), `numbers-of-the-types` · Table 35, p. 225, and p. 230, against p. 220 and Table 76, pp. 471–472
+
+- `as-table-35` **(chosen)**: 0 for a large volume without even lighting from the roof, 1 for the roof windows that light one evenly, 2 for any other room.
+- `as-page-220`: Types 1 and 2 are swapped. The formulas here stay the same, but the caller numbers the windows differently.
+- `as-table-76`: 1 for ordinary rooms, 0 for roof windows that light a large volume evenly, 2 for the other windows of a large volume. Here too only the numbers that the caller gives change.
+
+In 2012: The sheet has no types of window (pp. 321–324). It does not help.
+
+Status: No official answer known.
+
+### Does a window that faces between 315° and 360° face south?
+
+[Totals of the windows of a group](components/group-windows.yaml), `directions-between-315-and-360` · Eq. 271, p. 278, against Table 45, p. 273, and p. 225
+
+- `as-printed`: South is from −45° to 45°. A direction given from 0° to 360° never falls between −45° and 0°, so a window at 330° faces no direction at all.
+- `full-circle` **(chosen)**: Angles that differ by 360° are the same direction. South is up to 45° and from 315°.
+
+In 2012: The same ranges in Eqs. 434 to 440, pp. 324–325, and the same 0° to 360° on p. 293. It does not help.
+
+Status: No official answer known. Geometry supports the chosen option.
+
+### Below which slope does a window count as horizontal in the horizontal share?
+
+[Totals of the windows of a group](components/group-windows.yaml), `what-is-horizontal` · Eq. 280, p. 280, and the sentence above it, p. 279, against Eq. 281, p. 280, and p. 233
+
+- `flat-only` **(chosen)**: Only at 0°, as Eq. 280 and Table 45 (p. 274) print. A window at 45° then counts in A_baies_h and not in the horizontal share. Neither does one at 0.5°.
+- `below-60-degrees`: Below 60°, as in Eq. 281. The share is then A_baies_h / A_baies.
+- `flat-everywhere`: Only at 0° in Eq. 281 too. A window between 0° and 60° is then in no area, and A_baies is not the total that its heading announces.
+
+In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
+
+Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
 
 ### Does f_ce = 1 mean conditions c or conditions e?
 
@@ -300,6 +382,83 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
+
+### What is the corrected height of the sun when it is behind a window?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sun-behind-a-window` · Eq. 6, p. 40, against Eq. 4, p. 40
+
+- `as-printed`: Eq. 6 has no condition. The cosine is negative, so the result lies between −90 and 0 degrees. With the sun exactly in the plane of the window, the equation divides by zero.
+- `as-eq-4` **(chosen)**: Use 90 degrees, as Eq. 4 does for any part of the envelope.
+
+In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+
+Status: No official answer known.
+
+### Is ψ the azimuth of the sun or its hour angle?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `azimuth-or-hour-angle` · Table 1, p. 29, against Table 1, p. 28, Table 2, p. 35, and §3.2.3.1, p. 40
+
+- `azimuth` **(chosen)**: ψ is the direction of the sun measured from the south, as pages 28, 35 and 40 say.
+- `hour-angle`: The list of outputs of Table 1 calls ψ the hour angle, counted from noon. The azimuth would then follow from the hour angle, the latitude and the date. The text prints no formula for that, so this option cannot be calculated here.
+
+In 2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
+
+Status: No official answer known.
+
+### Which azimuths does the calculation accept?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring both back into −π to π.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### How much of the ground does a surface see that faces downwards?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `ground-seen-from-below` · Eq. 10, p. 40, and Eq. 15, p. 41
+
+- `as-printed` **(chosen)**: The absolute value of cos β makes the share the same for a slope β and for 180° − β. A surface that faces straight down receives nothing from the ground.
+- `share-of-the-view`: Without the absolute value, the share is what a slope sees of a flat ground without end. It is 1 for a surface that faces straight down.
+
+In 2012: Eqs. 4 and 9, p. 49, print the same absolute values.
+
+Status: No official answer known. Two editions print it.
+
+### Does a vertical surface exchange heat with the sky?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `vertical-surfaces-and-the-sky` · Eq. 17, p. 41, against Eq. 9, p. 40
+
+- `as-printed` **(chosen)**: The factor is cos β and never below 0. A vertical surface exchanges nothing with the sky.
+- `share-of-the-view`: Use the share of the sky that the slope sees, as Eq. 9 does for diffuse sunlight. A vertical surface then has half the exchange of a flat roof.
+
+In 2012: Eq. 11, p. 49, is the same.
+
+Status: No official answer known. Two editions print it.
+
+### Is Q_er positive when the surface loses heat to the sky?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sign-of-the-sky-exchange` · Table 2, p. 36, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: The sky temperature minus the air temperature. A colder sky gives a negative value.
+- `as-the-table`: Table 2 describes a flux from outdoors towards the sky. That would be positive under a cold sky.
+
+In 2012: The same description, p. 45, and the same equation (Eq. 11, p. 49).
+
+Status: No official answer known.
+
+### Is the sky temperature in kelvins or in degrees Celsius?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sky-temperature` · Table 1, p. 29, against Table 1, p. 28, and Table 2, pp. 35–36
+
+- `celsius` **(chosen)**: Degrees Celsius, as pages 28, 35 and 36 say.
+- `kelvin`: The list of outputs of Table 1 gives K. Subtracting an air temperature in degrees Celsius from it would then be wrong by 273.15. A caller with a sky temperature in kelvins must convert it first.
+
+In 2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.
+
+Status: No official answer known. The equation leaves no other choice.
 
 ### Is the solar factor of a bridge in metres or per metre?
 
@@ -449,70 +608,6 @@ In 2012: Page 501 gives one set of values in the same way, for use with the sum 
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
 
-### What is the mass temperature before the first hour of the year?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `first-hour` · Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
-
-- `supplied-by-the-caller` **(chosen)**: The component asks for it, because the text gives none.
-- `eighteen-degrees`: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
-
-Status: No official answer known.
-
-### What happens in an hour without entering air (H_gei = 0)?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-entering-air` · Eqs. 362, 364, 366 and 367, pp. 318–319
-
-- `as-printed`: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
-- `continuous-form` **(chosen)**: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
-
-Status: Algebra. No interpretation needed when H_gei > 0.
-
-### What does Eq. 361 give in a group without windows?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-windows` · Eq. 361, p. 318
-
-- `as-printed`: The formula divides by A_baies and has no value.
-- `zero` **(chosen)**: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
-
-Status: Algebra, given Eq. 349.
-
-### Which average of the mass temperature enters case 1?
-
-[Hourly heat balance of a group](components/group-heat-balance.yaml), `mean-mass-temperature` · §5.21.3.14, p. 320
-
-- `half-sum` **(chosen)**: The mean of the previous and the new end temperatures.
-
-In 2012: Eq. 508, p. 362, prints this mean.
-
-Status: Not printed for this mass in 2020. No other reading conserves heat.
-
-### Which share f_rs of the radiant power of the emitters goes to the surface point?
-
-[Where the heat gains of a group go](components/group-gains.yaml), `emitter-share-of-the-surface-point` · Eq. 372, p. 320, and Table 52, p. 309. No formula is printed.
-
-- `net-of-the-window-loss` **(chosen)**: What does not reach the mass, less what the windows lose. The windows' share, reduced as in Eq. 361, plus the light walls' share. The area of the windows cancels out.
-- `all-but-the-mass`: Everything that does not reach the mass. Nothing is lost through the windows.
-- `windows-only-net`: The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for the other radiant gains, so it goes with as-printed in other-radiant-heat-on-the-light-walls. The light walls' share disappears.
-- `windows-only`: The windows' share of Eq. 349 without any loss, if f_rs is another name of f_rl,baies. The light walls' share disappears.
-- `light-walls-only`: The light walls' share alone, if f_rs is f_rld without the exclusion of the windows. The windows' share disappears.
-- `the-loss-of-the-windows`: What does not reach the mass, all of it reduced by the factor of Eq. 361. It treats the emitters as the option of the same name in window-loss-of-the-light-walls treats the other radiant gains.
-
-In 2012: Eq. 488, p. 360, prints f_rs = (A_tgroupe − A_m − H_ges / h_is) / A_tgroupe, which is the chosen formula, with h_is = h_ci + h_rs (Eq. 471, p. 358). Eq. 511, p. 363, applies it to the emitters as Eq. 372 does. The table of names lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
-
-Status: No official answer known for 2020. The previous official text prints the chosen formula.
-
-### What if the heavy walls and the windows together exceed the total interior area?
-
-[Where the heat gains of a group go](components/group-gains.yaml), `heavy-area-above-the-room` · Eqs. 350 to 352, pp. 316–317, with Eqs. 313 and 317, pp. 312–313
-
-- `no-limit` **(chosen)**: Use the formulas as they are. The light walls receive a negative heat, and the mass more than its part.
-- `cut-the-light-walls`: Give the light walls nothing and leave the other shares as they are. More heat arrives than enters.
-- `cut-at-the-room`: In the shares, limit A_mq to the area that is not window. The light walls then receive nothing.
-
-In 2012: Eqs. 488 to 491, p. 360, have no limit either, and give θs the light walls' share even where it is negative. The highest value allowed for A_m_surf is also infinite (p. 353).
-
-Status: No official answer known for 2020. The previous official text prints no limit.
-
 ### Is a mass flow that of dry air or of moist air?
 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
@@ -598,6 +693,101 @@ In 2012: Eq. 475, p. 358, is the same formula, and says nothing of this case.
 
 Status: No official answer known for 2020. The previous official text has the same gap.
 
+### Which share f_rs of the radiant power of the emitters goes to the surface point?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `emitter-share-of-the-surface-point` · Eq. 372, p. 320, and Table 52, p. 309. No formula is printed.
+
+- `net-of-the-window-loss` **(chosen)**: What does not reach the mass, less what the windows lose. The windows' share, reduced as in Eq. 361, plus the light walls' share. The area of the windows cancels out.
+- `all-but-the-mass`: Everything that does not reach the mass. Nothing is lost through the windows.
+- `windows-only-net`: The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for the other radiant gains, so it goes with as-printed in other-radiant-heat-on-the-light-walls. The light walls' share disappears.
+- `windows-only`: The windows' share of Eq. 349 without any loss, if f_rs is another name of f_rl,baies. The light walls' share disappears.
+- `light-walls-only`: The light walls' share alone, if f_rs is f_rld without the exclusion of the windows. The windows' share disappears.
+- `the-loss-of-the-windows`: What does not reach the mass, all of it reduced by the factor of Eq. 361. It treats the emitters as the option of the same name in window-loss-of-the-light-walls treats the other radiant gains.
+
+In 2012: Eq. 488, p. 360, prints f_rs = (A_tgroupe − A_m − H_ges / h_is) / A_tgroupe, which is the chosen formula, with h_is = h_ci + h_rs (Eq. 471, p. 358). Eq. 511, p. 363, applies it to the emitters as Eq. 372 does. The table of names lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### What if the heavy walls and the windows together exceed the total interior area?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `heavy-area-above-the-room` · Eqs. 350 to 352, pp. 316–317, with Eqs. 313 and 317, pp. 312–313
+
+- `no-limit` **(chosen)**: Use the formulas as they are. The light walls receive a negative heat, and the mass more than its part.
+- `cut-the-light-walls`: Give the light walls nothing and leave the other shares as they are. More heat arrives than enters.
+- `cut-at-the-room`: In the shares, limit A_mq to the area that is not window. The light walls then receive nothing.
+
+In 2012: Eqs. 488 to 491, p. 360, have no limit either, and give θs the light walls' share even where it is negative. The highest value allowed for A_m_surf is also infinite (p. 353).
+
+Status: No official answer known for 2020. The previous official text prints no limit.
+
+### What is the mass temperature before the first hour of the year?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `first-hour` · Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it, because the text gives none.
+- `eighteen-degrees`: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+
+Status: No official answer known.
+
+### What happens in an hour without entering air (H_gei = 0)?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-entering-air` · Eqs. 362, 364, 366 and 367, pp. 318–319
+
+- `as-printed`: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
+- `continuous-form` **(chosen)**: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
+
+Status: Algebra. No interpretation needed when H_gei > 0.
+
+### What does Eq. 361 give in a group without windows?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-windows` · Eq. 361, p. 318
+
+- `as-printed`: The formula divides by A_baies and has no value.
+- `zero` **(chosen)**: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
+
+Status: Algebra, given Eq. 349.
+
+### Which average of the mass temperature enters case 1?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `mean-mass-temperature` · §5.21.3.14, p. 320
+
+- `half-sum` **(chosen)**: The mean of the previous and the new end temperatures.
+
+In 2012: Eq. 508, p. 362, prints this mean.
+
+Status: Not printed for this mass in 2020. No other reading conserves heat.
+
+### What are the shares by direction in a group without vertical windows?
+
+[Totals of the windows of a group](components/group-windows.yaml), `no-vertical-windows` · Eqs. 271, 273, 275 and 277, pp. 278–279
+
+- `as-printed`: The formulas divide by zero and have no value.
+- `zero` **(chosen)**: No window faces any direction, so each share is 0, and so is each area by direction.
+
+In 2012: The same divisions in Eqs. 434 to 440, pp. 324–325. It does not help.
+
+Status: No official answer known.
+
+### What is the horizontal share in a group without windows?
+
+[Totals of the windows of a group](components/group-windows.yaml), `no-windows` · Eq. 280, p. 280
+
+- `as-printed`: The formula divides by zero and has no value.
+- `zero` **(chosen)**: The share is 0.
+
+In 2012: The same division in Eq. 443, p. 325. It does not help.
+
+Status: No official answer known.
+
+### Is A_baies the interior area that the heat balance uses?
+
+[Totals of the windows of a group](components/group-windows.yaml), `which-area` · Eq. 282, p. 280, against Table 52, p. 308
+
+- `the-same` **(chosen)**: One area per window serves everywhere. A_baies goes to group-gains and group-heat-balance as it is.
+- `another-area`: Table 52 describes A_baies as the interior area of the windows. Page 225 calls A_b the area of the window and does not say how it is measured, or whether the frame counts. If the two differ, a second area per window is needed, which the sheets do not list. The option cannot be calculated here.
+
+Status: No official answer known.
+
 ### What happens with a declared transmittance of zero?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
@@ -639,6 +829,41 @@ Status: No official answer known. The choice moves both ends of the growing seas
 - `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
 
 In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### At which moment of the hour does the position of the sun hold?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `moment-of-the-sun-position` · Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: Use the γ and ψ that the weather gives for the hour, whatever moment they stand for.
+- `recalculated`: Calculate the position for a chosen moment, such as the middle of the hour. Table 1 has a latitude and a longitude but the sheet prints no formula, so this option cannot be calculated here.
+
+In 2012: The same lists, pp. 39–40, without a moment either.
+
+Status: No official answer known.
+
+### What happens when the weather gives a sun below the horizon?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sun-below-the-horizon` · Eqs. 7, 8, 11, 13, 16 and 18, pp. 40–41, against Table 1, p. 28
+
+- `only-without-direct-sunlight` **(chosen)**: Calculate with a negative height if there is no direct sunlight in that hour, and refuse the hour if there is.
+- `refuse`: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+- `as-printed`: No equation tests the height. A negative one with direct sunlight would light a surface from below, make I_Dh negative and, below −0.19°, E_Dn too. The domain excludes it, so this option cannot be calculated here.
+- `no-direct-sunlight`: Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the case, so this option cannot be calculated here.
+
+In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 47 and 49, have no test either.
+
+Status: No official answer known.
+
+### Does the sky temperature follow the altitude correction of the air temperature?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: The sky temperature of the weather is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
+- `same-difference`: Add dTeciel, the difference between sky and air in Table 1, to the corrected air temperature. The text does not print this. The sky temperature is an input, so the caller would do it.
+
+In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
 
 Status: No official answer known.
 

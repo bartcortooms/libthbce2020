@@ -50,7 +50,7 @@ inputs:
   H_gis: { unit: W/K, from: group-exchanges, meaning: conductance between the air and the surface point (Eq. 323) }
   H_gmqs: { unit: W/K, from: group-exchanges, meaning: 'conductance between the mass and the surface point (Eq. 326). Eqs. 364 and 367 print H_gms for it.' }
   C_mq: { unit: kJ/K, from: group-exchanges, meaning: daily heat capacity of the group (Eq. 320) }
-  A_baies: { unit: m**2, meaning: interior area of the windows of the group }
+  A_baies: { unit: m**2, from: group-windows, meaning: interior area of the windows of the group }
   theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
   theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
   theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
