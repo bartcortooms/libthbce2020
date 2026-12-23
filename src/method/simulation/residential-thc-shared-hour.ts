@@ -5,8 +5,9 @@ import { type Building, UsageType } from '../core/building/types.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
+import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
-import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
+import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from '../core/ventilation/dh-single-flow.js';
 import { calculateDhDoubleFlowHour, type DhDoubleFlowSystem, type DhDoubleFlowHourInput } from '../core/ventilation/dh-double-flow.js';
 import { createInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
@@ -148,6 +149,8 @@ export interface ResidentialSharedThCState {
   readonly previousSupply?: DhDoubleFlowHourInput['previousSupply'];
   readonly operativeTemperature: Kelvin;
   readonly openingStates: readonly DhBayOpeningState[];
+  /** AMB-083: hysteresis branch of each automatic shutter or blind, by bay ID. */
+  readonly shutterBranches?: Readonly<Record<string, AutoGpmThermalState>>;
   readonly shutterHistory: { readonly previousMaximumC: Celsius; readonly currentMaximumC: Celsius | 'EMPTY' };
   readonly effectiveHeating: { readonly utcDay: number; readonly authorized: boolean };
   readonly restartHeatingTarget: Celsius;
@@ -324,12 +327,12 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     // Actual C products are declared separately, never supplied by B.
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
-        (bay.gpmControl !== 'manual' || bay.uValueWithPM === undefined ||
-          (venetian ? bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
-            : bay.pmType !== 'volet' || typeof bay.pmMotorized !== 'boolean' || bay.protectedLightTransmission === undefined)))) {
+        (bay.uValueWithPM === undefined ||
+          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined || building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThC === undefined
+            : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
         ? `Shared Th-C bay '${bay.id}' requires separately declared c45° Venetian manual PM1 products and explicit PM2 absence.`
-        : `Shared Th-C bay '${bay.id}' requires actual manual volet PM1 and explicit PM2 absence.`);
+        : `Shared Th-C bay '${bay.id}' requires a manual volet, or a completely declared automatic volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
@@ -357,6 +360,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const inertiaDeclaration = { ...group, area: group.area };
   const inertia = resolveThCDailyInertia(inertiaDeclaration);
   const integrator = new ModuleIntegrator(building, input.weather.data, undefined, CalculationMode.TH_C);
+  const automaticShutters = building.envelope.windows.some(bay => bay.gpmControl === 'auto');
+  if (state.endHour > 0 && state.shutterBranches !== undefined) integrator.restoreAutomaticShutterBranches(state.endHour, state.shutterBranches);
   if (integrator.hasSolarizedBuffers()) {
     if (state.endHour > 0 && state.solarizedBuffers === undefined) throw new SolarizedBufferInputError('Shared Th-C buffer resume requires every owned mode/hour history.');
     if (state.solarizedBuffers !== undefined) integrator.restoreSolarizedBufferCheckpoint(state.solarizedBuffers, state.endHour);
@@ -412,6 +417,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ? { previousMaximumC: folded, currentMaximumC: celsius(0) }
         : { previousMaximumC: state.shutterHistory.previousMaximumC, currentMaximumC: folded };
       integrator.setPrevDayMaxOperative(new Map([[group.id, shutterHistory.previousMaximumC]]));
+      integrator.setPrevHourOperative(new Map([[group.id, priorOperativeC]]));
       integrator.prepareSolarizedBufferHour(iteration, climate, [{ groupId: group.id, previousEndHour: state.endHour,
         previousAirTemperatureC: kelvinToCelsius(state.thermal.air), previousOperativeTemperatureC: kelvinToCelsius(state.operativeTemperature),
         occupied: schedule.isZoneOccupied(control.dayOfYear, control.hourOfDay), residentialOrAccommodation: true,
@@ -517,7 +523,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ...('nextSupply' in ventilation ? { previousSupply: ventilation.nextSupply } : {}),
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,
         operativeTemperature: heating.operativeTemperature, openingStates: openings === undefined ? [] : openings.states,
-        shutterHistory, effectiveHeating, restartHeatingTarget: relaunch.target,
+        shutterHistory, ...(automaticShutters ? { shutterBranches: integrator.automaticShutterBranches() } : {}), effectiveHeating, restartHeatingTarget: relaunch.target,
         undersizedHours: { heating: connected.service.heatingCarry > 0 && !relaunch.active ? state.undersizedHours.heating + 1 : 0,
           ecs: connected.service.drawCarry > 0 ? state.undersizedHours.ecs + 1 : 0 },
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };

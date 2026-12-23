@@ -79,15 +79,15 @@ The shape says nothing of which equipment fits. A stove or one indoor unit may h
 
 [Décrire ma maison](studio.md#describe-your-own-house) was tried on the new houses of five public tender dossiers, all in mainland France: 16 single houses (A1 to A5 and B2 to B12 of the [imported studies](rsee.md#houses-from-two-public-tender-dossiers), and one from a printed report) and 18 rows of three or four houses. The answers follow a rule written before any result was calculated: outside dimensions, windows per side, orientation to 45°, rooms, neighbours, and the nearest choice the form offers for insulation, glazing, airtightness and equipment. No answer was changed afterwards. A pair of unlike houses in one zone and five rows with a printed report only were left out. The dossiers are few and each holds houses that resemble each other, so these are ranges seen, not a margin of error.
 
-The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years.
+The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years. DH and Cep,nr were calculated again on 23 December 2026, when Th-D got its [cooling season](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088).
 
 | Houses | Bbio | DH | Cep,nr |
 | --- | ---: | ---: | ---: |
-| 16 single, every answer given | +8 % (−5 to +23) | +75 % (+64 to +98) | +28 % (+19 to +44) |
-| 18 rows, every answer given | −19 % (−28 to −2) | +35 % (+14 to +160) | −3 % (−8 to +70) |
-| 16 single, only department, dimensions and storeys | −2 % (−18 to +13) | +75 % (+63 to +130) | +11 % (−2 to +33) |
+| 16 single, every answer given | +8 % (−5 to +23) | +69 % (+58 to +87) | +27 % (+18 to +43) |
+| 18 rows, every answer given | −19 % (−28 to −2) | +30 % (+11 to +147) | −4 % (−8 to +70) |
+| 16 single, only department, dimensions and storeys | −2 % (−18 to +13) | +65 % (+53 to +119) | +9 % (−4 to +31) |
 
-- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 9 of the 16 single houses and in all 18 rows, for DH and Cep in all 34, and for Cep,nr in 7 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
+- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 9 of the 16 single houses and in all 18 rows, for DH and Cep in all 34, and for Cep,nr in 8 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
 - **The open weather of the page** changes the Bbio gap little: +6 % (−9 to +21) for the single houses and −22 % (−29 to −5) for the rows.
 - **The three first questions** seem as close as all of them. That is chance: the ceilings also move by 11 % in the median, because the assumed area is larger than the real one.
 
@@ -110,7 +110,7 @@ The 15 importable single houses were changed from the study to the form one grou
 
 ### What is not known
 
-- **DH and Cep were not split in steps.** The import carries no equipment, and automatic shutters are refused for the whole-year results. With the solar factors of the study the DH gap falls from +66 to +42 % (A) and from +81 to +45 % (B). The manual shutters are a likely part of the rest, which was not tested.
+- **DH and Cep were not split in steps.** The import carries no equipment. With the glazing of the study the DH gap falls from +59 to +39 % (A) and from +72 to +42 % (B). The form has manual shutters only, where these houses have automatic ones. That is a likely part of the rest, which was not split off.
 - **Hot water** alone adds about 20 % of the Cep,nr of the study in four of the five dossiers. The form assumes one heat pump and one tank, and asks nothing about them. The five houses with a pellet stove were calculated with a heat pump, since the page refuses a stove above 100 m². Their Cep and Cep,nr are not like for like.
 - **The rows** cannot be imported, so the cause of their low Bbio is not established. The rows with automatic shutters and those with manual ones are both below the study.
 - **What the form lacks** for these 34 buildings: automatic shutters (all 16 single houses and 7 rows), an upper floor smaller than the ground floor (19, judged by the areas), an unheated space against a wall (12), roof windows (7).

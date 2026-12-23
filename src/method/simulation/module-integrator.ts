@@ -17,6 +17,7 @@ import { hours } from '../utils/units.js';
 import { calculateThermalBridgeRadiationByGroup, calculateDhThermalBridgeRadiationByGroup } from '../core/solar/thermal-bridge-radiation.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { computeDhManualShutterRprot } from '../core/solar/dh-manual-shutter.js';
+import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
 /**
  * Module integration for annual simulation
@@ -602,6 +603,33 @@ export class ModuleIntegrator {
     this.prevHourOperativeByGroup = map;
   }
 
+  private requireDhPrevDayMax(hour: number, groupId: string, context: string): number {
+    const history = this.dhPrevDayMaxOperative;
+    const previousDayMax = history?.byGroup.get(groupId);
+    if (history?.endHour !== hour + 1 || previousDayMax === undefined) {
+      throw new Error(`${context}: requires same-hour/group Th-D previous-day operative maximum.`);
+    }
+    return previousDayMax;
+  }
+
+  /** AMB-083: the hysteresis branch of each automatic bay after the last calculated hour, by bay ID. */
+  public automaticShutterBranches(): Readonly<Record<string, AutoGpmThermalState>> {
+    return Object.fromEntries([...this.autoGpmSnapshot?.byBay ?? []].map(([bay, state]) => [bay.id, { ...state }]));
+  }
+
+  /** Continues from the branches of a checkpoint whose last hour ended at `endHour`. */
+  public restoreAutomaticShutterBranches(endHour: number, branches: Readonly<Record<string, AutoGpmThermalState>>): void {
+    const byBay = new Map<Window, AutoGpmThermalState>();
+    for (const [id, state] of Object.entries(branches)) {
+      const bay = this.building.envelope.windows.find(window => window.id === id);
+      if (bay?.gpmControl !== 'auto' || (state?.limb !== 'high' && state?.limb !== 'low') || typeof state.controller !== 'string') {
+        throw new Error(`Automatic shutter memory of bay '${id}' does not belong to an automatic bay of this building.`);
+      }
+      byBay.set(bay, state);
+    }
+    this.autoGpmSnapshot = { hour: endHour - 1, byBay, previousByBay: new Map() };
+  }
+
   /**
    * Validate building has all required properties for simulation
    * @throws Error with descriptive message if validation fails
@@ -869,9 +897,8 @@ export class ModuleIntegrator {
         const context = `Bay '${window.id}': Th-D solar mobile-protection`;
         const venetian = window.pmType === 'store_venitien';
         if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
-            window.gpmControl !== 'manual' || window.hasSecondPM !== false ||
-            (!venetian && (window.pmType !== 'volet' || typeof window.pmMotorized !== 'boolean'))) {
-          throw new Error(`${context} supports only residential manual volet or Venetian PM1 with explicit no PM2.`);
+            window.hasSecondPM !== false || !(venetian ? window.gpmControl === 'manual' : isSupportedShutter(window))) {
+          throw new Error(`${context} supports only a residential manual volet or Venetian PM1, or an automatic volet or roller blind, with explicit no PM2.`);
         }
         requireBayOpeningFraction(window.aouvMaxFraction, context);
         validateProtectedPmAirPassageDeclaration(window, context);
@@ -1296,7 +1323,7 @@ export class ModuleIntegrator {
             const vventC = CVENT_LOCAL_WIND_CORRECTION * getRawValue(weather.windSpeed);
 
             let jour: boolean;
-            if (this.mode === CalculationMode.TH_D) {
+            if (this.mode === CalculationMode.TH_D && window.gpmControl === 'manual') {
               let gpm: ManualGpmResult;
               if (window.pmType === 'store_venitien') {
                 // ✅ Eq205/Table34 uses the actual D adaptive flag, no Type-PM3 hot gate.
@@ -1306,11 +1333,7 @@ export class ModuleIntegrator {
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   windSpeedMs: vventC, storeIsExterior: window.pmStoreIsExterior });
               } else {
-                const history = this.dhPrevDayMaxOperative;
-                const previousDayMax = history?.byGroup.get(group.id);
-                if (history?.endHour !== hour + 1 || previousDayMax === undefined) {
-                  throw new Error(`${thBSolarContext}: requires same-hour/group Th-D previous-day operative maximum.`);
-                }
+                const previousDayMax = this.requireDhPrevDayMax(hour, group.id, thBSolarContext);
                 gpm = computeDhManualShutterRprot({
                   mode: SimulationMode.TH_D, usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
                   pmType: 'volet', gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
@@ -1344,7 +1367,10 @@ export class ModuleIntegrator {
                   // distinct from the legal scenario date used for occupancy.
                   prevDayMaxOperativeC: Math.floor(hour / 24) === 0
                     ? GPM_FIRST_DAY_PREVIOUS_MAX_C
-                    : this.prevDayMaxOperativeByGroup.get(group.id),
+                    : this.mode === CalculationMode.TH_D ? this.requireDhPrevDayMax(hour, group.id, thBSolarContext)
+                      : this.prevDayMaxOperativeByGroup.get(group.id),
+                  startsYear: hour === 0,
+                  ...(this.mode === CalculationMode.TH_D ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
                   prevHourOperativeC: this.prevHourOperativeByGroup.get(group.id),
                   windSpeedMs: vventC,
                   storeIsExterior: window.pmStoreIsExterior,

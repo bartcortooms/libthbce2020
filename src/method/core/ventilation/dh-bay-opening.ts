@@ -3,6 +3,7 @@ import { type Building, type NoiseZone, type Window, type ProtectedPmAirPassageC
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { orientationToRepositoryAzimuth } from '../solar/orientation-conventions.js';
+import { isSupportedShutter } from '../solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../solar/gpm-constants.js';
 import { type Kelvin, type MetersPerSecond, type SquareMeters, type CubicMetersPerHour,
   type KilogramsPerCubicMeter, celsius, kelvinToCelsius, squareMeters, cubicMetersPerHour } from '../../utils/units.js';
@@ -198,11 +199,10 @@ function prepareResidentialBayOpenings(building: Building, declaration: DhBayOpe
       const venetian = bay.pmType === 'store_venitien' && bay.inclination === 90 &&
         !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) &&
         (mode === SimulationMode.TH_C ? bay.manualVenetianOpticsThC !== undefined : bay.manualVenetianOpticsThD !== undefined);
-      if (declaration.kind !== 'MANUAL_WITH_PM1' || bay.gpmControl !== 'manual' ||
-          (!venetian && (bay.pmType !== 'volet' || typeof bay.pmMotorized !== 'boolean'))) {
+      if (declaration.kind !== 'MANUAL_WITH_PM1' || !(venetian ? bay.gpmControl === 'manual' : isSupportedShutter(bay))) {
         throw new Error(bay.pmType === 'store_venitien'
           ? `${context} requires explicitly declared mode-owned manual Venetian PM1 products.`
-          : `${context} requires explicitly declared manual volet PM1.`);
+          : `${context} requires an explicitly declared manual volet PM1, or an automatic volet or roller blind.`);
       }
       protection = Object.freeze({ kind: 'MANUAL_PM1',
         pmClass: parseProtectedPmAirPassageClass(bay.pmAirPassageClass, context) });

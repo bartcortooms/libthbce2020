@@ -82,6 +82,7 @@ type FourFacades = 'NORTH' | 'EAST' | 'SOUTH' | 'WEST';
 type Basis = 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
 type WindowType = Pick<Window, 'uValue' | 'assembledSolarFactors' | 'bareLight' | 'revealNearMask' |
   'aouvMaxFraction' | 'openingType' | 'pmType' | 'pmAirPassageClass' | 'gpmControl' |
+  'gpmClockType' | 'gpmDaySchedule' | 'gpmAutoController' | 'pmDetecPres' | 'pmStoreIsExterior' |
   'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission'> & {
   hasSecondPM: false; source: string; basis: Basis;
 };

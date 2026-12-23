@@ -3,6 +3,7 @@ import type { InstallationGraphStage } from '../composition/compose-residential.
 import type { ResidentialCepAssembledEnvelope2026, ResidentialHouseRequest,
   ResidentialUnsupportedReason } from './residential-evaluation-types.js';
 import { Orientation } from '../core/building/types.js';
+import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { resolveWindowBareLightTransmissions } from '../core/lighting/bare-bay-light-transmission.js';
 import type { Building, Window } from '../core/building/types.js';
 import { SolarizedBufferRuntime } from '../core/building/solarized-buffer-runtime.js';
@@ -237,11 +238,12 @@ function assessEquivalentMaskBay(window: Window, index: number,
   }
   // Tableaux 39/52 row 1 « … et/ou avec protection mobile extérieure en place et/ou avec
   // surplombs … » (A4:5945/6391) is a disjunction, and Annexe III composes the masks with both Rprot shares
-  // (Eq. 219, A3:7792–7803). Only the audited manual volet without a second protection is admitted.
+  // (Eq. 219, A3:7792–7803). Both rows and Eq. 219 read the closed share alone, so its control does not matter.
+  // A second protection is not admitted.
   const protectedBay = window.pmType !== undefined;
-  if (protectedBay && (window.pmType !== 'volet' || window.gpmControl !== 'manual' || window.hasSecondPM !== false)) {
+  if (protectedBay && (!isSupportedShutter(window) || window.hasSecondPM !== false)) {
     return boundary([`${path}.pmType`],
-      'Under equivalent masks only a manual volet without a second protection was audited (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
+      'Under equivalent masks only a manual volet, or a completely declared automatic volet or roller blind, without a second protection is admitted (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
   }
   try {
     const context = `Later Cep window ${window.id}`;
@@ -721,10 +723,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
         if (missing !== undefined) return missing;
       }
     } else if (window.pmType !== undefined) {
-      if (window.pmType !== 'volet' || window.hasSecondPM === true ||
+      if (!isSupportedShutter(window) || window.hasSecondPM === true ||
           window.uValueWithPM === undefined || window.protectedAssembledSolarFactors?.c === undefined ||
           window.protectedAssembledSolarFactors.e === undefined || window.protectedLightTransmission === undefined) {
-        return boundary([path], 'Only the selected volet with complete authored protected assembled inputs was audited.');
+        return boundary([path], 'Only the manual volet, or the automatic volet or roller blind, with complete authored protected assembled inputs was audited.');
       }
       for (const field of ['uValueWithPM', 'protectedAssembledSolarFactors.c',
         'protectedAssembledSolarFactors.e', 'protectedLightTransmission']) {
