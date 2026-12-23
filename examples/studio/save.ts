@@ -1,0 +1,255 @@
+// « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
+// who work with the data. What was done is said on the row of the button that did it.
+import { compare } from '../../dist/index.js'
+import { h, download, named } from './dom.ts'
+import { L } from './i18n.ts'
+import { state, go, onScreen, openHouses, shown } from './store.ts'
+import { declare } from './model.ts'
+import { exportNotes, writeStudy } from './rsee.ts'
+import { fileNameOf, nameOf, natureOf } from './houses.ts'
+import { touch } from './screen.ts'
+import { linkOf, shareable, snapshot } from './studies.ts'
+import type { Opened } from './sheets.ts'
+import type { Child } from './dom.ts'
+import type { Report } from '../../dist/index.js'
+
+/** Where the page is published, for a link made from a copy on disk: a file address holds a private local path. */
+const online = 'https://bartcortooms.github.io/libthbce2020/'
+const address = () => (location.protocol === 'file:' ? online : location.origin + location.pathname) + linkOf()
+
+/** One way out: what it is, its buttons, and the place where it answers. */
+function way(title: string, note: Child, buttons: (say: (...words: Child[]) => void) => Child, small = false) {
+  const answer = h('div.answer', { role: 'status' }),
+    say = (...words: Child[]) =>
+      answer.replaceChildren(...((words as unknown[]).flat(Infinity).filter(Boolean) as (Node | string)[])),
+    text = [h(small ? 'b' : 'h3', title), h(small ? 'small' : 'p', note)]
+  return h(small ? 'li.way.small' : 'div.way', h('div.wayText', text), h('div.wayButtons', buttons(say)), answer)
+}
+const button = (kind: 'primary' | 'second', text: string, about: string, act: () => unknown, disabled = false) =>
+  h(
+    'button',
+    {
+      class: kind,
+      type: 'button',
+      disabled,
+      'aria-label': text === about ? undefined : text + ' · ' + about,
+      onclick: act
+    },
+    text
+  )
+const done = (...words: Child[]) => h('p.kept', words)
+const failed = (error: unknown) => h('p.bad', (error as Error).message)
+/** The page cannot know whether the browser wrote the file, and does not claim it. */
+export const handed = (name: string) =>
+  done(
+    named(
+      L(
+        '{} confié à votre navigateur, en général dans Téléchargements.',
+        '{} handed to your browser, usually in Downloads.'
+      ),
+      name
+    )
+  )
+/** The visitor closed the share menu: that is no fault. */
+const shared = async (data: ShareData, say: (...words: Child[]) => void) => {
+  try {
+    await navigator.share(data)
+  } catch (error) {
+    if ((error as Error).name !== 'AbortError') say(failed(error))
+  }
+}
+/** Only a phone or a tablet has a share menu that people know. */
+const canShare = (data: ShareData) => touch() && Boolean(navigator.canShare?.(data))
+
+export function saveSheet(): Opened {
+  const house = openHouses().find(({ id }) => id === state.house)!,
+    guest = Boolean(state.asked?.guest || state.aside?.guest),
+    // The house on screen, with the change of a question that is being asked about it.
+    present = { ...house, inputs: state.inputs, before: state.before, study: guest ? undefined : house.study },
+    ownWeather = state.inputs.climate === 'csv' || state.before?.inputs.climate === 'csv',
+    linkable = shareable(state.inputs) && (!state.before || shareable(state.before.inputs)),
+    base = fileNameOf(present),
+    save = L('Enregistrer', 'Save')
+  const linkTitle = L('Un lien', 'A link')
+  const link = () =>
+    way(
+      linkTitle,
+      linkable
+        ? L(
+            'Ouvre cette maison dans l’Atelier en ligne, avec vos changements et cette image. Les résultats sont recalculés à l’ouverture.',
+            'Opens this house in the online Atelier, with your changes and this picture. Results are calculated again when it opens.'
+          )
+        : ownWeather
+          ? L(
+              'Pas de lien avec vos années météo : elles ne peuvent pas voyager dans une adresse.',
+              'No link with your weather years: they cannot travel in an address.'
+            )
+          : L(
+              'Pas de lien pour une maison ouverte depuis un fichier : tout son contenu serait écrit dans l’adresse. Enregistrez plutôt un fichier.',
+              'No link for a house opened from a file: all its content would be written in the address. Save a file instead.'
+            ),
+      say => {
+        if (!linkable) return null
+        const copy = async () => {
+          try {
+            const text = address()
+            try {
+              await navigator.clipboard.writeText(text)
+              say(done(L('Lien copié. Collez-le dans un message.', 'Link copied. Paste it in a message.')))
+            } catch {
+              const area = h('textarea', { rows: 3, readOnly: true, value: text, 'aria-label': linkTitle })
+              say(
+                h(
+                  'p',
+                  L(
+                    'Votre navigateur n’a pas copié le lien. Il est sélectionné ci-dessous : copiez-le.',
+                    'Your browser did not copy the link. It is selected below: copy it.'
+                  )
+                ),
+                area
+              )
+              area.select()
+            }
+          } catch (error) {
+            say(failed(error))
+          }
+        }
+        const sent = { title: 'Atelier Th-BCE', url: address() }
+        return canShare(sent)
+          ? [
+              button('primary', L('Envoyer…', 'Send…'), linkTitle, () => shared(sent, say)),
+              button('second', L('Copier le lien', 'Copy the link'), L('Copier le lien', 'Copy the link'), copy)
+            ]
+          : button('primary', L('Copier le lien', 'Copy the link'), L('Copier le lien', 'Copy the link'), copy)
+      }
+    )
+  const fileTitle = L('Un fichier', 'A file')
+  const file = () =>
+    way(
+      fileTitle,
+      [
+        present.study
+          ? named(
+              L(
+                'Pour rouvrir cette enveloppe ici plus tard. Les résultats de l’étude n’y sont pas : gardez aussi {}.',
+                'To open this envelope here again later. The results of the study are not in it: keep {} too.'
+              ),
+              house.name
+            )
+          : L(
+              'Pour rouvrir cette maison ici plus tard, ou la joindre à un message.',
+              'To open this house here again later, or attach it to a message.'
+            ),
+        ownWeather ? ' ' + L('Vos années météo n’y sont pas.', 'Your weather years are not in it.') : null
+      ],
+      say => {
+        const name = base + '.json',
+          keep = () => {
+            try {
+              download(name, snapshot(false))
+              say(handed(name))
+            } catch (error) {
+              say(failed(error))
+            }
+          },
+          text = L('Enregistrer le fichier', 'Save the file'),
+          plain = button(linkable ? 'second' : 'primary', text, text, keep)
+        let sent: ShareData
+        try {
+          sent = {
+            title: 'Atelier Th-BCE',
+            files: [new File([JSON.stringify(snapshot(false), null, 2)], name, { type: 'application/json' })]
+          }
+        } catch {
+          return plain
+        }
+        return canShare(sent)
+          ? [plain, button('second', L('Envoyer…', 'Send…'), fileTitle, () => shared(sent, say))]
+          : plain
+      }
+    )
+
+  const resultsTitle = L('Les résultats de l’année', 'The results of the year')
+  let results: HTMLButtonElement | undefined
+  const waiting = () => !shown() || state.busy
+  const data = [
+    way(
+      resultsTitle,
+      L('.json, non arrondis, avec la maison et la comparaison', '.json, unrounded, with the house and the comparison'),
+      say =>
+        (results = button(
+          'second',
+          save,
+          resultsTitle,
+          () => {
+            const run = shown()!,
+              before = state.before && state.before !== run ? state.before : undefined,
+              name = base + L('-resultats', '-results') + '.json'
+            download(name, {
+              house: run.house,
+              report: run.report,
+              ...(before
+                ? {
+                    reference: { house: before.house, report: before.report },
+                    changes: compare(before.report as Report, run.report as Report)
+                  }
+                : {})
+            })
+            say(handed(name))
+          },
+          waiting()
+        )),
+      true
+    ),
+    way(
+      L('La déclaration de cette maison', 'The declaration of this house'),
+      L(
+        'tout ce que le calcul sait d’elle, en texte à lire, modifier ou enregistrer',
+        'everything the calculation knows about it, as text to read, edit or save'
+      ),
+      () =>
+        button('second', L('Voir', 'View'), L('La déclaration de cette maison', 'The declaration of this house'), () =>
+          go({ sheet: 'json' })
+        ),
+      true
+    ),
+    way(
+      L('L’enveloppe au format RSEE', 'The envelope in RSEE format'),
+      L(
+        '.xml, sans équipements ni résultats. L’Atelier sait le relire ; il n’a été essayé avec aucun autre logiciel. Ce n’est pas un dépôt réglementaire.',
+        '.xml, without equipment or results. The Atelier can read it back; it has not been tried in any other software. It is not a regulatory filing.'
+      ),
+      say =>
+        button('second', save, L('L’enveloppe au format RSEE', 'The envelope in RSEE format'), () => {
+          try {
+            const { xml, report } = writeStudy(declare(state.inputs)),
+              name = base + L('-enveloppe', '-envelope') + '.xml'
+            download(name, xml, 'application/xml')
+            say(handed(name), h('div.exportNotes', exportNotes(report)))
+          } catch (error) {
+            say(failed(error))
+          }
+        }),
+      true
+    )
+  ]
+  return {
+    body: [
+      h(
+        'p.which',
+        h(
+          'b.fileName',
+          guest ? L('La maison tout électrique', 'The all-electric house') : nameOf({ ...onScreen(), ...present })
+        ),
+        ' · ',
+        natureOf(present)
+      ),
+      link(),
+      file(),
+      h('details.fold', h('summary', L('Données et formats techniques', 'Data and technical formats')), h('ul', data))
+    ],
+    update() {
+      if (results) results.disabled = waiting()
+    }
+  }
+}
