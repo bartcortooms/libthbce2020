@@ -65,9 +65,10 @@ inputs:
     from: shutter-closing
     meaning: >
       share of the windows that people operate by hand in this hour (Eq. 178 or 179, p. 188). With manual management they
-      are the windows of occupied rooms, with automatic management those where someone has overruled the automatic control. Table 35 (p. 221) describes the first case only
-  Rprot1_partGPM: { unit: '1', from: shutter-closing, meaning: 'closing ratio of the first protection in that share: 0 open, 1 closed (sheet 5.9)' }
-  Rprot1_1_partGPM: { unit: '1', from: shutter-closing, meaning: 'closing ratio of the first protection in the other share, 1 − partGPM (sheet 5.9)' }
+      are the windows of occupied rooms, with automatic management those where someone has overruled the automatic control. Table 35 (p. 221) describes the first case only.
+      For a venetian blind this and the two closing ratios below come from the component venetian-blinds, under the same names
+  Rprot1_partGPM: { unit: '1', from: shutter-closing, meaning: 'closing ratio of the first protection in that share: 0 open, 1 closed (sheet 5.9). For a venetian blind from venetian-blinds' }
+  Rprot1_1_partGPM: { unit: '1', from: shutter-closing, meaning: 'closing ratio of the first protection in the other share, 1 − partGPM (sheet 5.9). For a venetian blind from venetian-blinds' }
   second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has a second protection, against glare. Printed as PM2. See the reading second-protection-without-a-first' }
   Rprot2: { unit: '1', meaning: 'closing ratio of the second protection, as a share of what the first one leaves bare within partGPM (Eq. 198, p. 214). No effect without a second protection' }
   Drp_b: { unit: W/m**2, from: shading-by-masks.Drp_ev, meaning: direct solar irradiance on the window after shading (Drp* of the near-environment sheet) }

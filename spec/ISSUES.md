@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 43 |
-| Contradictions | Two places in the text disagree | 200 |
-| Gaps | The text does not say what to do, or leaves something undefined | 235 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 88 |
+| Contradictions | Two places in the text disagree | 207 |
+| Gaps | The text does not say what to do, or leaves something undefined | 245 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 91 |
 
 ## Errors
 
@@ -2116,6 +2116,17 @@ In 2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353,
 
 Status: No official answer known.
 
+### Without automatic control, do the protections of the empty rooms go to their night position when it gets dark while the zone is occupied?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `empty-rooms-of-an-occupied-zone` · Eq. 183, p. 192, and Eqs. 188 and 192, pp. 208, 211 and 212, against the text on p. 191
+
+- `with-the-light` **(chosen)**: Yes, as the equations print. One value of Jour holds for both shares of the window.
+- `day-position`: No. They keep their day position in every occupied hour.
+
+In 2012: Page 262 has the same text and the same equation, and Eqs. 366 (p. 278) and 370 (p. 282) use one Jour as well.
+
+Status: No official answer known. In a dark occupied hour, the shutters of the empty rooms of a house, moved by hand, go from 20 or 40 % to 70 %.
+
 ### Does a presence detector still matter after a hot day in the summer comfort calculation?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `detector-after-a-hot-day` · The last aim listed on p. 216, against Table 34, p. 218, and the first paragraph of p. 216
@@ -2366,6 +2377,51 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### In the summer comfort calculation, does Table 34 hold on every day of the adaptive comfort period, or only after a hot day?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `every-day-or-hot-days` · Eq. 205, p. 217, against the text on p. 216
+
+- `every-day` **(chosen)**: On every day of the period. Eq. 205 prints no condition on the temperature.
+- `after-a-hot-day`: Only if the day before reached 26.5 °C, as for shutters and roller blinds.
+
+In 2012: Page 287 has another rule for summer comfort. It closes the first protection for 90 or 100 % and looks at no temperature.
+
+Status: No official answer known.
+
+### Without automatic control, do the blinds of the empty rooms go to their night position when it gets dark while the zone is occupied?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `empty-rooms-of-an-occupied-zone` · Eq. 185, p. 193, and Eq. 196, pp. 213 and 214, against the text on p. 192
+
+- `with-the-light` **(chosen)**: Yes, as the equations print. One value of Jour holds for both shares of the window.
+- `day-position`: No. They keep their day position in every occupied hour.
+
+In 2012: Page 263 has the same text and the same equation, and Eq. 374, p. 284, uses one Jour as well.
+
+Status: No official answer known. In a dark occupied hour, the blinds of an empty classroom go from 40 % (20 % between seasons) to 90 %, and those of homes and hospitals to 70 %. No effect in the other uses, where the two values are the same.
+
+### Does the automatic control look at the light when the zone is empty?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `light-in-an-empty-zone` · Figures 46 and 47, pp. 205 and 206, against Eq. 195, p. 213, and Figures 33 and 54, pp. 194 and 212
+
+- `with-the-light` **(chosen)**: Yes. Figures 46 and 47 print two values for the day in an empty zone, with the limit above them.
+- `always-little-light`: No, as Eq. 195 prints. The value for little light holds all day.
+- `always-bright`: No, as Eq. 195 prints. The value for bright light holds all day.
+
+In 2012: Figures 28 and 54 (pp. 265 and 283) and Eq. 373 are like Figures 33 and 54 and Eq. 195. The method prints no values, so it has no contradiction.
+
+Status: No official answer known. An effect between seasons only, where the two values are 0 and 50 %.
+
+### Is the table of the automatic control conventional, or does the project give it?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `own-table` · p. 185, p. 194 and the empty Figure 54, p. 212, against §5.9.3.3.2, p. 205
+
+- `conventional` **(chosen)**: Conventional. Figures 46 and 47 print it.
+- `own`: The project gives it. The caller then replaces the values of M_Rprot1_auto_sv. The formulas stay the same.
+
+In 2012: Page 265 leaves the table to the user, and Figure 54 (p. 283) is empty.
+
+Status: No official answer known.
+
 ### In which unit do the scenarios give the moisture?
 
 [Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `moisture-per-hour-or-per-second` · Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
@@ -2429,6 +2485,28 @@ Status: No official answer known.
 - `previous-hour`: Of the previous hour. The caller then gives that value as Rouv_b.
 
 In 2012: Table 44, p. 312, describes it as the opening at hour h.
+
+Status: No official answer known.
+
+### When an automatic control lets the slats follow the sun, how do they stand where someone has overruled it?
+
+[Solar and light factors of one window](components/window-factors.yaml), `slats-of-an-overruled-window` · Figure 25, p. 179 (sheet 5.9), against p. 234 and Eqs. 219 to 221, p. 240
+
+- `follow-the-sun-too` **(chosen)**: They follow the sun. The whole window has one set of factors.
+- `fixed-at-45`: They stand at 45° in the share partGPM, and follow the sun in the rest. The window then has two sets of factors in Th-B and Th-C. The equations have room for one, so this option is not calculated here.
+
+In 2012: The pages have the same difference (Figure 20, p. 248, and p. 301).
+
+Status: No official answer known. No effect in Th-D, nor for fixed slats.
+
+### Do the slats stand at 90° in the whole summer comfort calculation, or in the adaptive comfort period only?
+
+[Solar and light factors of one window](components/window-factors.yaml), `slats-in-th-d` · pp. 234 and 237, against the reminder on p. 217 (sheet 5.9)
+
+- `always` **(chosen)**: In every hour of Th-D.
+- `adaptive-period-only`: Only in the adaptive comfort period. In the other hours the slats would stand as in Th-B and Th-C. The tables for Th-D have a place for the factors of vertical slats only, so this option is not calculated here.
+
+In 2012: Page 301 says the same as p. 234, and the reminder on p. 287 has no condition.
 
 Status: No official answer known.
 
@@ -4466,6 +4544,17 @@ In 2012: Pages 262 and 276 are the same.
 
 Status: No official answer known.
 
+### Which reduction of the light holds for a window that several buffer spaces touch?
+
+[How far shutters and roller blinds are closed](components/shutter-closing.yaml), `several-buffer-spaces` · Eq. 176, p. 187, with Table 33, p. 180, and Table 20, p. 129
+
+- `one-space` **(chosen)**: The method treats a window as lying behind one space at most. Give the value of that space.
+- `product`: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+
+In 2012: The same. Eq. 354 (p. 257) has one value, and the table on p. 250 one for each space.
+
+Status: No official answer known. No effect with one buffer space or none.
+
 ### After a hot day in the summer comfort calculation, which column holds for a window with a second protection?
 
 [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `second-protection-switched-off` · Eq. 201 and the paragraph above it, p. 216, against Eqs. 186 to 192, pp. 206 to 212
@@ -4824,6 +4913,105 @@ Status: No official answer known.
 - `extend`: Go on along the line from 7 to 9, which can pass 1. Not calculated here.
 
 Status: No official answer known.
+
+### Does Table 34 also hold when the group is not in its cooling season?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `outside-the-cooling-season` · §5.9.3.6, pp. 216 and 217
+
+- `any-season` **(chosen)**: Yes. Only the adaptive comfort period counts.
+- `cooling-season`: No. In the other seasons the ordinary values hold.
+
+In 2012: The rule on p. 287 names no season either.
+
+Status: No official answer known.
+
+### In the adaptive comfort period, how far are these blinds lowered in little light?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `little-light-in-table-34` · Table 34, p. 218
+
+- `ordinary` **(chosen)**: As in the other calculations. Table 34 has rows for bright light only.
+- `also-90-and-70`: The two values of Table 34 hold all day.
+
+In 2012: The method has no such table. Its rule on p. 287 does not look at the light on the window.
+
+Status: No official answer known.
+
+### Does Table 34 hold in an hour that counts as night although the light is bright, such as a sunny Sunday in an office?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `bright-light-at-night` · Table 34, p. 218, with Eq. 185, p. 193, and Figures 41 to 43-3, pp. 203 and 204
+
+- `by-day-only` **(chosen)**: No. The ordinary value for the night holds.
+- `whenever-bright`: Yes. The rows of Table 34 name the light and nothing else.
+
+In 2012: The method has no such table.
+
+Status: No official answer known. No effect in empty homes and hospitals, where both values are 70 %.
+
+### Which reduction of the light holds for a window that several buffer spaces touch?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `several-buffer-spaces` · Eq. 176, p. 187, with Table 33, p. 180, and Table 20, p. 129
+
+- `one-space` **(chosen)**: The method treats a window as lying behind one space at most. Give the value of that space.
+- `product`: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+
+In 2012: The same. Eq. 354 (p. 257) has one value, and the table on p. 250 one for each space.
+
+Status: No official answer known. No effect with one buffer space or none.
+
+### Does the automatic control follow another table in the summer comfort calculation?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `automatic-control-in-th-d` · Eqs. 202 and 205, pp. 216 and 217, and Table 34, p. 218
+
+- `same-table` **(chosen)**: No. Figures 46 and 47 hold there too. Table 34 changes the ratio only where someone overrules the control.
+- `table-34`: Yes, that of Table 34. It has no row for an automatic control, so this cannot be calculated.
+
+In 2012: Page 287 has one rule for both kinds of management.
+
+Status: No official answer known.
+
+### Is a manual blind on the outside raised in strong wind when the zone is empty?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `wind-in-an-empty-zone` · Eq. 197, p. 214, with Eqs. 195 and 196, p. 213
+
+- `as-the-equation` **(chosen)**: No. Eq. 197 has no condition on the wind. In an occupied zone Eq. 196 raises both shares.
+- `always`: Yes, as in the other three cases.
+
+In 2012: Eqs. 374 and 375, p. 284, have the same difference.
+
+Status: No official answer known.
+
+### Does strong wind still raise the blinds when Table 34 applies?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `wind-in-th-d` · §5.9.3.6, pp. 216 to 218
+
+- `raised` **(chosen)**: Yes, as in the other calculations.
+- `not-raised`: No. Table 34 gives the ratio. An automatic control still raises its own blinds.
+
+In 2012: Page 287 does not mention the wind for summer comfort either.
+
+Status: No official answer known.
+
+### Who decides between day and night where someone overrules the automatic control?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `day-of-an-overruled-window` · Eq. 194, pp. 212 and 213, with §5.9.3.2.7.2, pp. 192 and 193
+
+- `the-clock` **(chosen)**: The clock of the automatic control (Eq. 184), as for the other windows.
+- `the-light`: The light on the window and the occupancy (Eq. 185), as for manual management. The other windows keep the clock.
+
+In 2012: Pages 263 and 283 are the same.
+
+Status: No official answer known.
+
+### What if the two indicators of occupancy disagree?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `two-indicators-of-occupancy` · Eq. 185, p. 193, and Eqs. 194 to 197, pp. 212 to 214, with Table 33, p. 180
+
+- `each-as-printed` **(chosen)**: i_occ_gpm decides between day and night. i_occ_zone decides everything else.
+- `only-gpm`: Use i_occ_gpm for both. The caller then gives i_occ_zone = 1 exactly when i_occ_gpm = 1. The formulas stay the same.
+
+In 2012: Pages 263, 283 and 284 use the two in the same places.
+
+Status: No official answer known. No effect with the components zone-schedules and occupancy-for-shutters, which always agree.
 
 ### What is the humidity of a group before the first hour of the year?
 
@@ -5951,6 +6139,39 @@ Status: Settled for Formula 4. No use of the lower limit −5 is known.
 - `inside-and-outside`: One inside and one outside value, as for a wall to the outside.
 
 Status: Settled by the note.
+
+### Which values hold in the summer comfort calculation outside the adaptive comfort period?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `same-values-as-which-section` · Eq. 202, p. 216
+
+- `ordinary` **(chosen)**: Those of the other calculations, for manual and for automatic management.
+- `automatic-table`: Those of §5.9.3.3.2, to which the page refers. That section holds the tables of the automatic control only, so a manual blind would follow those. Not calculated here.
+
+In 2012: The method has no such rule.
+
+Status: The text itself, read as a whole.
+
+### Is the blind raised when the wind is exactly at the limit?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `exactly-at-the-wind-limit` · Eqs. 194 to 196, pp. 212 and 213, with pp. 209 and 211
+
+- `raised` **(chosen)**: Yes. The equations print ≥.
+- `not-raised`: No. For roller blinds the sentences on pp. 209 and 211 say above the limit.
+
+In 2012: Eqs. 372 to 374, pp. 283 and 284, print the same sign.
+
+Status: The text itself. shutter-closing has the contradiction for roller blinds.
+
+### Do the second protection, the day before or the room temperature change these ratios outside the summer comfort calculation?
+
+[How far venetian blinds are lowered](components/venetian-blinds.yaml), `the-list-on-page-206` · The list on p. 206, against Eqs. 194 to 197, pp. 212 to 214, and Figures 41 to 43-3, 46 and 47
+
+- `no-effect` **(chosen)**: No. The list is for all movable protections together.
+- `as-the-list`: Yes, as the list says. No table for venetian blinds has values for it, so this cannot be calculated.
+
+In 2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.
+
+Status: The text itself, by the equations and the tables.
 
 ### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
 
