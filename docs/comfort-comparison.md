@@ -47,8 +47,8 @@ Each row adds the change in the last column to the preceding row. Keep the same 
 | Profile | Th-D calculation |
 | --- | --- |
 | `published` | Select the summer opaque factor during adaptive comfort and use the published ventilation and bridge rules. |
-| `2025.E1.0.0:opaque` | Use the winter factor Sf-c on ordinary opaque surfaces all year (DIV-008). |
-| `2025.E1.0.0:solar` | Also apply Sf-c and horizontal irradiance to the entire length of each simplified linear bridge (DIV-004). |
+| `2025.E1.0.0:opaque` | Use the winter factor Sf-c on ordinary opaque surfaces all year. |
+| `2025.E1.0.0:solar` | Also apply Sf-c and horizontal irradiance to the entire length of each simplified linear bridge. |
 | `2025.E1.0.0` | Also change the mechanical air mass conversions and the ambient used by a dedicated outdoor-air heat-pump water heater. |
 
 **Opaque surfaces.** Annexe III §5.17.3.3, Eqs. 289–292, selects Sf-e inside the adaptive period. The comparison keeps the published validation, solar exposure and cold-sky calculation. Vegetated surfaces are outside the evidence for all three comparisons.

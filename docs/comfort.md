@@ -99,6 +99,48 @@ For an occupied hour in the adaptive period with a corrected threshold of 27 °C
 - `hotWaterRecovery` is the convective and radiative heat from the previous hour's water service. For dedicated gas water heating it covers the pipes. The [heater's own recovered heat](gas-water.md#follow-one-draw-into-the-room) appears separately in `gasWaterHeater`. On a dedicated heat-pump water heater, `heatPumpWaterHeater` shows tank ambient, standing loss and the recovered heat for the following hour. That recovery includes the secondary pipes. Separately recovered gas generation losses have their own route.
 - `emitterRequestWh` measures demand at the emitter. The season controller uses the ungated need from the relevant installation. Back losses can raise emitter demand above the useful heat supplied to the room. The Th-C energy ledger reports energy consumption. Where fan equipment is active, compare the current sensation credit with motor heat recovered at the following hour.
 
+## See where the heat of an hour comes from
+
+`ledger: true` with selected hours adds a heat account of each hour in `report.hours.comfortLedger`. It answers which heat kept the house warm and which way it left.
+
+```js
+import { compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+const model = compile(house, teachingClimate(siteOf(house)))
+const report = await simulate(model, { indicators: ['dh'], hours: [4936], ledger: true })
+
+const lines = report.hours.comfortLedger
+console.table(lines.map(({ kind, component, componentId, quantity, attribution, citation }) =>
+  ({ kind, component, componentId, Wh: quantity, attribution, citation })))
+const sum = kind => lines.filter(l => l.kind === kind).reduce((total, l) => total + l.quantity, 0)
+console.log(sum('gain'), sum('loss'), sum('storage'), sum('residual'))
+```
+
+At 16:00 UTC on 25 July it is 37.2 °C outside and 37.7 °C in this invented house. The hour brings in 1,908.8 Wh, of which 788.8 Wh is sunlight through the glass and 597.7 Wh comes from occupants, appliances and lighting. Only 624.6 Wh leaves, 539.5 Wh of it through the open windows. The other 1,284.2 Wh stays in the mass, which will give it back during the night. Select hour 4940 to see the reverse: the mass gives back 2,031.5 Wh and the windows carry off 1,865.6 Wh.
+
+**Signs.** Gains minus losses minus storage equals the residual.
+
+| `kind` | A positive quantity | A negative quantity |
+| --- | --- | --- |
+| `gain` | Heat brought into the group | Heat taken from it |
+| `loss` | Heat leaving by that path | Heat entering by it, for example through a wall when it is hotter outside |
+| `storage` | The mass warms and keeps the heat | The mass cools and gives heat back |
+| `residual` | What the other lines fail to explain. Rounding only, about 10⁻¹⁰ Wh | The same |
+
+A line that is exactly zero is left out. The residual is always there. The lines use the mean temperatures of the hour, as the solver does, and the storage uses the temperatures at its two ends.
+
+**What cannot be attributed.** `attribution` says how each quantity was obtained.
+
+- `direct` is calculated for that line alone. Windows are direct, shutters included.
+- `pro-rata` divides one solved flow by the conductances of the elements. The walls, roof, floor and thermal bridges share one path to the mass.
+- `aggregate` stays a total. The sunlight absorbed by the opaque envelope, that absorbed by the thermal bridges, and their losses to the cold sky each have one line. The solver uses only their sums.
+- Solar gains through the glazing are given by the node they reach and not by window. Read `bays` for each window. Internal gains do not separate occupants, appliances and lighting.
+- `air-inlets` and `infiltration` hold all the air drawn in by an extraction system. Only balanced ventilation has a `mechanical-supply` line. Air that leaves has no line: the entering air carries the exchange (Eqs. 333–335).
+- Heat recovered from hot water, a boiler, its pipes or a ceiling fan was released during the preceding hour. The `*-radiative-bay-loss` lines are the parts of radiant heat that leave through the glazing before warming the room ([AMB-040](choices-envelope.md)).
+
+`hours.ledger` keeps the [Th-B lines](bbio.md) and nothing from this calculation. The two describe different years, so do not add them. The ledger only reads the solver: results are identical without it. Selecting every hour of the year gives several hundred thousand lines.
+
 ## Reading limits
 
 The governing sections are Annexe III of the arrêté of 4 August 2021, §§3.1.3.6–8 and 4.5.3.2.1 for outdoor history, §5.21 for thermal state, §8.1.3.9 for emission drift and §13.5.3.1–8 for discomfort. The implementation uses the explicit first-day initialization in §4.5.3.2.1 and the residential cap in the prose of §13.5.3.3 where the printed expressions are inconsistent. The stationary startup and carry of manual opening memory through absence are engineering conventions. Initialization trials do not count as occupied hours or add DH. The teaching climate is synthetic and provides no evidence of official numerical agreement.

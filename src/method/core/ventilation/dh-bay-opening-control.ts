@@ -120,7 +120,7 @@ export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 
   readonly mode: SimulationMode.TH_C;
 };
 
-/** REQ-060/DEC-006: explicit Th-C memory, without the mode-only Th-D adaptive offset. */
+/** REQ-060, AMB-055: explicit Th-C memory, without the mode-only Th-D adaptive offset. */
 export function computeThCBayOpeningControl(input: ThCBayOpeningControlInput): DhBayOpeningControlResult {
   if (!input || input.mode !== SimulationMode.TH_C || input.previous?.interval?.lower !== input.previous?.interval?.upper) {
     throw new Error('Th-C opening requires Th-C and an explicit point-valued predecessor.');
@@ -176,7 +176,7 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
   let lower: number;
   let upper: number;
   if (!input.occupied) {
-    // AMB-055. Th-D (DEC-004) and Th-C (DEC-006) preserve the temperature-memory
+    // AMB-055. Th-D and Th-C preserve the temperature-memory
     // interval during absence. Eq. 240 closes the bay without evaluating Figure 62.
     lower = prior.lower;
     upper = prior.upper;

@@ -109,6 +109,7 @@ export class SolarizedBufferRuntime {
     return result.openingAirflowCubicMetersPerHour > 0 ? 1 : result.thermalFactor;
   }
   projectEnvelope(forcing: SolarizedBufferForcing | undefined): Envelope {
+    if (this.interfaceOwner.size === 0) return this.building.envelope;
     const factor = (id: string): number | undefined => {
       const buffer = this.interfaceOwner.get(id); if (buffer === undefined) return undefined;
       if (forcing === undefined) return 1; // ✅ Eq106 original unreduced coupling, not an hourly fallback.

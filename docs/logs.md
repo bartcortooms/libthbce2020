@@ -18,7 +18,7 @@ for (const design of [exampleHouse('electric'), house]) {
 
 | Annual result on the synthetic climate | Electric panels | Panels and manual logs |
 | --- | ---: | ---: |
-| Bbio, points | 109.20 | 109.20 |
+| Bbio, points | 109.29 | 109.29 |
 | DH, °C·h | 1,743.04 | 1,743.04 |
 | Electricity imported, kWh | 5,744.45 | 4,672.71 |
 | Wood imported, kWh | 0 | 1,665.07 |

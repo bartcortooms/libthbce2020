@@ -38,7 +38,7 @@ export interface DhDirectJouleTankCheckpoint {
   readonly reportEventCount: number;
   readonly belowSetpointHours: number;
   readonly tankRecoveredForNextHour: DhRecoveredWaterHeat;
-  readonly origin: 'DEC-005:CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR';
+  readonly origin: 'AMB-062:CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR';
 }
 
 export interface DhDirectJouleTankHourInput {
@@ -49,7 +49,7 @@ export interface DhDirectJouleTankHourInput {
   readonly meanAirTemperature: Kelvin;
 }
 
-/** ✅ Eq1949 ECS-only setpoint; 🔧 DEC-005 zero-service indoor branch of §8.17.3.5.8. */
+/** ✅ Eq1949 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
 export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
@@ -66,10 +66,10 @@ function nonnegative(value: number, name: string): number {
 }
 /**
  * ✅ Table282/Eq1815/Eq1816: ρw·cw·V_z is finite and > 0 for an admitted positive zone volume, and Eq1816's
- * ρw·cw·V_z·Σ(θc−θbz) is nonzero whenever the deficit sum is. 🔧 DEC-005 (AMB-062): the first sensor loss
+ * ρw·cw·V_z·Σ(θc−θbz) is nonzero whenever the deficit sum is. 🔧 AMB-062: the first sensor loss
  * and recovery are engineering predecessors derived from a finite W/K coefficient.
  * Reject overflow in all three calculations. Also reject a zero capacity or
- * an Eq1816 term rounded to zero from a nonzero deficit. The DEC-005
+ * an Eq1816 term rounded to zero from a nonzero deficit. The AMB-062
  * predecessors require only finiteness because storage loss can be zero.
  */
 function derived(value: number, name: string, operands: Readonly<Record<string, number>>,
@@ -149,16 +149,16 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     const startOperands = { effectiveLossCoefficientWPerK: tank.effectiveLossCoefficient,
       initialWaterMinusAmbientK: initialWater - ambient };
     const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - ambient),
-      'DEC-005 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
+      'AMB-062 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
     const firstRecovery = derived(.3 * tank.effectiveLossCoefficient * (initialWater - ambient),
-      'DEC-005 first tank recovery (W)', { ...startOperands, recoveredShare: .3 }, 'FINITE');
+      'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare: .3 }, 'FINITE');
     return Object.freeze({ ...owner, endHour: 0,
       tank: Object.freeze({ tankId: tank.tankId, groupId: tank.groupId, generationId: tank.generationId,
         endHour: 0, temperatures }),
       olderSensorTemperature: initialWater, previousSensorLoss: watts(priorSensorLoss),
       unservedDrawCarry: wattHours(0), previousDrawOccurred: false, reportEventCount: 0,
       belowSetpointHours: 0, tankRecoveredForNextHour: Object.freeze({ convective: watts(firstRecovery),
-        radiative: watts(firstRecovery) }), origin: 'DEC-005:CONVENTIONAL_START' as const });
+        radiative: watts(firstRecovery) }), origin: 'AMB-062:CONVENTIONAL_START' as const });
   };
 
   const evaluate = (input: DhDirectJouleTankHourInput) => {
@@ -203,7 +203,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     const eq1814 = plan.hotWaterDraw > 0 || priorSensor < setpoint - hysteresisK ||
       (setpoint - hysteresisK <= priorSensor && priorSensor < setpoint && previous.olderSensorTemperature < priorSensor);
     const eq1815 = priorSensor < setpoint + previous.previousSensorLoss / zoneCapacity;
-    const active = fp && eq1814 && eq1815; // AMB-062 / DEC-005: base-only AND is adopted engineering, not printed connector.
+    const active = fp && eq1814 && eq1815; // AMB-062: base-only AND is adopted engineering, not printed connector.
     let chargeRequest = 0;
     if (active) {
       const deficitSumK = plan.postDrawTemperatures.reduce((sum, temperature) => sum + setpoint - temperature, 0);
@@ -246,7 +246,7 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
     tankId: tank.tankId, emitterId: emitter.emitterId,
     secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate,
     ambientConvention: mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' as const : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C' as const,
-    controllerConvention: 'AMB-062:DEC-005_PROGRAMMING_AND_EQ1814_AND_EQ1815' as const });
+    controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1814_AND_EQ1815' as const });
 }
 
 /** Apply the Th-D tank ambient and startup conventions. */

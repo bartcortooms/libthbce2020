@@ -306,7 +306,7 @@ export class SeasonAuthorizationThB {
     // i_inconf_cons,fr × |θiifr − θop,moy(0;0)| reduces to
     // occ × max(0, θop,moy(0;0) − θiifr): the §4.5.3.2.2 indicator is 1 exactly
     // when occupied and the excess is positive, and its −1 unoccupied branch is
-    // zeroed by the cold factor. DIV-012 records a discrepancy with comparisons
+    // zeroed by the cold factor. AMB-036 records a discrepancy with comparisons
     // suggesting full excess. The calculation uses the printed ½. ✅
     const iInconfConsCh = input.occupied
       ? input.thetaOpZeroPowerC < setpoints.heating

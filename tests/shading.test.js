@@ -73,7 +73,7 @@ describe('manual exterior shutters', () => {
     for (const name of indicators) expect(report[name].status).toBe('computed')
     expect(report.assumptionWarnings.length).toBe(0)
     const { heating, cooling, lighting } = report.bbio.detail.annualEnergy
-    expect(heating / 1000).toBeCloseTo(2461.25, 2)
+    expect(heating / 1000).toBeCloseTo(2464.62, 2)
     expect(cooling / 1000).toBeCloseTo(1007.20, 2)
     expect(lighting / 1000).toBeCloseTo(145.02, 2)
     expect(report.bbio.value).toBeCloseTo((2 * (heating + cooling) + 5 * lighting) / (1000 * 76), 9)

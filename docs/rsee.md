@@ -72,7 +72,7 @@ The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaul
 | Bbio_max | Not recomputed. The file's value is reported |
 | Names, descriptions, comments, dates, parties, life-cycle data | Dropped |
 
-Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 19 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
+Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 18 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
 
 ## What the report guarantees
 
@@ -127,9 +127,9 @@ verdict.message
 - When `complete` is true: "Every input of this file which enters the Th-B calculation was read. With the conventional Th-BC year of zone H1c at 100 m, a difference from the file's results is a difference between the two calculations."
 - Otherwise: "4 things in this file are not computed as the file's engine computes them, so a difference from its results is expected, also with the conventional Th-BC year of zone H1c at 100 m." `differences` lists them.
 
-`complete` means that no approximated, dropped or unrecognised line can change a Th-B result. It does not mean that the two results are equal: [the comparison below](#agreement-with-the-official-engine) lists the differences between the two calculations that are known. The starting state is in `assumed` and does not make a file incomplete, since no file holds it. The verdict always assumes the conventional weather year. With any other weather the two results cannot be compared at all.
+`complete` means that no approximated, dropped or unrecognised line can change a Th-B result. It does not mean that the two results are equal: [the comparison below](#comparing-with-the-results-in-a-file) lists the differences between the two calculations that are known. The starting state is in `assumed` and does not make a file incomplete, since no file holds it. The verdict always assumes the conventional weather year. With any other weather the two results cannot be compared at all.
 
-On the real files examined, nothing is unrecognised. Of about 190 engine cases, all but five are complete: four have air inlets and one opens its windows automatically. None of the 15 real houses is complete: all have automatic shutters without settings, air inlets and bays marked for rooms with passing occupancy.
+On the real files examined, nothing is unrecognised. None of the 15 real houses is complete: all have automatic shutters without settings, air inlets and bays marked for rooms with passing occupancy.
 
 ## Automatic shutters
 
@@ -189,40 +189,29 @@ Tests open the exported file again and compare. With the same coordinates and st
 
 In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **L’enveloppe au format RSEE · The envelope in RSEE format**. The page then lists what the file holds in another form and what it leaves out.
 
-## Agreement with the official engine
+## Comparing with the results in a file
 
-`benchmarks/rsee.js` imports study files, computes them with conventional weather files you hold locally and prints official and computed values. Neither the studies nor the weather are in this repository.
+`benchmarks/rsee.js` imports study files, computes them with conventional weather files you hold locally and prints the file's values beside the computed ones. Neither the studies nor the weather are in this repository, nor any figure of the official engine for a constructed case.
 
 ```sh
 npm run build
 node benchmarks/rsee.js path/to/weather path/to/study.xml path/to/case-directory
 ```
 
-The figures below were obtained on 2026-12-21 with the conventional Th-BC years. Importer and defaults were not adjusted to them.
+### What differs, in words
 
-### Engine cases without automatic shutters
+For ordinary houses without automatic shutters the two calculations are close. The importer and its defaults were not adjusted to that comparison. Four causes are isolated, and in each this library follows the printed text:
 
-About 100 constructed single-family inputs with results from the official engine (2025.E1) were imported and computed. Bbio is within 1 % for most and within about 3 % for all. Five ordinary cases and two of those with the largest gaps:
+- **A tall heated zone** loses less air here, because the text gives housing no air transfer between storeys ([#64](https://github.com/bartcortooms/libthbce2020/issues/64)).
+- **A pitched roof** lets more air through here, because the roof pressure column does not follow the slope ([#65](https://github.com/bartcortooms/libthbce2020/issues/65)). It is infiltration, not radiation.
+- **Thermal bridges without an orientation** receive less sun here, so cooling is lower ([#66](https://github.com/bartcortooms/libthbce2020/issues/66)).
+- **Windows stay shut outside the cooling season**, so cooling is higher in spring ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
 
-| Case | Bbio official | computed | Δ | Heating kWh/m² | Δ | Cooling kWh/m² | Δ | Lighting kWh/m² | Δ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| H1a, 120 m² | 66.7 | 65.9 | −0.8 (−1.2 %) | 26.7 | −0.6 (−2.1 %) | 2.2 | +0.2 (+9 %) | 1.8 | 0.0 |
-| H1c, 140 m² | 67.1 | 67.5 | +0.4 (+0.6 %) | 24.6 | −0.5 (−2.2 %) | 4.5 | +0.7 (+16 %) | 1.8 | 0.0 |
-| H1b, 110 m² | 71.4 | 72.1 | +0.7 (+0.9 %) | 27.8 | +0.1 (+0.3 %) | 3.4 | +0.3 (+7 %) | 1.8 | 0.0 |
-| H3, 100 m² | 58.4 | 57.4 | −1.0 (−1.6 %) | 12.5 | −0.1 (−0.7 %) | 12.4 | −0.4 (−3.5 %) | 1.7 | 0.0 |
-| H1c, 64 m², manual shutters | 85.2 | 85.7 | +0.5 (+0.6 %) | 29.4 | −0.2 (−0.6 %) | 8.0 | +0.4 (+5 %) | 1.9 | 0.0 |
-| H1c, 64 m², zone 10 m high | 117.7 | 114.1 | −3.6 (−3.0 %) | 29.5 | −2.7 (−9.1 %) | 24.5 | +0.9 (+3.7 %) | 1.9 | 0.0 |
-| H1c, 64 m², roof pitched at 35° | 115.1 | 116.3 | +1.2 (+1.0 %) | 27.7 | +1.2 (+4.2 %) | 25.0 | −0.5 (−2.2 %) | 1.9 | 0.0 |
-
-Monthly heating follows the official months within 0.2 kWh/m² in the first five cases. Monthly cooling is higher than official in May by 0.1 to 0.4 kWh/m² and lower in July and August by up to 0.3 kWh/m².
-
-- The surplus of cooling in spring and its deficit in summer point to the conventional management of shutters or window opening at the change of season. The cause has not been isolated.
-- A tall zone loses less heat here than in the official engine. This concerns the infiltration and stack calculation of this library, since the import carries the zone height as written.
-- A pitched roof needs more heating here than in the official engine. Cases whose thermal bridges have no orientation differ by about 2 Bbio points, on the cooling side. Both concern the radiation these elements exchange in this library, not the import.
+The day on which cooling starts ([#68](https://github.com/bartcortooms/libthbce2020/issues/68)) and part of the spring cooling of houses with openable windows ([#69](https://github.com/bartcortooms/libthbce2020/issues/69)) are still open.
 
 ### Houses from two public tender dossiers
 
-Fifteen houses of two dossiers were imported: A1 to A5 (engine 2022.E3) and B2 to B12 (engine 2025.E1), all in zone H2b. Every shutter of these houses is automatically managed, with a twilight clock and without presence detector, and neither file holds controller settings. The comparison is with the results printed in each file.
+Fifteen houses of two dossiers were imported: A1 to A5 (engine 2022.E3) and B2 to B12 (engine 2025.E1), all in zone H2b. Every shutter of these houses is automatically managed, with a twilight clock and without presence detector, and neither file holds controller settings. The comparison is with the results printed in each file, which are part of the public tender.
 
 | Import | Houses | Bbio Δ | Heating Δ | Cooling in file | Computed |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -243,12 +232,12 @@ node benchmarks/rsee.js --automatic=20000,26,25 --clock=0 path/to/weather path/t
 What these runs establish:
 
 - **The cooling surplus of the default import is the manual approximation.** Without any shutter these houses need 4.0 to 6.5 kWh/m² of cooling, as manual shutters 1.8 to 3.3, as automatic ones 0.6 to 1.3, against 0.3 to 1.1 in the files. Automatic management closes an empty house by day in summer (75 or 100 %, Figure 44), which a manual shutter does not.
-- **The remaining cooling surplus, 0.1 to 0.4 kWh/m², is not specific to shutters.** It has the size of the spring surplus measured on the engine cases above.
-- **The settings can be recognised from a result the Bbio does not use.** Each file prints the number of occupied daylight hours with at least 300 lux of daylight indoors (Annexe III §7.1.3.5, Eq. 786). This library reproduces that count exactly on all 88 engine cases without shutters. On the 15 houses it is 7 to 58 hours off with manual shutters, 120 to 226 without shutters, and 0 to 22 with automatic ones at 20 000 lux and 26 °C. At 15 000 or 25 000 lux, or with the high limit at 25 or 27 °C, the mean gap is two to five times larger. A low limit of 24 or 25 °C gives the same count. Within that neighbourhood the computed Bbio moves by about 0.5 point at most.
-- **The night closure of Figure 44 fits both dossiers.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is about 2 % below the files in both dossiers, the gap of the engine cases above, and its worst month is 0.10 to 0.17 kWh/m² off. With no day and night distinction (clock type 0) heating is 2 to 6 % above the files and the worst month 0.12 to 0.32 kWh/m² off.
+- **The remaining cooling surplus, 0.1 to 0.4 kWh/m², is not specific to shutters.** It has the character of the spring surplus described above ([#67](https://github.com/bartcortooms/libthbce2020/issues/67)).
+- **The settings can be recognised from a result the Bbio does not use.** Each file prints the number of occupied daylight hours with at least 300 lux of daylight indoors (Annexe III §7.1.3.5, Eq. 786). On the 15 houses it is 7 to 58 hours off with manual shutters, 120 to 226 without shutters, and 0 to 22 with automatic ones at 20 000 lux and 26 °C. At 15 000 or 25 000 lux, or with the high limit at 25 or 27 °C, the mean gap is two to five times larger. A low limit of 24 or 25 °C gives the same count. Within that neighbourhood the computed Bbio moves by about 0.5 point at most.
+- **The night closure of Figure 44 fits both dossiers.** Figure 44 closes an automatic shutter fully on winter nights, and both files declare a twilight clock, which tells day from night. Computed that way, heating is about 2 % below the files in both dossiers, and its worst month is 0.10 to 0.17 kWh/m² off. With no day and night distinction (clock type 0) heating is 2 to 6 % above the files and the worst month 0.12 to 0.32 kWh/m² off.
 - **Nine houses of dossier B declare an airtightness measured by sampling.** The method multiplies such a value by 1.2 (§5.6.3.3.3). Carried as entered, their heating is 6 to 7 % below the file, while the tenth house of the dossier, which is not sampled, is 2 % below like those of dossier A. With the multiplier all ten are 1.6 to 2.1 % below.
 - **These houses also hold what the import leaves out.** All fifteen have air inlets and bays marked for rooms with passing occupancy, and several have a horizon mask or a bay facing an unheated space. The effect of each on these figures has not been measured.
 
 Lighting needs are equal in all variants. The loss coefficients rebuilt from the imported walls and bridges equal those printed in dossier A to two decimals, so the envelope is carried exactly.
 
-Read the default Bbio of a house whose automatic shutters have no settings in the file as an upper estimate, some 9 to 13 % above the official figure.
+Read the default Bbio of a house whose automatic shutters have no settings in the file as an upper estimate, some 9 to 13 % above the figure in the file.

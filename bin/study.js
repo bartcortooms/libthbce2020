@@ -43,7 +43,7 @@ Use --bbio-only for a Th-BC file without cold water. Only examples imply --teach
 --comfort-profile PROFILE             Choose published or a diagnostic comparison for DH and Cep
                                        2025.E1.0.0:opaque, 2025.E1.0.0:solar or 2025.E1.0.0
 --hours 0,1,8759  or  --hours all        Select zero-based UTC observations
---ledger                               Add Th-B flow citations to the selected JSON hours
+--ledger                               Add signed, cited Th-B and Th-D heat flows to the selected JSON hours
 --heat-budget                          Add Th-B monthly and annual heat flows to a JSON report
 --compare FILE                         Compare another house, shell or drawing on the same weather.
                                        Repeat for a shortlist. Use summary or jsonl format.

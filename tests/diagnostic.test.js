@@ -2,14 +2,14 @@ import { expect, it } from 'vitest'
 import { compile, declaration, compileDeclaration, exampleHouse, siteOf, teachingClimate, simulate, explain } from 'libthbce2020'
 import { calculateDhOpaqueSolarGainForBasis } from '../dist/method/simulation/dh-comparison.js'
 
-it('separates equations 289–292 from the DIV-008 observation, including the adaptive period', () => {
+it('separates equations 289–292 from the comparison, including the adaptive period', () => {
   const surface = {
     area: 12, irradiance: 500, uKBeta: 0.25, context: 'one classroom wall',
     solar: { exposure: 'EXTERIOR', azimuthalMasks: [], nearMasks: [], bSolar: 0.8,
       factorSource: 'DECLARED', sfC: 0.012, sfE: 0.007 }
   }
   const published = { kind: 'PUBLISHED_METHOD' }
-  const diagnostic = { kind: 'OFFICIAL_ENGINE_COMPATIBILITY', divergence: 'DIV-008',
+  const diagnostic = { kind: 'OFFICIAL_ENGINE_COMPATIBILITY', divergence: 'OPAQUE_SOLAR_FACTOR',
     evidenceEngineVersion: '2025.E1.0.0', scope: 'ORDINARY_OPAQUE_SOLAR_C_ONLY', wholeResultParity: false }
   // 12 m² × 500 W/m² × 0.8. The 4,800 W incident flux uses distinct admitted factors.
   expect(calculateDhOpaqueSolarGainForBasis(surface, false, published)).toBeCloseTo(57.6)
@@ -39,7 +39,7 @@ it('preserves the diagnostic DH basis in both primary measures without requiring
     expect(report[key].status).toBe('computed')
     const basis = report[key].detail.rawDh.calculationBasis
     expect(basis.wholeResultParity).toBe(false)
-    expect(basis.divergence).toBe('DIV-008')
-    expect(explain(report, key).notes.some(note => note.includes('DIV-008'))).toBe(true)
+    expect(basis.divergence).toBe('OPAQUE_SOLAR_FACTOR')
+    expect(explain(report, key).notes.some(note => note.includes('winter factors'))).toBe(true)
   }
 }, 90000)

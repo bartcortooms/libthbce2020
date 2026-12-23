@@ -549,7 +549,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
           ecs: { consecutiveHours: successor.undersizedHours.ecs,
             shortThresholdExceeded: successor.undersizedHours.ecs > 6, longThresholdExceeded: successor.undersizedHours.ecs > 72 } },
         nextState: state,
-        bayOpeningConvention: 'engineering:DEC-006:temperature-only-memory-carry' as const };
+        bayOpeningConvention: 'engineering:AMB-055:temperature-only-memory-carry' as const };
     },
   };
 }
