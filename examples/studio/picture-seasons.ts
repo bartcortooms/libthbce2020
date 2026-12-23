@@ -25,6 +25,7 @@ const gap = 14
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
 export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options) {
   const caption = 26,
+    // Up to eight names stand under one another beside the house.
     [w, tall] = narrow ? [W, 226] : [(W - gap) / 2, H - caption]
   const halves = seasons().map(({ id, name, when }, i) => {
     const flow = flowPicture({

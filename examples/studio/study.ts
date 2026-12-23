@@ -279,6 +279,14 @@ function madeOf({ last }: OpenedStudy) {
       .filter(side => side.glass.area > 0)
       .map(side => directionOf(side.bearing, true) + '\u00a0' + n(side.glass.area, 1))
   if (net.skylight.area > 0) towards.push(L('toit ', 'roof ') + n(net.skylight.area, 1))
+  // The heat budget counts them with the walls, and so does the picture.
+  const behind =
+    net.behind.area > 0
+      ? L(
+          `dont ${n(net.behind.area, 1)} m² de portes ou fenêtres vers un local non chauffé`,
+          `including ${n(net.behind.area, 1)} m² of doors or windows to an unheated space`
+        )
+      : undefined
   const row = (name: string, mine: Surface, its: Surface, note?: string) =>
     mine.area > 0
       ? h(
@@ -311,7 +319,7 @@ function madeOf({ last }: OpenedStudy) {
       h('thead', h('tr', h('th'), h('th', 'm²'), h('th', 'U'), h('th', L('exemple', 'example')))),
       h(
         'tbody',
-        row(L('Murs', 'Walls'), walls(net), walls(home)),
+        row(L('Murs', 'Walls'), walls(net), walls(home), behind),
         row(L('Toit ou plafond', 'Roof or ceiling'), net.roof, home.roof),
         row(L('Sol', 'Floor'), net.floor, home.floor),
         row(L('Fenêtres', 'Windows'), glass, windowsOf(home), towards.join(' · ')),

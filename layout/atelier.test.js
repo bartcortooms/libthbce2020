@@ -706,6 +706,20 @@ describe('A study that the visitor received', () => {
         const words = await drawn.getAttribute('aria-label')
         expect(words, part).toMatch(['air', 'bridges'].includes(part) ? /kWh$/ : /m², .* kWh perdus par m²$/)
       }
+      const touching = await page.locator('.half').evaluateAll(halves =>
+        halves.flatMap(half => {
+          const boxes = [...half.querySelectorAll('.name text')].map(node => node.getBoundingClientRect())
+          return boxes.filter((x, i) =>
+            boxes.some(
+              (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 5 && y.top < x.bottom - 5
+            )
+          )
+        })
+      )
+      expect(touching).toHaveLength(0)
+      // The table counts a door to an unheated space with the walls, as the picture does, and says so.
+      if (isPhone(size[0])) await openSettings(page)
+      expect(await page.locator('.made').innerText()).toMatch(/Murs\s+dont 2\s+m² de portes ou fenêtres/)
       expect(errors).toEqual([])
       await close()
     })
