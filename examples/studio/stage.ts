@@ -4,10 +4,10 @@ import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
-import { attend } from './asking.ts'
+import { attend, belowAnswer } from './asking.ts'
 import { caveats } from './changes.ts'
 import { available, names } from './figures.ts'
-import { jumps } from './jumps.ts'
+import { jumps, standIn } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
@@ -78,7 +78,7 @@ export function renderStage() {
     leave()
     fill(root, ranking(isNarrow()))
     steady(root)
-    return renderYear(renderStage)
+    return renderYear()
   }
   if (!run) {
     fill(
@@ -97,12 +97,12 @@ export function renderStage() {
         state.notice ? chooseWeather() : state.error ? null : h('progress', { max: 1, value: state.progress })
       )
     )
-    return renderYear(renderStage)
+    return renderYear()
   }
   if (!available(run, state.fig)) {
     leave()
     fill(root, absent(run))
-    return renderYear(renderStage, run)
+    return renderYear(run)
   }
   if (state.near && state.hour === undefined) state.hour = jumps(run)[0][1]
   const narrow = isNarrow(),
@@ -115,8 +115,12 @@ export function renderStage() {
       : state.near === 1
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
-  if (state.fig === 'bbio' && !state.near && narrow) {
-    // Let the reader see the whole house before the explanation on a small screen.
+  if (narrow) {
+    const rest = belowAnswer()
+    if (rest) parts.splice(2, 0, rest)
+  }
+  if (narrow && !(state.near && standIn())) {
+    // Let the reader see the whole picture before the explanation on a small screen. That the day is another one is said first.
     const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'
@@ -128,7 +132,7 @@ export function renderStage() {
   fill(root, parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
   attend()
   steady(root)
-  renderYear(renderStage, run, other)
+  renderYear(run, other)
 }
 
 /** The strip over the picture while it does not match the settings beside it. */
