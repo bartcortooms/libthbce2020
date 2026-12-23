@@ -55,7 +55,7 @@ This is an interpretation. The text contradicts itself, no official answer is kn
 - **A glazed buffer space** takes its season from its groups (Eq. 96, p. 112). In summer its blinds close and its windows open at temperatures 2 °C lower than between seasons.
 - **Nothing else.** Ceiling fans follow the adaptive comfort period in Th-D (p. 993). The library has no night ventilation and no air handling unit with passive cooling in Th-D. Heating follows its own rules.
 
-On the house that the Atelier describes by default, with air-to-air heating and the conventional weather. The automatic control closes from 32,000 lux and 25 °C, and lets go at 24 °C. A cooled house gives the same figures as an uncooled one. The hours are those in which somebody is there and it is too hot.
+The table is for the house that the Atelier describes by default, with air-to-air heating and the conventional weather. The automatic control closes from 32,000 lux and 25 °C, and lets go at 24 °C. A cooled house gives the same figures as an uncooled one. The hours are those in which somebody is there and it is too hot.
 
 | Zone, shutters | Before, no season | With the season |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ On the house that the Atelier describes by default, with air-to-air heating and 
 | H3, manual | DH 1,590, 801 h | DH 1,540, 777 h |
 | H3, automatic | DH 2,909, 1,120 h | DH 1,089, 666 h |
 
-**Th-C is not part of the decision.** The same sentence of p. 90 stands there, and an uncooled house still has no cooling season in Cep. Points 4 and 5 speak for one there too, but the rules marked « en mode Th-D » do not. On the same house, uncooled and with manual shutters, the season would move Cep by +0.03 % in H1a and −0.11 % in H3.
+**Th-C is not part of the decision.** The same sentence of p. 90 stands there, and an uncooled house still has no cooling season in Cep. Point 4 speaks for one there too, but the rules marked « en mode Th-D » do not. On the same house, uncooled and with manual shutters, the season would move Cep by +0.03 % in H1a and −0.11 % in H3.
 
 **Table 34 and automatic control (AMB-087)** stays open, about even. For reaching the automatic share: Eqs. 202–204 keep « Mêmes valeurs qu’au paragraphe 5.9.3.3.2 » on other days, which is the paragraph on automatic control, and send to Table 34 on hot days without excluding it. The aims name the presence detector, which only an automatic control has, and lower solar gains in empty rooms. Against it: every row of the table for shutters and blinds is named `manu`. The detector acts only on the share that people operate by hand (p. 190), which the table does reach here. And p. 216 says that only the values Rprot0 change, which Figure 44 does not have. With the season, applying the table to the automatic share would give DH 572 in H1a and 1,011 in H3 for the automatic control above.
 
