@@ -177,3 +177,4 @@ function math(text: string) {
 }
 /** A sentence or a title starts with a capital. */
 export const upper = (text: string) => text[0].toUpperCase() + text.slice(1)
+export const lower = (text: string) => text[0].toLowerCase() + text.slice(1)

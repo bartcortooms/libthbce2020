@@ -9,7 +9,6 @@ import {
   undoAll,
   fromHere,
   giveBack,
-  takeBack,
   onScreen,
   shown,
   reference,
@@ -20,20 +19,16 @@ import {
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
-import { rows } from './rank.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './flow.ts'
 import { periods } from './budget.ts'
-import { ranked, choices } from './options.ts'
 import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
-import { askedHere } from './asking.ts'
 import { comparedBox, ofStudy } from './rsee.ts'
-import { backTo, housesMenu } from './houses.ts'
-import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
+import { housesMenu } from './houses.ts'
+import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
 import type { Path } from './budget.ts'
-import { guestName } from './questions.ts'
 import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
 
@@ -98,12 +93,6 @@ const subject = () => (ahead() ? state : (shown() ?? state)).inputs
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
-/** True once the year on screen is that of the page's own all-electric house, and no longer the visitor's. */
-function onGuest() {
-  const { asked, aside, run } = state,
-    own = asked?.guest ? asked.origin : aside?.guest ? aside : undefined
-  return Boolean(own && run && run !== own.run)
-}
 function studySays({ bbio, bbioMax }: NonNullable<ReturnType<typeof ofStudy>>) {
   if (bbio === undefined) return L('Cette étude ne contient pas de Bbio', 'This study holds no Bbio')
   return bbioMax === undefined
@@ -126,8 +115,7 @@ function title(item: Figures | undefined) {
   const meta = names(),
     { judged, over: above } = verdict(item),
     over = above.map(key => meta[key].short)
-  const guest = onGuest(),
-    who = guest ? guestName(state.aside!.inputs) : L('cette maison', 'this house'),
+  const who = L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   const inputs = subject()
@@ -297,7 +285,7 @@ function changed(list: Change[]) {
             type: 'button',
             'aria-label': L('Annuler : ', 'Undo: ') + item.label,
             title: L('Annuler ce changement', 'Undo this change'),
-            onclick: () => (state.asked?.origin && state.asked.stage !== 'ask' ? giveBack() : change(item.back))
+            onclick: () => (state.trial && state.trial.stage !== 'ask' ? giveBack() : change(item.back))
           },
           '✕'
         )
@@ -328,8 +316,8 @@ function besideStudy() {
   )
 }
 export function renderVerdict() {
-  const { asked, aside } = state,
-    list = asked?.guest ? [] : changes(),
+  const { trial } = state,
+    list = changes(),
     before = state.before,
     comparing = before && state.run && before !== state.run
   const switcher = comparing
@@ -352,29 +340,13 @@ export function renderVerdict() {
         )
       )
     : null
-  // The question itself says which house it is on. This line does so wherever the question is not in sight.
-  const house = onScreen(),
-    own = house.origin === 'own'
-  const other = !aside
-    ? housesMenu()
-    : asked?.guest && askedHere()
-      ? null
-      : h(
-          'div.asideLine',
-          h(
-            'span',
-            own
-              ? L('Votre maison est gardée de côté', 'Your own house is kept aside')
-              : [h('b', house.name), L(' est gardée de côté', ' is kept aside')]
-          ),
-          link(own ? L('Revenir à ma maison', 'Back to my house') : backTo(house), asked?.guest ? giveBack : takeBack)
-        )
+  const other = housesMenu()
   const mine = list.length
     ? h(
         'div.changes',
         changed(list),
         switcher,
-        comparing && !state.busy && !asked
+        comparing && !state.busy && !trial
           ? link(
               L('Repartir d’ici', 'Start from here'),
               fromHere,
@@ -385,9 +357,7 @@ export function renderVerdict() {
             )
           : null
       )
-    : asked?.guest
-      ? switcher
-      : null
+    : null
   fill(
     el('verdict'),
     state.warning
@@ -409,7 +379,7 @@ export function renderVerdict() {
       mine,
       other || mine ? null : h('p', about() + '.'),
       details(state.busy ? undefined : reference(), shown()),
-      phone() && !aside ? besideStudy() : null
+      phone() ? besideStudy() : null
     )
   )
 }
@@ -478,68 +448,30 @@ function standing(key: Figure, item: Figures) {
     h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit)
   )
 }
-/** The fourth tab carries a small version of its own picture: the reach of the settings on Bbio. */
-function miniature() {
-  const run = state.run,
-    inputs = run?.inputs ?? state.inputs,
-    files = run?.files ?? state.files,
-    home = run ? figuresOf(run.report) : figuresFor(inputs, files),
-    list = home ? rows('bbio', inputs, files, home).slice(0, 5) : []
-  const whole = ranked(inputs).every(key =>
-    choices(key, inputs).every(item => figuresFor({ ...inputs, ...item.patch }, files))
-  )
-  if (!whole || list.length < 2)
-    return [
-      h(
-        'span.standing',
-        ranked(inputs).length > 1
-          ? L('Chaque réglage, classé par son effet', 'Every setting, ranked by its effect')
-          : L('Rien à classer : ce qu’on peut lui demander', 'Nothing to rank: what you can ask of it')
-      )
-    ]
-  const top = Math.max(...list.map(row => row.high)),
-    low = Math.min(...list.map(row => row.low))
-  return [
-    h(
-      'span.mini',
-      { 'aria-hidden': 'true' },
-      list.map(row =>
-        h('i', {
-          style: {
-            left: (100 * (row.low - low)) / (top - low) + '%',
-            width: (100 * (row.high - row.low)) / (top - low) + '%'
-          }
-        })
-      )
-    )
-  ]
-}
 export function renderTabs() {
   const item = current(),
     run = shown(),
     was = ahead() ? state.before : reference(),
     before = was && figuresOf(was.report),
-    meta = names(),
-    order: Tab[] = [...mains, 'what']
-  const tab = (key: Tab, ...inside: Child[]) =>
+    meta = names()
+  const tab = (key: Figure, ...inside: Child[]) =>
     h(
       'button#tab-' + key + '.tab',
       {
         type: 'button',
         role: 'tab',
-        class: key === 'what' ? 'what' : '',
         'aria-selected': String(state.fig === key),
         'aria-controls': 'stage',
         tabindex: state.fig === key ? 0 : -1,
         onclick: () => {
-          go(key === 'what' ? { fig: key, rank: state.fig === 'what' ? state.rank : state.fig } : { fig: key })
+          go({ fig: key })
           if (phone()) el('tabs').scrollIntoView({ block: 'start' })
         },
         onkeydown: event => {
           const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key as 'ArrowLeft']
           if (!by) return
           event.preventDefault()
-          const next = order[(order.indexOf(key) + by + order.length) % order.length]
+          const next = mains[(mains.indexOf(key) + by + mains.length) % mains.length]
           el('tab-' + next).click()
           el('tab-' + next).focus()
         }
@@ -593,7 +525,6 @@ export function renderTabs() {
         gauge(key, item!, before),
         standing(key, item!)
       )
-    }),
-    tab('what', h('span.tabName', L('Ce qui compte le plus', 'What matters most')), miniature())
+    })
   )
 }

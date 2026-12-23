@@ -157,7 +157,7 @@ Under that table the page gives the verdict as one statement. With the Atelier's
 
 When the house has automatic shutters and the file holds no controller settings, the page asks for the illuminance threshold and the two temperature limits and imports again with them. The fields start empty and nothing is applied until the visitor asks. The page offers 20 000 lux, 26 °C and 25 °C as a suggestion to accept: values found by matching a daylight figure printed in real files, which come from neither the method nor the files and are not a regulatory value. The verdict then lists the supplied settings in place of the manual approximation. An exterior roller blind stays approximated until its wind limit is given too.
 
-The Bbio picture shows the flows of the imported house without a drawing, since the file holds no geometry. Its fabric cannot be set or ranked in the page. The questions over the picture are not offered for it.
+The Bbio picture shows the flows of the imported house without a drawing, since the file holds no geometry. Its fabric cannot be set in the page, so there is no list of settings for it.
 
 ## Write a house as an RSEE
 

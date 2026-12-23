@@ -1,0 +1,322 @@
+// One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
+import { h } from './dom.ts'
+import { L, fixed, n, upper } from './i18n.ts'
+import { attempt, change, draw, go, startOf, state } from './store.ts'
+import { choices, exacts, titles } from './options.ts'
+import { digits, mains, names, tightest } from './figures.ts'
+import { figuresFor } from './results.ts'
+import { isSection, largestBay } from './model.ts'
+import type { Choice, Offered } from './options.ts'
+import type { Figure, Future, Inputs, Patch, Setting } from './types.ts'
+
+/** The visitor wants to say what the figure will do before it is shown. */
+let guessing = false
+/** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
+function walk(event: KeyboardEvent) {
+  const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
+  if (!by) return
+  event.preventDefault()
+  const all = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')],
+    next = all[(all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length]
+  for (const item of all) item.tabIndex = item === next ? 0 : -1
+  next.focus()
+}
+/** What another type of house changes and what it keeps, before one is chosen. */
+function withShape(inputs: Inputs) {
+  if (inputs.example === 'custom')
+    return L(
+      'Une maison de la liste prend la place de votre déclaration, avec les équipements de l’exemple.',
+      'A house of the list takes the place of your declaration, with the equipment of the example.'
+    )
+  const floors = !isSection(inputs.example)
+  return [
+    L(
+      'Une autre maison apporte son plan, ses autres fenêtres et l’isolation de son sol. Le reste ne change pas : lieu, isolation, volets, équipements.',
+      'Another house brings its plan, its other windows and the insulation of its floor. The rest stays: place, insulation, shutters, equipment.'
+    ),
+    floors &&
+      inputs.bay > largestBay('attic') &&
+      L(
+        `La baie du séjour y est ramenée à ${largestBay('attic')} m².`,
+        `Its living-room window is reduced to ${largestBay('attic')} m².`
+      ),
+    L('L’enveloppe seule se calcule sans équipements.', 'The shell is calculated without equipment.')
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+/** What a setting is, for those who meet it here for the first time. */
+function about(key: Offered, inputs: Inputs, exception: string) {
+  switch (key) {
+    case 'example':
+      return withShape(inputs)
+    case 'future':
+      return (
+        L(
+          'Le climat change la météo du calcul. Les plafonds restent ceux d’aujourd’hui. L’année d’aujourd’hui et celles de demain viennent de sources différentes, et celles de demain d’un seul modèle : ce sont des ordres de grandeur.',
+          'The climate changes the weather of the calculation. The ceilings stay those of today. Today’s year and the future ones come from different sources, and the future ones from a single model: these are orders of magnitude.'
+        ) + exception
+      )
+    case 'zone':
+      return L(
+        'Sous chaque chiffre, son plafond, qui change avec le lieu. Celui du Cep est le plus serré de ses deux plafonds.',
+        'Below each figure is its ceiling, which changes with the place. That of Cep is the tighter of its two ceilings.'
+      )
+    case 'turn':
+      return L(
+        'La maison tourne sur son terrain, plan et fenêtres compris.',
+        'The house turns on its plot, plan and windows included.'
+      )
+    case 'filing':
+      return L(
+        'Une enveloppe seule n’a pas de plafond sans la date du permis de construire.',
+        'A shell has no ceiling without the date of its building permit.'
+      )
+    case 'inertia':
+      return L(
+        'Dalle, murs et refends : plus ils sont lourds, plus ils absorbent la chaleur avant de la rendre.',
+        'Slab, walls and partitions: the heavier they are, the more heat they absorb before giving it back.'
+      )
+    case 'q4':
+      return L(
+        'L’air qui passe par les fentes du bâti, mesuré par un test à la fin du chantier.',
+        'The air that passes through the gaps of the building, measured by a test at the end of the works.'
+      )
+    case 'open':
+      return L(
+        'La part de leur surface que les fenêtres peuvent ouvrir. L’été, c’est par là que la chaleur repart.',
+        'The part of their area that the windows can open. In summer that is how the heat leaves.'
+      )
+    case 'shutters':
+      return L(
+        'Des volets roulants sur toutes les fenêtres, ou sur aucune.',
+        'Roller shutters on every window, or on none.'
+      )
+    case 'vent':
+      return L(
+        'Une ventilation double flux réchauffe l’air neuf avec l’air qui sort.',
+        'Heat-recovery ventilation warms the fresh air with the air going out.'
+      )
+    case 'heat':
+      return L(
+        'Les appareils sont des exemples : leurs valeurs sont indicatives.',
+        'The products are examples: their values are illustrative.'
+      )
+  }
+  return ''
+}
+/** Two future years in a row where the warmer climate gives the lower DH, when the figures of this house show it. */
+function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => number | undefined) {
+  const degrees: Partial<Record<Future, string>> = { '2c': '+2 °C', '27c': L('+2,7 °C', '+2.7 °C'), '4c': '+4 °C' },
+    at = list.findIndex(
+      (item, i) => (item.patch.future ?? inputs.future) !== 'now' && (dh(i + 1) ?? Infinity) < (dh(i) ?? -Infinity)
+    )
+  if (at < 0) return ''
+  const [less, more] = [at, at + 1].map(i => degrees[list[i].patch.future ?? inputs.future])
+  return L(` Ici, ${more} donne même moins de DH que ${less}.`, ` Here ${more} even gives less DH than ${less}.`)
+}
+export function panel(key: Offered) {
+  const { inputs, files } = startOf(key),
+    { trial, fig } = state,
+    tried = trial?.setting === key ? trial.to : undefined,
+    name = titles(inputs)[key],
+    list = choices(key, inputs)
+  const after = list.map(item => ({ ...inputs, ...item.patch })),
+    figures = (i: number, k: Figure) => (list[i].blocked ? undefined : figuresFor(after[i], files, k)),
+    /** Whether a choice is the one on screen: the one tried, or the one in use. */
+    on = (i: number) =>
+      tried
+        ? (Object.keys(after[i]) as Setting[]).every(
+            field => field === 'protectedU' || after[i][field] === tried[field]
+          )
+        : list[i].now,
+    // What was guessed or tried is no secret any more.
+    hidden = (i: number) => guessing && !list[i].now && !(on(i) && trial?.stage !== 'ask')
+  const ceilings = key === 'zone',
+    near = (i: number, k: Figure) => {
+      const item = figures(i, k)
+      return item && !hidden(i) ? tightest(item, k) : undefined
+    }
+  const cell = (i: number, k: Figure) => {
+    const item = figures(i, k),
+      value = item?.values[k],
+      over = near(i, k)?.over
+    return h(
+      'span.cell',
+      {
+        class: (over ? 'over ' : '') + (k === fig ? 'on' : ''),
+        title: !over
+          ? ''
+          : near(i, k)!.key === 'cepNr'
+            ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling')
+            : L('au-dessus du plafond', 'above the ceiling')
+      },
+      hidden(i) ? '?' : !item ? '…' : value === undefined ? '–' : fixed(value, digits[k])
+    )
+  }
+  const spoken = (i: number) =>
+    mains
+      .filter(k => near(i, k)?.value !== undefined)
+      .map(
+        k =>
+          names()[k].short +
+          ' ' +
+          n(figures(i, k)!.values[k], digits[k]) +
+          (ceilings ? L(', plafond ', ', ceiling ') + n(near(i, k)!.limit, digits[k]) : '')
+      )
+  const current = Math.max(
+    0,
+    list.findIndex((_, i) => on(i))
+  )
+  const option = (item: Choice, i: number) => {
+    const [words, value] = item.words
+    return h(
+      'button.option',
+      {
+        type: 'button',
+        role: 'radio',
+        'data-key': key + item.id,
+        class: [ceilings ? 'limits' : '', item.blocked ? 'blocked' : ''].filter(Boolean).join(' '),
+        tabindex: i === current ? 0 : -1,
+        'aria-checked': String(on(i)),
+        'aria-disabled': item.blocked ? 'true' : undefined,
+        'aria-label': [words, value, item.blocked, item.follows, ...spoken(i)].filter(Boolean).join(', '),
+        onclick: () => {
+          if (!item.blocked && !on(i)) attempt(key, item.patch, guessing)
+        }
+      },
+      h(
+        'span.optionWords',
+        h('b', words, item.now && tried ? h('small', L(' · actuel', ' · present')) : null),
+        h(
+          'small',
+          value,
+          item.blocked
+            ? h('span.why', item.blocked)
+            : item.follows
+              ? h('span.follows', upper(item.follows) + '.')
+              : null
+        )
+      ),
+      item.blocked ? h('span.cannot', L('non calculable', 'cannot be calculated')) : mains.map(k => cell(i, k)),
+      ceilings
+        ? mains.map(k => h('small.cell.max', near(i, k)?.limit === undefined ? '' : n(near(i, k)!.limit, digits[k])))
+        : null
+    )
+  }
+  const exact = exacts(key, tried ?? inputs),
+    dh = (i: number) => (list[i] ? figures(i, 'dh')?.values.dh : undefined),
+    intro = about(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
+    seen = list.flatMap((_, i) => mains.map(k => near(i, k))).filter(item => item?.over)
+  return h(
+    'section.house.choose',
+    h(
+      'button.back',
+      { type: 'button', onclick: () => go({ panel: '' }) },
+      '‹ ' + L('Tous les réglages', 'All settings')
+    ),
+    h('h2', name),
+    intro ? h('p', intro) : null,
+    list.length
+      ? [
+          h(
+            'label.guessing',
+            h('input', {
+              type: 'checkbox',
+              'data-key': 'guessing',
+              checked: guessing,
+              onchange: event => {
+                guessing = event.target.checked
+                draw()
+              }
+            }),
+            L('Deviner avant de voir', 'Guess before you see')
+          ),
+          h(
+            'div.cellHead',
+            { 'aria-hidden': 'true' },
+            mains.map(k => h('span', { class: k === fig ? 'on' : '' }, names()[k].short))
+          ),
+          h('div', { role: 'radiogroup', 'aria-label': name, onkeydown: walk }, list.map(option))
+        ]
+      : null,
+    key === 'future'
+      ? h(
+          'button.second.wide',
+          { type: 'button', onclick: () => go({ sheet: 'weather' }) },
+          L('Vos années météo…', 'Your weather years…')
+        )
+      : null,
+    seen.length
+      ? h(
+          'small.foot',
+          h('span.over', L('En rouge', 'In red')),
+          L(' : au-dessus du plafond', ': above the ceiling'),
+          seen.some(item => item!.key === 'cepNr')
+            ? L(' (pour le Cep, le sien ou celui du Cep,nr).', ' (for Cep, its own or that of Cep,nr).')
+            : '.'
+        )
+      : null,
+    exact.length
+      ? h(
+          'div.exact',
+          h('h3', L('Valeur exacte', 'Exact value')),
+          exact.map(([field, min, max, step, unit, places, label]) => {
+            const id = 'exact-' + field,
+              now = tried ?? inputs,
+              output = h('output', { for: id }, n(now[field], places) + ' ' + unit)
+            return h(
+              'div',
+              h('label', { for: id }, label),
+              output,
+              h('input', {
+                id,
+                type: 'range',
+                min,
+                max,
+                step,
+                value: now[field],
+                oninput: event => {
+                  output.textContent = n(event.target.valueAsNumber, places) + ' ' + unit
+                },
+                // The other values of this setting stay as they were tried.
+                onchange: event =>
+                  attempt(
+                    key,
+                    {
+                      ...(Object.fromEntries(
+                        [key, ...exact.map(([other]) => other)].map(other => [other, now[other]])
+                      ) as Patch),
+                      [field]: event.target.valueAsNumber
+                    },
+                    guessing
+                  )
+              })
+            )
+          })
+        )
+      : null,
+    key === 'filing'
+      ? h(
+          'div.exact',
+          h('label', { for: 'exact-filing' }, L('Dépôt du permis', 'Permit filed on')),
+          h('input#exact-filing', {
+            type: 'date',
+            min: '2022-01-01',
+            value: inputs.filing,
+            onchange: event => {
+              const { value } = event.target
+              if (value === '' || value >= '2022-01-01') change({ filing: value })
+            }
+          }),
+          inputs.filing
+            ? h(
+                'button.link',
+                { type: 'button', onclick: () => change({ filing: '' }) },
+                L('Retirer la date', 'Remove the date')
+              )
+            : null
+        )
+      : null
+  )
+}

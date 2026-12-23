@@ -10,10 +10,10 @@ export const onPhoneChange = (act: () => void) => matchMedia(small).addEventList
 export const slim = () => matchMedia('(max-width: 700px)').matches
 /** A finger: nothing can be pointed at before it is chosen. */
 export const touch = () => matchMedia('(hover: none)').matches
-/** How many years can be calculated side by side: one on a phone or where memory or processors are few. */
+/** How many years can be calculated side by side: one on a phone or where memory or processors are few, else two or three. */
 export function spareWorkers() {
   const { deviceMemory = 8, hardwareConcurrency = 1 } = navigator as Navigator & { deviceMemory?: number }
-  return phone() || touch() || deviceMemory < 8 || hardwareConcurrency < 4 ? 1 : 2
+  return phone() || touch() || deviceMemory < 8 || hardwareConcurrency < 4 ? 1 : hardwareConcurrency < 8 ? 2 : 3
 }
 /** The visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches

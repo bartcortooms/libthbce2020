@@ -19,19 +19,19 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 | Compare heating systems | **Cep · Low energy use?** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
 | Look closer | The same figure over the year, over three days and during one hour, with all 8,760 hours always in sight |
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
-| Test a design idea | Change a setting. The figures and pictures follow, with the difference from before. Every change can be undone |
-| Find what matters most | **What matters most** changes each setting in turn, calculates each year and ranks them by effect |
-| Check your intuition | Predict what happens when the south window doubles, then calculate it |
+| Find what matters most | The settings stand in one list, ordered by how far each can still lower the figure on screen |
+| Test a design idea | Try a choice. The page shows the figure before and after, the steps between them and the cause, then you keep it or cancel it |
+| Check your intuition | Guess what a larger south window does before you see it |
 | See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
-Not sure where to start? The questions over the picture, such as “What if the south window were larger?”, ask for a guess, calculate the year and explain the result.
+Not sure where to start? Open the first setting of the list and try its best choice: the answer explains what it changed.
 
 ## Who it is for
 
 Anyone who wants to understand the three figures of an RE2020 study: people building or buying a house, students, architects. The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records under each picture.
 
-The [Atelier guide](docs/studio.md) describes the pictures, the questions, your own house as JSON and your own weather files.
+The [Atelier guide](docs/studio.md) describes the pictures, the settings, your own house as JSON and your own weather files.
 
 ## Questions it can answer
 
@@ -90,7 +90,7 @@ npm ci
 npm run studio
 ```
 
-This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind “What matters most”, which takes a few minutes. Later builds reuse them. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
+This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind the list of settings, which takes a few minutes. Later builds reuse them. `npm run lab` builds without serving: open **dist/studio.html** from disk, or **dist/lab.html** for a first encounter with thermal mass over two days. `npm run choices` prints a [design shortlist](docs/choices.md) with a shared climate and illustrative quotes.
 
 ### Use the library
 

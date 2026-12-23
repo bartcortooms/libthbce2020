@@ -22,7 +22,7 @@ export function renderNumbers() {
   const root = el('numbers'),
     run = shown(),
     { fig, near, hour } = state
-  root.hidden = fig === 'what' || !run || !available(run, fig)
+  root.hidden = !run || !available(run, fig)
   if (root.hidden) return root.replaceChildren()
   const other = reference(),
     before = other && available(other, fig as Figure) ? other : undefined

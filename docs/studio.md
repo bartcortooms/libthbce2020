@@ -6,16 +6,15 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the ranking, an effect calculated earlier or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
+One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded, under a line that says so. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once, and the line says that only the picture is the previous one.
 
 | Area | What it holds |
 | --- | --- |
 | Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. When three or four ceilings are exceeded it names them. On a computer it has room for two lines at all times, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
-| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. The fourth tab is **Ce qui compte le plus · What matters most**. |
+| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. |
 | Picture | The chosen figure over the year, over three days or during one hour: **Durée affichée · Time shown**. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It shows where the picture sits in the year. Click it to go there, or use the arrow keys. The buttons under it lay other hourly series over the same year. |
-| Over the picture | **Et si… ? · What if…?**: questions about the house on screen. See [below](#what-if). |
-| Beside the picture | The settings of the house. On a phone or a tablet they open from the bar at the foot of the screen, and the year stays in sight above that bar. |
+| Beside the picture | The settings of the house in one list, ordered by what each can still gain on the figure on screen, and the answer to the change you are trying. See [below](#change-the-house). On a phone or a tablet they open from **Changer la maison · Change the house** at the foot of the screen. |
 | Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the bar at the foot, with the time band below them, and every picture comes before its explanation. In three days and one hour the year under the picture is lower and holds the shortcuts to the peaks. The line under the headline gives the smallest headroom as a share, and the amounts open from it. The word **non officiel · unofficial** under the name leads to the origin and limits of the tool. While you choose a setting there, the house stays in sight above the choices.
@@ -58,67 +57,88 @@ Drag the drawing to turn it. Select a wall, window or roof to open its setting. 
 
 A part of the year (a season, three days, one hour) is followed by the figure of the whole year. After a change the tables also give the points before and the difference. Rows to open hold the rest: the heat balance month by month and wall by wall, the equations with their operands, the windows, one hour solved again with more or less power, the tank, the heat pump and the full record. A row stays open from one hour, house or language to the next. Figures are rounded for display only; exports keep every decimal.
 
-## What matters most
-
-Every setting is drawn as a line on one figure, the longest first. Each dot is the house on screen with that setting alone changed and its whole year calculated again. Green is lower than the house on screen, plum is higher, and the hatched area is above the ceiling. Select a dot to apply it. On a phone or a touch screen, a line opens its choices by name with their figures, and only a choice changes the house.
-
-Bbio, DH and Cep do not depend on the same choices. The three buttons above the ranking name the setting that weighs most on each figure, and open its ranking.
-
-The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the open ranking calculates itself, shows its progress and can be stopped. It uses two workers on a computer, and one on a phone or where memory or processors are few. A change of the house stops it, so that the new year comes first. A study has at most its climate to set, so the page lists what can be asked of it in place of a ranking. Until a ranking is complete, the last complete one stays in its place, faded and named as that of an earlier house.
-
-For Cep, the equipment packages reach much further than the other settings. They are drawn by energy on a scale of their own, and each dot is placed by the tighter of the two ceilings.
-
 ## Change the house
 
-Each setting lists its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures once calculated. **Valeur exacte · Exact value** sets any value in its range.
+One list beside the picture holds everything that can be changed. Each row gives the value now, a bar, and how far the setting can take the figure on screen: **jusqu’à 61,5 · down to 61.5**. The black mark is the house on screen, green is lower and plum is higher. The dashed line is the ceiling.
+
+- **The order is that of the gain still possible.** The settings that can lower the figure come first. Those already at their best, or nearly, follow with the worst they can do. The ones that move the figure by less than a hundredth of its ceiling are folded at the end. Bbio, DH and Cep each have their own order.
+- **Each length is a calculated year**: the house on screen with that setting alone changed. For Cep it is measured against the tighter of its two ceilings. A bar with a torn end is longer than its place: it would leave no room for the others.
+- **Place, climate, type of house, useful area and permit date stand above the list.** They move the ceilings too, so their effect cannot be read as a gain.
+- **The order holds still while you are on the list.** Values fill in where they stand. When they give another order, **Reclasser pour cette maison · Sort again for this house** applies it. Leaving the list or changing the figure does so too.
+
+The results for the opening house come with the page: `examples/build.js` calculates them with the code and weather of that same build. For any other house the page calculates what is missing by itself, first what is on screen: the choices of the open setting, then the list on the figure shown, then the same list for the house on trial, then the other figures. A list on one figure only needs that figure, and Bbio alone takes a fraction of a year with its energy. Two or three workers share this on a computer, one on a phone or where memory or processors are few. The year on screen always comes first. Until a value is known its bar is the previous one, faded.
+
+A study or a declaration of your own has at most its climate to set, and the page says so.
+
+### Try a change
+
+Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice is tried at once, and the answer stands under the settings, so the picture keeps its place. On a phone it opens the sheet, under the picture. It gives:
+
+1. the figure before and after
+2. the cause, in two or three sentences written from the two calculated years
+3. the steps from one to the other: each part of the figure that moved. For DH these are the ten hottest days, their nights and the rest of the year
+4. **Garder · Keep** and **Annuler · Cancel**, and where it helps a link to the view that shows the cause
+
+Another choice of the same setting takes the place of the first, and both are compared with the same house. A change of another setting keeps the one before. The answer follows the tab: the same change has another cause on another figure. When a figure does not move, the answer says why and where the effect is.
+
+**Deviner avant de voir · Guess before you see** hides the figures of the choices and asks whether the figure falls, hardly moves or rises before it is shown. “Hardly” means at most 2 % of the starting figure.
+
+**A cause is given only when the two years show it.** The page knows the following lessons, in `examples/studio/lessons.ts`. Each checks the two years before it speaks. In every other case the answer states what was measured on the way of the change: losses through the part that changed, sun, hours too hot, energy bought.
+
+| Setting | Figure | What the answer teaches |
+| --- | --- | --- |
+| Large window | Bbio | Winter sun saves heating and adds cooling. Which one wins depends on the house: Bbio rises in the example house and falls in a very heavy one |
+| Walls, roof | Bbio | The part loses less, but the other losses stay, so the need falls by a smaller share |
+| Glazing, airtightness | Bbio | Losses through windows or with the air |
+| Rotation | Bbio | The same windows get another sun |
+| Ventilation | Bbio | Bbio judges the fabric with conventional ventilation and does not move |
+| | Cep | Heat recovered against the electricity of two fans, and which wins |
+| Construction weight | DH | The mass absorbs the afternoon, and a long heatwave warms it too |
+| Shutters | DH | Better in summer, not free in winter |
+| Opening windows | DH | How the heat of the day leaves |
+| Climate | DH | Another year, with today’s ceiling |
+| Air conditioning | DH | DH is calculated with it off, and Cep pays for it |
+| Heating | Cep | Without a heat pump every kWh is bought. With wood, Cep and Cep,nr part ways |
+| Solar panels | Cep | The allocation is hourly: a midday surplus does not cancel an evening purchase |
+
+### The settings
 
 - **Place and climate**: see [below](#weather-and-records). Each place shows its ceilings under its figures. A shell also takes a permit date, which gives it a Bbio ceiling.
 - **Fabric**: insulation, glazing, airtightness and daily inertia class.
-- **Shape and windows**: the type of house, its width, the large south window, how far windows open, roller shutters and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
-- **Equipment**: sixteen packages under the energy they use (heat pump, all electric, gas, wood), one line each. The chosen one is described, and **Décrire chaque équipement · Describe every package** describes them all. With the keyboard, the arrows go from choice to choice and Enter takes one. A difference between two packages combines every difference between them.
+- **Shape and windows**: the type of house, its useful area (76, 100 or 120 m² for the rectangle), its width, the large window, how far windows open, roller shutters and a rotation by quarter turns. Changing the width keeps the interior floor area. Another useful area brings its width and its windows along, in proportion, and says so before it is chosen. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
+- **Equipment**: heating, hot water, ventilation, air conditioning and solar panels, each a setting of its own. See [below](#equipment).
 
-The first change keeps the previous house as the one to compare with. The change stands beside the headline with a ✕ that takes it back; several open from their number. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Écarts et marges · Changes and headroom** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
+The first change keeps the previous house as the one to compare with. A change that is kept joins the earlier ones. It stands beside the headline with a ✕ that takes it back; several open from their number. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Écarts et marges · Changes and headroom** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
 
 The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Changing the type of house brings its plan, its other windows and the insulation of its floor. Place, insulation, shutters and equipment stay, and the figures stand beside each type before one is chosen. A living-room window larger than 10 m² is reduced to that on the two-storey houses, and the page says so.
 
-Every package can be calculated in every house. On two storeys three kinds are declared again, which the page says before the choice:
+### Equipment
 
-- the air-to-air heat pump has one indoor unit per floor
+The parts come from the example houses of the library, so every value of a product is illustrative: `examples/studio/equip.ts` puts them together. The certified heat pump is the one of the opening house.
+
+| Heating | Hot water | Ventilation, air conditioning |
+| --- | --- | --- |
+| Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
+| The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
+| Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
+| Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
+| Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
+| Log stove | An electric tank | Any ventilation, no air conditioning |
+| Electric heaters | A heat pump water heater, an electric tank or a gas water heater | Any |
+
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so the house of 120 m² is heated by neither. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+
+**Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration and give the same figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
+
+On two storeys three kinds of heating are declared again, which the page says before the choice:
+
+- the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
 - a heating floor is the ground slab alone, because the library has no heating floor upstairs
 
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
 
 **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
-
-## What if…?
-
-**Et si… ? · What if…?** stands over the picture of the year, and in the bar at the foot of a phone. Pick a question, guess whether the figure falls, hardly moves or rises, and the page calculates the year. **Je ne sais pas, montrez-moi · I don’t know, show me** skips the guess.
-
-- **It is asked about the house on screen.** The same question can have another answer in another house: a larger south window raises Bbio in the example house and lowers it in a very heavy one.
-- **The answer is an ordinary change**, with the differences in the picture. **Garder… · Keep…** adds it to your other changes. **Reprendre la maison d’avant · Go back to the house before** and the ✕ bring back the house as it was, with its earlier changes.
-- **On a phone** the conclusion stands above the picture, and the rest of the reason and the actions under it.
-- **A reason is given only when the two years show it.** Otherwise the page states the figures and no cause. “Hardly” means at most 2 % of the starting figure.
-- **After a change in the settings**, **Pourquoi le Bbio a-t-il baissé ? · Why did Bbio fall?** gives the same explanation, when one of the questions covers that change.
-
-| Figure | What if… | Change |
-| --- | --- | --- |
-| Bbio | the south window were larger? | To 16 m², or 10 m² on the two-storey houses |
-| | the walls were better insulated? | The next better step |
-| | you chose triple glazing? | Uw = 0.9 W/(m²·K) |
-| | less air leaked? | The next better step |
-| | the house made a quarter turn? | The L-shaped house only |
-| | ventilation recovered heat? ⚡ | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
-| DH | it were built of concrete? | Daily inertia to very heavy |
-| | it had no shutters? | None on any window, or on every window if it has none: better in summer, not free in winter |
-| | the windows hardly opened? | 20 % of their area, or 80 % if they hardly open now |
-| | it were 2050? | France at +2.7 °C, with today’s ceiling |
-| | you added air conditioning? ⚡ | DH is calculated with it off |
-| Cep | it had no heat pump? | Electric panels and tank in its place |
-| | you fitted solar panels? ⚡ | 3.2 kWp: the allocation is hourly |
-| | a pellet stove did the heating? ⚡ | Cep and Cep,nr part ways |
-
-⚡ These start from electric panels. With other equipment they are asked about your house as if it had panels: same type, place, insulation and shutters. A shell or a declaration cannot take equipment, so there they run on an all-electric house without shutters, in Tours. The page says which. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered. A question about equipment that your house already has, such as solar panels, is not offered.
 
 ## Opening and saving
 

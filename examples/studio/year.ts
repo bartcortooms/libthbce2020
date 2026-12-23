@@ -10,13 +10,13 @@ import { segment } from './picture-words.ts'
 import { replay } from './replay.ts'
 import { isNarrow, phone, slim } from './screen.ts'
 import { daysOf, legal, windowOf } from './tools.ts'
-import type { Figure, HeatRun, Near, Run, ShownRun, State } from './types.ts'
+import type { HeatRun, Near, Run, ShownRun, State } from './types.ts'
 
 export function renderYear(run?: Run, before?: ShownRun) {
   const root = el('year')
-  root.hidden = state.fig === 'what' || !run || !available(run, state.fig)
+  root.hidden = !run || !available(run, state.fig)
   if (root.hidden) return root.replaceChildren()
-  const { near, hour, period, fig } = state as State & { fig: Figure; hour: number }
+  const { near, hour, period, fig } = state as State & { hour: number }
   const span: readonly [number, number] | undefined =
     near === 1
       ? [windowOf(hour)[0], windowOf(hour)[0] + 3]
