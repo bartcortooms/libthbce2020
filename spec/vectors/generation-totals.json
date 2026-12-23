@@ -1,0 +1,4728 @@
+{
+ "component": "generation-totals",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-carry-heating-and-hot-water-hour-1",
+   "why": "Too little power for hours 2-3; the lack is served later, both services apart. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2503,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     705
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2503,
+    "Q_cef_gen_3_50": 705,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-carry-heating-and-hot-water-hour-2",
+   "why": "Too little power for hours 2-3; the lack is served later, both services apart. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1200,
+    "Q_rep_ecs": 800,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 1805,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-carry-heating-and-hot-water-hour-4",
+   "why": "Too little power for hours 2-3; the lack is served later, both services apart. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1765
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 25.5,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 2,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 1765,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 3,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-carry-heating-and-hot-water-hour-5",
+   "why": "Too little power for hours 2-3; the lack is served later, both services apart. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     668.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     5
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 3,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 668.5,
+    "Q_cef_gen_3_50": 5,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-first-hour-with-a-carry-hour-1",
+   "why": "Same inputs, but the first hour receives a carry (for instance from the end of the year). Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1026
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 834,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 2,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 1026,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 3,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-1",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 100,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-6",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 600,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-7",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 700,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-8",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 800,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 8,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-72",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 72",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 7200,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-73",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 73",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 7300,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-gt-hour-76",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 76",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 5100,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 75,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 76,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-ge-hour-5",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "from-or-after-the-limit": "from"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 5,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-ge-hour-6",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "from-or-after-the-limit": "from"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 600,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-ge-hour-71",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 71",
+   "origin": "independent-reading",
+   "readings": {
+    "from-or-after-the-limit": "from"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 7100,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 70,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 71,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-thresholds-ge-hour-72",
+   "why": "100 Wh too little each hour for 75 hours, then recovery; the warning stays set. Hour 72",
+   "origin": "independent-reading",
+   "readings": {
+    "from-or-after-the-limit": "from"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 7200,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   }
+  },
+  {
+   "id": "reader-warnings-relance-reset-hour-4",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 400,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 3,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 4,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-reset-hour-5",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-reset-hour-6",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 600,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-reset-hour-9",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 900,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 3,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 4,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-reset-hour-10",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     1803,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1803,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-hold-hour-5",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-of-a-restart": "left-out"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 4,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-hold-hour-6",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-of-a-restart": "left-out"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 600,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 5,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-relance-hold-hour-8",
+   "why": "Relance in hour 5 of a lack of nine hours. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-of-a-restart": "left-out"
+   },
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 800,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-one-generation-hour-1",
+   "why": "Heating and hot water lack in turn; one generation holds both generators. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 305,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-one-generation-hour-2",
+   "why": "Heating and hot water lack in turn; one generation holds both generators. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     1003,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 500,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1003,
+    "Q_cef_gen_3_50": 1805,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-one-generation-hour-7",
+   "why": "Heating and hot water lack in turn; one generation holds both generators. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "Q_cef_gen_3_50": 805,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-one-generation-hour-8",
+   "why": "Heating and hot water lack in turn; one generation holds both generators. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     1003,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 500,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1003,
+    "Q_cef_gen_3_50": 1805,
+    "phi_vc_tot": 28,
+    "Nb_sousdim_ch": 8,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-two-generations-heating-hour-1",
+   "why": "Same house, a generation per service. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 500,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2903,
+    "phi_vc_tot": 17,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-two-generations-heating-hour-2",
+   "why": "Same house, a generation per service. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     1003
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1003,
+    "phi_vc_tot": 17,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-two-generations-hot-water-hour-1",
+   "why": "Same house, a generation per service. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     305
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_3_50": 305,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-warnings-two-generations-hot-water-hour-2",
+   "why": "Same house, a generation per service. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     1805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 500,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_3_50": 1805,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-season-ends-with-a-carry-kept-hour-3",
+   "why": "Heating stops (Aut_ch 0) while energy is still owed. Hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     355
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2400,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 2,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 355,
+    "phi_vc_tot": 11,
+    "Nb_sousdim_ch": 3,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-season-ends-with-a-carry-kept-hour-5",
+   "why": "Heating stops (Aut_ch 0) while energy is still owed. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     455
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 2400,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 4,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 455,
+    "phi_vc_tot": 11,
+    "Nb_sousdim_ch": 5,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "reader-two-groups-two-generators-one-value-hour-2",
+   "why": "Sums over networks, generators and groups; keys (990)-(1004), (1017)-(1018). Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Q_cef_1_50": [
+     2903,
+     2252,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     0,
+     1805
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     17,
+     13,
+     11
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1350,
+    "Q_rep_ecs": 300,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5155,
+    "Q_cef_gen_3_50": 1805,
+    "phi_vc_tot": 41,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   }
+  },
+  {
+   "id": "house-with-radiators-and-a-tank",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "radiators-that-are-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "water-heater-that-is-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 120,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 3,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 4,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "both-too-weak-count-once",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 120,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 3,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 4,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "sixth-hour-in-a-row",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "seventh-hour-in-a-row",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "seventy-second-hour-in-a-row",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "seventy-third-hour-in-a-row",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "warning-that-stays",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 9,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "long-warning-that-stays",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "restart-ends-the-count",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3000,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 450,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 30,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3000,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 52.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "restart-while-hot-water-is-missing",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 120,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 900,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "shared-loop-with-two-heaters",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [
+     85.5,
+     40
+    ],
+    "phi_vc": [
+     12,
+     30.5
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1830.5,
+    "Q_cef_gen_3_50": 1025.5,
+    "phi_vc_tot": 95,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "refused-electricity-from-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     -5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-electricity-from-a-water-heater",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     -5
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-electricity-from-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [
+     -5
+    ],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-missing-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": -5,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-missing-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": -5,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-restart",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0.5,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-count",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": -1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 2.5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-warning",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0.5,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-long-warning",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1830.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     900
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     52.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5527.6
+    ],
+    "Q_cef_3_50": [
+     254
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     51.5
+    ],
+    "phi_vc_sto": [
+     30
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5527.6,
+    "Q_cef_gen_3_50": 254,
+    "phi_vc_tot": 81.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2464.8,
+     0
+    ],
+    "Q_cef_3_50": [
+     2382.5,
+     928.2
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     0,
+     212.9
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 278.2,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2464.8,
+    "Q_cef_gen_3_50": 3310.7,
+    "phi_vc_tot": 212.9,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     5124.1,
+     2809.1
+    ],
+    "Q_cef_3_50": [
+     586.3,
+     0,
+     158
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1440.4,
+    "Q_rep_ecs": 680.6,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 7933.2,
+    "Q_cef_gen_3_50": 744.3,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5091.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     133.1
+    ],
+    "phi_vc_sto": [
+     0,
+     0
+    ],
+    "Q_rep_ch": 915.1,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5091.5,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 133.1,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     5059.4
+    ],
+    "Q_cef_3_50": [
+     824.8,
+     1376.5
+    ],
+    "W_rechauffe": [
+     236.8,
+     217.5
+    ],
+    "phi_vc": [
+     73.4,
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5059.4,
+    "Q_cef_gen_3_50": 2655.6,
+    "phi_vc_tot": 73.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1085.6,
+     161.5
+    ],
+    "Q_cef_3_50": [
+     1388.2,
+     1348
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     366.3,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 28.6,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1247.1,
+    "Q_cef_gen_3_50": 2736.2,
+    "phi_vc_tot": 366.3,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     789.1,
+     0
+    ],
+    "Q_cef_3_50": [
+     1934,
+     913.2
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     0,
+     21
+    ],
+    "phi_vc_sto": [
+     92.9
+    ],
+    "Q_rep_ch": 2260.8,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 789.1,
+    "Q_cef_gen_3_50": 2847.2,
+    "phi_vc_tot": 113.9,
+    "Nb_sousdim_ch": 21,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     5163,
+     0
+    ],
+    "Q_cef_3_50": [
+     382,
+     1965.6,
+     2030.4
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     351,
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1160.7,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5163,
+    "Q_cef_gen_3_50": 4378,
+    "phi_vc_tot": 351,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3128.9,
+     2339.8,
+     2121.9
+    ],
+    "Q_cef_3_50": [
+     817.6,
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     392.4,
+     373.8,
+     188
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 992.8,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 7590.6,
+    "Q_cef_gen_3_50": 817.6,
+    "phi_vc_tot": 954.2,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3502.9,
+     0,
+     2657.9
+    ],
+    "Q_cef_3_50": [
+     1533.5,
+     2150.7,
+     1261.9
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     375.6,
+     0
+    ],
+    "phi_vc_sto": [
+     83.9
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6160.8,
+    "Q_cef_gen_3_50": 4946.1,
+    "phi_vc_tot": 459.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2979.8,
+     3447.4
+    ],
+    "Q_cef_3_50": [
+     1960.1,
+     1574.8
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     230.3,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 449.9,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6427.2,
+    "Q_cef_gen_3_50": 3534.9,
+    "phi_vc_tot": 230.3,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1427.2
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [
+     153.2
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     82.1,
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1427.2,
+    "Q_cef_gen_3_50": 153.2,
+    "phi_vc_tot": 82.1,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     978.1
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     372.4
+    ],
+    "phi_vc_sto": [
+     91.5,
+     0
+    ],
+    "Q_rep_ch": 2369.9,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 978.1,
+    "phi_vc_tot": 463.9,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2617.4
+    ],
+    "Q_cef_3_50": [
+     1547.7
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     223.1
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2395.9,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2617.4,
+    "Q_cef_gen_3_50": 1547.7,
+    "phi_vc_tot": 223.1,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     3186.2
+    ],
+    "Q_cef_3_50": [
+     1281.6,
+     1.7
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     -9.4,
+     229.6
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3186.2,
+    "Q_cef_gen_3_50": 1283.3,
+    "phi_vc_tot": 220.2,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2192.1
+    ],
+    "Q_cef_3_50": [
+     1424.3
+    ],
+    "W_rechauffe": [
+     91.6,
+     49.1
+    ],
+    "phi_vc": [
+     93.4
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2192.1,
+    "Q_cef_gen_3_50": 1565,
+    "phi_vc_tot": 93.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2146.5,
+     5437.2
+    ],
+    "Q_cef_3_50": [
+     171.8,
+     721.2
+    ],
+    "W_rechauffe": [
+     165.1
+    ],
+    "phi_vc": [
+     104.5,
+     0
+    ],
+    "phi_vc_sto": [
+     43.7
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 335.2,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 7583.7,
+    "Q_cef_gen_3_50": 1058.1,
+    "phi_vc_tot": 148.2,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2289.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     2356,
+     0
+    ],
+    "W_rechauffe": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2289.5,
+    "Q_cef_gen_3_50": 2356,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4515,
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     1802.2,
+     2387.7,
+     168.3
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     307.7,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4515,
+    "Q_cef_gen_3_50": 4358.2,
+    "phi_vc_tot": 307.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2628.9
+    ],
+    "Q_cef_3_50": [
+     2299.8
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     58.4
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2628.9,
+    "Q_cef_gen_3_50": 2299.8,
+    "phi_vc_tot": 58.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     2789.8
+    ],
+    "Q_cef_3_50": [
+     0,
+     339.2
+    ],
+    "W_rechauffe": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     100.2
+    ],
+    "Q_rep_ch": 1875.2,
+    "Q_rep_ecs": 544.7,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2789.8,
+    "Q_cef_gen_3_50": 339.2,
+    "phi_vc_tot": 100.2,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4004.3,
+     0
+    ],
+    "Q_cef_3_50": [
+     2219,
+     599.9
+    ],
+    "W_rechauffe": [
+     5.1
+    ],
+    "phi_vc": [
+     226.8,
+     332.9
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2638.2,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 165,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4004.3,
+    "Q_cef_gen_3_50": 2824,
+    "phi_vc_tot": 559.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4050.9,
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     950.9,
+     1588
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     -16.4,
+     157.1,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 338.4,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4050.9,
+    "Q_cef_gen_3_50": 2538.9,
+    "phi_vc_tot": 140.7,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     404.5,
+     1803.4
+    ],
+    "Q_cef_3_50": [
+     2391.6,
+     143
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     -10.2,
+     81
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 27,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2207.9,
+    "Q_cef_gen_3_50": 2534.6,
+    "phi_vc_tot": 70.8,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     738.7,
+     5496.9,
+     5779
+    ],
+    "Q_cef_3_50": [
+     0,
+     437.3,
+     1518.7
+    ],
+    "W_rechauffe": [
+     0,
+     20.7
+    ],
+    "phi_vc": [
+     0,
+     376.2,
+     90.7
+    ],
+    "phi_vc_sto": [
+     77.3,
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 12014.6,
+    "Q_cef_gen_3_50": 1976.7,
+    "phi_vc_tot": 544.2,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1772.9,
+     2466.6
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     288.2,
+     86
+    ],
+    "phi_vc": [
+     126.4,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4239.5,
+    "Q_cef_gen_3_50": 374.2,
+    "phi_vc_tot": 126.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5933.6,
+     0
+    ],
+    "Q_cef_3_50": [
+     400.7,
+     0
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     0,
+     346.1
+    ],
+    "phi_vc_sto": [
+     85.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 503.3,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5933.6,
+    "Q_cef_gen_3_50": 400.7,
+    "phi_vc_tot": 431.4,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     1329.4
+    ],
+    "Q_cef_3_50": [
+     1670.2,
+     1651.1
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     354.9,
+     0
+    ],
+    "phi_vc_sto": [
+     80.1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1329.4,
+    "Q_cef_gen_3_50": 3321.3,
+    "phi_vc_tot": 435,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     758.1,
+     4516.4
+    ],
+    "Q_cef_3_50": [
+     1577,
+     0
+    ],
+    "W_rechauffe": [
+     18.2,
+     0
+    ],
+    "phi_vc": [
+     353.1,
+     7.9
+    ],
+    "phi_vc_sto": [
+     5.1,
+     47.4
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5274.5,
+    "Q_cef_gen_3_50": 1595.2,
+    "phi_vc_tot": 413.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     1749.3,
+     0
+    ],
+    "Q_cef_3_50": [
+     2071.5,
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     0,
+     0
+    ],
+    "phi_vc": [
+     249.3,
+     0,
+     396.3
+    ],
+    "phi_vc_sto": [
+     80.3,
+     43.1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 702.4,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1749.3,
+    "Q_cef_gen_3_50": 2071.5,
+    "phi_vc_tot": 769,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5121.4,
+     0,
+     804.4
+    ],
+    "Q_cef_3_50": [
+     0,
+     0,
+     1032.6
+    ],
+    "W_rechauffe": [
+     86.2
+    ],
+    "phi_vc": [
+     53.6,
+     0,
+     160.5
+    ],
+    "phi_vc_sto": [
+     39.5
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 769.9,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 6,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5925.8,
+    "Q_cef_gen_3_50": 1118.8,
+    "phi_vc_tot": 253.6,
+    "Nb_sousdim_ch": 7,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1717.1,
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     1218.5,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0,
+     20.7
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1717.1,
+    "Q_cef_gen_3_50": 1218.5,
+    "phi_vc_tot": 20.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2051,
+     3180.4
+    ],
+    "Q_cef_3_50": [
+     2339.2,
+     1369.8
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     203.3,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 460.1,
+    "Q_rep_ecs": 133.5,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5231.4,
+    "Q_cef_gen_3_50": 3709,
+    "phi_vc_tot": 203.3,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3422.9,
+     0
+    ],
+    "Q_cef_3_50": [
+     1413.2,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     195.9
+    ],
+    "phi_vc_sto": [
+     62.1,
+     82.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3422.9,
+    "Q_cef_gen_3_50": 1413.2,
+    "phi_vc_tot": 340.3,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     50.5
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1754.8,
+    "Q_rep_ecs": 398.4,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 50.5,
+    "Nb_sousdim_ch": 74,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4701.2
+    ],
+    "Q_cef_3_50": [
+     124.1
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 1446.5,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4701.2,
+    "Q_cef_gen_3_50": 124.1,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1679.6,
+     413.3
+    ],
+    "Q_cef_3_50": [
+     0,
+     655.9
+    ],
+    "W_rechauffe": [
+     0,
+     236.9
+    ],
+    "phi_vc": [
+     241.9,
+     238.2
+    ],
+    "phi_vc_sto": [
+     79.2
+    ],
+    "Q_rep_ch": 2801,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2092.9,
+    "Q_cef_gen_3_50": 892.8,
+    "phi_vc_tot": 559.3,
+    "Nb_sousdim_ch": 8,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     349.8
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 349.8,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2238.3,
+     5986.8
+    ],
+    "Q_cef_3_50": [
+     1135.6,
+     644.7
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2354.1,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 8225.1,
+    "Q_cef_gen_3_50": 1780.3,
+    "phi_vc_tot": 0,
+    "Nb_sousdim_ch": 21,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3500.1,
+     1956.7,
+     4064.4
+    ],
+    "Q_cef_3_50": [
+     1256.5,
+     2187.9,
+     1646
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     281.5,
+     215.6
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 1573.7,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 9521.2,
+    "Q_cef_gen_3_50": 5090.4,
+    "phi_vc_tot": 497.1,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     395.9
+    ],
+    "phi_vc_sto": [
+     55.8
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 451.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2657.7,
+     1089.8,
+     2755.5
+    ],
+    "Q_cef_3_50": [
+     845.6,
+     30.3,
+     2187.6
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     149.9,
+     0,
+     120.8
+    ],
+    "phi_vc_sto": [
+     26.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6503,
+    "Q_cef_gen_3_50": 3063.5,
+    "phi_vc_tot": 297,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     1825.1,
+     2795.6
+    ],
+    "Q_cef_3_50": [
+     474.8,
+     0,
+     2270.2
+    ],
+    "W_rechauffe": [
+     79.3
+    ],
+    "phi_vc": [
+     0,
+     0,
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     86.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 164,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4620.7,
+    "Q_cef_gen_3_50": 2824.3,
+    "phi_vc_tot": 86.3,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     0,
+     0,
+     352.5
+    ],
+    "W_rechauffe": [
+     146.7
+    ],
+    "phi_vc": [
+     283.2,
+     393.4,
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     0
+    ],
+    "Q_rep_ch": 837.4,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 499.2,
+    "phi_vc_tot": 676.6,
+    "Nb_sousdim_ch": 73,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     847.7,
+     5962.9
+    ],
+    "Q_cef_3_50": [
+     0,
+     496.5
+    ],
+    "W_rechauffe": [
+     248
+    ],
+    "phi_vc": [
+     0,
+     333.3
+    ],
+    "phi_vc_sto": [
+     93.3
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 792.2,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6810.6,
+    "Q_cef_gen_3_50": 744.5,
+    "phi_vc_tot": 426.6,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3626.6,
+     5179.1
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     12,
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     95.9
+    ],
+    "Q_rep_ch": 1927.6,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 120,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 8805.7,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 107.9,
+    "Nb_sousdim_ch": 121,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5719.5,
+     0
+    ],
+    "Q_cef_3_50": [
+     1749.3,
+     1490.4
+    ],
+    "W_rechauffe": [
+     214.8,
+     215.4
+    ],
+    "phi_vc": [
+     238.6,
+     -13.6
+    ],
+    "phi_vc_sto": [
+     29.2
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 5719.5,
+    "Q_cef_gen_3_50": 3669.9,
+    "phi_vc_tot": 254.2,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     990.5,
+     798.3
+    ],
+    "Q_cef_3_50": [
+     1827.8,
+     0
+    ],
+    "W_rechauffe": [
+     97.2,
+     263.8
+    ],
+    "phi_vc": [
+     0,
+     130.2
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1788.8,
+    "Q_cef_gen_3_50": 2188.8,
+    "phi_vc_tot": 130.2,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1657.4,
+     2356.1,
+     2509.6
+    ],
+    "Q_cef_3_50": [
+     0,
+     0,
+     123.6
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     53.2,
+     40.6,
+     0
+    ],
+    "phi_vc_sto": [
+     34.9
+    ],
+    "Q_rep_ch": 2731.2,
+    "Q_rep_ecs": 696.3,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 6523.1,
+    "Q_cef_gen_3_50": 123.6,
+    "phi_vc_tot": 128.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     2318.8,
+     1157.5
+    ],
+    "W_rechauffe": [
+     236.1
+    ],
+    "phi_vc": [
+     57,
+     0
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2469.6,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 89,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 3712.4,
+    "phi_vc_tot": 57,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3510
+    ],
+    "Q_cef_3_50": [
+     2001.6
+    ],
+    "W_rechauffe": [
+     0,
+     95
+    ],
+    "phi_vc": [
+     135.5
+    ],
+    "phi_vc_sto": [
+     56.9
+    ],
+    "Q_rep_ch": 1337.2,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 62,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3510,
+    "Q_cef_gen_3_50": 2096.6,
+    "phi_vc_tot": 192.4,
+    "Nb_sousdim_ch": 63,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2097.4,
+     0,
+     1491.6
+    ],
+    "Q_cef_3_50": [
+     1706.1,
+     2018.3,
+     846.4
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     284.5,
+     188.4
+    ],
+    "phi_vc_sto": [
+     12.6
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3589,
+    "Q_cef_gen_3_50": 4570.8,
+    "phi_vc_tot": 485.5,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     5385.3,
+     3180.9,
+     3798.4
+    ],
+    "Q_cef_3_50": [
+     127.7,
+     1758.3,
+     1738.2
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     293.6,
+     0,
+     375.2
+    ],
+    "phi_vc_sto": [
+     17.2
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 400.8,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 12364.6,
+    "Q_cef_gen_3_50": 3624.2,
+    "phi_vc_tot": 686,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     498.8
+    ],
+    "Q_cef_3_50": [
+     949.6
+    ],
+    "W_rechauffe": [
+     0
+    ],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     41.4
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 730.8,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 71,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 498.8,
+    "Q_cef_gen_3_50": 949.6,
+    "phi_vc_tot": 41.4,
+    "Nb_sousdim_ch": 72,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2984.6,
+     5473.3,
+     3535
+    ],
+    "Q_cef_3_50": [
+     19.2,
+     471.3,
+     0
+    ],
+    "W_rechauffe": [
+     186.6,
+     276
+    ],
+    "phi_vc": [
+     0,
+     0,
+     346.9
+    ],
+    "phi_vc_sto": [
+     100.8,
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 72,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 11992.9,
+    "Q_cef_gen_3_50": 953.1,
+    "phi_vc_tot": 447.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     940.7
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     367.6
+    ],
+    "phi_vc_sto": [
+     89.1
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 940.7,
+    "phi_vc_tot": 456.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     4888.8
+    ],
+    "Q_cef_3_50": [
+     393.1
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0
+    ],
+    "phi_vc_sto": [
+     51.8
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 321.2,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 5,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 4888.8,
+    "Q_cef_gen_3_50": 393.1,
+    "phi_vc_tot": 51.8,
+    "Nb_sousdim_ch": 6,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     961.7,
+     219.7
+    ],
+    "Q_cef_3_50": [
+     0,
+     543.4
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     209.9
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 1235.5,
+    "Q_rep_ecs": 742.2,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1181.4,
+    "Q_cef_gen_3_50": 543.4,
+    "phi_vc_tot": 209.9,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     524.1
+    ],
+    "Q_cef_3_50": [
+     1244.1,
+     1550.2
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     247.8,
+     207.3
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2905.3,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 0,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 524.1,
+    "Q_cef_gen_3_50": 2794.3,
+    "phi_vc_tot": 455.1,
+    "Nb_sousdim_ch": 1,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     2927
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     336.9
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 2096.4,
+    "Q_rep_ecs": 550.8,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 7,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 2927,
+    "Q_cef_gen_3_50": 0,
+    "phi_vc_tot": 336.9,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     1767.1,
+     5081.2,
+     5356.8
+    ],
+    "Q_cef_3_50": [
+     1633.6,
+     1431.8,
+     909.9
+    ],
+    "W_rechauffe": [
+     299.1
+    ],
+    "phi_vc": [
+     0.3,
+     -2.8,
+     383.4
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 12205.1,
+    "Q_cef_gen_3_50": 4274.4,
+    "phi_vc_tot": 380.9,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     3065.9,
+     0,
+     0
+    ],
+    "Q_cef_3_50": [
+     1880.5,
+     0,
+     1340
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     399.4,
+     245.1,
+     7.2
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 862.5,
+    "id_relance_ch": 1,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3065.9,
+    "Q_cef_gen_3_50": 3220.5,
+    "phi_vc_tot": 651.7,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     1650.9
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     304.9
+    ],
+    "phi_vc_sto": [
+     0
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 20,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 1650.9,
+    "phi_vc_tot": 304.9,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     162.9,
+     5342.9,
+     2251.8
+    ],
+    "Q_cef_3_50": [
+     1203.6,
+     1505.3,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     278.1,
+     0,
+     0
+    ],
+    "phi_vc_sto": [],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 9,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 7757.6,
+    "Q_cef_gen_3_50": 2708.9,
+    "phi_vc_tot": 278.1,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0
+    ],
+    "Q_cef_3_50": [
+     0
+    ],
+    "W_rechauffe": [
+     138.2,
+     0
+    ],
+    "phi_vc": [
+     -15.4
+    ],
+    "phi_vc_sto": [
+     12
+    ],
+    "Q_rep_ch": 2653.8,
+    "Q_rep_ecs": 364.8,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 73,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 0,
+    "Q_cef_gen_3_50": 138.2,
+    "phi_vc_tot": -3.4,
+    "Nb_sousdim_ch": 74,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     3159.2
+    ],
+    "Q_cef_3_50": [
+     0,
+     0
+    ],
+    "W_rechauffe": [
+     24.8,
+     277.1
+    ],
+    "phi_vc": [
+     308.6,
+     -11.8
+    ],
+    "phi_vc_sto": [
+     4
+    ],
+    "Q_rep_ch": 0,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 163,
+    "id_sousdim_court_ch_1": 1,
+    "id_sousdim_long_ch_1": 1
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 3159.2,
+    "Q_cef_gen_3_50": 301.9,
+    "phi_vc_tot": 300.8,
+    "Nb_sousdim_ch": 0,
+    "id_sousdim_court_ch": 1,
+    "id_sousdim_long_ch": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_cef_1_50": [
+     0,
+     491.6,
+     689.3
+    ],
+    "Q_cef_3_50": [
+     0,
+     102,
+     0
+    ],
+    "W_rechauffe": [],
+    "phi_vc": [
+     0,
+     256.4,
+     0
+    ],
+    "phi_vc_sto": [
+     0,
+     68
+    ],
+    "Q_rep_ch": 983.6,
+    "Q_rep_ecs": 0,
+    "id_relance_ch": 0,
+    "Nb_sousdim_ch_1": 1,
+    "id_sousdim_court_ch_1": 0,
+    "id_sousdim_long_ch_1": 0
+   },
+   "expect": {
+    "Q_cef_gen_1_50": 1180.9,
+    "Q_cef_gen_3_50": 102,
+    "phi_vc_tot": 324.4,
+    "Nb_sousdim_ch": 2,
+    "id_sousdim_court_ch": 0,
+    "id_sousdim_long_ch": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  }
+ ]
+}

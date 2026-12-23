@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 43 |
-| Contradictions | Two places in the text disagree | 207 |
-| Gaps | The text does not say what to do, or leaves something undefined | 245 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 91 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 49 |
+| Contradictions | Two places in the text disagree | 220 |
+| Gaps | The text does not say what to do, or leaves something undefined | 262 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 98 |
 
 ## Errors
 
@@ -105,6 +105,35 @@ In 2012: Eq. 147, p. 136, prints the conductance of the group.
 
 Status: No official answer known. The print of 2012 and the heat flow agree.
 
+### In which unit are the energies that are added?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2462 and 2463, p. 1375, against Table 332, pp. 1366–1368
+
+- `as-printed`: As the equations stand, without a factor. The numbers are then watt-hours.
+- `kilowatt-hours` **(chosen)**: Divide by 1000.
+
+In 2012: Eqs. 1766 and 1767, p. 1172, print the factor 1000 for other yearly energies per m². Page 1146 says that needs are in Wh/m² inside the calculation and are shown in kWh/m².
+
+Status: Settled by Table 332 and Annexe II.
+
+### What does the global rate of self-use of a cogeneration unit add up?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `global-self-use-of-cogeneration` · Eq. 2455, p. 1375, against Table 332, pp. 1366 and 1367, and Eqs. 2539 to 2541, p. 1395
+
+- `as-printed`: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
+- `same-unit-and-area` **(chosen)**: Both for the building, in kWh/m². Not calculated here.
+
+Status: Shown from the units. The level and the area are settled by p. 1395.
+
+### What is the energy of the wood burnt in one kind of stove or boiler?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `wood-by-kind-of-stove` · Eq. 2444, p. 1374, and Eq. 2476, pp. 1376 and 1377
+
+- `as-printed`: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
+- `as-the-other-energies` **(chosen)**: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
+
+Status: Shown from the equations. The share of each zone has no official answer known.
+
 ### Does half of a gap that is too warm count, or the whole gap?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
@@ -115,6 +144,28 @@ Status: No official answer known. The print of 2012 and the heat flow agree.
 In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
 
 Status: No official answer known. Two editions print it.
+
+### By which area is the lump sum of a group multiplied before the groups of a building are added?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `area-in-the-sum-for-the-building` · Eq. 2496, p. 1385, against Eq. 2495, p. 1385
+
+- `as-printed`: By the area of its zone.
+- `area-of-the-group` **(chosen)**: By its own area, as Eq. 2495 does for a zone.
+
+In 2012: Nothing comparable was found.
+
+Status: Shown from the equations and settled by p. 1384.
+
+### Do the limits and the unit in Table 334 hold?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `limits-in-the-table-of-symbols` · Table 334, p. 1382, against Table 335, pp. 1383–1384, and Eqs. 2494 to 2496, p. 1385
+
+- `as-printed`: The coefficient is at least 0.09 and at most 0.016. The lump sum is in kWh/m² per degree-hour, and at most 97.2. Not calculated, because no number is at least 0.09 and at most 0.016.
+- `not-used` **(chosen)**: The values are those of Table 335, the lump sum is in kWh/m² for the year, and nothing is limited to 97.2.
+
+In 2012: Nothing comparable was found.
+
+Status: Shown from the equations and Table 335.
 
 ### Which windows are counted for the north, the west and the east?
 
@@ -159,6 +210,18 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eqs. 773 and 774, p. 436, are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### What is added to the demand of this hour, the whole demand of the hour before or only the part that was not met?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `what-is-carried-over` · Eqs. 1014 and 1016, p. 673, against the sentence above them, Eq. 1028, p. 677, and Table 110, p. 657
+
+- `unmet-part` **(chosen)**: Only the part that was not met, Q_rep(h−1).
+- `whole-demand`: The whole demand of the hour before, as the equations print. Eqs. 1002 and 1004 (p. 669) give that name to the demand without what was left over.
+- `whole-demand-with-the-rest`: The whole demand of the hour before, with what was left over then. Eqs. 1014 and 1016 print the name with gen alone above it, and it is defined only for a generation and a group.
+
+In 2012: Eqs. 1061 to 1063, p. 652, print Q_rep(h−1), under the same sentence.
+
+Status: No official answer known. The 2012 text agrees.
 
 ### What happens to the opening while the temperature falls?
 
@@ -745,6 +808,50 @@ In 2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116
 
 Status: No official answer known.
 
+### Which factor for Cep,nr does the energy from district networks get when a building takes both heat and cold?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `one-factor-for-heat-and-cold` · Eqs. 2478 and 2489, p. 1377, against Table 333, p. 1371. Eqs. 2446 and 2458 (pp. 1374 and 1375) are the same for a zone
+
+- `by-use` **(chosen)**: Heat gets the factor of heat and cold that of cold. The energy from networks is kept apart by use until then.
+- `one-factor`: All of it gets the factor of the heating network. Eq. 2478 has already added the uses, and Eq. 2489 has one factor for each kind of energy.
+
+In 2012: Cep,nr does not exist.
+
+Status: Follows from Table 333. No official answer known.
+
+### Does coal count, and with which factor?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `coal` · The list of energies on p. 1366, against Table 333, p. 1371, and Table 338, p. 1389
+
+- `as-fossil-energy` **(chosen)**: Yes, with the factor 1 of fossil energy in Cep and in Cep,nr.
+- `not-in-the-list`: No. The list on p. 1366 has no coal, and Eq. 2478 then leaves it out of every total.
+
+In 2012: Table 198, p. 895, gives coal the factor 1. Eqs. 123 (p. 114) and 129 (p. 115) have a yearly result for it.
+
+Status: No official answer known for 2020. The previous official text prints the factor 1.
+
+### Does the renewable share of a district cooling network lower Cep,nr?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `renewable-share-of-a-cooling-network` · Table 333, p. 1371, against the sentence below it and Table 332, p. 1367
+
+- `as-printed` **(chosen)**: No. The factor of Table 333 is 1.
+- `with-the-share`: Yes. The factor is 1 less that share, as for heat.
+
+In 2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
+
+Status: Three tables agree. No official answer known.
+
+### Does wood count in Cep,nr?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `wood-in-the-other-table` · Table 333, p. 1371, against Table 251, p. 948
+
+- `as-printed` **(chosen)**: No, its factor is 0.
+- `as-table-251`: Yes, with 1.
+
+In 2012: Cep,nr does not exist. Table 249, p. 1173, gives wood a renewable share of 1.
+
+Status: Settled by Annexe II.
+
 ### Which of the gaps is the cold one?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `descriptions-in-table-7` · Table 7, p. 73, against Eqs. 60 and 61, p. 77
@@ -766,6 +873,40 @@ Status: Settled by the equations and Table 8.
 In 2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
 
 Status: The equation of this sheet. No official answer known.
+
+### Which column of Table 336 holds at exactly 400 m and at exactly 800 m?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `exactly-400-or-800-metres` · Table 336, p. 1384, whose columns share both limits, and Table 334, p. 1381
+
+- `lower-column` **(chosen)**: The lower one. 400 m belongs to the first column and 800 m to the second.
+- `higher-column`: The higher one. 400 m belongs to the second column and 800 m to the third.
+- `as-table-334`: 400 m belongs to the first column and 800 m to the third. Table 334 says 800 m and above for the third. It does not say where 400 m belongs.
+
+In 2012: Nothing comparable was found.
+
+Status: No official answer known.
+
+### Does a group above the high threshold get the lump sum?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `above-the-high-threshold` · Eq. 2493 and the sentence above it, p. 1383, against p. 1379 and Figure 214, p. 1380
+
+- `as-printed` **(chosen)**: Yes, the amount of the high threshold and no more.
+- `none`: No. Page 1379 and the figure describe the lump sum only between the two thresholds. They do not say what holds at exactly a threshold. Here a group at the high one still gets it.
+
+In 2012: Nothing comparable was found.
+
+Status: The equation. No official answer known.
+
+### Which table gives the energy per degree-hour?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `two-tables-of-coefficients` · The two tables on pp. 1383–1384
+
+- `table-335` **(chosen)**: The second one, with 28 uses.
+- `struck-out-table`: The first one, which is struck out. It has four uses, and gives secondary education the 0.016 of primary education. For the uses it leaves out, this option keeps Table 335.
+
+In 2012: Nothing comparable was found.
+
+Status: Settled by the edition.
 
 ### Which numbers stand for the categories CE1 and CE2?
 
@@ -832,6 +973,50 @@ Status: No official answer known for 2020. The previous official text had a valu
 - `as-C`: That of class C. No formula changes. The caller gives C.
 
 In 2012: Pages 370 and 380 have the same four classes and the same table.
+
+Status: No official answer known.
+
+### Does the only water heater of a house work in summer?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `water-heater-of-the-whole-year` · Table 110, p. 657, against the conditions on p. 675
+
+- `all-year` **(chosen)**: Yes, on every day on which water is heated.
+- `eight-months`: Not from June to September. The table gives a water heater of the whole year the number 1, and p. 675 lets number 1 work from October to May. This is not calculated here.
+
+In 2012: Neither the table (p. 635) nor the condition (p. 655) has months. A demand is enough.
+
+Status: No official answer known.
+
+### Is hot water that a tank could not give asked again in the next hour?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `hot-water-that-a-tank-could-not-give` · Table 110, pp. 657 and 660, against p. 1106
+
+- `asked-again` **(chosen)**: Yes. Pass for Q_fou_1 the heat that the tank gave.
+- `dropped`: No. Pass Q_req_tot_ar_1 for Q_fou_1.
+
+In 2012: The table of names has the same limit (p. 637).
+
+Status: No official answer known.
+
+### Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `from-or-after-the-limit` · Eqs. 1060 and 1061 against the sentences above them, p. 688
+
+- `after` **(chosen)**: In the 7th and the 73rd, as the formulas print.
+- `from`: In the 6th and the 72nd, as the sentences say.
+
+In 2012: The same sentences and the same formulas (Eqs. 1102 and 1103, p. 671).
+
+Status: No official answer known.
+
+### Is there one count for the whole generation or one for each heater?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `one-count-or-one-per-heater` · Eq. 1059 against Eqs. 1060 and 1061, p. 688, with Table 110, p. 659
+
+- `one-count` **(chosen)**: One. The warning is then for the whole generation. Hours of heating and of hot water that take turns add up.
+- `per-heater`: One for each heater. Run the count for each, with only the heat that is missing for its service.
+
+In 2012: Eqs. 1101 to 1103, p. 671, have no gnr. Table 106 calls it a warning of the heater, for heating and hot water (p. 637).
 
 Status: No official answer known.
 
@@ -934,6 +1119,24 @@ Status: No official answer known.
 In 2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
 
 Status: No official answer known.
+
+### Is the energy that enters the equations that of the whole building or that of one square metre?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `energy-per-square-metre` · Eqs. 72, 74 and 75, pages numbered 71 and 72, against Eqs. 128 and 130, pages numbered 94 and 95, and Table 332 of Annexe III, p. 1368 there
+
+- `whole-building` **(chosen)**: That of the whole building. The division by the area in the equations then gives a result per m².
+- `as-delivered`: The number that Annexe III delivers, which is already per m². It is then divided by the area twice.
+
+Status: Shown from the units. No official answer known.
+
+### Does energy that the building exports change this result?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `export-of-energy` · Section 4.3, page numbered 71, against Table 1, page numbered 8
+
+- `not-counted` **(chosen)**: No. Section 4.3 gives this contribution an impact in the operation phase only, and has no term for export.
+- `counted`: Yes. Table 1 ticks the benefits and burdens of export for the contribution of energy. Not calculated here.
+
+Status: Settled by the pages numbered 51 and 96.
 
 ### Is the capacity of Table 53 per m² or times m²?
 
@@ -2783,6 +2986,28 @@ In 2012: The method has no such period.
 
 Status: A convention for the two numbers. No official answer known.
 
+### Which season counts for a tank whose generation heats no rooms?
+
+[Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `generation-for-hot-water-only` · p. 670, with Eq. 839, p. 554, and p. 653
+
+- `season-of-the-generation` **(chosen)**: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
+- `season-of-the-house`: That of the house. Pass its seasons. The air is then at 20 °C in winter.
+
+In 2012: The same cases with the same indicators (Eq. 1054, p. 649).
+
+Status: No official answer known.
+
+### What is b_therm if the generation stands outside the heated volume but in no unheated space, for example outdoors?
+
+[Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `outside-without-a-buffer-space` · p. 670, with b_therm in Table 110, p. 656
+
+- `one` **(chosen)**: 1. The air around it is the outdoor air.
+- `not-covered`: The text has no value, so such a generation is not calculated.
+
+In 2012: The same description (p. 633), and b_therm is used in the same way (p. 649).
+
+Status: No official answer known.
+
 ### Does the air through open windows belong in the list?
 
 [Air that enters a group](components/air-entering-a-group.yaml), `air-through-open-windows` · §5.6.3.8 and Eq. 173, p. 159, with pp. 255 and 271
@@ -2993,6 +3218,15 @@ In 2012: The sheet has no such table on pp. 373 to 378.
 
 Status: The formula as printed. No official answer known.
 
+### How is Cep per occupant calculated?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `cep-per-occupant` · O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
+
+- `whole-building` **(chosen)**: Cep times the reference area, divided by the number of occupants. Not calculated here.
+- `as-the-unit`: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
+
+Status: Settled by Annexe II.
+
 ### Which cooling setpoint does a group without a cooling system have?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `setpoint-without-cooling` · Table 7, p. 72, and Eqs. 58, 59 and 61, pp. 76 and 77, with Eq. 30, p. 59, and pp. 978, 1399 and 1402
@@ -3004,6 +3238,17 @@ Status: The formula as printed. No official answer known.
 In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
 
 Status: Read from Eq. 30 and p. 1402. No official answer known.
+
+### How many degree-hours are the high threshold?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `value-of-the-high-threshold` · Table 334, p. 1382, which gives 0 to infinity, and p. 1379
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it, for each group.
+- `no-limit`: There is none, and the lump sum keeps growing.
+
+In 2012: Nothing comparable was found.
+
+Status: No official answer known.
 
 ### What is the share of the horizontal windows?
 
@@ -3217,6 +3462,106 @@ In 2012: Table 61, p. 381, has the same two words. Page 380 has no choice betwee
 
 Status: No official answer known.
 
+### What happens to heat that is still missing when the heater is switched off for the season?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `demand-outside-the-season` · pp. 674 and 677, with Eq. 1028, p. 677
+
+- `it-waits` **(chosen)**: It stays, hour after hour, until the heater works again.
+- `it-is-dropped`: It is dropped. While the heater is off, nothing is taken over from the hour before.
+
+In 2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
+
+Status: No official answer known.
+
+### What is left over before the first hour of the calculation?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `first-hour` · Table 110, p. 657, and Eqs. 1014 and 1016, p. 673
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the three values of the hour before.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+In 2012: The table of names has no first value either (p. 634).
+
+Status: No official answer known.
+
+### Which of the three modes applies to a service with one heater?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `mode-of-a-single-heater` · p. 673, with p. 670 (restart of heating) and pp. 678–681
+
+- `without-priority` **(chosen)**: Mode 1, without priority, which these equations follow.
+- `cascade`: Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. That exception is not calculated here.
+
+In 2012: The three modes are the same (p. 653). Eq. 1072, p. 658, prints Qreq_tot_ar. The rule for the restart is not between Eqs. 1052 and 1053, p. 649.
+
+Status: No official answer known.
+
+### Do the electric radiators and the electric tank of a house form one generation or two?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `one-generation-or-two` · p. 653, with pp. 658, 664, 667, 670 and 673, and Eq. 2497, p. 1389
+
+- `two` **(chosen)**: Two, one for heating and one for hot water. Neither depends on the other.
+- `one`: One, for both services. It must then be a cascade, because it has a tank.
+
+In 2012: The same definition (p. 630) and the same rule for tanks (pp. 646 and 652).
+
+Status: No official answer known.
+
+### Does one run stand for one heater or for all equal ones, such as the radiators of a house?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `equal-heaters` · Rat_dim, p. 658, with Eqs. 1017 and 1018 and Figure 112, p. 674
+
+- `all-together` **(chosen)**: For all. Q_req is asked of all of them, so pass their power together, and Q_fou_1 is what all gave.
+- `one-by-one`: For one. Divide Q_req by the number of heaters, and multiply the heat and the electricity by it afterwards.
+
+In 2012: The number is there (p. 636), and Figure 90, p. 653, says the same.
+
+Status: No official answer known.
+
+### What becomes of the demand on the heater that does not count during a restart?
+
+[What a heater is asked for in one hour](components/generation-control.yaml), `heater-left-out-in-a-restart` · §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
+
+- `asked-again` **(chosen)**: Its heat was not given, so the demand is asked again in the next hour.
+- `given-for-nothing`: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again.
+
+In 2012: The rule is not between Eqs. 1052 and 1053, p. 649.
+
+Status: No official answer known.
+
+### What does an hour in which the heating restarts do to the count?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `hour-of-a-restart` · Eq. 1059, p. 688
+
+- `back-to-zero` **(chosen)**: It sets it back to 0, as printed, also when hot water is missing.
+- `left-out`: Nothing. If heat is missing the count waits and goes on after the restart.
+- `for-heating-only`: It sets it back to 0, unless hot water is missing.
+
+In 2012: Eq. 1101, p. 671, has no exception for a restart.
+
+Status: No official answer known.
+
+### Do the heaters count as too weak while they are switched off for the season and some heat is still missing?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `heat-that-waits-for-the-season` · Eq. 1059, p. 688, with Eq. 1028 and the words on p. 677
+
+- `counted` **(chosen)**: Yes, as printed. Heat that was missing in the last hour of the season gives the long warning after 73 hours.
+- `not-counted`: No. Pass 0 for Q_rep_ch while the heating is off.
+
+In 2012: The same condition, without the restart (Eq. 1101, p. 671).
+
+Status: No official answer known.
+
+### Does hot water that a tank could not give count as an hour in which the heaters were too weak?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `rest-of-a-tank` · Eq. 1059 and the sentence above it, p. 688
+
+- `not-counted` **(chosen)**: No. Pass 0 for Q_rep_ecs.
+- `counted`: Yes. Pass for Q_rep_ecs what the tank could not give, Q_rest_ECS of tank-totals.
+
+In 2012: The same sentence and the same names (pp. 671 and 637).
+
+Status: No official answer known.
+
 ### What is the factor when it is exactly as warm outdoors as indoors?
 
 [Hourly heat balance of a veranda or other glazed space](components/glazed-buffer-space.yaml), `equal-temperatures` · Eq. 126, p. 127
@@ -3270,6 +3615,42 @@ Status: No official answer known. It matters on warm summer mornings and evening
 - `free`: Whatever the caller likes.
 
 In 2012: Table 15 (p. 121) also gives 10 °C for the space and no value for the rest.
+
+Status: No official answer known.
+
+### Does the lump sum for cooling of an uncooled building give off greenhouse gas?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `lump-sum-for-cooling` · Eqs. 72 and 74, page numbered 71, and Annexe III, p. 1385
+
+- `not-counted`: The text does not name it, and it is not counted.
+- `counted` **(chosen)**: Count it as electricity for cooling.
+
+Status: Follows from p. 1385 of Annexe III. No official answer known.
+
+### Which year does the yearly dynamic result stand for?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `year-of-the-yearly-result` · Eq. 75, page numbered 72
+
+- `as-printed` **(chosen)**: Year a. There is one result for each year, and together they give Eq. 74.
+- `mean`: The mean of the period, as Eq. 73 does for the static result. It is then the same for every year.
+
+Status: No official answer known.
+
+### Is a kilowatt-hour of fuel counted on the lower or on the higher heating value?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `heating-value-of-the-kilowatt-hour` · Section 4.3, pages numbered 71 and 72, and Annexe III, p. 721
+
+- `lower` **(chosen)**: On the lower one, as Annexe III delivers it. DE must be for the same kilowatt-hour.
+- `higher`: On the higher one. Then multiply the energy by the ratio of the two values first. Not calculated here.
+
+Status: No official answer known.
+
+### In a building with several uses, by which area is the energy of one part divided?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `area-of-a-part-of-a-building` · Section 4.3, page numbered 72, the paragraph on such buildings
+
+- `area-of-the-part` **(chosen)**: By its own. The result of the building is then the mean of the parts, weighted by their areas.
+- `area-of-the-building`: By that of the whole building. The results of the parts then add up to that of the building. Give the whole area as SREF, and the energy per m² of the whole building, to calculate it.
 
 Status: No official answer known.
 
@@ -5434,6 +5815,17 @@ In 2012: The method has no such period.
 
 Status: The text itself, read as a whole.
 
+### What is the temperature when neither the heating nor the cooling may run?
+
+[Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `neither-heating-nor-cooling` · p. 670, the sentence against the cases
+
+- `mean` **(chosen)**: 23 °C, as when both may run.
+- `not-said`: The sentence gives 23 °C for a mixed period, which may mean only that both run. Then the text gives nothing for this case, and it is not calculated here.
+
+In 2012: The same words and cases (p. 649).
+
+Status: The text itself settles it.
+
 ### Is the humidity of air from the hall or another group that of this hour or of the previous one?
 
 [Air that enters a group](components/air-entering-a-group.yaml), `humidity-from-another-group` · The lists of §5.6.3.8, p. 159, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
@@ -5489,6 +5881,38 @@ In 2012: The sheet has no such floor on pp. 373 to 378.
 
 Status: The formula as printed.
 
+### Does the lump sum of an uncooled building enter Cep, and how often?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `lump-sum-for-cooling` · Eqs. 2477 and 2478, p. 1377, against Eq. 2496 and the text below it, p. 1385
+
+- `as-printed`: Not at all. The equations of this sheet have no such term. Eq. 2478 adds months, and the months have no part of the lump sum (p. 1384).
+- `added-once` **(chosen)**: Add it to the energy for cooling and to the electricity. Cep adds up kinds of energy, so it counts it once.
+- `added-twice`: Twice in the electricity. Page 1385 adds it to electricity for cooling and again to all electricity. For a group, Eq. 2424 has already carried the first into the second.
+
+In 2012: Nothing comparable was found.
+
+Status: Settled by pp. 1384 and 1385.
+
+### Does Cep count the energy that is used or the energy that is imported?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `imported-or-used` · Eq. 2478, p. 1377, whose left side does not say, and p. 1365
+
+- `imported` **(chosen)**: The energy imported. What the building makes and uses itself is left out. What it exports changes nothing.
+- `used`: The energy used, whatever its origin. Give the energy used as Q_imp to calculate it.
+
+In 2012: Eqs. 133 and 134, p. 115, start from all energy used and take off all electricity produced, exported or not.
+
+Status: Settled by Annexe II.
+
+### Which line of Table 333 holds for hot water from a district heating network?
+
+[Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `hot-water-from-a-network` · Table 333, p. 1371, whose line names heating only
+
+- `as-heating` **(chosen)**: That of heating. Only the use for cooling takes the line for cold.
+- `full-factor`: Hot water has no line, and counts with the factor 1.
+
+Status: Settled by p. 1371.
+
 ### Which operative temperature is θop,moy(0;0)?
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `which-temperature` · Table 7, p. 72, and pp. 75 and 79, with Table 52, p. 311, and §5.21.3.14, p. 319
@@ -5500,6 +5924,17 @@ Status: The formula as printed.
 In 2012: Pages 71 and 74 have the same symbol and words.
 
 Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
+
+### A group with cooling counts as uncooled in the calculation of its degree-hours. Does it then get the lump sum?
+
+[Lump sum for cooling in an uncooled building](components/cooling-lump-sum.yaml), `cooled-in-which-calculation` · The paragraph on cooled groups, p. 1383, against p. 1399
+
+- `as-in-the-project` **(chosen)**: No. A group that has cooling in the project counts as cooled here.
+- `as-in-the-calculation-of-the-degree-hours`: Yes. That calculation, Th-D, treats every group as uncooled, and the sheet takes the degree-hours from it. Give 0 for every group to calculate it.
+
+In 2012: Nothing comparable was found.
+
+Status: Settled by p. 1383.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each outlet?
 
@@ -5563,6 +5998,26 @@ Status: Read in the sheet. No other power fits.
 In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
 
 Status: No effect with steps of one hour.
+
+### Does a warning go out when the heaters can meet the demand again?
+
+[Energy and warnings of all heaters together](components/generation-totals.yaml), `warning-that-stays` · Eqs. 1060 and 1061, p. 688, with Table 110, p. 659
+
+- `stays` **(chosen)**: No. Once given, it stays until the end of the calculation.
+- `goes-out`: Yes. It says how things are in this hour.
+
+In 2012: The same words (p. 637) and formulas (p. 671).
+
+Status: The text itself settles it.
+
+### Does the energy of plug loads count?
+
+[Greenhouse gas of the energy that a building uses](components/greenhouse-gas-of-energy.yaml), `plug-loads` · Eq. 72, page numbered 71, which adds all uses, against section 1.1, page numbered 6
+
+- `not-counted` **(chosen)**: No.
+- `counted`: Yes, like any other use.
+
+Status: Settled by section 1.1.
 
 ### Which area does Eq. 317 multiply?
 

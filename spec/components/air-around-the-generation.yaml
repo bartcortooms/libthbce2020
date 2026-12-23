@@ -1,0 +1,127 @@
+id: air-around-the-generation
+title: Temperature of the air around the heaters and tanks
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.5.8
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A hot water tank and some heaters lose heat to the air around them. For these losses the method does not take the calculated temperature of the house. It takes 20 °C in the heating
+  season, 26 °C in the cooling season, and 23 °C whenever both or neither may run. An uncooled house then has 23 °C all summer. Outside the heated volume it mixes that value with the outdoor temperature.
+how_to_use: >
+  Run it once per generation and per hour. A generation is a set of heaters that work together for one or more services (p. 653). theta_amb goes to tank-losses: Table 281 (p. 1087) says that the temperature around a tank is found at the level of the
+  generation. Page 670 itself speaks only of heaters that burn fuel. An electric heater without a tank does not need it.
+  A tank and its heaters stand where their generation stands (p. 1156).
+
+constants:
+  theta_amb_ch: { unit: degC, value: '20', table: '110', page: 663, meaning: 'indoor temperature by convention in the heating season. The table says “when a heater is asked for heating”, which could mean single hours. The cases on p. 670 use the season' }
+  theta_amb_fr: { unit: degC, value: '26', table: '110', page: 663, meaning: the same in the cooling season }
+
+inputs:
+  Aut_ch: { unit: '1', meaning: '1 in the heating season of this generation. It is Aut_ch_pro of season-of-the-day for a generation that heats one group, and 0 for one that heats no rooms (Eq. 839, p. 554). See the reading generation-for-hot-water-only' }
+  Aut_fr: { unit: '1', meaning: '1 in the cooling season of this generation. 0 if it cools nothing (Eq. 839, p. 554), otherwise Aut_fr_pro of season-of-the-day' }
+  position: { unit: choice, one_of: [inside, outside], meaning: 'where the generation stands, printed id_pos: in the heated volume (1) or outside it (0) (Table 110, p. 658)' }
+  b_therm: { unit: '1', meaning: 'reduction factor of the space around the generation. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors: see the reading outside-without-a-buffer-space. An unheated space can have a value above 1 for a while, so there is no upper limit here. No effect if the generation stands inside' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect if the generation stands inside }
+
+equations:
+  theta_amb_vc:
+    unit: degC
+    basis: The first three cases on p. 670, which have no number. The name is ours
+    is: >
+      theta_amb_ch if Aut_ch == 1 and Aut_fr == 0
+      else (theta_amb_fr if Aut_ch == 0 and Aut_fr == 1 else (theta_amb_ch + theta_amb_fr) / 2)
+    meaning: 'temperature by convention inside the heated volume. See the reading neither-heating-nor-cooling'
+  theta_amb:
+    unit: degC
+    basis: The last three cases on p. 670, which have no number
+    is: "theta_amb_vc if position == 'inside' else b_therm * theta_ext + (1 - b_therm) * theta_amb_vc"
+    meaning: temperature around the generation in this hour
+
+outputs: [theta_amb_vc, theta_amb]
+
+readings:
+  generation-for-hot-water-only:
+    kind: gap
+    question: Which season counts for a tank whose generation heats no rooms?
+    where: p. 670, with Eq. 839, p. 554, and p. 653
+    options:
+      season-of-the-generation:
+        says: That of its own generation, which never heats or cools rooms. Pass 0 and 0. The air is then at 23 °C all year.
+      season-of-the-house:
+        says: That of the house. Pass its seasons. The air is then at 20 °C in winter.
+    chosen: season-of-the-generation
+    because: >
+      Page 670 uses the indicators of the generation, and Eq. 839 counts only the groups that the generation heats or cools. Against it, the words above the cases speak of the heating season in general, and the air of a heated room does not depend on which
+      heater belongs to which generation. Water at 55 °C loses 9 % less to air at 23 °C than to air at 20 °C. Whether the radiators and the tank of a house form one generation or two is a question of its own: see the reading one-generation-or-two of generation-control, which takes two.
+      The input decides, so no formula changes.
+    in_2012: The same cases with the same indicators (Eq. 1054, p. 649).
+    status: No official answer known.
+  neither-heating-nor-cooling:
+    kind: wording
+    question: What is the temperature when neither the heating nor the cooling may run?
+    where: p. 670, the sentence against the cases
+    options:
+      mean:
+        says: 23 °C, as when both may run.
+      not-said:
+        says: The sentence gives 23 °C for a mixed period, which may mean only that both run. Then the text gives nothing for this case, and it is not calculated here.
+    chosen: mean
+    because: The formula stands under “otherwise”, which covers both cases. An uncooled house then has 23 °C all summer.
+    in_2012: The same words and cases (p. 649).
+    status: The text itself settles it.
+  outside-without-a-buffer-space:
+    kind: gap
+    question: What is b_therm if the generation stands outside the heated volume but in no unheated space, for example outdoors?
+    where: p. 670, with b_therm in Table 110, p. 656
+    options:
+      one:
+        says: 1. The air around it is the outdoor air.
+      not-covered:
+        says: The text has no value, so such a generation is not calculated.
+    chosen: one
+    because: Table 110 describes b_therm only for an unheated space, and p. 670 uses it for every place outside the heated volume. With 1 the formula gives the outdoor temperature, which is the air around it. The input decides, so no formula changes.
+    in_2012: The same description (p. 633), and b_therm is used in the same way (p. 649).
+    status: No official answer known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: Aut_fr == 0 or Aut_fr == 1, because: it is an indicator }
+
+properties:
+  - name: inside, the temperature lies between the two conventions
+    true: theta_amb_vc >= theta_amb_ch and theta_amb_vc <= theta_amb_fr
+  - name: the outdoor air does not matter inside
+    when: "position == 'inside'"
+    zero: theta_amb - theta_amb_vc
+  - name: outdoors, the temperature is that of the outdoor air
+    when: "position == 'outside' and b_therm == 1"
+    zero: theta_amb - theta_ext
+  - name: a space that loses nothing to the outdoor air is as warm as the house
+    when: "position == 'outside' and b_therm == 0"
+    zero: theta_amb - theta_amb_vc
+  - name: an ordinary space is neither colder nor warmer than both sides
+    when: "position == 'outside' and b_therm >= 0 and b_therm <= 1"
+    true: theta_amb >= min(theta_ext, theta_amb_vc) - abs(theta_ext - theta_amb_vc) / 10 ** 9 and theta_amb <= max(theta_ext, theta_amb_vc) + abs(theta_ext - theta_amb_vc) / 10 ** 9
+  - name: heating alone gives the lowest value
+    when: Aut_ch == 1 and Aut_fr == 0
+    zero: theta_amb_vc - theta_amb_ch
+  - name: cooling alone gives the highest value
+    when: Aut_ch == 0 and Aut_fr == 1
+    zero: theta_amb_vc - theta_amb_fr
+  - name: with both or none the value is half-way
+    when: Aut_ch == Aut_fr
+    zero: (theta_amb_vc - theta_amb_ch) - (theta_amb_fr - theta_amb_vc)
+  - name: warmer outdoor air never cools the space
+    when: b_therm >= 0
+    rises: { by: '3', of: [theta_ext] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.
