@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,600 of 3,387 equation numbers are cited (about 47 %). 37 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,601 of 3,387 equation numbers are cited (about 47 %). 37 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -38,7 +38,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | | **6. Ventilation** | | | | | |
 | 6.1 | Ventilation in the Bbio | 321–325 | 7 of 9 | [bbio-ventilation](components/bbio-ventilation.yaml) | 376, 382 | No fan power in the Bbio (376) and the heat lost by ventilation (382). |
 | 6.2 | Air terminals and ducts (*bouche-conduit*) | 326–341 | 25 of 57 | [balanced-ventilation-flows](components/balanced-ventilation-flows.yaml), [bbio-ventilation-flows](components/bbio-ventilation-flows.yaml), [ducts-for-extra-ventilation](components/ducts-for-extra-ventilation.yaml), [extract-ventilation-of-a-dwelling](components/extract-ventilation-of-a-dwelling.yaml) | 383–386, 391–398, 404, 406–407, 409–411, 415–418, 426–427, 432–439 | Uses other than homes (383–386), one regulated flow (404), and the separate formulas for central and double-flux units (391–398, 406, 407, 409–411, 415–418, 426, 427, 432–439). |
-| 6.3 | Air handling units and balanced ventilation (*CTA et double flux*) | 342–395 | 49 of 233 | [balanced-ventilation-of-a-dwelling](components/balanced-ventilation-of-a-dwelling.yaml) | 386–389, 392, 394, 399–411, 415–419, 421–429, 431–442, 444–450, 453–455, 459–468, 475–486, 489–491, 493, 499–505, 507–508, 511, 515–516, 521–556, 558–560, 566–569, 571–618 | What a central unit adds: variable flow, recirculation, heating and cooling coils, humidifiers. For homes also the coil against frost (507, 508), an exchanger described by its UA value (499–505), a water loop in front of the unit (415), and stronger ventilation in summer, which the unit component does not take yet. |
+| 6.3 | Air handling units and balanced ventilation (*CTA et double flux*) | 342–395 | 51 of 233 | [balanced-ventilation-of-a-dwelling](components/balanced-ventilation-of-a-dwelling.yaml) | 386–389, 392, 394, 399–411, 415–418, 421–429, 431–441, 444–450, 453–455, 459–468, 475–486, 489–491, 493, 499–505, 507–508, 511, 515–516, 521–556, 558–560, 566–569, 571–618 | What a central unit adds: variable flow, recirculation, heating and cooling coils, humidifiers. For homes also the coil against frost (507, 508), an exchanger described by its UA value (499–505), a water loop in front of the unit (415), and stronger ventilation in summer, which the unit component does not take yet. |
 | 6.4 | Mechanical extraction at low pressure (*basse pression*) | 396–399 | 9 of 9 | [low-pressure-extract-fan](components/low-pressure-extract-fan.yaml) | – | Every numbered equation is cited. The sheet has extraction only. |
 | 6.5 | Fans for extraction or supply only (*simple flux*) | 400–410 | 29 of 45 | [extract-fan](components/extract-fan.yaml), [supply-fan](components/supply-fan.yaml) | 628–639, 659–661, 672 | Fan power in other uses than homes (636–639), and a water loop in the ground (628–635, 659–661). |
 | 6.6 | Natural and hybrid ventilation through ducts | 411–428 | 42 of 42 | [natural-and-hybrid-ventilation](components/natural-and-hybrid-ventilation.yaml), [natural-draught-in-a-duct](components/natural-draught-in-a-duct.yaml) | – | Every numbered equation is cited. The components are written for homes. |
@@ -47,7 +47,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 6.9 | Water loop in the ground for fresh air (*puits hydraulique*) | 440–448 | 0 of 18 | – | 732–749 | Nothing written yet. |
 | 6.10 | Bypass of the air duct in the ground | 449–453 | 3 of 3 | [ground-duct-bypass-by-indoor-air](components/ground-duct-bypass-by-indoor-air.yaml) | – | Every numbered equation is cited. |
 | 6.11 | Assembly of the air duct in the ground | 454–460 | 5 of 5 | [ground-duct](components/ground-duct.yaml), [ground-duct-bypass-by-indoor-air](components/ground-duct-bypass-by-indoor-air.yaml) | – | Every numbered equation is cited. |
-| 6.12 | Stronger mechanical ventilation against heat (*surventilation*) | 461–470 | 21 of 23 | [ducts-for-extra-ventilation](components/ducts-for-extra-ventilation.yaml), [extra-ventilation](components/extra-ventilation.yaml) | 777–778 | Units with recirculation, coils or humidifiers: full fresh air (777) and these switched off (778). |
+| 6.12 | Stronger mechanical ventilation against heat (*surventilation*) | 461–470 | 21 of 23 | [balanced-ventilation-flows](components/balanced-ventilation-flows.yaml), [balanced-ventilation-of-a-dwelling](components/balanced-ventilation-of-a-dwelling.yaml), [ducts-for-extra-ventilation](components/ducts-for-extra-ventilation.yaml), [extra-ventilation](components/extra-ventilation.yaml), [extract-fan](components/extract-fan.yaml), [extract-ventilation-of-a-dwelling](components/extract-ventilation-of-a-dwelling.yaml), [supply-fan](components/supply-fan.yaml) | 777–778 | Units with recirculation, coils or humidifiers: full fresh air (777) and these switched off (778). |
 | | **7. Lighting** | | | | | |
 | 7.1 | Electric lighting | 470–501 | 5 of 10 | [artificial-lighting](components/artificial-lighting.yaml) | 782–783, 785, 787–788 | Uses other than homes: installed power (782), high rooms (783), consumption of a room (787, 788), and rooms and kinds of control without numbers. Also the hours of daylight autonomy (785), a count for information. |
 | 7.2 | Lights in the common parts of flats | 502–504 | 4 of 4 | [light-of-common-parts](components/light-of-common-parts.yaml) | – | Every numbered equation is cited. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,600 are cited by at least one of the 176 components, about 47 %.
+- 1,601 are cited by at least one of the 176 components, about 47 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -188,6 +188,5 @@ The order is our estimate of how often houses and flats have it. It does not com
 5. **Heaters that take turns** (8.17), and the results of one heater over the year (8.29).
 6. **Results broken down** by month, use and energy (13.2).
 7. **Heat modules in each home** that also heat the rooms (16.8).
-8. **Stronger ventilation in summer with a balanced unit** (6.3 and 6.12). The two components are not joined yet.
-9. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
-10. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
+8. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
+9. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
