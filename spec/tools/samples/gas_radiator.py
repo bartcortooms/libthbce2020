@@ -70,9 +70,9 @@ NAMED = {
     'radiant-panel': PANEL,
     'radiant-panel-without-a-fan-and-with-another-flue': {**PANEL, 'ventilateur_combustion': 'no'},
     'efficiency-just-below-the-limit': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '110.9'},
-    'refused-efficiency-at-the-limit': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '111'},
-    'refused-declared-efficiency-at-the-limit': {**STOVE, 'statut_R_pn': 'declared', 'R_pn_saisi': '111'},
-    'refused-efficiency-at-the-limit-of-lpg': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '109', 'type_combustible': 'lpg'},
+    'refused-efficiency-just-above-the-limit': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '111.001'},
+    'refused-declared-efficiency-just-above-the-limit': {**STOVE, 'statut_R_pn': 'declared', 'R_pn_saisi': '111.001'},
+    'refused-efficiency-just-above-the-limit-of-lpg': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '109.001', 'type_combustible': 'lpg'},
     'refused-efficiency-of-zero': {**STOVE, 'statut_R_pn': 'certified', 'R_pn_saisi': '0'},
     'entered-efficiency-of-zero-without-effect': {**STOVE, 'R_pn_saisi': '0'},
     'refused-default-electricity-of-a-panel': {**PANEL, 'statut_Waux_nom': 'default'},
@@ -90,6 +90,7 @@ NAMED = {
 
 # Limits where no case can tell < from <=. Read by mutate.py.
 AT_THE_LIMIT = {
+    'domain: rendement_PCS < 1 -> rendement_PCS <= 1': 'The limit is calculated: at exactly 111 % ordinary floating-point numbers fall on either side.',
     'domain: P_ngen > 0 -> P_ngen >= 0': 'Refused either way: the load is divided by it.',
     'domain: R_dim > 0 -> R_dim >= 0': 'Refused either way: the demand is divided by it.',
     'domain: R_pn_saisi > 0 -> R_pn_saisi >= 0': 'Refused either way: the losses are divided by it.',

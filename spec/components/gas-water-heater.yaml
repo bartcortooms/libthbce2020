@@ -1,6 +1,6 @@
 id: gas-water-heater
 title: Gas water heater, with or without a tank
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -624,4 +624,4 @@ accuracy:
   absolute: '1e-9'
   relative: 'yes'
   basis: >
-    Rounding only. The heat given is continuous where the demand equals the power. The step at a demand of 0 is exact: in rounded arithmetic a demand of 1e-13 Wh counts as work. The test of the efficiency is exact too: 111 % for natural gas is refused, although 111 / (100 × 1.11) comes out just below 1 in ordinary floating-point arithmetic.
+    Rounding only. The heat given is continuous where the demand equals the power. The step at a demand of 0 is exact: in rounded arithmetic a demand of 1e-13 Wh counts as work. The limit of the efficiency is calculated: 111 / (100 × 1.11) comes out just below 1 in ordinary floating-point arithmetic. At exactly 111 % for natural gas, or 109 % for LPG, a program may therefore accept or refuse. The text refuses it, and no test case depends on it.

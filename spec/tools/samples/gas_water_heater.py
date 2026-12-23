@@ -87,8 +87,8 @@ NAMED = {
     'two-equal-heaters-too-weak': {**KNOWN, 'R_dim': '2', 'Q_req': '50000'},
     'nothing-lost-at-rest-and-no-electricity': {**KNOWN, 'Q_po_30_saisi': '0', 'Waux_nom_saisi': '0', 'Wveille_saisi': '0'},
     'efficiency-just-below-the-limit': {**KNOWN, 'R_pn_saisi': '110.9'},
-    'refused-efficiency-at-the-limit': {**KNOWN, 'R_pn_saisi': '111'},
-    'refused-efficiency-at-the-limit-of-lpg': {**KNOWN, 'R_pn_saisi': '109', 'type_combustible': 'lpg'},
+    'refused-efficiency-just-above-the-limit': {**KNOWN, 'R_pn_saisi': '111.001'},
+    'refused-efficiency-just-above-the-limit-of-lpg': {**KNOWN, 'R_pn_saisi': '109.001', 'type_combustible': 'lpg'},
     'refused-efficiency-of-zero': {**KNOWN, 'R_pn_saisi': '0'},
     'entered-efficiency-of-zero-without-effect': {**PLAIN, 'R_pn_saisi': '0'},
     'refused-no-power': {**KNOWN, 'P_ngen': '0'},
@@ -113,6 +113,7 @@ NAMED = {
 
 # Limits where no case can tell < from <=. Read by mutate.py.
 AT_THE_LIMIT = {
+    'domain: rendement_PCS < 1 -> rendement_PCS <= 1': 'The limit is calculated: at exactly 111 % ordinary floating-point numbers fall on either side.',
     'domain: P_ngen > 0 -> P_ngen >= 0': 'Refused either way: the load is divided by it.',
     'domain: R_dim > 0 -> R_dim >= 0': 'Refused either way: the demand is divided by it.',
     'domain: R_pn_saisi > 0 -> R_pn_saisi >= 0': 'Refused either way: the gas is divided by it.',

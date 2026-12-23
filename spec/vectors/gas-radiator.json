@@ -1,6 +1,6 @@
 {
  "component": "gas-radiator",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -2099,7 +2099,7 @@
    }
   },
   {
-   "id": "refused-efficiency-at-the-limit",
+   "id": "refused-efficiency-just-above-the-limit",
    "origin": "evaluator",
    "given": {
     "type_appareil": "radiator",
@@ -2111,7 +2111,7 @@
     "R_dim": 1,
     "id_pos_gen": 1,
     "statut_R_pn": "certified",
-    "R_pn_saisi": 111,
+    "R_pn_saisi": 111.001,
     "statut_Waux_nom": "default",
     "Waux_nom_saisi": 35,
     "Wveille_saisi": 3,
@@ -2122,7 +2122,7 @@
    "expect": "refused"
   },
   {
-   "id": "refused-declared-efficiency-at-the-limit",
+   "id": "refused-declared-efficiency-just-above-the-limit",
    "origin": "evaluator",
    "given": {
     "type_appareil": "radiator",
@@ -2134,7 +2134,7 @@
     "R_dim": 1,
     "id_pos_gen": 1,
     "statut_R_pn": "declared",
-    "R_pn_saisi": 111,
+    "R_pn_saisi": 111.001,
     "statut_Waux_nom": "default",
     "Waux_nom_saisi": 35,
     "Wveille_saisi": 3,
@@ -2145,7 +2145,7 @@
    "expect": "refused"
   },
   {
-   "id": "refused-efficiency-at-the-limit-of-lpg",
+   "id": "refused-efficiency-just-above-the-limit-of-lpg",
    "origin": "evaluator",
    "given": {
     "type_appareil": "radiator",
@@ -2157,7 +2157,7 @@
     "R_dim": 1,
     "id_pos_gen": 1,
     "statut_R_pn": "certified",
-    "R_pn_saisi": 109,
+    "R_pn_saisi": 109.001,
     "statut_Waux_nom": "default",
     "Waux_nom_saisi": 35,
     "Wveille_saisi": 3,
