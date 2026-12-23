@@ -18,7 +18,7 @@ how_to_use: >
   Give Q_fou_tot to generation-control in the next hour, as its Q_fou_1 for the same service. Give Q_rep to generation-totals, as Q_rep_ch or Q_rep_ecs, and the energies that count in place of those of the heaters.
   A heater that was not switched on gave 0 and used 0 (p. 668). A tank counts as a heater of its service: its Q_fou is Q_fou_ECS of tank-totals. For the warnings of generation-totals, what a tank could not give does not count: see its reading rest-of-a-tank.
   Run it for a single heater too. In a cascade, which every generation with a tank is (pp. 667 and 673), the only heater for the rooms then gives nothing that counts in an hour of a restart. generation-control asks for that heat again in the next hour. See the reading only-heater-in-a-restart.
-  The rule of the restart names only the heat and the consumption. Losses of the heaters into the rooms, the load, and the electricity of the pumps of a heat source are not changed here.
+  The rule of the restart names only the heat and the consumption. The heater does not work for the heating in that hour, so take 0 for that part of its losses into the rooms, its load and the electricity of the pumps of its source too, as for a heater that was not switched on. What belongs to hot water that it makes in the same hour stays. They are no inputs here. See the reading not-called-or-not-counted.
   In rounded arithmetic the sum of the heat can lie a little above or below the demand where nothing is missing. This component accepts a little above, and gives 0. For the rest, the caller decides: generation-totals counts every hour with a Q_rep above 0, so give it 0 for a Q_rep below about 1e-9 of the demand. Give generation-control at most the demand for Q_fou_1.
   Left out: cooling, heaters that take turns (mode 3, pp. 681–687), and the sharing among groups.
 
@@ -74,8 +74,9 @@ readings:
         effect: as-printed
     chosen: asked-again
     because: >
-      The page only says that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows, and the more its backup helps, the less it would use. Asked again, the demand waits for the next hours.
-      Eq. 1059 (p. 688) does not count hours of a restart as hours with weak heaters, which fits heat that is missing then. The exception for a restart in Eq. 1059 is new: Eq. 1101 of 2012 (p. 671) does not have it. It came with this rule, so its authors expected heat to be left over. Against it, Eq. 1034 takes what the last heater of the cascade leaves, and the rule does not name that value. As Eq. 1034 prints, only what the last heater could not give would be asked again.
+      The page only says that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that is counted nowhere, and the balance of energy would be broken. Asked again, the demand waits for the next hours.
+      Eq. 1059 (p. 688) does not count hours of a restart as hours with weak heaters, which fits heat that is missing then. The report of expert group GE7 of 11 March 2019 (p. 35), which made proposals for the RE2020 before this text existed, is no rule but suggests what was meant: what the main heaters
+      cannot give during the restart is postponed, and the test for heat postponed too long could be adapted so as not to count it. That is this choice and the exception in Eq. 1059. Against it, Eq. 1034 takes what the last heater of the cascade leaves, and the rule does not name that value. As Eq. 1034 prints, only what the last heater could not give would be asked again.
       generation-control has chosen the same, in its reading heater-left-out-in-a-restart.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
@@ -85,14 +86,15 @@ readings:
     where: §8.17.3.5.6, p. 670
     options:
       not-counted:
-        says: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated.
-      not-called:
-        says: Its sheet is not calculated in this hour. Pass 0 for its heat and its consumption, and take 0 for its losses, its load and its pumps too.
+        says: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated, and the caller passes them on.
         effect: elsewhere
         in: caller
-    chosen: not-counted
+      not-called:
+        says: It does not work for the heating in this hour. The caller takes 0 for what the heating would add to its losses, its load and its pumps too.
+    chosen: not-called
     because: >
-      The page speaks of heat given and of consumption that are not taken into account, not of a heater that is switched off, and names nothing else. Against it, losses of a boiler that uses no fuel make no sense. Heat, consumption and Q_rep are the same in both, and an electric backup has no losses. The inputs decide, so no formula changes.
+      The page names the heat and the consumption, which are the same in both options, and says nothing of the rest. If the losses stayed, a boiler that uses no fuel would still warm the rooms, with heat from nowhere. The report of expert group GE7 of 11 March 2019 (p. 35), which made proposals for the RE2020 before this text existed, is no rule but suggests what was meant: the last heater is not
+      activated during a restart. Against it, p. 670 speaks of heat given and of consumption that are not taken into account, not of a heater that is switched off. An electric backup has no losses, so there the choice changes nothing. The inputs decide, so no formula changes.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
   only-heater-in-a-restart:
@@ -109,8 +111,8 @@ readings:
     chosen: as-printed
     because: >
       Page 670 sets two conditions, a cascade and a restart. Both hold for a heat pump that warms a tank and the rooms, because a generation with a tank must be a cascade (pp. 667 and 673). The result can be calculated, and no energy is lost: what does not count is asked again. The rule was probably written for a heat pump with a backup, but no official text makes an exception for a single heater.
-      Against it, “plus élevé” compares, and an order needs two heaters (p. 654). And in a restart p. 672 runs the generation at its highest temperature, unless that is constant, which makes little sense if none of its heat counts. It is a close call.
-      The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower. The ministry should be asked.
+      Against it, “plus élevé” compares, and an order needs two heaters (p. 654). The report of expert group GE7 (see demand-in-a-restart) leaves out the last heater beside main heaters, as a backup that is there for safety. It also speaks of heating without a backup, and for that it only proposes to adapt the test for heat postponed too long. And in a restart p. 672 runs the generation at its highest temperature, unless that is constant, which makes little sense if none of its heat counts. It is a close call.
+      The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
   highest-number-or-highest-priority:
@@ -127,6 +129,7 @@ readings:
     chosen: the-last
     because: >
       The last line names the highest value of idpriorite_ch, and the order goes up from number 1 (pp. 678 to 681), so that is the backup. Leaving out the first would lock the heat pump and let the backup do the restart. The first line of the paragraph looks for the highest idrelance_ch, which is a value of the generation and the same for all its heaters. It cannot choose one.
+      The report of expert group GE7 (see demand-in-a-restart) also names the last heater in the order of priority.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
   heat-under-the-name-of-cooling:

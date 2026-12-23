@@ -124,8 +124,9 @@ readings:
         effect: as-printed
     chosen: none
     because: >
-      The sentence above the equation calls the result the part of the whole demand that belongs to each group. Such parts add up to 1. With the note taken literally they add up to more, and Eqs. 1001 and 1004 (p. 669) would then give the groups together
-      more demand than the generation has. For heating, Eq. 893 (p. 594) prints the condition on the whole network, and so does Eq. 998 (p. 669) for the hot water networks of a generation. Against it, the note speaks of the networks of “the group” and prints the index of one network. If all ask for nothing, both options are the same.
+      The note is not clear, so this is a choice between two ways to read it. The first sentence on p. 1079 uses the same words for a kind of network, several of which hang on one network between groups and can belong to different groups. So the note can mean all networks on that shared network. Read so, it covers exactly the case in which Eq. 1739 divides by 0.
+      Read as the networks of one group, the shares add up to more than 1, although the page calls them percentages of the whole demand. Eqs. 1001 and 1004 (p. 669) would then give the groups together more demand than the generation has. For heating, Eq. 893 (p. 594) prints the condition on the whole network, and so does Eq. 998 (p. 669) for the hot water networks of a generation.
+      Against it, the note prints the index of one network. If all ask for nothing, both options are the same.
     in_2012: The same equation without the note (Eq. 1437, p. 961). An hour without any demand was not covered.
     status: No official answer known.
   networks-on-other-pipes:

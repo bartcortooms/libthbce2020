@@ -47,7 +47,7 @@ inputs:
   Pabs_pivot_usage: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table. For cooling it is the same cell of the table for cooling, which that component leaves out. No effect if several_uses is yes' }
   Pabs_pivot_ch: { unit: kW, from: heat-pump-performance-table.Pabs_pivot, meaning: 'the same for heating. No effect if several_uses is no, for example 0' }
   Statut_taux: { unit: choice, one_of: [certified, justified, default], from: heat-pump-water-heater-data, meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
-  Taux: { unit: '1', from: heat-pump-water-heater-data, meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }
+  Taux: { unit: '1', from: heat-pump-water-heater-data, meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. See the reading content-of-the-power-at-rest. No effect if Statut_taux is default, for example 0' }
   Statut_fonct_part: { unit: choice, one_of: [declared, default], meaning: 'whether anything is known about part load (p. 751): declared is 1 and default 0. See the reading nothing-known-about-part-load' }
   Fonc_compr: { unit: choice, one_of: [continuous, on-off], from: heat-pump-water-heater-data, meaning: 'whether the compressor can slow down (1) or only switches on and off (2) (p. 751). No effect if Statut_fonct_part is default' }
   Statut_fonct_continu: { unit: choice, one_of: [certified, justified, default], meaning: 'where LRcontmin and Ccp come from: 0, 1 or 2 (pp. 751, 809 and 810). It matters only for a compressor that can slow down. See the reading values-for-each-use' }
@@ -271,6 +271,23 @@ readings:
     because: >
       The page speaks of an error message and says that the data must stay within limits for the calculation to be coherent. It does not say that the calculation stops. Data that fail can make the divisor of Eq. 1307 (p. 816) zero or negative, and then the hour has no result.
     in_2012: It is a warning. Its text says that the data do not allow a correct calculation, nor a verdict on conformity (p. 787).
+    status: No official answer known.
+  content-of-the-power-at-rest:
+    kind: gap
+    question: What does the power of the auxiliaries without load contain?
+    where: Waux,0 and Taux, Eq. 1277, p. 808, with Taux in the table on p. 752
+    options:
+      whole-machine:
+        says: All that the machine itself takes while the compressor stands still. No formula changes. The caller gives Taux for that power.
+      electronics-only:
+        says: Only its control. No formula changes. The caller leaves out other parts that run at rest, such as a heater for the oil.
+        effect: elsewhere
+        in: caller
+    chosen: whole-machine
+    because: >
+      Equation 1324 (p. 818) sets all the power that a machine absorbs at rest equal to Waux,0, so nothing else can count what is left out. Page 815 puts the auxiliaries whose power follows the compressor with the compressor. Fans and pumps on the side of the source can have components of their own: do not count them twice.
+      Against it, no page lists what belongs to it. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 29), a proposal from before the text, says that what this power is and how to measure it is vague for all generators, and asks for a definition. We found none.
+    in_2012: Page 794 has the same words for the power, in W.
     status: No official answer known.
 
 domain:

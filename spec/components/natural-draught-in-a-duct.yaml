@@ -1,6 +1,6 @@
 id: natural-draught-in-a-duct
 title: Air that rises through a ventilation duct without a fan
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -227,6 +227,8 @@ equations:
 
   dP_depart: { unit: Pa, basis: Ours. It only serves q_low and q_high., is: dP_mot - 1 / 2 * rho_ext * C_extr_1 * V_ventc**2, meaning: 'what is left to move air when none moves yet' }
   rho_conduit: { unit: kg/m**3, eq: 686 and 687, page: 420, is: rho_int, meaning: 'density of the air in the duct. The equations print ρint. The name is ours. See the reading density-of-air-that-comes-down' }
+  pertes_lim1: { unit: Pa, basis: 'Ours, with Eqs. 686 and 687. It only serves the condition under which q_v_cond has one solution.', is: 'dP_pipe(v_cond_s_lim1, rho_conduit, chi_coude + lambda_cond * (h_cond / D_cond))', meaning: pressure lost in the duct and at the junctions at the end of the test of the cowl }
+  poussee_max: { unit: Pa, basis: Ours. It only serves q_high., is: 'max(abs(dP_depart), abs(dP_mot - dP_extr_lim2))', meaning: 'pressure that the vent takes at most, whether the cowl takes least without flow or at the second limit' }
   q_low:
     unit: m**3/h
     basis: Ours. See the reason given with q_v_cond.
@@ -235,7 +237,7 @@ equations:
   q_high:
     unit: m**3/h
     basis: Ours. See the reason given with q_v_cond.
-    is: "q_total_fixe * sqrt((abs(dP_depart) + one_pascal) / dP_ref) if type_bouche == 'fixed' else q_total_6 * max(1, sqrt((abs(dP_depart) + one_pascal) / dP_6))"
+    is: "q_total_fixe * sqrt((poussee_max + one_pascal) / dP_ref) if type_bouche == 'fixed' else q_total_6 * max(1, sqrt((poussee_max + one_pascal) / dP_6))"
     meaning: a flow that is certainly too high
   q_v_cond:
     unit: m**3/h
@@ -250,11 +252,13 @@ equations:
       - dP_mot
     between: [q_low, q_high]
     direction: rises
-    solvable: C_extr_1 <= C_extr_2 and C_extr_2 <= C_extr_3 and C_extr_3 <= C_extr_4 and C_extr_4 <= C_extr_5 and C_extr_5 <= C_extr_6 and C_extr_6 <= C_extr_7 and C_extr_7 <= C_extr_8 and dP_extr_lim2 >= dP_extr_lim1
+    solvable: C_extr_1 <= C_extr_2 and C_extr_2 <= C_extr_3 and C_extr_3 <= C_extr_4 and C_extr_4 <= C_extr_5 and C_extr_5 <= C_extr_6 and C_extr_6 <= C_extr_7 and C_extr_7 <= C_extr_8 and (dP_extr_lim1 - dP_extr_lim2 <= 2 * (n_lim - 1) * pertes_lim1 or dP_mot <= dP_extr_lim2 + n_lim * pertes_lim1)
     because: >
       Page 420 speaks of monotonic curves, and Figure 77 shows them rising. For the second limit see the reading weak-loss-in-the-cowl.
-      The losses of the duct, the bend and the vent are 0 without flow, continuous, and rise strictly with it. The pressure of the cowl is continuous and never falls, because its coefficients do not fall and dP_extr_lim2 is not below dP_extr_lim1 (solvable demands both).
-      So the sum rises strictly and is 0 at most once. Without flow it is minus dP_depart. At q_high the vent alone takes at least 1 Pa more than the size of dP_depart, so the sum is above 0, or it takes dP_6 where that is more. At q_low the vent takes 1 Pa more than that size in the other direction, and the sum is below 0.
+      The losses of the duct, the bend and the vent are 0 without flow, continuous, and rise strictly with it. The pressure of the cowl is continuous. It never falls up to the first limit, because its coefficients do not fall (solvable demands it), nor above the second. Between the two it falls if dP_extr_lim2 is below dP_extr_lim1.
+      Per unit of speed it then falls by s = (dP_extr_lim1 − dP_extr_lim2) / ((n_lim − 1) × v_cond_s_lim1), while the duct and the bend rise by at least 2 × pertes_lim1 / v_cond_s_lim1. If s is not larger, the sum still rises: that is the last condition of solvable before the word or.
+      If s is larger, the sum has its lowest point above the first limit where the duct rises by s, or at the second limit. There cowl, duct and bend together take at least dP_extr_lim2 + n_lim × pertes_lim1, and the vent takes more. A push up to that value has only one flow, below the first limit, where the sum rises: that is the condition after or.
+      Without flow the sum is minus dP_depart. At q_high the vent alone takes at least 1 Pa more than poussee_max, so the sum is above 0, or it takes dP_6 where that is more. At q_low the vent takes 1 Pa more than the size of dP_depart in the other direction, and the sum is below 0.
     meaning: 'air that goes up one duct, leaks included. Negative when it comes down. See the reading flow-in-the-duct for its other name'
   v_cond_s: { unit: m/s, eq: '685', page: 420, is: 'speed(q_v_cond, A_section_cond)', meaning: speed in the duct }
   dP_cond: { unit: Pa, eq: '686', page: 420, is: 'dP_pipe(v_cond_s, rho_conduit, lambda_cond * (h_cond / D_cond))', meaning: pressure lost along the duct }
@@ -408,7 +412,8 @@ readings:
             else 0 if q_v_cond == 0 else leak(K_res, A_cond, abs(dP_bouche)) / abs(q_v_cond)
     chosen: from-the-measurements
     because: >
-      Table 65 (p. 413) lists the openings under fixed vents, and pressures and flows under self-regulating ones. Equation 682 already draws a straight line between two sums of vent and leaks. Each part is here given its own straight line between the same points. The third option agrees at the measured points and differs elsewhere: a little between them, and more at a small pressure or with air that comes down, where its share of leaks goes towards 0.
+      For a self-regulating vent Aboucheeq has no value. Its only formula, Eq. 674, stands under the heading for fixed vents (p. 418), and Table 65 (p. 413) lists the two openings that it needs under fixed vents only. So Eqs. 701 and 704 cannot be calculated.
+      Table 65 lists pressures and flows under self-regulating vents, and Eq. 682 already draws a straight line between two sums of vent and leaks. Each part is here given its own straight line between the same points. The third option agrees at the measured points and differs elsewhere: a little between them, and more at a small pressure or with air that comes down, where its share of leaks goes towards 0.
       Against it, Table 65 (p. 414) describes Aboucheeq as the opening of all vents of the system, and p. 424 makes no exception.
     in_2012: Eqs. 815 and 818, p. 452, and Eq. 788, p. 446, are the same.
     status: No official answer known.
@@ -621,12 +626,15 @@ readings:
     options:
       refuse:
         says: Refuse the data of the cowl.
-      as-printed:
-        says: Go on with n = 20. The pressure then falls while the flow rises. Not calculated here, because the balance can then have several solutions.
         effect: not-calculated
-    chosen: refuse
+      as-printed:
+        says: Go on with n = 20, where the loop ends. The pressure of the cowl can then fall while the flow rises.
+    chosen: as-printed
     because: >
-      Page 421 describes the second limit as the speed at which the cowl takes more without wind than in the test. If n stops at 20 that speed is not reached. It needs a loss coefficient below about 1/400 of C_extr_8.
+      The loop ends at 20 on purpose, and gives the second limit for the n with which it ended. Page 421 describes this limit as the speed at which the cowl takes more without wind than in the test, which is then not reached. But the page calls the way to find it an approximation.
+      It needs a loss coefficient below about 1/400 of C_extr_8.
+      Where the pressure of the cowl falls faster than that of the duct rises, one push can have several flows. We found three, about 280, 540 and 2030 m³/h, with C_extr_8 = 200, no loss without wind, a wind of 4 m/s, a duct with a perimeter of 0.5 m and next to no height, a vent of 2000 cm² and a push of 1870 Pa.
+      The page has no rule to choose, so solvable refuses q_v_cond where that can happen. C_extr_8 must then be above 43, where the test of a cowl gives a few units, so it stops no real house.
     in_2012: Eq. 806, p. 449, stops at 20 too.
     status: No official answer known.
   which-wind:

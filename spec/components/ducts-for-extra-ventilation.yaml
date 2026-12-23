@@ -1,6 +1,6 @@
 id: ducts-for-extra-ventilation
 title: Flow and ducts of a ventilation system that runs faster to cool the rooms
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,7 +13,8 @@ how_to_use: >
   Run it once per building for each group and each side: once with the outlets (Isouf 0) and, if the system blows air in, once with the inlets (Isouf 1). It comes before the other components for ventilation.
   q_rafnoc goes to extra-ventilation, which decides hour by hour when this flow replaces the normal one.
   A_cond replaces the area of the ducts in balanced-ventilation-flows or extract-ventilation-of-a-dwelling, in all hours of the year. In collective housing with default ducts pass it there as A_cond_projet, with Is_surf_cond_def = 0 and the default share of Table 60 as Ratfuitevc_projet, which is 0.5 (p. 340).
-  In a house, and with ducts given by the project, the chosen readings leave the area as those components calculate it.
+  With ducts given by the project pass it there in place of their area, and keep their share. The area of a terminal whose extra flow is above its high flow is calculated here, the others keep what the project gives. See the reading ducts-given-by-the-project.
+  In a house the chosen readings leave the area as those components calculate it.
   The sheet counts for consumption and for the summer indicator Th-D only (p. 461), so not for the Bbio. Page 339 gives ducts no leaks there.
   Not covered: buildings other than homes. The equations are the same, but the highest flow of an air handling unit is another (Eqs. 426 and 427, p. 340). The previous method, Th-BCE 2012, has no sheet on this subject.
 
@@ -27,11 +28,11 @@ constants:
 inputs:
   Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the system: 0 for the air drawn out, 1 for the air blown in. Table 75 (p. 462) prints issouf' }
   Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
-  SHAB_gr: { unit: m**2, meaning: living area of the group. Used for the default ducts of a house }
+  SHAB_gr: { unit: m**2, meaning: 'living area of the group, or the part of this system, the same as in extract-ventilation-of-a-dwelling or balanced-ventilation-flows. Used for the default ducts of a house' }
   q_spec_rafnoc: { unit: m**3/h, per: terminal, meaning: 'flow of the terminal while the system runs faster to cool the rooms, not negative (Table 75, p. 462), printed qspec,rep,rafnoc and qspec,souf,rafnoc. The project gives it: we saw no default. It may be lower than the normal flow' }
   q_spec_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the terminal in ordinary use, not negative (Table 56, p. 327). The same number as in balanced-ventilation-flows or q_spec_rep_conv_pointe in extract-ventilation-of-a-dwelling' }
   Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet (p. 339)' }
-  A_cond_projet: { unit: m**2, meaning: outer area of all ducts on this side. Used with 0 only. The name is ours }
+  A_cond_projet: { unit: m**2, per: terminal, meaning: 'outer area of the duct of this terminal. The user gives it for each terminal with its duct (p. 339). Used with 0 only. The name is ours' }
 
 runs:
   extract: { page: 465, meaning: 'Isouf is 0, and the inputs describe the outlets. The names of the runs are ours, as in balanced-ventilation-flows' }
@@ -43,7 +44,8 @@ equations:
   q_max: { unit: m**3/h, per: terminal, eq: 387 and 388, page: 332, is: "-q_spec_conv_pointe if Isouf == '0' else q_spec_conv_pointe", meaning: highest flow of the terminal in ordinary use }
   A_cond_bouche: { unit: m**2, per: terminal, eq: 760 and 761, page: 465, is: 'max(abs(q_max), abs(q_rafnoc_bouche)) * Ratdebcond', meaning: 'outer area of the duct of the terminal by its highest flow. See the reading bracket-of-the-maximum. The name is ours' }
   A_cond_defaut: { unit: m**2, basis: 'Sum of Eqs. 760 and 761 over the terminals', is: 'sum_over(terminal, A_cond_bouche)', meaning: default area of the ducts on this side. The name is ours }
-  A_cond: { unit: m**2, basis: 'Eqs. 760 and 761, p. 465, which know no other area', is: A_cond_defaut, meaning: 'outer area of the ducts on this side, Acond,rep or Acond,souf, inside and outside the heated volume. 0 for a flat without terminals on this side' }
+  A_cond_propre: { unit: m**2, basis: 'The sentence above Eq. 760, p. 465, for an area given by the project (p. 339)', is: 'sum_over(terminal, A_cond_projet if q_spec_rafnoc <= q_spec_conv_pointe else A_cond_bouche)', meaning: 'area of the ducts that the project gives, calculated again where the extra flow is above the high flow. The name is ours' }
+  A_cond: { unit: m**2, basis: 'Eqs. 760 and 761, p. 465, and the choice of p. 339', is: "A_cond_propre if Is_surf_cond_def == '0' else A_cond_defaut", meaning: 'outer area of the ducts on this side, Acond,rep or Acond,souf, inside and outside the heated volume. 0 for a flat without terminals on this side' }
 
 outputs: [q_rafnoc, A_cond]
 
@@ -88,13 +90,15 @@ readings:
         says: Yes. Equations 760 and 761 replace the area by living area, with the 0.05 m² per m³/h of other buildings.
         effect: as-printed
       by-living-area:
-        says: No. The area stays 0.05 m² per m² of living area.
+        says: No. The area stays 0.05 m² per m² of living area, or what the project gives.
         sets:
           A_cond_defaut: "SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, A_cond_bouche)"
+          A_cond_propre: "sum_over(terminal, A_cond_projet if Usage_number == '1' or q_spec_rafnoc <= q_spec_conv_pointe else A_cond_bouche)"
       in-proportion:
-        says: Yes. The area by living area grows as that of Eqs. 760 and 761 does compared with that of Eqs. 424 and 425.
+        says: Yes. The area by living area grows as that of Eqs. 760 and 761 does compared with that of Eqs. 424 and 425. An area given by the project stays.
         sets:
           A_cond_defaut: "sum_over(terminal, A_cond_bouche) if Usage_number == '2' else (SHAB_gr * Ratsurfcond * sum_over(terminal, A_cond_bouche) / (sum_over(terminal, abs(q_max)) * Ratdebcond) if sum_over(terminal, abs(q_max)) > 0 else SHAB_gr * Ratsurfcond)"
+          A_cond_propre: "sum_over(terminal, A_cond_projet if Usage_number == '1' or q_spec_rafnoc <= q_spec_conv_pointe else A_cond_bouche)"
     chosen: by-living-area
     because: >
       The equations need Ratdebcond, and Table 60 leaves its cell for a house blank. The area of a house does not depend on any flow (Eq. 421). Against it, p. 465 makes no exception for houses, and says that the area is calculated again if the extra flow is above the normal one.
@@ -111,6 +115,7 @@ readings:
         says: For the two sums.
         sets:
           A_cond_defaut: "SHAB_gr * Ratsurfcond if Usage_number == '1' else max(abs(sum_over(terminal, q_max)), abs(q_rafnoc)) * Ratdebcond"
+          A_cond_propre: "sum_over(terminal, A_cond_projet) if Usage_number == '1' or abs(q_rafnoc) <= abs(sum_over(terminal, q_max)) else abs(q_rafnoc) * Ratdebcond"
     chosen: each-terminal
     because: All quantities in the equations bear the marks g,s of one terminal with its duct. The two differ only if some terminals of the group get more air than their high flow and others less.
     status: The marks in the equations support the choice.
@@ -125,7 +130,7 @@ readings:
         says: The highest flow while heating or cooling air, qCH,max. A home has no such flow, so it is not calculated here.
         effect: not-calculated
     chosen: high-flow
-    because: Equations 760 and 761 print qmax without CH. Equations 426 and 427 ask for the other one for "une CTA ou une VMC double flux". balanced-ventilation-flows makes the same choice in its reading ducts-in-collective-housing.
+    because: Equations 760 and 761 print qmax without CH. Equations 426 and 427 ask for the other one for "une CTA ou une VMC double flux". balanced-ventilation-flows makes the same choice in its reading ducts-in-collective-housing. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, wants the default ducts of all systems in collective housing to follow the high flow, which speaks for the choice indirectly.
     status: The equations of this sheet support the choice. No official answer known.
   ducts-given-by-the-project:
     kind: gap
@@ -133,19 +138,20 @@ readings:
     where: p. 465, against p. 339
     options:
       always:
-        says: Yes. The sentence above the equations has no condition on the source of the area.
-        effect: as-printed
+        says: Yes, also where the extra flow is not above the high flow.
+        sets:
+          A_cond: A_cond_defaut
       where-the-extra-flow-is-larger:
-        says: For the terminals whose extra flow is above their high flow. This needs the area of the ducts of each terminal, so it is not calculated here.
-        effect: not-calculated
+        says: For the terminals whose extra flow is above their high flow. The others keep the area that the project gives.
       keep-the-area:
         says: No. An area given by the project stays.
         sets:
-          A_cond: "A_cond_projet if Is_surf_cond_def == '0' else A_cond_defaut"
-    chosen: keep-the-area
+          A_cond: "sum_over(terminal, A_cond_projet) if Is_surf_cond_def == '0' else A_cond_defaut"
+    chosen: where-the-extra-flow-is-larger
     because: >
-      Page 339 has the user give the area of the real ducts or takes the default, and Ratdebcond belongs to the default. The real ducts were made for all flows that they carry. Against it, p. 465 speaks of the area of the ducts in general.
-    status: No official answer known.
+      The sentence above the equations says when the area is calculated again: if the extra flows are above the ordinary ones. It has no condition on where the area comes from. Page 339 only says how the area is found without extra flow.
+      For keep-the-area speaks that Ratdebcond belongs to the default, and that real ducts were made for all flows that they carry. So an area given by the project can even become smaller here. That is strange, but possible.
+    status: The sentence on p. 465. No official answer known.
   when-the-larger-ducts-count:
     kind: wording
     question: Do the larger ducts also leak and lose heat in the hours with the normal flow?
@@ -165,7 +171,7 @@ domain:
   - { require: SHAB_gr >= 0, because: an area is not negative }
   - { require: q_spec_rafnoc >= 0, per: terminal, because: 'Table 75 (p. 462) has the lower bound 0. The equations add the sign' }
   - { require: q_spec_conv_pointe >= 0, per: terminal, because: 'Table 56 (p. 327) has the lower bound 0' }
-  - { require: A_cond_projet >= 0, because: an area is not negative }
+  - { require: A_cond_projet >= 0, per: terminal, because: an area is not negative }
 
 properties:
   - name: air drawn out is negative
@@ -193,7 +199,17 @@ properties:
   - name: with default ducts the area of the project does not count
     when: Is_surf_cond_def == '1'
     scale: { by: '0.5', of: [A_cond_projet] }
-  - name: more extra flow never needs smaller ducts
+  - name: own ducts whose extra flow is never above the high flow keep their area
+    when: Is_surf_cond_def == '0' and sum_over(terminal, max(q_spec_rafnoc, q_spec_conv_pointe) - q_spec_conv_pointe) == 0
+    zero: A_cond - sum_over(terminal, A_cond_projet)
+  - name: own ducts of a flat whose extra flow is above the high flow at every terminal are as large as the default ones
+    when: Usage_number == '2' and Is_surf_cond_def == '0' and sum_over(terminal, 1 if q_spec_rafnoc <= q_spec_conv_pointe else 0) == 0
+    zero: A_cond - Ratdebcond * sum_over(terminal, q_spec_rafnoc)
+  - name: own ducts of a house keep their area
+    when: Usage_number == '1' and Is_surf_cond_def == '0'
+    zero: A_cond - sum_over(terminal, A_cond_projet)
+  - name: more extra flow never needs smaller ducts, if they have the default area
+    when: Is_surf_cond_def == '1'
     rises: { by: '20', of: [q_spec_rafnoc], outputs: [A_cond] }
 
 accuracy:

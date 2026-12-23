@@ -300,7 +300,7 @@ readings:
     because: >
       This sheet defines the factor. Its Eq. 1678 has no second case, and its Table 271 lists neither name. Against it, other places still have the choice. Figure 179 has both names among the data that are entered. Part 16, for heat
       pumps on waste water, lists both (p. 1609) and prints both cases (Eqs. 2983 and 2984). Page 1279 sets Idcorr to 1 and Corr_util to 0 for the test of a heat pump water heater, to take away the effect of the taps. By Eq. 2984 a factor
-      of 0 would take away the need itself. These places may have kept the wording of 2012, or this sheet may have lost its second case.
+      of 0 would take away the need itself. These places may have kept the wording of 2012, or this sheet may have lost its second case. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, asks to remove Corr_util, because nobody can check it, and to keep only the calculation from the taps. This sheet does so, which speaks for the first explanation.
     in_2012: Eq. 1410, p. 940, has both cases, and Table 204, p. 934, lists Idcorr and Corr_util, with a value between 0 and 1.
     status: No official answer known. Our confidence is moderate.
   period-of-hot-water:

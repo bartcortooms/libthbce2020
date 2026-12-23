@@ -85,7 +85,7 @@ readings:
     chosen: never
     because: >
       Page 363 says that Autfr,eff is always 0 for a ventilation unit without any cooled group. Eq. 843 makes that value from those of the groups, so theirs must be 0. That holds for Eq. 841 too. Page 90 makes the own season of such a group 0 all year, and then Eq. 841 gives 0 by itself.
-      But Eq. 411 on p. 363 takes the own seasons of exactly these groups for passive cooling, which is of no use if they are always 0. The two pages contradict each other. The result here is the same whichever is right. Page 554 says that uncooled groups do not count for cooling, but only for the generation (Eq. 839).
+      But Eq. 411 on p. 363 takes the own seasons of exactly these groups for passive cooling, which is of no use if they are always 0. The two pages contradict each other. The result here is the same whichever is right. Against the choice, p. 551 says that with a permanent connection the seasons are common to all groups of the generation (“communes à l’ensemble des groupes”), and that a group goes on being cooled until all have reached the end of their season. That speaks of groups that are cooled. Page 554 says that uncooled groups do not count for cooling, but only for the generation (Eq. 839).
       Eq. 840 has no i_clim. It may assume that id_desservi_fr is 0 for such a group. Then both options are the same. But the i_clim in Eq. 839 would have no use in that case.
     in_2012: Eqs. 902 and 903, p. 538, have the same difference. The sheet on ventilation was not looked up there.
     status: No official answer known. It follows from p. 363.

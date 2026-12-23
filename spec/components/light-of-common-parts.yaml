@@ -118,7 +118,8 @@ readings:
       hours-of-the-year:
         says: 8,760 hours.
     chosen: hours-of-the-year
-    because: A year of 365 days has 8,760 hours, and the sum of the same kind in Eq. 95 (p. 96) starts at 1.
+    because: >
+      Table 1 (p. 28) lets the hours of the year start at 0 to 8759, and the iterations of p. 56 run from 0 to 8759. That is 8,760 hours. The sum from 0 to 8760 asks for one hour more, for which no value exists.
     status: Shown by counting. No official answer known.
 
 domain:

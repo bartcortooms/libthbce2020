@@ -103,11 +103,12 @@ readings:
           part_aux_ecs: Rat_ecs
           part_aux_ch: 1 - Rat_ecs if tau_charge_gnr > 0 else 0
       always:
-        says: In all hours. As Eq. 1055 prints it, a machine for heating alone then has electricity for hot water in summer.
-        effect: as-printed
+        says: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer.
+        sets:
+          part_aux_ecs: "Rat_ecs if tau_charge_gnr > 0 else (1 if id_fougen == 'hot-water' or Aut_ch == 0 else 0)"
     chosen: in-its-season
     because: >
-      The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses the same word for the season of a service (pp. 676 and 677). Eq. 1055 has a line for hours without load, so load cannot be the condition. That line speaks of Autch = 0 as the state of a machine that makes only hot water then, so it is not meant for one that never does.
+      The page says that it is calculated only in the periods in which the machine works, and does not define them. It uses a similar expression for the season of a service (pp. 676 and 677). Eq. 1055 has a line for hours without load, so load cannot be the condition. That line speaks of Autch = 0 as the state of a machine that makes only hot water then, so it is not meant for one that never does.
     in_2012: The same words and the same lines (p. 670).
     status: No official answer known.
 

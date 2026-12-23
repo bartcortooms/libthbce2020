@@ -232,7 +232,7 @@ readings:
           W_aux_mod_ch: (Wveille + Q_fouact_ch / (P_th_nom_ch * t_h) * (Waux_nom - Wveille)) * t_h
     chosen: part-load-to-full-load
     because: >
-      fx starts again from 0 at part load (Eq. 1097). As printed, the electricity then falls back to standby just above the power P_int, and at full load it is only that of part load. Waux_nom, the power at full load by its description, would never be used. Eq. 1095, just above, takes its ends from part load and full load.
+      Table 114 (p. 696) defines Waux_int as the power at the load Pint and Waux_nom as that at full load. As printed, Eq. 1096 gives Wveille, the power at no load, just above Pint, because fx starts again from 0 there (Eq. 1097), and Waux_min at full load. That cannot be true together with these definitions. Waux_min itself is in no table, and we take it as Waux_int. Eq. 1095, just above, takes its ends from part load and full load.
     in_2012: Eq. 1148, p. 692, is the formula of the last option.
     status: No official answer known.
   rest-counted-twice:

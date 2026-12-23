@@ -131,7 +131,8 @@ readings:
         effect: as-printed
     chosen: left-out
     because: >
-      The equation is written for the base. There the losses are taken from the tank in the same step as its heat goes in, and the heat must cover them. The step of the base comes before that of the backup, and the temperatures in the equation are those of the latest step, so they hold the losses already. In the step of the backup the losses count as 0, because they were counted before. Page 1188 says so for sheet 9.16. For sheet 9.14 it follows from the note on p. 1097, and the sheet itself does not say it.
+      Page 1160 defines what is asked: the energy that brings the tank to the setpoint. Page 1187 says the same of a backup: the energy that keeps the zones it heats at the setpoint. In the step of the backup the losses are in the temperatures already and count as 0 (note on p. 1097, and p. 1188 for sheet 9.16). With them in Eq. 1815 the water would end above the setpoint, so the equation and the definition cannot both be true.
+      The equation is written for the base. There the losses are taken from the tank in the same step as its heat goes in, and the heat must cover them.
       Against it, p. 1109 says that the formulas for the base hold for the backup unless the text says otherwise, and here it says nothing. The difference is small: the losses of the upper zones, in each hour in which the backup works. That heat stays in the tank.
     in_2012: >
       The backup had a sheet of its own. Eq. 1494 (p. 987) is the same formula without the losses, and the sentence under it says that they are left out so that they do not count twice. The 2020 text describes base and backup together, and that sentence is gone.
@@ -177,11 +178,11 @@ readings:
         sets:
           i_active_ap: 1 if f_p == 1 and demande == 1 else 0
       as-printed:
-        says: The thermostat alone decides i_active,appoint. The programme only sets the heat to 0.
+        says: Eq. 1813 is used in a forbidden hour too, although p. 1109 calls for it only in the other hours. The thermostat then decides i_active,appoint alone, and the programme only sets the heat to 0.
         effect: as-printed
     chosen: 'off'
     because: >
-      The programme permits or forbids the heater to give heat, and a heater that may not work is not at work. The page itself sets only the energy to 0. The heat is the same with both, so only the output i_active_ap differs.
+      Page 1109 sets the heat to 0 if f_p = 0 and has the rest calculated only in the other case. The test of the thermostat (Eq. 1813, p. 1110) belongs to that other case. So the text gives i_active,appoint no value in a forbidden hour. A heater that may give no heat is off. The heat is 0 in any case, so only the output i_active_ap differs.
     status: No official answer known.
   condition-for-the-base-alone:
     kind: wording

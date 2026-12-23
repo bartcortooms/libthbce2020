@@ -22,6 +22,7 @@ def draw(rng):
 FAN_COIL = {'batterie': 'modulated', 'id_type': 'hydraulic', 'id_gest_fr': 'constant-departure', 'theta_dep_dim_fr': '7', 'theta_ret_dim_fr': '12',
             'dtheta_em_dim_fr': '-5', 'Q_sys_fr_em': '-1500', 'Q_m_recirc': '0.2'}
 CONSTANT = {**FAN_COIL, 'batterie': 'constant'}
+# An air conditioner whose declared fans move no air in this hour. Without declared fans its coil would be none: see the reading emitters-that-dry-the-air.
 SPLIT = {**CONSTANT, 'id_type': 'fictitious', 'Q_m_recirc': '0'}
 CEILING = {**FAN_COIL, 'batterie': 'none', 'theta_dep_dim_fr': '16', 'dtheta_em_dim_fr': '-2', 'Q_m_recirc': '0'}
 

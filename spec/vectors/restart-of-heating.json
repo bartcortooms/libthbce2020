@@ -1,6 +1,6 @@
 {
  "component": "restart-of-heating",
- "version": "0.2.3",
+ "version": "0.2.4",
  "absolute": 1e-09,
  "cases": [
   {
@@ -9852,6 +9852,153 @@
    }
   },
   {
+   "id": "reader-2-heating-setpoint-below-0",
+   "why": "A second reader. Table 91 allows any setpoint",
+   "origin": "independent-reading",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "1",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "theta_ext": 4,
+    "theta_base_ext": -9,
+    "theta_iich_plus": -1,
+    "theta_iifr_plus": 26,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100,
+    "p_ch": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_fr": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 0
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   }
+  },
+  {
+   "id": "reader-2-cooling-setpoint-above-100",
+   "why": "The same for cooling without a clock",
+   "origin": "independent-reading",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "3",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "theta_ext": 4,
+    "theta_base_ext": -9,
+    "theta_iich_plus": 19,
+    "theta_iifr_plus": 120,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100,
+    "p_ch": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "p_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 120,
+    "i_relance": 0
+   }
+  },
+  {
+   "id": "reader-2-cooling-setpoint-of-100",
+   "why": "The same with a clock",
+   "origin": "independent-reading",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "1",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "theta_ext": 4,
+    "theta_base_ext": -9,
+    "theta_iich_plus": 19,
+    "theta_iifr_plus": 100,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100,
+    "p_ch": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_fr": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   }
+  },
+  {
    "id": "two-hours-before-the-return",
    "origin": "evaluator",
    "given": {
@@ -12923,7 +13070,7 @@
    "expect": "refused"
   },
   {
-   "id": "refused-setpoint-of-zero",
+   "id": "setpoint-of-zero",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -12964,10 +13111,29 @@
     "theta_iich_relance_1": 0,
     "theta_iifr_relance_1": 100
    },
-   "expect": "refused"
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": 1.375,
+    "Dt_arrondi": 1,
+    "Dt_optimiseur": 1,
+    "Dt_relance_ch": 2,
+    "Dt_relance_fr": 0,
+    "p_ch_retour": 1,
+    "p_ch_avant": 0,
+    "demarre_ch": 1,
+    "p_fr_retour": 0,
+    "p_fr_avant": 0,
+    "demarre_fr": 0
+   }
   },
   {
-   "id": "refused-cooling-setpoint-of-100",
+   "id": "setpoint-below-zero",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -13003,12 +13169,283 @@
     "Aut_fr_eff": 0,
     "theta_ext": 4,
     "theta_base_ext": -9,
+    "theta_iich_plus": -1,
+    "theta_iifr_plus": 26,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": 1.375,
+    "Dt_arrondi": 1,
+    "Dt_optimiseur": 1,
+    "Dt_relance_ch": 2,
+    "Dt_relance_fr": 0,
+    "p_ch_retour": 1,
+    "p_ch_avant": 0,
+    "demarre_ch": 1,
+    "p_fr_retour": 0,
+    "p_fr_avant": 0,
+    "demarre_fr": 0
+   }
+  },
+  {
+   "id": "cooling-setpoint-of-100",
+   "origin": "evaluator",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "1",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "p_ch": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_fr": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1,
+    "theta_ext": 29,
+    "theta_base_ext": -9,
     "theta_iich_plus": 19,
     "theta_iifr_plus": 100,
     "theta_iich_relance_1": 0,
     "theta_iifr_relance_1": 100
    },
-   "expect": "refused"
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": -1.75,
+    "Dt_arrondi": -2,
+    "Dt_optimiseur": 0,
+    "Dt_relance_ch": 0,
+    "Dt_relance_fr": 1,
+    "p_ch_retour": 0,
+    "p_ch_avant": 0,
+    "demarre_ch": 0,
+    "p_fr_retour": 1,
+    "p_fr_avant": 0,
+    "demarre_fr": 1
+   }
+  },
+  {
+   "id": "cooling-setpoint-above-100",
+   "origin": "evaluator",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "1",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "p_ch": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_fr": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1,
+    "theta_ext": 29,
+    "theta_base_ext": -9,
+    "theta_iich_plus": 19,
+    "theta_iifr_plus": 120,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": -1.75,
+    "Dt_arrondi": -2,
+    "Dt_optimiseur": 0,
+    "Dt_relance_ch": 0,
+    "Dt_relance_fr": 1,
+    "p_ch_retour": 0,
+    "p_ch_avant": 0,
+    "demarre_ch": 0,
+    "p_fr_retour": 1,
+    "p_fr_avant": 0,
+    "demarre_fr": 1
+   }
+  },
+  {
+   "id": "cooling-setpoint-above-100-without-a-clock",
+   "origin": "evaluator",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "3",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "p_ch": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "p_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Aut_ch_eff": 0,
+    "Aut_fr_eff": 1,
+    "theta_ext": 29,
+    "theta_base_ext": -9,
+    "theta_iich_plus": 19,
+    "theta_iifr_plus": 120,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 120,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": -1.75,
+    "Dt_arrondi": -2,
+    "Dt_optimiseur": 0,
+    "Dt_relance_ch": 0,
+    "Dt_relance_fr": 0,
+    "p_ch_retour": 0,
+    "p_ch_avant": 0,
+    "demarre_ch": 0,
+    "p_fr_retour": 0,
+    "p_fr_avant": 0,
+    "demarre_fr": 0
+   }
+  },
+  {
+   "id": "neither-setpoint-between-the-signs",
+   "origin": "evaluator",
+   "given": {
+    "Type_pgrm_ch": "1",
+    "Type_pgrm_fr": "1",
+    "n_ahead": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "p_ch": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "p_fr": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "Aut_ch_eff": 1,
+    "Aut_fr_eff": 1,
+    "theta_ext": 4,
+    "theta_base_ext": -9,
+    "theta_iich_plus": -1,
+    "theta_iifr_plus": 120,
+    "theta_iich_relance_1": 0,
+    "theta_iifr_relance_1": 100
+   },
+   "expect": {
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "i_relance": 0
+   },
+   "intermediate": {
+    "p_ch_h": 0,
+    "p_fr_h": 0,
+    "Dt_lineaire": 1.375,
+    "Dt_arrondi": 1,
+    "Dt_optimiseur": 1,
+    "Dt_relance_ch": 2,
+    "Dt_relance_fr": 1,
+    "p_ch_retour": 1,
+    "p_ch_avant": 0,
+    "demarre_ch": 1,
+    "p_fr_retour": 1,
+    "p_fr_avant": 0,
+    "demarre_fr": 1
+   }
   },
   {
    "id": "refused-base-temperature-of-15",
@@ -13099,7 +13536,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-55",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13162,7 +13599,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13225,7 +13662,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -13288,7 +13725,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13351,7 +13788,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13414,7 +13851,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -13477,7 +13914,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -13540,7 +13977,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13603,7 +14040,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13666,7 +14103,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13729,7 +14166,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13792,7 +14229,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13855,7 +14292,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13918,7 +14355,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -13981,7 +14418,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14044,7 +14481,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14107,7 +14544,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14170,7 +14607,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14233,7 +14670,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14296,7 +14733,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -14359,7 +14796,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14422,7 +14859,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -14485,7 +14922,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14548,7 +14985,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14611,7 +15048,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14674,7 +15111,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14737,7 +15174,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -14800,7 +15237,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14863,7 +15300,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -14926,7 +15363,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -14989,7 +15426,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15052,7 +15489,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -15115,7 +15552,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -15178,7 +15615,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -15241,7 +15678,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15304,7 +15741,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15367,7 +15804,7 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15430,7 +15867,7 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -15493,7 +15930,7 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -15556,7 +15993,7 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -15619,7 +16056,7 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15682,7 +16119,7 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -15745,7 +16182,7 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15808,7 +16245,7 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -15871,7 +16308,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -15934,7 +16371,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -15997,7 +16434,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16060,7 +16497,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -16123,7 +16560,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -16186,7 +16623,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16249,7 +16686,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16312,7 +16749,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16375,7 +16812,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -16438,7 +16875,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -16501,7 +16938,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16564,7 +17001,7 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -16627,7 +17064,7 @@
    }
   },
   {
-   "id": "random-111",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -16690,7 +17127,7 @@
    }
   },
   {
-   "id": "random-112",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16753,7 +17190,7 @@
    }
   },
   {
-   "id": "random-113",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16816,7 +17253,7 @@
    }
   },
   {
-   "id": "random-114",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16879,7 +17316,7 @@
    }
   },
   {
-   "id": "random-115",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -16942,7 +17379,7 @@
    }
   },
   {
-   "id": "random-116",
+   "id": "random-120",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -17005,7 +17442,7 @@
    }
   },
   {
-   "id": "random-117",
+   "id": "random-121",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -17068,7 +17505,7 @@
    }
   },
   {
-   "id": "random-118",
+   "id": "random-122",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17131,7 +17568,7 @@
    }
   },
   {
-   "id": "random-119",
+   "id": "random-123",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17194,7 +17631,7 @@
    }
   },
   {
-   "id": "random-120",
+   "id": "random-124",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17257,7 +17694,7 @@
    }
   },
   {
-   "id": "random-121",
+   "id": "random-125",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17320,7 +17757,7 @@
    }
   },
   {
-   "id": "random-122",
+   "id": "random-126",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -17383,7 +17820,7 @@
    }
   },
   {
-   "id": "random-123",
+   "id": "random-127",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -17446,7 +17883,7 @@
    }
   },
   {
-   "id": "random-124",
+   "id": "random-128",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17509,7 +17946,7 @@
    }
   },
   {
-   "id": "random-125",
+   "id": "random-129",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17572,7 +18009,7 @@
    }
   },
   {
-   "id": "random-126",
+   "id": "random-130",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "3",
@@ -17635,7 +18072,7 @@
    }
   },
   {
-   "id": "random-127",
+   "id": "random-131",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -17698,7 +18135,7 @@
    }
   },
   {
-   "id": "random-128",
+   "id": "random-132",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -17761,7 +18198,7 @@
    }
   },
   {
-   "id": "random-129",
+   "id": "random-133",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "2",
@@ -17824,7 +18261,7 @@
    }
   },
   {
-   "id": "random-130",
+   "id": "random-134",
    "origin": "evaluator",
    "given": {
     "Type_pgrm_ch": "1",
@@ -17884,258 +18321,6 @@
     "p_fr_retour": 1,
     "p_fr_avant": 0,
     "demarre_fr": 1
-   }
-  },
-  {
-   "id": "random-131",
-   "origin": "evaluator",
-   "given": {
-    "Type_pgrm_ch": "1",
-    "Type_pgrm_fr": "1",
-    "n_ahead": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6
-    ],
-    "p_ch": [
-     0,
-     0,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    "p_fr": [
-     0,
-     0,
-     0,
-     0,
-     1,
-     1,
-     1
-    ],
-    "Aut_ch_eff": 0,
-    "Aut_fr_eff": 1,
-    "theta_ext": -1.3,
-    "theta_base_ext": -3,
-    "theta_iich_plus": 21,
-    "theta_iifr_plus": 24,
-    "theta_iich_relance_1": 0,
-    "theta_iifr_relance_1": 100
-   },
-   "expect": {
-    "theta_iich_relance": 0,
-    "theta_iifr_relance": 100,
-    "i_relance": 0
-   },
-   "intermediate": {
-    "p_ch_h": 0,
-    "p_fr_h": 0,
-    "Dt_lineaire": 2.716666666666667,
-    "Dt_arrondi": 3,
-    "Dt_optimiseur": 3,
-    "Dt_relance_ch": 0,
-    "Dt_relance_fr": 1,
-    "p_ch_retour": 0,
-    "p_ch_avant": 0,
-    "demarre_ch": 0,
-    "p_fr_retour": 0,
-    "p_fr_avant": 0,
-    "demarre_fr": 0
-   }
-  },
-  {
-   "id": "random-132",
-   "origin": "evaluator",
-   "given": {
-    "Type_pgrm_ch": "1",
-    "Type_pgrm_fr": "3",
-    "n_ahead": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6
-    ],
-    "p_ch": [
-     -1,
-     -1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    "p_fr": [
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     -1
-    ],
-    "Aut_ch_eff": 1,
-    "Aut_fr_eff": 0,
-    "theta_ext": 13.9,
-    "theta_base_ext": -3,
-    "theta_iich_plus": 17,
-    "theta_iifr_plus": 26,
-    "theta_iich_relance_1": 17,
-    "theta_iifr_relance_1": 100
-   },
-   "expect": {
-    "theta_iich_relance": 17,
-    "theta_iifr_relance": 100,
-    "i_relance": 1
-   },
-   "intermediate": {
-    "p_ch_h": -1,
-    "p_fr_h": -1,
-    "Dt_lineaire": 0.18333333333333332,
-    "Dt_arrondi": 0,
-    "Dt_optimiseur": 0,
-    "Dt_relance_ch": 6,
-    "Dt_relance_fr": 0,
-    "p_ch_retour": 1,
-    "p_ch_avant": 1,
-    "demarre_ch": 0,
-    "p_fr_retour": -1,
-    "p_fr_avant": 0,
-    "demarre_fr": 0
-   }
-  },
-  {
-   "id": "random-133",
-   "origin": "evaluator",
-   "given": {
-    "Type_pgrm_ch": "2",
-    "Type_pgrm_fr": "3",
-    "n_ahead": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6
-    ],
-    "p_ch": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    "p_fr": [
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     1
-    ],
-    "Aut_ch_eff": 1,
-    "Aut_fr_eff": 1,
-    "theta_ext": 9,
-    "theta_base_ext": -11,
-    "theta_iich_plus": 21,
-    "theta_iifr_plus": 27,
-    "theta_iich_relance_1": 0,
-    "theta_iifr_relance_1": 27
-   },
-   "expect": {
-    "theta_iich_relance": 0,
-    "theta_iifr_relance": 27,
-    "i_relance": 1
-   },
-   "intermediate": {
-    "p_ch_h": 1,
-    "p_fr_h": -1,
-    "Dt_lineaire": 0.6923076923076923,
-    "Dt_arrondi": 1,
-    "Dt_optimiseur": 1,
-    "Dt_relance_ch": 0,
-    "Dt_relance_fr": 0,
-    "p_ch_retour": 1,
-    "p_ch_avant": 0,
-    "demarre_ch": 1,
-    "p_fr_retour": -1,
-    "p_fr_avant": 0,
-    "demarre_fr": 0
-   }
-  },
-  {
-   "id": "random-134",
-   "origin": "evaluator",
-   "given": {
-    "Type_pgrm_ch": "3",
-    "Type_pgrm_fr": "3",
-    "n_ahead": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6
-    ],
-    "p_ch": [
-     -1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
-    ],
-    "p_fr": [
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     -1,
-     1
-    ],
-    "Aut_ch_eff": 1,
-    "Aut_fr_eff": 1,
-    "theta_ext": 11.5,
-    "theta_base_ext": -6,
-    "theta_iich_plus": 19,
-    "theta_iifr_plus": 26,
-    "theta_iich_relance_1": 0,
-    "theta_iifr_relance_1": 100
-   },
-   "expect": {
-    "theta_iich_relance": 19,
-    "theta_iifr_relance": 26,
-    "i_relance": 1
-   },
-   "intermediate": {
-    "p_ch_h": -1,
-    "p_fr_h": -1,
-    "Dt_lineaire": 0.5,
-    "Dt_arrondi": 1,
-    "Dt_optimiseur": 1,
-    "Dt_relance_ch": 1,
-    "Dt_relance_fr": 0,
-    "p_ch_retour": 1,
-    "p_ch_avant": -1,
-    "demarre_ch": 1,
-    "p_fr_retour": -1,
-    "p_fr_avant": 0,
-    "demarre_fr": 0
    }
   }
  ]

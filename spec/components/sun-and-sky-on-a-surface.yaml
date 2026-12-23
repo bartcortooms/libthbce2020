@@ -1,6 +1,6 @@
 id: sun-and-sky-on-a-surface
 title: Sun and sky on an unshaded surface
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -93,12 +93,12 @@ equations:
   Dfp: { unit: W/m**2, eq: '9', page: 40, is: I_di * 0.5 * (1 + cos(beta_rad)), meaning: diffuse solar irradiance from the sky }
   I_Dh: { unit: W/m**2, eq: '11', page: 41, is: I_Dn * sin(gamma), meaning: direct solar irradiance on the horizontal ground }
   Rrp: { unit: W/m**2, eq: '10', page: 40, is: (I_Dh + I_di) * alb * 0.5 * (1 - abs(cos(beta_rad))), meaning: solar irradiance reflected by the ground. See the reading ground-seen-from-below }
-  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: height of the sun in the unit that this formula wants }
+  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: 'height of the sun in the unit that this formula takes: radians, as Table 1 gives it' }
   K_Dn:
     unit: lm/W
     basis: The factor of IDn in the formula printed without a number in §3.1.3, p. 32
     is: c_6 * gamma_E ** 6 + c_5 * gamma_E ** 5 + c_4 * gamma_E ** 4 + c_3 * gamma_E ** 3 + c_2 * gamma_E ** 2 + c_1 * gamma_E + c_0
-    meaning: visible light in one watt of direct sunlight
+    meaning: 'visible light in one watt of direct sunlight. With γ in radians only 2.4 to 20.4 lm/W, much less than in diffuse sunlight. See the reading unit-of-the-sun-height-in-the-illuminance'
   E_Dn: { unit: lx, basis: 'Printed without a number in §3.1.3, p. 32', is: I_Dn * K_Dn, meaning: direct illuminance on a plane facing the sun }
   K_di:
     unit: lm/W
@@ -128,17 +128,17 @@ readings:
     options:
       radians:
         says: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
-        effect: as-printed
       degrees:
         says: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
         sets:
           gamma_E: gamma * 180 / pi()
-    chosen: degrees
+    chosen: radians
     because: >
-      The same page gives 116 to 128 lm/W for diffuse light. Direct sunlight carries roughly 100 lm/W when the sun is
-      high. Only degrees give that order. Against it, the text never says degrees here, and the drop between 70° and
-      90° has no physical reason that we know. It may be an effect of fitting a polynomial. Page 34 even says that all angles are in radians, but for sheet 3.2 and
-      not for this one.
+      Table 1 gives γ in radians, and nothing in the text says degrees. The formula can be calculated with it and gives a possible value, so we follow the print.
+      Degrees were probably meant. The same page gives 116 to 128 lm/W for diffuse light, direct sunlight carries roughly 100 lm/W when the sun is high, and only degrees give that
+      order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical reason that we know either.
+      With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less often. In seven invented houses degrees instead of radians
+      change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9.
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
     status: No official answer known.
   sun-behind-a-window:
@@ -155,11 +155,9 @@ readings:
           gamma_p_b: gamma_p_k
     chosen: as-eq-4
     because: >
-      The two passages define the same quantity in nearly the same words, and a window is a part of the envelope. A
-      negative height has no meaning for a sun above the horizon, and the tables of p. 236 that use the angle go from
-      0 to 75 degrees. Against it, Eq. 6 is the equation written for windows. The direct light on a
-      vertical window is 0 in both cases. The choice can still count for a blind that follows the sun, because its slats are set to 90° minus
-      this angle for diffuse light too (p. 234).
+      Pages 39 and 40 define the same quantity twice, in nearly the same words, once for any part of the envelope and once for windows, which are parts of it. Eq. 4 gives 90 degrees when the sun is behind, and Eq. 6 a negative angle, so they contradict each other. Eq. 6 has no value when the sun is exactly in the plane of the window.
+      Its negative angles cannot be used either. The slats of a blind that follows the sun would stand at 90° minus the angle (p. 234), more than 90°, and the tables on p. 236 end at 90° for the slats and at 0° for the sun.
+      Against it, Eq. 6 is the equation written for windows. The direct light on a vertical window is 0 in both cases. The choice can still count for a blind that follows the sun, because its slats are set by this angle for diffuse light too.
     in_2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
     status: No official answer known.
   difference-of-two-azimuths:
@@ -386,9 +384,12 @@ properties:
     zero: Errp * alb * (I_di + I_Dh) - Rrp * alb_ecl * (E_di + E_Dh)
   - name: light on the ground is direct light at a slant
     zero: E_Dh * I_Dn - I_Dh * E_Dn
-  - name: with a sun well above the horizon, direct light is about as bright per watt as diffuse light
-    when: gamma > 0.25 and I_Dn > 0 and I_di > 0
-    true: E_Dn / I_Dn > 0.5 * (E_di / I_di) and E_Dn / I_Dn < E_di / I_di
+  - name: direct light carries between 2.3 and 20.5 lumens per watt while the sun is up
+    when: gamma >= 0
+    true: E_Dn >= k_low * I_Dn * 0.0185 and E_Dn <= k_low * I_Dn * 0.1654
+  - name: a higher sun never gives less light per watt
+    when: gamma >= 0 and gamma <= 1.45
+    rises: { by: '0.1', of: [gamma], outputs: [E_Dn] }
   - name: diffuse light always carries between 116 and 128 lumens per watt
     true: E_di >= k_mid * I_di and E_di <= k_high * I_di
   - name: a vertical surface, and one that faces down, exchange nothing with the sky

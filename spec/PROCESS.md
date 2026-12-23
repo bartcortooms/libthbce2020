@@ -10,6 +10,16 @@ Each step finds errors that the others miss. The [journal](JOURNAL.md) gives the
 6. **Compare** with an existing implementation, and explain every difference. Never change a value to make them agree.
 7. **Compare with earlier notes** on the same calculation, after the blind reading and never before. A note is a lead: only the official page decides.
 
+## When a component departs from the print
+
+The formula is followed as the current edition prints it. A departure needs one of three reasons, and `because` gives it in words:
+
+- **A.** Another official passage contradicts the print. A definition counts if it and the formula cannot both be true.
+- **B.** The print cannot be calculated: a name without a value, a circle, a division by zero in ordinary use, a case that is missing, a sign or bracket that makes no formula.
+- **C.** The print breaks the units or the conservation of mass or energy, or gives an impossible quantity: a negative area, an efficiency above 1, a temperature that runs away.
+
+Go no further from the print than the reason reaches: where it does not hold, the print stands. A result that is strange but possible is no reason. Neither are: it looks like a copying slip, the purpose can hardly be this, another line has it differently, the edition of 2012 alone, agreement with a program, or a small effect. They can be named beside a reason, not in place of it. Where the print is not clear, choosing one way to read it is no departure. Say then that it is a choice.
+
 ## Rules for the text of a component
 
 - Quote only what is needed to make a point. Refer to the page instead. The official documents are not copied here.

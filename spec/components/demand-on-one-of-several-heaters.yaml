@@ -188,7 +188,7 @@ readings:
         effect: as-printed
     chosen: only-in-its-months
     because: >
-      The page has no brackets. A winter heater with priority 1 would otherwise make all hot water in July too, and the choice of winter or summer in Table 110 would change nothing but its use at rest. Against it, the usual order of the two words gives the other answer.
+      The print is not clear, so this is a choice between two ways to read it. The condition mixes “ou” and “et” without brackets (pp. 675 and 678), while the condition above it has them. Table 110 (p. 657) describes the heater itself as one for winter or for summer. A winter heater that made all hot water in July would not be one. Against it, the usual order of the two words gives the other answer.
       Without a second heater the hot water of the other months would wait until autumn. For a heater that works all year both are the same.
     in_2012: Neither the table (p. 635) nor the condition (pp. 655 and 659) has months. A demand is enough.
     status: No official answer known.
@@ -208,7 +208,7 @@ readings:
             or (id_hivernal == 'winter' and IMOIS >= 5 and IMOIS <= 10) else 0
     chosen: by-the-words
     because: >
-      The conditions list whole months, and May and October stand in both lists, so a winter and a summer heater both work then. The table counts 1, 2, 3 for all year, winter and summer. The conditions use 0 for every month, 1 for October to May and 2 for May to October, one less each time. With the numbers of the table a heater for the winter would work in summer.
+      The conditions list whole months, and May and October stand in both lists, so a winter and a summer heater both work then. The table counts 1, 2, 3 for all year, winter and summer. The conditions use 0 for every month, 1 for October to May and 2 for May to October, one less each time. With the numbers of the table a heater for the winter would work in summer. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 38), a proposal from before the text, wants the method to change from one water heater to another after the heating season. With the numbers of the table the summer heater would never work.
       generation-control has the same choice for a single heater, in its reading water-heater-of-the-whole-year.
     in_2012: There is no such value (p. 635).
     status: No official answer known.

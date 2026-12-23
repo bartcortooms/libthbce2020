@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 108 |
-| Contradictions | Two places in the text disagree | 455 |
-| Gaps | The text does not say what to do, or leaves something undefined | 604 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 264 |
+| Contradictions | Two places in the text disagree | 454 |
+| Gaps | The text does not say what to do, or leaves something undefined | 610 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 266 |
 
 ## Errors
 
@@ -228,8 +228,8 @@ Status: No official answer known. The 2012 text agrees.
 
 [How far a group is too cold or too warm in one hour](components/comfort-gaps.yaml), `factor-of-the-warm-gap` · Eq. 61, p. 77, against Eq. 60 and Table 7, p. 73
 
-- `as-printed`: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
-- `whole-gap` **(chosen)**: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
+- `as-printed` **(chosen)**: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
+- `whole-gap`: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
 
 In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
 
@@ -338,8 +338,8 @@ Status: Shown from the equations. The previous official text prints it.
 
 [Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `ratio-of-the-opaque-walls` · Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
 
-- `as-printed`: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
-- `all-opaque-walls` **(chosen)**: All opaque walls per m² of floor.
+- `as-printed` **(chosen)**: The vertical walls per m² of floor, which Eq. 2389 defines once more. There is no ratio of all opaque walls.
+- `all-opaque-walls`: All opaque walls per m² of floor. To calculate it, divide A_op_zn by SREF_zn.
 
 In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
 
@@ -792,7 +792,7 @@ Status: Algebra, with Eq. 2291. No official answer known.
 
 Status: Units and algebra. No official answer known.
 
-### How long are the nights of a lift that serves several zones, or that shares a zone with another lift?
+### How long are the nights of a lift that serves several zones?
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `mean-night` · Eq. 2296, p. 1306, and the sentence above it
 
@@ -800,7 +800,7 @@ Status: Units and algebra. No official answer known.
 - `weighted-mean` **(chosen)**: The mean of the nights of its zones, with these parts as weights.
 - `weighted-by-load`: The mean with C(i,z) · Qz as weights, the shares of Eq. 2309.
 
-Status: Algebra, with the word for mean on p. 1306. The weights are our choice. No official answer known.
+Status: A year has 8,760 hours, and p. 1306 has the word for mean. The weights are our choice. No official answer known.
 
 ### In which unit is the energy of the year?
 
@@ -836,8 +836,8 @@ Status: No official answer known.
 [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` · Eqs. 329 and 330, p. 314, against formulas 281 and 283 of the Th-Bat rules, p. 338, and their pp. 366 and 370
 
 - `as-printed`: The difference R_mss - R_mqs, and R_mas - R_mqs. It is negative as soon as the slow mass has more exchange area than the daily one. Heat then flows from cold to warm.
-- `no-exchange`: The printed difference where it is positive. Otherwise no exchange, as the notes say for a difference of 0.
-- `own-exchange-area` **(chosen)**: Do not subtract R_mqs, in any group. The conductance of a slow mass is h_is × A_ms or h_is × A_ma.
+- `no-exchange` **(chosen)**: The printed difference where it is positive. Otherwise no exchange, as the notes on p. 314 say for a difference of 0.
+- `own-exchange-area`: Do not subtract R_mqs, in any group. The conductance of a slow mass is h_is × A_ms or h_is × A_ma.
 - `refuse`: Refuse a group in which a slow mass has extra capacity and more exchange area than the daily mass.
 
 In 2012: The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
@@ -1057,8 +1057,8 @@ Status: The words of the page, and the Guide RE2020 of the ministries and Cerema
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
 
-- `radians`: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
-- `degrees` **(chosen)**: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+- `radians` **(chosen)**: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+- `degrees`: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
 
 In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
 
@@ -1223,10 +1223,10 @@ Status: The text prints the number. No official answer known.
 
 [Temperature of the air around the heaters and tanks](components/air-around-the-generation.yaml), `shared-solar-loop` · Eq. 1978, p. 1178 (sheet 9.16), against p. 670
 
-- `as-any-generation` **(chosen)**: That of p. 670, as for any other generation.
 - `as-printed-in-9-16`: Outside the heated volume, that of the outdoor air. Inside it, a mixture of the outdoor air and 20 °C, by b_therm.
-- `as-in-2012`: Outside the heated volume, that of the outdoor air. Inside it, 20 °C all year.
+- `constant-inside` **(chosen)**: Outside the heated volume, that of the outdoor air. Inside it, 20 °C all year.
 - `formula-on-the-other-line`: The formula with b_therm belongs outside the heated volume. Inside it, 20 °C all year.
+- `as-any-generation`: That of p. 670, as for any other generation.
 
 In 2012: Eq. 1621, p. 1074, prints the outdoor temperature outside the heated volume and 20 °C inside it, under the same sentence. The formula with b_therm is new in 2020.
 
@@ -2380,12 +2380,12 @@ Status: The equation supports the choice. No official answer known.
 
 [When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
 
-- `always-past-it`: Yes, by convention. Every exchanger is out of use while the function runs.
-- `only-with-a-bypass` **(chosen)**: No. The exchanger then goes on exchanging heat, and warms the fresh air.
+- `always-past-it` **(chosen)**: Yes, by convention. Every exchanger is out of use while the function runs.
+- `only-with-a-bypass`: No. The exchanger then goes on exchanging heat, and warms the fresh air.
 
 In 2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
 
-Status: Page 377 supports the choice. No official answer known.
+Status: Page 469 as printed, with p. 356. No official answer known.
 
 ### Which power does the supply fan have?
 
@@ -2652,17 +2652,6 @@ Status: No official answer known. No formula changes.
 - `goes-on`: Yes, by Eq. 104 in every hour. The real opening then follows one hour behind.
 
 In 2012: The same equations and sentences, on pp. 124, 129 and 130.
-
-Status: No official answer known.
-
-### Is it the opening that people wanted in the evening that is kept, or the one that was real?
-
-[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `which-opening-is-kept` · Eq. 105 against the sentence above it, p. 117, and Table 15
-
-- `wanted`: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
-- `real` **(chosen)**: The real one. Walls that were shut because of the weather stay shut.
-
-In 2012: The same sentence and the same equation (144), on p. 130.
 
 Status: No official answer known.
 
@@ -6266,6 +6255,29 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### At which flow are the powers of the fans entered, that of the outlets and inlets or that of the fan with excess and leaks?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `flow-of-the-fan-power` · The four powers in Table 61, p. 344, with the words above Eq. 430, p. 341
+
+- `through-the-fan` **(chosen)**: The flow that passes each fan, with the excess Cdep and all leaks of its ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow.
+- `asked-of-the-terminals`: The flow asked of the outlets or inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+
+In 2012: Page 382 has the same words on the flow of the fan.
+
+Status: No official answer known.
+
+### At which flow is the efficiency of the exchanger of a home entered?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `flow-of-the-efficiency` · The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
+
+- `normal-flow` **(chosen)**: At the normal flow. No formula changes. The caller takes the efficiency at the normal flow that passes the unit.
+- `weekly-mean`: At the mean flow of Eq. 403, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
+- `high-flow`: At the high flow. No formula changes. The caller takes the efficiency at that flow, where it is normally lowest.
+
+In 2012: We found no such sentence.
+
+Status: No official answer known. Uncertain.
+
 ### When one system serves several groups, which extracted air warms the supplied air of a group?
 
 [Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `whose-extracted-air` · Eqs. 377 and 378, pp. 324–325
@@ -6397,6 +6409,27 @@ In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % a
 
 Status: No official answer known.
 
+### If a boiler is sold with its hot water tank, where does the loss of the tank count?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `tank-sold-with-the-boiler` · Q_po_30, pp. 696, 700 and 701, and UA_S, p. 1091
+
+- `in-the-tank` **(chosen)**: In UA_S of the tank only. No formula changes. The caller gives Q_po_30 without the tank.
+- `in-the-boiler`: In Q_po_30 only. No formula changes. The caller gives the loss of the whole appliance here, and a UA_S of 0 in tank-losses.
+- `in-both`: In both, if Q_po_30 was measured with the tank. No formula changes. The caller gives both values as they were measured.
+
+Status: No official answer known. A boiler without a tank, or with a tank of its own beside it, does not meet the question.
+
+### What does the electric power without load contain?
+
+[Efficiencies, losses and electric power of a gas or oil boiler](components/boiler-performance.yaml), `content-of-the-power-at-rest` · Wveille in Table 114, p. 696, and p. 701
+
+- `whole-appliance` **(chosen)**: All that the appliance itself takes while it gives no heat, such as its control and any part that always runs. No formula changes. The caller gives that power.
+- `electronics-only`: Only its control and display. No formula changes. The caller leaves out other parts that run while the boiler rests.
+
+In 2012: Page 678 calls it consumption without load, and says no more.
+
+Status: No official answer known.
+
 ### What is rounded up when there are spaces for motorcycles?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `rounding-up` · Page 1323
@@ -6424,23 +6457,14 @@ Status: No official answer known.
 
 Status: No official answer known.
 
-### Does detection work in the hour that the second number of its range names?
-
-[Electricity of the light of a car park in one hour, and the share of each zone](components/car-park-light.yaml), `end-of-detection` · Eq. 2351, p. 1332, and Table 322, p. 1328
-
-- `included` **(chosen)**: Yes, as for the opening hours. {20; 23} runs until midnight.
-- `excluded`: No. {20; 23} runs until 23 h.
-
-Status: No official answer known.
-
-### How is detection in the hour from midnight to 1 written, without the hour after it?
+### Can {0; 0} be a range of one hour?
 
 [Electricity of the light of a car park in one hour, and the share of each zone](components/car-park-light.yaml), `first-hour-of-the-day` · Page 1331, which has {0; 0} for no detection
 
-- `cannot-be-written`: Not at all. {0; 0} is never a range.
-- `with-yes` **(chosen)**: As {0; 0}, with yes. It is then a range of one hour, as {5; 5} is.
+- `like-any-range` **(chosen)**: It follows the rule of every range. It has no hour, because the second number does not count. The hour from midnight to 1 is {0; 1}. With the option included of end-of-detection, {0; 0} with yes is that hour.
+- `never-a-range`: {0; 0} is never a range. This makes a difference only with the option included of end-of-detection.
 
-Status: No official answer known. The page has no such range.
+Status: The equation settles it. It makes no difference with the chosen readings.
 
 ### Which zones pay for the car park?
 
@@ -6683,8 +6707,8 @@ Status: Read from Eq. 30 and p. 1402. No official answer known.
 
 [How cold the cooling coils in the emitters are, and how much air they cool, in one hour](components/cooling-coils-of-the-emitters.yaml), `emitters-that-dry-the-air` · pp. 527 and 546, with Table 81, p. 507
 
-- `every-coil-in-room-air` **(chosen)**: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner.
-- `only-with-declared-fans`: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. To calculate it, give all others batterie none.
+- `every-coil-in-room-air`: Every emitter that blows air of the room over a cold coil, also if its fans are counted elsewhere, for example in the power of an air conditioner. No formula changes. The caller gives such an emitter its coil too, with a Q_m_recirc of 0.
+- `only-with-declared-fans` **(chosen)**: Only an emitter with local fans, whose Gest_VCV is not none in fans-of-the-emitters. No formula changes. The caller gives all others batterie none.
 
 In 2012: Page 525 has the same words.
 
@@ -6955,8 +6979,8 @@ Status: Page 677 settles it.
 [Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `ducts-of-a-house` · Eqs. 760 and 761, p. 465, against Eq. 421, p. 339, and Table 60, p. 340
 
 - `as-printed`: Yes. Equations 760 and 761 replace the area by living area, with the 0.05 m² per m³/h of other buildings.
-- `by-living-area` **(chosen)**: No. The area stays 0.05 m² per m² of living area.
-- `in-proportion`: Yes. The area by living area grows as that of Eqs. 760 and 761 does compared with that of Eqs. 424 and 425.
+- `by-living-area` **(chosen)**: No. The area stays 0.05 m² per m² of living area, or what the project gives.
+- `in-proportion`: Yes. The area by living area grows as that of Eqs. 760 and 761 does compared with that of Eqs. 424 and 425. An area given by the project stays.
 
 Status: No official answer known.
 
@@ -6964,11 +6988,11 @@ Status: No official answer known.
 
 [Flow and ducts of a ventilation system that runs faster to cool the rooms](components/ducts-for-extra-ventilation.yaml), `ducts-given-by-the-project` · p. 465, against p. 339
 
-- `always`: Yes. The sentence above the equations has no condition on the source of the area.
-- `where-the-extra-flow-is-larger`: For the terminals whose extra flow is above their high flow. This needs the area of the ducts of each terminal, so it is not calculated here.
-- `keep-the-area` **(chosen)**: No. An area given by the project stays.
+- `always`: Yes, also where the extra flow is not above the high flow.
+- `where-the-extra-flow-is-larger` **(chosen)**: For the terminals whose extra flow is above their high flow. The others keep the area that the project gives.
+- `keep-the-area`: No. An area given by the project stays.
 
-Status: No official answer known.
+Status: The sentence on p. 465. No official answer known.
 
 ### At which outdoor temperature does the power of the first system count?
 
@@ -7795,6 +7819,17 @@ In 2012: Eqs. 761, 766, 767, 771 and 772, pp. 435 and 436, divide by a flow too.
 
 Status: No official answer known.
 
+### At which flow is the power of the fan entered, that of the outlets or that of the fan with excess and leaks?
+
+[Fan of an extract ventilation system in dwellings, and the air it throws out](components/extract-fan.yaml), `flow-of-the-fan-power` · Pventbase and Pventpointe in Table 64, p. 402, with the words above Eq. 430, p. 341
+
+- `through-the-fan` **(chosen)**: The flow that passes the fan, with the excess Cdep and all leaks of the ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow of the outlets.
+- `asked-of-the-terminals`: The flow asked of the outlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+
+In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
+
+Status: No official answer known.
+
 ### Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-in-th-d` · §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
@@ -7853,12 +7888,12 @@ Status: No official answer known for 2020. The previous official text names atta
 
 [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `several-networks-in-a-group` · Eq. 421, p. 339, and the note on p. 340
 
-- `each-system` **(chosen)**: Yes. Each run takes the living area of the group.
-- `shared`: No. The ducts are shared by normal flow, as between outlets of one circuit. No formula changes. The caller then divides the living area over the systems.
+- `each-system`: Yes. No formula changes. The caller gives every run the whole living area of the group.
+- `shared` **(chosen)**: No. The systems share them by normal flow. No formula changes. The caller divides the living area of the group over the systems, in proportion to the normal flow of their outlets.
 
 In 2012: Eq. 559, p. 381, has the same indexes and no note.
 
-Status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence against the choice.
+Status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence for the choice, not an answer.
 
 ### If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?
 
@@ -8659,8 +8694,8 @@ Status: No official answer known.
 
 [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `not-called-or-not-counted` · §8.17.3.5.6, p. 670
 
-- `not-counted` **(chosen)**: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated.
-- `not-called`: Its sheet is not calculated in this hour. Pass 0 for its heat and its consumption, and take 0 for its losses, its load and its pumps too.
+- `not-counted`: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated, and the caller passes them on.
+- `not-called` **(chosen)**: It does not work for the heating in this hour. The caller takes 0 for what the heating would add to its losses, its load and its pumps too.
 
 In 2012: The rule is not there (p. 649).
 
@@ -8971,6 +9006,17 @@ Status: No official answer known.
 - `only-a-warning`: No. The message is shown, and the calculation goes on with the same values.
 
 In 2012: It is a warning. Its text says that the data do not allow a correct calculation, nor a verdict on conformity (p. 787).
+
+Status: No official answer known.
+
+### What does the power of the auxiliaries without load contain?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `content-of-the-power-at-rest` · Waux,0 and Taux, Eq. 1277, p. 808, with Taux in the table on p. 752
+
+- `whole-machine` **(chosen)**: All that the machine itself takes while the compressor stands still. No formula changes. The caller gives Taux for that power.
+- `electronics-only`: Only its control. No formula changes. The caller leaves out other parts that run at rest, such as a heater for the oil.
+
+In 2012: Page 794 has the same words for the power, in W.
 
 Status: No official answer known.
 
@@ -9760,6 +9806,17 @@ In 2012: Page 430 has the same first sentence and no humidity.
 
 Status: Read in the sheet. No official answer known.
 
+### At which flow is the power of the fan entered, that of the outlets or that of the fan with excess and leaks?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `flow-of-the-fan-power` · Pventbase and Pventpointe in Table 63, p. 397, with the words above Eq. 430, p. 341
+
+- `through-the-fan` **(chosen)**: The flow that passes the fan, with the excess Cdep and all leaks of the shaft. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow of the outlets.
+- `asked-of-the-terminals`: The flow asked of the outlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+
+In 2012: Page 382 has the same words on the flow of the fan, and p. 428 the same names of the powers.
+
+Status: No official answer known.
+
 ### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
 
 [Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `which-month` · Eqs. 2379 to 2384, p. 1359, which only write that the hour is in the month
@@ -9913,8 +9970,8 @@ Status: No official answer known.
 
 [Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `weak-loss-in-the-cowl` · The loop of Eq. 692, p. 421, which stops at n = 20
 
-- `refuse` **(chosen)**: Refuse the data of the cowl.
-- `as-printed`: Go on with n = 20. The pressure then falls while the flow rises. Not calculated here, because the balance can then have several solutions.
+- `refuse`: Refuse the data of the cowl.
+- `as-printed` **(chosen)**: Go on with n = 20, where the loop ends. The pressure of the cowl can then fall while the flow rises.
 
 In 2012: Eq. 806, p. 449, stops at 20 too.
 
@@ -10484,10 +10541,10 @@ Status: No official answer known.
 
 ### What if a normal setpoint is 0 °C or lower for heating, or 100 °C or higher for cooling?
 
-[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `signs-for-no-restart` · Table 91, p. 557, which sets no limits, with Eqs. 845 to 848, pp. 560–561
+[Restart of heating and cooling before people come back](components/restart-of-heating.yaml), `signs-for-no-restart` · Table 91, p. 557, with the limits −∞ and +∞, and Eqs. 845 to 848, pp. 560–561
 
-- `refused` **(chosen)**: It is refused, because 0 °C and 100 °C stand for no restart.
-- `as-printed`: Calculate it as printed. The previous value 0 °C is then not below the setpoint and is kept, so no restart ever begins. Not calculated here.
+- `refused`: It is refused, because 0 °C and 100 °C stand for no restart.
+- `as-printed` **(chosen)**: It is calculated as printed. The previous value, 0 °C or 100 °C, is then not below the heating setpoint or not above the cooling setpoint, and is kept. So no restart with a clock or an optimiser ever begins. Cooling without a clock gives its setpoint, and i_relance does not count it.
 
 In 2012: Table 87, p. 541, and Eqs. 908 to 911, pp. 544–545, do the same.
 
@@ -11134,12 +11191,12 @@ Status: No official answer known.
 
 [Power of a set of solar panels before the inverter](components/solar-panels.yaml), `one-way-for-all-three` · The four ways on p. 1349
 
-- `each-its-own` **(chosen)**: Yes. Each of the three has its own way.
-- `together`: No. One way holds for all three. Give the same word three times.
+- `each-its-own`: Yes. Each of the three has its own way. No formula changes. The caller gives each its own word.
+- `together` **(chosen)**: No. One way holds for all three, that of the value with the weakest support. No formula changes. The caller gives the same word three times.
 
 In 2012: Page 1136 prints the same list, without the factor for Pc in the last way.
 
-Status: No official answer known. With one way for all three, both options give the same results.
+Status: No official answer known. If the three values have the same support, both options give the same results.
 
 ### Do the limits of Table 327 for μ and the NOCT hold for the values entered, or after the factors 1.10 and 1.20?
 
@@ -11180,7 +11237,7 @@ Status: No official answer known.
 
 - `in-its-season` **(chosen)**: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so both parts are 0. For a machine for hot water alone the caller leaves out the days without hot water.
 - `with-load`: Only in hours in which it works. Without load all parts are 0.
-- `always`: In all hours. As Eq. 1055 prints it, a machine for heating alone then has electricity for hot water in summer.
+- `always`: In all hours. Eq. 1055 gives this when it is taken alone, without the sentence on p. 687. A machine for heating alone then has electricity for hot water in summer.
 
 In 2012: The same words and the same lines (p. 670).
 
@@ -11354,7 +11411,7 @@ Status: No official answer known.
 [Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
 
 - `off` **(chosen)**: No. It is then off, whatever the temperatures.
-- `as-printed`: The thermostat alone decides i_active,appoint. The programme only sets the heat to 0.
+- `as-printed`: Eq. 1813 is used in a forbidden hour too, although p. 1109 calls for it only in the other hours. The thermostat then decides i_active,appoint alone, and the programme only sets the heat to 0.
 
 Status: No official answer known.
 
@@ -12597,6 +12654,15 @@ Status: Settled by Eq. 2343.
 
 Status: Settled by the number. No effect on the result.
 
+### Does detection work in the hour that the second number of its range names?
+
+[Electricity of the light of a car park in one hour, and the share of each zone](components/car-park-light.yaml), `end-of-detection` · Eq. 2351, p. 1332, and Table 322, p. 1328
+
+- `included`: Yes, as for the opening hours. {20; 23} runs until midnight.
+- `excluded` **(chosen)**: No, as the open bracket has it. {20; 23} runs until 23 h.
+
+Status: Eq. 2351 as printed. No official answer known.
+
 ### Can a group with cooling have fans in the summer comfort calculation?
 
 [Ceiling fans of a group in one hour](components/ceiling-fans.yaml), `cooled-groups` · §8.32.3.1, p. 993, with §13.5.3.1, p. 1399
@@ -13415,6 +13481,17 @@ Status: The text itself settles it.
 In 2012: The same words (p. 637) and formulas (p. 671).
 
 Status: The text itself settles it.
+
+### Is it the opening that people wanted in the evening that is kept, or the one that was real?
+
+[Blinds and openings of a veranda or other glazed space](components/glazed-buffer-space-control.yaml), `which-opening-is-kept` · Eq. 105 against the sentence above it, p. 117, and Table 15
+
+- `wanted` **(chosen)**: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+- `real`: The real one. Walls that were shut because of the weather stay shut.
+
+In 2012: The same sentence and the same equation (144), on p. 130.
+
+Status: No official answer known.
 
 ### Does the energy of plug loads count?
 
@@ -14582,8 +14659,8 @@ Status: Settled by the definition of the peak power in Table 327. The previous o
 
 [Power of a set of solar panels before the inverter](components/solar-panels.yaml), `least-irradiance` · Eq. 2372, p. 1350
 
-- `one-times-ten` **(chosen)**: 1 × 10⁻⁴ W/m². The multiplication sign was lost.
-- `as-printed`: 110⁻⁴, about 7 × 10⁻⁹ W/m². It changes no result, so no formula is given. With Γ = 0.07 the factor is already 0 below 0.0006 W/m², far above both values, and with Γ = 0 it is always 1.
+- `one-times-ten`: 1 × 10⁻⁴ W/m², as if a multiplication sign were missing. It changes no power.
+- `as-printed` **(chosen)**: 110⁻⁴, about 7 × 10⁻⁹ W/m².
 
 In 2012: Page 1137 prints 110⁻⁴ too.
 

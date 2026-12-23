@@ -341,7 +341,8 @@ readings:
           occupied: 1 if I_vent > 0 else 0
       only-one-is-occupied:
         says: The flow of empty hours, unless the indicator is exactly 1.
-        effect: as-printed
+        sets:
+          occupied: 1 if I_vent == 1 else 0
       weighted:
         says: A mean of the two flows, weighted with the indicator.
         sets:
@@ -353,9 +354,8 @@ readings:
             else Crdbnr * (I_vent * q_souffle_max + (1 - I_vent) * q_souffle_min)
     chosen: occupied-above-zero
     because: >
-      This sheet knows only true and false. An hour with a fraction still has people in it, and the zone is then occupied for
-      ventilation, which is what p. 331 calls true. The reading indicators-or-shares of zone-schedules found
-      fractions for shops and for the two industrial uses. A weighted mean fits a fraction better, but no page gives that formula. Homes do not meet the question.
+      The print is not clear here, because it knows only true and false (Table 56, p. 327). So this is a choice between readings. Page 331 calls the indicator true when the zone is occupied for ventilation, and an hour with a fraction still has people in it.
+      The reading indicators-or-shares of zone-schedules found fractions for shops and for the two industrial uses. A weighted mean fits a fraction better, but no page gives that formula. Homes do not meet the question.
     in_2012: Page 373 also has only true and false.
     status: No official answer known.
 

@@ -26,7 +26,7 @@ how_to_use: >
   sky (Q_er) or the light reflected by the ground. Distant masks
   apply to walls, windows, thermal bridges, buffer spaces and solar collectors, at any slope. Fins and overhangs apply to the same surfaces
   if they are vertical, but not to collectors (pp. 34, 42 and 44). This component cannot tell a collector from a wall, so give
-  depths of 0 for a collector. Fins and overhangs count as endless (p. 34). Page 50 says that the calculation suits a loggia. It is
+  depths of 0 for a collector. Fins and overhangs count as endless (p. 34). Their depth beside a window includes its reveal, and a reveal alone is no mask here: see window-factors. Page 50 says that the calculation suits a loggia. It is
   exact if the fins and the overhang meet and are equally deep. If one sticks out further than the other, sun can in reality pass beyond the end of the
   deeper one, and this calculation leaves that out. A distant plane has no width in Eq. 22: even a narrow building shades from every
   direction in front of the surface. Horizons given by sectors of 10° and deciduous trees (§3.2.3.14 and

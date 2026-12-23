@@ -1,6 +1,6 @@
 id: comfort-gaps
 title: How far a group is too cold or too warm in one hour
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
   calculated for every group (p. 75). The
   method finds its heating and cooling seasons from these gaps.
 how_to_use: >
-  Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. First run group-heat-balance for this hour without any power from emitters, and give its
+  Run it once per group and per hour. Pass the gaps to season-day-totals, which says which of the warm ones counts. A warm gap is half of the distance to its limit, as Eq. 61 prints it, and a cold gap is the whole distance. First run group-heat-balance for this hour without any power from emitters, and give its
   theta_op_mean here as theta_op_moy_0_0. The running mean of Eq. 57 is that of running-mean-outdoor-temperature. The limits here are not those of
   summer-comfort-limit, which adds a maximum and a night and takes another setpoint: see the reading setpoint-of-the-limits. The sheet also counts the hours with a gap and adds up the gaps over the year (Eqs. 62 to 65,
   pp. 78 and 79). We found no sheet that uses those totals, and they are left out here.
@@ -46,7 +46,7 @@ equations:
   i_inconf_C2_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_op_inc_max_C2 else 0) if i_occ_zone == 1 else -1', meaning: and of category 2 }
   i_inconf_C3_fr: { unit: '1', eq: '59', page: 77, is: '(1 if theta_op_moy_0_0 > theta_op_inc_max_C3 else 0) if i_occ_zone == 1 else -1', meaning: and of category 3 }
   dtheta_op_inc_cons_ch: { unit: K, eq: '60', page: 77, is: i_inconf_cons_ch * (i_inconf_cons_ch + 1) / 2 * abs(theta_iich - theta_op_moy_0_0), meaning: 'how far the group is below its heating setpoint in an occupied hour, otherwise 0' }
-  dtheta_op_inc_cons_fr: { unit: K, eq: '61', page: 77, is: i_inconf_cons_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_iifr - theta_op_moy_0_0), meaning: 'how far it is above its cooling setpoint in an occupied hour, otherwise 0. See the reading factor-of-the-warm-gap' }
+  dtheta_op_inc_cons_fr: { unit: K, eq: '61', page: 77, is: i_inconf_cons_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_iifr - theta_op_moy_0_0), meaning: 'half of how far it is above its cooling setpoint in an occupied hour, otherwise 0. See the reading factor-of-the-warm-gap' }
   dtheta_op_inc_C1_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C1_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C1 - theta_op_moy_0_0), meaning: the same above the limit of category 1 }
   dtheta_op_inc_C2_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C2_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C2 - theta_op_moy_0_0), meaning: and of category 2 }
   dtheta_op_inc_C3_fr: { unit: K, eq: '61', page: 77, is: i_inconf_C3_fr * (i_inconf_cons_ch + 1) / 2 * abs(theta_op_inc_max_C3 - theta_op_moy_0_0), meaning: and of category 3 }
@@ -61,7 +61,6 @@ readings:
     options:
       as-printed:
         says: Half. All four lines of Eq. 61 multiply by (i + 1)/2 with the indicator for cold, which is 0 in a warm hour.
-        effect: as-printed
       whole-gap:
         says: The whole. Each line takes the indicator of its own limit, which is 1 when it is too warm.
         sets:
@@ -69,11 +68,11 @@ readings:
           dtheta_op_inc_C1_fr: i_inconf_C1_fr * (i_inconf_C1_fr + 1) / 2 * abs(theta_op_inc_max_C1 - theta_op_moy_0_0)
           dtheta_op_inc_C2_fr: i_inconf_C2_fr * (i_inconf_C2_fr + 1) / 2 * abs(theta_op_inc_max_C2 - theta_op_moy_0_0)
           dtheta_op_inc_C3_fr: i_inconf_C3_fr * (i_inconf_C3_fr + 1) / 2 * abs(theta_op_inc_max_C3 - theta_op_moy_0_0)
-    chosen: whole-gap
+    chosen: as-printed
     because: >
-      Table 7 calls the result the distance to the limit, and 2 K too warm is not a distance of 1 K. In Eq. 60 the factor holds the indicator of the gap itself. It is then 1, 0.5 or 0, and
-      the 0.5 meets an indicator of 0, so the factor only removes the −1 of an empty hour. Eq. 61 reads like Eq. 60 with one index not changed. For the print speaks that all four
-      lines have it and that it gives 0 in an empty hour too. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
+      All four lines of Eq. 61 have this factor. It can be calculated, and it gives 0 in an empty hour, as it must. Table 7 only names the result « écart », a gap, and gives no other formula. For the
+      whole gap speaks Eq. 60: there the factor holds the indicator of the gap itself, and only removes the −1 of an empty hour. Eq. 61 may be a copy with one index not changed, but
+      no passage says so. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
     in_2012: Eq. 53, p. 76, prints the same factor in all four lines.
     status: No official answer known. Two editions print it.
   which-temperature:
@@ -173,14 +172,14 @@ properties:
   - name: when it is too cold, warming the group by the gap brings it to the heating setpoint
     when: i_occ_zone == 1 and theta_op_moy_0_0 < theta_iich
     zero: theta_op_moy_0_0 + dtheta_op_inc_cons_ch - theta_iich
-  - name: when it is too warm, cooling it by the gap brings it to the cooling setpoint
+  - name: when it is too warm, cooling it by the gap brings it halfway to the cooling setpoint
     when: i_occ_zone == 1 and theta_op_moy_0_0 > theta_iifr
-    zero: theta_op_moy_0_0 - dtheta_op_inc_cons_fr - theta_iifr
-  - name: and by the gap of a category to the limit of that category
+    zero: theta_op_moy_0_0 - 2 * dtheta_op_inc_cons_fr - theta_iifr
+  - name: and by the gap of a category halfway to the limit of that category
     when: i_occ_zone == 1 and theta_op_moy_0_0 > theta_op_inc_max_C3
     zero: >
-      abs(theta_op_moy_0_0 - dtheta_op_inc_C1_fr - theta_op_inc_max_C1) + abs(theta_op_moy_0_0 - dtheta_op_inc_C2_fr - theta_op_inc_max_C2)
-      + abs(theta_op_moy_0_0 - dtheta_op_inc_C3_fr - theta_op_inc_max_C3)
+      abs(theta_op_moy_0_0 - 2 * dtheta_op_inc_C1_fr - theta_op_inc_max_C1) + abs(theta_op_moy_0_0 - 2 * dtheta_op_inc_C2_fr - theta_op_inc_max_C2)
+      + abs(theta_op_moy_0_0 - 2 * dtheta_op_inc_C3_fr - theta_op_inc_max_C3)
   - name: between the two setpoints there is no gap at all
     when: i_occ_zone == 1 and theta_op_moy_0_0 >= theta_iich and theta_op_moy_0_0 <= theta_iifr
     zero: dtheta_op_inc_cons_ch + dtheta_op_inc_cons_fr + dtheta_op_inc_C1_fr + dtheta_op_inc_C2_fr + dtheta_op_inc_C3_fr

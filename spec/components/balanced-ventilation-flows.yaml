@@ -59,7 +59,7 @@ tables:
 inputs:
   Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the system: 0 for the air drawn out, 1 for the air blown in (Table 56, p. 328)' }
   Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
-  SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for the ducts of a house' }
+  SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for the ducts of a house. Each side has all of it. If several systems draw air out of the group, or several blow air in, they share it: see several-networks-in-a-group of extract-ventilation-of-a-dwelling' }
   q_spec_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the terminal, not negative (Table 56, p. 327), printed qspec,rep,conv_pointe and qspec,soufflé,conv_pointe. The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows. For the inlets see the reading flow-of-the-inlets' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
   q_base_hygiene: { unit: m**3/h, per: terminal, meaning: 'normal flow of the terminal, not negative (Table 56, pp. 327 and 328, printed with conv_base). Used with hygiene only' }
@@ -147,7 +147,7 @@ readings:
     chosen: high-flow
     because: >
       For "une CTA ou une VMC double flux" Eqs. 426 and 427 print the highest active flow, CH,max. A home has no such flow: Table 56 (p. 328) gives it to the CTA. The high flow is the highest flow of a home, and the equations for the other systems have the same form with it.
-      Against it, this line names the double flow of a home and is not the one used here. Houses do not meet the question.
+      Against it, this line names the double flow of a home and is not the one used here. Houses do not meet the question. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, wants the default ducts of all systems in collective housing to follow the high flow.
     in_2012: Eqs. 560 and 561, p. 381, use the highest flow for every system but units with a variable air flow, which have Eqs. 566 and 567 (p. 382).
     status: Read in the sheet and in the previous official text. No official answer known for 2020.
   flow-of-the-inlets:

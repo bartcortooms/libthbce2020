@@ -1,6 +1,6 @@
 id: envelope-of-a-zone
 title: Areas, windows and air tightness of a zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -46,7 +46,6 @@ equations:
   A_opv_zn: { unit: m**2, eq: '2389', page: 1360, is: 'sum_over(group, A_gr_opv)', meaning: 'area of the vertical opaque walls' }
   A_ophh_zn: { unit: m**2, eq: '2390', page: 1360, is: 'sum_over(group, A_gr_ophh)', meaning: 'area of the roofs and other opaque walls that face up' }
   A_ophb_zn: { unit: m**2, eq: '2391', page: 1360, is: 'sum_over(group, A_gr_ophb)', meaning: 'area of the lowest floors and other opaque walls that face down' }
-  A_op_surf_zn: { unit: '1', eq: '2388', page: 1360, is: 'A_opv_zn / SREF_zn', meaning: 'opaque walls per m² of floor. The line is printed with the name of the next ratio. See the reading ratio-of-the-opaque-walls' }
   A_opv_surf_zn: { unit: '1', eq: '2389', page: 1360, is: 'A_opv_zn / SREF_zn', meaning: 'vertical opaque walls per m² of floor' }
   A_ophh_surf_zn: { unit: '1', eq: '2390', page: 1360, is: 'A_ophh_zn / SREF_zn', meaning: 'roofs and other opaque walls that face up per m² of floor' }
   A_ophb_surf_zn: { unit: '1', eq: '2391', page: 1360, is: 'A_ophb_zn / SREF_zn', meaning: 'lowest floors and other opaque walls that face down per m² of floor' }
@@ -71,7 +70,7 @@ equations:
   L_PT_surf_zn: { unit: 1/m, eq: '2399', page: 1361, is: 'L_PT_zn / SREF_zn', meaning: 'the same per m² of floor' }
   Q4Pa_surf_zn: { unit: m**3/(h*m**2), eq: '2400, 2401', page: 1361, is: '1 / A_T_perm_zn * sum_over(group, Q_4Pa_surf * A_T_perm_gr)', meaning: 'air that leaks through 1 m² of envelope at 4 Pa, on average. Eq. 2401 does the same for the building with an area that the sheet does not define. We take the sum of the zones' }
 
-outputs: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_op_surf_zn, A_opv_zn, A_opv_surf_zn, A_ophh_zn, A_ophh_surf_zn, A_ophb_zn, A_ophb_surf_zn, A_T_zn, A_T_surf_zn, A_T_perm_zn, A_T_perm_surf_zn, A_baies_zn, A_baies_surf_zn, Part_baies_sud_zn, Part_baies_nord_zn, Part_baies_ouest_zn, Part_baies_est_zn, Part_baies_horiz_zn, L_PT_zn, L_PT_surf_zn, Q4Pa_surf_zn]
+outputs: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_opv_zn, A_opv_surf_zn, A_ophh_zn, A_ophh_surf_zn, A_ophb_zn, A_ophb_surf_zn, A_T_zn, A_T_surf_zn, A_T_perm_zn, A_T_perm_surf_zn, A_baies_zn, A_baies_surf_zn, Part_baies_sud_zn, Part_baies_nord_zn, Part_baies_ouest_zn, Part_baies_est_zn, Part_baies_horiz_zn, L_PT_zn, L_PT_surf_zn, Q4Pa_surf_zn]
 
 readings:
   south-in-every-direction:
@@ -98,15 +97,14 @@ readings:
     where: Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
     options:
       as-printed:
-        says: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
-        effect: as-printed
+        says: The vertical walls per m² of floor, which Eq. 2389 defines once more. There is no ratio of all opaque walls.
       all-opaque-walls:
-        says: All opaque walls per m² of floor.
-        sets:
-          A_op_surf_zn: A_op_zn / SREF_zn
-    chosen: all-opaque-walls
+        says: All opaque walls per m² of floor. To calculate it, divide A_op_zn by SREF_zn.
+        effect: elsewhere
+        in: caller
+    chosen: as-printed
     because: >
-      The line stands below the area of all opaque walls, and in the equations around it the second line divides the area of the first. It can also be a copy that should not be there. Then A_op_surf_zn is a result that nobody asked for.
+      The line can be calculated, and it says the same as Eq. 2389, so nothing contradicts it. It stands below the area of all opaque walls, and in the equations around it the second line divides the area of the first, so another ratio may have been meant. No page names or uses one.
     in_2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
     status: The repetition is shown. No official answer known on what was meant.
   share-in-the-roof:
@@ -173,7 +171,8 @@ readings:
           S_CE1_zn: "sum_over(group, SREF_gr if categorie_CE1_CE2 == '1' else 0 * SREF_gr)"
           S_CE2_zn: "sum_over(group, SREF_gr if categorie_CE1_CE2 == '2' else 0 * SREF_gr)"
     chosen: every-use
-    because: The condition can be a remnant. The reference area already differs with the use (Eqs. 2375 and 2376, p. 1359), so the sum needs no second branch. No sentence of the sheet says so.
+    because: >
+      A missing case. The sentence above Eq. 2387 (p. 1360) gives these areas for « la zone », whatever its use, but the equation has only the uses 1 and 2 and no other branch. We use the same sums. The reference area already differs with the use (Eqs. 2375 and 2376, p. 1359).
     in_2012: Eqs. 173 and 174, p. 160, have both branches, each with the area that belongs to the use.
     status: No official answer known for 2020. The previous official text prints the sums for every use.
   nothing-to-divide-by:
@@ -233,8 +232,8 @@ properties:
     zero: Q4Pa_surf_zn * A_T_perm_zn - sum_over(group, Q_4Pa_surf * (A_gr_ophh + A_gr_opv + A_baies_v + A_baies_h))
   - name: the two categories together are the zone
     zero: S_CE1_zn + S_CE2_zn - SREF_zn
-  - name: the ratio of all opaque walls is that of the three kinds together
-    true: abs(A_op_surf_zn - A_opv_surf_zn - A_ophh_surf_zn - A_ophb_surf_zn) <= A_op_surf_zn * 3 / 10 ** 6
+  - name: the three ratios of opaque walls together are those of all opaque walls
+    true: abs(A_op_zn - (A_opv_surf_zn + A_ophh_surf_zn + A_ophb_surf_zn) * SREF_zn) <= A_op_zn * 3 / 10 ** 6
   - name: the vertical walls are what is left without roofs and floors
     true: abs(A_opv_surf_zn * SREF_zn - sum_over(group, A_gr_op - A_gr_ophh - A_gr_ophb)) <= A_op_zn * 3 / 10 ** 6
   - name: and the roofs what is left without vertical walls and floors

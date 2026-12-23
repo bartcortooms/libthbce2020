@@ -1,6 +1,6 @@
 id: restart-of-heating
 title: Restart of heating and cooling before people come back
-version: 0.2.3
+version: 0.2.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_to_use: >
   Run it once per group and per hour, in the energy calculation (Th-C) only, before heating-and-cooling-need. Pass both temperatures back in the next hour.
   Eq. 800 (p. 521) then takes the higher of theta_iich and theta_iich_relance for heating, and the lower of theta_iifr and theta_iifr_relance for cooling. The values 0 °C and 100 °C
-  mean that no restart is running. They change nothing there, as long as the setpoints lie between them. In Th-B and Th-D take these two values and i_relance = 0 without running this component: see the reading other-calculations.
+  mean that no restart is running. They change nothing there, as long as the setpoints lie between them. For setpoints that do not, see the reading signs-for-no-restart. In Th-B and Th-D take these two values and i_relance = 0 without running this component: see the reading other-calculations.
   i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit take the highest i_relance of the groups that it serves (Eq. 849, p. 561).
   The page does not say what holds for a unit that serves no group.
   Page 521 also announces a change of the cooling setpoint by ceiling fans, δθconsfr. Eq. 800 does not contain it, and it does not concern this sheet.
@@ -217,7 +217,7 @@ readings:
         in: caller
     chosen: one-of-the-three
     because: >
-      Page 559 lists three types as the possible ones, and Table 91 lets the number run from 1 to 3 without a conventional value. Cooling has a type without a clock, and it means permanent cooling, not the absence of a restart.
+      Page 559 lists three types as the possible ones, and Table 91 lets the number run from 1 to 3 without a conventional value. Cooling has a type without a clock, and it means permanent cooling, not the absence of a restart. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, pp. 43–44), a proposal from before the text, says that the method assumes a clock with fixed times even in a building without one, and wants to change that. Page 559 still has the three types only.
     in_2012: Page 543 has the same types.
     status: No official answer known.
   which-absence:
@@ -297,15 +297,16 @@ readings:
   signs-for-no-restart:
     kind: gap
     question: What if a normal setpoint is 0 °C or lower for heating, or 100 °C or higher for cooling?
-    where: Table 91, p. 557, which sets no limits, with Eqs. 845 to 848, pp. 560–561
+    where: Table 91, p. 557, with the limits −∞ and +∞, and Eqs. 845 to 848, pp. 560–561
     options:
       refused:
         says: It is refused, because 0 °C and 100 °C stand for no restart.
-      as-printed:
-        says: Calculate it as printed. The previous value 0 °C is then not below the setpoint and is kept, so no restart ever begins. Not calculated here.
         effect: not-calculated
-    chosen: refused
-    because: The sheet uses two ordinary temperatures as signs, which works only if every normal setpoint lies between them. No such setpoint is to be expected in a building.
+      as-printed:
+        says: It is calculated as printed. The previous value, 0 °C or 100 °C, is then not below the heating setpoint or not above the cooling setpoint, and is kept. So no restart with a clock or an optimiser ever begins. Cooling without a clock gives its setpoint, and i_relance does not count it.
+    chosen: as-printed
+    because: >
+      Table 91 allows every setpoint, from −∞ to +∞, and Eqs. 846 to 848 give a value for each. Against it, the sheet uses two ordinary temperatures as signs, which works only if every normal setpoint lies between them. Eq. 800 (p. 521) takes the higher heating setpoint, so a building that is kept below 0 °C would get 0 °C out of this sheet. The caller should not take it for such a building.
     in_2012: Table 87, p. 541, and Eqs. 908 to 911, pp. 544–545, do the same.
     status: Ours. It concerns no ordinary building.
   permanent-cooling:
@@ -403,8 +404,6 @@ domain:
   - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, because: it is an indicator }
   - { require: Aut_fr_eff == 0 or Aut_fr_eff == 1, because: it is an indicator }
   - { require: theta_base_ext < theta_ext_reg_sup, because: 'Eq. 844 divides by the difference, so it has no value at 15 °C. Above that, the restart would be shorter when it is colder. The base temperatures of p. 31 are −3 °C or lower' }
-  - { require: theta_iich_plus > theta_iich_sans, because: '0 °C stands for no restart, so no setpoint may be 0 °C or lower. Table 91 (p. 557) prints no limits' }
-  - { require: theta_iifr_plus < theta_iifr_sans, because: 100 °C stands for no restart in the same way }
   - { require: theta_iich_relance_1 == theta_iich_sans or theta_iich_relance_1 == theta_iich_plus, because: 'this component gives no other values, and the normal setpoint does not change during the year' }
   - { require: theta_iifr_relance_1 == theta_iifr_sans or theta_iifr_relance_1 == theta_iifr_plus, because: the same }
 
@@ -423,6 +422,9 @@ properties:
     true: >
       (sum_over(ahead, p_ch if n_ahead == 0 else 0) < 1 or theta_iich_relance == theta_iich_sans)
       and (sum_over(ahead, p_fr if n_ahead == 0 else 0) < 1 or theta_iifr_relance == theta_iifr_sans)
+  - name: a heating setpoint of 0 °C or less, or a cooling setpoint of 100 °C or more, never counts as a restart
+    when: theta_iich_plus <= theta_iich_sans and theta_iifr_plus >= theta_iifr_sans
+    true: i_relance == 0
   - name: heating never starts if nobody comes within six hours
     when: max_over(ahead, p_ch) < 1 and theta_iich_relance_1 < theta_iich_plus
     true: theta_iich_relance == theta_iich_sans
@@ -466,6 +468,7 @@ properties:
     when: Aut_fr_eff == 1 and Type_pgrm_fr == '3' and sum_over(ahead, p_fr if n_ahead == 0 else 0) < 1
     true: theta_iifr_relance == theta_iifr_plus
   - name: the indicator says whether one of the two runs
+    when: theta_iich_plus > theta_iich_sans and theta_iifr_plus < theta_iifr_sans
     true: (i_relance == 1) == (theta_iich_relance == theta_iich_plus or theta_iifr_relance == theta_iifr_plus) and (i_relance == 0 or i_relance == 1)
   - name: a clock does not look at the weather
     when: Type_pgrm_ch != '3'

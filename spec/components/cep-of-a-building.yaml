@@ -111,7 +111,7 @@ readings:
     chosen: kilowatt-hours
     because: >
       Table 332 lists the hourly energies in Wh and the results in kWh/(m².an). The equations have no factor between them. Page 1365 and Annexe II, §5.2.2 (page numbered 94), give Cep in kWh/m². The lump sum for cooling, which joins these
-      results, is in kWh/m² (Table 335, p. 1384, gives its coefficient in kWh/m² per degree-hour).
+      results, is in kWh/m² too: Table 335, p. 1384, gives its coefficient in kilowatt-hours of primary energy per m² and degree-hour, and it becomes final energy when it is divided by 2.3.
     in_2012: Eqs. 1766 and 1767, p. 1172, print the factor 1000 for other yearly energies per m². Page 1146 says that needs are in Wh/m² inside the calculation and are shown in kWh/m².
     status: Settled by Table 332 and Annexe II.
   lump-sum-for-cooling:

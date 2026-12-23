@@ -34,7 +34,7 @@ TEMPERATURES = ('theta_i_mean', 'theta_rm_mean', 'theta_op_mean', 'theta_i_end',
 # What is written down for each hour. A name that a component gives has its unit there.
 HOURLY = ('T_e', 'Saison_gr', 'theta_iich', 'theta_iifr', 'theta_op_mean', 'theta_i_end', 'theta_mq_end', 'omega_i_end', 'q_m_neuf_def', 'Qma_j',
           'Q_sys_ch', 'Q_sys_fr', 'C_ECL_GR', 'Rprot_south', 'Rouv_south')
-DAYS = (1, 36, 139, 199, 291)
+DAYS = (1, 36, 133, 199, 292)
 
 
 def read(name):

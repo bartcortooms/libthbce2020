@@ -279,7 +279,7 @@ readings:
     chosen: fixed-clock
     because: >
       Page 1003 announces a description of how the system is used, but the chapter has none, and names no programmer. It says that the user can choose nothing but the power. A type must be given all the same (p. 559). We take the simplest one, which supposes nothing that the chapter does not say. It also
-      never starts later than the others. Against it, convectors have thermostats, and type 2 is a clock with a control by the room.
+      never starts later than the others. Against it, convectors have thermostats, and type 2 is a clock with a control by the room. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 43), a proposal from before the text, says that the method assumes a clock with fixed times by default.
     status: No official answer known. Uncertain. Types 1 and 2 differ only after an absence of more than 48 hours.
   cooling-in-the-same-home:
     kind: gap

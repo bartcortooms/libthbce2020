@@ -78,8 +78,8 @@ readings:
           besoin_fr: abs(Q_sys_fr)
     chosen: size
     because: >
-      Eq. 810 takes the smaller of 0 and the power, so Q_sys,fr is never above 0. Table 331 lists it under the same name and says nothing of a change of sign. A building that needs
-      more cooling would get a better Bbio. The indicator measures how well the building itself limits these needs (Annexe II, §5.2.1, page numbered 93).
+      Table 331 (p. 1356) defines Q_sys,fr as the need for energy of the group for cooling, in Wh, and p. 1357 gives the results as needs in kWh/(m².an). A need cannot be negative, but Eq. 810 (p. 524) gives the smaller of 0 and the power, so its value is never above 0. Eq. 994 (p. 668) puts a minus sign before the same quantity to make a demand of it. Eq. 2380 leaves that out.
+      Annexe II (Eq. 127, page numbered 94) adds the three needs. As printed, a building that needs more cooling would get a better Bbio.
     in_2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
     status: Shown from the equations. No official answer known.
   which-month:

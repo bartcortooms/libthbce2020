@@ -121,7 +121,8 @@ readings:
     because: >
       Page 1399 says that a group with cooling is turned into one without for this calculation, and p. 90 that the permission is zero all year for a group without a cooling system. Against it, p. 90 and Eqs. 88 and 90 say
       how the season starts and ends in Th-D, which would be useless. The pages do not settle it. Page 1399 names its indicator Is_climatisé and p. 90 i_clim, so the authors may have meant to switch off the equipment only. The choice matters: with
-      as-in-the-project Saison_gr is 1 in summer and shutters follow their summer tables, but only in a group that has cooling. With every-group they do so in all. No page of 2020 prints that one.
+      as-in-the-project Saison_gr is 1 in summer and shutters follow their summer tables, but only in a group that has cooling. With every-group they do so in all. No page says in so many words that a group without cooling has a season in Th-D. Other sheets do need one: mechanical extra ventilation (p. 466), ceiling fans (p. 999) and the "equivalent" season of an air handling unit without a cooled group (Eq. 411, p. 363). There the sentence on p. 90 leaves rules without a use in every calculation, not only in Th-D.
+      A second reader who saw only the pages, and not our choice, also chose never, with a confidence of about 60 %, against 25 % for every-group and 15 % for as-in-the-project. With another option than never, only the season exists: pass i_clim = 0 to heating-and-cooling-need, season-of-a-generation and running-season-of-a-group, so that no cooling is counted.
     in_2012: 'Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.'
     status: No official answer known. Uncertain.
   effective-season-in-summer-comfort:

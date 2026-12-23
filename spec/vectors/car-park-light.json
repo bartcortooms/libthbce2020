@@ -1,6 +1,6 @@
 {
  "component": "car-park-light",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -9,8 +9,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -74,8 +73,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -139,8 +137,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -204,8 +201,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -269,8 +265,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -334,8 +329,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -399,8 +393,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -464,8 +457,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -529,8 +521,7 @@
    "why": "closed car park of offices, default power, no detection, off when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -1266,7 +1257,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1332,7 +1322,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1398,7 +1387,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1464,7 +1452,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1530,7 +1517,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1596,7 +1582,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1662,7 +1647,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1728,7 +1712,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1794,7 +1777,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1860,7 +1842,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1926,7 +1907,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -1991,8 +1971,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2056,8 +2035,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2121,8 +2099,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2186,8 +2163,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2251,8 +2227,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2316,8 +2291,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2381,8 +2355,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2446,8 +2419,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -2511,8 +2483,7 @@
    "why": "the same, not switched off when shut (Ex = 1)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3247,8 +3218,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3312,8 +3282,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3377,8 +3346,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3442,8 +3410,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3507,8 +3474,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3572,8 +3538,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3637,8 +3602,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3702,8 +3666,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -3767,8 +3730,7 @@
    "why": "shops: Saturday open, Sunday shut (day 7)",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -4504,7 +4466,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4570,7 +4531,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4636,7 +4596,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4702,7 +4661,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4768,7 +4726,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4834,7 +4791,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4900,7 +4856,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -4966,7 +4921,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -5032,7 +4986,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -5098,7 +5051,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -5164,7 +5116,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -5229,8 +5180,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5294,8 +5244,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5359,8 +5308,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5424,8 +5372,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5489,8 +5436,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5554,8 +5500,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5619,8 +5564,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5684,8 +5628,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -5749,8 +5692,7 @@
    "why": "dwellings \"24h/24\": the half-open range loses an hour a day",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -6486,7 +6428,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6552,7 +6493,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6618,7 +6558,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6684,7 +6623,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6750,7 +6688,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6816,7 +6753,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6882,7 +6818,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -6948,7 +6883,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -7014,7 +6948,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -7080,7 +7013,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -7146,7 +7078,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -7211,8 +7142,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7276,8 +7206,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7341,8 +7270,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7406,8 +7334,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7471,8 +7398,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7536,8 +7462,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7601,8 +7526,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7666,8 +7590,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7731,8 +7654,7 @@
    "why": "open car park of offices, Ex = 1: lit at full power by day when shut",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -7797,7 +7719,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -7863,7 +7784,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -7929,7 +7849,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -7995,7 +7914,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -8061,7 +7979,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -8127,7 +8044,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -8193,7 +8109,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -8259,7 +8174,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -8325,7 +8239,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "closed-in-daylight": "only-when-dark"
    },
    "given": {
@@ -9765,8 +9678,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -9830,8 +9742,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -9895,8 +9806,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -9960,8 +9870,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -10025,8 +9934,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -10090,8 +9998,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -10155,8 +10062,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -10220,8 +10126,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -10285,8 +10190,7 @@
    "why": "dwellings, open-air: Fhext",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11021,8 +10925,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11086,8 +10989,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11151,8 +11053,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11216,8 +11117,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11281,8 +11181,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11346,8 +11245,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11411,8 +11309,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11476,8 +11373,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -11541,8 +11437,7 @@
    "why": "declared power, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -12277,8 +12172,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12342,8 +12236,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12407,8 +12300,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12472,8 +12364,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12537,8 +12428,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12602,8 +12492,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12667,8 +12556,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12732,8 +12620,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12797,8 +12684,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12862,8 +12748,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -12927,8 +12812,7 @@
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -13418,6 +13302,9 @@
    "id": "reader-flats-detection-words-day-2-hour-24",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
+   "readings": {
+    "end-of-detection": "included"
+   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -13664,7 +13551,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -13730,7 +13616,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -13796,7 +13681,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -13862,7 +13746,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -13928,7 +13811,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -13994,7 +13876,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14060,7 +13941,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14126,7 +14006,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14192,7 +14071,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14258,7 +14136,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14324,7 +14201,6 @@
    "origin": "independent-reading",
    "readings": {
     "end-of-opening": "excluded",
-    "end-of-detection": "excluded",
     "start-or-end-of-the-hour": "end"
    },
    "given": {
@@ -14388,9 +14264,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-1",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14452,9 +14325,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-8",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14516,9 +14386,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-10",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14580,9 +14447,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-18",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14644,9 +14508,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-19",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14708,9 +14569,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-22",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14772,9 +14630,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-23",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14836,9 +14691,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-2-hour-24",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14900,9 +14752,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-6-hour-10",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -14964,9 +14813,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-7-hour-10",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -15028,9 +14874,6 @@
    "id": "reader-flats-detection-words-detection-with-brackets-day-7-hour-22",
    "why": "three ranges, two of them overlapping; weekend ranges; last hour never detected as printed",
    "origin": "independent-reading",
-   "readings": {
-    "end-of-detection": "excluded"
-   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -15093,8 +14936,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15158,8 +15000,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15223,8 +15064,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15288,8 +15128,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15353,8 +15192,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15418,8 +15256,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15483,8 +15320,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15548,8 +15384,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15613,8 +15448,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15678,8 +15512,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -15743,8 +15576,7 @@
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16234,6 +16066,9 @@
    "id": "reader-detection-cut-in-two-words-day-2-hour-24",
    "why": "the same split in 22-23 and 0-6",
    "origin": "independent-reading",
+   "readings": {
+    "end-of-detection": "included"
+   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -16479,8 +16314,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16544,8 +16378,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16609,8 +16442,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16674,8 +16506,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16739,8 +16570,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16804,8 +16634,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16869,8 +16698,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16934,8 +16762,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -16999,8 +16826,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -17064,8 +16890,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -17129,8 +16954,7 @@
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -17620,6 +17444,9 @@
    "id": "reader-detection-while-shut-words-day-2-hour-24",
    "why": "detection range outside the opening hours has no effect",
    "origin": "independent-reading",
+   "readings": {
+    "end-of-detection": "included"
+   },
    "given": {
     "Type": "int",
     "Typeusage": 0,
@@ -17865,8 +17692,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -17930,8 +17756,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -17995,8 +17820,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18060,8 +17884,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18125,8 +17948,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18190,8 +18012,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18255,8 +18076,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18320,8 +18140,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -18385,8 +18204,7 @@
    "why": "NbjO = 0 on days 2 and 6, Ex = 1",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19121,8 +18939,7 @@
    "why": "NbjO = 0 all year, Ex = 0",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19186,8 +19003,7 @@
    "why": "office object of a building with three usages",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19253,8 +19069,7 @@
    "why": "office object of a building with three usages",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19324,8 +19139,7 @@
    "why": "dwelling object of the same building, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -19389,8 +19203,7 @@
    "why": "dwelling object of the same building, open-air",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -19460,8 +19273,7 @@
    "why": "40.4 places and 10 motorised two-wheelers",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19525,8 +19337,7 @@
    "why": "40.4 places and 10 motorised two-wheelers",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "int",
@@ -19590,8 +19401,7 @@
    "why": "Pecins = 1 W, the least allowed, one place",
    "origin": "independent-reading",
    "readings": {
-    "end-of-opening": "excluded",
-    "end-of-detection": "excluded"
+    "end-of-opening": "excluded"
    },
    "given": {
     "Type": "ext",
@@ -21606,6 +21416,9 @@
    "id": "reader-detection-on-saturday-words-day-6-hour-9",
    "why": "every hour of a Saturday, with other ranges in the week (calculated with the program of the reader for one more input)",
    "origin": "independent-reading",
+   "readings": {
+    "end-of-detection": "included"
+   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -22521,6 +22334,9 @@
    "id": "reader-detection-on-saturday-words-day-6-hour-24",
    "why": "every hour of a Saturday, with other ranges in the week (calculated with the program of the reader for one more input)",
    "origin": "independent-reading",
+   "readings": {
+    "end-of-detection": "included"
+   },
    "given": {
     "Type": "int",
     "Typeusage": 2,
@@ -22626,7 +22442,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -22693,7 +22509,7 @@
     "Pecins": 1800,
     "heure": 8,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -22760,7 +22576,7 @@
     "Pecins": 1800,
     "heure": 18,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -22827,7 +22643,7 @@
     "Pecins": 1800,
     "heure": 19,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -22894,7 +22710,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -22961,7 +22777,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -23028,7 +22844,7 @@
     "Pecins": 1800,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -23095,7 +22911,7 @@
     "Pecins": 1800,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -23162,7 +22978,7 @@
     "Pecins": 1800,
     "heure": 6,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23229,7 +23045,7 @@
     "Pecins": 1800,
     "heure": 7,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23296,7 +23112,7 @@
     "Pecins": 1800,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23363,7 +23179,7 @@
     "Pecins": 1800,
     "heure": 22,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23430,7 +23246,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23497,7 +23313,7 @@
     "Pecins": 1800,
     "heure": 7,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23564,7 +23380,7 @@
     "Pecins": 1800,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23631,7 +23447,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -23698,7 +23514,7 @@
     "Pecins": 1800,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -23765,7 +23581,7 @@
     "Pecins": 1800,
     "heure": 22,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -23832,7 +23648,7 @@
     "Pecins": 1800,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -23899,7 +23715,7 @@
     "Pecins": 1800,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -23966,7 +23782,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -24033,7 +23849,7 @@
     "Pecins": 1800,
     "heure": 11,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -24100,7 +23916,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24167,7 +23983,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24234,7 +24050,7 @@
     "Pecins": 1800,
     "heure": 7,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24301,7 +24117,7 @@
     "Pecins": 1800,
     "heure": 12,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24368,7 +24184,7 @@
     "Pecins": 1800,
     "heure": 20,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24435,7 +24251,7 @@
     "Pecins": 3000,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -24502,7 +24318,7 @@
     "Pecins": 320,
     "heure": 18,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24569,7 +24385,7 @@
     "Pecins": 3000,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -24636,7 +24452,7 @@
     "Pecins": 1800,
     "heure": 20,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24703,7 +24519,7 @@
     "Pecins": 1800,
     "heure": 19,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24723,7 +24539,7 @@
    }
   },
   {
-   "id": "detection-before-midnight",
+   "id": "no-detection-before-midnight",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -24759,18 +24575,18 @@
    },
    "expect": {
     "Ouv": 1,
-    "Det": 1,
+    "Det": 0,
     "Fh": 1,
-    "Pecapp": 360,
+    "Pecapp": 1800,
     "W_cef_ecl_park": [
-     360
+     1800
     ]
    },
    "intermediate": {
     "Pecins": 1800,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24783,7 +24599,7 @@
      23
     ],
     "dans_plage": [
-     1
+     0
     ],
     "part_fermee": 0,
     "SREF_total": 2000
@@ -24791,6 +24607,73 @@
   },
   {
    "id": "detection-in-its-last-hour",
+   "origin": "evaluator",
+   "given": {
+    "Type": "int",
+    "Typeusage": 2,
+    "Npl": 40,
+    "par_defaut": "no",
+    "Pecins_saisi": 1800,
+    "Ex": 0,
+    "NbjO": 1,
+    "jsem": 2,
+    "h_jour": 12,
+    "detection_se": [
+     "yes"
+    ],
+    "detection_we": [
+     "no"
+    ],
+    "PlagDse_debut": [
+     9
+    ],
+    "PlagDse_fin": [
+     12
+    ],
+    "PlagDwe_debut": [
+     0
+    ],
+    "PlagDwe_fin": [
+     0
+    ],
+    "SREF_z": [
+     2000
+    ]
+   },
+   "expect": {
+    "Ouv": 1,
+    "Det": 1,
+    "Fh": 1,
+    "Pecapp": 360,
+    "W_cef_ecl_park": [
+     360
+    ]
+   },
+   "intermediate": {
+    "Pecins": 1800,
+    "heure": 11,
+    "ajout_O": 1,
+    "ajout_D": 0,
+    "O_debut": 0,
+    "O_fin": 23,
+    "existe": [
+     "yes"
+    ],
+    "D_debut": [
+     9
+    ],
+    "D_fin": [
+     12
+    ],
+    "dans_plage": [
+     1
+    ],
+    "part_fermee": 0,
+    "SREF_total": 2000
+   }
+  },
+  {
+   "id": "detection-has-ended",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -24826,73 +24709,6 @@
    },
    "expect": {
     "Ouv": 1,
-    "Det": 1,
-    "Fh": 1,
-    "Pecapp": 360,
-    "W_cef_ecl_park": [
-     360
-    ]
-   },
-   "intermediate": {
-    "Pecins": 1800,
-    "heure": 12,
-    "ajout_O": 1,
-    "ajout_D": 1,
-    "O_debut": 0,
-    "O_fin": 23,
-    "existe": [
-     "yes"
-    ],
-    "D_debut": [
-     9
-    ],
-    "D_fin": [
-     12
-    ],
-    "dans_plage": [
-     1
-    ],
-    "part_fermee": 0,
-    "SREF_total": 2000
-   }
-  },
-  {
-   "id": "detection-has-ended",
-   "origin": "evaluator",
-   "given": {
-    "Type": "int",
-    "Typeusage": 2,
-    "Npl": 40,
-    "par_defaut": "no",
-    "Pecins_saisi": 1800,
-    "Ex": 0,
-    "NbjO": 1,
-    "jsem": 2,
-    "h_jour": 14,
-    "detection_se": [
-     "yes"
-    ],
-    "detection_we": [
-     "no"
-    ],
-    "PlagDse_debut": [
-     9
-    ],
-    "PlagDse_fin": [
-     12
-    ],
-    "PlagDwe_debut": [
-     0
-    ],
-    "PlagDwe_fin": [
-     0
-    ],
-    "SREF_z": [
-     2000
-    ]
-   },
-   "expect": {
-    "Ouv": 1,
     "Det": 0,
     "Fh": 1,
     "Pecapp": 1800,
@@ -24902,9 +24718,9 @@
    },
    "intermediate": {
     "Pecins": 1800,
-    "heure": 13,
+    "heure": 12,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24946,7 +24762,7 @@
      9
     ],
     "PlagDse_fin": [
-     9
+     10
     ],
     "PlagDwe_debut": [
      0
@@ -24971,7 +24787,74 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
+    "O_debut": 0,
+    "O_fin": 23,
+    "existe": [
+     "yes"
+    ],
+    "D_debut": [
+     9
+    ],
+    "D_fin": [
+     10
+    ],
+    "dans_plage": [
+     1
+    ],
+    "part_fermee": 0,
+    "SREF_total": 2000
+   }
+  },
+  {
+   "id": "range-without-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Type": "int",
+    "Typeusage": 2,
+    "Npl": 40,
+    "par_defaut": "no",
+    "Pecins_saisi": 1800,
+    "Ex": 0,
+    "NbjO": 1,
+    "jsem": 2,
+    "h_jour": 10,
+    "detection_se": [
+     "yes"
+    ],
+    "detection_we": [
+     "no"
+    ],
+    "PlagDse_debut": [
+     9
+    ],
+    "PlagDse_fin": [
+     9
+    ],
+    "PlagDwe_debut": [
+     0
+    ],
+    "PlagDwe_fin": [
+     0
+    ],
+    "SREF_z": [
+     2000
+    ]
+   },
+   "expect": {
+    "Ouv": 1,
+    "Det": 0,
+    "Fh": 1,
+    "Pecapp": 1800,
+    "W_cef_ecl_park": [
+     1800
+    ]
+   },
+   "intermediate": {
+    "Pecins": 1800,
+    "heure": 9,
+    "ajout_O": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -24984,14 +24867,81 @@
      9
     ],
     "dans_plage": [
-     1
+     0
     ],
     "part_fermee": 0,
     "SREF_total": 2000
    }
   },
   {
-   "id": "detection-from-midnight-to-two",
+   "id": "midnight-to-midnight-is-no-range",
+   "origin": "evaluator",
+   "given": {
+    "Type": "int",
+    "Typeusage": 2,
+    "Npl": 40,
+    "par_defaut": "no",
+    "Pecins_saisi": 1800,
+    "Ex": 0,
+    "NbjO": 1,
+    "jsem": 2,
+    "h_jour": 1,
+    "detection_se": [
+     "yes"
+    ],
+    "detection_we": [
+     "no"
+    ],
+    "PlagDse_debut": [
+     0
+    ],
+    "PlagDse_fin": [
+     0
+    ],
+    "PlagDwe_debut": [
+     0
+    ],
+    "PlagDwe_fin": [
+     0
+    ],
+    "SREF_z": [
+     2000
+    ]
+   },
+   "expect": {
+    "Ouv": 1,
+    "Det": 0,
+    "Fh": 1,
+    "Pecapp": 1800,
+    "W_cef_ecl_park": [
+     1800
+    ]
+   },
+   "intermediate": {
+    "Pecins": 1800,
+    "heure": 0,
+    "ajout_O": 1,
+    "ajout_D": 0,
+    "O_debut": 0,
+    "O_fin": 23,
+    "existe": [
+     "yes"
+    ],
+    "D_debut": [
+     0
+    ],
+    "D_fin": [
+     0
+    ],
+    "dans_plage": [
+     0
+    ],
+    "part_fermee": 0,
+    "SREF_total": 2000
+   }
+  },
+  {
+   "id": "detection-from-midnight-to-one",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -25038,7 +24988,7 @@
     "Pecins": 1800,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25105,7 +25055,7 @@
     "Pecins": 1800,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25151,7 +25101,7 @@
     ],
     "PlagDse_fin": [
      23,
-     0
+     1
     ],
     "PlagDwe_debut": [
      0,
@@ -25178,7 +25128,7 @@
     "Pecins": 1800,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25191,7 +25141,7 @@
     ],
     "D_fin": [
      23,
-     0
+     1
     ],
     "dans_plage": [
      0,
@@ -25228,7 +25178,7 @@
     ],
     "PlagDse_fin": [
      23,
-     0
+     1
     ],
     "PlagDwe_debut": [
      0,
@@ -25255,7 +25205,7 @@
     "Pecins": 1800,
     "heure": 1,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25268,7 +25218,7 @@
     ],
     "D_fin": [
      23,
-     0
+     1
     ],
     "dans_plage": [
      0,
@@ -25326,7 +25276,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25393,7 +25343,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25472,7 +25422,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25553,7 +25503,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25624,7 +25574,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25691,7 +25641,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25758,7 +25708,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25825,7 +25775,7 @@
     "Pecins": 1800,
     "heure": 22,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -25892,7 +25842,7 @@
     "Pecins": 1800,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -25947,7 +25897,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [],
@@ -26008,7 +25958,7 @@
     "Pecins": 1800,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -26075,7 +26025,7 @@
     "Pecins": 1,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -27000,7 +26950,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-77",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27057,7 +27007,7 @@
     "Pecins": 2344,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -27081,7 +27031,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27132,7 +27082,7 @@
     "Pecins": 1248,
     "heure": 6,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -27152,7 +27102,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -27199,7 +27149,7 @@
     "Pecins": 21000,
     "heure": 13,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -27219,7 +27169,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -27272,7 +27222,7 @@
     "Pecins": 1045,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -27296,7 +27246,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27331,7 +27281,7 @@
     "Pecins": 1088,
     "heure": 18,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [],
@@ -27343,7 +27293,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27396,7 +27346,7 @@
     "Pecins": 848,
     "heure": 2,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -27420,7 +27370,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -27481,7 +27431,7 @@
     "Pecins": 3848,
     "heure": 11,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -27509,7 +27459,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27556,7 +27506,7 @@
     "Pecins": 3084,
     "heure": 12,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -27576,7 +27526,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27635,7 +27585,7 @@
     "Pecins": 1377,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -27663,7 +27613,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27710,7 +27660,7 @@
     "Pecins": 387,
     "heure": 8,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -27730,7 +27680,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27785,7 +27735,7 @@
     "Pecins": 3392,
     "heure": 10,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -27809,7 +27759,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -27864,7 +27814,7 @@
     "Pecins": 2848,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -27888,7 +27838,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -27939,7 +27889,7 @@
     "Pecins": 8238,
     "heure": 1,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -27959,7 +27909,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -28014,7 +27964,7 @@
     "Pecins": 25275,
     "heure": 19,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -28038,7 +27988,7 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28073,7 +28023,7 @@
     "Pecins": 6435,
     "heure": 14,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [],
@@ -28085,7 +28035,7 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -28132,7 +28082,7 @@
     "Pecins": 3637,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -28152,7 +28102,7 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28201,7 +28151,7 @@
     "Pecins": 6626,
     "heure": 13,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -28221,7 +28171,7 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28282,7 +28232,7 @@
     "Pecins": 1834,
     "heure": 18,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -28310,7 +28260,7 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -28349,7 +28299,7 @@
     "Pecins": 5093,
     "heure": 14,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [],
@@ -28361,7 +28311,7 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -28396,7 +28346,7 @@
     "Pecins": 4275,
     "heure": 11,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [],
@@ -28408,7 +28358,7 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28469,7 +28419,7 @@
     "Pecins": 835,
     "heure": 12,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -28497,7 +28447,7 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -28544,7 +28494,7 @@
     "Pecins": 23100,
     "heure": 13,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -28564,7 +28514,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28599,7 +28549,7 @@
     "Pecins": 4590,
     "heure": 16,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [],
@@ -28611,7 +28561,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28660,7 +28610,7 @@
     "Pecins": 6897,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -28680,7 +28630,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28727,7 +28677,7 @@
     "Pecins": 2344,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 0,
     "existe": [
@@ -28747,7 +28697,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28798,7 +28748,7 @@
     "Pecins": 849,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -28818,7 +28768,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28855,7 +28805,7 @@
     "Pecins": 5897,
     "heure": 11,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [],
@@ -28867,7 +28817,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -28928,7 +28878,7 @@
     "Pecins": 5126,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -28956,7 +28906,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -29009,7 +28959,7 @@
     "Pecins": 8925,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -29033,7 +28983,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29096,7 +29046,7 @@
     "Pecins": 4479,
     "heure": 5,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -29124,7 +29074,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -29187,7 +29137,7 @@
     "Pecins": 7533,
     "heure": 16,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29215,7 +29165,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29266,7 +29216,7 @@
     "Pecins": 3073,
     "heure": 15,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -29286,7 +29236,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29336,7 +29286,7 @@
    },
    "expect": {
     "Ouv": 1,
-    "Det": 1,
+    "Det": 0,
     "Fh": 0,
     "Pecapp": 0,
     "W_cef_ecl_park": [
@@ -29349,7 +29299,7 @@
     "Pecins": 6648,
     "heure": 15,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29370,14 +29320,14 @@
     "dans_plage": [
      0,
      0,
-     1
+     0
     ],
     "part_fermee": 0,
     "SREF_total": 9620
    }
   },
   {
-   "id": "random-110",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -29414,7 +29364,7 @@
     "Pecins": 4831,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [],
@@ -29426,7 +29376,7 @@
    }
   },
   {
-   "id": "random-111",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -29479,7 +29429,7 @@
     "Pecins": 360,
     "heure": 23,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29503,7 +29453,7 @@
    }
   },
   {
-   "id": "random-112",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29554,7 +29504,7 @@
     "Pecins": 1592,
     "heure": 14,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29574,7 +29524,7 @@
    }
   },
   {
-   "id": "random-113",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29637,7 +29587,7 @@
     "Pecins": 7192,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29658,14 +29608,14 @@
     "dans_plage": [
      0,
      1,
-     1
+     0
     ],
     "part_fermee": 1,
     "SREF_total": 4196
    }
   },
   {
-   "id": "random-114",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -29700,7 +29650,7 @@
     "Pecins": 8210,
     "heure": 10,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [],
@@ -29712,7 +29662,7 @@
    }
   },
   {
-   "id": "random-115",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29769,7 +29719,7 @@
     "Pecins": 840,
     "heure": 22,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29793,7 +29743,7 @@
    }
   },
   {
-   "id": "random-116",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29852,7 +29802,7 @@
     "Pecins": 3844,
     "heure": 2,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -29880,7 +29830,7 @@
    }
   },
   {
-   "id": "random-117",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29915,7 +29865,7 @@
     "Pecins": 8112,
     "heure": 10,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [],
@@ -29927,7 +29877,7 @@
    }
   },
   {
-   "id": "random-118",
+   "id": "random-120",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -29986,7 +29936,7 @@
     "Pecins": 560,
     "heure": 0,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30014,7 +29964,7 @@
    }
   },
   {
-   "id": "random-119",
+   "id": "random-121",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30063,7 +30013,7 @@
     "Pecins": 552,
     "heure": 9,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30083,7 +30033,7 @@
    }
   },
   {
-   "id": "random-120",
+   "id": "random-122",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30142,7 +30092,7 @@
     "Pecins": 1128,
     "heure": 2,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30170,7 +30120,7 @@
    }
   },
   {
-   "id": "random-121",
+   "id": "random-123",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -30205,7 +30155,7 @@
     "Pecins": 8769,
     "heure": 14,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [],
@@ -30217,7 +30167,7 @@
    }
   },
   {
-   "id": "random-122",
+   "id": "random-124",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30256,7 +30206,7 @@
     "Pecins": 3508,
     "heure": 4,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [],
@@ -30268,7 +30218,7 @@
    }
   },
   {
-   "id": "random-123",
+   "id": "random-125",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30323,7 +30273,7 @@
     "Pecins": 3087,
     "heure": 1,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -30347,7 +30297,7 @@
    }
   },
   {
-   "id": "random-124",
+   "id": "random-126",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30410,7 +30360,7 @@
     "Pecins": 928,
     "heure": 20,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 7,
     "O_fin": 21,
     "existe": [
@@ -30430,7 +30380,7 @@
     ],
     "dans_plage": [
      1,
-     1,
+     0,
      0
     ],
     "part_fermee": 1,
@@ -30438,7 +30388,7 @@
    }
   },
   {
-   "id": "random-125",
+   "id": "random-127",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -30485,7 +30435,7 @@
     "Pecins": 3813,
     "heure": 21,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30505,7 +30455,7 @@
    }
   },
   {
-   "id": "random-126",
+   "id": "random-128",
    "origin": "evaluator",
    "given": {
     "Type": "int",
@@ -30552,7 +30502,7 @@
     "Pecins": 450,
     "heure": 5,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30572,7 +30522,7 @@
    }
   },
   {
-   "id": "random-127",
+   "id": "random-129",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30621,7 +30571,7 @@
     "Pecins": 336,
     "heure": 20,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 9,
     "O_fin": 18,
     "existe": [
@@ -30641,7 +30591,7 @@
    }
   },
   {
-   "id": "random-128",
+   "id": "random-130",
    "origin": "evaluator",
    "given": {
     "Type": "ext",
@@ -30692,7 +30642,7 @@
     "Pecins": 2372,
     "heure": 19,
     "ajout_O": 1,
-    "ajout_D": 1,
+    "ajout_D": 0,
     "O_debut": 0,
     "O_fin": 23,
     "existe": [
@@ -30709,170 +30659,6 @@
     ],
     "part_fermee": 1,
     "SREF_total": 4649
-   }
-  },
-  {
-   "id": "random-129",
-   "origin": "evaluator",
-   "given": {
-    "Type": "ext",
-    "Typeusage": 2,
-    "Npl": 27,
-    "par_defaut": "no",
-    "Pecins_saisi": 767,
-    "Ex": 0,
-    "NbjO": 1,
-    "jsem": 7,
-    "h_jour": 3,
-    "detection_se": [
-     "yes",
-     "yes"
-    ],
-    "detection_we": [
-     "yes",
-     "yes"
-    ],
-    "PlagDse_debut": [
-     0,
-     9
-    ],
-    "PlagDse_fin": [
-     3,
-     21
-    ],
-    "PlagDwe_debut": [
-     6,
-     12
-    ],
-    "PlagDwe_fin": [
-     19,
-     19
-    ],
-    "SREF_z": [
-     131
-    ]
-   },
-   "expect": {
-    "Ouv": 1,
-    "Det": 0,
-    "Fh": 1,
-    "Pecapp": 767,
-    "W_cef_ecl_park": [
-     767
-    ]
-   },
-   "intermediate": {
-    "Pecins": 767,
-    "heure": 2,
-    "ajout_O": 1,
-    "ajout_D": 1,
-    "O_debut": 0,
-    "O_fin": 23,
-    "existe": [
-     "yes",
-     "yes"
-    ],
-    "D_debut": [
-     6,
-     12
-    ],
-    "D_fin": [
-     19,
-     19
-    ],
-    "dans_plage": [
-     0,
-     0
-    ],
-    "part_fermee": 0,
-    "SREF_total": 131
-   }
-  },
-  {
-   "id": "random-130",
-   "origin": "evaluator",
-   "given": {
-    "Type": "ext",
-    "Typeusage": 2,
-    "Npl": 254,
-    "par_defaut": "no",
-    "Pecins_saisi": 1969,
-    "Ex": 1,
-    "NbjO": 1,
-    "jsem": 3,
-    "h_jour": 4,
-    "detection_se": [
-     "yes",
-     "yes",
-     "yes"
-    ],
-    "detection_we": [
-     "yes",
-     "yes",
-     "yes"
-    ],
-    "PlagDse_debut": [
-     13,
-     5,
-     1
-    ],
-    "PlagDse_fin": [
-     23,
-     11,
-     9
-    ],
-    "PlagDwe_debut": [
-     14,
-     18,
-     8
-    ],
-    "PlagDwe_fin": [
-     22,
-     20,
-     10
-    ],
-    "SREF_z": [
-     2780
-    ]
-   },
-   "expect": {
-    "Ouv": 1,
-    "Det": 1,
-    "Fh": 1,
-    "Pecapp": 393.8,
-    "W_cef_ecl_park": [
-     393.8
-    ]
-   },
-   "intermediate": {
-    "Pecins": 1969,
-    "heure": 3,
-    "ajout_O": 1,
-    "ajout_D": 1,
-    "O_debut": 0,
-    "O_fin": 23,
-    "existe": [
-     "yes",
-     "yes",
-     "yes"
-    ],
-    "D_debut": [
-     13,
-     5,
-     1
-    ],
-    "D_fin": [
-     23,
-     11,
-     9
-    ],
-    "dans_plage": [
-     0,
-     0,
-     1
-    ],
-    "part_fermee": 1,
-    "SREF_total": 2780
    }
   }
  ]

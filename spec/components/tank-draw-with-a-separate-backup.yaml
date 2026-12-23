@@ -166,7 +166,7 @@ readings:
         in: caller
     chosen: fifty-three
     because: >
-      Eq. 1976 takes the temperature of the pipes in the home, and the sheet on these pipes gives it as 53 °C. It is the same choice as in tank-draw and in hot-water-pipes-of-a-group. Use one value in all of them. Table 294 (p. 1173) also names an operating temperature for hot water with a separate heater, θwm_ECS, but the equations of the draw print θmax^gen. The input decides, so no formula changes.
+      Eq. 1976 takes the temperature of the pipes in the home, and the sheet on these pipes gives it as 53 °C. It is the same choice as in tank-draw and in hot-water-pipes-of-a-group. Use one value in all of them. Table 294 (p. 1173) also names an operating temperature for hot water with a separate heater, θwm_ECS, but the equations of the draw print θmax^gen. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». So it speaks for a fixed value, and for 48 rather than 53. It names no table. The input decides, so no formula changes.
     status: No official answer known.
   two-names-for-the-number:
     kind: wording

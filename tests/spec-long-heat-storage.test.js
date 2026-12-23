@@ -43,10 +43,12 @@ function libraryMeans (g) {
   return ['sequential', 'annual'].map(kind => celsius(history.getHistoryMean(kind, g.hour)))
 }
 
-// A known difference: the library follows Eqs. 329 and 330 as printed, where the specification chooses another resistance.
-// Its two slow masses are therefore compared with the cases of this option.
+// A known difference: the library follows Eqs. 329 and 330 as printed even if the resistance is negative. The specification
+// then lets nothing flow. The slow masses of those groups are compared with the cases of the printed option.
 const PRINTED = 'slow-mass-with-more-exchange-area'
-const asPrinted = readings => readings?.[PRINTED] === 'as-printed' && Object.keys(readings).length === 1
+const negative = given => given.A_ms_surf > given.A_mq_surf || given.A_ma_surf > given.A_mq_surf
+const comparable = ({ given, expect: wanted, readings }) => wanted !== 'refused' &&
+  (readings ? readings[PRINTED] === 'as-printed' && Object.keys(readings).length === 1 : !negative(given))
 
 describe('the heat stored over two weeks and over the year', () => {
   const { absolute, cases: all } = cases('long-heat-storage')
@@ -57,7 +59,7 @@ describe('the heat stored over two weeks and over the year', () => {
     it(`refuses ${id}`, () => { expect(() => inertia(given)).toThrow() })
   }
 
-  for (const { id, given, expect: wanted, intermediate } of all.filter(item => asPrinted(item.readings))) {
+  for (const { id, given, expect: wanted, intermediate } of all.filter(comparable)) {
     if (given.C_mq_surf === 0) {
       // A known difference: the library wants a daily mass that can store heat.
       it(`refuses ${id}, which the specification calculates`, () => { expect(() => inertia(given)).toThrow('positive daily capacity') })
@@ -89,7 +91,7 @@ describe('the heat stored over two weeks and over the year', () => {
     })
   }
 
-  // A known difference: as printed, the resistance of these regular classes is negative and the slow mass runs away.
+  // As printed, the resistance of these regular classes is negative and the slow mass runs away.
   it('stops within a day for a daily class medium with a two-week class heavy', () => {
     const { given } = all.find(item => item.id === 'two-week-mass-with-more-exchange-area')
     const { sequential } = inertia(given)

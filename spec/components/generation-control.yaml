@@ -203,7 +203,7 @@ readings:
         with: { heat-of-several-heaters: { demand-in-a-restart: given-for-nothing } }
     chosen: asked-again
     because: >
-      The page says only that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows. The rule holds only in a cascade, so in the chosen option of mode-of-a-single-heater it has no effect here.
+      The page says only that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that is counted nowhere, and the balance of energy would be broken. The report of expert group GE7 of 11 March 2019 (p. 35), which made proposals for the RE2020 before this text existed, is no rule but suggests what was meant: such a demand is postponed. The rule holds only in a cascade, so in the chosen option of mode-of-a-single-heater it has no effect here.
       Its first line looks for the heater with the highest id_relance_ch, which is a value of the generation. The last line names the highest id_priorite_ch, which each heater has. We take the last line.
     in_2012: The rule is not between Eqs. 1052 and 1053, p. 649.
     status: No official answer known.

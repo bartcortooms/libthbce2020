@@ -89,8 +89,8 @@ readings:
         says: No. Only air that enters brings water.
     chosen: only-what-enters
     because: >
-      The lines for an ordinary group and for the hall both have the condition that the flow is positive, and so has the general line of Eq. 173. Without it, the sum would hold flows that Eq. 173
-      leaves out, and could be negative.
+      Page 159 describes the flows of this sum as air that enters, and adds the air of the hall only if qm,hall > 0. The two lines that follow the general one write it out with that condition. So the general line cannot also count air that leaves. The general line of Eq. 173 has the condition too.
+      Without it, the sum would hold flows that Eq. 173 leaves out, and could be negative.
     in_2012: Eqs. 285 and 286, p. 195, are the same.
     status: Settled by the other lines. No official correction known.
   air-from-a-buffer-space:

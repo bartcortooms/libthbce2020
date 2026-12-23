@@ -13,6 +13,8 @@ REGULATING = {**HOUSE, 'type_bouche': 'self-regulating', 'Cdep': '1.15'}
 # No wind, the same air on both sides, and P_ib at the floor: only P_ib pushes.
 STILL = {**HOUSE, 'V_ventc': '0', 'theta_ext': '19', 'we': '0', 'theta_i_fin': '19', 'omega_i_fin': '0', 'z_0': '0', 'rho_ext_prev': '1.2', 'rho_int_prev': '1.2', 'P_ib': '0'}
 
+CLIFF = {**STILL, 'V_ventc': '4', 'xi_extr': '0', 'h_cond': '0', 'A_cond': '0', 'K_res': '0'}
+
 
 def draw(rng):
     still = rng.random() < 0.15
@@ -35,7 +37,7 @@ def draw(rng):
         'A_sect_base': pick(rng, 20, 300, 0), 'A_sect_pointe': pick(rng, 20, 500, 0), 'Dugd': rng.choice(['0', '14', '28', pick(rng, 0, 168)]),
         **{f'dP_{i + 1}': str(p) for i, p in enumerate(pressures)}, **{f'Q_v{i + 1}': str(q) for i, q in enumerate(flows)},
         'A_cond': rng.choice(['0', pick(rng, 0.5, 15), pick(rng, 0.5, 15)]), 'K_res': rng.choice(['0', '0.0000675', '0.0000675', '0.000027', '0.0002']),
-        **{f'C_extr_{i + 1}': str(c) for i, c in enumerate(coefficients)}, 'xi_extr': pick(rng, 0.2, 4), 'Cdep': rng.choice(['1', '1.15', '1.3', pick(rng, 0.5, 1.5, 2)]),
+        **{f'C_extr_{i + 1}': str(c) for i, c in enumerate(coefficients)}, 'xi_extr': rng.choice(['0', '0.01', *[pick(rng, 0.2, 4)] * 8]), 'Cdep': rng.choice(['1', '1.15', '1.3', pick(rng, 0.5, 1.5, 2)]),
         'theta_i_fin': pick(rng, 14, 32), 'omega_i_fin': pick(rng, 0, 0.015, 4),
         'P_ib': str(round(push - 9.81 * z_0 * (before[0] - before[1]), 1)), 'rho_ext_prev': str(before[0]), 'rho_int_prev': str(before[1]),
     }
@@ -60,6 +62,14 @@ NAMED = {
     'nineteen-steps-exactly': {**STILL, 'V_ventc': '0.5', 'C_extr_8': '36.1', 'xi_extr': '0.1', 'P_ib': '30'},
     'twenty-steps-exactly': {**STILL, 'V_ventc': '0.5', 'C_extr_8': '40', 'xi_extr': '0.1', 'P_ib': '30'},
     'many-steps': {**HOUSE, 'V_ventc': '0.5', 'C_extr_8': '12', 'xi_extr': '0.1', 'P_ib': '-50'},
+    'loss-too-weak-for-twenty-steps': {**HOUSE, 'C_extr_8': '30', 'xi_extr': '0.05'},
+    'loss-too-weak-in-a-gale': {**HOUSE, 'V_ventc': '20', 'xi_extr': '0.05', 'P_ib': '-60'},
+    'loss-too-weak-and-a-flow-beyond-the-test': {**STILL, 'V_ventc': '14', 'C_extr_7': '-0.05', 'C_extr_6': '-0.1', 'C_extr_8': '0', 'xi_extr': '0', 'P_ib': '200', 'A_sect_base': '900', 'A_sect_pointe': '900'},
+    # Without a duct the losses are round numbers: 11.04 Pa at the end of the test, 4 m/s.
+    'cowl-that-falls-hardly-slower-than-the-bend-rises': {**CLIFF, 'C_extr_8': '43.69', 'P_ib': '500'},
+    'refused-cowl-that-falls-a-little-faster': {**CLIFF, 'C_extr_8': '43.8', 'P_ib': '500'},
+    'nearly-the-largest-push-with-one-flow': {**CLIFF, 'C_extr_8': '100', 'P_ib': '220.7'},
+    'refused-push-a-little-larger': {**CLIFF, 'C_extr_8': '100', 'P_ib': '220.9'},
     'cowl-without-loss': {**HOUSE, 'V_ventc': '0', 'xi_extr': '0'},
     'self-regulating': REGULATING,
     'self-regulating-below-the-first-point': {**REGULATING, 'P_ib': '-70', 'V_ventc': '1'},
@@ -133,12 +143,13 @@ NAMED = {
     'refused-equal-totals': {**REGULATING, 'K_res': '0', 'Q_v4': '50'},
     'refused-coefficients-that-fall': {**HOUSE, 'C_extr_4': '-0.45'},
     'refused-negative-loss': {**HOUSE, 'xi_extr': '-0.1'},
-    'refused-cowl-with-too-little-loss': {**HOUSE, 'C_extr_8': '30', 'xi_extr': '0.05'},
+    'refused-push-with-several-flows': {**CLIFF, 'C_extr_8': '200', 'P_ib': '1870', 'A_sect_base': '2000', 'A_sect_pointe': '2000'},
     'refused-negative-excess': {**HOUSE, 'Cdep': '-0.1'},
     'refused-too-much-excess': {**HOUSE, 'Cdep': '1.51'},
 }
 
 AT_THE_LIMIT = {
+    'q_v_cond solvable: dP_mot <= dP_extr_lim2 + n_lim * pertes_lim1 -> dP_mot < dP_extr_lim2 + n_lim * pertes_lim1': 'With ordinary floating-point numbers a case exactly on this limit is calculated or refused by chance.',
     'part_fuites: q_v_cond <= q_total_1 -> q_v_cond < q_total_1': 'Both lines give the same value there.',
     'part_fuites: q_v_cond <= q_total_2 -> q_v_cond < q_total_2': 'Both lines give the same value there.',
     'part_fuites: q_v_cond <= q_total_3 -> q_v_cond < q_total_3': 'Both lines give the same value there.',

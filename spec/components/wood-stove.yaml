@@ -234,7 +234,7 @@ readings:
         says: Take an estimate. The sheet offers none.
         effect: not-calculated
     chosen: refused
-    because: The table has a column for conventional values and puts a dash there for the power, the efficiency and the number. For the fan the cell is empty. The text of the sheet has no default either.
+    because: The table has a column for conventional values and puts a dash there for the power, the efficiency and the number. For the fan the cell is empty. The text of the sheet has no default either. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, wants default values for stoves. Table 141 has none.
     in_2012: Table 127, p. 709, is the same.
     status: No official answer known.
   proof-of-the-value:
@@ -252,7 +252,7 @@ readings:
     because: >
       This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq. 1132, p. 720).
       Those rules are given for the types of that sheet only.
-      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves.
+      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, says that stoves have no certified, justified or declared values, unlike the other generators, and wants to introduce them. Table 141 has none.
     in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
     status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
   limits-of-the-table:

@@ -16,6 +16,7 @@ summary: >
 how_to_use: >
   Run it for each group and each extract system. It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio: see the reading system-in-th-d. The volume flows are the same all year. Only the mass flow
   changes, with the air of the group. Pass q_m_spec_repris and q_m_spec_souffle, which is 0, to zone-air-balance, which finds the air that comes in. With several systems, add up their flows.
+  In a house with default ducts and several systems in one group, give each system its part of the living area as SHAB_gr, in proportion to the normal flow of its outlets.
   Describe the outlets of one duct network in one run, and give each group the outlets of its own rooms. If one system serves several zones of collective housing, share the flow of its fan, the sum of q_repris_cond, over
   the zones by floor area before you use it for the fan (p. 321). See the readings several-networks-in-a-group and system-for-several-zones.
   balanced-ventilation-flows has the same calculation for either side of balanced ventilation. For the same outlets and ducts the two give the same volume flows.
@@ -65,7 +66,7 @@ tables:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. See the reading attached-houses' }
-  SHAB_gr: { unit: m**2, meaning: 'living area of the group. For a home it is also SREF_gr (p. 16). Used for the ducts of a house. See the reading whose-living-area' }
+  SHAB_gr: { unit: m**2, meaning: 'living area of the group. For a home it is also SREF_gr (p. 16). Used for the ducts of a house. If the group has several extract systems, only the part of this one. See the readings whose-living-area and several-networks-in-a-group' }
   q_spec_rep_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the outlet, not negative (Table 56, p. 327). In a system that follows humidity, a kitchen or toilet outlet has the maximum Qtemp of its assessment, another outlet the flow for hygiene (p. 332). The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
   q_base_hygiene: { unit: m**3/h, per: terminal, meaning: 'normal flow of the outlet under the rules on hygiene, not negative (Table 56, p. 327, printed qspec,rep,conv_base). The method does not say how to find it for each outlet. A value above the high flow is not excluded and is used as given. Used with hygiene only' }
@@ -235,7 +236,7 @@ readings:
     chosen: table-60
     because: >
       Table 60 belongs to this sheet. Page 1774 describes one product that blows in air warmed by solar panels. It calls 0.1 the conventional value of the Th-BCE method, and takes the leaks from "tableau 60", their number in 2012.
-      So it seems to quote the older text. That is an inference.
+      So it seems to quote the older text. That is an inference. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to replace 0.1 by 0.05 in houses, and Table 60 has 0.05.
     in_2012: Table 61, p. 381, has 0.1 for houses, and the same shares, pressures and Ratdebcond as used here. Table 59, p. 379, has a lower Cdep, 1.25 and 1.10.
     status: Read in the sheet and in the previous official text. No official answer known.
   attached-houses:
@@ -270,7 +271,7 @@ readings:
     chosen: as-high-pressure
     because: >
       Page 340 has two classes left. It counts mechanical single-flow systems as high pressure, and only natural ventilation by duct and hybrid ventilation as low pressure. The system of sheet 6.4 extracts with a fan. Against it, its name says low pressure,
-      it has a sheet of its own, and p. 340 does not name it. This choice is weak. The system is meant for collective housing (p. 396), so an ordinary house does not meet the question.
+      it has a sheet of its own, and p. 340 does not name it. This choice is weak. The system is meant for collective housing (p. 396), so an ordinary house does not meet the question. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to remove the special default of this system, and Table 60 no longer has the column of 40 Pa. So its removal seems meant. The report does not say which pressure then holds.
     in_2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. So 2012 speaks against the choice.
     status: No official answer known for 2020. The previous official text had a value of its own, which is gone.
   several-networks-in-a-group:
@@ -279,18 +280,19 @@ readings:
     where: Eq. 421, p. 339, and the note on p. 340
     options:
       each-system:
-        says: Yes. Each run takes the living area of the group.
-      shared:
-        says: No. The ducts are shared by normal flow, as between outlets of one circuit. No formula changes. The caller then divides the living area over the systems.
+        says: Yes. No formula changes. The caller gives every run the whole living area of the group.
         effect: elsewhere
         in: caller
-    chosen: each-system
+      shared:
+        says: No. The systems share them by normal flow. No formula changes. The caller divides the living area of the group over the systems, in proportion to the normal flow of their outlets.
+    chosen: shared
     because: >
-      The area of Eq. 421 has the index of a group and a system. With supply and extraction together, p. 339 also gives each side the whole default area. The note on p. 340 shares it only between outlets of one circuit. Against it, the ducts of a house
-      then count twice, and "circuit (reprise/soufflage)" can also mean all extraction of the group. The area of the project itself avoids the question.
-      FAQ RE2020 233 of the ministry (11 December 2026) has a case of its own: a house with two kitchens. It is divided into parts with a kitchen and a bathroom each, calculated like grouped houses, with « une ventilation par sous-logement, caractérisée par sa surface habitable ». There each system has only the living area of its own part. It does not speak of two systems in one undivided home.
+      The note on p. 340 divides the ducts by normal flow when a group has several outlets with ducts of one "circuit (reprise/soufflage)". We take the two words in brackets as the two circuits: all extraction of the group, and all supply. So two extract systems share one default area, and with supply and extraction together each
+      side has the whole of it (Eqs. 422 and 423). Against it, the area of Eq. 421 has the index of a group and a system, and a circuit can also be one network. The area of the project itself avoids the question.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks for this: the ratio holds « globalement », is shared by base flow, and counts twice only for supply and extraction.
+      FAQ RE2020 233 of the ministry (11 December 2026) has a case of its own: a house with two kitchens. It is divided into parts with a kitchen and a bathroom each, calculated like grouped houses, with « une ventilation par sous-logement, caractérisée par sa surface habitable ». There each system has only the living area of its own part, as with our choice. It does not speak of two systems in one undivided home.
     in_2012: Eq. 559, p. 381, has the same indexes and no note.
-    status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence against the choice.
+    status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence for the choice, not an answer.
   system-for-several-zones:
     kind: gap
     question: If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?

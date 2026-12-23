@@ -211,7 +211,7 @@ readings:
         says: '1, as Eq. 1812 prints. It would then select the night programme as well.'
         effect: not-calculated
     chosen: two
-    because: Eqs. 1811 and 1812 give the same number to two programmes that exclude each other. The table gives them 1 and 2. Here the programme has a name, so no formula changes.
+    because: Eqs. 1811 and 1812 give the same number to two programmes that exclude each other. The table gives them 1 and 2. Here the programme has a name, so no formula changes. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 47), a proposal from before the text, wants a day programme beside the permanent one and the one for the night. So the three are meant to differ.
     in_2012: There is no day programme (pp. 978 and 983).
     status: The table settles it.
   zone-of-the-sensor:

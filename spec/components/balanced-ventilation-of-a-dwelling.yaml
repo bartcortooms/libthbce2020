@@ -59,11 +59,11 @@ inputs:
   R_rep: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the extract ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
   R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
   Dugd: { unit: h, per: terminal, meaning: 'hours per week at the high flow (Table 61, p. 344). Give Dugd of both runs of balanced-ventilation-flows, for every group' }
-  Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344)' }
+  Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power' }
   Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
   Pvent_base_sou: { unit: W, meaning: electric power of the supply fan at the normal flow }
   Pvent_pointe_sou: { unit: W, meaning: the same at the high flow }
-  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the flows of the dwelling (p. 360). 0 if there is no exchanger' }
+  epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the normal flow of the dwelling (p. 360): see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
   statut_echangeur: { unit: choice, one_of: [declared, justified, certified], meaning: 'what supports that value. Printed idstatut_echangeur 0, 1 and 2. declared if nothing is known (Table 61, p. 346)' }
   P_ech: { unit: W, meaning: 'electric power of the exchanger, for the motor of a rotary one (Table 61, p. 346). Give 0 for plates, and also without an exchanger: Eq. 496 then has no electricity, but epsilon_saisi does not switch it off here' }
   theta_s_ech_rep_LIM: { unit: degC, meaning: 'lowest temperature allowed for the stale air behind the exchanger, −10 to 10 (Table 61, p. 347). Table 62 (p. 379) has a default of 5 °C for homes, as "autres cas"' }
@@ -197,7 +197,7 @@ readings:
     because: >
       One sentence names the case: "Si Is_antigel=0 (absence de l’antigel) ou hors période de chauffage effective (Autch,eff(j)=0), on considère alors que lorsqu’un risque de givrage est identifié, l’échangeur est bypassé". Equations 509 to 511 follow from it and would have no use otherwise.
       Against it, the title is "Prise en compte de la sécurité antigel de l’échangeur (Is_antigel = 1)", and a sentence below it says "L’algorithme n’est appelé qu’au cours de la saison de chauffage effective (Autch,eff(j)=1)". Taken literally, that sentence would leave no use for the words "hors période de chauffage" of the first.
-      The choice weighs a lot in winter. With stale air at 20 °C, the default limit of 5 °C and an efficiency of 0.85, the exchanger stops below 2.4 °C outdoors.
+      The choice weighs a lot in winter. With stale air at 20 °C, the default limit of 5 °C and an efficiency of 0.85, the exchanger stops below 2.4 °C outdoors. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 18), a proposal from before the text, wants the calculation to count what a unit does against frost, with the bypass of the exchanger as one of the measures. That speaks against the second option. It says nothing about the season.
     in_2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
     status: No official answer known.
   temperature-for-the-bypass:
@@ -428,6 +428,45 @@ readings:
       We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts.
       In an hour at 3 °C outdoors, 1.2 kg/m³ or the density of the outdoor air made 0.08 K of difference in the supplied air, and less than 0.001 K one hour later.
     status: No official answer known.
+  flow-of-the-fan-power:
+    kind: gap
+    question: At which flow are the powers of the fans entered, that of the outlets and inlets or that of the fan with excess and leaks?
+    where: The four powers in Table 61, p. 344, with the words above Eq. 430, p. 341
+    options:
+      through-the-fan:
+        says: The flow that passes each fan, with the excess Cdep and all leaks of its ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow.
+      asked-of-the-terminals:
+        says: The flow asked of the outlets or inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+        effect: elsewhere
+        in: caller
+    chosen: through-the-fan
+    because: >
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement », for air drawn out and for air blown in. Equation 474 also spreads the heat of the extract fan over that flow. Against it, Table 61 says only "en débit de base et débit de pointe", and p. 332 uses these words for flows of an outlet, without excess and leaks.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that. Equation 458 (p. 372) weighs the two powers with one number of hours for the whole system, so we take the power with all outlets and inlets at the high flow.
+    in_2012: Page 382 has the same words on the flow of the fan.
+    status: No official answer known.
+  flow-of-the-efficiency:
+    kind: gap
+    question: At which flow is the efficiency of the exchanger of a home entered?
+    where: The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
+    options:
+      normal-flow:
+        says: At the normal flow. No formula changes. The caller takes the efficiency at the normal flow that passes the unit.
+      weekly-mean:
+        says: At the mean flow of Eq. 403, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
+        effect: elsewhere
+        in: caller
+      high-flow:
+        says: At the high flow. No formula changes. The caller takes the efficiency at that flow, where it is normally lowest.
+        effect: elsewhere
+        in: caller
+    chosen: normal-flow
+    because: >
+      Page 360 asks for flows that belong to « la zone neutre en occupation ». Table 61 (p. 345) uses these words for air handling units, whose neutral zone is the time without active heating or cooling. A home has no such state, only a normal and a high flow (p. 344). The normal flow comes closest: it is the flow while people are at home and nothing asks for more.
+      Against it, Eq. 498 (p. 378) uses one efficiency in every hour, and every hour has the weekly mean, which is a little higher. A certificate can give the value at another flow.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, asks the method to say which flow holds. The sentence on p. 360 may be the answer, but it does not name homes.
+    in_2012: We found no such sentence.
+    status: No official answer known. Uncertain.
 
 domain:
   - { require: q_spec_repris <= 0, per: group, because: 'what leaves is negative (p. 136)' }

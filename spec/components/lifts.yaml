@@ -250,8 +250,7 @@ readings:
           s_depart: '-1'
     chosen: difference
     because: >
-      The two hang on either side, so when one falls the other rises, and only the difference takes work. The second line of both equations has the difference. As printed, a lift
-      in perfect balance would pay for the weight of both sides while it speeds up on the way down.
+      The cabin and the counterweight move in opposite directions, so their weight takes the work (G − F(X)) · g per metre, as in the second line of both equations. With G + F(X), a balanced lift that goes down and up again pays for lifting both, although nothing has been lifted. On the way up it gains speed for nothing. That breaks the conservation of energy.
     status: Mechanics, with the second lines of the same equations. No official answer known.
   weight-when-braking:
     kind: error
@@ -267,7 +266,7 @@ readings:
           s_frein: '-1'
     chosen: hinders
     because: >
-      The direction of motion does not change while the lift brakes, so the weight must have the same sign as in the line for steady speed just above. The two differ in Eq. 2300 and agree in Eq. 2299.
+      Over the whole way up, the work of the weight must be −(G − F(X)) · g · Z. With the printed plus sign in the last line of Eq. 2300, a lift that goes down and up with the same load has paid for a height that it did not gain. That breaks the conservation of energy. The two last lines differ in Eq. 2300 and agree in Eq. 2299.
     status: Mechanics, with the line above. No official answer known.
   distance-at-steady-speed:
     kind: error
@@ -323,7 +322,7 @@ readings:
     status: Units and algebra. No official answer known.
   mean-night:
     kind: error
-    question: How long are the nights of a lift that serves several zones, or that shares a zone with another lift?
+    question: How long are the nights of a lift that serves several zones?
     where: Eq. 2296, p. 1306, and the sentence above it
     options:
       as-printed:
@@ -339,10 +338,9 @@ readings:
           Timmob_n: 'sum_over(zone, C * Q_z * Timmob_n_z) / sum_over(zone, C * Q_z)'
     chosen: weighted-mean
     because: >
-      The sentence asks for a mean, and the printed weights do not add up to 1. One lift for two zones of offices would stand still for 14,184 hours of night in a year of 8,760. Two equal lifts in one
-      block of flats would each have nights of 4 hours. For one lift in one zone both options are equal. Against it, Eq. 2297 guards against a night longer than the standstill, which hardly happens with a mean, so the authors may have met it. The third option
-      is a mean too. We keep the printed weights.
-    status: Algebra, with the word for mean on p. 1306. The weights are our choice. No official answer known.
+      One lift for two zones of offices would stand still for 14,184 hours of night in a year of 8,760, which is impossible. Eq. 2297 then sets the day to 0, but the night stays longer than the year. The sentence asks for a mean, and the printed weights do not add up to 1.
+      Page 1306 gives this equation for lifts that serve several zones. For one lift in one zone both options are equal, and for lifts in one zone of flats Eq. 2294 gives 8 hours, which the chosen option gives too. Against it, Eq. 2297 guards against a night longer than the standstill, which hardly happens with a mean, so the authors may have met it. The third option is a mean too. We keep the printed weights.
+    status: A year has 8,760 hours, and p. 1306 has the word for mean. The weights are our choice. No official answer known.
   lift-that-moves-at-night:
     kind: gap
     question: What if a lift moves so much that its nights are longer than its whole standstill?

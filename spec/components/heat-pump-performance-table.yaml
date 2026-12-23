@@ -542,8 +542,8 @@ readings:
             Pabs_6 if Pabs_6 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '6']
     chosen: of-30-degrees
     because: >
-      The table has a coefficient for 30 °C that no line of the equation uses, and the line for 20 °C uses its own. Every other line of Eqs. 1257 to 1259 takes the coefficient of its own column.
-      As printed, the COP would fall from 1.2 to 1.1 times the pivot when the air warms from 25 to 30 °C. The page prints no equation for the powers and says that the procedure is identical. Table 185 has a coefficient for 30 °C too.
+      Page 787 says that the COPs that were not measured follow from the ratios of Table 184. There Cnnam_COP(30, 15) = 1.3 is the ratio of the COP at 30 °C to that at 15 °C. Column 6 is 30 °C and column 3 is 15 °C (Figure 128, p. 786). The last line of Eq. 1259 makes the same ratio 1.1, so it contradicts the table.
+      The page prints no equation for the powers and says that the procedure is identical. Table 185 gives 1.15 for 30 °C.
     in_2012: The same line for the COP (p. 758). The powers had an equation of their own, and its last line takes the coefficient of 30 °C (p. 759).
     status: No official answer known.
   pivot-column-of-extract-air:

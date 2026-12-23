@@ -130,7 +130,8 @@ readings:
         says: That of water, ρeau.
         effect: as-printed
     chosen: of-its-own-fluid
-    because: At full load a pump with variable speed gives the nominal flow, just like a pump that switches on and off. As printed the same volume of the same fluid would have another mass. With water in the second circuit the options are equal.
+    because: >
+      Table 243 (p. 917) defines Qm_inter_reel as the real flow, in kg/s, of the fluid in the circuit of the machine, water or water with glycol. It defines ρinter as the density of that fluid, and ρeau (p. 918) as that of water. A volume of this fluid times the density of water is not its mass flow. The other pumps take ρinter. With water in the second circuit the options are equal.
     in_2012: Eq. 1259 (p. 873) prints ρinter.
     status: No official correction known for 2020. The previous official text prints the density of the fluid.
   load-of-which-hour:
@@ -182,7 +183,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: hour-before
-    because: The equation prints it, and Eq. 1008 (p. 671) gives the source nothing else. Against it, the sentence says that the result is for the next hour, and by then the heat of this hour is known. The water then follows the machine one hour late, and if the flow follows the load of this hour (see load-of-which-hour), the heat of the last hour before a stop never reaches it. With our option there it does. The input decides, so no formula changes.
+    because: The equation prints it, and Eq. 1008 (p. 671) gives the source nothing else. Against it, the sentence says that the result is for the next hour, and by then the heat of this hour is known. The water then follows the machine one hour late, and if the flow follows the load of this hour (see load-of-which-hour), the heat of the last hour before a stop never reaches it. With our option there it does. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 33), a proposal from before the text, says that the method corrects the temperature every hour by the energy taken « à l'heure précédente ». The input decides, so no formula changes.
     in_2012: Eq. 1270 (p. 874) is the same.
     status: No official answer known.
   where-the-12-degrees-apply:

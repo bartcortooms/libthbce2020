@@ -1,6 +1,6 @@
 id: glazed-buffer-space-control
 title: Blinds and openings of a veranda or other glazed space
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,7 +13,7 @@ source:
 summary: >
   People close the blinds of a veranda when it gets too warm, and open its outer walls to let the heat out. This component gives, for one hour,
   how far both are. Each has a temperature at which people start and a lower one at which they go back, so that nothing moves every hour. The temperatures depend on the season. In homes
-  the walls no longer move while people sleep: a part of them stays as it was in the evening, and the rest is shut.
+  the walls no longer move while people sleep: a part of them stays as people wanted it in the evening, and the rest is shut.
 how_to_use: >
   Run it once per hour for each glazed space, before glazed-buffer-space, which takes Rprot_et and Rouv_et_eff. Pass theta_et_regul, Rprot_et, Rouv_et_req, Rouv_veille and i_occ_zone to
   the next hour. A space without glass has no such control (p. 107). The text assumes that the walls can be opened (idsurv = 1, Eq. 101, p. 114). For a wall
@@ -60,7 +60,7 @@ state:
   theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: { is: 10, because: Not stated. See the reading first-hour } }
   Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
   Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: { is: 0, because: Not stated. See the reading first-hour } }
-  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: { is: 0, because: Not stated. See the reading first-hour } }
+  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: 'Rouv_veille of the previous hour. No effect with the chosen readings: only the option real of which-opening-is-kept uses it', initial: { is: 0, because: Not stated. See the reading first-hour } }
 
 equations:
   chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }
@@ -118,7 +118,7 @@ equations:
   Rouv_et_eff: { unit: '1', eq: '105', page: 117, is: part_nuit * Rouv_et_req_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req, meaning: 'how far the walls really are open, as a share of what is possible' }
   Rouv_veille:
     unit: '1'
-    basis: The last opening while people are awake. Ours, for the reading which-opening-is-kept.
+    basis: The last opening while people are awake. Ours, for the option real of which-opening-is-kept. Nothing else uses it.
     is: Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
     meaning: 'Rouv_et_eff of the last hour in which people were awake'
 
@@ -160,9 +160,9 @@ readings:
             else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
     chosen: half-open-after-an-absence
     because: >
-      Two lines beginning with "sinon" follow one condition, so a condition is missing above the 0.5. The method of 2012 prints the same six lines for windows, and there the missing line stands: nobody in the previous hour.
-      Table 14 (p. 104) lists the occupation of the previous hour among the inputs of the buffer spaces, and no equation uses it. Against it, Table 15 (p. 109) does not list it, and the figure has
-      no half-open position. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
+      The six lines are no formula: two "sinon" follow one "si" (p. 117), and the last case can never apply. So a condition is missing. Figure 17 (p. 115) closes the walls between fer1 and fer2, which settles the last line. It keeps the opening above fer1,
+      so the 0.5 needs a condition of its own. Table 14 (p. 104) lists the occupation of the hour before, which nothing uses. That the condition is an absence is our reading, with the method of 2012: it prints the same six lines for windows, and there the
+      missing line stands. Against it, Table 15 (p. 109) does not list that occupation, and the figure has no half-open position. It draws the option unchanged. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
     in_2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
     status: No official answer known for 2020. The previous official text prints the condition for windows.
   while-people-sleep:
@@ -184,22 +184,21 @@ readings:
     in_2012: The same equations and sentences, on pp. 124, 129 and 130.
     status: No official answer known.
   which-opening-is-kept:
-    kind: contradiction
+    kind: wording
     question: Is it the opening that people wanted in the evening that is kept, or the one that was real?
     where: Eq. 105 against the sentence above it, p. 117, and Table 15
     options:
       wanted:
         says: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
-        effect: as-printed
       real:
         says: The real one. Walls that were shut because of the weather stay shut.
         sets:
           Rouv_et_eff: part_nuit * Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
-    chosen: real
+    chosen: wanted
     because: >
-      The sentence speaks of the last state of opening, under a heading about the real opening. Table 15 lists the real opening of the previous hour (as Rouvep_eff),
-      and no equation uses it. As printed, walls that were shut because of the weather would open when people go to bed. Against it, Eq. 105
-      names Rouv_et_req. This choice, stops and a-share follow the sentence together. The other three follow the equations. The two options differ when the weather kept the walls shut in the last hour before sleep.
+      Eq. 105 names Rouv_et_req(h−1). The sentence above it says only that the last state of opening while the rooms were occupied is kept (« dernier état d’ouverture en occupation »), which can be the wanted one as well.
+      For the real one speaks that the heading is about the real opening, and that Table 15 lists that of the previous hour (as Rouvep_eff) and no equation uses it. That walls shut because of the
+      weather open when people go to bed is strange, but possible. The two options differ only when the weather kept the walls shut in the last hour before sleep.
     in_2012: The same sentence and the same equation (144), on p. 130.
     status: No official answer known.
   share-open-at-night:
@@ -383,8 +382,8 @@ properties:
     true: Rouv_et_req <= Rouv_et_req_previous
   - name: while people sleep nothing they want changes
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
-    true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_veille_previous
-  - name: the last opening before sleep is remembered through the night
+    true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_et_req
+  - name: the last real opening before sleep is remembered through the night
     when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
     true: Rouv_veille == Rouv_veille_previous
   - name: while people are awake it is the real opening

@@ -1,6 +1,6 @@
 id: car-park-light
 title: Electricity of the light of a car park in one hour, and the share of each zone
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,8 +13,9 @@ how_to_use: >
   Run it once per hour for each car park, and give W_cef_ecl_park, added over the car parks of the building, to energy-use-of-a-zone-or-building.
   Make one car park for each kind of use, and count its spaces, as car-park-fans says. Light for emergencies, signs, advertising and the display of free spaces is not counted, nor are ticket machines, barriers and cameras (p. 1327).
   Round Npl before you give it, and see less-than-one-space of car-park-fans. For a car park with a roof and open sides, give int: ext means that the whole sky is visible (p. 1327).
-  The opening hours follow from the kind of use and are not asked for. Detection has up to three ranges of hours from Monday to Friday and three at weekends. Give each range that exists with yes. The page writes {0; 0} for no detection: give such a range with no, or leave it out.
-  A range that passes midnight is given as two of the three: 22 h to 1 h is {22; 23} and {0; 0}, both with yes. See the reading first-hour-of-the-day. Ranges may overlap: an hour counts once. The hours of a range are whole. The page says nothing about public holidays, so they are days like any other.
+  The opening hours follow from the kind of use and are not asked for. Detection has up to three ranges of hours from Monday to Friday and three at weekends. Give each range that exists with yes. The page writes {0; 0} for no detection. That works too: with yes it has no hour.
+  The second number is the hour at which detection stops: {9; 12} is from 9 to 12 h. It is 23 at most, so the hour from 23 h to midnight is in no range. See the reading end-of-detection. The opening hours count differently: see end-of-opening.
+  A range that passes midnight is given as two of the three: 22 h to 1 h is {22; 23} and {0; 1}, and loses that hour. Ranges may overlap: an hour counts once. The hours of a range are whole. The page says nothing about public holidays, so they are days like any other.
   Table 322 lists the total of the year too, Eec. It is not an output, because one run is one hour. Eq. 2354 adds Pecapp over all hours. The sum of W_cef_ecl_park over all hours and all zones is the same number. The table also lists the end of the hour in UTC and the number of floors, which no equation of the sheet uses.
   Th-BCE 2012 has no sheet on this, and leaves the light of car parks out of its calculation (pp. 19 and 480 of its PDF). So no reading here has an in_2012.
 
@@ -56,7 +57,7 @@ inputs:
   detection_se: { unit: choice, one_of: ['yes', 'no'], per: plage, meaning: 'whether this range exists from Monday to Friday. The page has {0; 0} instead. The two hours of a range with no are not used, but they must be valid: give 0 and 0. The name is ours' }
   detection_we: { unit: choice, one_of: ['yes', 'no'], per: plage, meaning: whether it exists at weekends }
   PlagDse_debut: { unit: '1', per: plage, meaning: 'first hour of a range with detection from Monday to Friday, 0 to 23. The page has pairs of hours. The names of the four are ours' }
-  PlagDse_fin: { unit: '1', per: plage, meaning: 'second number of this range, 0 to 23. See the reading end-of-detection' }
+  PlagDse_fin: { unit: '1', per: plage, meaning: 'hour at which this range ends, 0 to 23. The hour that begins then is not in it. See the reading end-of-detection' }
   PlagDwe_debut: { unit: '1', per: plage, meaning: the same as the first at weekends }
   PlagDwe_fin: { unit: '1', per: plage, meaning: the same as the second at weekends }
   SREF_z: { unit: m**2, per: zone, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone, as in car-park-fans. Printed SREFzn. See the reading which-zones' }
@@ -65,14 +66,14 @@ equations:
   Pecins: { unit: W, eq: '2349, 2350', page: 1331, is: "(Npl * p_int if Type == 'int' else Npl * p_ext) if par_defaut == 'yes' else Pecins_saisi", meaning: power of all light in the car park }
   heure: { unit: '1', basis: 'Hleg in §10.4.3.4 and Eq. 2351, p. 1332, with §3.1.3, p. 31. The name is ours', is: h_jour - 24 * floor(h_jour / 24), meaning: 'hour that is looked up in the ranges. Printed Hleg, the legal time at the end of the step, 0 for midnight. See the reading start-or-end-of-the-hour' }
   ajout_O: { unit: '1', basis: 'The open bracket in §10.4.3.4, p. 1332. The name is ours', is: '0', meaning: hours that the second number of an opening range adds. See the reading end-of-opening }
-  ajout_D: { unit: '1', basis: 'The open bracket in Eq. 2351, p. 1332. The name is ours', is: '0', meaning: the same for a range with detection. See the reading end-of-detection }
+  ajout_D: { unit: '1', basis: 'The open bracket in Eq. 2351, p. 1332. The name is ours', is: '0', meaning: the same for a range with detection. None. See the reading end-of-detection }
   O_debut: { unit: '1', basis: 'The two cases in §10.4.3.4, p. 1332. The name is ours', is: 'PlagOse_debut[Typeusage] if jsem <= 5 else PlagOwe_debut[Typeusage]', meaning: first hour of opening on this day }
   O_fin: { unit: '1', basis: 'The two cases in §10.4.3.4, p. 1332. The name is ours', is: 'PlagOse_fin[Typeusage] if jsem <= 5 else PlagOwe_fin[Typeusage]', meaning: second number of the same range }
   Ouv: { unit: '1', basis: 'Printed without a number in §10.4.3.4, p. 1332, with {0; 0} as never open (p. 1331)', is: '1 if NbjO == 1 and not (Typeusage == 1 and jsem == 7) and not (O_debut == 0 and O_fin == 0) and heure >= O_debut and heure < O_fin + ajout_O else 0', meaning: '1 if the car park is open, otherwise 0' }
   existe: { unit: choice, one_of: ['yes', 'no'], per: plage, basis: 'The two cases of Eq. 2351, p. 1332. The name is ours', is: detection_se if jsem <= 5 else detection_we, meaning: whether the range exists on this day }
   D_debut: { unit: '1', per: plage, basis: 'The two cases of Eq. 2351, p. 1332. The name is ours', is: PlagDse_debut if jsem <= 5 else PlagDwe_debut, meaning: first hour of the range on this day }
   D_fin: { unit: '1', per: plage, basis: 'The two cases of Eq. 2351, p. 1332. The name is ours', is: PlagDse_fin if jsem <= 5 else PlagDwe_fin, meaning: second number of the same range }
-  dans_plage: { unit: '1', per: plage, eq: '2351', page: 1332, is: "1 if existe == 'yes' and not (D_debut == 0 and D_fin == 0) and heure >= D_debut and heure < D_fin + ajout_D else 0", meaning: '1 if the hour lies in this range. The name is ours. See the reading first-hour-of-the-day' }
+  dans_plage: { unit: '1', per: plage, eq: '2351', page: 1332, is: "1 if existe == 'yes' and heure >= D_debut and heure < D_fin + ajout_D else 0", meaning: '1 if the hour lies in this range. The name is ours. See the reading first-hour-of-the-day' }
   Det: { unit: '1', eq: '2351', page: 1332, is: '1 if NbjO == 1 and sum_over(plage, dans_plage) > 0 else 0', meaning: '1 if the light reacts to people, 0 if it is simply on. It changes nothing while the car park is closed' }
   Fh: { unit: '1', eq: '2352', page: 1333, is: "Fh_int if Type == 'int' else T323[h_jour]", meaning: need for light in this hour }
   part_fermee: { unit: '1', eq: '2353', page: 1333, is: Ex, meaning: 'part of the power that is used while the car park is closed. The name is ours. See the reading closed-in-daylight' }
@@ -98,6 +99,7 @@ readings:
     chosen: start
     because: >
       Page 1331 explains its ranges in words: {9; 18} is 9 to 19 h, {7; 21} is 7 to 22 h and {0; 23} is all day. Only the start of each hour, with the last one counted, gives these words. The numbers 0 to 23 fit it too.
+      A range with detection such as {20; 23} then runs from 20 to 23 h, the hours that Table 322 (p. 1328) names.
       Against it, the algorithm has Hleg, which is the end of the step in §3.1.3 (p. 31), and Table 323 counts its hours by their end. In Table 321 (p. 1324) the traffic of shops then fits these hours, and that of offices begins at 8 h, one hour before they open.
     status: No official answer known.
   end-of-opening:
@@ -117,7 +119,7 @@ readings:
       Page 1331 writes the closing time beside each range: 19 h, 22 h and all day. With the brackets a car park for homes would close for one hour a day. {0; 0} is then an exception, since the page says that it means never open.
     status: No official answer known.
   end-of-detection:
-    kind: gap
+    kind: wording
     question: Does detection work in the hour that the second number of its range names?
     where: Eq. 2351, p. 1332, and Table 322, p. 1328
     options:
@@ -126,30 +128,28 @@ readings:
         sets:
           ajout_D: '1'
       excluded:
-        says: 'No. {20; 23} runs until 23 h.'
-        effect: as-printed
-    chosen: included
+        says: 'No, as the open bracket has it. {20; 23} runs until 23 h.'
+    chosen: excluded
     because: >
-      The page writes both kinds of range in the same way, and gives words only for the opening hours. The highest number is 23, so without its hour a range could never reach midnight. Against it, Table 322 calls the number the hour at which the range closes, and Eq. 2351 has the open bracket.
-      Whoever enters a range must know this.
-    status: No official answer known.
+      Eq. 2351 has the open bracket, and no passage contradicts it. {0; 0} then has no hour, which is what p. 1331 says it means. Table 322 calls the second number the hour at which the range closes (« heure légale de fermeture »), but it uses the same words for the opening hours, whose last hour counts. So it does not decide.
+      For the other option speaks that the page writes both kinds of range in the same way, and that the opening hours include the last one. But the words that show it, such as 9 to 19 h for {9; 18}, stand beside the opening hours only.
+      The highest number is 23, so detection can never work from 23 h to midnight. That is strange, but possible.
+    status: Eq. 2351 as printed. No official answer known.
   first-hour-of-the-day:
     kind: gap
-    question: How is detection in the hour from midnight to 1 written, without the hour after it?
+    question: Can {0; 0} be a range of one hour?
     where: Page 1331, which has {0; 0} for no detection
     options:
-      cannot-be-written:
-        says: 'Not at all. {0; 0} is never a range.'
-        effect: as-printed
-      with-yes:
-        says: 'As {0; 0}, with yes. It is then a range of one hour, as {5; 5} is.'
+      like-any-range:
+        says: 'It follows the rule of every range. It has no hour, because the second number does not count. The hour from midnight to 1 is {0; 1}. With the option included of end-of-detection, {0; 0} with yes is that hour.'
+      never-a-range:
+        says: '{0; 0} is never a range. This makes a difference only with the option included of end-of-detection.'
         sets:
-          dans_plage: "1 if existe == 'yes' and heure >= D_debut and heure < D_fin + ajout_D else 0"
-    chosen: with-yes
+          dans_plage: "1 if existe == 'yes' and not (D_debut == 0 and D_fin == 0) and heure >= D_debut and heure < D_fin + ajout_D else 0"
+    chosen: like-any-range
     because: >
-      If the second number counts as an hour, {a; a} is one hour, and only {0; 0} is not. A range from 22 h to 1 h must be cut in two, and its last hour would be lost without notice. The page needs {0; 0} because it has no other way to say that there is no range. Here yes and no say it, so nothing is lost.
-      Whoever copies {0; 0} from a file written as the page wants must give no.
-    status: No official answer known. The page has no such range.
+      Eq. 2351 has no exception and needs none: with its open bracket {0; 0} is empty. Only whoever counts the last hour must choose. The page needs {0; 0} because it has no other way to say that there is no range. Here yes and no say it.
+    status: The equation settles it. It makes no difference with the chosen readings.
   closed-in-daylight:
     kind: contradiction
     question: Does the light of an outdoor car park that is closed burn by day too?
@@ -245,6 +245,12 @@ properties:
   - name: an outdoor car park that is open needs no light by day
     when: Type == 'ext' and Ouv == 1 and h_jour >= 10 and h_jour <= 16
     zero: Pecapp
+  - name: no range reaches the hour before midnight
+    when: h_jour == 24
+    zero: Det
+  - name: without ranges there is no detection
+    when: count(plage) == 0
+    zero: Det
   - name: detection saves four fifths
     when: Ouv == 1 and Det == 1
     zero: 5 * Pecapp - Pecins * Fh

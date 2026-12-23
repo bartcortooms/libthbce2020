@@ -38,7 +38,7 @@ constants:
   M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
 
 inputs:
-  Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402)' }
+  Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402). See the reading flow-of-the-fan-power' }
   Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
   Dugd: { unit: h, per: terminal, from: extract-ventilation-of-a-dwelling, meaning: 'hours per week at the high flow, for each outlet of the system, in all its groups. The same as Dugd in extract-ventilation-of-a-dwelling (second Table 57, p. 336)' }
   q_spec_repris: { unit: m**3/h, per: group, from: extract-ventilation-of-a-dwelling, meaning: 'air that this system draws out of the group, negative (Eq. 428, p. 341). 0 for a group without outlets' }
@@ -356,6 +356,23 @@ readings:
     because: Equation 645 sets it equal to a power. One hour at 1 W uses 1 Wh. The sentence adds up the powers of all hours to get Wh. Equation 780 (p. 469) writes the factor of one hour out.
     in_2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
     status: No effect with steps of one hour.
+  flow-of-the-fan-power:
+    kind: gap
+    question: At which flow is the power of the fan entered, that of the outlets or that of the fan with excess and leaks?
+    where: Pventbase and Pventpointe in Table 64, p. 402, with the words above Eq. 430, p. 341
+    options:
+      through-the-fan:
+        says: The flow that passes the fan, with the excess Cdep and all leaks of the ducts. No formula changes. The caller takes the power of the fan at that flow, once with the normal and once with the high flow of the outlets.
+      asked-of-the-terminals:
+        says: The flow asked of the outlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+        effect: elsewhere
+        in: caller
+    chosen: through-the-fan
+    because: >
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 653 also spreads the heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of an outlet, without excess and leaks.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that. Equation 641 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all outlets at the high flow.
+    in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
+    status: No official answer known.
 
 domain:
   - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }

@@ -25,7 +25,8 @@ how_to_use: >
   (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the reading temperature-for-the-solar-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
   All tanks of a set are identical and are treated alike (Table 295, p. 1198), so one tank stands for the set. Give the sets the same order everywhere.
   Everything serves hot water only (Eq. 2064, p. 1202). The central tank has no heater but the sun (p. 1197), and so four equal zones (first item on p. 1091). Both kinds of tank aim at 55 °C (Eq. 2067, p. 1203). For the central tank no equation uses it. Eq. 2072 (p. 1204) has cold water enter the central tank, but no step draws water from it, so only Eq. 2075 needs that temperature.
-  Left out: the temperature of the air around the parts (Eq. 2074, p. 1204), the shares of the groups, the sums of energy and the recovered losses (Eqs. 2068, 2069 and 2081 to 2115).
+  The temperature of the air around the parts (Eq. 2074, p. 1204) is that of air-around-the-generation with yes at collecteurs_partages.
+  Left out: the shares of the groups, the sums of energy and the recovered losses (Eqs. 2068, 2069 and 2081 to 2115).
 
 indexes:
   ensemble: { meaning: 'one set of identical tanks in the flats, printed {B}' }

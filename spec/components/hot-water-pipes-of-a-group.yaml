@@ -145,7 +145,7 @@ readings:
       without a value. Against it, the sentence on p. 1070 still says that the user defines it, and an error message for
       pipes below 40 °C has no use if they are always at 53 °C. The figure on p. 1035 also shows it among the entered data. Table 271 gives 48 °C for the same
       quantity, and p. 1036 calls it an output of the emission. But the sheet on emission itself says that it is defined with the distribution
-      (p. 1048), so the table of this sheet goes first. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more.
+      (p. 1048), so the table of this sheet goes first. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». So it speaks for a fixed value, and for 48 rather than 53. It names no table.
       The input decides, so no formula changes.
     in_2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
     status: No official answer known.

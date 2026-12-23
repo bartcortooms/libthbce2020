@@ -47,7 +47,7 @@ inputs:
   R_pn_saisi: { unit: '1', meaning: 'efficiency at nominal power as entered, in percent on PCI. No effect with the status default' }
   statut_Waux_nom: { unit: choice, one_of: [measured, default], meaning: 'where Waux_nom comes from. The name is ours. Only a radiator, and a tube with a fan, have a default. See the reading missing-default-electricity' }
   Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
-  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest' }
+  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest, and content-of-the-power-at-rest of boiler-performance for what it contains' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
   Q_req: { unit: Wh, from: generation-control, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eq. 1026, p. 677)' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554)' }

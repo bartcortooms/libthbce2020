@@ -202,8 +202,9 @@ readings:
           W_aux_h: W_aux_0 * R_puis_dispo if Q_req == 0 else W_aux_0
     chosen: time-left
     because: >
-      Page 819 says that this power counts only once for all services together. The full power of the machine contains it already (Eq. 1300), and so does the hot water of this hour (Eq. 1321, p. 818). As printed, the smallest demand for heat would add the power at rest for the time of the hot water.
-      Against it, p. 818 says that the general equations stay valid for heating, and p. 819 changes them only without demand. For demand past the limits after hot water no page has an equation. The heading on p. 818 names being past the limits, but Eq. 1324 stands under machines with one service. The words “only once” decide it in the same way.
+      The full power of the machine contains the power at rest (Eq. 1300, p. 816). A machine that works at full load all hour, first for hot water and then for heating, would as printed use more than its full power, which is impossible.
+      Eq. 1322 (p. 818) adds the power at rest only for the time without hot water, so it takes the electricity of the hot water run to contain it.
+      Against it, p. 818 says that the general equations stay valid for heating, and p. 819 shortens the time only without demand. Page 819 also says that this power counts once for all services together. That does not decide it, because the page explains it by the season in which the power is counted. For demand past the limits after hot water no page has an equation: the heading on p. 818 names it, but Eq. 1324 stands under machines with one service.
     in_2012: The pages that we read (pp. 786 to 790) treat one service.
     status: No official answer known. No effect on a machine with one service.
   air-limit-in-the-time-left:

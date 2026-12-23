@@ -128,24 +128,24 @@ In this year heating stops twice and starts twice, and cooling starts once and s
 | Day | Heating | Cooling |
 | --- | --- | --- |
 | 1 | On | Off |
-| 114 | Off | Off |
-| 123 | Off | On |
-| 132 | On | On |
-| 139 | Off | On |
+| 112 | Off | Off |
+| 124 | Off | On |
+| 126 | On | On |
+| 133 | Off | On |
 | 246 | Off | Off |
-| 291 | On | Off |
+| 292 | On | Off |
 
-season-dates keeps only the last change of each kind, so days 114 and 132 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 123 on, and the shutters move. The five days are:
+season-dates keeps only the last change of each kind, so days 112 and 126 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 124 on, and the shutters move. The five days are:
 
 | Day | What it shows |
 | --- | --- |
 | 1 | The first values |
 | 36 | Heating with reduced setpoints at night and in an empty house |
-| 139 | The last heating, open windows, and the season that changes at 9 h |
+| 133 | The last heating, open windows, and the season that changes at 9 h |
 | 199 | Cooling, open windows and shutters against the sun |
-| 291 | Heating is allowed again at 9 h |
+| 292 | Heating is allowed again at 9 h |
 
-**What the numbers in `expected.json` mean.** A day is the day `j` in UTC, 1 to 365, so hour 1 of day 36 is hour 841 of the year. `Q_sys_ch` and `Q_sys_fr` are the needs of the group after the season, in Wh for the hour (the same number as the mean power in W). Cooling is negative or 0 there. In the months and the year it is positive, in kWh/m². `first_hour_with_a_window_open` is the first hour of the year in which `Rouv_b` of window-opening is above 0 for any window. Here it is hour 2944: hour 16 of day 123.
+**What the numbers in `expected.json` mean.** A day is the day `j` in UTC, 1 to 365, so hour 1 of day 36 is hour 841 of the year. `Q_sys_ch` and `Q_sys_fr` are the needs of the group after the season, in Wh for the hour (the same number as the mean power in W). Cooling is negative or 0 there. In the months and the year it is positive, in kWh/m². `first_hour_with_a_window_open` is the first hour of the year in which `Rouv_b` of window-opening is above 0 for any window. Here it is hour 2968: hour 16 of day 124.
 
 ### What to compare
 
@@ -164,6 +164,8 @@ These limits suit a program in double precision that finds the pressure of zone-
 
 ### How far to trust it
 
+The results changed on 23 December 2026, when an audit brought several choices back to the printed text: the Bbio went from 68.690 to 68.705. Two programs, in Python and in Rust, agree on the new year to 1e-13 points. The other tests below were made with the version before it, and their figures are those of that version.
+
 - **The formulas.** 37 of the 38 components in this year also exist as programs that were written from the component alone. With those in place of the formulas of `year.py`, the year gives the same Bbio to 1e-13 points and the same season dates. group-heat-balance has no such program for the whole component.
 - **The arithmetic.** `year.py --exact 300` repeats the calculations of 300 hours in exact arithmetic. None of the 23,464 results lies further from the exact one than 6e-12. That takes a minute and a half.
 - **The joining.** `year.py --links` follows every `from` in the components through the whole year: 240 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
@@ -176,7 +178,7 @@ These limits suit a program in double precision that finds the pressure of zone-
   | Whether the overhang shades the south wall | Bbio +0.20 if it does, and heating stops on day 137 |
 
   This page and `house.json` now state them, and what else was missing. Nobody has built the year from the corrected text yet.
-- **Another program.** The same `year.py`, given this house with other weather and the official timetables, which are not in this repository, was compared with the library in `src/`. The library uses two other readings: `nights-and-absences=every-occupied-hour` of window-opening and `factor-of-the-warm-gap=as-printed` of comfort-gaps. With those two in both, the Bbio is 53.863104 here and 53.863103 there. The library cannot take the timetables of `scenarios.json`, because its own are fixed in the code. So no test repeats this.
+- **Another program.** The same `year.py`, given this house with other weather and the official timetables, which are not in this repository, was compared with the library in `src/`. The library uses other readings in two places: `nights-and-absences=every-occupied-hour` of window-opening and `unit-of-the-sun-height-in-the-illuminance=degrees` of sun-and-sky-on-a-surface. With those two in both, and half of the warm gap, which comfort-gaps now chooses too, the Bbio is 53.863104 here and 53.863103 there. The library cannot take the timetables of `scenarios.json`, because its own are fixed in the code. So no test repeats this.
 - **Not shown.** One house in one invented year. The order of the hour has not been compared with an official example, because we know of none.
 
 We then planted 14 faults in the joining. `expected.json` notices 12:

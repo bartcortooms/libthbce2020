@@ -107,7 +107,7 @@ class YearTest(unittest.TestCase):
     def test_an_option_without_a_formula_is_refused(self):
         with self.assertRaises(SystemExit):
             year.options_of(['zone-schedules.last-day-of-the-year=last-week-of-december'])
-        self.assertEqual(year.options_of(['comfort-gaps.factor-of-the-warm-gap=as-printed']), {'comfort-gaps': {'factor-of-the-warm-gap': 'as-printed'}})
+        self.assertEqual(year.options_of(['comfort-gaps.factor-of-the-warm-gap=whole-gap']), {'comfort-gaps': {'factor-of-the-warm-gap': 'whole-gap'}})
 
 
 if __name__ == '__main__':

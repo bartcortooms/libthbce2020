@@ -294,7 +294,7 @@ readings:
           poids_statique: q_prim_statique_ECS * Temps_statique / one_hour
     chosen: flow-and-time
     because: >
-      The sentence above it asks for the average return over an hour. The draws are strong and short: ten flats that draw for one minute pass a large flow for one minute, and as printed that minute decides the temperature of the whole hour. Mixed water has the temperature that volumes give, not flows that run at different moments. Eq. 2869 does weight the same two flows with the time.
+      The heading and the sentence on p. 1537 ask for the average return over an hour, of the flow that Eq. 2869 averages with the times. The heat that the network gives is that flow times the fall in temperature. With the printed weights this is not the heat that the modules took (Eq. 2845, p. 1534), so energy is not conserved. With the times the heat of the draws agrees. That of the flow that keeps the exchangers warm counts as losses (Eq. 2866).
       Against it, the sheet on the other modules prints the same average without the time (Eq. 2690, p. 1499). Page 1530 speaks of an average weighted by the effective flows, which can mean either. If no flow keeps the exchangers warm, both options are the same.
     status: No official answer known. The chosen option departs from the print.
   water-that-passes-by:

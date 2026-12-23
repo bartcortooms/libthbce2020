@@ -1,6 +1,6 @@
 id: extra-ventilation
 title: When ventilation runs faster to cool the rooms, and what it then does
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ how_to_use: >
   Extra flows and ducts come from ducts-for-extra-ventilation, once per building. The normal flows must be calculated with the area of the ducts from there.
   In an hour with extra ventilation the four flows and the powers of the fans replace those in balanced-ventilation-of-a-dwelling or extract-fan, and delta_bypass replaces that of the first. Those components do not take them as inputs yet. The flows stay volumes: the masses follow from the density as in any hour (Eqs. 419 and 442, pp. 365 and 369).
   The faster fans also heat the air more (Eqs. 474 and 519), so pass both powers there, not only W_vent.
-  For a system that only draws air out, give 0 for all supply flows and for the powers of the supply fan, and isbypass = 0.
+  For a system that only draws air out, give 0 for all supply flows and for the powers of the supply fan, and isbypass = 0. Without an exchanger delta_bypass has no meaning.
   Codes 2 and 4 run all year, also while the heating is on. Whether that cools rooms that are being heated depends only on the settings with _mis, so check them.
   The previous method, Th-BCE 2012, has no sheet on this subject.
   Not covered: the supply through a ground duct or a water loop in step with such a duct (pp. 432 and 440), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353). See the reading ducts-after-the-fan.
@@ -60,7 +60,7 @@ inputs:
   q_spec_souffle_normal: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group in other hours, with the leaks in the heated volume (Eq. 429, p. 341)' }
   q_repris_cond_normal: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, extract-ventilation-of-a-dwelling.q_repris_cond], take: one, run: extract, meaning: 'the air drawn out in other hours with all leaks, as it passes the fan, negative (Eq. 430, p. 341)' }
   q_souffle_cond_normal: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the air blown in in other hours with all leaks, as it passes the fan (Eq. 431, p. 341)' }
-  isbypass: { unit: choice, one_of: ['0', '1'], meaning: '1 if the exchanger has a bypass, or can stop if it is rotary (p. 377). 0 without an exchanger' }
+  isbypass: { unit: choice, one_of: ['0', '1'], meaning: '1 if the exchanger has a bypass, or can stop if it is rotary (p. 377). 0 without an exchanger. It only says whether delta_bypass_normal may be 1: at the extra flow every exchanger is passed. See the reading exchanger-without-a-bypass' }
   delta_bypass_normal: { unit: '1', meaning: '1 if the bypass would be open in this hour without extra ventilation. This is delta_bypass in balanced-ventilation-of-a-dwelling (Eqs. 494 and 495), which is not an output there yet. 0 without a bypass' }
   P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan at the extra flow (Table 75, p. 463)' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'the same for the supply fan (Table 75, p. 463)' }
@@ -313,17 +313,17 @@ readings:
     options:
       always-past-it:
         says: Yes, by convention. Every exchanger is out of use while the function runs.
-        effect: as-printed
       only-with-a-bypass:
         says: No. The exchanger then goes on exchanging heat, and warms the fresh air.
         sets:
           delta_bypass: 1 if i_rafnoc_active == 1 and isbypass == '1' else delta_bypass_normal
-    chosen: only-with-a-bypass
+    chosen: always-past-it
     because: >
-      Page 377 prints the same rule, and says first that its section applies only if the exchanger has a bypass or can stop. Page 469 speaks of any system with an exchanger and says "on considère que", which can be meant as a convention. An exchanger without a bypass cannot be passed, so the other
-      option would credit a home with cooling that it does not get.
+      Equation 776 has no condition on a bypass. The sentence above it speaks of any system with an exchanger and says « on considère que le by-pass est activé », which is how a convention is worded. Note 2 on p. 356 says the same, for air handling units, of cooling with more air: the fresh air is then 100 % and the exchanger is passed.
+      Page 377 prints the same rule for exchangers that have a bypass or can stop, and limits only its own section to those. So nothing contradicts Eq. 776.
+      Against it, Table 61 (p. 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. The choice credits a home with cooling that it does not get. That is strange, but possible as a convention.
     in_2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
-    status: Page 377 supports the choice. No official answer known.
+    status: Page 469 as printed, with p. 356. No official answer known.
   power-of-the-supply-fan:
     kind: contradiction
     question: Which power does the supply fan have?
@@ -374,7 +374,7 @@ domain:
   - { require: (i_rafnoc_comm_1 == 0 or i_rafnoc_comm_1 == 1) and (i_rafnoc_active_1 == 0 or i_rafnoc_active_1 == 1), because: they are indicators }
   - { require: i_rafnoc_active_1 <= i_rafnoc_comm_1, because: 'the function runs only if the rooms call for it (Eq. 766)' }
   - { require: delta_bypass_normal == 0 or delta_bypass_normal == 1, because: it is an indicator }
-  - { require: "isbypass == '1' or delta_bypass_normal == 0", because: 'without a bypass the air never goes past the exchanger' }
+  - { require: "isbypass == '1' or delta_bypass_normal == 0", because: 'without a bypass the air does not go past the exchanger in ordinary hours' }
   - require: >
       min(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) >= 0 and max(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) <= h_derniere
     because: 'Table 75 (p. 463) has the limits 0 and 23'
@@ -455,8 +455,8 @@ properties:
   - name: air drawn out is negative and air blown in positive, and each fan moves at least what the group loses or gets
     per: group
     true: q_spec_repris <= 0 and q_repris_cond <= q_spec_repris and q_spec_souffle >= 0 and q_souffle_cond >= q_spec_souffle
-  - name: an exchanger with a bypass is always passed at the extra flow, and one without never
-    true: (delta_bypass == 1 if i_rafnoc_active == 1 else delta_bypass == delta_bypass_normal) if isbypass == '1' else delta_bypass == 0
+  - name: every exchanger is passed at the extra flow, and in other hours as without this function
+    true: delta_bypass == 1 if i_rafnoc_active == 1 else delta_bypass == delta_bypass_normal
   - name: at the extra flow the fans use the two powers given for it
     when: i_rafnoc_active == 1
     zero: W_vent - P_vent_rafnoc_rep - P_vent_rafnoc_souf

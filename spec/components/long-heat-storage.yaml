@@ -1,6 +1,6 @@
 id: long-heat-storage
 title: Heat stored over two weeks and over the year
-version: 0.4.1
+version: 0.4.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,19 +26,18 @@ summary: >
   and over the year. The method adds two slow masses beside the daily one. One is driven by the mean temperature of the
   daily mass over the last 24 hours, the other by its mean over the last 14 days. This component returns the heat that
   each slow mass gives to the daily mass during one hour.
-  With the classes of the Th-Bat rules the two-week mass follows its mean with a time constant of one to eight hours, and
-  the yearly mass with one of one and a half to eight days. A jump of a mean, as in hours 25 and 337 when the fixed
-  starting values end, therefore gives a large heat flow for that long.
+  A slow mass exchanges heat only if it has less exchange area than the daily mass. With the classes of the Th-Bat rules
+  the two-week mass then follows its mean with a time constant of 15 to 45 minutes, and the yearly mass with one of one to
+  five days. A jump of a mean, as in hours 25 and 337 when the fixed starting values end, therefore gives a large heat flow for that long.
 how_to_use: >
   Only for the summer comfort calculation, Th-D. In Th-B and Th-C both heat flows are zero (§5.21.3.2, p. 312) and this
   component is not run. In Th-D run it once per group and per hour, before the component group-heat-balance, and pass it
   phi_mq_seq and phi_mq_ann. Both depend on earlier hours only, so they are the same in the three runs of §5.21.3.14.
   Then add the accepted theta_mq_end of that component to theta_mq_past, and pass theta_ms_end and theta_ma_end to the
   next hour. The time step must be one hour, because Eqs. 354 and 358 have no term for its length.
-  A_mq_surf and C_mq_surf are those of group-exchanges, after its class is applied. A_mq_surf has no effect with the chosen
-  readings: only the printed Eqs. 329 and 330 use it. Those need an exact comparison of the areas, because a tiny
-  difference that should be 0 gives a huge conductance.
-  Watch the temperatures of the whole calculation if a slow mass adds more than 4.5 times C_mq. They can then swing wider
+  A_mq_surf and C_mq_surf are those of group-exchanges, after its class is applied. Eqs. 329 and 330 need an
+  exact comparison of the exchange areas: with equal areas there is no exchange, and a tiny difference that should be 0 gives a huge conductance.
+  Watch the temperatures of the whole calculation if a slow mass adds more than 4.5 times C_mq, or if its exchange area is hardly smaller than that of the daily mass. They can then swing wider
   every day. The reading slow-mass-that-overshoots says when. One hour of this component cannot show it.
 
 indexes:
@@ -60,7 +59,7 @@ constants:
 
 inputs:
   A_gr: { unit: m**2, meaning: 'useful floor area of the group. See the reading area-of-the-exchange-surfaces' }
-  A_mq_surf: { unit: '1', from: group-exchanges, meaning: 'exchange area of the daily mass per m² of floor (Table 53, p. 313, or entered). No effect with the chosen readings' }
+  A_mq_surf: { unit: '1', from: group-exchanges, meaning: 'exchange area of the daily mass per m² of floor (Table 53, p. 313, or entered). A slow mass exchanges heat only if its own area is smaller' }
   C_mq_surf: { unit: kJ/(K*m**2), from: group-exchanges, meaning: 'daily heat capacity per m² of floor (Table 53, p. 313, or entered)' }
   inertia_seq:
     unit: choice
@@ -134,10 +133,10 @@ equations:
   R_mss: { unit: K/W, eq: '327', page: 314, is: 1 / H_gmss, meaning: its resistance }
   H_gmas: { unit: W/K, eq: '328', page: 314, is: h_is * A_ma, meaning: the same for the yearly mass }
   R_mas: { unit: K/W, eq: '328', page: 314, is: 1 / H_gmas, meaning: its resistance }
-  dR_ms_sq: { unit: K/W, eq: '329', page: 314, is: R_mss - R_mqs, meaning: 'resistance between the daily and the two-week mass, printed as a difference. See the reading slow-mass-with-more-exchange-area' }
+  dR_ms_sq: { unit: K/W, eq: '329', page: 314, is: R_mss - R_mqs, meaning: 'resistance between the daily and the two-week mass, printed as a difference. Negative if the two-week mass has more exchange area. See the reading slow-mass-with-more-exchange-area' }
   dH_gms_sq:
     { unit: W/K, eq: '329', page: 314, is: 0 if dR_ms_sq == 0 else 1 / dR_ms_sq,
-      meaning: 'its conductance, 0 without resistance as the note says. The chosen readings never give a resistance of 0' }
+      meaning: 'its conductance, 0 without resistance as the note says' }
   dR_ms_aq: { unit: K/W, eq: '330', page: 314, is: R_mas - R_mqs, meaning: 'resistance between the daily and the yearly mass, printed as a difference. The same reading' }
   dH_gms_aq:
     { unit: W/K, eq: '330', page: 314, is: 0 if dR_ms_aq == 0 else 1 / dR_ms_aq, meaning: its conductance. The same note }
@@ -333,7 +332,7 @@ readings:
           than the daily one. Heat then flows from cold to warm.
         effect: as-printed
       no-exchange:
-        says: The printed difference where it is positive. Otherwise no exchange, as the notes say for a difference of 0.
+        says: The printed difference where it is positive. Otherwise no exchange, as the notes on p. 314 say for a difference of 0.
         sets:
           dH_gms_sq: 0 if dR_ms_sq <= 0 else 1 / dR_ms_sq
           dH_gms_aq: 0 if dR_ms_aq <= 0 else 1 / dR_ms_aq
@@ -346,41 +345,21 @@ readings:
       refuse:
         says: Refuse a group in which a slow mass has extra capacity and more exchange area than the daily mass.
         effect: not-calculated
-    chosen: own-exchange-area
+    chosen: no-exchange
     because: >
-      We leave a printed equation only if it gives no usable result and another official text contradicts it. Both hold here.
-      A daily class medium (area 2.5, capacity 165) with a two-week class heavy (3 and 850) gets a negative resistance. The
-      distance of the slow mass from its mean is then multiplied by 2.1 every hour. The Th-Bat rules give these areas
-      (Tables 103 and 110, pp. 363 and 367). A group can have both classes: 11 daily points and 40 in all for a slab on
-      the ground with insulation at its edge and a floor covering with a thermal effect, walls (more than 0.9 m² per m² of
-      floor) and a roof of 20 cm of concrete insulated outside, plasterboard on the walls with a gap of more than 15 mm, an
-      unventilated ceiling of mineral fibre, and light partitions (Tables 95 to 101 and 105 to 109, pp. 351 to 367).
+      A negative resistance lets heat flow from cold to warm, and the distance of the slow mass from its mean then grows 2.1 times an hour for a daily class medium (area 2.5, capacity 165)
+      with a two-week class heavy (3 and 850). The notes on p. 314 set the conductance to 0 when the difference is 0. We do the same below 0. Elsewhere the print holds: Eqs. 329 and 330, their
+      notes, Table 52 (p. 310) and Figure 66 all mean a difference. The Th-Bat rules give these areas (Tables 103 and 110, pp. 363 and 367), and a group can have both classes.
 
-      The Th-Bat rules changed the meaning of the area. In 2017 formula 4 (p. 18) took it from the whole two-week capacity
-      of each wall, and Table 8 (p. 13) gave 2.5, 3 and 3.5 for light, medium and heavy. Since the file of May 2022 formula 281
-      takes it from the capacity that the wall adds to its daily one, and the tables give 2, 2.5 and 3 (pp. 300 and 294 there,
-      pp. 338 and 318 in 2026). Formula 283 does the same for the year. So A_ms and A_ma now describe the
-      extra mass alone, which is the mass of Eqs. 354 and 358. The area of another mass has no place in its resistance.
-      The edition of 29 April 2026 adds a formula (p. 366) for the heat that a wall exchanges for each kelvin of the
-      24-hour mean of θmq, which is what drives Eq. 354. It puts the extra capacity behind 1/h alone and subtracts
-      nothing. P. 370 does the same for the year, with the 14-day mean.
+      For own-exchange-area speaks that the Th-Bat rules changed the meaning of the area. In 2017 formula 4 (p. 18) took it from the whole two-week capacity of each wall. Since the file of
+      May 2022 formula 281 takes it from the capacity that the wall adds to its daily one (p. 338 in 2026), and formula 283 does the same for the year. The area of another mass then has no place
+      in its resistance. The edition of 29 April 2026 also has a formula (p. 366) for the heat that a wall exchanges for each kelvin of the 24-hour mean of θmq. It puts the extra capacity behind
+      1/h alone. P. 370 does the same for the year. But those formulas only award points, with another h (8 W/(m²·K)), and none of this says that the Annexe does not subtract.
 
-      Against it: Eqs. 329 and 330, their notes, Table 52 (p. 310) and Figure 66 all mean a difference. Table 52
-      (p. 309) describes R_mss as the link to θs, while Eq. 354 drives the mass from θmq, which p. 306 calls a surface
-      temperature. Without the difference the surface then counts twice. The formulas of pp. 366 and 370 only award points,
-      take 8 W/(m²·K) where this sheet has 9.1, and hold factors 3.9 and 101 that the rules do not explain. With the areas of
-      2017 the difference was negative or 0 for even more classes, so a changed meaning is not the whole cause.
-
-      We chose it for every group. A rule for the negative differences only would jump where the areas become equal, and formula 281 has
-      one meaning for all.
-
-      This changes results that the printed equations can give. We calculated an invented house, for each m² of floor: windows
-      0.28 W/K, walls 0.2 W/K, air 0.35 W/K by day and 2 W/K from 22 to 8 h, 4 W inside, sun to 9 W, and 20 °C outside
-      with a swing of 6 K up and down. With daily and two-week class medium,
-      during 14 days that are 8 K hotter than those before, the printed text stores nothing (see equal-exchange-areas) and gives 1403 degree-hours above 26 °C.
-      This reading gives 944, and a mean temperature lower by 1.4 K. For medium with heavy it gives 619, where the
-      option no-exchange gives 1403. Where the printed resistance is positive the two-week
-      storage changes by 2 degree-hours at most. With a yearly storage of 6000 the highest temperature rises by up to 0.7 K.
+      A slow mass with as much exchange area as the daily one, or more, stores nothing here. That is so for most classes of the two weeks: only light beside very light, light and medium (beside a heavier daily class it is refused), medium beside heavy and very
+      heavy, and heavy beside very heavy have a link. The choice counts. We calculated an invented house, for each m² of floor: windows 0.28 W/K, walls 0.2 W/K, air 0.35 W/K by day and 2 W/K from 22 to
+      8 h, 4 W inside, sun to 9 W, and 20 °C outside with a swing of 6 K up and down. During 14 days that are 8 K hotter than those before, this reading gives 1403 degree-hours above 26 °C, both for
+      medium with medium and for medium with heavy. With own-exchange-area they are 944 and 619.
     in_2012: >
       The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces
       and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
@@ -398,14 +377,14 @@ readings:
     chosen: calculate
     because: >
       A slow mass answers to a mean of the past, so its heat comes late. If it is much heavier than the daily mass, it pushes
-      the temperature past its goal, each time further. We calculated the growth of a free swing for the whole group, without weather.
-      It depends on the loss of the daily mass, U3 + H_gemq of group-heat-balance. With 0.8 W/K per m² of floor, a two-week class
-      heavy grows by 26 % a day beside a daily class very light, and by 12 % beside light. The other classes do not grow, but
-      very light with medium does (1 % a day) with a loss of 0.3. A yearly storage of 6000 makes the
-      swing grow beside every daily class at 0.5 (by 40 to 80 % a month), beside medium and heavier at 0.8 (8 to 30 %) and beside none at 1.2. The cause is the late mean and not our reading of the resistance: as printed, very light with
-      heavy and an exchange area of 2 grows too, and so does the yearly storage.
+      the temperature past its goal, each time further. We calculated the growth of a free swing for the whole group, without weather and with the areas and capacities of the Th-Bat rules.
+      It depends on the loss of the daily mass, U3 + H_gemq of group-heat-balance. A yearly storage of 6000 makes the
+      swing grow with a loss of 0.5 W/K per m² of floor (by 30 to 100 % a month), with 0.8 (by 1 to 32 %) and not with 1.2, beside every daily class. Only very heavy with a two-week class heavy
+      hardly grows at all. A yearly storage of 2000 does it with a loss of 0.3, beside the daily classes very light and light without a two-week storage. The cause is the late mean and not our reading of the resistance: with
+      own-exchange-area the yearly storage grows too, and a two-week class heavy grows by 26 % a day beside very light.
 
-      A two-week mass alone never grows, whatever the losses, if it adds less than 4.6 times C_mq. That is the only
+      A two-week mass alone never grows, whatever the losses, if it adds less than 4.5 times C_mq and its time constant is above 6 minutes. The classes that have a link here add 2.1 times at most and have 15 minutes or more. Entered areas that are nearly equal
+      can give less, and then the limit falls towards 1 time C_mq. That is the only
       condition that this component could check, and it is too strict. Every group with a yearly storage of 6000 breaks it,
       also those that lose enough heat, as with open windows in summer. The losses are not known here, and each hour taken
       alone is right. So this is a warning and no refusal: a year in which the free temperature swings wider without a
@@ -425,8 +404,7 @@ readings:
         effect: not-calculated
     chosen: as-printed
     because: >
-      It has no effect with the chosen reading of slow-mass-with-more-exchange-area: no resistance is 0 there, so the notes have no case. It counts
-      only for whoever keeps the printed difference. The notes are explicit, but the result is wrong as physics: two bodies
+      The notes are explicit, and no exchange is a possible result, so we follow them. It is odd as physics: two bodies
       without a resistance between them would exchange most, not least. With a daily area of 2.5 a two-week class medium
       (2.5) then stores nothing at all, while the class light (2) does, although medium has twice the capacity (areas from Table 110 of
       the Th-Bat rules, p. 367).
@@ -466,7 +444,7 @@ readings:
             theta_ma_previous if dH_gms_aq == 0 else
             ((rate_ma - 0.5 * dH_gms_aq) * theta_ma_previous + dH_gms_aq * drive_ma) / (rate_ma + 0.5 * dH_gms_aq)
     chosen: stays
-    because: This happens only with the printed difference of slow-mass-with-more-exchange-area. With extra capacity and no conductance the printed formulas already give the previous temperature. The heat flow is 0 whatever the temperature.
+    because: This happens with the class default, which has the capacity and the exchange area of the mass before it. With extra capacity and no conductance the printed formulas already give the previous temperature. The heat flow is 0 whatever the temperature.
     status: Algebra. No effect on the heat flows.
   first-hour:
     kind: wording
@@ -648,18 +626,24 @@ properties:
     zero: C_mq + dC_m_sq + dC_m_as - C_ma_surf * A_gr
   - name: the daily and the two-week mass together hold the two-week capacity
     zero: C_mq_surf * A_gr + dC_m_sq - C_ms_surf * A_gr
-  - name: the exchange area of the daily mass does not matter to the slow masses
-    shift: { by: '0.7', of: [A_mq_surf], outputs: [] }
+  - name: a two-week mass with as much exchange area as the daily one, or more, exchanges nothing and keeps its temperature
+    when: A_ms_surf >= A_mq_surf
+    zero: abs(phi_mq_seq) / (h_is * A_gr) + abs(theta_ms_end - theta_ms_previous)
+  - name: and so does such a yearly mass
+    when: A_ma_surf >= A_mq_surf
+    zero: abs(phi_mq_ann) / (h_is * A_gr) + abs(theta_ma_end - theta_ma_previous)
   - name: a slow mass without extra capacity exchanges no heat over the hour (two weeks)
     when: C_ms_surf == C_mq_surf
     zero: phi_mq_seq
   - name: a slow mass without extra capacity exchanges no heat over the hour (year)
     when: C_ma_surf == C_ms_surf
     zero: phi_mq_ann
-  - name: the heat flow is that of a surface as large as the exchange area (two weeks)
-    zero: phi_mq_seq - h_is * A_ms_surf * A_gr * ((theta_ms_previous + theta_ms_end) / 2 - theta_mq_24h)
-  - name: the heat flow is that of a surface as large as the exchange area (year)
-    zero: phi_mq_ann - h_is * A_ma_surf * A_gr * ((theta_ma_previous + theta_ma_end) / 2 - theta_mq_NBjseq)
+  - name: the heat flow through the surface of the daily mass and then the missing area is that of the smaller surface of the slow mass (two weeks)
+    when: A_ms_surf < A_mq_surf
+    zero: phi_mq_seq * (A_mq_surf - A_ms_surf) - h_is * A_ms_surf * A_mq_surf * A_gr * ((theta_ms_previous + theta_ms_end) / 2 - theta_mq_24h)
+  - name: the same for the year
+    when: A_ma_surf < A_mq_surf
+    zero: phi_mq_ann * (A_mq_surf - A_ma_surf) - h_is * A_ma_surf * A_mq_surf * A_gr * ((theta_ma_previous + theta_ma_end) / 2 - theta_mq_NBjseq)
   - name: heat flows from the warmer to the cooler of the two (two weeks)
     true: phi_mq_seq * (theta_ms_previous - theta_mq_24h) >= 0
   - name: heat flows from the warmer to the cooler of the two (year)
@@ -693,5 +677,5 @@ accuracy:
   relative: 'yes'
   basis: >
     Rounding only. Every formula is closed. A heat flow is a conductance times a small difference of temperatures, and a
-    conductance is some thousands of W/K, so a heat flow that should be 0 can come out near 1e-10 W. With the printed
-    difference of Eqs. 329 and 330 the conductance has no limit as the areas come closer, and more digits are lost.
+    conductance is some thousands of W/K, so a heat flow that should be 0 can come out near 1e-10 W. The conductance has no limit as the
+    exchange areas come closer to each other, and then more digits are lost.

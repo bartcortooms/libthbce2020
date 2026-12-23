@@ -53,7 +53,7 @@ inputs:
   Q_po_30_saisi: { unit: W, meaning: 'loss at rest as measured, with water 30 K warmer than the air. Table 123 (p. 712) says Wh, for an hour. No effect with the status default' }
   statut_Waux_nom: { unit: choice, one_of: [measured, default], meaning: 'where Waux_nom comes from. The name is ours' }
   Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
-  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest' }
+  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest, and content-of-the-power-at-rest of boiler-performance for what it contains' }
   P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
   theta_fonct_min: { unit: degC, meaning: 'lowest temperature of the water. 20 °C if it is not known. See the reading lowest-temperature' }
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, generation-control], take: one, run: { generation-control: hot-water, demand-on-one-of-several-heaters: hot-water }, meaning: 'heat asked for hot water in this hour, with what was left from earlier (Eqs. 1016 and 1020, pp. 673 and 675)' }
@@ -289,7 +289,7 @@ readings:
         effect: not-calculated
     chosen: as-one-heater
     because: >
-      Sheet 8.20 has the type as a heater of its own, with an efficiency and a loss at rest, and gives the tank no volume. Page 673 speaks of assemblies of tanks and one or two heaters, and does not name this type. A tank calculated apart, with this loss at rest too, would lose its heat twice.
+      Sheet 8.20 has the type as a heater of its own, with an efficiency and a loss at rest, and gives the tank no volume. Page 673 speaks of assemblies of tanks and one or two heaters, and does not name this type. A tank calculated apart, with this loss at rest too, would lose its heat twice. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 40), a proposal from before the text, describes that risk: for such heaters both a loss of the tank and a loss at rest were entered. So a description as a tank was in use. It wants the loss entered with the tank, which speaks for the other option. We found no such rule in this sheet.
     in_2012: Table 111, p. 681, lists the type in the same way.
     status: No official answer known.
   exactly-10-kW:
