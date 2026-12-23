@@ -12,7 +12,7 @@ import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
 import { families, inFamily } from './model.ts'
 import type { Choice, Offered } from './options.ts'
-import type { Figure, Figures, Inputs, System } from './types.ts'
+import type { Figure, Figures, Future, Inputs, System } from './types.ts'
 
 // ---- The house: every setting with its value, then one setting with its choices
 function row(key: Offered, names: Record<Offered, string>, inputs: Inputs) {
@@ -147,6 +147,19 @@ function panel(key: Offered) {
       value === undefined ? '–' : fixed(value, digits[k])
     )
   }
+  // The ceilings change with the place: 58 can be too much in one and 66 allowed in another.
+  const ceilings = known && key === 'zone'
+  const ceiling = (item: Figures | undefined, k: Figure) => {
+    const limit = item && tightest(item, k).limit
+    return h('small.cell.max', limit === undefined ? '' : n(limit, digits[k]))
+  }
+  // Two future years in a row where the warmer climate gives the lower DH, when these figures show it.
+  const degrees: Partial<Record<Future, string>> = { '2c': '+2 °C', '27c': L('+2,7 °C', '+2.7 °C'), '4c': '+4 °C' },
+    dhOf = (i: number) => figures[i]?.values.dh ?? NaN,
+    pair = list.findIndex(
+      (item, i) => key === 'future' && (item.patch.future ?? inputs.future) !== 'now' && dhOf(i + 1) < dhOf(i)
+    ),
+    cooler = pair < 0 ? undefined : [pair, pair + 1].map(i => degrees[list[i].patch.future ?? inputs.future])
   const exact = exacts(key, inputs),
     first = Math.max(
       0,
@@ -161,7 +174,7 @@ function panel(key: Offered) {
         type: 'button',
         role: 'radio',
         'data-key': key + item.id,
-        class: known ? '' : 'bare',
+        class: !known ? 'bare' : ceilings ? 'limits' : '',
         tabindex: i === first ? 0 : -1,
         'aria-checked': String(item.now),
         title: short ? words + '. ' + value : undefined,
@@ -172,7 +185,13 @@ function panel(key: Offered) {
           ...(known && data
             ? shown
                 .filter(k => data.values[k] !== undefined)
-                .map(k => names()[k].short + ' ' + n(data.values[k], digits[k]))
+                .map(
+                  k =>
+                    names()[k].short +
+                    ' ' +
+                    n(data.values[k], digits[k]) +
+                    (ceilings ? L(', plafond ', ', ceiling ') + n(tightest(data, k).limit, digits[k]) : '')
+                )
             : [])
         ].join(', '),
         onclick: () => {
@@ -184,7 +203,8 @@ function panel(key: Offered) {
         h('b', short ?? words),
         !short ? h('small', value) : item.now || described ? h('small', words + '. ' + value) : null
       ),
-      known ? shown.map(k => cell(data, k)) : null
+      known ? shown.map(k => cell(data, k)) : null,
+      ceilings ? shown.map(k => ceiling(data, k)) : null
     )
   }
   // The packages are many: they stand under the energy they use, one line each.
@@ -219,7 +239,18 @@ function panel(key: Offered) {
           L(
             'Le climat change la météo du calcul. Les plafonds restent ceux d’aujourd’hui.',
             'The climate changes the weather of the calculation. The ceilings stay those of today.'
-          )
+          ),
+          ' ',
+          L(
+            'L’année d’aujourd’hui et celles de demain viennent de sources différentes, et celles de demain d’un seul modèle : ce sont des ordres de grandeur.',
+            'Today’s year and the future ones come from different sources, and the future ones from a single model: these are orders of magnitude.'
+          ),
+          cooler
+            ? L(
+                ` Ici, ${cooler[1]} donne même moins de DH que ${cooler[0]}.`,
+                ` Here ${cooler[1]} even gives less DH than ${cooler[0]}.`
+              )
+            : ''
         )
       : null,
     key === 'turn'
@@ -264,7 +295,13 @@ function panel(key: Offered) {
             L(
               'À droite, ce que chaque choix donne pour cette maison.',
               'On the right, what each choice gives for this house.'
-            )
+            ),
+            ceilings
+              ? L(
+                  ' Dessous, le plafond, qui change avec le lieu. Celui du Cep est le plus serré de ses deux plafonds.',
+                  ' Below it, the ceiling, which changes with the place. That of Cep is the tighter of its two ceilings.'
+                )
+              : ''
           ),
           h(
             'div.cellHead',
