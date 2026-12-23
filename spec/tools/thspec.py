@@ -348,6 +348,27 @@ class Component:
         # BaseLoader keeps every value as text, so 0.1 stays one tenth.
         return cls(yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader))
 
+    def links(self):
+        """(name, item, component, output) for every input or state that names its source. `from: a` means the output of the same name."""
+        for section in ('inputs', 'state'):
+            for name, item in (self.data.get(section) or {}).items():
+                if item.get('from'):
+                    source, _, output = item['from'].partition('.')
+                    yield name, item, source, output or name
+
+    def broken_link(self, name, item, output, other):
+        """What is wrong with one link to the component `other`, or None."""
+        runs = other.data.get('runs') or {}
+        if output not in other.data['outputs']:
+            return f'{self.id}: {name}: {other.id} has no output {output}'
+        if other.units()[output] != parse_unit(item['unit']):
+            return f'{self.id}: {name} has another unit in {other.id}'
+        if runs and item.get('run') not in runs:
+            return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
+        if item.get('run') and not runs:
+            return f'{self.id}: {name} names a run, and {other.id} has only one'
+        return None
+
     def chosen(self):
         return {key: reading['chosen'] for key, reading in self.readings.items()}
 

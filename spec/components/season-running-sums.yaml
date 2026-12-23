@@ -1,6 +1,6 @@
 id: season-running-sums
 title: Needs and discomfort of the last four weeks
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -44,15 +44,15 @@ inputs:
   Aut_ch_eff: { unit: '1', per: day, meaning: '1 if the heating really could run then, otherwise 0. It can stay on because of other groups on the same generator (p. 551)' }
 
 state:
-  Nb_redemarrage_1: { unit: '1', from: season-of-the-day, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
-  Nb_j_integration_ch_1: { unit: '1', meaning: yesterday's Nb_j_integration_ch, initial: '0, our convention for a sum that has not started. It holds for all states below' }
-  Nb_h_occ_somme_ch_1: { unit: h, meaning: yesterday's Nb_h_occ_somme_ch, initial: '0' }
-  MG_dh_ch_1: { unit: K*h, meaning: yesterday's MG_dh_ch, initial: '0' }
-  Nb_h_total_somme_ch_1: { unit: '1', meaning: yesterday's Nb_h_total_somme_ch, initial: '0' }
-  MG_bch_1: { unit: Wh/m**2, meaning: yesterday's MG_bch, initial: '0' }
-  Nb_h_occ_somme_fr_1: { unit: h, meaning: yesterday's Nb_h_occ_somme_fr, initial: '0' }
-  MG_dh_fr_1: { unit: K*h, meaning: yesterday's MG_dh_fr, initial: '0' }
-  MG_bfr_1: { unit: Wh/m**2, meaning: yesterday's MG_bfr, initial: '0' }
+  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
+  Nb_j_integration_ch_1: { unit: '1', from: season-running-sums.Nb_j_integration_ch, meaning: yesterday's Nb_j_integration_ch, initial: '0, our convention for a sum that has not started. It holds for all states below' }
+  Nb_h_occ_somme_ch_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_ch, meaning: yesterday's Nb_h_occ_somme_ch, initial: '0' }
+  MG_dh_ch_1: { unit: K*h, from: season-running-sums.MG_dh_ch, meaning: yesterday's MG_dh_ch, initial: '0' }
+  Nb_h_total_somme_ch_1: { unit: '1', from: season-running-sums.Nb_h_total_somme_ch, meaning: yesterday's Nb_h_total_somme_ch, initial: '0' }
+  MG_bch_1: { unit: Wh/m**2, from: season-running-sums.MG_bch, meaning: yesterday's MG_bch, initial: '0' }
+  Nb_h_occ_somme_fr_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_fr, meaning: yesterday's Nb_h_occ_somme_fr, initial: '0' }
+  MG_dh_fr_1: { unit: K*h, from: season-running-sums.MG_dh_fr, meaning: yesterday's MG_dh_fr, initial: '0' }
+  MG_bfr_1: { unit: Wh/m**2, from: season-running-sums.MG_bfr, meaning: yesterday's MG_bfr, initial: '0' }
 
 equations:
   pro_j1: { unit: '1', basis: 'Aut_ch_pro(j − 1), pp. 86–88', is: 'sum_over(day, Aut_ch_pro if age == 0 else 0)', meaning: 'yesterday''s permission of the group. This name and the next four are ours' }

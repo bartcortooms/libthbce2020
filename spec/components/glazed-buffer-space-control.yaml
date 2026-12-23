@@ -1,6 +1,6 @@
 id: glazed-buffer-space-control
 title: Blinds and openings of a veranda or other glazed space
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -54,13 +54,13 @@ inputs:
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by options of that reading' }
 
 state:
-  theta_op_1: { unit: degC, per: group, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: Not stated in this sheet. See the reading first-hour }
-  theta_et_previous: { unit: degC, meaning: theta_et of glazed-buffer-space in the previous hour, initial: '10 °C (Table 19, p. 119)' }
-  i_occ_zone_previous: { unit: '1', per: group, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: Not stated. See the reading first-hour }
-  theta_et_regul_previous: { unit: degC, meaning: theta_et_regul of the previous hour, initial: Not stated. See the reading first-hour }
-  Rprot_et_previous: { unit: '1', meaning: Rprot_et of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_et_req_previous: { unit: '1', meaning: Rouv_et_req of the previous hour, initial: Not stated. See the reading first-hour }
-  Rouv_veille_previous: { unit: '1', meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: Not stated. See the reading first-hour }
+  theta_op_1: { unit: degC, per: group, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: Not stated in this sheet. See the reading first-hour }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of glazed-buffer-space in the previous hour, initial: '10 °C (Table 19, p. 119)' }
+  i_occ_zone_previous: { unit: '1', per: group, from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: Not stated. See the reading first-hour }
+  theta_et_regul_previous: { unit: degC, from: glazed-buffer-space-control.theta_et_regul, meaning: theta_et_regul of the previous hour, initial: Not stated. See the reading first-hour }
+  Rprot_et_previous: { unit: '1', from: glazed-buffer-space-control.Rprot_et, meaning: Rprot_et of the previous hour, initial: Not stated. See the reading first-hour }
+  Rouv_et_req_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_et_req, meaning: Rouv_et_req of the previous hour, initial: Not stated. See the reading first-hour }
+  Rouv_veille_previous: { unit: '1', from: glazed-buffer-space-control.Rouv_veille, meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: Not stated. See the reading first-hour }
 
 equations:
   chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }

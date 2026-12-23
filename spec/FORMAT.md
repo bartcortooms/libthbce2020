@@ -11,7 +11,8 @@ A component is one calculation of the method, small enough to be read, implement
 | `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
-| `from`, on an input | The component that calculates this input, under the same name and unit |
+| `from`, on an input or a state | Where the value comes from. See [Links](#links) |
+| `runs` | Only on a component that is calculated several times in one time step: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
@@ -57,6 +58,18 @@ A quantity whose unit is `choice` holds one of the words in its `one_of`. The wo
 ### Functions
 
 `functions` holds formulas with arguments. `of` gives the name and unit of each argument. A function sees its arguments and the constants, nothing else.
+
+### Links
+
+`from` names the component that calculates a value, always in the same unit:
+
+- `from: legal-time` is its output of the same name.
+- `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
+- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one.
+- On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one: the one before, unless `meaning` says otherwise. The component itself can be the source.
+- An input with `per` takes one result for each element: of each wall, each group or each hour.
+
+An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
 ### A value found by a balance
 

@@ -1,6 +1,6 @@
 id: bbio-ventilation-flows
 title: Volume of air that ventilation moves in the Bbio calculation
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -205,7 +205,7 @@ readings:
   flows-of-a-home:
     kind: gap
     question: What are the normal and the high flow of a home?
-    where: §6.2.3, p. 331, and Table 56, pp. 327–328
+    where: §6.2.3, p. 331, and Table 56, pp. 327–328, with Annexe II, §5.2.1, p. 94
     options:
       supplied-by-the-caller:
         says: The component asks for four values, for air drawn out and air blown in.
@@ -217,8 +217,8 @@ readings:
     chosen: supplied-by-the-caller
     because: >
       Page 331 says only that a home gets its hygiene flow, and refers to rules on ventilation without naming them on the pages read here. Table 56 has separate values for air blown in and drawn out, and no
-      formula ties them. The caller must take them from the French rules on the ventilation of homes. The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
-      Page 324 speaks of one constant flow, supplied and extracted, which suggests equal amounts for the building but does not say so for each group.
+      formula ties them. Annexe II (p. 94) calls them the hygiene flows of the regulations, no more. For homes these are in the arrêté of 24 March 1982 on the ventilation of dwellings, which was not read here: the caller must take them from there. The imaginary system of sheet 6.1 has a supply and an extract fan, so both sides need a value.
+      Page 324 and Annexe II (p. 94) speak of one constant flow, supplied and extracted, which suggests equal amounts for the building but does not say so for each group.
     in_2012: Page 373 says that all uses get their hygiene flow, likewise without a value.
     status: No answer in this text. The values lie outside it.
   part-of-each-group:

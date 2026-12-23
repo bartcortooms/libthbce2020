@@ -1,6 +1,6 @@
 id: summer-degree-hours
 title: Degree-hours of summer discomfort
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -31,8 +31,8 @@ constants:
   deux_degres: { unit: K, value: '2', eq: '2550', page: 1403, meaning: the 2 °C above the limit. The name is ours }
 
 inputs:
-  theta_op_end: { unit: degC, per: hour, from: group-heat-balance, meaning: 'operative temperature of the group at the end of the hour, with the systems that run in Th-D and without cooling' }
-  theta_op_mean: { unit: degC, per: hour, from: group-heat-balance, meaning: 'its mean over the hour. Only one option of the reading end-or-mean uses it' }
+  theta_op_end: { unit: degC, per: hour, from: group-heat-balance, run: real-power, meaning: 'operative temperature of the group at the end of the hour, with the systems that run in Th-D and without cooling' }
+  theta_op_mean: { unit: degC, per: hour, from: group-heat-balance, run: real-power, meaning: 'its mean over the hour. Only one option of the reading end-or-mean uses it' }
   theta_op_conf_ch_corr: { unit: degC, per: hour, from: summer-comfort-limit, meaning: temperature above which it is too warm in this group }
   is_confort_adaptatif: { unit: '1', per: hour, from: adaptive-comfort-period, meaning: '1 in the hours of the adaptive comfort period, otherwise 0' }
   i_occ_zone: { unit: '1', per: hour, from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. It does not say how many people are there (p. 59). Printed Iocc_zone and Is_occ_zone' }

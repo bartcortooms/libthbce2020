@@ -45,6 +45,8 @@ NAMED = {
     'warm-hour-out-of-the-cooling-season': hour(*WARM, may_cool=0),
     'warm-hour-in-a-home-without-cooling': hour(*WARM, system=0),
     'cold-hour-in-a-home-without-cooling': hour(*COLD, system=0),
+    'summer-comfort-warm-hour-in-the-adaptive-period': hour(*WARM, may_heat=0, may_cool=0, system=0),
+    'summer-comfort-cold-hour-in-the-heating-season': hour(*COLD, may_cool=0, system=0),
     'reduced-setpoint-at-night': hour(*COLD, heat=16),
     'small-room': hour(*COLD, area=12.5),
     'air-colder-than-the-setpoint-but-walls-warm-enough': hour([18, 20.4], [19.6, 20.8], [18.6, 21.2]),

@@ -1,6 +1,6 @@
 id: season-of-the-day
 title: Heating season, cooling season or neither
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -46,9 +46,9 @@ inputs:
   Aut_ch_eff_1: { unit: '1', meaning: '1 if the heating of the group really could run yesterday (Eqs. 839 to 841 in Th-C). Not used in Th-B' }
 
 state:
-  Aut_ch_pro_1: { unit: '1', meaning: yesterday's Aut_ch_pro, initial: '1, the initial value on p. 85. It is not used before day 57' }
-  Aut_fr_pro_1: { unit: '1', meaning: yesterday's Aut_fr_pro, initial: '0. It is not used before day 8' }
-  Nb_redemarrage_1: { unit: '1', meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
+  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, meaning: yesterday's Aut_ch_pro, initial: '1, the initial value on p. 85. It is not used before day 57' }
+  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, meaning: yesterday's Aut_fr_pro, initial: '0. It is not used before day 8' }
+  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
 
 equations:
   en_confort_adaptatif: { unit: '1', eq: '76, 77, 80, 88', page: '88, 89, 93', is: "1 if calculation == 'Th-D' and is_confort_adaptatif >= 0 else 0", meaning: 'the condition on the adaptive comfort period, printed with ≥ 0. The name is ours' }

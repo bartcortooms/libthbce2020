@@ -6,6 +6,7 @@ from fractions import Fraction
 import yaml
 
 import vectors
+from chain import broken_links
 from check import broken_properties, cut_texts
 from compare import at_a_limit
 from mutate import comparisons, notices
@@ -179,6 +180,40 @@ domain: [{ require: x >= 0, because: x }]
         self.assertFalse(notices({'given': {'x': '5.5'}, 'expect': {'y': 0}}, function))
         self.assertTrue(notices({'given': {'x': '0'}, 'expect': {'y': 2}}, domain))
         self.assertFalse(notices({'given': {'x': '-1'}, 'expect': 'refused'}, domain))
+
+
+class Links(unittest.TestCase):
+    """The component taker takes one value from the component toy."""
+
+    def fault(self, link, unit='W/K', toy_text=TEXT, section='inputs'):
+        taker = Component({'id': 'taker', section: {'total': {'unit': unit, **link}}, 'outputs': []})
+        source = Component(yaml.load(toy_text, Loader=yaml.BaseLoader))
+        [(name, item, component, output)] = taker.links()
+        self.assertEqual(component, 'toy')
+        return taker.broken_link(name, item, output, source)
+
+    def test_a_link_gives_the_output_of_the_same_name_or_the_one_it_names(self):
+        self.assertIsNone(self.fault({'from': 'toy'}))
+        self.assertIsNone(self.fault({'from': 'toy.rise'}, unit='K'))
+        self.assertIsNone(self.fault({'from': 'toy.rise'}, unit='K', section='state'))
+
+    def test_a_link_to_what_is_no_output_is_a_fault(self):
+        self.assertIn('no output P', self.fault({'from': 'toy.P'}))
+
+    def test_so_is_another_unit(self):
+        self.assertIn('another unit', self.fault({'from': 'toy.rise'}))
+        self.assertIn('another unit', self.fault({'from': 'toy'}, unit='kW/K'))
+
+    def test_a_component_with_several_runs_needs_the_name_of_one(self):
+        runs = TEXT + 'runs: { cold: { meaning: x }, warm: { meaning: x } }\n'
+        self.assertIsNone(self.fault({'from': 'toy', 'run': 'warm'}, toy_text=runs))
+        self.assertIn('cold, warm', self.fault({'from': 'toy'}, toy_text=runs))
+        self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
+        self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
+
+    def test_a_component_that_does_not_exist_yet_is_listed_apart(self):
+        taker = Component({'id': 'taker', 'inputs': {'x': {'unit': 'W', 'from': 'later.y'}}, 'outputs': []})
+        self.assertEqual(broken_links({'taker': taker}), ([], ['taker.x from later']))
 
 
 if __name__ == '__main__':

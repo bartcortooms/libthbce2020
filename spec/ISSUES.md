@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
 | Contradictions | Two places in the text disagree | 168 |
-| Gaps | The text does not say what to do, or leaves something undefined | 174 |
+| Gaps | The text does not say what to do, or leaves something undefined | 180 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 70 |
 
 ## Errors
@@ -224,7 +224,7 @@ Status: No official answer known for 2020. The previous official text prints the
 
 ### What stands between the first temperature and the fraction for the air and the surface point?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `missing-plus-signs` · Eqs. 825 and 826, p. 528, first and second line
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `missing-plus-signs` · Eqs. 825 and 826, p. 528, first and second line
 
 - `plus` **(chosen)**: A plus sign, as in the other lines.
 - `nothing`: Nothing, so a multiplication. Kelvins would be multiplied by degrees, so this option is not calculated here.
@@ -968,7 +968,7 @@ Status: No official answer known. Taking below-60-degrees changes part_baies_hor
 
 ### Does a building without a cooling system have a cooling need in Bbio?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `homes-without-cooling` · Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `homes-without-cooling` · Eq. 807, p. 523, §8.1.3.1.1, p. 513, and Eqs. 797 and 810, pp. 520 and 524, against Annexe II, §5.2.1, page numbered 93
 
 - `as-printed`: No. The power is never below 0 if the group has no cooling system.
 - `always` **(chosen)**: Yes. The need is calculated for every group.
@@ -979,7 +979,7 @@ Status: Settled by Annexe II for the need. How the sheets of Annexe III get ther
 
 ### Is the 10 of the equations a power in W, or in W per square metre?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `trial-power` · Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `trial-power` · Eqs. 373, 806, 825 and 826, pp. 320, 522 and 528, against pp. 319, 505 and 522
 
 - `ten-watts`: 10 W for the whole group, as p. 320 writes above the columns of the results of the runs.
 - `per-square-metre` **(chosen)**: 10 W/m², so 10 × A_gr for the group. The power that comes out is then in W.
@@ -990,7 +990,7 @@ Status: Shown from the equations.
 
 ### Which need carries the name Qsys, the one before or the one after the season is applied?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `need-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809, 810 and 824, pp. 524 and 528
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `need-before-or-after-the-season` · Table 8, p. 81, against Eqs. 809, 810 and 824, pp. 524 and 528
 
 - `two-needs` **(chosen)**: There are two. The seasons are found from the need before, and Bbio from the need after.
 - `one-need`: The need after the season serves for both.
@@ -1001,7 +1001,7 @@ Status: Settled by Table 8.
 
 ### Does the thermostat see the mean of the hour, its start or its end?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `moment-that-the-thermostat-sees` · Table 81, pp. 511–512, against Eqs. 801 and 804, pp. 521–522
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `moment-that-the-thermostat-sees` · Table 81, pp. 511–512, against Eqs. 801 and 804, pp. 521–522
 
 - `mean` **(chosen)**: The mean of the hour, also to decide whether there is a need at all.
 - `end`: The end of the hour. To calculate it, pass the temperatures at the end of each run in the place of the means.
@@ -1013,7 +1013,7 @@ Status: Settled by the equations and p. 522.
 
 ### Can the variation in time be 0 in Th-B?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `variations-of-zero` · Table 81, p. 508, which allows no less than 0.2 for heating and no more than −0.4 for cooling, against p. 513
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `variations-of-zero` · Table 81, p. 508, which allows no less than 0.2 for heating and no more than −0.4 for cooling, against p. 513
 
 - `zero` **(chosen)**: Yes.
 - `limits-of-the-table`: No. The heating setpoint would rise by 0.2 K and the cooling setpoint fall by 0.4 K. Not calculated here.
@@ -2475,9 +2475,18 @@ In 2012: The sheet on pp. 365–368 has none either.
 
 Status: Inferred. No official answer known.
 
+### Do the air inlets of the project let air in during the calculation of the Bbio?
+
+[Ventilation of one group in the Bbio calculation](components/bbio-ventilation.yaml), `inlets-of-the-project` · §6.1.3, p. 324, with Table 21, p. 137, and Annexe II, §§2.3.10 and 5.2.1, pp. 36, 93 and 94
+
+- `none` **(chosen)**: No. Give zone-air-balance a module M of 0 for every group in Th-B. Leaks still count.
+- `as-designed`: Yes, with the modules of the project. Air then enters through them besides the air that the fans move.
+
+Status: Read in the two Annexes together. No sentence says it outright, and no official answer is known.
+
 ### What are the normal and the high flow of a home?
 
-[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `flows-of-a-home` · §6.2.3, p. 331, and Table 56, pp. 327–328
+[Volume of air that ventilation moves in the Bbio calculation](components/bbio-ventilation-flows.yaml), `flows-of-a-home` · §6.2.3, p. 331, and Table 56, pp. 327–328, with Annexe II, §5.2.1, p. 94
 
 - `supplied-by-the-caller` **(chosen)**: The component asks for four values, for air drawn out and air blown in.
 - `supply-equals-extraction`: The component asks for the same four values, but blows in as much as it draws out.
@@ -2824,9 +2833,20 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Which emitter heats the group in Th-D, the conventional one of Bbio or the one of the project?
+
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `emitter-in-summer-comfort` · §§8.1.3.1.1 and 8.1.3.1.2, p. 513, which name Bbio and Th-C but not Th-D, and p. 168, which compares only Bbio and Cep
+
+- `as-in-bbio` **(chosen)**: The conventional one, without variations or losses, and without a restart or presence detection.
+- `of-the-project`: The real one, as in Th-C. Not calculated here. Another component would have to work out Eqs. 795 to 799 (pp. 517–520) and give, for heating, the share of convection, the variations in space and time, the correction for presence, and the share and back losses of each emitter. Here the correction of θop in the last line of Eqs. 825 and 826 (p. 528) would have to be added, the setpoint would take the restart temperature of Eq. 800, and Eq. 810 would need one line per emitter. Only the share that the thermostat senses stays 0.5 (p. 518).
+
+In 2012: Page 512 has the same two sentences and names only Bbio and Th-C.
+
+Status: No official answer known. Uncertain.
+
 ### Does heating that reacts to people in the room lower the setpoint in Th-B?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `presence-detection` · Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
 
 - `never` **(chosen)**: No.
 - `if-the-project-has-it`: Yes, by 0.15 K. To calculate it, pass a theta_iich that is 0.15 lower.
@@ -2837,7 +2857,7 @@ Status: No official answer known. Pages 168 and 513 support the choice.
 
 ### Do ceiling fans change the cooling setpoint in Th-B?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `ceiling-fans` · Below Eq. 800, p. 521, which introduces δθconsfr, against the equation, which does not contain it
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `ceiling-fans` · Below Eq. 800, p. 521, which introduces δθconsfr, against the equation, which does not contain it
 
 - `never` **(chosen)**: No.
 - `if-the-project-has-them`: Yes. The text does not say how. To calculate it, add the change to theta_iifr.
@@ -2901,11 +2921,22 @@ In 2012: Table 1, pp. 39–40, lists the same parameter, and p. 62 has the same 
 
 Status: No official answer known.
 
+### Does the month of the calendar change at midnight in UTC or in legal time?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `clock-of-the-month` · Table 1, pp. 28–29
+
+- `utc` **(chosen)**: In UTC, with the day j.
+- `legal`: In legal time, with the day j_leg. The month then starts one or two hours earlier. The last hour of the year stays in month 12.
+
+In 2012: Table 1, pp. 39–40, lists the same number without a formula.
+
+Status: Ours. No official answer known.
+
 ### To which month and week does the last day of the year belong?
 
 [Legal time and the calendar of the scenarios](components/legal-time.yaml), `days-after-week-52` · Table of weeks per month, p. 56
 
-- `none` **(chosen)**: To none. m and s are 0, and each scenario must say what holds then.
+- `none` **(chosen)**: To none. m and s are 0. The reading last-day-of-the-year of zone-schedules says which factors to take.
 - `fifth-week-of-december`: To a week 5 of month 12, which the table does not have.
 - `first-week-of-the-year`: To week 1 of month 1, as if the year started again.
 
@@ -3025,6 +3056,17 @@ In 2012: Page 67 stops at the same point.
 
 Status: The rule of the next two equations. No official answer known.
 
+### Which week of the scenarios holds in the last 25 hours of the year?
+
+[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `last-day-of-the-year` · §4.1.3.1, p. 56
+
+- `first-week-of-january` **(chosen)**: Week 1 of month 1, as if the count started again. Pass its factors as the t_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
+- `last-week-of-december`: Week 4 of month 12, as if that week were longer. Pass its factors.
+
+In 2012: Page 62 has the same table and is silent too.
+
+Status: Ours. No official answer known.
+
 ### What happens with a declared transmittance of zero?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
@@ -3068,6 +3110,15 @@ Status: No official answer known. The choice moves both ends of the growing seas
 In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
 
 Status: No official answer known.
+
+### How does a floor above a crawl space or an unheated cellar enter, or a wall against the ground?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `ground-crawl-space-or-cellar` · §5.17.3.2, p. 291, with the Th-Bat rules (Annexe IV), §1.4.3, p. 20, and §§4.3.1.2.1 and 4.3.1.2.3, pp. 243 and 253
+
+- `as-outdoors` **(chosen)**: As a wall that leads outdoors, with other_side outdoors, both b equal to 1, no sun and no exchange with the sky. U_k is the equivalent transmittance Ue of the Th-Bat rules.
+- `as-a-buffer-space`: As a wall beside a buffer space, with a b of its own for the space below.
+
+Status: The Th-Bat rules for the loss. No official answer known for sun and sky.
 
 ### What if the humidity comes out below zero?
 
@@ -4155,6 +4206,17 @@ In 2012: Eqs. 283 and 284, p. 193, are the same.
 
 Status: No official answer known. The previous official text prints the same.
 
+### Which week of the scenarios holds in the last 25 hours of the year?
+
+[What a zone does in one hour](components/zone-schedules.yaml), `last-day-of-the-year` · §4.1.3.1, p. 56
+
+- `first-week-of-january` **(chosen)**: Week 1 of month 1, as if the count started again. Pass its factors as the p_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
+- `last-week-of-december`: Week 4 of month 12, as if that week were longer. Pass its factors.
+
+In 2012: Page 62 has the same table and is silent too.
+
+Status: Ours. No official answer known.
+
 ### Which row of Table 23 holds at a mean height of exactly 15 m or 50 m?
 
 [Wind pressure coefficients and leakage of a zone](components/zone-wind-leaks.yaml), `exactly-at-a-limit` · Table 23, p. 145
@@ -4323,7 +4385,7 @@ Status: No official answer known for 2020. The previous official text uses θei 
 
 ### Is the extra heating before people come back part of Bbio?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `restart-after-an-absence` · Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `restart-after-an-absence` · Eq. 800, p. 521, which takes the higher of the setpoint and a restart temperature, against p. 168
 
 - `left-out` **(chosen)**: No. The restart temperatures do not count.
 - `as-printed`: Yes. Take MAX(θiich; θiich_relance) and MIN(θiifr; θiifr_relance). This component has no such inputs, so this option is not calculated here. Pass those temperatures as the setpoints instead.
@@ -4334,7 +4396,7 @@ Status: Settled by p. 168.
 
 ### Is the temperature to reach the setpoint with or without the corrections?
 
-[Heat or cold that a group needs in one hour, for Bbio](components/heating-and-cooling-need.yaml), `setpoint-to-reach` · Eq. 802, p. 521, which prints θich and θifr and defines them nowhere
+[Heat or cold that a group needs in one hour, for Bbio and summer comfort](components/heating-and-cooling-need.yaml), `setpoint-to-reach` · Eq. 802, p. 521, which prints θich and θifr and defines them nowhere
 
 - `corrected` **(chosen)**: With them, so θi_eq,ch or θi_eq,fr.
 - `initial`: Without them, so θiich or θiifr.

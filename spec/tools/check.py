@@ -3,7 +3,7 @@ import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, element, evaluate, parse_unit, real
+from thspec import ROOT, Component, SpecError, element, evaluate, real
 import samples
 
 
@@ -88,18 +88,10 @@ def cut_texts(component):
 
 
 def connections(component):
-    """An input that names its source must match an output there, in name and unit."""
-    faults = []
-    for name, item in (component.data.get('inputs') or {}).items():
-        source = ROOT / 'components' / f'{item.get("from")}.yaml'
-        if not item.get('from') or not source.exists():
-            continue
-        other = Component.load(source)
-        if name not in other.data['outputs']:
-            faults.append(f'{component.id}: {other.id} has no output {name}')
-        elif parse_unit(other.equations()[name]['unit']) != parse_unit(item['unit']):
-            faults.append(f'{component.id}: {name} has another unit in {other.id}')
-    return faults
+    """An input or state that names its source must match an output there. A component that is not written yet is no fault."""
+    paths = ((link, ROOT / 'components' / f'{link[2]}.yaml') for link in component.links())
+    found = (component.broken_link(name, item, output, Component.load(path)) for (name, item, _, output), path in paths if path.exists())
+    return [fault for fault in found if fault]
 
 
 def check(component, tries=None, seed=1):

@@ -1,6 +1,6 @@
 id: window-opening
 title: How far a window is opened against the heat
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -49,13 +49,13 @@ inputs:
   expo_BR: { unit: choice, one_of: [BR1, BR2, BR3], meaning: 'noise class of the window, BR1 the quietest. Sheet 5.11 says how it is found' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. Only options of the reading start-or-end-of-the-hour use it' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23' }
-  Saison_gr: { unit: '1', meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (p. 82). Printed Saison. The text of 2012 (p. 243) takes the season of the day before in the first hour of a day. This one says nothing of the kind' }
-  Aut_fr_pro: { unit: '1', meaning: '1 on a day in the cooling season of the group, otherwise 0 (p. 82). This component does not check that it fits Saison_gr' }
-  i_occ_zone: { unit: '1', meaning: '1 if the zone is occupied in this hour, otherwise 0, from the scenarios of use. Eqs. 240 and 246 print i_occ' }
+  Saison_gr: { unit: '1', from: season-of-the-day, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (p. 82). Printed Saison. The text of 2012 (p. 243) takes the season of the day before in the first hour of a day. This one says nothing of the kind' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 on a day in the cooling season of the group, otherwise 0 (p. 82). This component does not check that it fits Saison_gr' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0, from the scenarios of use. Eqs. 240 and 246 print i_occ' }
   Pocc: { unit: '1', meaning: 'share of the windows, in an occupied group, where an occupant can act. Figure 34 (pp. 195 and 196) gives it for each use, such as 0.5 for a house and 0.7 for flats' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
-  theta_iifr_plus: { unit: degC, meaning: 'setpoint for cooling in normal occupation, from the scenarios of use (p. 52)' }
-  theta_iifr: { unit: degC, meaning: 'setpoint for cooling in this hour (p. 263). Used in Th-B only. See the reading setpoint-in-th-b. It differs from theta_iifr_plus where the scenario lets the temperature go in an absence' }
+  theta_iifr_plus: { unit: degC, meaning: 'setpoint for cooling in normal occupation, from the scenarios of use (p. 52). The input of the same name of zone-schedules' }
+  theta_iifr: { unit: degC, from: zone-schedules, meaning: 'setpoint for cooling in this hour (p. 263). Used in Th-B only. See the reading setpoint-in-th-b. It differs from theta_iifr_plus where the scenario lets the temperature go in an absence' }
   dtheta_conf_adapt: { unit: K, from: summer-comfort-limit, meaning: 'how far the limit of discomfort lies above the setpoint in this hour (Eq. 2546, p. 1402). Outside Th-D that component gives 0, by the reading gap-in-other-modes. Another option there gives a gap, so a gap is accepted here in every calculation. An automatic control ignores it (p. 264)' }
   own_ouv2: { unit: degC, meaning: 'own settings: room temperature from which the control opens the window fully' }
   own_ouv1: { unit: degC, meaning: 'own settings: room temperature at which it starts to open' }
@@ -66,10 +66,10 @@ inputs:
   own_dtheta_ext_int: { unit: K, meaning: 'own settings: how much cooler than the room it must be outside. May be negative' }
 
 state:
-  theta_op_1: { unit: degC, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. See the reading first-hour }
-  theta_op_2: { unit: degC, meaning: 'the same one hour earlier, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_man_1: { unit: '1', meaning: 'Rouv_op_man of the previous hour', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_auto_1: { unit: '1', meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: Not stated in this sheet. See the reading first-hour }
+  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. See the reading first-hour }
+  theta_op_2: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: Not stated in this sheet. See the reading first-hour }
+  Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: Not stated in this sheet. See the reading first-hour }
+  Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: Not stated in this sheet. See the reading first-hour }
 
 functions:
   mod_ext:

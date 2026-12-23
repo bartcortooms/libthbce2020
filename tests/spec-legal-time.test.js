@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { conventionalMonthWeek, scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
+import { monthOfHour } from '../dist/method/simulation/ledger/energy-ledger.js'
 
 const { cases } = JSON.parse(readFileSync(new URL('../spec/vectors/legal-time.json', import.meta.url), 'utf8'))
 
@@ -17,7 +18,8 @@ function library ({ h }) {
     j_leg: time.dayOfYear,
     jsem: time.dayOfWeek + 1,
     m: month,
-    s: weekOfMonth
+    s: weekOfMonth,
+    IMOIS: monthOfHour(h - 1) + 1
   }
 }
 

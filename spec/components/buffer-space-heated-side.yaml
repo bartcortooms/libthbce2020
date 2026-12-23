@@ -1,6 +1,6 @@
 id: buffer-space-heated-side
 title: What an unheated space sees of the heated rooms beside it
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -32,7 +32,7 @@ inputs:
   H_Th_set_pt: { unit: W/K, per: group, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
 
 state:
-  theta_i_fin: { unit: degC, per: group, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: '19 °C (Table 19, p. 119)' }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: '19 °C (Table 19, p. 119)' }
 
 equations:
   H_et_th_int:

@@ -1,6 +1,6 @@
 id: season-dates
 title: Start and end of the seasons
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -22,12 +22,12 @@ inputs:
   Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: 1 if it is in its cooling season on day j }
 
 state:
-  Aut_ch_pro_1: { unit: '1', meaning: yesterday's Aut_ch_pro, initial: 'Not stated by the text. It has no effect on day 1, see the reading day-one' }
-  Aut_fr_pro_1: { unit: '1', meaning: yesterday's Aut_fr_pro, initial: 'Not stated either, and without effect' }
-  j_debut_ch_1: { unit: '1', meaning: j_debut_ch found so far, initial: '0, our sign for no date. It holds for all four' }
-  j_fin_ch_1: { unit: '1', meaning: j_fin_ch found so far, initial: '0' }
-  j_debut_fr_1: { unit: '1', meaning: j_debut_fr found so far, initial: '0' }
-  j_fin_fr_1: { unit: '1', meaning: j_fin_fr found so far, initial: '0' }
+  Aut_ch_pro_1: { unit: '1', from: season-of-the-day.Aut_ch_pro, meaning: yesterday's Aut_ch_pro, initial: 'Not stated by the text. It has no effect on day 1, see the reading day-one' }
+  Aut_fr_pro_1: { unit: '1', from: season-of-the-day.Aut_fr_pro, meaning: yesterday's Aut_fr_pro, initial: 'Not stated either, and without effect' }
+  j_debut_ch_1: { unit: '1', from: season-dates.j_debut_ch, meaning: j_debut_ch found so far, initial: '0, our sign for no date. It holds for all four' }
+  j_fin_ch_1: { unit: '1', from: season-dates.j_fin_ch, meaning: j_fin_ch found so far, initial: '0' }
+  j_debut_fr_1: { unit: '1', from: season-dates.j_debut_fr, meaning: j_debut_fr found so far, initial: '0' }
+  j_fin_fr_1: { unit: '1', from: season-dates.j_fin_fr, meaning: j_fin_fr found so far, initial: '0' }
 
 equations:
   veille_ch: { unit: '1', basis: 'Aut_ch_pro(j − 1) in Eq. 92, p. 94. The name is ours', is: Aut_ch_pro_1, meaning: permission to compare with }
