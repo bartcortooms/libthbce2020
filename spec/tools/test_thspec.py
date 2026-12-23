@@ -1,0 +1,128 @@
+"""python3 -m unittest discover -s spec/tools"""
+import unittest
+from types import SimpleNamespace
+from fractions import Fraction
+
+import yaml
+
+import vectors
+from check import broken_properties, cut_texts
+from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
+
+TEXT = """
+id: toy
+version: 0.0.0
+indexes: { wall: { meaning: a wall } }
+constants: { g: { unit: W/K, value: '3', eq: '1', page: 1, meaning: a leak } }
+inputs:
+  kind: { unit: choice, one_of: [light, heavy], meaning: a class }
+  U: { unit: W/(m**2*K), per: wall, meaning: x }
+  A: { unit: m**2, per: wall, meaning: x }
+  P: { unit: W, meaning: x }
+tables: { T: { unit: '1', by: [kind], table: '1', page: 1, values: { light: '2', heavy: '2.5' } } }
+functions: { loss: { of: { h: W/K, t: K }, unit: W, eq: '1', page: 1, is: (h + g) * t } }
+equations:
+  H: { unit: W/K, per: wall, eq: '1', page: 1, is: U * A }
+  total: { unit: W/K, eq: '2', page: 1, is: 'T[kind] * sum_over(wall, H)' }
+  rise: { unit: K, eq: '3', page: 1, zero: 'P - loss(total, rise)', between: [0 * P / g, P / g], because: one }
+outputs: [H, total, rise]
+domain: [{ require: U > 0, per: wall, because: x }, { require: P >= 0, because: x }]
+properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, true: 'total >= max_over(wall, H)', when: count(wall) > 0 }]
+accuracy: { absolute: '1e-9', basis: x }
+"""
+GIVEN = {'kind': 'heavy', 'U': ['0.1', '0.3'], 'A': [10, 20], 'P': 100}
+
+
+def toy(**changes):
+    text = TEXT
+    for old, new in changes.values():
+        assert old in text
+        text = text.replace(old, new)
+    return Component(yaml.load(text, Loader=yaml.BaseLoader))
+
+
+class Tool(unittest.TestCase):
+    def test_calculates_lists_tables_functions_and_balances(self):
+        self.assertEqual(toy().check(), [])
+        found = toy().run(GIVEN)
+        self.assertEqual(found['H'], [1, 6])
+        self.assertEqual(found['total'], Fraction(35, 2))
+        self.assertAlmostEqual(float(found['rise']), 100 / 20.5, places=14)
+        self.assertEqual(broken_properties(toy(), GIVEN), [])
+
+    def test_refuses_what_lies_outside_the_domain(self):
+        for change in ({'U': ['0.1', '-1']}, {'kind': 'odd'}, {'P': -1}, {'A': [10]}):
+            with self.assertRaises(SpecError):
+                toy().run({**GIVEN, **change})
+
+    def test_an_empty_list_adds_up_to_zero(self):
+        self.assertEqual(toy().run({**GIVEN, 'U': [], 'A': []})['total'], 0)
+
+    def test_finds_wrong_units_order_and_citations(self):
+        self.assertTrue(any('another unit' in f for f in toy(a=('is: U * A', 'is: U / A')).check()))
+        self.assertTrue(any('sum_over' in f for f in toy(a=('sum_over(wall, H)', 'H')).check()))
+        self.assertTrue(any('before it is known' in f for f in toy(a=('is: U * A', 'is: U * A + 0 * total')).check()))
+        self.assertTrue(any('cites neither' in f for f in toy(a=("eq: '2', page: 1, ", '')).check()))
+        self.assertTrue(any('property size' in f for f in toy(a=('total >= max', 'nothing >= max')).check()))
+        self.assertTrue(any('units differ' in f for f in toy(a=('loss(total, rise)', 'loss(rise, total)')).check()))
+
+    def test_units_carry_their_scale(self):
+        units = {'C': parse_unit('kJ/K'), 'dt': parse_unit('h'), 'H': parse_unit('W/K')}
+        with self.assertRaises(SpecError):
+            unit_of('C / dt + H', units)
+        units['f'] = parse_unit('kJ/Wh')
+        self.assertEqual(unit_of('C / (f * dt) + H', units), units['H'])
+
+    def test_decimals_are_exact(self):
+        self.assertEqual(evaluate('0.1 + 0.2', {}), Fraction(3, 10))
+
+
+class Functions(unittest.TestCase):
+    def test_angles_are_in_radians(self):
+        self.assertAlmostEqual(float(evaluate('sin(30 * pi() / 180)', {})), 0.5, places=15)
+        self.assertAlmostEqual(float(evaluate('acos(0) * 2 - pi()', {})), 0, places=15)
+        self.assertEqual(evaluate('floor(-0.5)', {}), -1)
+        with self.assertRaises(SpecError):
+            evaluate('acos(1.1)', {})
+        with self.assertRaises(SpecError):
+            unit_of('sin(x)', {'x': parse_unit('K')})
+
+
+class CutTexts(unittest.TestCase):
+    def test_a_text_cut_at_a_comma_is_a_fault(self):
+        whole = yaml.load("a: { unit: m, meaning: 'width, inside' }", Loader=yaml.BaseLoader)
+        cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
+        self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
+        self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class Cases(unittest.TestCase):
+    def test_a_choice_that_looks_like_a_number_stays_a_word(self):
+        self.assertEqual(vectors.plain('44', {'unit': 'choice'}), '44')
+        self.assertEqual(vectors.plain(['1.50', '2'], {'unit': 'm'}), [1.5, 2])
+
+    def test_a_refusal_must_be_announced_by_the_name_of_the_case(self):
+        self.assertFalse(vectors.said('spring-day', True))
+        self.assertTrue(vectors.said('refused-negative-wind', True))
+
+
+class Lists(unittest.TestCase):
+    def test_a_formula_for_one_wall_cannot_add_up_all_walls(self):
+        scope, units = Scope(per={'U': 'wall'}), {'U': parse_unit('W/K')}
+        self.assertEqual(unit_of('sum_over(wall, U)', units, scope), parse_unit('W/K'))
+        with self.assertRaises(SpecError):
+            unit_of('U / sum_over(wall, U)', units, scope, 'wall')
+
+
+class Roots(unittest.TestCase):
+    def test_a_root_is_found_to_45_digits(self):
+        root = find_root('2 - x * x', 'x', Fraction(0), Fraction(100), {}, Scope())
+        self.assertLess(abs(root * root - 2), 1e-44)
+        steep = find_root('(1 if a > x else -1) * abs(a - x)**(2/3)', 'x', Fraction(-9), Fraction(100), {'a': Fraction(1, 3)}, Scope())
+        self.assertLess(abs(steep * 3 - 1), 1e-44)
+        with self.assertRaises(SpecError):
+            find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
+
+
+if __name__ == '__main__':
+    unittest.main()

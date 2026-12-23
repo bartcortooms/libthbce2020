@@ -1,0 +1,1633 @@
+{
+ "component": "legal-time",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-B1-winter-1h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 145
+   },
+   "expect": {
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "h_jour": 2,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B1-winter-12h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 156
+   },
+   "expect": {
+    "IHJ": 12,
+    "EHLO": 1,
+    "Hleg": 13,
+    "Hleg_deb": 12,
+    "h_jour": 13,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B1-winter-21h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 165
+   },
+   "expect": {
+    "IHJ": 21,
+    "EHLO": 1,
+    "Hleg": 22,
+    "Hleg_deb": 21,
+    "h_jour": 22,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B1-winter-22h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 166
+   },
+   "expect": {
+    "IHJ": 22,
+    "EHLO": 1,
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "h_jour": 23,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B1-winter-23h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 167
+   },
+   "expect": {
+    "IHJ": 23,
+    "EHLO": 1,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "h_jour": 24,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B1-winter-23h-to-24",
+   "why": "midnight is 24. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "one-to-twenty-four"
+   },
+   "given": {
+    "h": 167
+   },
+   "expect": {
+    "Hleg": 24
+   }
+  },
+  {
+   "id": "reader-B1-winter-23h-start",
+   "why": "hleg as the start of the hour. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "h": 167
+   },
+   "expect": {
+    "Hleg": 23
+   }
+  },
+  {
+   "id": "reader-B1-winter-24h",
+   "why": "every hour of a Sunday in winter time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 168
+   },
+   "expect": {
+    "IHJ": 24,
+    "EHLO": 1,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "h_jour": 1,
+    "jsem": 1
+   }
+  },
+  {
+   "id": "reader-B1-winter-24h-raw",
+   "why": "the sum as printed. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "as-printed"
+   },
+   "given": {
+    "h": 168
+   },
+   "expect": {
+    "Hleg": 25
+   }
+  },
+  {
+   "id": "reader-B1-winter-24h-to-24",
+   "why": "midnight is 24. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "one-to-twenty-four"
+   },
+   "given": {
+    "h": 168
+   },
+   "expect": {
+    "Hleg": 1
+   }
+  },
+  {
+   "id": "reader-B1-winter-24h-utc-day",
+   "why": "the weekday changes in UTC. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "day-of-the-scenarios": "utc"
+   },
+   "given": {
+    "h": 168
+   },
+   "expect": {
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B2-summer-1h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4849
+   },
+   "expect": {
+    "IHJ": 1,
+    "EHLO": 2,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "h_jour": 3,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B2-summer-12h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4860
+   },
+   "expect": {
+    "IHJ": 12,
+    "EHLO": 2,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "h_jour": 14,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B2-summer-21h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4869
+   },
+   "expect": {
+    "IHJ": 21,
+    "EHLO": 2,
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "h_jour": 23,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B2-summer-22h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4870
+   },
+   "expect": {
+    "IHJ": 22,
+    "EHLO": 2,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "h_jour": 24,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B2-summer-22h-to-24",
+   "why": "midnight is 24. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "one-to-twenty-four"
+   },
+   "given": {
+    "h": 4870
+   },
+   "expect": {
+    "Hleg": 24
+   }
+  },
+  {
+   "id": "reader-B2-summer-23h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4871
+   },
+   "expect": {
+    "IHJ": 23,
+    "EHLO": 2,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "h_jour": 1,
+    "jsem": 1
+   }
+  },
+  {
+   "id": "reader-B2-summer-23h-to-24",
+   "why": "midnight is 24. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "one-to-twenty-four"
+   },
+   "given": {
+    "h": 4871
+   },
+   "expect": {
+    "Hleg": 1
+   }
+  },
+  {
+   "id": "reader-B2-summer-23h-start",
+   "why": "hleg as the start of the hour. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "start"
+   },
+   "given": {
+    "h": 4871
+   },
+   "expect": {
+    "Hleg": 0
+   }
+  },
+  {
+   "id": "reader-B2-summer-24h",
+   "why": "every hour of a Sunday in summer time. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 4872
+   },
+   "expect": {
+    "IHJ": 24,
+    "EHLO": 2,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "h_jour": 2,
+    "jsem": 1
+   }
+  },
+  {
+   "id": "reader-B2-summer-24h-raw",
+   "why": "the sum as printed. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "below-24-hours": "as-printed"
+   },
+   "given": {
+    "h": 4872
+   },
+   "expect": {
+    "Hleg": 26
+   }
+  },
+  {
+   "id": "reader-B2-summer-24h-utc-day",
+   "why": "the weekday changes in UTC. We chose the day",
+   "origin": "independent-reading",
+   "readings": {
+    "day-of-the-scenarios": "utc"
+   },
+   "given": {
+    "h": 4872
+   },
+   "expect": {
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-22h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1894
+   },
+   "expect": {
+    "IHJ": 22,
+    "EHLO": 1,
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "h_jour": 23
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-23h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1895
+   },
+   "expect": {
+    "IHJ": 23,
+    "EHLO": 1,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "h_jour": 24
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-24h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1896
+   },
+   "expect": {
+    "IHJ": 24,
+    "EHLO": 1,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "h_jour": 1
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-1h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1897
+   },
+   "expect": {
+    "IHJ": 1,
+    "EHLO": 2,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "h_jour": 3
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-2h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1898
+   },
+   "expect": {
+    "IHJ": 2,
+    "EHLO": 2,
+    "Hleg": 4,
+    "Hleg_deb": 3,
+    "h_jour": 4
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-3h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1899
+   },
+   "expect": {
+    "IHJ": 3,
+    "EHLO": 2,
+    "Hleg": 5,
+    "Hleg_deb": 4,
+    "h_jour": 5
+   }
+  },
+  {
+   "id": "reader-B3-spring-0h-4h",
+   "why": "winter to summer. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 1900
+   },
+   "expect": {
+    "IHJ": 4,
+    "EHLO": 2,
+    "Hleg": 6,
+    "Hleg_deb": 5,
+    "h_jour": 6
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-22h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7030
+   },
+   "expect": {
+    "IHJ": 22,
+    "EHLO": 2,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "h_jour": 24,
+    "jsem": 6
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-23h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7031
+   },
+   "expect": {
+    "IHJ": 23,
+    "EHLO": 2,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "h_jour": 1,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-24h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7032
+   },
+   "expect": {
+    "IHJ": 24,
+    "EHLO": 2,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "h_jour": 2,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-1h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7033
+   },
+   "expect": {
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "h_jour": 2,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-2h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7034
+   },
+   "expect": {
+    "IHJ": 2,
+    "EHLO": 1,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "h_jour": 3,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-3h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7035
+   },
+   "expect": {
+    "IHJ": 3,
+    "EHLO": 1,
+    "Hleg": 4,
+    "Hleg_deb": 3,
+    "h_jour": 4,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "reader-B4-autumn-0h-4h",
+   "why": "summer to winter. We chose the day",
+   "origin": "independent-reading",
+   "given": {
+    "h": 7036
+   },
+   "expect": {
+    "IHJ": 4,
+    "EHLO": 1,
+    "Hleg": 5,
+    "Hleg_deb": 4,
+    "h_jour": 5,
+    "jsem": 7
+   }
+  },
+  {
+   "id": "row-0",
+   "origin": "evaluator",
+   "given": {
+    "h": 1
+   },
+   "expect": {
+    "j": 1,
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 1,
+    "s": 1,
+    "jsem": 1,
+    "h_jour": 2,
+    "j_leg": 1
+   },
+   "intermediate": {
+    "Htsmd": 0,
+    "Hleg_sum": 2,
+    "depuis_minuit": 1,
+    "semaine": 1,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 1
+   }
+  },
+  {
+   "id": "row-1",
+   "origin": "evaluator",
+   "given": {
+    "h": 2
+   },
+   "expect": {
+    "j": 1,
+    "IHJ": 2,
+    "EHLO": 1,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "m": 1,
+    "s": 1,
+    "jsem": 1,
+    "h_jour": 3,
+    "j_leg": 1
+   },
+   "intermediate": {
+    "Htsmd": 1,
+    "Hleg_sum": 3,
+    "depuis_minuit": 2,
+    "semaine": 1,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 1
+   }
+  },
+  {
+   "id": "row-1895-last-hour-of-winter-time",
+   "origin": "evaluator",
+   "given": {
+    "h": 1896
+   },
+   "expect": {
+    "j": 79,
+    "IHJ": 24,
+    "EHLO": 1,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "m": 3,
+    "s": 4,
+    "jsem": 3,
+    "h_jour": 1,
+    "j_leg": 80
+   },
+   "intermediate": {
+    "Htsmd": 1895,
+    "Hleg_sum": 25,
+    "depuis_minuit": 1896,
+    "semaine": 12,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 3,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "row-1896-first-hour-of-summer-time",
+   "origin": "evaluator",
+   "given": {
+    "h": 1897
+   },
+   "expect": {
+    "j": 80,
+    "IHJ": 1,
+    "EHLO": 2,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "m": 3,
+    "s": 4,
+    "jsem": 3,
+    "h_jour": 3,
+    "j_leg": 80
+   },
+   "intermediate": {
+    "Htsmd": 1896,
+    "Hleg_sum": 3,
+    "depuis_minuit": 1898,
+    "semaine": 12,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 3,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "row-7031-last-hour-of-summer-time",
+   "origin": "evaluator",
+   "given": {
+    "h": 7032
+   },
+   "expect": {
+    "j": 293,
+    "IHJ": 24,
+    "EHLO": 2,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 2,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7031,
+    "Hleg_sum": 26,
+    "depuis_minuit": 7033,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "row-7032-first-hour-of-winter-time",
+   "origin": "evaluator",
+   "given": {
+    "h": 7033
+   },
+   "expect": {
+    "j": 294,
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 2,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7032,
+    "Hleg_sum": 2,
+    "depuis_minuit": 7033,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "row-8759-last-hour-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "h": 8760
+   },
+   "expect": {
+    "j": 365,
+    "IHJ": 24,
+    "EHLO": 1,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "m": 0,
+    "s": 0,
+    "jsem": 2,
+    "h_jour": 1,
+    "j_leg": 366
+   },
+   "intermediate": {
+    "Htsmd": 8759,
+    "Hleg_sum": 25,
+    "depuis_minuit": 8760,
+    "semaine": 53,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "noon-in-january",
+   "origin": "evaluator",
+   "given": {
+    "h": 229
+   },
+   "expect": {
+    "j": 10,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 1,
+    "s": 2,
+    "jsem": 3,
+    "h_jour": 14,
+    "j_leg": 10
+   },
+   "intermediate": {
+    "Htsmd": 228,
+    "Hleg_sum": 14,
+    "depuis_minuit": 229,
+    "semaine": 2,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 2
+   }
+  },
+  {
+   "id": "noon-in-july",
+   "origin": "evaluator",
+   "given": {
+    "h": 4789
+   },
+   "expect": {
+    "j": 200,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 7,
+    "s": 3,
+    "jsem": 4,
+    "h_jour": 15,
+    "j_leg": 200
+   },
+   "intermediate": {
+    "Htsmd": 4788,
+    "Hleg_sum": 15,
+    "depuis_minuit": 4790,
+    "semaine": 29,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 7,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "two-hours-before-midnight-in-july-is-tomorrow",
+   "origin": "evaluator",
+   "given": {
+    "h": 4799
+   },
+   "expect": {
+    "j": 200,
+    "IHJ": 23,
+    "EHLO": 2,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "m": 7,
+    "s": 3,
+    "jsem": 5,
+    "h_jour": 1,
+    "j_leg": 201
+   },
+   "intermediate": {
+    "Htsmd": 4798,
+    "Hleg_sum": 25,
+    "depuis_minuit": 4800,
+    "semaine": 29,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 7,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "and-in-january-it-is-not",
+   "origin": "evaluator",
+   "given": {
+    "h": 239
+   },
+   "expect": {
+    "j": 10,
+    "IHJ": 23,
+    "EHLO": 1,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "m": 1,
+    "s": 2,
+    "jsem": 3,
+    "h_jour": 24,
+    "j_leg": 10
+   },
+   "intermediate": {
+    "Htsmd": 238,
+    "Hleg_sum": 24,
+    "depuis_minuit": 239,
+    "semaine": 2,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 2
+   }
+  },
+  {
+   "id": "last-hour-with-a-week",
+   "origin": "evaluator",
+   "given": {
+    "h": 8735
+   },
+   "expect": {
+    "j": 364,
+    "IHJ": 23,
+    "EHLO": 1,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "m": 12,
+    "s": 4,
+    "jsem": 7,
+    "h_jour": 24,
+    "j_leg": 364
+   },
+   "intermediate": {
+    "Htsmd": 8734,
+    "Hleg_sum": 24,
+    "depuis_minuit": 8735,
+    "semaine": 52,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "first-hour-without-a-week",
+   "origin": "evaluator",
+   "given": {
+    "h": 8736
+   },
+   "expect": {
+    "j": 364,
+    "IHJ": 24,
+    "EHLO": 1,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "m": 0,
+    "s": 0,
+    "jsem": 1,
+    "h_jour": 1,
+    "j_leg": 365
+   },
+   "intermediate": {
+    "Htsmd": 8735,
+    "Hleg_sum": 25,
+    "depuis_minuit": 8736,
+    "semaine": 53,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "day-365",
+   "origin": "evaluator",
+   "given": {
+    "h": 8749
+   },
+   "expect": {
+    "j": 365,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 0,
+    "s": 0,
+    "jsem": 1,
+    "h_jour": 14,
+    "j_leg": 365
+   },
+   "intermediate": {
+    "Htsmd": 8748,
+    "Hleg_sum": 14,
+    "depuis_minuit": 8749,
+    "semaine": 53,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "refused-hour-0",
+   "origin": "evaluator",
+   "given": {
+    "h": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-8761",
+   "origin": "evaluator",
+   "given": {
+    "h": 8761
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "h": 10.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "h": 5869
+   },
+   "expect": {
+    "j": 245,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 8,
+    "s": 5,
+    "jsem": 7,
+    "h_jour": 15,
+    "j_leg": 245
+   },
+   "intermediate": {
+    "Htsmd": 5868,
+    "Hleg_sum": 15,
+    "depuis_minuit": 5870,
+    "semaine": 35,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 8,
+    "s_52": 5
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "h": 1
+   },
+   "expect": {
+    "j": 1,
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 1,
+    "s": 1,
+    "jsem": 1,
+    "h_jour": 2,
+    "j_leg": 1
+   },
+   "intermediate": {
+    "Htsmd": 0,
+    "Hleg_sum": 2,
+    "depuis_minuit": 1,
+    "semaine": 1,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 1,
+    "s_52": 1
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "h": 3238
+   },
+   "expect": {
+    "j": 135,
+    "IHJ": 22,
+    "EHLO": 2,
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "m": 5,
+    "s": 3,
+    "jsem": 2,
+    "h_jour": 24,
+    "j_leg": 135
+   },
+   "intermediate": {
+    "Htsmd": 3237,
+    "Hleg_sum": 24,
+    "depuis_minuit": 3239,
+    "semaine": 20,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 5,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "h": 7033
+   },
+   "expect": {
+    "j": 294,
+    "IHJ": 1,
+    "EHLO": 1,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 2,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7032,
+    "Hleg_sum": 2,
+    "depuis_minuit": 7033,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "h": 7031
+   },
+   "expect": {
+    "j": 293,
+    "IHJ": 23,
+    "EHLO": 2,
+    "Hleg": 1,
+    "Hleg_deb": 0,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 1,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7030,
+    "Hleg_sum": 25,
+    "depuis_minuit": 7032,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "h": 7045
+   },
+   "expect": {
+    "j": 294,
+    "IHJ": 13,
+    "EHLO": 1,
+    "Hleg": 14,
+    "Hleg_deb": 13,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 14,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7044,
+    "Hleg_sum": 14,
+    "depuis_minuit": 7045,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "h": 7009
+   },
+   "expect": {
+    "j": 293,
+    "IHJ": 1,
+    "EHLO": 2,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "m": 10,
+    "s": 3,
+    "jsem": 6,
+    "h_jour": 3,
+    "j_leg": 293
+   },
+   "intermediate": {
+    "Htsmd": 7008,
+    "Hleg_sum": 3,
+    "depuis_minuit": 7010,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "h": 6565
+   },
+   "expect": {
+    "j": 274,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 10,
+    "s": 1,
+    "jsem": 1,
+    "h_jour": 15,
+    "j_leg": 274
+   },
+   "intermediate": {
+    "Htsmd": 6564,
+    "Hleg_sum": 15,
+    "depuis_minuit": 6566,
+    "semaine": 40,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "h": 5041
+   },
+   "expect": {
+    "j": 211,
+    "IHJ": 1,
+    "EHLO": 2,
+    "Hleg": 3,
+    "Hleg_deb": 2,
+    "m": 8,
+    "s": 1,
+    "jsem": 1,
+    "h_jour": 3,
+    "j_leg": 211
+   },
+   "intermediate": {
+    "Htsmd": 5040,
+    "Hleg_sum": 3,
+    "depuis_minuit": 5042,
+    "semaine": 31,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 8,
+    "s_52": 1
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "h": 4357
+   },
+   "expect": {
+    "j": 182,
+    "IHJ": 13,
+    "EHLO": 2,
+    "Hleg": 15,
+    "Hleg_deb": 14,
+    "m": 6,
+    "s": 4,
+    "jsem": 7,
+    "h_jour": 15,
+    "j_leg": 182
+   },
+   "intermediate": {
+    "Htsmd": 4356,
+    "Hleg_sum": 15,
+    "depuis_minuit": 4358,
+    "semaine": 26,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 6,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "h": 7032
+   },
+   "expect": {
+    "j": 293,
+    "IHJ": 24,
+    "EHLO": 2,
+    "Hleg": 2,
+    "Hleg_deb": 1,
+    "m": 10,
+    "s": 3,
+    "jsem": 7,
+    "h_jour": 2,
+    "j_leg": 294
+   },
+   "intermediate": {
+    "Htsmd": 7031,
+    "Hleg_sum": 26,
+    "depuis_minuit": 7033,
+    "semaine": 42,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 10,
+    "s_52": 3
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "h": 8734
+   },
+   "expect": {
+    "j": 364,
+    "IHJ": 22,
+    "EHLO": 1,
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "m": 12,
+    "s": 4,
+    "jsem": 7,
+    "h_jour": 23,
+    "j_leg": 364
+   },
+   "intermediate": {
+    "Htsmd": 8733,
+    "Hleg_sum": 23,
+    "depuis_minuit": 8734,
+    "semaine": 52,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 12,
+    "s_52": 4
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "h": 3669
+   },
+   "expect": {
+    "j": 153,
+    "IHJ": 21,
+    "EHLO": 2,
+    "Hleg": 23,
+    "Hleg_deb": 22,
+    "m": 5,
+    "s": 5,
+    "jsem": 6,
+    "h_jour": 23,
+    "j_leg": 153
+   },
+   "intermediate": {
+    "Htsmd": 3668,
+    "Hleg_sum": 23,
+    "depuis_minuit": 3670,
+    "semaine": 22,
+    "fin_1": 4,
+    "fin_2": 8,
+    "fin_3": 13,
+    "fin_4": 17,
+    "fin_5": 22,
+    "fin_6": 26,
+    "fin_7": 30,
+    "fin_8": 35,
+    "fin_9": 39,
+    "fin_10": 43,
+    "fin_11": 48,
+    "fin_12": 52,
+    "m_52": 5,
+    "s_52": 5
+   }
+  }
+ ]
+}

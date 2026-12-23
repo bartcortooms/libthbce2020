@@ -1,0 +1,196 @@
+id: adaptive-comfort-period
+title: Adaptive comfort period
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.1.3, second part of the adaptive comfort period
+  sheet: 3.1 C_EEX_Climat exterieur
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The summer comfort calculation counts the discomfort of one season only: from the first day of the year on which the
+  running mean of the outdoor temperature reaches 16 °C to the last. This component finds the two days and marks every day
+  between them.
+how_to_use: >
+  Run it once per building and weather file, before the hourly calculation. It needs the running mean of all 365 days, from
+  running-mean-outdoor-temperature, because whether a cool day in spring or autumn counts depends on the days after it. The day
+  is that of running-mean-outdoor-temperature, from midnight to midnight UTC. Pass is_confort_adaptatif of that day to
+  opaque-walls and thermal-bridges in each of its 24 hours, as one number and not as a list. The text also uses it for the
+  hours counted as discomfort (p. 1403), blinds (p. 216), heating (pp. 85 and 88–89), the start and end of the cooling season
+  (p. 90) and fans (p. 993), only in the summer comfort calculation, Th-D.
+  Two warnings for those sheets. Eqs. 76, 77 and 80 on heating (pp. 88–89) test whether the indicator is ≥ 0, which 0 and 1
+  both are, so as printed heating would never be allowed in Th-D. The words beside them mean 1. And the gap of Eq. 2546 (p. 1402) is not
+  always 0 outside the period. See the reading threshold-or-setpoint.
+
+indexes:
+  day: { meaning: one day of the simulated year }
+
+constants:
+  theta_lim: { unit: degC, value: '16', section: 3.1.3, page: 32, meaning: 'running mean from which a day opens the period, also p. 33. The text prints the number without a name' }
+  days_per_year: { unit: '1', value: '365', section: 3.1.3, page: 33, meaning: day at which the search from the end starts }
+
+inputs:
+  j: { unit: '1', per: day, meaning: 'number of the day, 1 to 365. The days may come in any order' }
+  theta_rm: { unit: degC, per: day, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on that day (Eq. 1, p. 32). That component gives one day at a time' }
+
+equations:
+  opens:
+    unit: '1'
+    per: day
+    basis: The condition inside both searches, pp. 32–33. The name is ours
+    is: 1 if theta_rm >= theta_lim else 0
+    meaning: 1 for a day that is warm enough to open the period
+  premier_jour:
+    unit: '1'
+    basis: 'The search for the first day, p. 32: the days are tried from 0 upwards until one is warm enough. The formula is ours'
+    is: 'min_over(day, j if opens == 1 else days_per_year + 1)'
+    meaning: number of the first such day. See the readings day-zero and no-warm-day
+  dernier_jour:
+    unit: '1'
+    basis: 'The search for the last day, p. 33: the days are tried from 365 downwards until one is warm enough. The formula is ours'
+    is: 'max_over(day, j if opens == 1 else 0)'
+    meaning: number of the last such day. 0 if there is none
+  is_confort_adaptatif:
+    unit: '1'
+    per: day
+    eq: '2'
+    page: 33
+    is: 1 if premier_jour <= j and j <= dernier_jour else 0
+    meaning: '1 on a day in the adaptive comfort period, otherwise 0. The list keeps the order in which the days were given. Printed Isconf_adapt here and Is_confort_adaptatif in other sheets'
+
+outputs: [premier_jour, dernier_jour, is_confort_adaptatif]
+
+readings:
+  days-between:
+    kind: contradiction
+    question: Does a cool day in the middle of the season belong to the period?
+    where: The sentence above the algorithm, p. 32, against Eq. 2, p. 33, and §13.5.3.4, p. 1402
+    options:
+      first-to-last:
+        says: Yes. Every day from the first to the last counts.
+      each-day:
+        says: No. Only the days on which the running mean is high enough count.
+        sets:
+          is_confort_adaptatif: opens
+    chosen: first-to-last
+    because: >
+      Eq. 2 says it, the two searches serve no other purpose, and p. 1402 repeats it in words. Page 32 speaks of the days on which
+      the mean is above 16 °C, which reads like the other option, but then announces this algorithm.
+    in_2012: The method has no such period. Sheet 5.1 (pp. 41–42) ends with the illuminances.
+    status: The equation. No official answer known.
+  exactly-sixteen-degrees:
+    kind: contradiction
+    question: Is a day of exactly 16 °C warm enough?
+    where: The algorithm, pp. 32–33, against the sentence above it, p. 32, and p. 1402
+    options:
+      included:
+        says: Yes, as both searches print.
+      excluded:
+        says: No. The two sentences say above 16 °C.
+        sets:
+          opens: 1 if theta_rm > theta_lim else 0
+    chosen: included
+    because: >
+      The algorithm is the more precise of the two, and prints the sign twice. A mean of exactly 16 is rare, but a program that
+      rounds can meet it. See accuracy.
+    in_2012: The method has no such period.
+    status: No official answer known.
+  threshold-or-setpoint:
+    kind: contradiction
+    question: Does the period follow the 16 °C or the comfort limit that it is said to stand for?
+    where: §3.1.3, p. 32, and §13.5.3.4, p. 1402, with Eq. 58, p. 76, and Table 7, p. 72
+    options:
+      sixteen-degrees:
+        says: The 16 °C, whatever the building.
+      comfort-limit:
+        says: >
+          The days on which the comfort limit is above the cooling setpoint. The setpoint is not an input here, so this option is not
+          calculated.
+    chosen: sixteen-degrees
+    because: >
+      Page 32 calls the two equivalent. They are close and not equal: with a setpoint of 26 °C the limit of category 1,
+      0.33 × θrm + 18.8 + 2, passes it at 15.76 °C, and with another setpoint elsewhere. The algorithm prints 16, and p. 1402 says
+      that the period depends only on the climate and is the same for all zones. The same page says that the gap between
+      limit and setpoint is 0 outside the period by construction. That is not quite so. Between 15.76 and 16 °C it is up to 0.08 K at
+      26 °C, and it is larger with a lower setpoint. Whoever calculates Eq. 2546 has to choose.
+    in_2012: 'The method has the same comfort limits (Eq. 50, p. 75) and no such period.'
+    status: The text prints the number. No official answer known.
+  no-warm-day:
+    kind: gap
+    question: What are the two days when no day reaches 16 °C?
+    where: The algorithm, pp. 32–33
+    options:
+      no-period:
+        says: The first day is set to 0 like the last. No day of the year lies between them, so the period is empty.
+        sets:
+          premier_jour: '0 if sum_over(day, opens) == 0 else min_over(day, j if opens == 1 else days_per_year + 1)'
+      whole-year:
+        says: They keep the days on which the searches start, 0 and 365. The whole year is then in the period.
+        sets:
+          premier_jour: '0 if sum_over(day, opens) == 0 else min_over(day, j if opens == 1 else days_per_year + 1)'
+          dernier_jour: 'days_per_year if sum_over(day, opens) == 0 else max_over(day, j if opens == 1 else 0)'
+      refuse:
+        says: The two variables never receive a value, so there is no result. This option is not calculated here.
+    chosen: no-period
+    because: >
+      The text gives the two variables no value then. It does say what the period consists of, warm days and what lies between
+      them, and there are none. The whole year would be the opposite of what the cold weather says. Table 1 (p. 29) lets both variables be 0. The two zeros are our convention. The summer comfort
+      indicator, a sum over the hours of the period (p. 1403), is then 0. It could happen high in the mountains.
+    in_2012: The method has no such period.
+    status: A convention for the two numbers. No official answer known.
+  day-zero:
+    kind: wording
+    question: What happens on day 0, where the first search starts, and when does a search stop?
+    where: The two searches, pp. 32–33
+    options:
+      nothing:
+        says: Nothing. The first search tries days 1 to 365 and the second 365 to 1. Each stops at the first day that is warm enough.
+    chosen: nothing
+    because: >
+      No running mean is defined for day 0 (Eq. 57, p. 76, starts at day 1). The page marks what is repeated with a line in the
+      margin and prints no end. Each search has a flag that makes it do nothing after its first find.
+      In Eq. 2, j is the current day and not the value that the searches leave behind.
+    in_2012: The method has no such period.
+    status: The text itself, read as a whole.
+
+domain:
+  - { require: count(day) == days_per_year, because: 'the last day is only known at the end of the year. With a part of the year the result would look right and be wrong' }
+  - { require: j >= 1 and j <= days_per_year and j == floor(j), per: day, because: 'days are counted from 1 to 365 (Table 1, p. 28)' }
+  - require: sum_over(day, 2 ** (-j)) == 1 - 2 ** (-days_per_year)
+    because: >
+      each day must be there once. A program simply looks for a repeated number. The sum says the same: 365 of these powers of two
+      add up to 1/2 + 1/4 + ... + 2^-365 only if all are different. It needs more digits than an ordinary number has
+
+properties:
+  - name: every warm day is in the period
+    per: day
+    when: theta_rm >= theta_lim
+    true: is_confort_adaptatif == 1
+  - name: the period is as long as from its first day to its last
+    when: max_over(day, theta_rm) >= theta_lim
+    zero: sum_over(day, is_confort_adaptatif) - (dernier_jour - premier_jour + 1)
+  - name: it starts and ends with a warm day
+    when: max_over(day, theta_rm) >= theta_lim
+    true: >
+      sum_over(day, 1 if j == premier_jour and theta_rm >= theta_lim else 0) == 1
+      and sum_over(day, 1 if j == dernier_jour and theta_rm >= theta_lim else 0) == 1
+  - name: there is no hole in it, for as many days are marked as from the first marked day to the last
+    when: max_over(day, theta_rm) >= theta_lim
+    zero: >
+      sum_over(day, is_confort_adaptatif)
+      - (max_over(day, j if is_confort_adaptatif == 1 else 0) - min_over(day, j if is_confort_adaptatif == 1 else 366) + 1)
+  - name: a year without a warm day has no period
+    when: max_over(day, theta_rm) < theta_lim
+    true: sum_over(day, is_confort_adaptatif) == 0 and premier_jour == 0 and dernier_jour == 0
+  - name: a warmer year never takes a day out of the period
+    rises: { by: '0.7', of: [theta_rm], outputs: [is_confort_adaptatif, dernier_jour] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: >
+    The results are whole numbers. They jump when a running mean passes 16 °C. A program that calculates the mean itself can get
+    15.999999999999998 where the exact value is 16. Compare the mean as it is, and expect another day in such a case.

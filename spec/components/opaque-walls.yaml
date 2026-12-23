@@ -1,0 +1,505 @@
+id: opaque-walls
+title: Opaque walls of a group
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.17 and 5.16
+  sheet: 5.17 C_BAT_paroi opaque, 5.16 C_BAT_ensemble_parois opaques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An opaque wall is any wall, roof or floor that lets no light through. For each opaque wall of one group and one hour,
+  this component returns the conductance to outdoors, the solar heat that enters through it and the heat exchanged with
+  the sky. It then adds them up for the group, and gives the areas and conductances by slope.
+how_to_use: >
+  Run it once per group and per hour, with every opaque wall through which the group loses heat. The irradiances already take account of
+  the orientation, the slope and the shading (§3.2): they are Drp_ev, Dfp_ev and Rrp_ev of the component shading-by-masks.
+  Q_er_k takes account of the slope only (Eq. 17): it is Q_er of the component sun-and-sky-on-a-surface.
+  These sheets say nothing about walls against the ground.
+  Such a wall sees neither sun nor sky, so give it as leading outdoors, with zero irradiances and zero Q_er_k. The totals
+  go to Eq. 340 (H_Th_op) and Eq. 345 (phi_sh_s_op and phi_sh_vc_op). The sums by slope describe the envelope and do not
+  enter that heat balance.
+
+indexes:
+  wall: an opaque wall, roof or floor of the group
+
+constants:
+  h_e: { unit: W/(m**2*K), value: '25', table: '48', page: 290, meaning: 'exterior exchange coefficient, convective and radiative together' }
+  R_vert: { unit: m**2*K/W, value: '0.17', section: 5.17.3.4, page: 292, meaning: 'the two surface resistances of a vertical wall together. Printed without a unit. The text uses the same values next to a buffer space' }
+  R_asc: { unit: m**2*K/W, value: '0.14', section: 5.17.3.4, page: 292, meaning: the same for a horizontal wall with upward heat flow }
+  R_des: { unit: m**2*K/W, value: '0.21', section: 5.17.3.4, page: 292, meaning: the same for a horizontal wall with downward heat flow }
+  beta_1: { unit: '1', value: '30', table: '48', page: 290, meaning: 'slope in degrees below which a wall counts as horizontal with upward heat flow' }
+  beta_2: { unit: '1', value: '60', table: '48', page: 290, meaning: slope in degrees from which it counts as vertical }
+  beta_3: { unit: '1', value: '120', table: '48', page: 290, meaning: slope in degrees up to which it counts as vertical }
+  beta_4: { unit: '1', value: '150', table: '48', page: 290, meaning: slope in degrees from which it counts as horizontal with downward heat flow }
+  T_simul_deb_veg: { unit: h, value: '2161', table: '48', page: 289, meaning: hour at which the growing season of planted walls starts }
+  T_simul_fin_veg: { unit: h, value: '6553', table: '48', page: 289, meaning: hour at which it ends }
+  first_hour: { unit: h, value: '1', basis: 'Ours, see the reading number-of-the-hour', meaning: 'number of the first hour of the year in the input h' }
+  h_max: { unit: h, value: '8760', table: '48', page: 289, meaning: 'largest hour number that the table admits. It serves the domain only' }
+
+inputs:
+  calculation:
+    unit: choice
+    one_of: [Th-B, Th-C, Th-D]
+    meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
+  is_confort_adaptatif:
+    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+  h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. Always count this way, also for the other option of the reading number-of-the-hour' }
+  other_side:
+    unit: choice
+    one_of: [outdoors, buffer]
+    per: wall
+    meaning: >
+      what the wall separates the group from: outdoors, or a buffer space (an unheated space between the group and
+      outdoors). The text lists no such input. §5.17.3.2 (p. 291) makes the distinction in words
+  A_k: { unit: m**2, per: wall, meaning: area }
+  U_k: { unit: W/(m**2*K), per: wall, meaning: 'thermal transmittance as declared, surface resistances included, for the position Incl_k' }
+  Incl_k:
+    unit: choice
+    one_of: [vertical, upward, downward]
+    per: wall
+    meaning: >
+      the position for which U_k was calculated: vertical, horizontal with upward heat flow (a roof) or horizontal with
+      downward heat flow (a floor). Printed as 1, 2 and 3. It is not the real slope, which is beta_k
+  beta_k: { unit: '1', per: wall, meaning: 'real slope in degrees: 0 faces up, 90 is vertical, 180 faces down. Page 292 calls it the angle between the horizontal and the plane of the wall, which would end at 90, but Table 48 goes to 180' }
+  Type_vegetal: { unit: '1', per: wall, meaning: '1 for a planted wall or roof, otherwise 0' }
+  S_f_c_k: { unit: '1', per: wall, meaning: 'solar factor in conditions c: the share of the sunlight on the wall that enters as heat. The text does not adjust it to the slope' }
+  S_f_e_k: { unit: '1', per: wall, meaning: 'solar factor in conditions e. It has no effect in Th-B and Th-C, where any value from 0 to 1 will do' }
+  S_f_c_v_k: { unit: '1', per: wall, meaning: 'the same as S_f_c_k while the plants grow. Eq. 293 swaps the letters. It has no effect without plants, where any value from 0 to 1 will do' }
+  S_f_e_v_k: { unit: '1', per: wall, meaning: 'the same as S_f_e_k while the plants grow. It has no effect without plants' }
+  Drp_k: { unit: W/m**2, per: wall, meaning: direct solar irradiance on the wall after shading (Drp* of the near-environment sheet) }
+  Dfp_k: { unit: W/m**2, per: wall, meaning: diffuse solar irradiance on the wall after shading (Dfp*) }
+  Rrp_k: { unit: W/m**2, per: wall, meaning: reflected solar irradiance on the wall after shading (Rrp*) }
+  Q_er_k: { unit: W/m**2, per: wall, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
+  b_therm_k:
+    { unit: '1', per: wall, meaning: 'reduction of the heat loss by a buffer space (Eq. 111 or 126). Both can make it negative. 1 without a buffer space' }
+  b_solaire_k: { unit: '1', per: wall, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
+
+equations:
+  I_sr_k: { unit: W/m**2, per: wall, eq: '288', page: 291, is: Drp_k + Dfp_k + Rrp_k, meaning: total solar irradiance on the wall }
+  b_voute_k:
+    { unit: '1', per: wall, basis: 'Printed without a number in §5.17.3.2, p. 291. See the reading sky-without-a-buffer.', is: '0',
+      meaning: reduction of the exchange with the sky by a buffer space }
+  f_ce:
+    unit: '1'
+    eq: '290, 291'
+    page: 291
+    is: 1 - is_confort_adaptatif if calculation == 'Th-D' else 1
+    meaning: weight of conditions c in the solar factor. Printed with the index of the wall, but the same for all
+  h_text: { unit: h, basis: 'The h of the condition above Eq. 293, p. 291, named here. See the reading number-of-the-hour.', is: h, meaning: 'number of the hour as the text counts it' }
+  S_f_bare: { unit: '1', per: wall, eq: '292', page: 291, is: f_ce * S_f_c_k + (1 - f_ce) * S_f_e_k, meaning: 'solar factor of the hour in the general case, named here. It also holds for a planted wall outside the growing season, although Table 48 describes these factors for walls without plants. Page 336 of 2012 says so outright' }
+  S_f_planted: { unit: '1', per: wall, eq: '293', page: 291, is: f_ce * S_f_c_v_k + (1 - f_ce) * S_f_e_v_k, meaning: 'solar factor of the hour while plants grow on the wall, named here' }
+  S_f_k:
+    unit: '1'
+    per: wall
+    eq: '292, 293'
+    page: 291
+    is: S_f_planted if Type_vegetal == 1 and h_text > T_simul_deb_veg and h_text < T_simul_fin_veg else S_f_bare
+    meaning: solar factor of the hour
+  phi_sh_s_k: { unit: W, per: wall, eq: '289', page: 291, is: A_k * S_f_k * I_sr_k * b_solaire_k, meaning: solar heat absorbed by the wall and passed to the group }
+  R_total_k: { unit: m**2*K/W, per: wall, basis: 'Part of the formulas for Rthk in §5.17.3.4, p. 292, named here.', is: 1 / U_k, meaning: 'thermal resistance as declared, surfaces included' }
+  Rth_k:
+    unit: m**2*K/W
+    per: wall
+    basis: Printed without a number in §5.17.3.4, p. 292.
+    is: R_total_k - R_vert if Incl_k == 'vertical' else (R_total_k - R_asc if Incl_k == 'upward' else R_total_k - R_des)
+    meaning: thermal resistance of the wall without its two surfaces
+  U_vert_k: { unit: W/(m**2*K), per: wall, basis: 'Printed without a number in §5.17.3.4, p. 292.', is: 1 / (Rth_k + R_vert), meaning: transmittance the wall would have if vertical }
+  U_horiz_asc_k: { unit: W/(m**2*K), per: wall, basis: 'Printed without a number in §5.17.3.4, p. 292.', is: 1 / (Rth_k + R_asc), meaning: the same if horizontal with upward heat flow }
+  U_horiz_des_k: { unit: W/(m**2*K), per: wall, basis: 'Printed without a number in §5.17.3.4, p. 292.', is: 1 / (Rth_k + R_des), meaning: the same if horizontal with downward heat flow }
+  U_leaning_back:
+    unit: W/(m**2*K)
+    per: wall
+    eq: '294'
+    page: 292
+    is: (U_vert_k - U_horiz_asc_k) / (beta_2 - beta_1) * beta_k + (beta_2 * U_horiz_asc_k - beta_1 * U_vert_k) / (beta_2 - beta_1)
+    meaning: 'interpolation used between beta_1 and beta_2, named here. One index is printed kk instead of k'
+  U_leaning_over:
+    unit: W/(m**2*K)
+    per: wall
+    eq: '294'
+    page: 292
+    is: (U_vert_k - U_horiz_des_k) / (beta_4 - beta_3) * beta_k + (beta_4 * U_horiz_des_k - beta_3 * U_vert_k) / (beta_4 - beta_3)
+    meaning: 'interpolation used between beta_3 and beta_4, named here'
+  U_k_beta:
+    unit: W/(m**2*K)
+    per: wall
+    eq: '294'
+    page: 292
+    is: >
+      U_horiz_asc_k if beta_k < beta_1 else (U_leaning_back if beta_k < beta_2 else
+      (U_vert_k if beta_k < beta_3 else (U_leaning_over if beta_k < beta_4 else U_horiz_des_k)))
+    meaning: transmittance of the wall at its real slope
+  H_Th_k: { unit: W/K, per: wall, eq: '295', page: 293, is: A_k * b_therm_k * U_k_beta, meaning: conductance between the group and outdoors }
+  H_Th_set_k: { unit: W/K, per: wall, eq: '296', page: 293, is: A_k * U_k_beta, meaning: the same as if there were no buffer space }
+  phi_sh_vc_k:
+    { unit: W, per: wall, eq: '297', page: 293, is: A_k * b_voute_k * (Q_er_k * U_k_beta / h_e), meaning: heat reaching the group because of the exchange with the sky. Negative is a loss }
+  H_Th_op: { unit: W/K, eq: '283', page: 286, is: 'sum_over(wall, H_Th_k)', meaning: 'conductance of all opaque walls of the group. Printed HTh' }
+  phi_sh_s_op: { unit: W, eq: '284', page: 286, is: 'sum_over(wall, phi_sh_s_k)', meaning: 'solar heat through all opaque walls. Printed φsh_s here, with the mark op in Eq. 345' }
+  phi_sh_vc_op: { unit: W, eq: '285', page: 286, is: 'sum_over(wall, phi_sh_vc_k)', meaning: 'sky exchange through all opaque walls. Printed φsh_vc here, with the mark op in Eq. 345' }
+  A_gr_op: { unit: m**2, eq: '286', page: 286, is: 'sum_over(wall, A_k)', meaning: area of all opaque walls of the group }
+  A_gr_opv: { unit: m**2, eq: '287', page: 287, is: 'sum_over(wall, A_k if 60 <= beta_k and beta_k <= 120 else 0)', meaning: area of the vertical walls. 0 if there are none }
+  H_gr_Th_opv: { unit: W/K, eq: '287', page: 287, is: 'sum_over(wall, H_Th_k if 60 <= beta_k and beta_k <= 120 else 0)', meaning: 'their conductance. Table 47 prints HgrTh_v' }
+  A_gr_ophh: { unit: m**2, eq: '287', page: 287, is: 'sum_over(wall, A_k if beta_k < 60 else 0)', meaning: 'area of the walls that face up. The slopes from 30° to 60° count here, although their transmittance is interpolated' }
+  H_gr_Th_ophh: { unit: W/K, eq: '287', page: 287, is: 'sum_over(wall, H_Th_k if beta_k < 60 else 0)', meaning: 'their conductance. Table 47 prints HgrTh_hh' }
+  A_gr_ophb: { unit: m**2, eq: '287', page: 287, is: 'sum_over(wall, 0 if 60 <= beta_k and beta_k <= 120 else (0 if beta_k < 60 else A_k))', meaning: area of all other walls. They face down }
+  H_gr_Th_ophb: { unit: W/K, eq: '287', page: 287, is: 'sum_over(wall, 0 if 60 <= beta_k and beta_k <= 120 else (0 if beta_k < 60 else H_Th_k))', meaning: 'their conductance. Table 47 prints HgrTh_hb' }
+
+outputs: [phi_sh_s_k, phi_sh_vc_k, H_Th_k, H_Th_set_k, H_Th_op, phi_sh_s_op, phi_sh_vc_op, A_gr_op, A_gr_opv, H_gr_Th_opv, A_gr_ophh, H_gr_Th_ophh, A_gr_ophb, H_gr_Th_ophb]
+
+readings:
+  interpolation-of-overhanging-walls:
+    kind: error
+    question: Which way does the transmittance change between 120° and 150°?
+    where: Eq. 294, second formula, p. 292
+    options:
+      as-printed:
+        says: >
+          The formula gives the downward value at 120° and approaches the vertical value at 150°. The transmittance jumps at both ends.
+          Exactly at 150° the text gives the downward value. Table 48 says "above" 150°, which would give the vertical one here.
+      from-vertical-to-downward:
+        says: The vertical value holds at 120° and the downward value at 150°, with a straight line between them.
+        sets:
+          U_leaning_over: (U_horiz_des_k - U_vert_k) / (beta_4 - beta_3) * beta_k + (beta_4 * U_vert_k - beta_3 * U_horiz_des_k) / (beta_4 - beta_3)
+    chosen: from-vertical-to-downward
+    because: >
+      This rests on algebra and on the page alone. The page gives the vertical value just below 120° and the downward value
+      from 150°, and says that the values between are interpolated between those two positions. The first formula of Eq. 294
+      joins its two neighbours without a jump. The second has the same pattern, but here the vertical position is at the
+      lower angle, so its two values end up swapped. Figure 64 draws nothing above 120°. Both options agree at 135° only.
+      Against the choice: the formula is explicit, and two editions print it.
+    in_2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
+    status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+  wall-without-transmission:
+    kind: gap
+    question: What happens with a declared transmittance of zero?
+    where: §5.17.3.4, p. 292, against Table 48, p. 289
+    options:
+      as-printed:
+        says: The formula for Rth divides by U_k and has no value, although Table 48 admits 0.
+      zero:
+        says: A wall that conducts nothing conducts nothing in any position. R_total_k is given as 0 there, and neither it nor Rth_k is used.
+        sets:
+          R_total_k: 0 if U_k == 0 else 1 / U_k
+          U_vert_k: 0 if U_k == 0 else 1 / (Rth_k + R_vert)
+          U_horiz_asc_k: 0 if U_k == 0 else 1 / (Rth_k + R_asc)
+          U_horiz_des_k: 0 if U_k == 0 else 1 / (Rth_k + R_des)
+    chosen: zero
+    because: It is the limit of the three formulas when U_k goes to 0, and changes no defined result.
+    in_2012: Page 337 divides by U_k in the same way, and Table 50, p. 334, admits 0.
+    status: Algebra. No interpretation needed when U_k > 0.
+  very-high-transmittance:
+    kind: gap
+    question: What if the declared transmittance leaves the wall itself a negative resistance?
+    where: §5.17.3.4, p. 292, against Table 48, p. 289
+    options:
+      as-printed:
+        says: >
+          Calculate with the negative Rth_k. It occurs above 5.88 W/(m²·K) for a vertical wall, 7.14 upward and 4.76 downward.
+          The domain refuses only what gives a transmittance without a positive value.
+      not-below-zero:
+        says: Take Rth_k as 0 at least. The wall then no longer keeps its declared transmittance in its own position.
+        sets:
+          Rth_k: max(0, R_total_k - R_vert if Incl_k == 'vertical' else (R_total_k - R_asc if Incl_k == 'upward' else R_total_k - R_des))
+    chosen: as-printed
+    because: Table 48 sets no upper limit for U_k, and the text prints no lower limit for Rth_k.
+    in_2012: Page 337 and Table 50, p. 334, print the same, also without a limit.
+    status: No official answer known.
+  direction-of-the-interpolation:
+    kind: contradiction
+    question: Does f_ce = 1 mean conditions c or conditions e?
+    where: Eqs. 292 and 293, p. 291, against Table 48, p. 290
+    options:
+      as-the-equations:
+        says: The equations multiply the factor of conditions c by f_ce, so 1 means conditions c.
+      as-the-table:
+        says: Table 48 describes 0 as conditions c and 1 as conditions e.
+        sets:
+          S_f_bare: (1 - f_ce) * S_f_c_k + f_ce * S_f_e_k
+          S_f_planted: (1 - f_ce) * S_f_c_v_k + f_ce * S_f_e_v_k
+    chosen: as-the-equations
+    because: >
+      The equations are explicit. Table 48 itself says that the factor of conditions c is for the calculation of Cep, and with
+      Eq. 290 only the equations give that factor in Th-C. Reading 0 and 1 the other way in Eqs. 290 and 291 as well would
+      agree with the table and give the same results.
+    in_2012: Page 336 has no f_ce. It gives the factor of conditions c to Cep, as the equations of 2020 do in Th-C.
+    status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
+  what-selects-the-solar-factor:
+    kind: contradiction
+    question: In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
+    where: Eq. 291, p. 291, against Table 48, p. 289
+    options:
+      adaptive-period:
+        says: Only on days in the adaptive comfort period, as Eq. 291 prints.
+      kind-of-calculation:
+        says: >
+          Table 48 has a parameter Type_calcul (0 for Cep, 1 for Tic) and calls the two factors those for Cep and for DH.
+          Taking Tic for the summer comfort calculation, conditions e would hold throughout Th-D.
+        sets:
+          f_ce: 0 if calculation == 'Th-D' else 1
+    chosen: adaptive-period
+    because: The equation is explicit, and p. 291 calls f_ce variable in time. No formula of the two sheets uses Type_calcul, and Table 48 gives it no value for Th-B.
+    in_2012: >
+      Page 336 selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text replaced
+      these formulas by Eqs. 290 to 293 and kept the parameter in its table.
+    status: No official answer known for 2020. The previous official text prints the other option, in formulas that 2020 replaced.
+  ends-of-the-growing-season:
+    kind: contradiction
+    question: Does the growing season include its first hour, 2161?
+    where: §5.17.3.3, p. 291, against Table 48, p. 289
+    options:
+      as-the-text:
+        says: No. The condition above Eq. 293 is strict at both ends, so the season runs from 2162 to 6552.
+      as-the-table:
+        says: >
+          Yes. Table 48 calls 2161 the hour from which the roof counts as covered, and 6553 the hour from which it no longer does.
+          With hours counted from 1, this is every hour from 1 April to 30 September, which also fits the words of p. 291 on the day j.
+        sets:
+          S_f_k: S_f_planted if Type_vegetal == 1 and h_text >= T_simul_deb_veg and h_text < T_simul_fin_veg else S_f_bare
+    chosen: as-the-text
+    because: The condition is explicit. For trees that lose their leaves, p. 50 prints the same strict condition, also against the words of its table (p. 36).
+    in_2012: Page 336 prints the strict condition twice, and Table 50, p. 334, the same words as Table 48.
+    status: No official answer known for 2020. The previous official text has the same contradiction. The choice changes one hour in the year.
+  number-of-the-hour:
+    kind: gap
+    question: Is the first hour of the year number 0 or number 1?
+    where: §5.17.3.3, p. 291, and Table 48, p. 289, against pp. 28, 56 and 1325
+    options:
+      from-1:
+        says: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps h of the year this way.
+      from-0:
+        says: >
+          The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The
+          text then compares the input h less 1 with the ends of the season.
+        sets:
+          h_text: h - first_hour
+    chosen: from-1
+    because: >
+      No page settles it for these sheets, and the evidence is divided. For 1: both ends, 2161 and 6553, are a whole number
+      of days plus one hour. Counted from 1 they are the first hours of 1 April and 1 October, and the season ends exactly
+      with 30 September. Counted from 0 they are second hours, and the season runs into 1 October. Page 1325 also speaks
+      of the time step h, as p. 291 does. For 0: p. 56 describes the calendar of the simulation itself, not one
+      sheet, and speaks of the hour of the simulation, as Table 48 does. The strict condition of p. 291 also weakens the
+      argument from the dates: even counted from 1, the season starts at the second hour of 1 April. Only the words of
+      Table 48 make it start at the first. Page 28 gives each step a start from 0 to 8759 and an end from 1 to 8760.
+    in_2012: Page 62 prints the same table of iterations from 0, and Table 50, p. 334, the same hours 2161 and 6553.
+    status: No official answer known. The choice moves both ends of the growing season by one hour. The formulas stay the same.
+  planted-walls-or-roofs:
+    kind: contradiction
+    question: Do the factors for plants apply to every planted wall or to roofs only?
+    where: §5.17.3.3, p. 291, against Table 48, p. 289
+    options:
+      every-wall:
+        says: The sentence above Eq. 293 speaks of any planted wall.
+      roofs-only:
+        says: Table 48 describes both factors, and both ends of the season, for planted roofs. A wall counts as a roof here if its slope is below 60°, as in Eq. 287.
+        sets:
+          S_f_k: S_f_planted if Type_vegetal == 1 and beta_k < beta_2 and h_text > T_simul_deb_veg and h_text < T_simul_fin_veg else S_f_bare
+    chosen: every-wall
+    because: The condition uses the parameter Type_vegetal alone, and Table 48 does not limit that parameter to roofs.
+    in_2012: Page 336 speaks of planted walls, and Table 50, p. 334, of planted roofs, as in 2020.
+    status: No official answer known for 2020. The previous official text has the same contradiction.
+  sky-without-a-buffer:
+    kind: gap
+    question: What is b_voute for a wall that leads outdoors?
+    where: §5.17.3.2, p. 291
+    options:
+      as-printed:
+        says: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
+      one-without-a-buffer:
+        says: 0 holds for a wall next to a buffer space. Any other wall has 1.
+        sets:
+          b_voute_k: 0 if other_side == 'buffer' else 1
+    chosen: one-without-a-buffer
+    because: >
+      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 297 would serve no purpose.
+      A reduction coefficient of 1 reduces nothing. The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange
+      with the sky without a buffer space, and 0 with one. The text does not state b_therm and b_solaire without a buffer
+      space either. Eqs. 295 and 296 imply b_therm = 1 there, and b_solaire = 1 follows by analogy: see the domain.
+    in_2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+    status: No official answer known.
+  sign-of-the-sky-exchange:
+    kind: contradiction
+    question: Is Q_er positive when the wall loses heat to the sky?
+    where: Table 48, p. 289, against Eq. 17, p. 41
+    options:
+      as-eq-17:
+        says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 297 a negative heat.
+      as-the-table:
+        says: Table 48 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 297 would need a minus sign.
+        sets:
+          phi_sh_vc_k: -(A_k * b_voute_k * (Q_er_k * U_k_beta / h_e))
+    chosen: as-eq-17
+    because: Eq. 345 (p. 316) adds the result to the solar heat. With the sign of Eq. 17 a cold sky then cools the group, as it must.
+    in_2012: Eq. 11, p. 49, and Eq. 456, p. 338, print the same formulas, and Table 50, p. 334, the same description.
+    status: No official answer known for 2020. The previous official text prints the same formulas and the same description.
+  what-otherwise-covers:
+    kind: wording
+    question: Which walls does the last case of Eq. 287 cover?
+    where: Eq. 287, p. 287
+    options:
+      above-120:
+        says: Those that meet neither condition above it, so slopes above 120°.
+      from-60:
+        says: The second "if" is not printed as "else if", so "otherwise" could negate that one only. Vertical walls would count twice.
+        sets:
+          A_gr_ophb: sum_over(wall, 0 if beta_k < 60 else A_k)
+          H_gr_Th_ophb: sum_over(wall, 0 if beta_k < 60 else H_Th_k)
+    chosen: above-120
+    because: >
+      The page labels this case horizontal and facing down. A vertical wall is neither. The conditions stand outside
+      the sums, and each sum is taken over the walls that meet its condition, since they would otherwise have no effect.
+    in_2012: Eq. 450, p. 332, prints the same conditions in the same order.
+    status: No official answer known.
+  walls-that-count-in-the-areas:
+    kind: contradiction
+    question: Do the areas cover every opaque wall of the group or only those that lose heat?
+    where: Eqs. 286 and 287, pp. 286–287, against Table 47, p. 285
+    options:
+      every-wall-given:
+        says: Every wall given for the group, as the equations print.
+      only-those-that-lose-heat:
+        says: Table 47 describes the areas as those of walls that lose heat. The sheets do not define the term, so this option cannot be calculated here.
+    chosen: every-wall-given
+    because: The sums have no such condition. If only walls that lose heat are given, as how_to_use asks, the options agree.
+    in_2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
+    status: No official answer known. The choice does not change any heat flow or conductance.
+
+domain:
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }
+  - { require: h >= first_hour and h <= h_max, because: 'the input counts the 8760 hours of the year from 1. Table 48 (p. 289) admits 0 to 8760, one number more than there are hours' }
+  - { require: floor(h / first_hour) == h / first_hour, because: the hours have whole numbers }
+  - { per: wall, require: Type_vegetal == 0 or Type_vegetal == 1, because: it is an indicator }
+  - { per: wall, require: 0 <= beta_k and beta_k <= 180, because: 'Table 48 (p. 289) gives 0° and 180° as its limits' }
+  - { per: wall, require: A_k >= 0, because: 'Table 48 (p. 289) gives 0 as its minimum' }
+  - { per: wall, require: U_k >= 0, because: 'Table 48 (p. 289) gives 0 as its minimum' }
+  - per: wall
+    require: U_k == 0 or Rth_k + R_asc > 0
+    because: >
+      the three transmittances must be positive, and R_asc is the smallest of the three surface resistances. It refuses
+      from 33.3 W/(m²·K) for a vertical wall and from 14.3 for a downward one. The limit is ours: the text gives none
+  - { per: wall, require: 0 <= S_f_c_k and S_f_c_k <= 1, because: 'Table 48 (p. 289) gives 0 and 1 as its limits' }
+  - { per: wall, require: 0 <= S_f_e_k and S_f_e_k <= 1, because: 'Table 48 (p. 289) gives 0 and 1 as its limits' }
+  - { per: wall, require: 0 <= S_f_c_v_k and S_f_c_v_k <= 1, because: 'Table 48 (p. 289) gives 0 and 1 as its limits' }
+  - { per: wall, require: 0 <= S_f_e_v_k and S_f_e_v_k <= 1, because: 'Table 48 (p. 289) gives 0 and 1 as its limits' }
+  - { per: wall, require: Drp_k >= 0 and Dfp_k >= 0 and Rrp_k >= 0, because: an irradiance is not negative }
+  - { per: wall, require: b_solaire_k >= 0, because: a buffer space cannot turn sunlight into a loss }
+  - { per: wall, require: other_side == 'buffer' or (b_therm_k == 1 and b_solaire_k == 1), because: without a buffer space nothing is reduced }
+
+properties:
+  - name: a wall in the position of its declared transmittance keeps it
+    per: wall
+    zero: (U_vert_k if Incl_k == 'vertical' else (U_horiz_asc_k if Incl_k == 'upward' else U_horiz_des_k)) - U_k
+  - name: up to 30° a wall counts as facing up
+    per: wall
+    when: beta_k <= 30
+    zero: U_k_beta - U_horiz_asc_k
+  - name: from 60° to 120° it counts as vertical
+    per: wall
+    when: 60 <= beta_k and beta_k <= 120
+    zero: U_k_beta - U_vert_k
+  - name: from 150° it counts as facing down
+    per: wall
+    when: beta_k >= 150
+    zero: U_k_beta - U_horiz_des_k
+  - name: a wall conducts most when it faces up and least when it faces down
+    per: wall
+    true: U_horiz_des_k <= U_vert_k and U_vert_k <= U_horiz_asc_k and U_horiz_des_k <= U_k_beta and U_k_beta <= U_horiz_asc_k
+  - name: turning a wall from vertical to face up changes only its surface resistances
+    per: wall
+    zero: U_horiz_asc_k - U_vert_k - U_horiz_asc_k * U_vert_k * (R_vert - R_asc)
+  - name: turning a wall from vertical to face down changes only its surface resistances
+    per: wall
+    zero: U_vert_k - U_horiz_des_k - U_vert_k * U_horiz_des_k * (R_des - R_vert)
+  - name: between 30° and 60° the transmittance divides the gap between its neighbours as the slope divides the angle
+    per: wall
+    when: 30 <= beta_k and beta_k <= 60
+    zero: (U_k_beta - U_vert_k) * (beta_k - 30) - (U_horiz_asc_k - U_k_beta) * (60 - beta_k)
+  - name: between 120° and 150° it does the same
+    per: wall
+    when: 120 <= beta_k and beta_k <= 150
+    zero: (U_k_beta - U_horiz_des_k) * (beta_k - 120) - (U_vert_k - U_k_beta) * (150 - beta_k)
+  - name: the sun never cools the group
+    per: wall
+    true: phi_sh_s_k >= 0
+  - name: each kind of sunlight only adds heat
+    per: wall
+    true: I_sr_k >= Drp_k + Dfp_k and I_sr_k >= Drp_k + Rrp_k and I_sr_k >= Dfp_k + Rrp_k
+  - name: a wall receives at least the heat of its strongest kind of sunlight
+    per: wall
+    true: phi_sh_s_k >= b_solaire_k * A_k * S_f_k * max(Drp_k, Dfp_k, Rrp_k)
+  - name: no more solar heat enters than falls on the wall
+    per: wall
+    true: phi_sh_s_k <= b_solaire_k * A_k * (Drp_k + Dfp_k + Rrp_k)
+  - name: outdoors, the sky acts like a change of the outdoor temperature by Q_er / h_e
+    per: wall
+    when: other_side == 'outdoors'
+    zero: phi_sh_vc_k - H_Th_k * (Q_er_k / h_e)
+  - name: behind a buffer space there is no exchange with the sky
+    per: wall
+    when: other_side == 'buffer'
+    zero: phi_sh_vc_k
+  - name: a buffer space changes the conductance by its factor, and outdoors nothing does
+    per: wall
+    zero: H_Th_k - H_Th_set_k * (b_therm_k if other_side == 'buffer' else 1)
+  - name: the conductance per area is the transmittance at the real slope
+    per: wall
+    zero: H_Th_set_k - U_k_beta * A_k
+  - name: the solar factor lies between the smallest and the largest of the four
+    per: wall
+    true: min(S_f_c_k, S_f_e_k, S_f_c_v_k, S_f_e_v_k) <= S_f_k and S_f_k <= max(S_f_c_k, S_f_e_k, S_f_c_v_k, S_f_e_v_k)
+  - name: conditions e play no part outside the adaptive period of Th-D
+    when: calculation != 'Th-D' or is_confort_adaptatif == 0
+    scale: { by: '0.5', of: [S_f_e_k, S_f_e_v_k] }
+  - name: conditions c play no part inside the adaptive period of Th-D
+    when: calculation == 'Th-D' and is_confort_adaptatif == 1
+    scale: { by: '0.5', of: [S_f_c_k, S_f_c_v_k] }
+  - name: plants play no part outside the growing season or where there are none
+    when: h_text <= T_simul_deb_veg or h_text >= T_simul_fin_veg or sum_over(wall, Type_vegetal) == 0
+    scale: { by: '0.5', of: [S_f_c_v_k, S_f_e_v_k] }
+  - name: where every wall is planted, the bare factors play no part in the growing season
+    when: h_text > T_simul_deb_veg and h_text < T_simul_fin_veg and sum_over(wall, 1 - Type_vegetal) == 0
+    scale: { by: '0.5', of: [S_f_c_k, S_f_e_k] }
+  - name: a wall that conducts better in one position does so at every slope
+    rises: { by: '0.1', of: [U_k], outputs: [H_Th_set_k] }
+  - name: a warmer sky never cools the group
+    rises: { by: '10', of: [Q_er_k], outputs: [phi_sh_vc_k, phi_sh_vc_op] }
+  - name: twice the area gives twice of everything
+    scale:
+      by: '2'
+      of: [A_k]
+      grows: [phi_sh_s_k, phi_sh_vc_k, H_Th_k, H_Th_set_k, H_Th_op, phi_sh_s_op, phi_sh_vc_op, A_gr_op, A_gr_opv, H_gr_Th_opv, A_gr_ophh, H_gr_Th_ophh, A_gr_ophb, H_gr_Th_ophb]
+  - name: twice the sunlight gives twice the solar heat and nothing else
+    scale: { by: '2', of: [Drp_k, Dfp_k, Rrp_k], grows: [phi_sh_s_k, phi_sh_s_op] }
+  - name: half the solar factors give half the solar heat
+    scale: { by: '0.5', of: [S_f_c_k, S_f_e_k, S_f_c_v_k, S_f_e_v_k], grows: [phi_sh_s_k, phi_sh_s_op] }
+  - name: twice the flux to the sky gives twice the sky exchange and nothing else
+    scale: { by: '2', of: [Q_er_k], grows: [phi_sh_vc_k, phi_sh_vc_op] }
+  - name: behind buffer spaces that let half as much sun through, half the solar heat enters and nothing else changes
+    when: sum_over(wall, 0 if other_side == 'buffer' else 1) == 0
+    scale: { by: '0.5', of: [b_solaire_k], grows: [phi_sh_s_k, phi_sh_s_op] }
+  - name: behind buffer spaces that halve the heat loss, the conductance halves and nothing else changes
+    when: sum_over(wall, 0 if other_side == 'buffer' else 1) == 0
+    scale: { by: '0.5', of: [b_therm_k], grows: [H_Th_k, H_Th_op, H_gr_Th_opv, H_gr_Th_ophh, H_gr_Th_ophb] }
+  - name: every wall belongs to one of the three slopes and only one
+    zero: A_gr_opv + A_gr_ophh + A_gr_ophb - A_gr_op
+  - name: the conductances of the three slopes make up the total
+    zero: H_gr_Th_opv + H_gr_Th_ophh + H_gr_Th_ophb - H_Th_op
+  - name: without a wall below 60° nothing faces up, and without one above 120° nothing faces down
+    true: >
+      count(wall) == 0 or ((min_over(wall, beta_k) < 60 or (A_gr_ophh == 0 and H_gr_Th_ophh == 0))
+      and (max_over(wall, beta_k) > 120 or (A_gr_ophb == 0 and H_gr_Th_ophb == 0)))
+  - name: a group total is the number of walls times a value between the smallest and the largest
+    true: >
+      count(wall) == 0 or (
+      count(wall) * min_over(wall, H_Th_k) <= H_Th_op and H_Th_op <= count(wall) * max_over(wall, H_Th_k)
+      and count(wall) * min_over(wall, phi_sh_s_k) <= phi_sh_s_op and phi_sh_s_op <= count(wall) * max_over(wall, phi_sh_s_k)
+      and count(wall) * min_over(wall, phi_sh_vc_k) <= phi_sh_vc_op and phi_sh_vc_op <= count(wall) * max_over(wall, phi_sh_vc_k)
+      and count(wall) * min_over(wall, A_k) <= A_gr_op and A_gr_op <= count(wall) * max_over(wall, A_k))
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only, for a group of the size of a building or a room. Every formula is closed, so there is no method error.

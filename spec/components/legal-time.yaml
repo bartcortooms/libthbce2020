@@ -1,0 +1,275 @@
+id: legal-time
+title: Legal time and the calendar of the scenarios
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.1.3, legal time, and 4.1.3.1
+  sheet: 3.1 C_EEX_Climat exterieur, 4.1
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The weather is in UTC, but people live by the clock on the wall. This component gives, for each hour of the simulation, the
+  legal time in France and the month, week, weekday and hour under which the scenarios of occupation, heating and lighting are
+  found.
+how_to_use: >
+  Run it once per hour. It needs nothing but the number of the hour, so its 8760 results are the same for every building. Look
+  a scenario up with m, s, jsem and h_jour (p. 56). hot-water-needs takes its two factors from such a scenario. Where another
+  sheet compares hleg with a number, look whether it means the start of the hour, Hleg_deb, or its end, Hleg. See the
+  reading start-or-end-of-the-hour.
+  j and IHJ are the day and the hour in UTC, for running-mean-outdoor-temperature. The legal day starts one or two hours earlier.
+  On the first day of summer time the scenarios skip hour 2. On the first day of winter time they use hour 2 twice.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step, and the number of the first hour. Htsmd starts at 0 and Htsmf at 1. The name is ours, like those of the next three' }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: hours in a day }
+  h_summer: { unit: h, value: '1896', section: 4.1.3.1, page: 56, meaning: 'first time step in summer time, counted from 0. It is 0 h UTC on 21 March. In reality the clock changes at 1 h UTC on a last Sunday, but the page is followed' }
+  h_winter: { unit: h, value: '7032', section: 4.1.3.1, page: 56, meaning: 'first time step in winter time again, counted from 0. It is 0 h UTC on 21 October' }
+  EHLO_winter: { unit: h, value: '1', section: 3.1.3, page: 31, meaning: legal time minus UTC in winter }
+  EHLO_summer: { unit: h, value: '2', section: 3.1.3, page: 31, meaning: legal time minus UTC in summer }
+  days_per_week: { unit: '1', value: '7', section: 4.1.3.1, page: 56, meaning: 'the 7 of the weekday, 1 to 7' }
+  Ns_1: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 1 }
+  Ns_2: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 2 }
+  Ns_3: { unit: '1', value: '5', section: 4.1.3.1, page: 56, meaning: number of weeks of month 3 }
+  Ns_4: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 4 }
+  Ns_5: { unit: '1', value: '5', section: 4.1.3.1, page: 56, meaning: number of weeks of month 5 }
+  Ns_6: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 6 }
+  Ns_7: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 7 }
+  Ns_8: { unit: '1', value: '5', section: 4.1.3.1, page: 56, meaning: number of weeks of month 8 }
+  Ns_9: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 9 }
+  Ns_10: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 10 }
+  Ns_11: { unit: '1', value: '5', section: 4.1.3.1, page: 56, meaning: number of weeks of month 11 }
+  Ns_12: { unit: '1', value: '4', section: 4.1.3.1, page: 56, meaning: number of weeks of month 12 }
+
+inputs:
+  h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. It is the iteration of p. 56 plus 1' }
+
+equations:
+  Htsmd: { unit: h, basis: 'Table 1, p. 28', is: h - one_hour, meaning: 'start of the hour in UTC, counted from the start of the year' }
+  j: { unit: '1', basis: 'Table 1, p. 28. The formula is ours', is: 1 + floor(Htsmd / one_day), meaning: 'day of the year in UTC, 1 to 365' }
+  IHJ: { unit: h, basis: 'Table 1, p. 28. The formula is ours', is: h - one_day * floor(Htsmd / one_day), meaning: 'hour of the day in UTC, 1 to 24. It is the number of the end of the hour' }
+  EHLO:
+    unit: h
+    basis: The two offsets of p. 31 and the hours in the table of p. 56 at which they change
+    is: EHLO_summer if Htsmd >= h_summer and Htsmd < h_winter else EHLO_winter
+    meaning: legal time minus UTC. See the reading source-of-the-offset
+  Hleg_sum: { unit: h, basis: 'The right side of the formula without a number on p. 31, named here', is: IHJ + EHLO, meaning: 'legal time at the end of the hour, not yet reduced below 24. See the reading start-or-end-of-the-hour' }
+  Hleg:
+    unit: h
+    basis: Printed without a number in §3.1.3, p. 31
+    is: Hleg_sum
+    meaning: 'legal time at the end of the hour, 0 to 23. Midnight is 0. See the reading below-24-hours'
+  depuis_minuit: { unit: h, basis: 'Table of p. 56, column of the start in legal time. The name and the formula are ours', is: Htsmd + EHLO, meaning: 'start of the hour in legal time, counted from midnight before the first legal day. See the reading day-of-the-scenarios' }
+  Hleg_deb: { unit: h, basis: 'Table of p. 56, column of the start in legal time. The formula is ours', is: Htsmd + EHLO - one_day * floor((Htsmd + EHLO) / one_day), meaning: 'legal time at the start of the hour, 0 to 23' }
+  h_jour: { unit: '1', basis: 'Table of p. 56, last column. The formula is ours', is: 1 + Hleg_deb / one_hour, meaning: 'hour of the day in the scenarios, 1 to 24 (p. 56: h, and the number of the column). Hour 1 runs from midnight to one o''clock. The line drawn under the table numbers the hours backwards and is not followed' }
+  j_leg: { unit: '1', basis: The name and the formula are ours, is: 1 + floor(depuis_minuit / one_day), meaning: 'day of the year in legal time. The last hour of the year falls on day 366, and the first hour of day 1 is never simulated' }
+  jsem: { unit: '1', basis: 'Page 56 says that the year starts on a Monday. The formula is ours', is: j_leg - days_per_week * floor((j_leg - 1) / days_per_week), meaning: 'day of the week, 1 for Monday to 7 for Sunday (Table 1, p. 28). Page 56 calls it j' }
+  semaine: { unit: '1', basis: The formula is ours, is: 1 + floor((j_leg - 1) / days_per_week), meaning: 'week of the year. 53 on the last day and in the last hour. Table 1 calls it ISEM and ends at 52' }
+  fin_1: { unit: '1', basis: 'Table of weeks per month, p. 56, added up. The twelve names are ours', is: Ns_1, meaning: number of the last week of month 1 }
+  fin_2: { unit: '1', basis: The same, is: fin_1 + Ns_2, meaning: number of the last week of month 2 }
+  fin_3: { unit: '1', basis: The same, is: fin_2 + Ns_3, meaning: number of the last week of month 3 }
+  fin_4: { unit: '1', basis: The same, is: fin_3 + Ns_4, meaning: number of the last week of month 4 }
+  fin_5: { unit: '1', basis: The same, is: fin_4 + Ns_5, meaning: number of the last week of month 5 }
+  fin_6: { unit: '1', basis: The same, is: fin_5 + Ns_6, meaning: number of the last week of month 6 }
+  fin_7: { unit: '1', basis: The same, is: fin_6 + Ns_7, meaning: number of the last week of month 7 }
+  fin_8: { unit: '1', basis: The same, is: fin_7 + Ns_8, meaning: number of the last week of month 8 }
+  fin_9: { unit: '1', basis: The same, is: fin_8 + Ns_9, meaning: number of the last week of month 9 }
+  fin_10: { unit: '1', basis: The same, is: fin_9 + Ns_10, meaning: number of the last week of month 10 }
+  fin_11: { unit: '1', basis: The same, is: fin_10 + Ns_11, meaning: number of the last week of month 11 }
+  fin_12: { unit: '1', basis: The same, is: fin_11 + Ns_12, meaning: number of the last week of month 12 }
+  m_52:
+    unit: '1'
+    basis: Page 56 says that the month follows by counting. The formula is ours
+    is: 1 + (1 if semaine > fin_1 else 0) + (1 if semaine > fin_2 else 0) + (1 if semaine > fin_3 else 0) + (1 if semaine > fin_4 else 0) + (1 if semaine > fin_5 else 0) + (1 if semaine > fin_6 else 0) + (1 if semaine > fin_7 else 0) + (1 if semaine > fin_8 else 0) + (1 if semaine > fin_9 else 0) + (1 if semaine > fin_10 else 0) + (1 if semaine > fin_11 else 0)
+    meaning: month of the week, if a week 53 belongs to month 12
+  s_52:
+    unit: '1'
+    basis: Page 56 says that the week follows by counting. The formula is ours
+    is: semaine - max(0, fin_1 if semaine > fin_1 else 0, fin_2 if semaine > fin_2 else 0, fin_3 if semaine > fin_3 else 0, fin_4 if semaine > fin_4 else 0, fin_5 if semaine > fin_5 else 0, fin_6 if semaine > fin_6 else 0, fin_7 if semaine > fin_7 else 0, fin_8 if semaine > fin_8 else 0, fin_9 if semaine > fin_9 else 0, fin_10 if semaine > fin_10 else 0, fin_11 if semaine > fin_11 else 0)
+    meaning: number of the week in that month
+  m: { unit: '1', basis: See the reading days-after-week-52, is: m_52, meaning: 'month in the scenarios, 1 to 12. 0 if the hour has none. It is not the month of the calendar (IMOIS in Table 1): 31 January is in month 2' }
+  s: { unit: '1', basis: See the reading days-after-week-52, is: s_52, meaning: 'week of the month, 1 to 4 or 5. 0 if the hour has none' }
+
+outputs: [j, IHJ, EHLO, Hleg, Hleg_deb, m, s, jsem, h_jour, j_leg]
+
+readings:
+  below-24-hours:
+    kind: contradiction
+    question: What is the legal time when the sum passes 24?
+    where: The formula on p. 31 and the sentences above it, against pp. 174, 180 and 1330
+    options:
+      reduced:
+        says: Subtract 24. Midnight is 0.
+        sets:
+          Hleg: Hleg_sum - one_day * floor(Hleg_sum / one_day)
+      as-printed:
+        says: Leave 24, 25 and 26, as the formula gives them.
+      one-to-twenty-four:
+        says: Subtract 24 only above 24. Midnight is 24.
+        sets:
+          Hleg: Hleg_sum - one_day if Hleg_sum > one_day else Hleg_sum
+    chosen: reduced
+    because: >
+      Page 31 says that the hour is strictly below 24, and its examples let the day start again at 0, with the hour from 23 h UTC in winter
+      and from 22 h in summer. Against it, pp. 174 and 180 define hleg from 1 to 24, and Table 323 (p. 1330) has a
+      column 24. Give those sheets 24 for midnight, which is h_jour. The difference matters where a sheet compares: with
+      0 at midnight, Hleg ≤ Hj_fin with an end of 24 (p. 191) takes the last hour of the day for one outside the interval.
+    in_2012: Page 41 prints the same formula and the same "strictement".
+    status: The sentence beside the formula. No official answer known for the sheets that count to 24.
+  start-or-end-of-the-hour:
+    kind: contradiction
+    question: Is hleg the legal time at the start or at the end of the hour?
+    where: p. 31 with Table 1, p. 28, and the table of p. 56, against pp. 462 and 1112
+    options:
+      end:
+        says: At the end. The hour from 0 to 1 in the morning has hleg 1.
+      start:
+        says: At the start. The same hour has hleg 0.
+        sets:
+          Hleg_sum: IHJ - one_hour + EHLO
+    chosen: end
+    because: >
+      IHJ runs from 1 to 24, so the first hour of the year gets 1 + 1 = 2, which p. 56 lists as the end. Table 323 (p. 1330) also says that it
+      counts the end. Against it, p. 31 wants a value strictly below 24, which suits a start, from 0 to 23, better than an end, from
+      1 to 24. Page 462 defines hleg at the start of the time step, from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5. The choice
+      therefore holds for the formula of p. 31 only, and both values are results here. Taking the wrong one moves a timetable by an hour.
+      Two uses print the form a < hleg ≤ b, which suggests the end and does not prove it: the clock of the blinds (p. 191) and the
+      summer comfort limit, which adapts for 6 < hleg ≤ 22 (Eq. 2544, p. 1401). With the end that is from 6 to 22 h, with
+      the start from 7 to 23 h.
+    in_2012: Page 41 has the same formula and p. 62 the same table.
+    status: No official answer known.
+  last-hour-of-the-year:
+    kind: contradiction
+    question: Is the last hour of the year in hour 1 or hour 2 of the scenarios?
+    where: Table of p. 56, row 8759, against row 1895 and p. 31
+    options:
+      winter-time:
+        says: In hour 1, from 0 to 1 h legal time, as every other hour that starts at 23 h UTC in winter.
+      as-printed:
+        says: In hour 2, from 1 to 2 h, as the row prints. The offset is then 2 hours in this one hour.
+        sets:
+          EHLO: EHLO_summer if (Htsmd >= h_summer and Htsmd < h_winter) or h == 365 * one_day else EHLO_winter
+    chosen: winter-time
+    because: >
+      Row 1895 starts at the same time UTC, also in winter time, and gives 0 to 1 h and hour 1. Page 31 gives one hour of offset
+      in winter without exception. Row 8759 repeats what row 7031 says of summer time. The line under the table does not help: it numbers the
+      hours backwards. The choice concerns one hour.
+    in_2012: Page 62 prints the same row, and row 1895 as well. Its line under the table differs and does not match the table either.
+    status: No official answer known. Two editions have the same row.
+  day-of-the-scenarios:
+    kind: wording
+    question: Does the weekday change at midnight in legal time or in UTC?
+    where: pp. 31 and 56
+    options:
+      legal:
+        says: In legal time. The hour that starts at 23 h UTC on a Sunday is hour 1 of Monday.
+      utc:
+        says: In UTC. That hour is then hour 1 of the Sunday that is ending.
+        sets:
+          depuis_minuit: Htsmd
+    chosen: legal
+    because: >
+      Page 31 says that 23 to 24 h of the day before is 0 to 1 h of the day, and p. 56 that the scenarios are in legal time. With
+      the other option every day would end with the first one or two hours of the next. Against it, p. 31 passes the weekday of the
+      weather file on unchanged and does not say in which time that file counts it.
+    in_2012: Pages 41 and 62 say the same.
+    status: The text itself for the scenarios. It does not say how the weather file counts its weekday.
+  source-of-the-offset:
+    kind: gap
+    question: Does the offset come from the calendar of p. 56 or from the weather file?
+    where: Table 1, p. 28, and p. 31, against the table of p. 56
+    options:
+      calendar:
+        says: From the calendar. It is 2 hours from iteration 1896 to 7031 and 1 hour otherwise.
+      weather-file:
+        says: >
+          From the file, as the parameter EHLO of Table 1, which p. 31 passes on unchanged. The change could then fall on
+          another hour. No formula gives it, so this option is not calculated here.
+    chosen: calendar
+    because: >
+      Page 56 ties the hours of the simulation to those of the scenarios by number, the same for every file. If a weather
+      file has an EHLO, compare it. Where it differs, the text does not say which holds, and a program should report it.
+    in_2012: Table 1, pp. 39–40, lists the same parameter, and p. 62 has the same table.
+    status: No official answer known.
+  utc-or-solar-time:
+    kind: wording
+    question: To which time are the one or two hours added?
+    where: p. 31 against Table 1, pp. 28–29, and p. 56
+    options:
+      utc:
+        says: To UTC.
+      solar-time:
+        says: To the time that the sun gives at the site, as the word "solaire" says. It differs from UTC by the longitude and the season.
+    chosen: utc
+    because: >
+      Table 1 defines EHLO as the difference between legal time and UTC and calls IHJ an hour in UTC, and p. 56 sets UTC and legal
+      time side by side. The offsets of 1 and 2 hours are those of French legal time from UTC. Page 31 uses the other word
+      loosely. Htsm, the hour for the yearly calculation in UTC + 1 (Table 1), is in neither formula.
+    in_2012: Page 41 has the same words, pp. 39–40 the same table and p. 62 the same comparison.
+    status: The text itself, read as a whole.
+  days-after-week-52:
+    kind: gap
+    question: To which month and week does the last day of the year belong?
+    where: Table of weeks per month, p. 56
+    options:
+      none:
+        says: To none. m and s are 0, and each scenario must say what holds then.
+        sets:
+          m: 0 if semaine > fin_12 else m_52
+          s: 0 if semaine > fin_12 else s_52
+      fifth-week-of-december:
+        says: To a week 5 of month 12, which the table does not have.
+      first-week-of-the-year:
+        says: To week 1 of month 1, as if the year started again.
+        sets:
+          m: 1 if semaine > fin_12 else m_52
+          s: 1 if semaine > fin_12 else s_52
+    chosen: none
+    because: >
+      The twelve months have 52 weeks, so 364 days. The last 25 hours, from 23 h UTC on day 364 on, are left over: 24 on day 365 and one on day
+      366. The weekday goes on, a Monday and a Tuesday. The text says nothing about them. The 0 only marks the
+      gap. A program must not look up a month 0. Table 1 (p. 28) also numbers the weeks of the year from 1 to 52.
+    in_2012: Page 62 has the same table and is silent too.
+    status: No official answer known.
+
+domain:
+  - { require: h >= one_hour and h <= 365 * one_day and h / one_hour == floor(h / one_hour), because: 'hours are counted from 1 to 8760 (Htsmf in Table 1, p. 28)' }
+
+properties:
+  - name: summer time holds from day 80 to day 293, 21 March to 20 October
+    when: j >= 80 and j <= 293
+    true: EHLO / one_hour == 2
+  - name: and winter time on the other days
+    when: j < 80 or j > 293
+    true: EHLO / one_hour == 1
+  - name: the hour that starts at noon UTC starts at one o'clock in winter and at two in summer
+    when: IHJ / one_hour == 13
+    true: Hleg_deb == 12 * one_hour + EHLO
+  - name: with the chosen readings, the end of an hour is one hour after its start
+    true: Hleg == Hleg_deb + one_hour or (Hleg == 0 and Hleg_deb / one_hour == 23)
+  - name: with the chosen readings, the hour of the scenario is the end of the hour, with 24 for midnight
+    true: h_jour == Hleg / one_hour or (h_jour == 24 and Hleg == 0)
+  - name: with days in legal time, as chosen, days and hours add up to the time since the start of the year
+    zero: 24 * (j_leg - 1) + Hleg_deb / one_hour - (h + EHLO) / one_hour + 1
+  - name: so do they in UTC
+    zero: 24 * (j - 1) + IHJ / one_hour - h / one_hour
+  - name: every seven days have one of each weekday, and day 1 is a Monday
+    true: jsem >= 1 and jsem <= 7 and (j_leg - jsem) / 7 == floor((j_leg - jsem) / 7)
+  - name: months have four weeks, and months 3, 5, 8 and 11 have a fifth
+    when: j_leg <= 364
+    zero: >
+      7 * (4 * (m - 1) + (1 if m > 3 else 0) + (1 if m > 5 else 0) + (1 if m > 8 else 0) + (1 if m > 11 else 0) + s - 1)
+      + jsem - j_leg
+  - name: a week belongs to a month that has it
+    when: j_leg <= 364
+    true: s >= 1 and s <= (5 if m == 3 or m == 5 or m == 8 or m == 11 else 4) and m >= 1 and m <= 12
+  - name: the last day has no month and no week
+    when: j_leg > 364
+    true: m == 0 and s == 0
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'no'
+  basis: Whole numbers. All results are exact.

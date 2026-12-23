@@ -1,0 +1,88 @@
+# What we tried and what it taught us
+
+Newest last. A change of direction is recorded here with its reason.
+
+## 23 December 2026 · Is this worth doing?
+
+**Prior work.** A search in French and English found no open, implementation-neutral and machine-readable specification of Th-BCE 2020, and no test cases that may be redistributed. The [rules for evaluating RE2020 software](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/reglement_evaluation_logiciels_re2020.pdf) describe official self-tests that publishers undertake not to pass on. We therefore never copy them, and every case here records its own origin. The closest model to follow is the United Kingdom's open [Home Energy Model](https://dev.azure.com/Sustenic/Home%20Energy%20Model%20Reference/_git/Home%20Energy%20Model), with its schemas and tests at every level.
+
+A second search the same day found code we had missed: [OpenBCE](https://github.com/normaxis-group/openbce) (Python, AGPL-3.0), a broad engine written from the published text, and [explorateur_Bbio_DH](https://github.com/Alliages/explorateur_Bbio_DH) (Python, GPL-3.0). They are programs, not specifications, and their licences do not allow their code here. OpenBCE keeps a register of readings and settles many of them by what best reproduces certified results. We do not: a reading here rests on the texts, and a difference from certified results is listed, not fitted.
+
+**The order of work, for one component.**
+
+1. Draft it from the library and the text.
+2. Two readers who see only the official pages write down the same equations. Every difference is resolved or becomes a named reading.
+3. Units and properties are checked by machine, then small errors are planted to see what the checks miss.
+4. Someone who sees only the specification implements it. Their questions are its gaps.
+5. The implementation, the library and the cases are compared.
+
+**Decisions.**
+
+- A formula is stored as printed. A departure from it is an option of a named reading, so nobody has to guess what the text says and what we decided.
+- An equation number means nothing without its edition. Each component names the SHA-256 of the document that was read, and each formula its page.
+- What we infer from the results of the official engine stays out of the components. It is evidence about the engine, not about the text.
+- We write no language of our own beyond formulas, conditions and names. A component that needs more is a sign to stop and think.
+
+### The pilot: the heat balance of a group
+
+**What the readers found.** Two readers who saw only the official pages each wrote down Eqs. 361–371 and what is wrong with them. Both found the missing window term of Eq. 366, the undefined terms, the divisions by zero and the heat that disappears from the light walls. The draft had missed the last one, and the conflicting descriptions of the operative temperature, which one reader worked out in numbers. The library already returned that heat to the surface point, so no result of the library changed.
+
+**What the machine finds by itself.** The formula of Eq. 366 as printed breaks the shift property in 249 of 249 random cases and the storage balance in 248. It moves the operative temperature by up to 1.7 K.
+
+**Small planted errors.** `mutate.py` changes one operator, number, name or term at a time.
+
+| | Units | Crash | Properties | Independent cases | Missed |
+| --- | --- | --- | --- | --- | --- |
+| 1,253 errors that change a result | 236 | 2 | 919 | 93 | 3 |
+
+An earlier version of this table said 1,263: the tool planted some errors twice. The three missed ones all concern `phi_la`, which the reader's cases leave at zero.
+
+**Planted errors of meaning.** Eleven errors that pass every automatic check went into two copies: wrong constants, swapped descriptions, a false initial value, an invented official confirmation, and two readings deleted without trace. Reviewers with only the copy and the official pages found ten. They missed one deleted reading. **A review finds what is wrong better than what is absent**, so the readers of step 2, who list ambiguities from nothing, cannot be replaced by a review. The reviewers also found four real faults in the draft, among them a claim that a condition guarantees stability when it only guarantees a solution.
+
+**Blind implementations.** One in Rust and one in Python, by two smaller language models that saw only the format guide, the component and three examples. Both agree with all 36 cases and 20,000 random ones, with differences below 10⁻¹³ °C, and refuse the three they must refuse. Neither had to guess a formula. Their questions were about missing numbers, the order of the domain checks and the tolerance. The format guide now answers them.
+
+**The library** agrees with every case that has a result and follows the chosen readings.
+
+**Verdict: continue.** The steps find real faults, each for a kind of error the others miss. What this does not show: that the method scales to components with iterations, tables and long histories, and that our reading is that of the official engine. Every agent here is a language model from one family and may share a blind spot.
+
+### Six more components, and an older official text
+
+**The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
+
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Sixteen trials so far:
+
+| Component | Planted | Found | Missed |
+| --- | --- | --- | --- |
+| thermal-bridges | 3 | 3 | – |
+| group-exchanges | 5 | 4 | The deleted reading on dry or moist air. The reviewer had noted that the flows are in dry air, took it as settled by another sheet, and did not see that the component no longer said so |
+| opaque-walls | 5 | 5 | – |
+| artificial-lighting | 5 | 5 | – |
+| sun-and-sky-on-a-surface | 5 | 5 | – |
+| group-windows | 5 | 3 | The deleted reading on which area of a window counts, and a misprint of the page that the component had corrected without saying so. The reviewer's own list had both. They were not compared with the component one by one, so a review must now answer every item of its list |
+| long-heat-storage | 5 | 5 | – |
+| hot-water-needs | 5 | 5 | – |
+| shading-by-masks | 5 | 4 | The deleted reading on whether the total for a horizontal surface counts its masks. It was not on the reviewer's own list either |
+| window-factors | 5 | 5 | – |
+| window-heat-and-light | 5 | 4 | The deleted reading on two names for the closing ratio of a window. A description elsewhere in the component still mentioned both names, and the reviewer took the question as answered |
+| outdoor-climate | 5 | 5 | – |
+| shading-by-horizon | 5 | 5 | – |
+| running-mean-outdoor-temperature and adaptive-comfort-period | 5 | 4 | The deleted reading on the altitude correction of the averaged temperature. The meaning of an input still said "at the site", and the reviewer took the question as answered |
+| legal-time | 5 | 5 | – |
+| zone-air-balance | 5 | 4 | The deleted reading on the altitude of the roof leak. The reviewer's list had it. Another reading mentions the same table in passing, and the reviewer took the question as answered |
+
+Of the thirty-one readings deleted in these trials, twenty-five were noticed. Four of the six others were on the reviewer's own list and were taken as answered because the component mentions the fact somewhere. From the seventeenth trial on, a reviewer must name the reading that asks the question. A mention elsewhere counts as missing. In the pilot it was one of two. The lists of planted errors lay in a folder beside those of the reviewers. The records of their work show that none opened one. The lists are now kept elsewhere. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+
+**What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
+
+**A mistake of ours.** `mutate.py` counted a case that must be refused as proof that an error was caught, and planted some errors twice. Both are corrected, and the numbers here are from the corrected tool.
+
+**A fault that every check agreed on.** The tool that writes test cases turned the code of a département, `'44'`, into the number 44. The component then refused it, so 116 ordinary cases said "must be refused". The check of the cases made the same conversion and agreed. The library refused the number too, so its tests passed. The blind implementer found it, on one of three examples: "either the refusal comes from a rule the spec does not state, or the expectation is wrong". Codes now stay text, and a case may be refused only if its name says so. No other component was affected. Two checks that share a tool are one check.
+
+## Two changes made on the way
+
+- **Texts cut at a comma.** In `{ meaning: heat, per kelvin }` YAML reads `per kelvin` as another name, so a program that reads the component gets half a sentence. A drafter noticed it. Four finished components had such texts. No formula or number was affected. `check.py` now refuses them.
+- **A comparison with earlier notes on the method.** Ambiguities recorded before this work began, among them those in `docs/choices-*.md`, are now compared with each component after its independent reading, never before. They are leads: a point enters a component only if the official page shows it.
+
+**What that comparison found.** Over thirteen components, finished or in draft, about 63 points stood on both sides with the same choice, 49 only in the components, 8 on both sides with different choices, and 6 only in the earlier notes. "Only" means that a search found nothing on the other side. One of the 6 is a fault in a component that had passed every step: above 800 m the altitude correction of p. 31 takes 2.25 g/kg from the outdoor humidity and sets no lower limit, so the driest hours come out below zero. `group-exchanges` refused them, and a year could not be calculated there.
+
+No step had looked at what the component upstream can deliver. The domain said "a mass of water is not negative", which is sensible and wrong for this method. A limit in `domain` must therefore be compared with the formulas that supply the input, and components have to be run together over real ranges. `chain.py` now does that for the components of a group: 200 random groups are calculated from walls, bridges and windows to room temperatures, the heat of each group balances, and none is refused. Six errors planted in the chain showed what it can see. It caught five. The sixth, a wrong wall area, moves heat between the parts of a room and creates none, so only the component's own checks can see it.

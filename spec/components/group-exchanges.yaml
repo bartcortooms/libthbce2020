@@ -1,0 +1,460 @@
+id: group-exchanges
+title: Exchanges of a group with the outdoors and inside itself
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.21.3.2 to 5.21.3.8, without the sequential and annual masses
+  sheet: 5.21 C_BAT_comportement thermique d'un groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Before the heat balance of a group can be solved, its walls, windows and entering air must be reduced to five
+  conductances, one heat capacity and three outdoor temperatures. This component calculates them for one hour.
+  The sun on a wall, and the cold sky above it, become a higher or lower outdoor temperature.
+how_to_use: >
+  Run it once per group and per hour, then pass H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es and
+  theta_em to group-heat-balance under the same names. A_tparois and A_mq serve Eqs. 349 to 352, which share out the
+  radiant heat. H_gis, H_gmqs, C_mq and the two areas do not change during the year. Eq. 314 (p_top) is in
+  group-heat-balance, the only place that uses it.
+
+indexes:
+  flow: { meaning: 'one flow of air that enters the group: from outdoors, a buffer space, another group or a ventilation system' }
+
+constants:
+  h_ci: { unit: W/(m**2*K), value: '2.5', eq: '311', page: 312, meaning: interior convective exchange coefficient }
+  h_ri: { unit: W/(m**2*K), value: '5.5', eq: '312', page: 312, meaning: interior radiative exchange coefficient }
+  C_a: { unit: J/(kg*K), value: '1006', table: '52', page: 311, meaning: specific heat of dry air }
+  C_v: { unit: J/(kg*K), value: '1830', table: '52', page: 311, meaning: 'specific heat of water vapour. The table says water, whose value would be near 4180' }
+  H_fg: { unit: J/kg, value: '2500000', table: '52', page: 311, meaning: heat of vaporisation of water. It cancels out of theta_ei_eq }
+
+inputs:
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group (p. 53 lists it. Table 52, p. 308, names it only where it describes values per m² of floor)' }
+  inertia:
+    unit: choice
+    one_of: [custom, very-light, light, medium, heavy, very-heavy]
+    meaning: daily inertia class. The text numbers them 0 to 5 in this order
+  A_mq_surf_entered: { unit: '1', meaning: 'm² of heavy surface per m² of floor, for the class custom. Any other class ignores it: give 0' }
+  C_mq_surf_entered: { unit: kJ/(m**2*K), meaning: 'daily heat capacity per m² of floor, for the class custom. Any other class ignores it: give 0' }
+  q_entering: { unit: kg/s, per: flow, meaning: 'mass flow of dry air that enters the group (Eq. 173, p. 159). Leave out a flow that leaves, such as a negative q_m_hall of zone-air-balance. See the readings which-flows and dry-or-moist-air' }
+  omega_a: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air in this flow (p. 163). For air from a buffer space, give the outdoor value (p. 315). For air from another group, p. 159 writes the final value in its list and the previous one in Eq. 174: the component that supplies the flows must choose. Can be slightly negative: see the reading negative-humidity' }
+  theta_a: { unit: degC, per: flow, meaning: 'temperature at which this flow enters the group. See the reading air-from-a-buffer-space' }
+  theta_e: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature }
+  H_Th_op: { unit: W/K, from: opaque-walls, meaning: 'conductance of the opaque walls (Eq. 283, p. 286). Eq. 340 prints it HTH,k. Can be negative: the reduction factor of a sunlit buffer space goes down to −15 (Eq. 126, p. 127)' }
+  H_Th_pt: { unit: W/K, from: thermal-bridges, meaning: 'conductance of the thermal bridges (Eq. 307, p. 305). Eq. 340 prints it HTH,pt. Can be negative, like H_Th_op' }
+  H_TH_b: { unit: W/K, from: group-windows, meaning: 'conductance of the windows (Eq. 257, p. 276, which prints Hges). Can be negative, like H_Th_op' }
+  F_s2: { unit: W, from: group-windows, meaning: 'heat that the windows give to the group by long-wave radiation and convection (Eq. 259, p. 276). Table 52 (p. 307) writes φs2' }
+  F_tvc: { unit: W, from: group-windows, meaning: 'heat through the windows due to the cold sky (Eq. 261, p. 276), negative when it cools the group. Table 52 (p. 307) writes φvc,b' }
+  phi_sh_s_op: { unit: W, from: opaque-walls, meaning: 'solar heat through the opaque walls (Eq. 284, p. 286). Table 52 (p. 307) writes φs,k' }
+  phi_sh_vc_op: { unit: W, from: opaque-walls, meaning: 'heat through the opaque walls due to the cold sky (Eq. 285, p. 286), negative when it cools the group. Table 52 (p. 307) writes φvc,k' }
+  phi_sh_s_pt: { unit: W, from: thermal-bridges, meaning: 'solar heat through the thermal bridges (Eq. 308, p. 305). Table 52 (p. 307) writes φs,pt' }
+  phi_sh_vc_pt: { unit: W, from: thermal-bridges, meaning: 'heat through the thermal bridges due to the cold sky (Eq. 309, p. 305), negative when it cools the group. Table 52 (p. 307) writes φvc,pt' }
+
+tables:
+  T53_A_mq_surf:
+    unit: '1'
+    by: [inertia]
+    table: '53'
+    page: 313
+    meaning: m² of heavy surface per m² of floor
+    values: { very-light: '2.5', light: '2.5', medium: '2.5', heavy: '3.0', very-heavy: '3.5' }
+  T53_C_mq_surf:
+    unit: kJ/(m**2*K)
+    by: [inertia]
+    table: '53'
+    page: 313
+    meaning: daily heat capacity per m² of floor
+    values: { very-light: '80', light: '110', medium: '165', heavy: '260', very-heavy: '370' }
+
+equations:
+  A_tparois: { unit: m**2, eq: '313', page: 312, is: 4.5 * A_gr, meaning: 'interior area of all walls, floor and ceiling, by convention' }
+  A_mq_surf:
+    { unit: '1', basis: 'Table 53 and the sentence below it, p. 313', is: "A_mq_surf_entered if inertia == 'custom' else T53_A_mq_surf[inertia]",
+      meaning: m² of heavy surface per m² of floor }
+  C_mq_surf:
+    { unit: kJ/(m**2*K), basis: 'Table 53 and the sentence below it, p. 313', is: "C_mq_surf_entered if inertia == 'custom' else T53_C_mq_surf[inertia]",
+      meaning: daily heat capacity per m² of floor }
+  A: { unit: m**2, basis: See the reading area-of-the-heavy-surface., is: A_gr, meaning: the area that Eq. 317 multiplies }
+  A_mq:
+    { unit: m**2, eq: '317', page: 313, is: A_mq_surf * A,
+      meaning: 'heavy surface that exchanges heat with the room. With the class custom it can exceed A_tparois. See the reading heavy-area-above-the-room of group-gains' }
+  C_mq: { unit: kJ/K, eq: '320', page: 313, is: C_mq_surf * A_gr, meaning: daily heat capacity of the group }
+
+  h_rs: { unit: W/(m**2*K), eq: '325', page: 314, is: 1.2 * h_ri, meaning: corrected interior radiative exchange coefficient }
+  h_is: { unit: W/(m**2*K), eq: '324', page: 314, is: h_ci + h_rs, meaning: 'interior exchange coefficient, convection and radiation together' }
+  H_gis: { unit: W/K, eq: '323', page: 314, is: A_tparois / (1 / h_ci - 1 / h_is), meaning: conductance between the air and the surface point }
+  H_gmqs:
+    { unit: W/K, eq: '326', page: 314, is: h_is * A_mq,
+      meaning: 'conductance between the mass and the surface point. The sentence above the equation says the air. Table 52 (p. 309) and Figure 65 (p. 306) say the surface point' }
+
+  omega_ma: { unit: '1', per: flow, basis: See the reading negative-humidity., is: omega_a, meaning: the humidity of this flow that the formulas use }
+  q_ma: { unit: kg/s, per: flow, basis: See the reading dry-or-moist-air., is: q_entering, meaning: dry air in this flow }
+  q_m_eq: { unit: kg/s, eq: '334', page: 315, is: 'sum_over(flow, q_ma)', meaning: all the air that enters the group }
+  omega_eq: { unit: '1', eq: '335', page: 315, is: 'sum_over(flow, q_ma * omega_ma) / q_m_eq', meaning: average humidity of the entering air }
+  h_a: { unit: J/kg, per: flow, eq: '337', page: 315, is: (C_a + C_v * omega_ma) * theta_a + H_fg * omega_ma, meaning: enthalpy of this flow per kg of dry air }
+  h_eq: { unit: J/kg, eq: '336', page: 315, is: 'sum_over(flow, q_ma * h_a) / q_m_eq', meaning: average enthalpy of the entering air }
+  H_gei: { unit: W/K, eq: '333', page: 315, is: q_m_eq * (C_a + C_v * omega_eq), meaning: 'heat carried by entering air, per kelvin' }
+  theta_ei_eq:
+    { unit: degC, eq: '338', page: 315, is: (h_eq - H_fg * omega_eq) / (C_a + C_v * omega_eq),
+      meaning: the one temperature at which all entering air would bring the same heat }
+
+  H_TH_kpt: { unit: W/K, eq: '340', page: 315, is: H_Th_pt + H_Th_op, meaning: conductance from outdoors through walls and thermal bridges to the surface point }
+  H_gemq:
+    { unit: W/K, eq: '339', page: 315, is: 1 / (1 / H_TH_kpt - 1 / H_gmqs),
+      meaning: 'the part of that path between outdoors and the mass. Printed Hgemq, and Hgem in the sentence above it. Negative when H_TH_kpt is negative or above H_gmqs' }
+  H_ges: { unit: W/K, eq: '341', page: 315, is: H_TH_b, meaning: conductance between outdoors and the surface point through the windows }
+
+  theta_ei: { unit: degC, basis: See the reading outdoor-temperature-symbol., is: theta_e, meaning: the temperature written θei in Eqs. 342 and 344 }
+  phi_sl: { unit: W, eq: '343', page: 316, is: F_s2 + F_tvc, meaning: heat of the sun and the cold sky through the windows }
+  theta_es: { unit: degC, eq: '342', page: 315, is: theta_ei + phi_sl / H_ges, meaning: equivalent outdoor temperature seen by the windows }
+  phi_sh:
+    { unit: W, eq: '345', page: 316, is: phi_sh_s_op + phi_sh_vc_op + phi_sh_s_pt + phi_sh_vc_pt,
+      meaning: heat of the sun and the cold sky through the walls and thermal bridges }
+  theta_em: { unit: degC, eq: '344', page: 316, is: theta_ei + phi_sh * (1 / H_gemq + 1 / H_gmqs), meaning: equivalent outdoor temperature seen by the opaque walls }
+
+outputs: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es, theta_em, A_tparois, A_mq]
+
+readings:
+  area-of-the-heavy-surface:
+    kind: wording
+    question: Which area does Eq. 317 multiply?
+    where: Eq. 317, p. 313, against Eqs. 313 and 320, pp. 312–313, and Table 52, p. 308
+    options:
+      useful-area:
+        says: The useful area of the group, A_gr, as in Eqs. 313 and 320.
+      reference-area:
+        says: The reference area SREFgr that Table 52 lists. The component has no such input, so this option is not calculated here.
+    chosen: useful-area
+    because: >
+      Eq. 317 prints A alone. Table 52 defines A_mq_surf per m² of the useful area Agr, so only that area undoes the
+      division. The table also prints 4.5 × A where Eq. 313 prints Agr, so its A is Agr. Where the two areas differ, SREFgr
+      would change H_gmqs in proportion.
+    in_2012: >
+      Eq. 474, p. 358, prints Agr in this formula, and Table 54, p. 353, calls it the useful area of the group.
+    status: No official answer known for 2020. The previous official text prints this area.
+  unit-of-the-heat-capacity:
+    kind: contradiction
+    question: Is the capacity of Table 53 per m² or times m²?
+    where: Head of Table 53, p. 313, against Table 52, p. 308
+    options:
+      per-square-metre:
+        says: kJ/(m²·K), as Table 52 gives. The head of Table 53 prints kJ.K⁻¹.m².
+    chosen: per-square-metre
+    because: Eq. 320 multiplies it by an area to obtain kJ/K.
+    in_2012: >
+      Table 54, p. 353, gives this capacity in kJ/(K·m²).
+    status: Units. No official answer known for 2020. The previous official text prints this one.
+  mass-or-mass-flow:
+    kind: wording
+    question: Are Qma and meq in Eqs. 335 and 336 the same as qma and qm,eq in Eq. 334?
+    where: Eqs. 334 to 336, p. 315, and Table 52, pp. 307 and 310
+    options:
+      the-same-flows:
+        says: Yes, all in kg/s. The component writes q_ma and q_m_eq everywhere.
+    chosen: the-same-flows
+    because: >
+      Table 52 gives Qma and meq in kg/s and does not list the other two. If they were the masses of one hour, both
+      averages would still be the same.
+    in_2012: >
+      Eqs. 467 to 469, p. 358, and 483, p. 359, use only Qma and meq, both in kg/s (Table 54, pp. 352 and 354).
+    status: No official answer known for 2020. The previous official text has one name for each.
+  outdoor-temperature-symbol:
+    kind: wording
+    question: Which temperature is θei in Eqs. 342 and 344?
+    where: Eqs. 342 and 344, pp. 315–316, and Figure 65, p. 306
+    options:
+      outdoor-air:
+        says: The temperature of the outdoor air.
+      entering-air:
+        says: The equivalent temperature of the entering air, because Figure 65 writes θei where the air enters.
+        sets:
+          theta_ei: theta_ei_eq
+    chosen: outdoor-air
+    because: >
+      Table 52 does not define θei. Elsewhere the text uses it for outdoors: p. 32 names the mean of the outdoor temperature
+      Te θei,moy, and p. 163 calls the values θei(h) outdoor temperatures. The entering air can come from another group or
+      from a ventilation system, and that does not change what the outside of a wall faces.
+    in_2012: >
+      Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the
+      temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
+    status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+  sign-of-the-cold-sky:
+    kind: contradiction
+    question: Is the heat due to the cold sky negative, or a positive loss?
+    where: Eqs. 343 and 345, p. 316, against Eq. 17, p. 41
+    options:
+      signed:
+        says: Negative when it cools the group. The printed plus signs then hold.
+      positive-loss:
+        says: Table 52 names cold radiation, which could be a positive loss. The plus signs before it would have to be minus signs.
+        sets:
+          phi_sl: F_s2 - F_tvc
+          phi_sh: phi_sh_s_op - phi_sh_vc_op + phi_sh_s_pt - phi_sh_vc_pt
+    chosen: signed
+    because: >
+      Eq. 17 multiplies by the sky temperature minus the outdoor temperature, which is negative under a colder sky. Both
+      options give the same result when each gets the sign it expects. A positive loss added as printed would warm the group.
+    in_2012: >
+      Eqs. 479 and 481, p. 359, add the same terms, and Eq. 11, p. 49, gives the exchange with the sky the same sign as Eq. 17.
+    status: No official answer known for 2020. The previous official text prints the same formulas.
+  which-flows:
+    kind: contradiction
+    question: Which flows of air does the sum over j take?
+    where: Eqs. 334 to 336, p. 315, and Table 52, pp. 307 and 310, against §5.6.3.8 and Eqs. 173 and 174, pp. 159–160
+    options:
+      every-entering-flow:
+        says: All air that enters, also what a ventilation system blows in. No air that leaves.
+    chosen: every-entering-flow
+    because: >
+      Table 52 describes the sum in two ways, and one mentions only fresh air among the air blown in. The list in §5.6.3.8
+      and the general line of Eq. 173 (p. 159) settle it: fresh air through the envelope, every flow blown in, and air from
+      other groups only where it enters. The line of Eq. 173 for the hall leaves out the flows blown in, but the list and
+      Eq. 174 (p. 160) count them there too. Air that leaves has the temperature of the group and brings no heat.
+    in_2012: >
+      Table 54, pp. 352 and 354, has the same two descriptions, and p. 194 lists the same entering flows as p. 159 here.
+      Eq. 285, p. 195, leaves out the same flows for the hall.
+    status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text prints the same.
+  air-from-a-buffer-space:
+    kind: contradiction
+    question: At which temperature does air enter that has first passed through a buffer space?
+    where: Table 52, p. 307, and the remark on p. 315, against §5.6.3.8, p. 159
+    options:
+      buffer-temperature:
+        says: At that of the buffer space. Give this air as a flow of its own, with the outdoor humidity.
+      outdoor-temperature:
+        says: At that of outdoors, like all air through the envelope. The caller then gives theta_e for this flow. No formula changes.
+    chosen: buffer-temperature
+    because: >
+      Table 52 names a buffer space among the sources of theta_a. The remark on p. 315 replaces the humidity of this air and
+      not its temperature. Page 142 also gives it a temperature of its own, for its density. Against it, p. 159 counts all
+      fresh air through the envelope as one flow at the outdoor temperature, and does not mention buffer spaces.
+    in_2012: >
+      Table 54, p. 352, the remark on p. 358 and the list on p. 194 print the same, with the same conflict.
+    status: No official answer known for 2020. The previous official text has the same conflict.
+  dry-or-moist-air:
+    kind: gap
+    question: Is a mass flow that of dry air or of moist air?
+    where: Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
+    options:
+      dry-air:
+        says: Dry air. The flows are used as they are given.
+      moist-air:
+        says: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
+        sets:
+          q_ma: q_entering / (1 + omega_ma)
+    chosen: dry-air
+    because: >
+      Sheet 5.21 does not say. §5.6.1 (p. 136) gives mass flows in dry air, and p. 163 gives the water per kg of dry air.
+      C_a + C_v × omega_a is the heat capacity of moist air per kg of dry air.
+    in_2012: >
+      Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
+    status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
+  negative-humidity:
+    kind: gap
+    question: What if the humidity of outdoor air comes out below zero?
+    where: Eqs. 333 to 337, p. 315, with the altitude correction on pp. 31–32 and Table 1, p. 28
+    options:
+      as-it-comes:
+        says: Use the negative value. The formulas still have a result.
+      limit-to-zero:
+        says: Take 0 instead, because air cannot hold less than no water.
+        sets:
+          omega_ma: max(0, omega_a)
+    chosen: as-it-comes
+    because: >
+      Page 31 calculates (we0 − 0.0025 × altcorr) / 1000 and prints no lower limit. Table 1 (p. 28) lets we0 be 0, and altcorr is
+      100, 500 or 900 m (p. 32), so the result can go down to −0.00225 kg/kg. It is negative when we0 is
+      below 0.25, 1.25 or 2.25 g/kg. That is no real humidity, but a limit would be a rule of our own. The choice matters
+      little here: for one flow, H_gei changes by 0.41% at most and theta_ei_eq not at all.
+    in_2012: >
+      Page 41 prints the same formula without a limit. Page 39 gives the same bounds for we0, and pp. 41–42 the same
+      altitudes.
+    status: No official answer known for 2020. The previous official text has the same gap.
+  no-entering-air:
+    kind: gap
+    question: What are the humidity and temperature of the entering air when none enters?
+    where: Eqs. 335, 336 and 338, p. 315
+    options:
+      as-printed:
+        says: The averages divide by a flow of zero and have no value.
+      dry-outdoor-air:
+        says: Take dry air at the outdoor temperature. Eq. 338 then gives the outdoor temperature.
+        sets:
+          omega_eq: 0 if q_m_eq == 0 else sum_over(flow, q_ma * omega_ma) / q_m_eq
+          h_eq: C_a * theta_e if q_m_eq == 0 else sum_over(flow, q_ma * h_a) / q_m_eq
+    chosen: dry-outdoor-air
+    because: >
+      Eq. 333 gives H_gei = 0, and group-heat-balance multiplies this temperature by H_gei. Any finite value gives the same
+      room temperatures. This one is a convention, so that the output is always a number.
+    in_2012: >
+      Eqs. 469 and 483, pp. 358–359, divide by the same sum of flows. No rule for zero.
+    status: A convention without effect on the heat balance.
+  walls-that-conduct-nothing:
+    kind: gap
+    question: What are H_gemq and theta_em when walls and thermal bridges together conduct nothing?
+    where: Eq. 339, p. 315, and Eq. 344, p. 316
+    options:
+      as-printed:
+        says: Eq. 339 divides by H_TH_kpt, and Eq. 344 by H_gemq. Neither has a value.
+      continuous-form:
+        says: >
+          Multiply Eq. 339 through by both conductances. By Eq. 339 the bracket of Eq. 344 is 1 / H_TH_kpt. The results are
+          identical wherever the printed forms have a value. At zero H_gemq is 0, and theta_em is the outdoor temperature.
+        sets:
+          H_gemq: H_TH_kpt * H_gmqs / (H_gmqs - H_TH_kpt)
+          theta_em: theta_ei if H_TH_kpt == 0 else theta_ei + phi_sh / H_TH_kpt
+    chosen: continuous-form
+    because: >
+      It changes no defined result, and 0 is the limit of Eq. 339. Without sun or sky, theta_em is
+      then a convention, because group-heat-balance multiplies it by H_gemq. See also heat-through-what-conducts-nothing.
+    in_2012: >
+      Eqs. 475 and 480, pp. 358–359, are the same formulas. No rule for zero.
+    status: Algebra. No interpretation needed when H_TH_kpt is not 0.
+  windows-that-conduct-nothing:
+    kind: gap
+    question: What is theta_es in a group without windows?
+    where: Eq. 342, p. 315
+    options:
+      as-printed:
+        says: The formula divides by H_ges and has no value.
+      outdoor-temperature:
+        says: The outdoor temperature.
+        sets:
+          theta_es: theta_ei if H_ges == 0 else theta_ei + phi_sl / H_ges
+    chosen: outdoor-temperature
+    because: >
+      Without windows phi_sl is 0 too, and group-heat-balance multiplies this temperature by H_ges = 0. See also
+      heat-through-what-conducts-nothing.
+    in_2012: >
+      Eq. 478, p. 359, is the same formula. No rule for zero.
+    status: A convention without effect on the heat balance.
+  heat-through-what-conducts-nothing:
+    kind: gap
+    question: What if walls or windows conduct nothing and still pass heat of the sun or the sky?
+    where: Eqs. 339, 342 and 344, pp. 315–316, with Eqs. 126 and 127, p. 127
+    options:
+      refuse:
+        says: >
+          The component refuses the hour. This is a limit of the component. The text allows such an hour, but its formulas
+          divide by zero.
+    chosen: refuse
+    because: >
+      A temperature difference across a conductance of zero carries no heat, so no value of theta_es or theta_em is right.
+      Behind a sunlit buffer space, the conductance can pass through zero while the sun shines, because Eqs. 126 and 127
+      reduce the two separately. Any other value, however small, is calculated. The heat itself has a limit:
+      H_ges × theta_es tends to phi_sl, and H_gemq × theta_em to phi_sh. An implementation that must not stop can use these
+      limits in group-heat-balance, which needs only the two products, and should say that it does.
+    in_2012: >
+      Eqs. 475, 478 and 480, pp. 358–359, are the same formulas and leave the same gap.
+    status: No official answer known for 2020. The previous official text has the same gap.
+  walls-that-conduct-more-than-the-room-side:
+    kind: gap
+    question: What is H_gemq when H_TH_kpt is larger than H_gmqs?
+    where: Eq. 339, p. 315
+    options:
+      as-printed:
+        says: The formula gives a negative conductance, below −H_gmqs. It is used as it is.
+    chosen: as-printed
+    because: >
+      The text gives neither a limit nor another formula here. The two conductances in series still add up to H_TH_kpt, so a
+      steady balance is right. An hourly one is not stable: the mass then drifts further from its balance every hour. With
+      a class of Table 53, H_gmqs is at least 22.75 W/K per m² of floor. Only the class custom, with a small heavy surface,
+      gets here in practice. A program may warn, but must not replace the value silently.
+    in_2012: >
+      Eq. 475, p. 358, is the same formula, also without a limit.
+    status: No official answer known for 2020. The previous official text prints the same formula.
+  walls-that-conduct-as-much-as-the-room-side:
+    kind: gap
+    question: What is H_gemq when H_TH_kpt equals H_gmqs?
+    where: Eq. 339, p. 315
+    options:
+      refuse:
+        says: The formula divides by zero. The component refuses the case.
+    chosen: refuse
+    because: >
+      The formula tends to plus infinity on one side and to minus infinity on the other, so no finite number continues it.
+      A program that rounds cannot tell equal from almost equal. It may also refuse when the two differ by less than 10⁻¹² of
+      H_gmqs. See accuracy for values near it.
+    in_2012: >
+      Eq. 475, p. 358, is the same formula, and says nothing of this case.
+    status: No official answer known for 2020. The previous official text has the same gap.
+  no-heavy-surface:
+    kind: contradiction
+    question: Can A_mq_surf be 0, as the lower bound in Table 52 allows?
+    where: Table 52, p. 308, against Eqs. 326 and 339, pp. 314–315
+    options:
+      refuse:
+        says: No. H_gmqs would be 0, and Eqs. 326 (its second line) and 339 divide by it.
+    chosen: refuse
+    because: >
+      The mass would be cut off from the room, and the walls with it. group-heat-balance refuses H_gmqs = 0 as well.
+    in_2012: >
+      Against us, Table 54, p. 353, also allows 0. Eqs. 475 and 477, pp. 358–359, then divide by zero as here.
+    status: No official answer known for 2020. The previous official text has the same contradiction.
+
+domain:
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: A_mq_surf > 0, because: the mass must touch the room. See the reading no-heavy-surface }
+  - { require: C_mq_surf >= 0, because: a heat capacity is not negative }
+  - { require: q_entering >= 0, per: flow, because: only air that enters counts. See the reading which-flows }
+  - require: C_a + C_v * omega_ma > 0
+    per: flow
+    because: >
+      air that warms up takes heat, and Eq. 338 divides by the average of this. It holds above about −0.55 kg/kg, far below
+      what the weather data can give, and also keeps 1 + omega_ma positive. See the reading negative-humidity
+  - { require: H_TH_kpt != H_gmqs, because: Eq. 339 divides by zero. See the reading walls-that-conduct-as-much-as-the-room-side }
+  - { require: H_TH_kpt != 0 or phi_sh == 0, because: a limit of this component. See the reading heat-through-what-conducts-nothing }
+  - { require: H_ges != 0 or phi_sl == 0, because: the same for windows }
+
+properties:
+  - name: the heavy surface divided by the floor area is the ratio of the class (Table 52 defines it so)
+    zero: A_mq / A_gr - A_mq_surf
+  - name: the heat capacity divided by the floor area is that of the class (Table 52 defines it so)
+    zero: C_mq / A_gr - C_mq_surf
+  - name: walls all at one temperature give the air their heat by convection alone
+    zero: 1 / H_gis + 1 / ((h_ci + h_rs) * A_tparois) - 1 / (h_ci * A_tparois)
+  - name: per m² of surface, from a wall to the surface point and on to the air is the resistance of convection
+    zero: A_mq / H_gmqs + A_tparois / H_gis - 1 / h_ci
+  - name: each kilogram of entering air carries its own heat per kelvin
+    zero: H_gei - sum_over(flow, q_ma * C_a + q_ma * omega_a * C_v)
+  - name: mixing the flows keeps their heat, and none of it comes from vapour that condenses
+    zero: H_gei * theta_ei_eq - sum_over(flow, q_ma * (C_a + C_v * omega_a) * theta_a)
+  - name: the mixture is not colder than its coldest flow
+    when: q_m_eq > 0
+    true: theta_ei_eq >= min_over(flow, theta_a)
+  - name: the mixture is not warmer than its warmest flow
+    when: q_m_eq > 0
+    true: theta_ei_eq <= max_over(flow, theta_a)
+  - name: without entering air its temperature is that of outdoors
+    when: q_m_eq == 0
+    zero: theta_ei_eq - theta_e
+  - name: outdoors to mass and mass to surface point, in series, conduct what the walls and thermal bridges conduct
+    zero: H_gemq * H_gmqs - (H_Th_op + H_Th_pt) * (H_gemq + H_gmqs)
+  - name: in a steady state all the heat of the sun and sky on the walls reaches the surface point
+    zero: (theta_em - theta_e) * (H_Th_op + H_Th_pt) - (phi_sh_s_op + phi_sh_vc_op + phi_sh_s_pt + phi_sh_vc_pt)
+  - name: all the heat of the sun and sky on the windows reaches the surface point
+    zero: (theta_es - theta_e) * H_TH_b - (F_s2 + F_tvc)
+  - name: without sun or cold sky the walls see the outdoor air
+    when: phi_sh_s_op + phi_sh_vc_op + phi_sh_s_pt + phi_sh_vc_pt == 0
+    zero: theta_em - theta_e
+  - name: without sun or cold sky the windows see the outdoor air
+    when: F_s2 + F_tvc == 0
+    zero: theta_es - theta_e
+  - name: adding one temperature to every temperature adds it to every result
+    shift: { by: '7.3', of: [theta_a, theta_e], outputs: [theta_ei_eq, theta_es, theta_em] }
+  - name: a group twice as large has twice the conductances and the same temperatures
+    scale:
+      by: '2'
+      of: [A_gr, q_entering, H_Th_op, H_Th_pt, H_TH_b, F_s2, F_tvc, phi_sh_s_op, phi_sh_vc_op, phi_sh_s_pt, phi_sh_vc_pt]
+      grows: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, A_tparois, A_mq]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. The exception is H_gemq when H_TH_kpt is close to H_gmqs. If they differ by a
+    share d of H_gmqs, the relative error of H_gemq in double precision is about 3 × 10⁻¹⁶ / d. The tolerance holds down to
+    d = 10⁻⁶. Closer than that, do not compare H_gemq. The other outputs keep their accuracy. The sign and size of H_gemq
+    then also depend on digits that no wall is known to, so the result says nothing about a real building.

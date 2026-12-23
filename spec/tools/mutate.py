@@ -1,0 +1,165 @@
+"""Plant every small error of a few kinds in a component, one at a time, and report which ones the checks catch.
+
+python3 spec/tools/mutate.py component [--list]
+
+An error counts as caught by "units" if check() reports it, and by "properties" if a property breaks on random inputs.
+"crash" counts errors that leave no result for any random input, so that the first run shows them.
+"cases" counts errors that only the independent cases in vectors/<component>.json reveal.
+"silent" errors change no output on the random inputs. "missed" errors change a result and nothing here notices: only
+a reading of the official text, or a test case from another source, can find those.
+"""
+import ast
+import copy
+import json
+import random
+import sys
+from collections import Counter
+from fractions import Fraction
+
+import samples
+from check import broken_properties, close, flat
+from thspec import GIVEN, ROOT, Component, SpecError, names, parse, parse_unit, real
+
+
+def variants(text, units):
+    """Every formula one small error away from this one."""
+    size = len(list(ast.walk(parse(text))))
+    for index in range(size):
+        def fresh():
+            tree = parse(text)
+            return tree, list(ast.walk(tree))[index]
+        tree, node = fresh()
+        if isinstance(node, ast.BinOp):
+            swaps = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Div, ast.Div: ast.Mult}
+            if type(node.op) in swaps:
+                node.op = swaps[type(node.op)]()
+                yield 'operator', ast.unparse(tree)
+            if isinstance(node.op, (ast.Add, ast.Sub)):
+                for keep in ('left', 'right'):
+                    tree, node = fresh()
+
+                    class Drop(ast.NodeTransformer):
+                        def visit_BinOp(self, n, target=node, side=keep):
+                            return getattr(n, side) if n is target else self.generic_visit(n)
+                    yield 'dropped term', ast.unparse(Drop().visit(tree))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            node.value = node.value * 2 or 1
+            yield 'number', ast.unparse(tree)
+        elif isinstance(node, ast.Name) and node.id in units:
+            printed = node.id
+            for other in units:
+                if other != printed and units[other] == units[printed]:
+                    tree, node = fresh()
+                    node.id = other
+                    yield 'wrong name', ast.unparse(tree)
+
+
+def cells(values, path=()):
+    for key, value in values.items():
+        if isinstance(value, dict):
+            yield from cells(value, (*path, key))
+        else:
+            yield (*path, key)
+
+
+def mutants(component):
+    units = component.units()
+    for name, item in component.equations().items():
+        field = 'zero' if 'zero' in item else 'is'
+        for kind, formula in variants(item[field], units):
+            data = copy.deepcopy(component.data)
+            data['equations'][name][field] = formula
+            for key, option in component.chosen().items():
+                (data['readings'][key]['options'][option].get('sets') or {}).pop(name, None)
+            yield kind, f'{name} = {formula}', data
+    for name, item in component.scope.functions.items():
+        known = {**units, **{n: parse_unit(u) for n, u in item['of'].items()}}
+        for kind, formula in variants(item['is'], {n: known[n] for n in {*item['of'], *item['constants']}}):
+            data = copy.deepcopy(component.data)
+            data['functions'][name]['is'] = formula
+            yield kind, f'{name}() = {formula}', data
+    for name, table in component.scope.tables.items():
+        for path in cells(table['values']):
+            data = copy.deepcopy(component.data)
+            row = data['tables'][name]['values']
+            for key in path[:-1]:
+                row = row[key]
+            row[path[-1]] = str(Fraction(row[path[-1]]) * Fraction(11, 10) + (Fraction(row[path[-1]]) == 0))
+            yield 'table', f'{name}[{", ".join(path)}] = {row[path[-1]]}', data
+    for name, item in (component.data.get('constants') or {}).items():
+        data = copy.deepcopy(component.data)
+        data['constants'][name]['value'] = str(Fraction(item['value']) * Fraction(11, 10) if Fraction(item['value']) else 1)
+        yield 'constant', f'{name} = {data["constants"][name]["value"]}', data
+
+
+def runs_in_order(component):
+    known = {n for s in GIVEN for n in (component.data.get(s) or {})}
+    for name, item in component.equations().items():
+        if names(parse(item.get('is') or item['zero'])) - known - {name if 'zero' in item else None} - set(component.scope.tables):
+            return False
+        known.add(name)
+    return True
+
+
+def far(found, wanted):
+    if isinstance(wanted, str):
+        return found != wanted
+    return abs(float(real(found)) - wanted) > 1e-8 * max(1, abs(wanted))
+
+
+def judge(component, data, cases, truth, independent=()):
+    changed = Component(data)
+    if not runs_in_order(changed) or any('unit' in f or 'index' in f or 'per ' in f for f in changed.check()):
+        return 'units'
+    differs, crashes = False, 0
+    for given, right in zip(cases, truth):
+        try:
+            wrong = changed.run(given)
+            differs = differs or any(not close(wrong[n], right[n]) for n in component.data['outputs'])
+            if broken_properties(changed, given):
+                return 'properties'
+        except (SpecError, ZeroDivisionError):
+            differs = True
+            crashes += 1
+    if crashes == len(cases):
+        return 'crash'
+    for case in independent:
+        refused = case['expect'] == 'refused'
+        try:
+            wrong = changed.run(case['given'], case.get('readings'))
+            if refused:
+                return 'cases'
+            if any(far(x, y) for n, v in case['expect'].items() for x, y in zip(flat(wrong[n]), flat(v))):
+                return 'cases'
+        except (SpecError, ZeroDivisionError):
+            if not refused:
+                return 'cases'
+    return 'missed' if differs else 'silent'
+
+
+if __name__ == '__main__':
+    component = Component.load(sys.argv[1])
+    rng, cases, truth = random.Random(7), [], []
+    while len(cases) < 12:
+        given = samples.of(component.id).draw(rng)
+        try:
+            truth.append(component.run(given))
+            cases.append(given)
+        except SpecError:
+            pass
+    path = ROOT / 'vectors' / f'{component.id}.json'
+    cases_on_file = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
+    independent = [case for case in cases_on_file if case['origin'] != 'evaluator']
+    counts, missed = Counter(), []
+    for kind, label, data in mutants(component):
+        verdict = judge(component, data, cases, truth, independent)
+        counts[kind, verdict] += 1
+        if verdict == 'missed':
+            missed.append(f'{kind}: {label}')
+    verdicts = ('units', 'crash', 'properties', 'cases', 'missed', 'silent')
+    print(f'{"":14}' + ''.join(f'{v:>12}' for v in verdicts))
+    for kind in sorted({k for k, _ in counts}):
+        print(f'{kind:14}' + ''.join(f'{counts[kind, v]:12}' for v in verdicts))
+    print(f'{"total":14}' + ''.join(f'{sum(n for (_, w), n in counts.items() if w == v):12}' for v in verdicts))
+    if '--list' in sys.argv:
+        print('\n'.join(missed))

@@ -1,0 +1,426 @@
+id: sun-and-sky-on-a-surface
+title: Sun and sky on an unshaded surface
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.2.3 up to 3.2.3.10, with the illuminances of 3.1.3
+  sheet: 3.2 C_EEX_environnement_proche, 3.1 C_EEX_Climat exterieur
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A surface has a slope and a direction. From the weather of one hour, this component returns the sunlight that reaches
+  it directly, from the sky and from the ground, first as energy and then as visible light. It also returns the heat
+  exchanged with the cold sky, and the height of the sun as seen by the slats of a blind.
+how_to_use: >
+  Run it once per surface and per hour. Nothing shades the surface here. Shading (Eqs. 19 to 26) is another calculation.
+  It multiplies Drp, Dfp and Rrp, and Erp, Efp and Errp, by reduction factors (p. 51). The results are the Drp*, Dfp*,
+  Rrp*, Erp*, Efp* and Errp* that walls, windows and thermal bridges take as inputs. The factor for Rrp and Errp is
+  always 1 (Eq. 25). Without any shading all factors are 1 (p. 39), and Drp_k of a wall, for example, is Drp. The text
+  applies no factor to Q_er, theta, the two corrected sun heights or Jour_astro. Q_er is the Q_er_k of a wall and the
+  Q_er_l of a thermal bridge. Eqs. 1 and 2 (the adaptive comfort period) are not needed here.
+  Two things on the same pages are left out: the wind speed of §3.2.3.8 (Ventc) and the totals after shading of p. 51
+  (Etp* and Isr_horiz*, Eq. 26).
+
+constants:
+  h_re: { unit: W/(m**2*K), value: '5.5', table: '2', page: 38, meaning: exterior radiative exchange coefficient. The table prints it with a capital H }
+  c_6: { unit: lm/W, value: '-1.03753210E-08', section: 3.1.3, page: 32, meaning: 'coefficient of γ to the power 6 in the formula for EDn. All seven are printed without a unit' }
+  c_5: { unit: lm/W, value: '2.90312257E-06', section: 3.1.3, page: 32, meaning: 'coefficient of γ to the power 5' }
+  c_4: { unit: lm/W, value: '-3.31804423E-04', section: 3.1.3, page: 32, meaning: 'coefficient of γ to the power 4' }
+  c_3: { unit: lm/W, value: '1.99283162E-02', section: 3.1.3, page: 32, meaning: 'coefficient of γ to the power 3' }
+  c_2: { unit: lm/W, value: '-6.72171072E-01', section: 3.1.3, page: 32, meaning: 'coefficient of γ squared' }
+  c_1: { unit: lm/W, value: '1.24650445E+01', section: 3.1.3, page: 32, meaning: 'coefficient of γ' }
+  c_0: { unit: lm/W, value: '2.38954889E+00', section: 3.1.3, page: 32, meaning: 'the last term' }
+  k_low: { unit: lm/W, value: '124', section: 3.1.3, page: 32, meaning: 'visible light in one watt of diffuse sunlight, with hardly any direct sunlight. Printed without a unit, like the next two' }
+  k_mid: { unit: lm/W, value: '116', section: 3.1.3, page: 32, meaning: the same with a little direct sunlight }
+  k_high: { unit: lm/W, value: '128', section: 3.1.3, page: 32, meaning: the same with more direct sunlight }
+  I_low: { unit: W/m**2, value: '1', section: 3.1.3, page: 32, meaning: direct irradiance below which the first factor of E_di applies }
+  I_high: { unit: W/m**2, value: '120', section: 3.1.3, page: 32, meaning: direct irradiance above which the second factor of E_di applies }
+  gamma_day: { unit: '1', value: '0.0001', eq: '18', page: 41, meaning: height of the sun in radians from which it is day }
+
+inputs:
+  I_Dn: { unit: W/m**2, from: outdoor-climate, meaning: 'direct solar irradiance on a plane facing the sun. Table 1 (p. 28) calls it RdirnDn among the weather data and IDn among the results, with the same description. It gives 1370 as the maximum, which is not enforced: the formulas hold above it too' }
+  I_di: { unit: W/m**2, from: outdoor-climate, meaning: 'diffuse solar irradiance on a horizontal plane, the same from every part of the sky. Table 1 calls it Rdiff and Idi, in the same way and with the same maximum' }
+  gamma: { unit: '1', meaning: 'height of the sun above the horizon in radians: 0 at the horizon, π/2 overhead. It may be negative at night. See the readings moment-of-the-sun-position and sun-below-the-horizon' }
+  psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). A full turn more or less is the same direction. See the readings azimuth-or-hour-angle and range-of-the-azimuths' }
+  T_eciel: { unit: degC, from: outdoor-climate, meaning: 'temperature of the sky. See the reading unit-of-the-sky-temperature. Whether it follows the altitude is a reading of outdoor-climate' }
+  T_e: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature at the site, after the altitude correction of p. 31' }
+  alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. A horizontal surface has none, and any value within the domain gives the same irradiances. Unlike the sun, it is given in degrees' }
+  beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down' }
+  alb: { unit: '1', meaning: 'share of the sunlight that the ground reflects. Table 2 (p. 35) gives the conventional value 0.2' }
+  alb_ecl: { unit: '1', meaning: 'the same for visible light, also 0.2 by convention' }
+
+equations:
+  alpha_rad: { unit: '1', basis: 'Printed without a number in §3.2.3, p. 39, for the orientation of a shading mask', is: alpha * pi() / 180, meaning: direction of the surface in radians }
+  beta_rad: { unit: '1', basis: 'Printed without a number in §3.2.3, p. 39', is: beta * pi() / 180, meaning: slope in radians }
+  alpha_k:
+    unit: '1'
+    basis: Page 39 says in words that this angle is brought back into −π to π
+    is: alpha_rad - 2 * pi() if alpha_rad > pi() else alpha_rad
+    meaning: direction of the surface, negative towards the east like psi
+  psi_k:
+    unit: '1'
+    basis: Page 39 says in words that this angle is brought back into −π to π
+    is: psi - 2 * pi() * floor((psi + pi()) / (2 * pi()))
+    meaning: azimuth of the sun between −π and π. psi itself if it lies there already. −π and π are the same direction
+  psi_prime:
+    unit: '1'
+    basis: Page 40 says in words that ψ′ is found from ψ, and runs from 0 in the south through 90° in the west to 270° in the east
+    is: psi_k + 2 * pi() if psi_k < 0 else psi_k
+    meaning: azimuth of the sun, counted like alpha. Only its cosine matters here, so psi would give the same results
+  phi_ev: { unit: '1', eq: '3, 5', page: '39, 40', is: psi_k - alpha_k, meaning: 'azimuth of the sun relative to the surface. Eq. 3 is for any part of the envelope and Eq. 5 for windows. Eqs. 4 and 6 print it without the index k or b' }
+  gamma_p_k:
+    unit: '1'
+    eq: '4'
+    page: 40
+    is: 90 if abs(phi_ev) >= pi() / 2 else 180 / pi() * atan(tan(gamma) / cos(phi_ev))
+    meaning: 'corrected height of the sun (profile angle) in degrees, for any part of the envelope: the height of the sun seen in the vertical plane at right angles to the surface. 90 if the sun is behind it, and negative if the sun is in front but below the horizon. It ignores the slope, and has no meaning for a horizontal surface. Table 2 lists only the angle for windows among the results'
+  gamma_p_b:
+    unit: '1'
+    eq: '6'
+    page: 40
+    is: 180 / pi() * atan(tan(gamma) / cos(phi_ev))
+    meaning: the same for a window, where the sheet on windows uses it for slatted blinds. See the reading sun-behind-a-window
+  theta:
+    unit: '1'
+    eq: '7, 12'
+    page: '40, 41'
+    is: min(pi() / 2, acos(cos(gamma) * sin(beta_rad) * cos(psi_prime - alpha_rad) + sin(gamma) * cos(beta_rad)))
+    meaning: 'angle in radians between the sun and the line at right angles to the surface. π/2 when the sun is behind the surface'
+  Drp: { unit: W/m**2, eq: '8', page: 40, is: cos(theta) * I_Dn, meaning: direct solar irradiance on the surface. 0 when the sun is behind it }
+  Dfp: { unit: W/m**2, eq: '9', page: 40, is: I_di * 0.5 * (1 + cos(beta_rad)), meaning: diffuse solar irradiance from the sky }
+  I_Dh: { unit: W/m**2, eq: '11', page: 41, is: I_Dn * sin(gamma), meaning: direct solar irradiance on the horizontal ground }
+  Rrp: { unit: W/m**2, eq: '10', page: 40, is: (I_Dh + I_di) * alb * 0.5 * (1 - abs(cos(beta_rad))), meaning: solar irradiance reflected by the ground. See the reading ground-seen-from-below }
+  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: height of the sun in the unit that this formula wants }
+  K_Dn:
+    unit: lm/W
+    basis: The factor of IDn in the formula printed without a number in §3.1.3, p. 32
+    is: c_6 * gamma_E ** 6 + c_5 * gamma_E ** 5 + c_4 * gamma_E ** 4 + c_3 * gamma_E ** 3 + c_2 * gamma_E ** 2 + c_1 * gamma_E + c_0
+    meaning: visible light in one watt of direct sunlight
+  E_Dn: { unit: lx, basis: 'Printed without a number in §3.1.3, p. 32', is: I_Dn * K_Dn, meaning: direct illuminance on a plane facing the sun }
+  K_di:
+    unit: lm/W
+    basis: The factor of Idi in the three cases printed without a number in §3.1.3, p. 32
+    is: k_low if I_Dn < I_low else k_high if I_Dn > I_high else k_mid
+    meaning: visible light in one watt of diffuse sunlight. At exactly 1 and 120 W/m² it is 116
+  E_di: { unit: lx, basis: 'Printed without a number in §3.1.3, p. 32', is: K_di * I_di, meaning: 'diffuse illuminance on a horizontal plane' }
+  Erp: { unit: lx, eq: '13', page: 41, is: cos(theta) * E_Dn, meaning: 'direct illuminance on the surface' }
+  Efp: { unit: lx, eq: '14', page: 41, is: E_di * 0.5 * (1 + cos(beta_rad)), meaning: 'diffuse illuminance from the sky' }
+  E_Dh: { unit: lx, eq: '16', page: 41, is: E_Dn * sin(gamma), meaning: 'direct illuminance on the horizontal ground' }
+  Errp: { unit: lx, eq: '15', page: 41, is: (E_Dh + E_di) * alb_ecl * 0.5 * (1 - abs(cos(beta_rad))), meaning: 'illuminance reflected by the ground' }
+  Q_er:
+    unit: W/m**2
+    eq: '17'
+    page: 41
+    is: h_re * (T_eciel - T_e) * max(cos(beta_rad), 0)
+    meaning: 'heat flux density exchanged with the sky (Qer*). Negative when the sky is colder than the air. 0 for a vertical surface and for one that faces down. See the readings sign-of-the-sky-exchange and vertical-surfaces-and-the-sky'
+  Jour_astro: { unit: '1', eq: '18', page: 41, is: 1 if gamma >= gamma_day else 0, meaning: '1 when the sun is above the horizon, otherwise 0' }
+
+outputs: [theta, gamma_p_k, gamma_p_b, Drp, Dfp, Rrp, E_Dn, E_di, Erp, Efp, Errp, Q_er, Jour_astro]
+
+readings:
+  unit-of-the-sun-height-in-the-illuminance:
+    kind: error
+    question: Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
+    where: §3.1.3, p. 32, against Table 1, pp. 28–29
+    options:
+      radians:
+        says: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+      degrees:
+        says: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+        sets:
+          gamma_E: gamma * 180 / pi()
+    chosen: degrees
+    because: >
+      The same page gives 116 to 128 lm/W for diffuse light. Direct sunlight carries roughly 100 lm/W when the sun is
+      high. Only degrees give that order. Against it, the text never says degrees here, and the drop between 70° and
+      90° has no physical reason that we know. It may be an effect of fitting a polynomial. Page 34 even says that all angles are in radians, but for sheet 3.2 and
+      not for this one.
+    in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
+    status: No official answer known.
+  sun-behind-a-window:
+    kind: contradiction
+    question: What is the corrected height of the sun when it is behind a window?
+    where: Eq. 6, p. 40, against Eq. 4, p. 40
+    options:
+      as-printed:
+        says: Eq. 6 has no condition. The cosine is negative, so the result lies between −90 and 0 degrees. With the sun exactly in the plane of the window, the equation divides by zero.
+      as-eq-4:
+        says: Use 90 degrees, as Eq. 4 does for any part of the envelope.
+        sets:
+          gamma_p_b: gamma_p_k
+    chosen: as-eq-4
+    because: >
+      The two passages define the same quantity in nearly the same words, and a window is a part of the envelope. A
+      negative height has no meaning for a sun above the horizon, and the tables of p. 236 that use the angle go from
+      0 to 75 degrees. Against it, Eq. 6 is the equation written for windows. The direct light on a
+      vertical window is 0 in both cases. The choice can still count for a blind that follows the sun, because its slats are set to 90° minus
+      this angle for diffuse light too (p. 234).
+    in_2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+    status: No official answer known.
+  difference-of-two-azimuths:
+    kind: error
+    question: Is the difference between the two azimuths brought back into −π to π?
+    where: Eqs. 3 and 4, pp. 39–40
+    options:
+      as-printed:
+        says: >
+          Only the two azimuths are brought back. Their difference can reach 2π. With the sun at −120° (early on a
+          summer day) and a wall that faces north (180°), it is −300°, and Eq. 4
+          treats the sun as behind the wall. For a wall that faces exactly north the text also leaves open whether its
+          azimuth is −180° or 180°, and here the first would give 60°.
+      brought-back:
+        says: Bring the difference back too. The same sun is then at 60° from the direction of the wall, and in front of it.
+        sets:
+          phi_ev: psi_k - alpha_k - 2 * pi() * floor((psi_k - alpha_k + pi()) / (2 * pi()))
+    chosen: brought-back
+    because: >
+      The test in Eq. 4 asks whether the sun is in front of the surface. Adding a full turn to an angle cannot change
+      that. In this example Eq. 7 does find direct sunlight on the wall. The other formulas use only the cosine of the difference and
+      do not change. The masks (Eq. 19, p. 42) make the test with the cosine.
+    in_2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+    status: Geometry. No official answer known.
+  azimuth-or-hour-angle:
+    kind: contradiction
+    question: Is ψ the azimuth of the sun or its hour angle?
+    where: Table 1, p. 29, against Table 1, p. 28, Table 2, p. 35, and §3.2.3.1, p. 40
+    options:
+      azimuth:
+        says: ψ is the direction of the sun measured from the south, as pages 28, 35 and 40 say.
+      hour-angle:
+        says: >
+          The list of outputs of Table 1 calls ψ the hour angle, counted from noon. The azimuth would then follow from the
+          hour angle, the latitude and the date. The text prints no formula for that, so this option cannot be calculated here.
+    chosen: azimuth
+    because: Eq. 7 is the angle between two directions only if ψ and α are both azimuths. Three other places describe an azimuth.
+    in_2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
+    status: No official answer known.
+  moment-of-the-sun-position:
+    kind: gap
+    question: At which moment of the hour does the position of the sun hold?
+    where: Table 1, pp. 28–29
+    options:
+      as-given:
+        says: Use the γ and ψ that the weather gives for the hour, whatever moment they stand for.
+      recalculated:
+        says: >
+          Calculate the position for a chosen moment, such as the middle of the hour. Table 1 has a latitude and a longitude
+          but the sheet prints no formula, so this option cannot be calculated here.
+    chosen: as-given
+    because: >
+      Table 1 lists γ and ψ among the data that come with the weather, and p. 31 passes such data on unchanged. The two
+      sheets do not say whether the position is that of the start, the middle or the end of the hour, nor whether the
+      irradiances are averages over it. Table 1 also mixes UTC and UTC + 1. Do not mix it
+      with a position calculated elsewhere.
+    in_2012: The same lists, pp. 39–40, without a moment either.
+    status: No official answer known.
+  sun-below-the-horizon:
+    kind: gap
+    question: What happens when the weather gives a sun below the horizon?
+    where: Eqs. 7, 8, 11, 13, 16 and 18, pp. 40–41, against Table 1, p. 28
+    options:
+      only-without-direct-sunlight:
+        says: Calculate with a negative height if there is no direct sunlight in that hour, and refuse the hour if there is.
+      refuse:
+        says: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+      as-printed:
+        says: >
+          No equation tests the height. A negative one with direct sunlight would light a surface from below, make I_Dh
+          negative and, below −0.19°, E_Dn too. The domain excludes it, so this option cannot be calculated here.
+      no-direct-sunlight:
+        says: >
+          Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the
+          case, so this option cannot be calculated here.
+    chosen: only-without-direct-sunlight
+    because: >
+      A calculated height is negative at night. The other case of Eq. 18 gives a sensible answer for it, and
+      without direct sunlight the height changes no irradiance or illuminance. With direct sunlight the data contradict each other,
+      and no choice is safe. Against it, Table 1 gives 0 as the minimum. At night gamma_p_k and gamma_p_b can be negative, while the tables for
+      blinds (p. 236) start at 0. Between 0 and 0.0001 it is night for Eq. 18, yet the direct sunlight still
+      counts: no equation of these pages uses Jour_astro.
+    in_2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 47 and 49, have no test either.
+    status: No official answer known.
+  range-of-the-azimuths:
+    kind: contradiction
+    question: Which azimuths does the calculation accept?
+    where: Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+    options:
+      any-way-of-counting:
+        says: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring both back into −π to π.
+      table-only:
+        says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+    chosen: any-way-of-counting
+    because: >
+      Page 278 defines a window that faces south by an azimuth from −45 to 45 degrees, so the text itself uses negative ones. Page
+      39 brings both angles back into −π to π, which is an operation and not a condition. The formulas repeat after a
+      full turn, so no result depends on the way of counting.
+    in_2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+    status: No official answer known. The choice changes no result that both options give.
+  ground-seen-from-below:
+    kind: contradiction
+    question: How much of the ground does a surface see that faces downwards?
+    where: Eq. 10, p. 40, and Eq. 15, p. 41
+    options:
+      as-printed:
+        says: >
+          The absolute value of cos β makes the share the same for a slope β and for 180° − β. A surface that faces straight
+          down receives nothing from the ground.
+      share-of-the-view:
+        says: Without the absolute value, the share is what a slope sees of a flat ground without end. It is 1 for a surface that faces straight down.
+        sets:
+          Rrp: (I_Dh + I_di) * alb * 0.5 * (1 - cos(beta_rad))
+          Errp: (E_Dh + E_di) * alb_ecl * 0.5 * (1 - cos(beta_rad))
+    chosen: as-printed
+    because: >
+      Both equations print it, and nothing in the sheet contradicts it. Geometry favours the other option, since Eq. 9 is
+      exactly the share of the sky that a slope sees. The text gives no reason. The two options agree up to 90°.
+    in_2012: Eqs. 4 and 9, p. 49, print the same absolute values.
+    status: No official answer known. Two editions print it.
+  vertical-surfaces-and-the-sky:
+    kind: contradiction
+    question: Does a vertical surface exchange heat with the sky?
+    where: Eq. 17, p. 41, against Eq. 9, p. 40
+    options:
+      as-printed:
+        says: The factor is cos β and never below 0. A vertical surface exchanges nothing with the sky.
+      share-of-the-view:
+        says: Use the share of the sky that the slope sees, as Eq. 9 does for diffuse sunlight. A vertical surface then has half the exchange of a flat roof.
+        sets:
+          Q_er: h_re * (T_eciel - T_e) * 0.5 * (1 + cos(beta_rad))
+    chosen: as-printed
+    because: >
+      The equation is explicit, and its maximum with 0 shows that slopes beyond the vertical were considered. A vertical
+      wall does see half of the sky, so this is a simplification. The text does not comment on it.
+    in_2012: Eq. 11, p. 49, is the same.
+    status: No official answer known. Two editions print it.
+  sign-of-the-sky-exchange:
+    kind: contradiction
+    question: Is Q_er positive when the surface loses heat to the sky?
+    where: Table 2, p. 36, against Eq. 17, p. 41
+    options:
+      as-eq-17:
+        says: The sky temperature minus the air temperature. A colder sky gives a negative value.
+      as-the-table:
+        says: Table 2 describes a flux from outdoors towards the sky. That would be positive under a cold sky.
+        sets:
+          Q_er: h_re * (T_e - T_eciel) * max(cos(beta_rad), 0)
+    chosen: as-eq-17
+    because: >
+      The equation is explicit. The heat balance adds what follows from Q_er to the solar heat (Eq. 345, p. 316), so a cold sky
+      cools the group only with this sign.
+    in_2012: The same description, p. 45, and the same equation (Eq. 11, p. 49).
+    status: No official answer known.
+  unit-of-the-sky-temperature:
+    kind: contradiction
+    question: Is the sky temperature in kelvins or in degrees Celsius?
+    where: Table 1, p. 29, against Table 1, p. 28, and Table 2, pp. 35–36
+    options:
+      celsius:
+        says: Degrees Celsius, as pages 28, 35 and 36 say.
+      kelvin:
+        says: >
+          The list of outputs of Table 1 gives K. Subtracting an air temperature in degrees Celsius from it would then
+          be wrong by 273.15. A caller with a sky temperature in kelvins must convert it first.
+    chosen: celsius
+    because: Eq. 17 subtracts the air temperature, which every table gives in degrees Celsius.
+    in_2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.
+    status: No official answer known. The equation leaves no other choice.
+
+domain:
+  - { require: I_Dn >= 0, because: an irradiance is not negative (Table 1) }
+  - { require: I_di >= 0, because: an irradiance is not negative (Table 1) }
+  - { require: gamma >= 0 or I_Dn == 0, because: 'direct sunlight cannot come from below the horizon. See the reading sun-below-the-horizon' }
+  - { require: gamma >= -pi() / 2 and gamma <= pi() / 2, because: 'the sun cannot be higher than overhead or lower than straight below. The maximum in Table 1 is an unreadable character. The 2012 table (p. 39) prints π/2' }
+  - { require: alpha >= -180 and alpha <= 360, because: 'Table 2 (p. 35) gives 0 to 360, p. 39 uses −π to π and p. 278 has negative azimuths. See the reading range-of-the-azimuths' }
+  - { require: beta >= 0 and beta <= 180, because: Table 2 (p. 35) gives these limits }
+  - { require: alb >= 0 and alb <= 1, because: Table 2 (p. 35) gives these limits. The ground does not reflect more than it receives }
+  - { require: alb_ecl >= 0 and alb_ecl <= 1, because: Table 2 (p. 35) gives these limits. The ground does not reflect more than it receives }
+
+properties:
+  - name: seen from the surface, the distance between the points where its normal and the sun meet a sphere gives the angle
+    when: theta < pi() / 2
+    zero: >
+      2 - 2 * cos(theta) - (cos(gamma) * cos(psi) - sin(beta * pi() / 180) * cos(alpha * pi() / 180)) ** 2
+      - (cos(gamma) * sin(psi) - sin(beta * pi() / 180) * sin(alpha * pi() / 180)) ** 2 - (sin(gamma) - cos(beta * pi() / 180)) ** 2
+  - name: a surface has its back to the sun when those points are more than a quarter turn apart
+    when: >
+      (cos(gamma) * cos(psi) - sin(beta * pi() / 180) * cos(alpha * pi() / 180)) ** 2
+      + (cos(gamma) * sin(psi) - sin(beta * pi() / 180) * sin(alpha * pi() / 180)) ** 2 + (sin(gamma) - cos(beta * pi() / 180)) ** 2 > 2
+    zero: abs(theta - pi() / 2) + abs(cos(theta))
+  - name: a surface faces the sun when those points are less than a quarter turn apart
+    when: >
+      (cos(gamma) * cos(psi) - sin(beta * pi() / 180) * cos(alpha * pi() / 180)) ** 2
+      + (cos(gamma) * sin(psi) - sin(beta * pi() / 180) * sin(alpha * pi() / 180)) ** 2 + (sin(gamma) - cos(beta * pi() / 180)) ** 2 < 1.999999
+    true: theta < pi() / 2
+  - name: a surface with its back to the sun has no direct sunlight
+    when: theta >= pi() / 2
+    zero: Drp
+  - name: and no direct illuminance
+    when: theta >= pi() / 2
+    zero: Erp
+  - name: direct and normal sunlight are the two sides of a right angle triangle with the sunlight that slides past
+    zero: Drp ** 2 + (I_Dn * sin(theta)) ** 2 - I_Dn ** 2
+  - name: the sky fills the share cos²(β/2) of the view
+    zero: Dfp - I_di * cos(beta * pi() / 360) ** 2
+  - name: the ground fills the share sin²(β/2), or for a surface that faces down the share of its mirror image
+    zero: Rrp - alb * (I_di + I_Dn * cos(pi() / 2 - gamma)) * min(sin(beta * pi() / 360), cos(beta * pi() / 360)) ** 2
+  - name: direct light is split between surfaces like direct sunlight
+    zero: Erp * I_Dn - Drp * E_Dn
+  - name: diffuse light is split between surfaces like diffuse sunlight
+    zero: Efp * I_di - Dfp * E_di
+  - name: light from the ground is split like sunlight from the ground
+    zero: Errp * alb * (I_di + I_Dh) - Rrp * alb_ecl * (E_di + E_Dh)
+  - name: light on the ground is direct light at a slant
+    zero: E_Dh * I_Dn - I_Dh * E_Dn
+  - name: with a sun well above the horizon, direct light is about as bright per watt as diffuse light
+    when: gamma > 0.25 and I_Dn > 0 and I_di > 0
+    true: E_Dn / I_Dn > 0.5 * (E_di / I_di) and E_Dn / I_Dn < E_di / I_di
+  - name: diffuse light always carries between 116 and 128 lumens per watt
+    true: E_di >= k_mid * I_di and E_di <= k_high * I_di
+  - name: a vertical surface, and one that faces down, exchange nothing with the sky
+    when: beta >= 90
+    zero: Q_er
+  - name: a sky colder than the air never warms a surface, and a warmer one never cools it
+    true: (T_eciel - T_e) * Q_er >= 0
+  - name: tilting reduces the exchange of a flat roof with the sky in proportion to the ground that it covers
+    when: beta < 90
+    zero: Q_er - h_re * (T_eciel - T_e) * sin(pi() / 2 - beta * pi() / 180)
+  - name: only the difference between the sky and the air counts
+    shift: { by: '7.3', of: [T_eciel, T_e], outputs: [] }
+  - name: seen from the side, a ray of the sun rises by the corrected height
+    when: cos(psi - alpha * pi() / 180) > 0
+    zero: sin(gamma_p_k * pi() / 180) * cos(gamma) * cos(psi - alpha * pi() / 180) - cos(gamma_p_k * pi() / 180) * sin(gamma)
+  - name: by day the corrected height is a height, never below that of the sun
+    when: gamma >= 0
+    true: gamma_p_k >= gamma * 180 / pi() - 1e-9 and gamma_p_k <= 90
+  - name: a direction counted from −180 is the same direction a full turn further
+    when: alpha <= 0
+    shift: { by: '360', of: [alpha], outputs: [] }
+  - name: it is 90 degrees when the sun is behind the surface
+    when: cos(psi - alpha * pi() / 180) < 0
+    true: gamma_p_k == 90
+  - name: a window sees the sun at the same height as any other surface
+    zero: gamma_p_b - gamma_p_k
+  - name: by night the sun is at the horizon, or a hair above it
+    when: Jour_astro == 0
+    true: gamma < 0.00011
+  - name: by day the sun is above the horizon
+    when: Jour_astro == 1
+    true: gamma > 0.00009
+  - name: it is day or it is night
+    true: Jour_astro == 0 or Jour_astro == 1
+  - name: without direct sunlight, half the diffuse sunlight gives half of everything
+    when: I_Dn == 0
+    scale: { by: '0.5', of: [I_di], grows: [Dfp, Rrp, E_di, Efp, Errp] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed, so there is no method error. Two places need care. Rounding can bring the
+    argument of the arc cosine just above 1 when the surface faces the sun, or just below −1 when it faces away: limit it to
+    that interval. Facing the sun, theta itself is known to
+    about 1e-8 only, although its cosine is exact to rounding. And when the sun is exactly in the plane of a vertical
+    surface, rounding decides whether it counts as in front, which matters only if gamma is 0 or less. No test case depends on either.

@@ -1,0 +1,1179 @@
+{
+ "component": "air-inlets",
+ "version": "0.1.1",
+ "absolute": 1e-12,
+ "cases": [
+  {
+   "id": "reader-01",
+   "why": "Main piece",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 7.5,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.00765
+   }
+  },
+  {
+   "id": "reader-02",
+   "why": "Exactly at the first threshold",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 18,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.0118513290393947
+   }
+  },
+  {
+   "id": "reader-03",
+   "why": "Straight piece",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.0144360353495315
+   }
+  },
+  {
+   "id": "reader-04",
+   "why": "Exactly at the second threshold",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 90,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.0176669182372025
+   }
+  },
+  {
+   "id": "reader-05a",
+   "why": "Above the second threshold",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 140,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.0220345183745867
+   }
+  },
+  {
+   "id": "reader-05b",
+   "why": "The hyphen read as a minus sign",
+   "origin": "independent-reading",
+   "readings": {
+    "hyphen-before-the-upper-piece": "minus-sign"
+   },
+   "given": {
+    "dP": 140,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": -0.0220345183745867
+   }
+  },
+  {
+   "id": "reader-05c",
+   "why": "The same just above the second threshold",
+   "origin": "independent-reading",
+   "readings": {
+    "hyphen-before-the-upper-piece": "minus-sign"
+   },
+   "given": {
+    "dP": 90.000001,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": -0.0176669183353521
+   }
+  },
+  {
+   "id": "reader-06",
+   "why": "Backward through a device",
+   "origin": "independent-reading",
+   "given": {
+    "dP": -12,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": -0.00241914241002881
+   }
+  },
+  {
+   "id": "reader-07a",
+   "why": "Far backward without a device: no regulation",
+   "origin": "independent-reading",
+   "given": {
+    "dP": -50,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": -0.0197522150656578
+   }
+  },
+  {
+   "id": "reader-08",
+   "why": "No pressure difference",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 0,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0
+   }
+  },
+  {
+   "id": "reader-09",
+   "why": "Backward through a closed device",
+   "origin": "independent-reading",
+   "given": {
+    "dP": -12,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0
+   },
+   "expect": {
+    "q_v_EA": 0
+   }
+  },
+  {
+   "id": "reader-11",
+   "why": "At the reference pressure, 3600 q is 0.99939 M",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 20,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 22,
+    "dP_1": 40,
+    "dP_2": 120,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.00832826512546281
+   }
+  },
+  {
+   "id": "reader-12b",
+   "why": "Module converted to m³/s first",
+   "origin": "independent-reading",
+   "readings": {
+    "unit-of-the-module": "converted-first"
+   },
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 4.01000981931431e-06
+   }
+  },
+  {
+   "id": "reader-19",
+   "why": "The straight piece passes below the dashed curve of Figure 21",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 80,
+    "regulation": "self-regulating",
+    "M": 45,
+    "M_prime": 40,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.021930257379667
+   }
+  },
+  {
+   "id": "reader-10",
+   "why": "Fixed inlet. The reader wrote both thresholds as infinite; here the kind says it and they are ignored",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 140,
+    "regulation": "fixed",
+    "M": 45,
+    "M_prime": 30,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 0.25
+   },
+   "expect": {
+    "q_v_EA": 0.0330517775618801
+   }
+  },
+  {
+   "id": "reader-20a-second",
+   "why": "The second of two inlets",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 7.5,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 24,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.0051
+   }
+  },
+  {
+   "id": "reader-20a-both",
+   "why": "Both inlets as one, with summed modules and r weighted by M",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 7.5,
+    "regulation": "self-regulating",
+    "M": 75,
+    "M_prime": 54,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.55
+   },
+   "expect": {
+    "q_v_EA": 0.01275
+   }
+  },
+  {
+   "id": "reader-20b-second",
+   "why": "The second of two inlets",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 24,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.0106709520544849
+   }
+  },
+  {
+   "id": "reader-20b-both",
+   "why": "Both inlets as one, with summed modules and r weighted by M",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 75,
+    "M_prime": 54,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.55
+   },
+   "expect": {
+    "q_v_EA": 0.0251069874040164
+   }
+  },
+  {
+   "id": "reader-20c-second",
+   "why": "The second of two inlets",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 140,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 24,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.0176276146996694
+   }
+  },
+  {
+   "id": "reader-20c-both",
+   "why": "Both inlets as one, with summed modules and r weighted by M",
+   "origin": "independent-reading",
+   "given": {
+    "dP": 140,
+    "regulation": "self-regulating",
+    "M": 75,
+    "M_prime": 54,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.55
+   },
+   "expect": {
+    "q_v_EA": 0.0396621330742561
+   }
+  },
+  {
+   "id": "reader-20d-second",
+   "why": "The second of two inlets",
+   "origin": "independent-reading",
+   "given": {
+    "dP": -12,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 24,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": -0.00645104642674349
+   }
+  },
+  {
+   "id": "reader-20d-both",
+   "why": "Both inlets as one, with summed modules and r weighted by M",
+   "origin": "independent-reading",
+   "given": {
+    "dP": -12,
+    "regulation": "self-regulating",
+    "M": 75,
+    "M_prime": 54,
+    "dP_1": 18,
+    "dP_2": 90,
+    "r": 0.55
+   },
+   "expect": {
+    "q_v_EA": -0.0088701888367723
+   }
+  },
+  {
+   "id": "fixed-inlet",
+   "origin": "evaluator",
+   "given": {
+    "dP": 10,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.005888972745734183
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.005888972745734183,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": -0.005888972745734183
+   }
+  },
+  {
+   "id": "fixed-inlet-at-the-reference-pressure",
+   "origin": "evaluator",
+   "given": {
+    "dP": 20,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.008328265125462805
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.008328265125462805,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": -0.008328265125462805
+   }
+  },
+  {
+   "id": "fixed-inlet-at-a-high-pressure",
+   "origin": "evaluator",
+   "given": {
+    "dP": 400,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.037245133910351294
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.037245133910351294,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": -0.037245133910351294
+   }
+  },
+  {
+   "id": "fixed-inlet-backward-without-a-device",
+   "origin": "evaluator",
+   "given": {
+    "dP": -10,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": -0.005888972745734183
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.005888972745734183,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": -0.005888972745734183
+   }
+  },
+  {
+   "id": "fixed-inlet-ignores-the-regulation-inputs",
+   "origin": "evaluator",
+   "given": {
+    "dP": 10,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": -5,
+    "dP_1": 4,
+    "dP_2": 2,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0.005888972745734183
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": -0.00035355339059327376,
+    "C_prime": -0.00031037611591959414,
+    "q_v_1": 0.0037245133910351297,
+    "q_v_2": -0.00043893811257017393,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.005888972745734183,
+    "q_high": -0.0009814954576223638,
+    "q_regulated": 0,
+    "q_backward": -0.005888972745734183
+   }
+  },
+  {
+   "id": "fixed-inlet-of-module-zero",
+   "origin": "evaluator",
+   "given": {
+    "dP": 10,
+    "regulation": "fixed",
+    "M": 0,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": {
+    "q_v_EA": 0
+   },
+   "intermediate": {
+    "A": 0,
+    "C": 0,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": 0
+   }
+  },
+  {
+   "id": "main-piece",
+   "origin": "evaluator",
+   "given": {
+    "dP": 9,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.005586770086552694
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.005586770086552694,
+    "q_high": 0.003352062051931617,
+    "q_regulated": 0.008914002049210744,
+    "q_backward": -0.002793385043276347
+   }
+  },
+  {
+   "id": "straight-piece",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.009932035709427012
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.013168143377105217,
+    "q_high": 0.00790088602626313,
+    "q_regulated": 0.009932035709427012,
+    "q_backward": -0.0065840716885526085
+   }
+  },
+  {
+   "id": "above-the-second-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 144,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.013408248207726467
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.022347080346210777,
+    "q_high": 0.013408248207726467,
+    "q_regulated": 0.01226606410114236,
+    "q_backward": -0.011173540173105389
+   }
+  },
+  {
+   "id": "backward-through-the-device",
+   "origin": "evaluator",
+   "given": {
+    "dP": -9,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": -0.002793385043276347
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.005586770086552694,
+    "q_high": 0.003352062051931617,
+    "q_regulated": 0.008467060442286527,
+    "q_backward": -0.002793385043276347
+   }
+  },
+  {
+   "id": "backward-through-a-closed-device",
+   "origin": "evaluator",
+   "given": {
+    "dP": -9,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0
+   },
+   "expect": {
+    "q_v_EA": 0
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.005586770086552694,
+    "q_high": 0.003352062051931617,
+    "q_regulated": 0.008467060442286527,
+    "q_backward": 0
+   }
+  },
+  {
+   "id": "no-pressure-difference",
+   "origin": "evaluator",
+   "given": {
+    "dP": 0,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0,
+    "q_high": 0,
+    "q_regulated": 0.008690531245748636,
+    "q_backward": 0
+   }
+  },
+  {
+   "id": "exactly-at-the-first-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 25,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.009311283477587824
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.009311283477587824,
+    "q_high": 0.005586770086552694,
+    "q_regulated": 0.009311283477587824,
+    "q_backward": -0.004655641738793912
+   }
+  },
+  {
+   "id": "just-above-the-first-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 25.001,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.009311308307677098
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.009311469701395157,
+    "q_high": 0.005586881820837094,
+    "q_regulated": 0.009311308307677098,
+    "q_backward": -0.004655734850697578
+   }
+  },
+  {
+   "id": "exactly-at-the-second-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 100,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.011173540173105389
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.018622566955175647,
+    "q_high": 0.011173540173105389,
+    "q_regulated": 0.011173540173105389,
+    "q_backward": -0.009311283477587824
+   }
+  },
+  {
+   "id": "just-above-the-second-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 100.001,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.011173596040666586
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.011173540173105389,
+    "a": 2.483008927356753e-05,
+    "b": 0.008690531245748636,
+    "q_main": 0.018622660067777644,
+    "q_high": 0.011173596040666586,
+    "q_regulated": 0.011173565003194661,
+    "q_backward": -0.009311330033888822
+   }
+  },
+  {
+   "id": "flat-straight-piece",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 15,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.009311283477587824
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0010606601717798212,
+    "C_prime": 0.0009311283477587824,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.009311283477587824,
+    "a": 0,
+    "b": 0.009311283477587824,
+    "q_main": 0.013168143377105217,
+    "q_high": 0.0065840716885526085,
+    "q_regulated": 0.009311283477587824,
+    "q_backward": -0.0065840716885526085
+   }
+  },
+  {
+   "id": "regulation-from-zero-pressure",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": 0,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.005586770086552694
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.0012727922061357855,
+    "C_prime": 0.001117354017310539,
+    "q_v_1": 0,
+    "q_v_2": 0.011173540173105389,
+    "a": 0.00011173540173105389,
+    "b": 0,
+    "q_main": 0.013168143377105217,
+    "q_high": 0.00790088602626313,
+    "q_regulated": 0.005586770086552694,
+    "q_backward": -0.0065840716885526085
+   }
+  },
+  {
+   "id": "opens-further-above-the-second-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 144,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 40,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.029796107128281037
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.00282842712474619,
+    "C_prime": 0.002483008927356753,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.02483008927356753,
+    "a": 0.00020691741061306274,
+    "b": 0.0041383482122612555,
+    "q_main": 0.022347080346210777,
+    "q_high": 0.029796107128281037,
+    "q_regulated": 0.03393445534054229,
+    "q_backward": -0.011173540173105389
+   }
+  },
+  {
+   "id": "narrow-straight-piece",
+   "origin": "evaluator",
+   "given": {
+    "dP": 25.05,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 40,
+    "dP_1": 25,
+    "dP_2": 25.1,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0.010875566711546129
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0.00282842712474619,
+    "C_prime": 0.002483008927356753,
+    "q_v_1": 0.009311283477587824,
+    "q_v_2": 0.012439849945504435,
+    "a": 0.031285664679166096,
+    "b": -0.7728303335015647,
+    "q_main": 0.009320590110073503,
+    "q_high": 0.012427453480098005,
+    "q_regulated": 0.010875566711546129,
+    "q_backward": -0.004660295055036751
+   }
+  },
+  {
+   "id": "second-module-zero-with-regulation-from-zero-pressure",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": {
+    "q_v_EA": 0
+   },
+   "intermediate": {
+    "A": 0.0021213203435596424,
+    "C": 0.0018622566955175648,
+    "A_prime": 0,
+    "C_prime": 0,
+    "q_v_1": 0,
+    "q_v_2": 0,
+    "a": 0,
+    "b": 0,
+    "q_main": 0.013168143377105217,
+    "q_high": 0,
+    "q_regulated": 0,
+    "q_backward": -0.0065840716885526085
+   }
+  },
+  {
+   "id": "refused-second-module-zero",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-falling-flow",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 14.9,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-equal-thresholds",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 30,
+    "dP_1": 25,
+    "dP_2": 25,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-thresholds-in-the-wrong-order",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 90,
+    "dP_1": 100,
+    "dP_2": 25,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-threshold",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": 18,
+    "dP_1": -5,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-module",
+   "origin": "evaluator",
+   "given": {
+    "dP": 10,
+    "regulation": "fixed",
+    "M": -30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-second-module",
+   "origin": "evaluator",
+   "given": {
+    "dP": 50,
+    "regulation": "self-regulating",
+    "M": 30,
+    "M_prime": -18,
+    "dP_1": 25,
+    "dP_2": 100,
+    "r": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-backflow-above-one",
+   "origin": "evaluator",
+   "given": {
+    "dP": 10,
+    "regulation": "fixed",
+    "M": 30,
+    "M_prime": 0,
+    "dP_1": 0,
+    "dP_2": 0,
+    "r": 1.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "dP": 38,
+    "regulation": "self-regulating",
+    "M": 23,
+    "M_prime": 36.6,
+    "dP_1": 22.4,
+    "dP_2": 66.4,
+    "r": 0.59
+   },
+   "expect": {
+    "q_v_EA": 0.010925299168474787
+   },
+   "intermediate": {
+    "A": 0.0016263455967290594,
+    "C": 0.001427730133230133,
+    "A_prime": 0.002588010819142764,
+    "C_prime": 0.002271953168531429,
+    "q_v_1": 0.006757252301539929,
+    "q_v_2": 0.01851328192622799,
+    "a": 0.0002671824914701832,
+    "b": 0.0007723644926078245,
+    "q_main": 0.008801119625744595,
+    "q_high": 0.014005259926184876,
+    "q_regulated": 0.010925299168474787,
+    "q_backward": -0.00519266057918931
+   }
+  }
+ ]
+}

@@ -1,0 +1,1807 @@
+# Problems in the official text
+
+Places where Annexe III, as printed, contradicts itself, leaves something out, or can be read in more than one way. What the specification does there is our choice, not an official answer, unless the status says otherwise.
+
+This file is written by `tools/issues.py` from the `readings` of the components that have a row in [STATUS.md](STATUS.md). Change the component, not this file. The reasons and the formulas of every option are in the component.
+
+| Kind | Meaning | Found |
+| --- | --- | --- |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 16 |
+| Contradictions | Two places in the text disagree | 65 |
+| Gaps | The text does not say what to do, or leaves something undefined | 62 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 21 |
+
+## Errors
+
+### Does the division by 1000 give the electricity in Wh?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `unit-of-the-consumption` · Eq. 789 and the formulas below it, p. 500, against Table 77, p. 477
+
+- `as-printed`: Divide, and take the number as Wh. The lamps then use a thousandth of their power. A lit home of 100 m² uses 0.09 Wh in a dark hour, and its lamps give off 0.09 Wh of heat.
+- `watt-hours` **(chosen)**: Do not divide. The number is in Wh for the hour, that is the average power in W.
+- `kilowatt-hours`: Divide, and take C_ECL_GR in kWh. The two heats must then be multiplied by 1000 before Eqs. 346 to 348 add them to powers in W. The electricity and the heat are those of watt-hours, in another unit. A name has one unit here, so this option has no formula.
+
+In 2012: Eq. 860, p. 491, has the factor 1/1000, and Table 74, p. 484, gives the electricity in kWh, which agree. It gives the heats in Wh, although p. 502 makes them half of that number without a factor. The 2020 table changed kWh to Wh and the formula kept the division.
+
+Status: No official answer known for 2020. The previous official text prints the same formula with a result in kWh. Its power per m² was higher, 1.4 W/m² (p. 501).
+
+### Is the sum of the three parts of the daylight divided by the floor area once more?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `division-by-the-area` · The sentence that introduces Einat(2), p. 484, against the formulas around it
+
+- `once` **(chosen)**: Each part is already divided by the area. Einat_2 is their sum, which is the formula in bold with K1vn, K2vn and K3vn.
+- `twice`: The sentence writes 1/Aeclnat2 × (the three parts). That gives lux per m², so its units do not close and it cannot be calculated here.
+
+In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
+
+Status: Units and algebra.
+
+### How much sunlight reaches the light walls?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `sunlight-on-the-light-walls` · Eq. 351, p. 316, against Eqs. 347 and 348, p. 316
+
+- `after-the-air-share` **(chosen)**: The share f_rld of what is left after the air has taken f_sa, as Eq. 348 does for the mass.
+- `of-all-sunlight`: The share f_rld of the whole of F_s1.
+- `as-printed`: Nothing. The text defines f_rld and never uses it, so this part of the sunlight disappears. To run the text exactly as printed, take this option for the other radiant heat too.
+
+In 2012: Eq. 486, p. 360, gives θs the heat f_rsd × (1 − f_sa) × F_s1. Eq. 490 defines f_rsd by the formula that Eq. 351 now prints for f_rld.
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### How much of the radiant heat from people, appliances, lighting and systems reaches the light walls?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `other-radiant-heat-on-the-light-walls` · Eqs. 347 to 350, p. 316
+
+- `the-remainder` **(chosen)**: What reaches neither the windows nor the mass.
+- `as-printed`: Nothing. The text gives the shares of the windows and of the mass only, and the rest of the heat disappears.
+
+In 2012: Eqs. 486 and 488, p. 360, give θs all the radiant heat that does not reach the mass, less the loss H_ges / h_is through the windows. The light walls' share is included.
+
+Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
+
+### Does the outdoor temperature seen by the windows drive the mass?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `glazing-term-in-the-mass-forcing` · Eq. 366, p. 319, against Eq. 367, p. 319
+
+- `as-printed`: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
+- `include-it` **(chosen)**: Add H_ges × theta_es inside the brackets, as in Eq. 367.
+
+In 2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
+
+Status: No official answer known for 2020. The previous official text prints the term.
+
+### Does radiant heat that lands on light interior walls stay in the group?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `heat-on-the-light-walls` · Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
+
+- `as-printed`: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+- `give-it-to-the-surface-point` **(chosen)**: Add it to phi_s without any loss.
+
+In 2012: Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
+
+Status: No official answer known for 2020. The previous official text gives this heat to the surface point.
+
+### Which windows count in the light of types 1 and 2?
+
+[Totals of the windows of a group](components/group-windows.yaml), `type-of-window` · Eqs. 263, 264, 266, 267, 269 and 270, pp. 277–278
+
+- `as-printed`: All nine sums run over the windows of type 0. A window of type 0 has no light under index 1 or 2, so the six totals for those types are always 0, and the light of the other windows disappears. Eq. 267 moreover prints Flt2(1) twice, so Flt2(2) has no equation at all. The 0 that this option gives it is our completion.
+- `the-type-of-the-total` **(chosen)**: The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2).
+- `number-in-brackets-ignored`: Keep the condition and ignore the number in brackets. The totals of types 1 and 2 then repeat that of type 0: its light counts three times, and that of the other windows is lost.
+- `eq-267-gives-type-2-the-light-of-type-1`: Correct the conditions, but in Eq. 267 only the name of the result. Flt2(2) is then the light of the windows of type 1.
+
+In 2012: Eqs. 431 to 433, pp. 323–324, sum over all windows of the group. The types are new in 2020, so it does not help.
+
+Status: No official answer known.
+
+### Which area does the share of a direction multiply?
+
+[Totals of the windows of a group](components/group-windows.yaml), `area-by-direction` · Eqs. 272, 274, 276 and 278, pp. 278–279, against the headings above them
+
+- `as-printed`: The area of all windows, roof windows included. They are then spread over the four directions.
+- `vertical-windows` **(chosen)**: The area of the vertical windows, by which the share was divided. The result is the area that really faces that way.
+- `share-of-all-windows`: Divide by the area of all windows in Eqs. 271, 273, 275 and 277 instead, as the words of Table 45 (p. 274) allow. The areas are those of vertical-windows, and the shares become smaller where there are roof windows.
+
+In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under the same headings. The formula is old, which speaks against this option.
+
+Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
+
+### What does Eq. 1689 define for collective housing?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `adults-in-collective-housing` · Eq. 1689, p. 1056, against Eq. 1685 on the same page
+
+- `number-of-units` **(chosen)**: The number of units Nu, equal to the number of adult equivalents, as Eq. 1685 does for houses.
+- `as-printed`: Eq. 1689 begins with N_max where Eq. 1685 begins with Nu. N_max then equals a formula of itself, and nothing gives Nu, which Eq. 1691 needs. Solved as an equation in one unknown, it gives no usable number: any value up to 1.75 for one dwelling, 0 or 6.125 for two, and only 0 from four on. It is not calculated here.
+
+In 2012: Eq. 1421, p. 947, begins with Nu.
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### Which hours do the two means contain?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `hours-in-the-means` · Eq. 353, p. 317, and Eq. 357, p. 318
+
+- `as-printed`: The sums run from h-1-24 to h-1 and from h-1-336 to h-1, both ends included. They add 25 and 337 temperatures and divide by 24 and 336. In hour 25 the sum needs the temperature before the first hour.
+- `last-24-and-336` **(chosen)**: Add the 24 temperatures of the hours h-24 to h-1, and the 336 of the hours h-336 to h-1. The divisors stay.
+- `divide-by-25-and-337`: Keep the printed bounds and divide by the number of terms.
+- `skip-the-last-hour`: Add the 24 temperatures of the hours h-25 to h-2, and the 336 of the hours h-337 to h-2.
+
+Status: No official answer known.
+
+### What if a slow mass has more exchange area than the daily mass?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` · Eqs. 329 and 330, p. 314
+
+- `refuse` **(chosen)**: The extra resistance is negative, which no body has. Such a group is outside the domain.
+- `as-printed`: Calculate with the negative resistance and conductance. Heat then flows from cold to warm. This component refuses a negative conductance, so the option is not calculated here.
+- `no-exchange`: Treat it like equal areas, with a conductance of 0.
+- `own-exchange-area`: Do not subtract R_mqs. The conductance of a slow mass is h_is × A_ms or h_is × A_ma directly, whichever area is larger.
+
+In 2012: The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
+
+Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+
+### Does a slow mass without extra resistance exchange everything or nothing?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `equal-exchange-areas` · Notes under Eqs. 329 and 330, p. 314
+
+- `as-printed` **(chosen)**: Nothing. The notes set the conductance to 0 when the resistance is 0.
+- `follow-the-limit`: As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms). Not calculated here.
+
+Status: The text gives the rule. Its physical fault has no official answer known.
+
+### Which way does the transmittance change between 120° and 150°?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `interpolation-of-overhanging-walls` · Eq. 294, second formula, p. 292
+
+- `as-printed`: The formula gives the downward value at 120° and approaches the vertical value at 150°. The transmittance jumps at both ends. Exactly at 150° the text gives the downward value. Table 48 says "above" 150°, which would give the vertical one here.
+- `from-vertical-to-downward` **(chosen)**: The vertical value holds at 120° and the downward value at 150°, with a straight line between them.
+
+In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
+
+Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+
+### When is the running mean set to 0?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `first-hour-or-first-day` · Eq. 1 and the sentences above it, p. 32, against Eq. 57, p. 76
+
+- `first-hour`: In the first hour of every day, as Eq. 1 prints. That is the one hour in which the mean is calculated for the whole day, so it would be 0 all year.
+- `first-day` **(chosen)**: On the first day of the simulation, as Eq. 57 prints for the same quantity.
+- `other-hours`: Set 0 in the first hour of every day and use the second formula in the 23 others. The text above Eq. 1 says that the value of the first hour holds all day, so this option contradicts it. It is not calculated here.
+
+In 2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running mean (pp. 41–42).
+
+Status: Read in another sheet of the same text (4.5). No official answer known.
+
+### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
+
+- `radians`: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+- `degrees` **(chosen)**: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
+
+In 2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
+
+Status: No official answer known.
+
+### Is the difference between the two azimuths brought back into −π to π?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `difference-of-two-azimuths` · Eqs. 3 and 4, pp. 39–40
+
+- `as-printed`: Only the two azimuths are brought back. Their difference can reach 2π. With the sun at −120° (early on a summer day) and a wall that faces north (180°), it is −300°, and Eq. 4 treats the sun as behind the wall. For a wall that faces exactly north the text also leaves open whether its azimuth is −180° or 180°, and here the first would give 60°.
+- `brought-back` **(chosen)**: Bring the difference back too. The same sun is then at 60° from the direction of the wall, and in front of it.
+
+In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+
+Status: Geometry. No official answer known.
+
+## Contradictions
+
+### Does a cool day in the middle of the season belong to the period?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `days-between` · The sentence above the algorithm, p. 32, against Eq. 2, p. 33, and §13.5.3.4, p. 1402
+
+- `first-to-last` **(chosen)**: Yes. Every day from the first to the last counts.
+- `each-day`: No. Only the days on which the running mean is high enough count.
+
+In 2012: The method has no such period. Sheet 5.1 (pp. 41–42) ends with the illuminances.
+
+Status: The equation. No official answer known.
+
+### Is a day of exactly 16 °C warm enough?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `exactly-sixteen-degrees` · The algorithm, pp. 32–33, against the sentence above it, p. 32, and p. 1402
+
+- `included` **(chosen)**: Yes, as both searches print.
+- `excluded`: No. The two sentences say above 16 °C.
+
+In 2012: The method has no such period.
+
+Status: No official answer known.
+
+### Does the period follow the 16 °C or the comfort limit that it is said to stand for?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `threshold-or-setpoint` · §3.1.3, p. 32, and §13.5.3.4, p. 1402, with Eq. 58, p. 76, and Table 7, p. 72
+
+- `sixteen-degrees` **(chosen)**: The 16 °C, whatever the building.
+- `comfort-limit`: The days on which the comfort limit is above the cooling setpoint. The setpoint is not an input here, so this option is not calculated.
+
+In 2012: The method has the same comfort limits (Eq. 50, p. 75) and no such period.
+
+Status: The text prints the number. No official answer known.
+
+### In which unit does the module enter, and in which does the flow come out?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `unit-of-the-module` · Above Eq. 141, p. 147, and Table 21, p. 137, against the remark on p. 136
+
+- `cubic-metres-per-hour` **(chosen)**: In m³/h, the unit of Table 21. The factor 10⁻⁴ contains the conversion, and the flow comes out in m³/s.
+- `converted-first`: In m³/s, because p. 136 says that the program converts the flows that a user enters.
+
+In 2012: Eq. 250, p. 182, the m³/h of Table 22, p. 173, and the remark on p. 172 are the same.
+
+Status: No official answer known for 2020. The previous official text prints the same.
+
+### May the module and the two pressure thresholds be negative?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `negative-parameters` · Table 21, p. 137, against §5.6.3.2.1, pp. 147–148
+
+- `as-printed`: Table 21 lets M, dP_1 and dP_2 go down to minus infinity.
+- `refuse` **(chosen)**: Refuse a negative value.
+
+In 2012: Table 22, p. 173, has the same bounds.
+
+Status: No official answer known for 2020. The previous official text prints the same.
+
+### Which curve gives C2 in a dwelling with a manual switch?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `curve-for-dwellings` · The points on p. 501 against Table 79, p. 496
+
+- `points-of-the-dwelling-section` **(chosen)**: The points printed in §7.1.3.6.2, with G at 200 lux and 0.05.
+- `table-79`: The points of Table 79 for a manual switch (Grad_ecl = 1), with G at 700 lux and 0.3. The heading above the points on p. 501 refers to that table.
+
+In 2012: Page 501 prints the same points for dwellings, with a figure, and also refers to the general table.
+
+Status: No official answer known for 2020. The previous official text prints the chosen points.
+
+### Does I_ecl = 1 mean that lighting is allowed or that it is not?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `meaning-of-the-lighting-index` · Table 77, p. 475, against Table 31, p. 162
+
+- `one-is-allowed` **(chosen)**: 1 is an hour in which the lamps may be on, as Table 77 says.
+- `zero-is-allowed`: Table 31 describes 0 as unoccupied with lighting allowed, and 1 as occupied with lighting not allowed. The lamps are then on when nobody is there.
+
+In 2012: Table 31, p. 197, has the same two lines, and p. 482 agrees with Table 77. Eq. 860, p. 491, multiplies the power by I_ecl, so 0 means no lighting.
+
+Status: No official answer known for 2020. The previous official text has the chosen meaning in its equation.
+
+### Which type number do the windows of a dwelling have?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `type-of-window` · Pages 475, 482 and 484 against p. 220 and Table 76, pp. 471–472
+
+- `type-2` **(chosen)**: Type 2, the windows of rooms of ordinary volume. Their light is Flt1(2), Flt2(2) and Flt3(2), and Eq. 784 applies. Roof windows of a dwelling are among them (pp. 277 and 495), although p. 484 speaks of vertical ones.
+- `type-1`: Pages 220 and 471 give type 1 to the windows of ordinary rooms. Read with the formulas of p. 483, their light would count as that of roof windows spread evenly over a large hall. The input names keep their 2 here.
+
+In 2012: The light has no types there (Table 74, p. 482). It does not help.
+
+Status: No official answer known.
+
+### Is the capacity of Table 53 per m² or times m²?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `unit-of-the-heat-capacity` · Head of Table 53, p. 313, against Table 52, p. 308
+
+- `per-square-metre` **(chosen)**: kJ/(m²·K), as Table 52 gives. The head of Table 53 prints kJ.K⁻¹.m².
+
+In 2012: Table 54, p. 353, gives this capacity in kJ/(K·m²).
+
+Status: Units. No official answer known for 2020. The previous official text prints this one.
+
+### Is the heat due to the cold sky negative, or a positive loss?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `sign-of-the-cold-sky` · Eqs. 343 and 345, p. 316, against Eq. 17, p. 41
+
+- `signed` **(chosen)**: Negative when it cools the group. The printed plus signs then hold.
+- `positive-loss`: Table 52 names cold radiation, which could be a positive loss. The plus signs before it would have to be minus signs.
+
+In 2012: Eqs. 479 and 481, p. 359, add the same terms, and Eq. 11, p. 49, gives the exchange with the sky the same sign as Eq. 17.
+
+Status: No official answer known for 2020. The previous official text prints the same formulas.
+
+### Which flows of air does the sum over j take?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `which-flows` · Eqs. 334 to 336, p. 315, and Table 52, pp. 307 and 310, against §5.6.3.8 and Eqs. 173 and 174, pp. 159–160
+
+- `every-entering-flow` **(chosen)**: All air that enters, also what a ventilation system blows in. No air that leaves.
+
+In 2012: Table 54, pp. 352 and 354, has the same two descriptions, and p. 194 lists the same entering flows as p. 159 here. Eq. 285, p. 195, leaves out the same flows for the hall.
+
+Status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text prints the same.
+
+### At which temperature does air enter that has first passed through a buffer space?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `air-from-a-buffer-space` · Table 52, p. 307, and the remark on p. 315, against §5.6.3.8, p. 159
+
+- `buffer-temperature` **(chosen)**: At that of the buffer space. Give this air as a flow of its own, with the outdoor humidity.
+- `outdoor-temperature`: At that of outdoors, like all air through the envelope. The caller then gives theta_e for this flow. No formula changes.
+
+In 2012: Table 54, p. 352, the remark on p. 358 and the list on p. 194 print the same, with the same conflict.
+
+Status: No official answer known for 2020. The previous official text has the same conflict.
+
+### Can A_mq_surf be 0, as the lower bound in Table 52 allows?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `no-heavy-surface` · Table 52, p. 308, against Eqs. 326 and 339, pp. 314–315
+
+- `refuse` **(chosen)**: No. H_gmqs would be 0, and Eqs. 326 (its second line) and 339 divide by it.
+
+In 2012: Against us, Table 54, p. 353, also allows 0. Eqs. 475 and 477, pp. 358–359, then divide by zero as here.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Does heat on the light walls lose a part through the windows, as heat on the windows does?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `window-loss-of-the-light-walls` · Eq. 361, p. 318, with Table 52, p. 310
+
+- `no-loss` **(chosen)**: Keep it apart from phi_l. Only the heat on the windows is reduced by Eq. 361.
+- `the-loss-of-the-windows`: Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To treat the emitters alike, take the option the-loss-of-the-windows for them too.
+- `a-loss-spread-over-both`: Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all radiant heat but sunlight the result is that of no-loss. Sunlight on the light walls then loses a part, taken off here. It has no value if A_mq = A_tparois.
+
+In 2012: Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with the light walls. Sunlight loses nothing.
+
+Status: No official answer known for 2020. The previous official text gives the results of the chosen option.
+
+### Is the heat from the lighting a power or an energy?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `unit-of-the-lighting-heat` · Table 52, p. 307, against Eqs. 346 to 348, p. 316
+
+- `average-power` **(chosen)**: A power in W, the average over the time step.
+- `energy-of-the-step`: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here.
+
+In 2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
+
+Status: Units. It changes no result with a time step of one hour.
+
+### Which temperature does p_top weight?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `operative-temperature-weight` · Table 52, p. 309, against Eq. 371, p. 319
+
+- `radiant-temperature` **(chosen)**: The radiant temperature, as Eq. 371 prints.
+- `surface-temperature`: The surface temperature, as the table describes p_top.
+
+In 2012: Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same temperature as Eq. 371 with 0.5. The table kept the old description.
+
+Status: No official answer known.
+
+### Which number belongs to which kind of window?
+
+[Totals of the windows of a group](components/group-windows.yaml), `numbers-of-the-types` · Table 35, p. 225, and p. 230, against p. 220 and Table 76, pp. 471–472
+
+- `as-table-35` **(chosen)**: 0 for a large volume without even lighting from the roof, 1 for the roof windows that light one evenly, 2 for any other room.
+- `as-page-220`: Types 1 and 2 are swapped. The formulas here stay the same, but the caller numbers the windows differently.
+- `as-table-76`: 1 for ordinary rooms, 0 for roof windows that light a large volume evenly, 2 for the other windows of a large volume. Here too only the numbers that the caller gives change.
+
+In 2012: The sheet has no types of window (pp. 321–324). It does not help.
+
+Status: No official answer known.
+
+### Does a window that faces between 315° and 360° face south?
+
+[Totals of the windows of a group](components/group-windows.yaml), `directions-between-315-and-360` · Eq. 271, p. 278, against Table 45, p. 273, and p. 225
+
+- `as-printed`: South is from −45° to 45°. A direction given from 0° to 360° never falls between −45° and 0°, so a window at 330° faces no direction at all.
+- `full-circle` **(chosen)**: Angles that differ by 360° are the same direction. South is up to 45° and from 315°.
+
+In 2012: The same ranges in Eqs. 434 to 440, pp. 324–325, and the same 0° to 360° on p. 293. It does not help.
+
+Status: No official answer known. Geometry supports the chosen option.
+
+### Below which slope does a window count as horizontal in the horizontal share?
+
+[Totals of the windows of a group](components/group-windows.yaml), `what-is-horizontal` · Eq. 280, p. 280, and the sentence above it, p. 279, against Eq. 281, p. 280, and p. 233
+
+- `flat-only` **(chosen)**: Only at 0°, as Eq. 280 and Table 45 (p. 274) print. A window at 45° then counts in A_baies_h and not in the horizontal share. Neither does one at 0.5°.
+- `below-60-degrees`: Below 60°, as in Eq. 281. The share is then A_baies_h / A_baies.
+- `flat-everywhere`: Only at 0° in Eq. 281 too. A window between 0° and 60° is then in no area, and A_baies is not the total that its heading announces.
+
+In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
+
+Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
+
+### Is the limit 392 or 500 litres per adult equivalent and per week?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-limit-per-adult` · Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
+
+- `litres-392` **(chosen)**: 392 litres, as this sheet prints.
+- `litres-500`: 500 litres in collective housing, as part 16 prints for heat pumps on waste water. Almost every dwelling there then needs 28 % more hot water. Houses keep 392, because section 16.13 excludes them (p. 1606).
+
+In 2012: Eqs. 1418 and 1422, p. 947, print 500 for both uses.
+
+Status: No official answer known.
+
+### Do halls and stairs count in the area from which the adults in collective housing are calculated?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `area-of-collective-housing` · Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
+
+- `whole-group` **(chosen)**: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print.
+- `dwellings-only`: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and sheet 9.7 may need the whole area.
+
+In 2012: The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
+
+Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `factors-or-indicators` · The table of names of the scenarios, p. 53, and Table 6, p. 58, against Eq. 46, p. 62, and the workbook
+
+- `real-factors` **(chosen)**: Real numbers. The hourly one is a small share, and the seasonal one can be above 1.
+- `indicators`: 0 or 1, as p. 53 prints for both, and × is the logical AND of Table 6. The whole weekly volume would then be drawn in every hour in which hot water is used. Only the inputs change, not the formula.
+
+In 2012: The printed scenarios (p. 1176, houses) have the same kinds of values. Eq. 38, p. 68, is the same formula.
+
+Status: The official workbook settles it.
+
+### Must the hourly shares of a week be scaled so that they add up to 1?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-total-of-the-key` · Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, sheets MI and LC, rows 124 to 130
+
+- `as-given` **(chosen)**: Use the values of the workbook as they are.
+- `scaled`: Divide each value by the total of its week before passing it as p_s_ECS.
+
+In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
+
+Status: No official answer known.
+
+### What is the legal time when the sum passes 24?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `below-24-hours` · The formula on p. 31 and the sentences above it, against pp. 174, 180 and 1330
+
+- `reduced` **(chosen)**: Subtract 24. Midnight is 0.
+- `as-printed`: Leave 24, 25 and 26, as the formula gives them.
+- `one-to-twenty-four`: Subtract 24 only above 24. Midnight is 24.
+
+In 2012: Page 41 prints the same formula and the same "strictement".
+
+Status: The sentence beside the formula. No official answer known for the sheets that count to 24.
+
+### Is hleg the legal time at the start or at the end of the hour?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `start-or-end-of-the-hour` · p. 31 with Table 1, p. 28, and the table of p. 56, against pp. 462 and 1112
+
+- `end` **(chosen)**: At the end. The hour from 0 to 1 in the morning has hleg 1.
+- `start`: At the start. The same hour has hleg 0.
+
+In 2012: Page 41 has the same formula and p. 62 the same table.
+
+Status: No official answer known.
+
+### Is the last hour of the year in hour 1 or hour 2 of the scenarios?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `last-hour-of-the-year` · Table of p. 56, row 8759, against row 1895 and p. 31
+
+- `winter-time` **(chosen)**: In hour 1, from 0 to 1 h legal time, as every other hour that starts at 23 h UTC in winter.
+- `as-printed`: In hour 2, from 1 to 2 h, as the row prints. The offset is then 2 hours in this one hour.
+
+In 2012: Page 62 prints the same row, and row 1895 as well. Its line under the table differs and does not match the table either.
+
+Status: No official answer known. Two editions have the same row.
+
+### Which mean drives the two-week mass, and which the yearly mass?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-mean-drives-which-mass` · Eqs. 354, 355, 358 and 359, p. 318, against Figure 66, p. 317
+
+- `equations` **(chosen)**: The mean of 24 hours drives the two-week mass and the mean of 14 days the yearly mass.
+- `figure`: The figure draws the 14-day mean beside the two-week mass and the 24-hour mean beside the yearly mass.
+
+Status: No official answer known.
+
+### Do the slow masses advance every hour, or once per day and once per 14 days?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `step-of-the-slow-masses` · Eqs. 354 and 358, p. 318, against the sentences above them, pp. 317–318
+
+- `every-hour` **(chosen)**: Eqs. 354 and 358 go from hour h-1 to hour h, and 3.6 converts a step of one hour.
+- `once-per-period`: The text speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days. Then one step lasts 24 or 336 hours, and the previous temperatures are 24 and 336 hours old. This component would then run once per period, and its heat flows would hold for the whole period.
+
+Status: No official answer known.
+
+### Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `direction-of-the-heat` · Eqs. 355 and 359, p. 318, against Table 52, pp. 310–311
+
+- `given-to-the-daily-mass` **(chosen)**: As the equations print it. It is positive when the slow mass is the warmer one.
+- `taken-by-the-slow-mass`: Table 52 calls both flows heat absorbed by the capacities C_ms and C_ma, which has the opposite sign. So does the sentence above Eq. 359.
+
+Status: No official answer known.
+
+### Is the extra capacity of the yearly mass counted from the two-week or from the daily capacity?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-yearly-mass` · Eqs. 332 and 358, pp. 314 and 318, and Figure 66, p. 317, against Table 52, p. 310
+
+- `from-the-two-week-capacity` **(chosen)**: C_ma - C_ms, as the equations and the figure print it.
+- `from-the-daily-capacity`: Table 52 lists the difference between the yearly and the daily capacity.
+
+Status: No official answer known.
+
+### What if the two-week capacity is below the daily one, or the yearly below the two-week one?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-that-decreases` · Eqs. 331 and 332, p. 314, against Tables 53 and 54, p. 313
+
+- `refuse` **(chosen)**: The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class very heavy (370) with a two-week class light (250) gives -120 kJ/(K·m²), and heavy (260) with light gives -10. Such a group is outside the domain.
+- `no-extra-capacity`: Replace a negative difference by 0.
+- `raise-the-capacity`: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
+
+Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+
+### Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-class-light` · Table 54, p. 313, against Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367
+
+- `annexe-iii` **(chosen)**: 250, as Table 54 prints it.
+- `th-bat-rules`: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
+
+Status: No official answer known.
+
+### Can A_ms_surf or A_ma_surf be 0, as the lower bound in Table 52 allows?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `no-exchange-area` · Table 52, p. 308, against Eqs. 327 and 328, p. 314
+
+- `refuse` **(chosen)**: No. Both equations divide by a conductance that would be 0.
+
+Status: No official answer known.
+
+### Is the capacity of Table 54 per m² or multiplied by m²?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `area-in-Table-54` · Table 54, p. 313, against Table 52, p. 308
+
+- `as-printed`: Tables 53 and 54 head this column with kJ.K-1.m², a product. Eq. 321 would not give kJ/K, so this is not calculated here.
+- `per-square-metre` **(chosen)**: Table 52 gives kJ per m² and per K.
+
+In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
+
+Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
+
+### Does f_ce = 1 mean conditions c or conditions e?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `direction-of-the-interpolation` · Eqs. 292 and 293, p. 291, against Table 48, p. 290
+
+- `as-the-equations` **(chosen)**: The equations multiply the factor of conditions c by f_ce, so 1 means conditions c.
+- `as-the-table`: Table 48 describes 0 as conditions c and 1 as conditions e.
+
+In 2012: Page 336 has no f_ce. It gives the factor of conditions c to Cep, as the equations of 2020 do in Th-C.
+
+Status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
+
+### In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `what-selects-the-solar-factor` · Eq. 291, p. 291, against Table 48, p. 289
+
+- `adaptive-period` **(chosen)**: Only on days in the adaptive comfort period, as Eq. 291 prints.
+- `kind-of-calculation`: Table 48 has a parameter Type_calcul (0 for Cep, 1 for Tic) and calls the two factors those for Cep and for DH. Taking Tic for the summer comfort calculation, conditions e would hold throughout Th-D.
+
+In 2012: Page 336 selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text replaced these formulas by Eqs. 290 to 293 and kept the parameter in its table.
+
+Status: No official answer known for 2020. The previous official text prints the other option, in formulas that 2020 replaced.
+
+### Does the growing season include its first hour, 2161?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `ends-of-the-growing-season` · §5.17.3.3, p. 291, against Table 48, p. 289
+
+- `as-the-text` **(chosen)**: No. The condition above Eq. 293 is strict at both ends, so the season runs from 2162 to 6552.
+- `as-the-table`: Yes. Table 48 calls 2161 the hour from which the roof counts as covered, and 6553 the hour from which it no longer does. With hours counted from 1, this is every hour from 1 April to 30 September, which also fits the words of p. 291 on the day j.
+
+In 2012: Page 336 prints the strict condition twice, and Table 50, p. 334, the same words as Table 48.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction. The choice changes one hour in the year.
+
+### Do the factors for plants apply to every planted wall or to roofs only?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `planted-walls-or-roofs` · §5.17.3.3, p. 291, against Table 48, p. 289
+
+- `every-wall` **(chosen)**: The sentence above Eq. 293 speaks of any planted wall.
+- `roofs-only`: Table 48 describes both factors, and both ends of the season, for planted roofs. A wall counts as a roof here if its slope is below 60°, as in Eq. 287.
+
+In 2012: Page 336 speaks of planted walls, and Table 50, p. 334, of planted roofs, as in 2020.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Is Q_er positive when the wall loses heat to the sky?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `sign-of-the-sky-exchange` · Table 48, p. 289, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 297 a negative heat.
+- `as-the-table`: Table 48 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 297 would need a minus sign.
+
+In 2012: Eq. 11, p. 49, and Eq. 456, p. 338, print the same formulas, and Table 50, p. 334, the same description.
+
+Status: No official answer known for 2020. The previous official text prints the same formulas and the same description.
+
+### Do the areas cover every opaque wall of the group or only those that lose heat?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `walls-that-count-in-the-areas` · Eqs. 286 and 287, pp. 286–287, against Table 47, p. 285
+
+- `every-wall-given` **(chosen)**: Every wall given for the group, as the equations print.
+- `only-those-that-lose-heat`: Table 47 describes the areas as those of walls that lose heat. The sheets do not define the term, so this option cannot be calculated here.
+
+In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
+
+Status: No official answer known. The choice does not change any heat flow or conductance.
+
+### Do the trees have leaves in the first hour of the season, 2161?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `ends-of-the-leafy-season` · §3.2.3.15.1, p. 50, against Table 2, p. 36
+
+- `as-the-text` **(chosen)**: No. The condition is strict at both ends, so the season runs from 2162 to 6552.
+- `as-the-table`: Yes. Table 2 calls 2161 the hour from which the trees have leaves, and 6553 the hour from which they have none.
+
+In 2012: Pages 55 and 56 print the strict condition, and Table 2, p. 45, the same words.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Which azimuths does the calculation accept?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring their difference back into one turn.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### Do fins and overhangs apply to every outer wall of a buffer space, or only to its glazing?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `buffer-space-walls` · §3.2.1, p. 34, against §3.2.3.11, p. 42, and §3.2.3.12, p. 44
+
+- `every-wall` **(chosen)**: Pages 42 and 44 name the walls of a buffer space without more.
+- `glazing-only`: Page 34 names only the glazed ones. Give depths of 0 for the opaque ones. The formulas are the same.
+
+In 2012: The same difference, p. 43 against pp. 50 and 52.
+
+Status: No official answer known.
+
+### Do the near masks shade the whole surface, or only the part that has a blind?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `whole-surface-or-part` · Figures 7 and 8, pp. 42 and 44, and §3.2.3.16, pp. 50–51, against Eqs. 19 to 21 and Table 2, p. 35
+
+- `whole-surface` **(chosen)**: One factor for the whole surface, from its full width l_p and height h_p.
+- `two-parts`: One factor for the part with a blind (hp1 in Figure 8) and one for the rest (hp2). The figures draw the two parts, and p. 50 speaks of the protected part. No equation or list of inputs has hp1 or hp2, so this option cannot be calculated here.
+
+In 2012: The same figures, pp. 50 and 52, the same words, p. 56, and the same formulas.
+
+Status: No official answer known.
+
+### How much diffuse light does an overhang leave?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `share-of-the-sky-under-an-overhang` · Eq. 21, p. 46, against Eq. 9, p. 40
+
+- `share-of-the-angle` **(chosen)**: As printed, the share is the angle θg divided by 90°.
+- `share-of-the-view`: The share of the light of an even sky that reaches the centre of the surface under an endless overhang is the sine of that angle. It is larger. At 45° it is 0.71 and not 0.50.
+
+In 2012: Eq. 15, p. 53, is the same.
+
+Status: No official answer known. Two editions print it.
+
+### Can a surface have several masks of one kind?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `seven-masks` · Table 2, p. 36, against pp. 34, 39 and 50
+
+- `any-list` **(chosen)**: The list of masks can name a kind more than once, and the factors of all of them multiply. This component takes one of each kind. Run it again on its own results for the others.
+- `one-of-each`: Pages 34 and 39 count six types and page 50 names six. Refuse a second mask of the same kind. The formulas are the same.
+
+In 2012: The same maximum of seven, p. 45, and the same six names, p. 56.
+
+Status: No official answer known.
+
+### Which azimuths does the calculation accept?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### What is the corrected height of the sun when it is behind a window?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sun-behind-a-window` · Eq. 6, p. 40, against Eq. 4, p. 40
+
+- `as-printed`: Eq. 6 has no condition. The cosine is negative, so the result lies between −90 and 0 degrees. With the sun exactly in the plane of the window, the equation divides by zero.
+- `as-eq-4` **(chosen)**: Use 90 degrees, as Eq. 4 does for any part of the envelope.
+
+In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance (p. 47) and has no such angle there.
+
+Status: No official answer known.
+
+### Is ψ the azimuth of the sun or its hour angle?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `azimuth-or-hour-angle` · Table 1, p. 29, against Table 1, p. 28, Table 2, p. 35, and §3.2.3.1, p. 40
+
+- `azimuth` **(chosen)**: ψ is the direction of the sun measured from the south, as pages 28, 35 and 40 say.
+- `hour-angle`: The list of outputs of Table 1 calls ψ the hour angle, counted from noon. The azimuth would then follow from the hour angle, the latitude and the date. The text prints no formula for that, so this option cannot be calculated here.
+
+In 2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
+
+Status: No official answer known.
+
+### Which azimuths does the calculation accept?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring both back into −π to π.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### How much of the ground does a surface see that faces downwards?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `ground-seen-from-below` · Eq. 10, p. 40, and Eq. 15, p. 41
+
+- `as-printed` **(chosen)**: The absolute value of cos β makes the share the same for a slope β and for 180° − β. A surface that faces straight down receives nothing from the ground.
+- `share-of-the-view`: Without the absolute value, the share is what a slope sees of a flat ground without end. It is 1 for a surface that faces straight down.
+
+In 2012: Eqs. 4 and 9, p. 49, print the same absolute values.
+
+Status: No official answer known. Two editions print it.
+
+### Does a vertical surface exchange heat with the sky?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `vertical-surfaces-and-the-sky` · Eq. 17, p. 41, against Eq. 9, p. 40
+
+- `as-printed` **(chosen)**: The factor is cos β and never below 0. A vertical surface exchanges nothing with the sky.
+- `share-of-the-view`: Use the share of the sky that the slope sees, as Eq. 9 does for diffuse sunlight. A vertical surface then has half the exchange of a flat roof.
+
+In 2012: Eq. 11, p. 49, is the same.
+
+Status: No official answer known. Two editions print it.
+
+### Is Q_er positive when the surface loses heat to the sky?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sign-of-the-sky-exchange` · Table 2, p. 36, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: The sky temperature minus the air temperature. A colder sky gives a negative value.
+- `as-the-table`: Table 2 describes a flux from outdoors towards the sky. That would be positive under a cold sky.
+
+In 2012: The same description, p. 45, and the same equation (Eq. 11, p. 49).
+
+Status: No official answer known.
+
+### Is the sky temperature in kelvins or in degrees Celsius?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sky-temperature` · Table 1, p. 29, against Table 1, p. 28, and Table 2, pp. 35–36
+
+- `celsius` **(chosen)**: Degrees Celsius, as pages 28, 35 and 36 say.
+- `kelvin`: The list of outputs of Table 1 gives K. Subtracting an air temperature in degrees Celsius from it would then be wrong by 273.15. A caller with a sky temperature in kelvins must convert it first.
+
+In 2012: K on p. 40, and degrees Celsius on pp. 39, 44 and 45, as in 2020.
+
+Status: No official answer known. The equation leaves no other choice.
+
+### Is the solar factor of a bridge in metres or per metre?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `unit-of-the-solar-factor` · Table 50, pp. 299–300, against Eq. 300, p. 301
+
+- `per-metre`: Table 50 gives m⁻¹ for the three solar factors. Eq. 300 would then give W/m² and not W, so this option cannot be calculated here.
+- `metre` **(chosen)**: The factor is in metres, a width that receives the sun. The number is used as it is.
+
+In 2012: Table 52, pp. 344–345, prints the same m⁻¹, and Eq. 459, p. 346, the same product. It does not help.
+
+Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 286 (SHA-256 d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915).
+
+### Does f_ce = 1 mean conditions c or conditions e?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `direction-of-the-interpolation` · Eq. 303, p. 301, against Table 50, p. 300
+
+- `as-the-equation` **(chosen)**: Eq. 303 multiplies the factor of conditions c by f_ce, so 1 means conditions c.
+- `as-the-table`: Table 50 describes 0 as conditions c and 1 as conditions e.
+
+In 2012: Eq. 460, p. 346, has no f_ce. It gives the factor of conditions c to Cep, as Eq. 303 does in Th-C.
+
+Status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
+
+### In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `what-selects-the-solar-factor` · Eq. 302, p. 301, against Table 50, p. 299
+
+- `adaptive-period` **(chosen)**: Only on days in the adaptive comfort period, as Eq. 302 prints.
+- `kind-of-calculation`: Table 50 has a parameter Type_calcul (0 for Cep, 1 for Tic) and calls the two factors those for Cep and for Tic. Taking Tic for the summer comfort calculation, conditions e would hold throughout Th-D.
+
+In 2012: Eq. 460, p. 346, selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text replaced this equation by Eqs. 301 to 303 and kept the parameter in its table.
+
+Status: No official answer known for 2020. The previous official text prints the other option, in an equation that 2020 replaced.
+
+### What does Eq. 305 define?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `name-of-the-second-conductance` · Eqs. 304 and 305, p. 301, against Table 50, p. 299
+
+- `as-printed`: Both equations define HTh,l, and Eq. 305 is the value to use when there is no buffer space. HTh_set,l has no formula then, and HTh,l keeps its value because b_therm is 1.
+- `replaces-eq-304`: Taken one after the other, Eq. 305 replaces Eq. 304 for every bridge. b_therm then has no effect.
+- `another-quantity` **(chosen)**: Eq. 305 defines HTh_set,l, the conductance the bridge would have without a buffer space. Eq. 304 always gives HTh,l.
+
+In 2012: Eq. 462, p. 346, prints the same HTh,l under the same sentence. The sheet on walls prints HTH_set,k there (Eq. 455, p. 338).
+
+Status: No official answer known. Only replaces-eq-304 changes HTh,l and its total, for a bridge behind a buffer space.
+
+### Is Q_er positive when the bridge loses heat to the sky?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `sign-of-the-sky-exchange` · Table 50, p. 299, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 306 a negative heat.
+- `as-the-table`: Table 50 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 306 would need a minus sign.
+
+In 2012: The same prints: the description in Table 52, p. 344, the difference of temperatures in Eq. 11, p. 49, and the sum with plus signs in Eq. 481, p. 359.
+
+Status: No official answer known.
+
+### Does the total length cover every bridge or only the vertical ones?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `which-bridges-count-in-the-length` · Eq. 310, p. 305, and Table 51, p. 304, against Table 49, p. 295, and Table 50, p. 299
+
+- `all` **(chosen)**: Every bridge given for the group, as Eq. 310 prints.
+- `vertical-only`: Table 49 describes the length of the vertical bridges that lose heat, and gives it in m². Table 50 calls Psi_l that of a vertical bridge. The sheets give no test for "vertical", so this option cannot be calculated here.
+- `heat-losing-only`: Tables 49 and 51 both speak of bridges that lose heat. The sheets do not define them, nor say whether a bridge behind a buffer space is one, so this option cannot be calculated here.
+
+In 2012: The same prints: a sum without a condition on p. 350, "vertical" and m² in Table 51, p. 340, and neither in Table 53, p. 349.
+
+Status: No official answer known. The choice changes L_gr_pt only.
+
+### What is the default solar factor of glazing that lets in less than 0.1?
+
+[Solar and light factors of one window](components/window-factors.yaml), `dark-glazing` · Eq. 215, p. 238, against Table 35, p. 225
+
+- `as-printed`: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+- `not-below-zero` **(chosen)**: The factor is never below 0.
+
+In 2012: Eq. 392, p. 305, is the same. Table 40 (p. 293) prints no minimum for this factor.
+
+Status: No official answer known.
+
+### Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?
+
+[Solar and light factors of one window](components/window-factors.yaml), `protected-window-in-th-bc` · Eq. 216, p. 238, against Table 35, p. 222, and Eq. 214, p. 238
+
+- `own-values` **(chosen)**: The values under conditions c count. Eq. 216 only supplies them when they are not known.
+- `always-those-of-th-d`: The factor is the same in every calculation, by convention, even where the product has another value. Eq. 216 says it of the sum. This option takes it for each part.
+
+In 2012: Page 305, Eq. 393, has the same words, and Eq. 391, p. 304, the same two sets.
+
+Status: No official answer known.
+
+### Does an automatic protection that is partly closed insulate the window?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `half-closed-automatic-protection` · Eq. 211, p. 232, and Note 3, p. 233, against Eq. 222, p. 240
+
+- `as-printed` **(chosen)**: In the share 1 − partGPM it counts for the conductance only when it is fully closed. The sky exchange (Eq. 222), the sunlight and the light do take the part that is covered.
+- `never-until-closed`: The sky exchange uses the same transmittance as the conductance. A partly closed automatic protection then counts for neither.
+- `in-proportion`: The conductance follows the covered part too, as Eq. 210 does for manual management.
+
+In 2012: Eqs. 387, 388 and 399, pp. 299 and 306, and Note 3, p. 300, are the same.
+
+Status: No official answer known. Two editions print it.
+
+### Is 0.1 the light transmission of the second protection alone, or of the window together with it?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `glare-protection-with-or-without-the-glass` · Table 35, p. 225, against §5.10.3.8.2, pp. 243–244
+
+- `with-the-window` **(chosen)**: The value covers both, so the glass is not counted again. Eqs. 235 to 237 use it in this way.
+- `the-protection-alone`: The light passes the glass as well, so the two transmissions are multiplied.
+
+In 2012: Table 40, p. 293, the text of pp. 309 and 310 and Eqs. 411 to 414, p. 310, say the same as 2020.
+
+Status: No official answer known.
+
+### Is Q_er positive when the window loses heat to the sky?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `sign-of-the-sky-exchange` · Table 35, p. 221, against Eq. 17, p. 41
+
+- `as-eq-17` **(chosen)**: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 222 a negative heat.
+- `as-the-table`: Table 35 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 222 would need a minus sign.
+
+In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 40, p. 289, the same description.
+
+Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
+
+## Gaps
+
+### What are the two days when no day reaches 16 °C?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `no-warm-day` · The algorithm, pp. 32–33
+
+- `no-period` **(chosen)**: The first day is set to 0 like the last. No day of the year lies between them, so the period is empty.
+- `whole-year`: They keep the days on which the searches start, 0 and 365. The whole year is then in the period.
+- `refuse`: The two variables never receive a value, so there is no result. This option is not calculated here.
+
+In 2012: The method has no such period.
+
+Status: A convention for the two numbers. No official answer known.
+
+### How is a fixed inlet described?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `fixed-inlet` · Under Eq. 141, p. 147, and Eq. 144, p. 148
+
+- `as-printed`: Give dP_1 an infinite value. Eq. 144 then has no value, and infinity is not a number a caller can pass here.
+- `named-kind` **(chosen)**: The caller names the kind. A fixed inlet follows the main piece at every positive pressure difference, and has no straight piece.
+
+In 2012: Page 182 prints the same infinite dP_1, and Eq. 253, p. 183, the same formulas.
+
+Status: Algebra. No interpretation needed.
+
+### What is the unit of C and C_prime?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `unit-of-the-coefficients` · Table 21, p. 139
+
+- `as-printed`: The table prints a dash, as for a number without a unit.
+- `from-the-formula` **(chosen)**: m³/s per square root of a pascal.
+
+In 2012: Table 22, p. 175, prints the same dash.
+
+Status: Dimensional analysis. No interpretation needed.
+
+### What if regulation does not end at a higher pressure difference than it starts?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `order-of-the-thresholds` · §5.6.3.2.1, p. 148, and Table 21, p. 137, which sets no order
+
+- `as-printed`: The upper piece stands under the heading dP_1 < dP, so it starts at dP_1. No pressure difference lies on the straight piece, and Eq. 144 is not needed. The flow jumps at dP_1 wherever C and C_prime differ. This option cannot be calculated here.
+- `refuse` **(chosen)**: Refuse it. dP_1 must be below dP_2.
+
+In 2012: Page 183 prints the same intervals and conditions, and Table 22, p. 173, sets no order.
+
+Status: No official answer known for 2020. The previous official text prints the same.
+
+### What if the flow falls between the thresholds (a < 0)?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `falling-flow` · Under Eq. 145, p. 148
+
+- `evaluate-anyway`: The formulas still give a value. This option cannot be calculated here.
+- `refuse` **(chosen)**: Refuse the inlet.
+
+In 2012: Page 183 prints the same condition, also without a consequence.
+
+Status: No official answer known for 2020. The previous official text prints the same.
+
+### Does the power of 1 W/m² also hold in Th-C and Th-D?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
+
+- `in-every-calculation` **(chosen)**: 1 W/m² in Th-B, Th-C and Th-D.
+- `declared-power`: Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have their lighting as input data. The lamps of a dwelling would then be declared. The option needs an input that is not listed here.
+
+In 2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
+
+Status: No official answer known.
+
+### Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `values-missing-from-Th-B` · §7.1.3.1, p. 481, against §7.1.3.6.2, p. 500
+
+- `the-values-of-page-500` **(chosen)**: Yes. Page 500 completes the list for Th-B, and the two lists serve every calculation.
+- `declared-share-divided`: The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control, Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room then have their own C2. The option needs an input per room that is not listed here.
+- `declared-share-undivided`: The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the whole room. It needs the same input.
+
+In 2012: Page 486 gives the power for Th-B and no other value for dwellings, and p. 501 gives C1 = 0.9 and the share 1. The gap is the same.
+
+Status: No official answer known.
+
+### Are the lamps of 7.1 counted over the whole group, circulation areas included?
+
+[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `rooms-of-a-dwelling` · §7.1.3.6.2, p. 500, against p. 60 and sheet 7.2, p. 502
+
+- `the-whole-group` **(chosen)**: The group counts as one room with the area A_gr. Several rooms with these values give the same results if their shares add up to 1, which the text does not state.
+- `without-the-circulation`: Page 60 divides collective housing into a dwelling room and a circulation room, and sheet 7.2 calculates the lighting of halls and stairs apart. If a group contains such areas, leave them out here. Their share is not an input, so the option cannot be calculated here.
+
+In 2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
+
+Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### Is a mass flow that of dry air or of moist air?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
+
+- `dry-air` **(chosen)**: Dry air. The flows are used as they are given.
+- `moist-air`: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
+
+In 2012: Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
+
+Status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
+
+### What if the humidity of outdoor air comes out below zero?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `negative-humidity` · Eqs. 333 to 337, p. 315, with the altitude correction on pp. 31–32 and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the negative value. The formulas still have a result.
+- `limit-to-zero`: Take 0 instead, because air cannot hold less than no water.
+
+In 2012: Page 41 prints the same formula without a limit. Page 39 gives the same bounds for we0, and pp. 41–42 the same altitudes.
+
+Status: No official answer known for 2020. The previous official text has the same gap.
+
+### What are the humidity and temperature of the entering air when none enters?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `no-entering-air` · Eqs. 335, 336 and 338, p. 315
+
+- `as-printed`: The averages divide by a flow of zero and have no value.
+- `dry-outdoor-air` **(chosen)**: Take dry air at the outdoor temperature. Eq. 338 then gives the outdoor temperature.
+
+In 2012: Eqs. 469 and 483, pp. 358–359, divide by the same sum of flows. No rule for zero.
+
+Status: A convention without effect on the heat balance.
+
+### What are H_gemq and theta_em when walls and thermal bridges together conduct nothing?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `walls-that-conduct-nothing` · Eq. 339, p. 315, and Eq. 344, p. 316
+
+- `as-printed`: Eq. 339 divides by H_TH_kpt, and Eq. 344 by H_gemq. Neither has a value.
+- `continuous-form` **(chosen)**: Multiply Eq. 339 through by both conductances. By Eq. 339 the bracket of Eq. 344 is 1 / H_TH_kpt. The results are identical wherever the printed forms have a value. At zero H_gemq is 0, and theta_em is the outdoor temperature.
+
+In 2012: Eqs. 475 and 480, pp. 358–359, are the same formulas. No rule for zero.
+
+Status: Algebra. No interpretation needed when H_TH_kpt is not 0.
+
+### What is theta_es in a group without windows?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `windows-that-conduct-nothing` · Eq. 342, p. 315
+
+- `as-printed`: The formula divides by H_ges and has no value.
+- `outdoor-temperature` **(chosen)**: The outdoor temperature.
+
+In 2012: Eq. 478, p. 359, is the same formula. No rule for zero.
+
+Status: A convention without effect on the heat balance.
+
+### What if walls or windows conduct nothing and still pass heat of the sun or the sky?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `heat-through-what-conducts-nothing` · Eqs. 339, 342 and 344, pp. 315–316, with Eqs. 126 and 127, p. 127
+
+- `refuse` **(chosen)**: The component refuses the hour. This is a limit of the component. The text allows such an hour, but its formulas divide by zero.
+
+In 2012: Eqs. 475, 478 and 480, pp. 358–359, are the same formulas and leave the same gap.
+
+Status: No official answer known for 2020. The previous official text has the same gap.
+
+### What is H_gemq when H_TH_kpt is larger than H_gmqs?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `walls-that-conduct-more-than-the-room-side` · Eq. 339, p. 315
+
+- `as-printed` **(chosen)**: The formula gives a negative conductance, below −H_gmqs. It is used as it is.
+
+In 2012: Eq. 475, p. 358, is the same formula, also without a limit.
+
+Status: No official answer known for 2020. The previous official text prints the same formula.
+
+### What is H_gemq when H_TH_kpt equals H_gmqs?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `walls-that-conduct-as-much-as-the-room-side` · Eq. 339, p. 315
+
+- `refuse` **(chosen)**: The formula divides by zero. The component refuses the case.
+
+In 2012: Eq. 475, p. 358, is the same formula, and says nothing of this case.
+
+Status: No official answer known for 2020. The previous official text has the same gap.
+
+### Which share f_rs of the radiant power of the emitters goes to the surface point?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `emitter-share-of-the-surface-point` · Eq. 372, p. 320, and Table 52, p. 309. No formula is printed.
+
+- `net-of-the-window-loss` **(chosen)**: What does not reach the mass, less what the windows lose. The windows' share, reduced as in Eq. 361, plus the light walls' share. The area of the windows cancels out.
+- `all-but-the-mass`: Everything that does not reach the mass. Nothing is lost through the windows.
+- `windows-only-net`: The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for the other radiant gains, so it goes with as-printed in other-radiant-heat-on-the-light-walls. The light walls' share disappears.
+- `windows-only`: The windows' share of Eq. 349 without any loss, if f_rs is another name of f_rl,baies. The light walls' share disappears.
+- `light-walls-only`: The light walls' share alone, if f_rs is f_rld without the exclusion of the windows. The windows' share disappears.
+- `the-loss-of-the-windows`: What does not reach the mass, all of it reduced by the factor of Eq. 361. It treats the emitters as the option of the same name in window-loss-of-the-light-walls treats the other radiant gains.
+
+In 2012: Eq. 488, p. 360, prints f_rs = (A_tgroupe − A_m − H_ges / h_is) / A_tgroupe, which is the chosen formula, with h_is = h_ci + h_rs (Eq. 471, p. 358). Eq. 511, p. 363, applies it to the emitters as Eq. 372 does. The table of names lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### What if the heavy walls and the windows together exceed the total interior area?
+
+[Where the heat gains of a group go](components/group-gains.yaml), `heavy-area-above-the-room` · Eqs. 350 to 352, pp. 316–317, with Eqs. 313 and 317, pp. 312–313
+
+- `no-limit` **(chosen)**: Use the formulas as they are. The light walls receive a negative heat, and the mass more than its part.
+- `cut-the-light-walls`: Give the light walls nothing and leave the other shares as they are. More heat arrives than enters.
+- `cut-at-the-room`: In the shares, limit A_mq to the area that is not window. The light walls then receive nothing.
+
+In 2012: Eqs. 488 to 491, p. 360, have no limit either, and give θs the light walls' share even where it is negative. The highest value allowed for A_m_surf is also infinite (p. 353).
+
+Status: No official answer known for 2020. The previous official text prints no limit.
+
+### What is the mass temperature before the first hour of the year?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `first-hour` · Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it, because the text gives none.
+- `eighteen-degrees`: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+
+Status: No official answer known.
+
+### What happens in an hour without entering air (H_gei = 0)?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-entering-air` · Eqs. 362, 364, 366 and 367, pp. 318–319
+
+- `as-printed`: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
+- `continuous-form` **(chosen)**: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
+
+Status: Algebra. No interpretation needed when H_gei > 0.
+
+### What does Eq. 361 give in a group without windows?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `no-windows` · Eq. 361, p. 318
+
+- `as-printed`: The formula divides by A_baies and has no value.
+- `zero` **(chosen)**: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
+
+Status: Algebra, given Eq. 349.
+
+### Which average of the mass temperature enters case 1?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `mean-mass-temperature` · §5.21.3.14, p. 320
+
+- `half-sum` **(chosen)**: The mean of the previous and the new end temperatures.
+
+In 2012: Eq. 508, p. 362, prints this mean.
+
+Status: Not printed for this mass in 2020. No other reading conserves heat.
+
+### What are the shares by direction in a group without vertical windows?
+
+[Totals of the windows of a group](components/group-windows.yaml), `no-vertical-windows` · Eqs. 271, 273, 275 and 277, pp. 278–279
+
+- `as-printed`: The formulas divide by zero and have no value.
+- `zero` **(chosen)**: No window faces any direction, so each share is 0, and so is each area by direction.
+
+In 2012: The same divisions in Eqs. 434 to 440, pp. 324–325. It does not help.
+
+Status: No official answer known.
+
+### What is the horizontal share in a group without windows?
+
+[Totals of the windows of a group](components/group-windows.yaml), `no-windows` · Eq. 280, p. 280
+
+- `as-printed`: The formula divides by zero and has no value.
+- `zero` **(chosen)**: The share is 0.
+
+In 2012: The same division in Eq. 443, p. 325. It does not help.
+
+Status: No official answer known.
+
+### Is A_baies the interior area that the heat balance uses?
+
+[Totals of the windows of a group](components/group-windows.yaml), `which-area` · Eq. 282, p. 280, against Table 52, p. 308
+
+- `the-same` **(chosen)**: One area per window serves everywhere. A_baies goes to group-gains and group-heat-balance as it is.
+- `another-area`: Table 52 describes A_baies as the interior area of the windows. Page 225 calls A_b the area of the window and does not say how it is measured, or whether the frame counts. If the two differ, a second area per window is needed, which the sheets do not list. The option cannot be calculated here.
+
+Status: No official answer known.
+
+### How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `dwelling-with-two-systems` · Table 276, p. 1050, and Table 271, p. 1043, with Figure 182, p. 1045
+
+- `count-it-for-each` **(chosen)**: Each emitter counts every dwelling that it serves, so the same house counts once for each system. Each part is then treated as a small house.
+- `count-it-once`: Divide the dwelling over its emitters in proportion to the area, for example 0.5 and 0.5. The adults and the water are then those of the whole house. Pass these numbers as Nb_lgt_e.
+
+In 2012: Pages 942 and 937 give the same description and the same minimum, and no example.
+
+Status: No official answer known.
+
+### Does the occupancy indicator of the zone stop the hot water in an hour without occupants?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `occupancy-indicator` · Table 276, p. 1050, against Eqs. 1680 to 1694, pp. 1053–1057
+
+- `not-applied` **(chosen)**: No. Table 276 lists I_occ_zone among the inputs, and no formula of the sheet uses it.
+- `applied`: Yes. Multiply ah by the indicator. To calculate it, pass 0 as p_s_ECS in an hour without occupants.
+
+In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
+
+Status: No official answer known.
+
+### Does the offset come from the calendar of p. 56 or from the weather file?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `source-of-the-offset` · Table 1, p. 28, and p. 31, against the table of p. 56
+
+- `calendar` **(chosen)**: From the calendar. It is 2 hours from iteration 1896 to 7031 and 1 hour otherwise.
+- `weather-file`: From the file, as the parameter EHLO of Table 1, which p. 31 passes on unchanged. The change could then fall on another hour. No formula gives it, so this option is not calculated here.
+
+In 2012: Table 1, pp. 39–40, lists the same parameter, and p. 62 has the same table.
+
+Status: No official answer known.
+
+### To which month and week does the last day of the year belong?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `days-after-week-52` · Table of weeks per month, p. 56
+
+- `none` **(chosen)**: To none. m and s are 0, and each scenario must say what holds then.
+- `fifth-week-of-december`: To a week 5 of month 12, which the table does not have.
+- `first-week-of-the-year`: To week 1 of month 1, as if the year started again.
+
+In 2012: Page 62 has the same table and is silent too.
+
+Status: No official answer known.
+
+### What is the temperature of a slow mass with neither extra capacity nor extra resistance?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mass-without-any-link` · Eqs. 354 and 358, p. 318
+
+- `as-printed`: Both formulas are 0 / 0 and have no value.
+- `stays` **(chosen)**: A mass that exchanges no heat keeps its temperature. Its heat flow is 0.
+
+Status: Algebra. No effect on the heat flows.
+
+### Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-14-day-mean` · Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `as-printed` **(chosen)**: 19 °C.
+- `same-as-the-others`: 18 °C, taking 19 as a slip.
+
+Status: No official answer known.
+
+### In which mode does the long storage apply?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mode-of-this-calculation` · Table 52, p. 308, and §5.21.3.2, p. 312
+
+- `summer-comfort-only` **(chosen)**: In Th-D only.
+
+Status: No official answer known.
+
+### What happens with a declared transmittance of zero?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
+
+- `as-printed`: The formula for Rth divides by U_k and has no value, although Table 48 admits 0.
+- `zero` **(chosen)**: A wall that conducts nothing conducts nothing in any position. R_total_k is given as 0 there, and neither it nor Rth_k is used.
+
+In 2012: Page 337 divides by U_k in the same way, and Table 50, p. 334, admits 0.
+
+Status: Algebra. No interpretation needed when U_k > 0.
+
+### What if the declared transmittance leaves the wall itself a negative resistance?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `very-high-transmittance` · §5.17.3.4, p. 292, against Table 48, p. 289
+
+- `as-printed` **(chosen)**: Calculate with the negative Rth_k. It occurs above 5.88 W/(m²·K) for a vertical wall, 7.14 upward and 4.76 downward. The domain refuses only what gives a transmittance without a positive value.
+- `not-below-zero`: Take Rth_k as 0 at least. The wall then no longer keeps its declared transmittance in its own position.
+
+In 2012: Page 337 and Table 50, p. 334, print the same, also without a limit.
+
+Status: No official answer known.
+
+### Is the first hour of the year number 0 or number 1?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `number-of-the-hour` · §5.17.3.3, p. 291, and Table 48, p. 289, against pp. 28, 56 and 1325
+
+- `from-1` **(chosen)**: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps h of the year this way.
+- `from-0`: The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The text then compares the input h less 1 with the ends of the season.
+
+In 2012: Page 62 prints the same table of iterations from 0, and Table 50, p. 334, the same hours 2161 and 6553.
+
+Status: No official answer known. The choice moves both ends of the growing season by one hour. The formulas stay the same.
+
+### What is b_voute for a wall that leads outdoors?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `sky-without-a-buffer` · §5.17.3.2, p. 291
+
+- `as-printed`: The only value printed is 0. Taken for every wall, no wall would ever exchange heat with the sky.
+- `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
+
+In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### What if the humidity comes out below zero?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `negative-humidity` · §3.1.3, pp. 31–32, and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the negative value.
+- `limit-to-zero`: Take 0 instead, because air cannot hold less than no water.
+
+In 2012: Page 41 prints the same formula without a limit, and p. 39 the same bounds for we0.
+
+Status: No official answer known. Two editions have the same gap.
+
+### What if the cold water comes out at or below 0 °C?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `cold-water-below-zero` · §3.1.3, pp. 31–32, and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the value, also when it is negative.
+- `limit-to-zero`: Take 0 °C instead, because water in a pipe is not colder than ice.
+
+In 2012: Page 41 prints the same formula without a limit, and p. 39 gives none for Teau0.
+
+Status: No official answer known. Two editions have the same gap.
+
+### What if the colder air at the site cannot hold the water vapour that is left?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `more-vapour-than-air-can-hold` · §3.1.3, p. 31, and Table 1, pp. 28–30
+
+- `as-it-comes` **(chosen)**: Use the corrected humidity, also above saturation.
+- `limit-to-saturation`: Take the most that the air can hold at its corrected temperature. Table 1 lists the saturation pressure Pvs and the pressure P, but this sheet prints no formula with them, so this option cannot be calculated here.
+
+In 2012: Page 41 prints the same two formulas, and p. 40 lists Pvs and P, also without a formula on those pages.
+
+Status: No official answer known.
+
+### Does the sky temperature follow the altitude correction of the air temperature?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `sky-temperature-at-altitude` · §3.1.3, p. 31, and Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: No. The sky temperature of the file is used unchanged, as p. 31 says of outputs that have the name of an input. The air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
+- `same-difference`: Yes. Keep the difference between sky and air that the file has. Table 1 calls it dTeciel. The text does not print this.
+
+In 2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
+
+Status: No official answer known.
+
+### Must a value outside the minimum and maximum of Table 1 be refused?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `limits-of-table-1` · Table 1, p. 28, with §3.1.3, pp. 31–32
+
+- `only-the-impossible` **(chosen)**: Refuse only what cannot exist: negative water vapour, wind or sunlight in the file. Calculate an air temperature outside −20 to 50 °C, more than 25 g/kg of water vapour, more than 1370 W/m² of sunlight and a site below sea level.
+- `every-limit`: Refuse everything outside the table. No formula changes, so this option is not calculated here.
+
+In 2012: Table 1, p. 39, prints the same limits, and pp. 41–42 the same cases without a word on them.
+
+Status: No official answer known. The choice changes no result that both options give.
+
+### What do the distances to the sea and to the town, and the other unused names of Table 1, change?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `listed-but-never-used` · Table 1, pp. 28–30, and §3.1.3, pp. 31–33
+
+- `nothing` **(chosen)**: Nothing. No input stands for them here.
+- `local-correction`: They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be calculated here.
+
+In 2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+
+Status: No official answer known.
+
+### To which sector does a sun belong that stands exactly between two of them?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `edges-of-the-sectors` · §3.2.3.14.1 and Figure 10, p. 49
+
+- `to-the-next` **(chosen)**: Clockwise, a sector holds the edge at which it starts. A sun straight in front is in sector 19, and one straight behind in sector 1.
+- `to-the-previous`: A sector holds the edge at which it ends. The same suns are in sectors 18 and 36.
+
+In 2012: Page 55 is silent too. It has 18 sectors of 10°, and its Figure 4 is an example with 4 of them in front of the wall.
+
+Status: No official answer known.
+
+### From which direction are the sectors of a horizontal surface counted?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `horizontal-surface` · Figure 10, p. 49, with Table 2, p. 35
+
+- `from-alpha` **(chosen)**: From alpha, as for every slope. The caller chooses alpha and describes the sectors from it.
+- `from-the-south`: From the south, whatever alpha is. This is the same as giving alpha = 0 here.
+
+In 2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words on alpha.
+
+Status: No official answer known.
+
+### Do the trees have their own heights, or those of the horizon?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `heights-of-the-trees` · §3.2.3.15.1, p. 50, with Table 2, p. 36
+
+- `their-own` **(chosen)**: The trees have a list of 36 heights of their own.
+- `the-same-list`: Table 2 lists one set of heights γi. Use it for both masks.
+
+In 2012: Table 2, p. 45, and pp. 55 and 56 are the same.
+
+Status: No official answer known.
+
+### Is the first hour of the year number 0 or number 1?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `number-of-the-hour` · §3.2.3.15, p. 50, and Table 2, p. 36, against pp. 28, 56 and 1325
+
+- `from-1` **(chosen)**: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps of the year this way.
+- `from-0`: The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The text then compares the input h less 1 with the ends of the season.
+
+In 2012: Page 62 prints the same table of iterations from 0, and Table 2, p. 45, the same two hours.
+
+Status: No official answer known.
+
+### What is the angle Az of Table 2 for?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `unused-angle-of-the-sectors` · Table 2, p. 36, and Table 326, p. 1344, against §3.2.3.14.1, p. 49
+
+- `not-used` **(chosen)**: Nothing. The 36 sectors of 10° follow from the text and Figure 10.
+- `free-edges`: The user gives the angles of the sectors, which need not be 10° apart.
+
+In 2012: Page 55 also fixes the width at 10°, with 18 sectors, and Table 2, p. 45, has the same row Az.
+
+Status: No official answer known.
+
+### What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `undefined-distance-of-the-overhang` · Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
+
+- `height-of-the-overhang-above-the-surface` **(chosen)**: dhg is dhp, the distance between the surface and the overhang.
+- `distance-of-the-left-fin`: dhg is dpg, because g stands for left elsewhere.
+- `zero`: Take off nothing, as if the overhang touched the surface.
+
+In 2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
+
+Status: No official answer known for 2020. The previous official text prints dhp.
+
+### Which direction does alpha give for a distant plane beside a horizontal surface?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `direction-of-a-mask-beside-a-flat-surface` · Table 2, p. 35, with Eq. 22, p. 47
+
+- `towards-the-mask` **(chosen)**: The direction in which one sees the mask from the surface. A building south of a flat roof has alpha = 0.
+- `the-side-that-the-mask-shows`: The direction that the mask itself faces. The same building shows the roof its north side and has alpha = 180.
+
+In 2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
+
+Status: No official answer known.
+
+### What if a distant plane stands in another direction than the surface faces?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `mask-in-another-direction` · Eq. 22, p. 47, with Table 2, p. 35
+
+- `direction-of-the-surface` **(chosen)**: As printed, the plane always stands in front of the surface, square to alpha. It shades only when the sun is on that side.
+- `direction-of-the-mask`: Use the direction of the mask in phi_E for every slope. A building behind the ridge could then shade a sloping roof. The text has no input for this direction unless the surface is horizontal, so this option cannot be calculated here.
+
+In 2012: Table 2, p. 44, and Eq. 16, p. 54, are the same.
+
+Status: No official answer known.
+
+### Is the surface lit when the ray over the distant plane meets its centre exactly?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `ray-through-the-centre` · Eq. 22, p. 47
+
+- `in-the-sun` **(chosen)**: The text prints only dhE > hpE (1) and dhE < hpE (0). Leave the factor at 1 when neither holds.
+- `in-the-shade`: Count equality as shade.
+
+In 2012: Eq. 16, p. 54, has the same gap, p. 47 the same start at 1, and p. 55 the same rule for sectors.
+
+Status: No official answer known.
+
+### Is the total on a horizontal surface taken with or without its masks?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `total-on-a-horizontal-surface` · Eq. 26, p. 51, against Table 2, p. 37
+
+- `with-masks` **(chosen)**: Add the three irradiances after shading, those with a star. Each horizontal surface then has its own total.
+- `without-masks`: One value for the whole site, before any shading.
+
+In 2012: Page 57 has no such equation.
+
+Status: No official answer known.
+
+### What happens when the weather gives a sun below the horizon?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `sun-below-the-horizon` · Eqs. 20 and 22, pp. 44 and 47, against Table 1, p. 28
+
+- `only-without-direct-sunlight` **(chosen)**: Calculate with a negative height if the direct irradiance and illuminance are 0, and refuse the hour if they are not.
+- `refuse`: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+
+In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54, have no test either.
+
+Status: No official answer known.
+
+### At which moment of the hour does the position of the sun hold?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `moment-of-the-sun-position` · Table 1, pp. 28–29
+
+- `as-given` **(chosen)**: Use the γ and ψ that the weather gives for the hour, whatever moment they stand for.
+- `recalculated`: Calculate the position for a chosen moment, such as the middle of the hour. Table 1 has a latitude and a longitude but the sheet prints no formula, so this option cannot be calculated here.
+
+In 2012: The same lists, pp. 39–40, without a moment either.
+
+Status: No official answer known.
+
+### What happens when the weather gives a sun below the horizon?
+
+[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sun-below-the-horizon` · Eqs. 7, 8, 11, 13, 16 and 18, pp. 40–41, against Table 1, p. 28
+
+- `only-without-direct-sunlight` **(chosen)**: Calculate with a negative height if there is no direct sunlight in that hour, and refuse the hour if there is.
+- `refuse`: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+- `as-printed`: No equation tests the height. A negative one with direct sunlight would light a surface from below, make I_Dh negative and, below −0.19°, E_Dn too. The domain excludes it, so this option cannot be calculated here.
+- `no-direct-sunlight`: Take the direct terms and I_Dh as 0 when the sun is down. The text does not print this. The domain excludes the case, so this option cannot be calculated here.
+
+In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 47 and 49, have no test either.
+
+Status: No official answer known.
+
+### What are the reduction coefficients of a bridge that leads outdoors?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `sky-without-a-buffer` · §5.19.3.2, p. 301
+
+- `as-printed`: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
+- `zero-in-the-detailed-calculation`: The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
+- `one-without-a-buffer` **(chosen)**: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
+
+In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### Which factors does a venetian blind have when the sun stands between two heights of the table?
+
+[Solar and light factors of one window](components/window-factors.yaml), `heights-between-the-values` · Eq. 212, p. 236, and the tables on pp. 235 and 236
+
+- `only-the-six-heights`: Eq. 212 allows the heights 0, 15, 30, 45, 60 and 75 degrees and no other. Any other height is refused.
+- `straight-line` **(chosen)**: The factors change along a straight line from one height to the next. For slats that follow the sun this holds for diffuse and reflected light too, because the angle of the slats changes along with the height.
+- `nearest-height`: The values of the nearest height count. Halfway, those of the upper one.
+- `height-below`: The values of the height just below count, until the sun reaches the next one.
+
+In 2012: Eq. 389, p. 303, allows the same six heights and says nothing of others.
+
+Status: No official answer known.
+
+### Which factors hold when the sun is above 75 degrees or below 0?
+
+[Solar and light factors of one window](components/window-factors.yaml), `heights-outside-the-table` · Eq. 212, p. 236, against Eq. 6, p. 40
+
+- `refused`: The table ends at 0 and 75 degrees, so the hour cannot be calculated.
+- `nearest-end` **(chosen)**: Above 75 degrees the values of 75 hold, and below 0 those of 0. Slats that follow the sun then stand at 15 and at 90 degrees.
+- `down-to-zero`: Above 75 degrees the factors for direct sunlight and direct light go along a straight line to 0 at 90 degrees. The others would need a rule of their own, so this option is not calculated here.
+- `line-extended`: The straight line between the last two heights goes on beyond them, up to 90 degrees and down to −90. Factors below 0 are possible. For fixed slats only the factors for direct sunlight and direct light change.
+
+In 2012: Eq. 389, p. 303, has the same six heights.
+
+Status: No official answer known.
+
+### How is the default solar factor divided into its three parts?
+
+[Solar and light factors of one window](components/window-factors.yaml), `parts-of-the-default` · Eq. 215 and the sentence below Eq. 216, p. 238
+
+- `from-the-heat-given-off` **(chosen)**: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+- `in-proportion`: Each part shrinks by the same share.
+- `from-the-direct-sunlight`: The 0.1 comes off the first part and the others stay. Where the first part is smaller than what comes off, it falls below 0.
+- `by-the-th-s-rules`: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
+
+In 2012: Page 305 has the same sentence.
+
+Status: No official answer known.
+
+### What do Eqs. 235 to 237 say beyond the right edge?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `cut-off-formulas` · Eqs. 235, 236 and 237, p. 244
+
+- `completed` **(chosen)**: The last factor of each bracket is that of the bare window, as its first letters show. The three brackets of Eq. 236 are multiplied by the direct, the diffuse and the reflected illuminance, in that order.
+- `as-shown`: The page is cut off after the first letters, and Eq. 236 shows no illuminance at all. It cannot be calculated.
+
+In 2012: Eqs. 412 to 414, p. 310, print the three formulas in full. They are the completed ones.
+
+Status: Settled by the two official documents.
+
+### Can a window have a second protection without a first one?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `second-protection-without-a-first` · Eqs. 235 to 237, p. 244, against Eqs. 178 and 179, p. 188, and Eq. 198, pp. 214–215
+
+- `calculated` **(chosen)**: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller must decide on partGPM and Rprot2.
+- `refused`: The text provides for no such window, so it cannot be calculated. This option has no formulas here.
+
+Status: No official answer known.
+
+### Does a buffer space count in the calculation of summer comfort (Th-D)?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `buffer-spaces-in-summer` · §5.10.3.4, pp. 230–231
+
+- `in-every-calculation` **(chosen)**: The factors of the buffer space apply whenever there is one.
+- `not-in-summer-comfort`: In Th-D the window is treated as if it led outdoors. This component does not know which calculation is running, so a caller follows this option by giving other_side outdoors and the three factors 1.
+
+In 2012: The same section, p. 297, ends with a sentence that leaves buffer spaces out of the calculation of summer comfort. It is absent in 2020. We do not know whether it was dropped on purpose.
+
+Status: No official answer known.
+
+## Unclear wording
+
+### What happens on day 0, where the first search starts, and when does a search stop?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `day-zero` · The two searches, pp. 32–33
+
+- `nothing` **(chosen)**: Nothing. The first search tries days 1 to 365 and the second 365 to 1. Each stops at the first day that is warm enough.
+
+In 2012: The method has no such period.
+
+Status: The text itself, read as a whole.
+
+### Is the hyphen in front of the unnumbered formula a minus sign?
+
+[Air flow through one air inlet](components/air-inlets.yaml), `hyphen-before-the-upper-piece` · Above Eq. 143, p. 148
+
+- `list-dash` **(chosen)**: It belongs to the layout, like the one alone in the margin above it.
+- `minus-sign`: It changes the sign of the flow.
+
+In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, with its number in the margin. The curve (Figure 14, p. 182) is positive there too.
+
+Status: No official answer known for 2020. The previous official text prints the same.
+
+### Which area does Eq. 317 multiply?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `area-of-the-heavy-surface` · Eq. 317, p. 313, against Eqs. 313 and 320, pp. 312–313, and Table 52, p. 308
+
+- `useful-area` **(chosen)**: The useful area of the group, A_gr, as in Eqs. 313 and 320.
+- `reference-area`: The reference area SREFgr that Table 52 lists. The component has no such input, so this option is not calculated here.
+
+In 2012: Eq. 474, p. 358, prints Agr in this formula, and Table 54, p. 353, calls it the useful area of the group.
+
+Status: No official answer known for 2020. The previous official text prints this area.
+
+### Are Qma and meq in Eqs. 335 and 336 the same as qma and qm,eq in Eq. 334?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `mass-or-mass-flow` · Eqs. 334 to 336, p. 315, and Table 52, pp. 307 and 310
+
+- `the-same-flows` **(chosen)**: Yes, all in kg/s. The component writes q_ma and q_m_eq everywhere.
+
+In 2012: Eqs. 467 to 469, p. 358, and 483, p. 359, use only Qma and meq, both in kg/s (Table 54, pp. 352 and 354).
+
+Status: No official answer known for 2020. The previous official text has one name for each.
+
+### Which temperature is θei in Eqs. 342 and 344?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `outdoor-temperature-symbol` · Eqs. 342 and 344, pp. 315–316, and Figure 65, p. 306
+
+- `outdoor-air` **(chosen)**: The temperature of the outdoor air.
+- `entering-air`: The equivalent temperature of the entering air, because Figure 65 writes θei where the air enters.
+
+In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
+
+Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+
+### Is the temperature of the cold water corrected for the altitude of the site?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `altitude-of-the-cold-water` · Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
+
+- `corrected` **(chosen)**: Yes. Pass Teau, which is the value of the weather file less 0.5, 2.5 or 4.5 K depending on the altitude (pp. 31–32).
+- `as-in-the-file`: No. Pass Teau0, the value at sea level.
+
+In 2012: Page 41 prints the same correction, and p. 942 the same description.
+
+Status: The text itself, read as a whole.
+
+### Does the weekday change at midnight in legal time or in UTC?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `day-of-the-scenarios` · pp. 31 and 56
+
+- `legal` **(chosen)**: In legal time. The hour that starts at 23 h UTC on a Sunday is hour 1 of Monday.
+- `utc`: In UTC. That hour is then hour 1 of the Sunday that is ending.
+
+In 2012: Pages 41 and 62 say the same.
+
+Status: The text itself for the scenarios. It does not say how the weather file counts its weekday.
+
+### To which time are the one or two hours added?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `utc-or-solar-time` · p. 31 against Table 1, pp. 28–29, and p. 56
+
+- `utc` **(chosen)**: To UTC.
+- `solar-time`: To the time that the sun gives at the site, as the word "solaire" says. It differs from UTC by the longitude and the season.
+
+In 2012: Page 41 has the same words, pp. 39–40 the same table and p. 62 the same comparison.
+
+Status: The text itself, read as a whole.
+
+### Is 18 °C the temperature of a slow mass before the first hour, or at its end?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `first-hour` · Notes under Eqs. 354 and 358, p. 318
+
+- `before-the-first-hour` **(chosen)**: The first hour uses 18 °C as the previous temperature.
+- `at-the-end-of-the-first-hour`: The second hour uses 18 °C as the previous temperature. The first is not calculated here.
+
+Status: No official answer known.
+
+### Are the means fixed during the first 24 hours and 14 days, or only the temperatures from before the start?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-means` · Notes under Eqs. 353 and 357, pp. 317–318
+
+- `the-mean-is-fixed` **(chosen)**: The mean is 18 °C in each of the first 24 hours, and 19 °C in each of the first 336.
+- `the-missing-hours-are-fixed`: The hours before the start count as 18 °C or 19 °C, and the mean blends them with the hours already calculated.
+
+Status: No official answer known.
+
+### Do the means contain the temperature at the end of each hour or its average over the hour?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-daily-temperature` · Eqs. 353 and 357, pp. 317–318, against Table 52, p. 311
+
+- `end-of-the-hour` **(chosen)**: The end, theta_mq_end of group-heat-balance.
+- `average-of-the-hour`: The average, theta_mq_mean of group-heat-balance. The caller would then pass that instead.
+
+Status: No official answer known.
+
+### Which area do Eqs. 317 to 319 multiply?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `area-of-the-exchange-surfaces` · Eqs. 317 to 319, p. 313, against Eqs. 320 to 322, p. 313, and Table 52, p. 308
+
+- `useful-area` **(chosen)**: The useful area of the group, A_gr, as in Eqs. 320 to 322.
+- `another-area`: The equations print A, without the mark gr. Table 52 also lists a reference area SREFgr. This component has no such input, so the option is not calculated here.
+
+In 2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
+
+Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
+
+### Which walls does the last case of Eq. 287 cover?
+
+[Opaque walls of a group](components/opaque-walls.yaml), `what-otherwise-covers` · Eq. 287, p. 287
+
+- `above-120` **(chosen)**: Those that meet neither condition above it, so slopes above 120°.
+- `from-60`: The second "if" is not printed as "else if", so "otherwise" could negate that one only. Vertical walls would count twice.
+
+In 2012: Eq. 450, p. 332, prints the same conditions in the same order.
+
+Status: No official answer known.
+
+### Which correction applies at exactly 400 m?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `steps-of-the-altitude` · §3.1.3, p. 32
+
+- `lowest` **(chosen)**: That for 100 m. The middle one starts just above 400 m and includes 800 m.
+- `middle`: That for 500 m. Its case also names 400 m, and the word "inclus" could cover both ends.
+
+In 2012: Pages 41–42 print the same three cases.
+
+Status: The text itself.
+
+### Are the irradiances IDn and Idi those of the weather file?
+
+[Outdoor climate at the site](components/outdoor-climate.yaml), `two-names-for-sunlight` · Table 1, pp. 28–29, and §3.1.3, pp. 31–32
+
+- `the-same` **(chosen)**: Yes, unchanged. IDn is RdirnDn and Idi is Rdiff.
+
+In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
+
+Status: No official answer known. No other reading was found.
+
+### Which 24 hours does the average for day j cover?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `which-day-is-averaged` · Eq. 1, p. 32, and Table 1, p. 29
+
+- `day-before` **(chosen)**: Those of day j − 1. The name θei,moy(j) carries the day for which the average serves.
+
+In 2012: Table 7, p. 73, has the same words, and Eq. 49, p. 75, the same sum.
+
+Status: The text itself.
+
+### Does the day start at midnight UTC or at midnight legal time?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `utc-or-legal-day` · §3.1.3, p. 32, with Table 1, pp. 28–29
+
+- `utc` **(chosen)**: At midnight UTC. Day 1 is hours 1 to 24 of the weather file.
+- `legal`: At midnight legal time, one or two hours earlier. No formula changes. The caller passes other hours. The first day and the day on which summer time starts then have 23, the day on which it ends 25, and 24 no longer divides them all.
+
+In 2012: Table 1, pp. 39–40, has the same descriptions of IHJ and Htsm.
+
+Status: The text itself, for the description that names a clock.
+
+### Is the temperature at the site averaged, or the one of the weather file?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `corrected-for-altitude` · Eq. 1, p. 32, and Table 1, pp. 28–29, against Eq. 57, p. 76
+
+- `at-the-site` **(chosen)**: At the site, after the altitude correction. It is the T_e of outdoor-climate.
+- `in-the-file`: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
+
+In 2012: Eq. 49, p. 75, writes θei.
+
+Status: The text itself.
+
+### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `which-side-is-left` · §3.2.3.11 and Figure 7, p. 42, with Eq. 19
+
+- `seen-from-outdoors` **(chosen)**: The left fin of a wall that faces south stands to the west and shades it in the afternoon.
+- `seen-from-indoors`: The left fin of that wall stands to the east. The two fins change places.
+
+In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
+
+Status: No official answer known. It follows from the signs in the equation.
+
+### Does "*l" after a name multiply by the length?
+
+[Thermal bridges of a group](components/thermal-bridges.yaml), `star-before-the-index` · Eq. 299, p. 301, and Eq. 306, p. 302, against Table 50, p. 299
+
+- `part-of-the-name` **(chosen)**: The star belongs to the name and l is the index of the bridge, although it is printed on the line.
+- `product-with-the-length`: Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
+
+In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
+
+Status: No official answer known.
+
+### Is the ratio Rprot of Eqs. 210, 219 to 222 and 231 to 233 the ratio Rprot1 that Eq. 209 defines?
+
+[Heat and light through one window](components/window-heat-and-light.yaml), `one-closing-ratio` · Eq. 209, p. 232, against Eqs. 210, 219 to 222 and 231 to 233, pp. 232, 240 and 243
+
+- `the-same` **(chosen)**: Both are the closing ratio of the first protection.
+- `another-ratio`: Rprot is a quantity of its own, for example with the second protection included. The sheet prints no formula for it, so this option cannot be calculated here.
+
+In 2012: Eq. 386, p. 299, prints Rprot on its left side. The 1 was added in 2020.
+
+Status: No official answer known for 2020. The previous official text has one name.
