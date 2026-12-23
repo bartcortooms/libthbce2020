@@ -8,7 +8,8 @@ import { resolveSharedChargeExchanger } from '../dist/method/core/thermal-model/
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/exchanger-of-a-tank-heater.json', import.meta.url), 'utf8'))
 const near = (got, wanted, name) => expect(Math.abs(got - wanted), name).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
-const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings)
+// The function of the library is that of an exchanger, not of pipes.
+const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings && item.given.Type_Raccordement_Base === 'exchanger')
 
 const exchangerOf = g => resolveSharedChargeExchanger(g.origine_UA_hx === 'entered'
   ? { kind: 'ACTUAL', transferCoefficient: g.UA_hx_saisi, source: 'spec', relativeHeight: 0 }

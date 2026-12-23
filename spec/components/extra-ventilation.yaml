@@ -1,26 +1,25 @@
 id: extra-ventilation
-title: When ventilation runs faster to cool the rooms, and what it then does
-version: 0.1.3
+title: When ventilation runs faster to cool the rooms
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.12.3.2 to 6.12.3.5 and 6.12.3.8, Eqs. 762 to 776, 779 and 780, for systems without heating, cooling or humidifying of the air
+  section: 6.12.3.2 and 6.12.3.3, Eqs. 762 to 774
   sheet: 6.12 C_VEN_Fonctions de rafraichissement par surventilation mécanique des systèmes de ventilation
 summary: >
   On a cool night, or in any cool hour, a ventilation system can move more air to cool the rooms. People still sleep under the same fan, but it runs faster, and the air goes past the heat exchanger.
   This component decides for each hour whether the system does so. It looks at the season, the clock, the air outdoors and the warmth of the rooms.
-  It then gives the flows, the position of the bypass and the power of the fans.
+  The components of the ventilation system then calculate the hour with the flow, the bypass and the power of the fans that belong to it.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour and per ventilation system, with all groups that the system serves, before the components that calculate the temperature and the mass of the air. Keep i_rafnoc_comm and i_rafnoc_active for the next hour.
-  It counts for consumption and for the summer indicator Th-D (p. 461). For the Bbio do not run it. Without such a function pass Is_rafnoc = 0, or leave the component out.
+  Run it once per hour and per ventilation system, with all groups that the system serves, before the components that calculate the flows and the temperature of its air. Keep i_rafnoc_comm and i_rafnoc_active for the next hour.
+  It counts for consumption and for the summer indicator Th-D (p. 461). For the Bbio do not run it. In a home without such a function leave the component out and give i_rafnoc_active = 0 to the others, or pass Is_rafnoc = 0.
+  Pass i_rafnoc_active to the components of the same system. balanced-ventilation-flows and extract-ventilation-of-a-dwelling then give the flows of the hour (Eq. 775), and everything after them follows: masses, temperatures and the air balance of the rooms.
+  extract-fan, supply-fan and balanced-ventilation-of-a-dwelling take the power of the fans for it (Eqs. 779 and 780), and the last one also opens the bypass (Eq. 776). So the extra flow never goes to zone-air-balance or air-entering-a-group by itself.
   Extra flows and ducts come from ducts-for-extra-ventilation, once per building. The normal flows must be calculated with the area of the ducts from there.
-  In an hour with extra ventilation the four flows and the powers of the fans replace those in balanced-ventilation-of-a-dwelling or extract-fan, and delta_bypass replaces that of the first. Those components do not take them as inputs yet. The flows stay volumes: the masses follow from the density as in any hour (Eqs. 419 and 442, pp. 365 and 369).
-  The faster fans also heat the air more (Eqs. 474 and 519), so pass both powers there, not only W_vent.
-  For a system that only draws air out, give 0 for all supply flows and for the powers of the supply fan, and isbypass = 0. Without an exchanger delta_bypass has no meaning.
   Codes 2 and 4 run all year, also while the heating is on. Whether that cools rooms that are being heated depends only on the settings with _mis, so check them.
   The previous method, Th-BCE 2012, has no sheet on this subject.
-  Not covered: the supply through a ground duct or a water loop in step with such a duct (pp. 432 and 440), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353). See the reading ducts-after-the-fan.
+  Not covered: a ground duct or a water loop that works in step with this function (pp. 432 and 440), extraction at low pressure (low-pressure-extract-fan has no other power for these hours), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353).
 
 indexes:
   group: { meaning: a group of rooms that the system serves }
@@ -50,23 +49,7 @@ inputs:
   theta_ext_rafnoc_mis: { unit: degC, meaning: the same outside the cooling season }
   Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, meaning: '1 if the group is in its cooling season, otherwise 0. This sheet does not say when the day turns. That component changes the value at 9 h, after every period that Eq. 767 allows. See the reading season-of-an-uncooled-group' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23 (Table 75, p. 462, printed hleg)' }
-  theta_an: { unit: degC, from: outdoor-climate.theta_ext, meaning: 'temperature of the fresh air in this hour, as it reaches the system. Without a ground duct that of the outdoor air (Eqs. 413 and 487). See the reading fresh-air-or-outdoor-air' }
-  q_rep_rafnoc: { unit: m**3/h, per: group, from: ducts-for-extra-ventilation.q_rafnoc, run: extract, meaning: 'air drawn out of the group at the extra flow, without leaks, negative (Eq. 758)' }
-  q_souf_rafnoc: { unit: m**3/h, per: group, from: ducts-for-extra-ventilation.q_rafnoc, run: supply, meaning: 'air blown into the group at the extra flow, without leaks (Eq. 759)' }
-  q_rep_fuites: { unit: m**3/h, per: group, meaning: 'all leaks of the extract ducts, negative (Eq. 419, p. 339). This is q_fuites in balanced-ventilation-flows and q_repris_fuites in extract-ventilation-of-a-dwelling, where neither is an output yet' }
-  q_souf_fuites: { unit: m**3/h, per: group, meaning: 'all leaks of the supply ducts, positive (Eq. 420, p. 339). This is q_fuites in the run supply of balanced-ventilation-flows' }
-  Ratfuitevc_rep: { unit: '1', per: group, from: [balanced-ventilation-flows.Ratfuitevc, extract-ventilation-of-a-dwelling.Ratfuitevc], take: one, run: extract, meaning: 'share of the leaks of the extract ducts inside the heated volume, 0 to 1. The equation prints one Ratfuitevc for both sides' }
-  Ratfuitevc_souffle: { unit: '1', per: group, from: balanced-ventilation-flows.Ratfuitevc, run: supply, meaning: the same for the supply ducts }
-  q_spec_repris_normal: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, extract-ventilation-of-a-dwelling.q_spec_repris], take: one, run: extract, meaning: 'air drawn out of the group in other hours, with the leaks in the heated volume, negative. Equation 428 (p. 341), which balanced-ventilation-flows uses for homes with balanced ventilation too: see its reading section-for-homes. The names with normal are ours' }
-  q_spec_souffle_normal: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group in other hours, with the leaks in the heated volume (Eq. 429, p. 341)' }
-  q_repris_cond_normal: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, extract-ventilation-of-a-dwelling.q_repris_cond], take: one, run: extract, meaning: 'the air drawn out in other hours with all leaks, as it passes the fan, negative (Eq. 430, p. 341)' }
-  q_souffle_cond_normal: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the air blown in in other hours with all leaks, as it passes the fan (Eq. 431, p. 341)' }
-  isbypass: { unit: choice, one_of: ['0', '1'], meaning: '1 if the exchanger has a bypass, or can stop if it is rotary (p. 377). 0 without an exchanger. It only says whether delta_bypass_normal may be 1: at the extra flow every exchanger is passed. See the reading exchanger-without-a-bypass' }
-  delta_bypass_normal: { unit: '1', meaning: '1 if the bypass would be open in this hour without extra ventilation. This is delta_bypass in balanced-ventilation-of-a-dwelling (Eqs. 494 and 495), which is not an output there yet. 0 without a bypass' }
-  P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan at the extra flow (Table 75, p. 463)' }
-  P_vent_rafnoc_souf: { unit: W, meaning: 'the same for the supply fan (Table 75, p. 463)' }
-  P_vent_rep_normal: { unit: W, from: extract-fan.Cvent, meaning: 'power of the extract fan in other hours. This is Pvent_rep in balanced-ventilation-of-a-dwelling, not an output there yet, and Pvent in extract-fan, which has it as the output Cvent' }
-  P_vent_souf_normal: { unit: W, meaning: 'the same for the supply fan, Pvent_sou in balanced-ventilation-of-a-dwelling' }
+  theta_an: { unit: degC, from: [ground-duct, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, run: { ground-duct: flow-of-the-previous-hour }, meaning: 'temperature of the fresh air in this hour, as it reaches the system. Without a ground duct that of the outdoor air (Eqs. 413 and 487). See the reading fresh-air-or-outdoor-air' }
 
 state:
   theta_op_1: { unit: degC, per: group, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' } }
@@ -101,18 +84,8 @@ equations:
   Aut_rafnoc: { unit: '1', eq: '773', page: 468, is: 1 if theta_an >= theta_ext_rafnoc and theta_an <= theta_op_act - Dtheta_lim_rafnoc else 0, meaning: '1 if the fresh air is cold enough to help and not too cold. Printed Autrafinocc in Table 75' }
   i_rafnoc_comm: { unit: '1', eq: '774', page: 468, is: 1 if theta_op_desact >= theta_sd_arr_rafnoc and (theta_op_act >= theta_sd_dec_rafnoc or i_rafnoc_comm_1 == 1) else 0, meaning: '1 if the rooms call for cooling, whatever the clock, the season and the air outdoors say' }
   i_rafnoc_active: { unit: '1', eq: '766', page: 466, is: Aut_fr_pro_s * Aut_tempo * Aut_rafnoc * i_rafnoc_comm, meaning: '1 if extra ventilation runs in this hour. Printed irafinocc_activé in Table 75. The arguments (h) come out as empty boxes in the equation' }
-  q_rep_fuites_rafnoc: { unit: m**3/h, per: group, basis: 'The sentence below Eq. 775, p. 468', is: q_rep_fuites, meaning: leaks of the extract ducts in an hour with extra ventilation. See the reading leaks-of-a-side-that-stands-still. The name is ours }
-  q_souf_fuites_rafnoc: { unit: m**3/h, per: group, basis: 'The sentence below Eq. 775, p. 468', is: q_souf_fuites, meaning: the same for the supply ducts }
-  q_spec_repris: { unit: m**3/h, per: group, eq: '775', page: 468, is: q_rep_rafnoc + Ratfuitevc_rep * q_rep_fuites_rafnoc if i_rafnoc_active == 1 else q_spec_repris_normal, meaning: 'air drawn out of the group in this hour, with the leaks in the heated volume. Negative' }
-  q_spec_souffle: { unit: m**3/h, per: group, eq: '775', page: 468, is: q_souf_rafnoc + Ratfuitevc_souffle * q_souf_fuites_rafnoc if i_rafnoc_active == 1 else q_spec_souffle_normal, meaning: 'air blown into the group in this hour, with the leaks in the heated volume' }
-  q_repris_cond: { unit: m**3/h, per: group, eq: '775', page: 468, is: q_rep_rafnoc + q_rep_fuites_rafnoc if i_rafnoc_active == 1 else q_repris_cond_normal, meaning: 'air drawn out with all leaks, as it passes the fan. Negative. Printed qrep,rafnoc_cond in Table 61 (p. 344)' }
-  q_souffle_cond: { unit: m**3/h, per: group, eq: '775', page: 468, is: q_souf_rafnoc + q_souf_fuites_rafnoc if i_rafnoc_active == 1 else q_souffle_cond_normal, meaning: 'air blown in with all leaks, as it passes the fan. Printed qsou,rafnoc_cond in Table 61' }
-  delta_bypass: { unit: '1', eq: 492 and 776, page: '377, 469', is: 1 if i_rafnoc_active == 1 else delta_bypass_normal, meaning: 1 if the fresh air goes past the exchanger. See the reading exchanger-without-a-bypass }
-  P_vent_rep: { unit: W, eq: 457 and 779, page: '372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else P_vent_rep_normal, meaning: power of the extract fan in this hour }
-  P_vent_souf: { unit: W, eq: '779', page: 469, is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else P_vent_souf_normal, meaning: power of the supply fan in this hour. See the reading power-of-the-supply-fan }
-  W_vent: { unit: W, eq: '780', page: 469, is: P_vent_rep + P_vent_souf, meaning: 'electricity of the fans. Table 75 has Wh, which is the same number for one hour' }
 
-outputs: [i_rafnoc_comm, i_rafnoc_active, q_spec_repris, q_spec_souffle, q_repris_cond, q_souffle_cond, delta_bypass, P_vent_rep, P_vent_souf, W_vent]
+outputs: [i_rafnoc_comm, i_rafnoc_active]
 
 readings:
   season-of-an-uncooled-group:
@@ -132,7 +105,7 @@ readings:
         in: caller
     chosen: never
     because: >
-      Both pages are clear. Equation 762 needs Autfr_pro of every group, and p. 90 makes it zero all year for a group without a cooling system. Against it, p. 461 says that the function can also serve rooms without air conditioning, and it is meant for Th-D too, where season-of-the-day treats every group as uncooled.
+      Equation 762 needs Autfr_pro of every group, and p. 90 makes it zero all year for a group without a cooling system. Against it, p. 461 says that the function can also serve rooms without air conditioning, and it is meant for Th-D too, where season-of-the-day treats every group as uncooled. For Th-D p. 90 also starts the season on the first day of adaptive comfort and keeps it going through that period. That would have no effect if no group had such a season in Th-D, and it speaks for comfort-period.
       Page 363 even speaks of an "equivalent" cooling season for systems whose groups are all uncooled, to make passive cooling possible. But its Eq. 411 is the largest Autfr_pro of the groups, which p. 90 makes zero again. So the authors can hardly have meant codes 1 and 3 to do nothing there,
       and p. 363 speaks for season-as-if-cooled. No page says how to calculate such a season. The choice follows the printed equations, as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). All three should change together.
       The smallest value over the groups counts, so one uncooled group also stops the function in cooled ones.
@@ -260,55 +233,6 @@ readings:
     chosen: operative
     because: The table says "référentiel sonde" for both settings, but the equations and Figure 81 compare them with θop, without any correction.
     status: The equations support the choice. No official answer known.
-  leaks-of-a-side-that-stands-still:
-    kind: gap
-    question: Do the ducts of a side without extra flow leak while the other side runs faster?
-    where: Eq. 775, p. 468, against p. 339
-    options:
-      as-in-other-hours:
-        says: Yes. The leaks are the same in every hour.
-      none:
-        says: No. Ducts in which no air moves have no pressure.
-        sets:
-          q_rep_fuites_rafnoc: 0 * q_rep_fuites if q_rep_rafnoc == 0 else q_rep_fuites
-          q_souf_fuites_rafnoc: 0 * q_souf_fuites if q_souf_rafnoc == 0 else q_souf_fuites
-    chosen: as-in-other-hours
-    because: >
-      Page 468 takes the leaks from sheet 6.2, which finds them once for all hours. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339), and air that leaks through ducts with a stopped fan has no cause. It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
-  leaks-of-a-side-used-for-extra-flow-only:
-    kind: gap
-    question: Do ducts leak at the extra flow if they carry no air in other hours?
-    where: Eq. 775, p. 468, against p. 339
-    options:
-      none:
-        says: No. The leaks are those of sheet 6.2, which are 0 there.
-      at-the-usual-pressure:
-        says: Yes. No formula changes here. The caller then calculates q_rep_fuites or q_souf_fuites by Eq. 419 or 420 with the pressure of Table 60.
-        effect: elsewhere
-        in: caller
-    chosen: none
-    because: >
-      Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
-    status: The pages lead to the choice. No official answer known.
-  extra-flow-below-the-normal-flow:
-    kind: wording
-    question: Does an extra flow that is lower than the normal one replace it?
-    where: Eq. 775, p. 468, against p. 461
-    options:
-      replace:
-        says: Yes. The project gives the flow, and it counts as given.
-      larger-of-the-two:
-        says: No. The larger flow counts. The powers of the fans do not change with this option.
-        sets:
-          q_spec_repris: min(q_spec_repris_normal, q_rep_rafnoc + Ratfuitevc_rep * q_rep_fuites_rafnoc) if i_rafnoc_active == 1 else q_spec_repris_normal
-          q_spec_souffle: max(q_spec_souffle_normal, q_souf_rafnoc + Ratfuitevc_souffle * q_souf_fuites_rafnoc) if i_rafnoc_active == 1 else q_spec_souffle_normal
-          q_repris_cond: min(q_repris_cond_normal, q_rep_rafnoc + q_rep_fuites_rafnoc) if i_rafnoc_active == 1 else q_repris_cond_normal
-          q_souffle_cond: max(q_souffle_cond_normal, q_souf_rafnoc + q_souf_fuites_rafnoc) if i_rafnoc_active == 1 else q_souffle_cond_normal
-    chosen: replace
-    because: >
-      Equation 775 has no comparison with the normal flow. Against it, p. 461 describes the function as raising the flows. The same sentence joins that to the bypass with "et/ou", so a function without a higher flow is possible too. The project should then give the flow that the fans really move.
-    status: The equation supports the choice.
   stop-above-start:
     kind: gap
     question: May the temperature at which the function stops lie above the one at which it starts?
@@ -322,58 +246,6 @@ readings:
     chosen: accept
     because: The equation gives a clear result, and the sheet tests the hours but not the temperatures. Figure 81 draws the stop below the start.
     status: No official answer known. Such settings are probably a mistake of the project.
-  exchanger-without-a-bypass:
-    kind: contradiction
-    question: Does the air go past the exchanger if that has no bypass?
-    where: Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
-    options:
-      always-past-it:
-        says: Yes, by convention. Every exchanger is out of use while the function runs.
-      only-with-a-bypass:
-        says: No. The exchanger then goes on exchanging heat, and warms the fresh air.
-        sets:
-          delta_bypass: 1 if i_rafnoc_active == 1 and isbypass == '1' else delta_bypass_normal
-    chosen: always-past-it
-    because: >
-      Equation 776 has no condition on a bypass. The sentence above it speaks of any system with an exchanger and says « on considère que le by-pass est activé », which is how a convention is worded. Note 2 on p. 356 says the same, for air handling units, of cooling with more air: the fresh air is then 100 % and the exchanger is passed.
-      Page 377 prints the same rule for exchangers that have a bypass or can stop, and limits only its own section to those. So nothing contradicts Eq. 776.
-      Against it, Table 61 (p. 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. The choice credits a home with cooling that it does not get. That is strange, but possible as a convention.
-    in_2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
-    status: Page 469 as printed, with p. 356. No official answer known.
-    doubt:
-      level: high
-      sign: probable-misprint
-      would_choose: only-with-a-bypass
-      against: 'Page 377 prints the same rule in a section that applies only to heat exchangers that have a bypass or can stop. Table 61 (page 346) knows exchangers without a bypass, and in reality those go on warming the fresh air.'
-  power-of-the-supply-fan:
-    kind: contradiction
-    question: Which power does the supply fan have?
-    where: Eq. 779, p. 469, against Eq. 457, p. 372
-    options:
-      its-own:
-        says: Its own, Pvent_rafnoc_souf.
-      that-of-the-extract-fan:
-        says: That of the extract fan, as Eq. 457 prints it.
-        sets:
-          P_vent_souf: P_vent_rafnoc_rep if i_rafnoc_active == 1 else P_vent_souf_normal
-    chosen: its-own
-    because: Equation 779 gives each fan its own power, and Table 75 (p. 463) and p. 432 list both. The second line of Eq. 457 repeats the right-hand side of the first, which looks like a slip.
-    status: Three other places on these pages support the choice. No official answer known.
-  ducts-after-the-fan:
-    kind: wording
-    question: Do the supply ducts still exchange heat with their surroundings while the function runs?
-    where: Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
-    options:
-      yes:
-        says: Yes. Equation 562 follows as in any hour. No formula changes here.
-      no:
-        says: No. The air reaches the rooms with the temperature behind the fan. No formula changes here. The caller then leaves Eq. 562 out.
-        effect: elsewhere
-        in: balanced-ventilation-of-a-dwelling
-    chosen: 'yes'
-    because: >
-      Equation 778 sets the air blown in equal to the air behind the fan. Table 75 (p. 464) defines that temperature at the outlet of the system, and Eq. 560 has the same one before Eq. 562 counts the ducts for each terminal. Equation 778 is about air handling units and the parts that it switches off: ducts are not among them.
-    status: The definitions support the choice.
   first-hour:
     kind: gap
     question: Did the rooms call for cooling before the first hour of the year?
@@ -394,8 +266,6 @@ domain:
   - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, per: group, because: it is an indicator }
   - { require: (i_rafnoc_comm_1 == 0 or i_rafnoc_comm_1 == 1) and (i_rafnoc_active_1 == 0 or i_rafnoc_active_1 == 1), because: they are indicators }
   - { require: i_rafnoc_active_1 <= i_rafnoc_comm_1, because: 'the function runs only if the rooms call for it (Eq. 766)' }
-  - { require: delta_bypass_normal == 0 or delta_bypass_normal == 1, because: it is an indicator }
-  - { require: "isbypass == '1' or delta_bypass_normal == 0", because: 'without a bypass the air does not go past the exchanger in ordinary hours' }
   - require: >
       min(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) >= 0 and max(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) <= h_derniere
     because: 'Table 75 (p. 463) has the limits 0 and 23'
@@ -419,10 +289,6 @@ domain:
       Is_rafnoc != '2' or not (hleg_fin_rafnoc_mis < hleg_deb_rafnoc_mis and (hleg_fin_rafnoc_mis >= h_soir or hleg_deb_rafnoc_mis <= h_matin)
       or hleg_fin_rafnoc_mis >= h_soir and hleg_deb_rafnoc_mis <= h_matin)
     because: 'the same'
-  - { require: Ratfuitevc_rep >= 0 and Ratfuitevc_rep <= 1 and Ratfuitevc_souffle >= 0 and Ratfuitevc_souffle <= 1, per: group, because: 'they are shares. Table 56 (p. 328) prints 0 and 1' }
-  - { require: q_rep_rafnoc <= 0 and q_rep_fuites <= 0 and q_spec_repris_normal <= 0 and q_repris_cond_normal <= q_spec_repris_normal, per: group, because: 'air drawn out is negative, and the fan moves at least what leaves the group' }
-  - { require: q_souf_rafnoc >= 0 and q_souf_fuites >= 0 and q_spec_souffle_normal >= 0 and q_souffle_cond_normal >= q_spec_souffle_normal, per: group, because: 'air blown in is positive, and the fan moves at least what reaches the group' }
-  - { require: P_vent_rafnoc_rep >= 0 and P_vent_rafnoc_souf >= 0 and P_vent_rep_normal >= 0 and P_vent_souf_normal >= 0, because: 'a fan does not deliver electricity. Table 75 (p. 463) has the lower bound 0' }
 
 properties:
   - name: the function runs or does not, and only if the rooms call for it
@@ -445,7 +311,7 @@ properties:
     per: group
     when: (Is_rafnoc == '2' or Is_rafnoc == '4') and Aut_fr_min == 0 and i_rafnoc_active == 1
     true: theta_an >= theta_ext_rafnoc_mis and theta_op_act - theta_an >= Dtheta_lim_rafnoc_mis and theta_op_1 >= theta_sd_arr_rafnoc_mis
-  - name: by day and night all year it runs whenever the rooms call for it and the fresh air allows it, with or without a bypass
+  - name: by day and night all year it runs whenever the rooms call for it and the fresh air allows it
     when: Is_rafnoc == '4'
     true: i_rafnoc_active == i_rafnoc_comm * Aut_rafnoc
   - name: a call starts only when some group reaches the upper temperature
@@ -461,33 +327,8 @@ properties:
       outputs: []
   - name: warmer rooms never end a call
     rises: { by: '1.5', of: [theta_op_1], outputs: [i_rafnoc_comm, i_rafnoc_active] }
-  - name: in other hours the system works as it always does
-    per: group
-    when: i_rafnoc_active == 0
-    true: q_spec_repris == q_spec_repris_normal and q_spec_souffle == q_spec_souffle_normal and q_repris_cond == q_repris_cond_normal and q_souffle_cond == q_souffle_cond_normal and P_vent_rep == P_vent_rep_normal and P_vent_souf == P_vent_souf_normal and delta_bypass == delta_bypass_normal
-  - name: at the extra flow the leaks outside the heated volume are the difference between the fan and the group
-    per: group
-    when: i_rafnoc_active == 1
-    zero: (q_repris_cond - q_spec_repris) - (1 - Ratfuitevc_rep) * q_rep_fuites + (q_souffle_cond - q_spec_souffle) - (1 - Ratfuitevc_souffle) * q_souf_fuites
-  - name: at the extra flow the fans move the extra air and the leaks
-    per: group
-    when: i_rafnoc_active == 1
-    true: q_repris_cond == q_rep_rafnoc + q_rep_fuites and q_souffle_cond == q_souf_rafnoc + q_souf_fuites
-  - name: air drawn out is negative and air blown in positive, and each fan moves at least what the group loses or gets
-    per: group
-    true: q_spec_repris <= 0 and q_repris_cond <= q_spec_repris and q_spec_souffle >= 0 and q_souffle_cond >= q_spec_souffle
-  - name: every exchanger is passed at the extra flow, and in other hours as without this function
-    true: delta_bypass == 1 if i_rafnoc_active == 1 else delta_bypass == delta_bypass_normal
-  - name: at the extra flow the fans use the two powers given for it
-    when: i_rafnoc_active == 1
-    zero: W_vent - P_vent_rafnoc_rep - P_vent_rafnoc_souf
-  - name: twice the system takes twice the air and the electricity
-    scale:
-      by: '2'
-      of: [q_rep_rafnoc, q_souf_rafnoc, q_rep_fuites, q_souf_fuites, q_spec_repris_normal, q_spec_souffle_normal, q_repris_cond_normal, q_souffle_cond_normal, P_vent_rafnoc_rep, P_vent_rafnoc_souf, P_vent_rep_normal, P_vent_souf_normal]
-      grows: [q_spec_repris, q_spec_souffle, q_repris_cond, q_souffle_cond, P_vent_rep, P_vent_souf, W_vent]
 
 accuracy:
   absolute: '1e-9'
   relative: 'yes'
-  basis: Comparisons, sums and products. Nothing is rounded. Equation 773 compares with a difference of two temperatures, which can fall on the other side of the limit in floating-point arithmetic.
+  basis: Comparisons and products of 0 and 1. Nothing is rounded. Equation 773 compares with a difference of two temperatures, which can fall on the other side of the limit in floating-point arithmetic.

@@ -1,10 +1,10 @@
 id: extract-ventilation-of-a-dwelling
 title: Air that the installed extract ventilation draws out of a dwelling
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.2.3 for homes with extraction, Eqs. 387, 389, 403, 412, 419, 421, 422, 424, 428 and 430, with Tables 57 to 60, and 5.6.3.1.1 and 5.6.3.4.1, Eqs. 132 and 154
+  section: 6.2.3 for homes with extraction, Eqs. 387, 389, 403, 412, 419, 421, 422, 424, 428 and 430, with Tables 57 to 60, 5.6.3.1.1 and 5.6.3.4.1, Eqs. 132 and 154, and 6.12.3.4, Eq. 775
   sheet: 6.2 C_VEN_Bouche_conduit
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -13,16 +13,19 @@ source:
 summary: >
   With extract ventilation a fan draws stale air out of the kitchen, the bathroom and the toilet, and fresh air comes in through openings elsewhere. This component gives the air that leaves one group in this way. It starts from
   the flow that each outlet must draw. It adds the hours at the high flow, the excess of a real installation, and the air that leaks into the ducts.
+  In an hour in which the fan runs faster to cool the rooms, the extra flow takes the place of all but the leaks.
 how_often: { is: hour }
 how_to_use: >
-  Run it for each group and each extract system. It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio: see the reading system-in-th-d. The volume flows are the same all year. Only the mass flow
-  changes, with the air of the group. Pass q_m_spec_repris and q_m_spec_souffle, which is 0, to zone-air-balance, which finds the air that comes in. With several systems, add up their flows.
+  Run it for each group and each extract system. It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio: see the reading system-in-th-d. The volume flows are the same all year, except in the hours with stronger ventilation against heat. The mass flow
+  also changes with the air of the group. Pass q_m_spec_repris and q_m_spec_souffle, which is 0, to zone-air-balance, which finds the air that comes in. With several systems, add up their flows.
+  With stronger ventilation and default ducts, give Is_surf_cond_def = 0, A_cond from ducts-for-extra-ventilation as A_cond_projet, and the default share of Table 60 (p. 340) as Ratfuitevc_projet: 0.25 in a house, 0.5 in collective housing. With 1 the larger area would be left out.
+  With stronger ventilation (sheet 6.12), first run ducts-for-extra-ventilation once and extra-ventilation in every hour. q_spec_repris, q_repris_cond and q_m_spec_repris then hold the flow of the hour, whichever it is: do not add the extra flow anywhere else.
   In a house with default ducts and several systems in one group, give each system its part of the living area as SHAB_gr, in proportion to the normal flow of its outlets.
   Describe the outlets of one duct network in one run, and give each group the outlets of its own rooms. If one system serves several zones of collective housing, share the flow of its fan, the sum of q_repris_cond, over
   the zones by floor area before you use it for the fan (p. 321). See the readings several-networks-in-a-group and system-for-several-zones.
   balanced-ventilation-flows has the same calculation for either side of balanced ventilation. For the same outlets and ducts the two give the same volume flows.
   An equation number is not enough to find a formula here: 402, 405 and 408 of p. 334 return on pp. 336 and 337, 383 to 385 of p. 331 on p. 341, and there are two Tables 57. Always look at the page as well.
-  Not covered: supply only (supply-fan), supply and extraction together, natural and hybrid ventilation, airing by windows, the stronger ventilation of sheet 6.12 (extra-ventilation), the heat that ducts exchange, and the power of the fan (sheets 6.4 and 6.5, the second in extract-fan).
+  Not covered: supply only (supply-fan), supply and extraction together, natural and hybrid ventilation, airing by windows, the heat that ducts exchange, and the power of the fan (sheets 6.4 and 6.5, the second in extract-fan).
 
 indexes:
   terminal: { meaning: 'an outlet that draws air out of the group (bouche de reprise). Outlets with the same data can be taken together, with the sum of their flows' }
@@ -72,14 +75,16 @@ inputs:
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
   q_base_hygiene: { unit: m**3/h, per: terminal, meaning: 'normal flow of the outlet under the rules on hygiene, not negative (Table 56, p. 327, printed qspec,rep,conv_base). The method does not say how to find it for each outlet. A value above the high flow is not excluded and is used as given. Used with hygiene only' }
   Qvarep_spec: { unit: m**3/h, per: terminal, meaning: 'the value Qvarepspec of the assessment (p. 332). Table 56 does not list it. By note 4 on p. 337 it is an equivalent mean flow. Used with assessment only. If it holds for all outlets together, describe them as one' }
-  n_manual: { unit: '1', per: terminal, meaning: 'number of manual devices that switch this outlet to the high flow. 1 if nothing is known (Table 57, p. 336). If one device switches all outlets, count for each outlet the devices of all (note 3, p. 337). The name is ours' }
+  n_manual: { unit: '1', per: terminal, meaning: 'number of manual devices that switch this outlet to the high flow. Give 1 if nothing is known (Table 57, p. 336). If one device switches all outlets, count for each outlet the devices of all (note 3, p. 337). The name is ours' }
   n_timed: { unit: '1', per: terminal, meaning: 'the same for devices that switch back by themselves. If an assessment gives other hours (note 3, p. 337), give 0 for n_manual and those hours divided by 7 here: the number need not be whole' }
   composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
   Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
   Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown. See the reading class-D' }
   Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet and Ratfuitevc_projet. In a house 0 requires an airtightness test at completion (note 6, p. 339)' }
-  A_cond_projet: { unit: m**2, meaning: outer area of all extract ducts. Used with 0 only. The name is ours }
+  A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: extract, meaning: 'outer area of all extract ducts. Used with 0 only. The project gives it, except in a home with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
   Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  q_rep_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation.q_rafnoc, run: extract, meaning: 'air that all outlets draw while that function runs, without leaks, negative (Eq. 758, p. 465). 0 without the function' }
 
 state:
   theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 21, p. 139, takes the density of the air from the previous hour)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
@@ -120,8 +125,9 @@ equations:
   Ratfuitevc: { unit: '1', basis: 'p. 339 and Table 60, p. 340', is: "Ratfuitevc_projet if Is_surf_cond_def == '0' else T60_Ratfuitevc[Usage_number]", meaning: 'share of the ducts in the heated volume. Table 56 calls it the share of the leaks, which is the same here, because Eq. 419 makes leaks proportional to the area' }
   dP: { unit: Pa, basis: 'p. 339 and Table 60, p. 340', is: '0 if q_rep_dep == 0 else T60_dP[Usage_number]', meaning: pressure difference between the ducts and their surroundings. 0 if the system draws no air }
   q_repris_fuites: { unit: m**3/h, eq: '419', page: 339, is: '-s_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into all the ducts, negative like the other flows' }
-  q_spec_repris: { unit: m**3/h, eq: '428', page: 341, is: q_rep_dep + Ratfuitevc * q_repris_fuites, meaning: 'air drawn out of the group: through the outlets, and through leaks of the ducts in the heated volume' }
-  q_repris_cond: { unit: m**3/h, eq: '430', page: 341, is: q_rep_dep + q_repris_fuites, meaning: 'air that passes the fan, with all leaks. It is not the flow out of the group' }
+  q_repris_fuites_rafnoc: { unit: m**3/h, basis: 'The sentence below Eq. 775, p. 468', is: q_repris_fuites, meaning: 'these leaks while stronger ventilation runs. The name is ours' }
+  q_spec_repris: { unit: m**3/h, eq: 428 and 775, page: '341, 468', is: q_rep_rafnoc + Ratfuitevc * q_repris_fuites_rafnoc if i_rafnoc_active == 1 else q_rep_dep + Ratfuitevc * q_repris_fuites, meaning: 'air drawn out of the group: through the outlets, and through leaks of the ducts in the heated volume' }
+  q_repris_cond: { unit: m**3/h, eq: 430 and 775, page: '341, 468', is: q_rep_rafnoc + q_repris_fuites_rafnoc if i_rafnoc_active == 1 else q_rep_dep + q_repris_fuites, meaning: 'air that passes the fan, with all leaks. It is not the flow out of the group. The extra flow has no excess Cdep and no reduction Crdbnr (p. 468)' }
   rho_int:
     unit: kg/m**3
     eq: '132'
@@ -398,6 +404,73 @@ readings:
       would_choose: as-default
       against: 'Table 56 (p. 328) allows a class D and does not list the default class DEF, while the table of leaks (Table 59, p. 339) has no D. So D may be another name for the default.'
 
+  leaks-of-a-side-that-stands-still:
+    kind: gap
+    question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+    where: Eq. 775, p. 468, against p. 339
+    options:
+      as-in-other-hours:
+        says: Yes. The leaks are the same in every hour.
+      none:
+        says: No. Ducts in which no air moves have no pressure.
+        with: { balanced-ventilation-flows: { leaks-of-a-side-that-stands-still: none } }
+        sets:
+          q_repris_fuites_rafnoc: 0 * q_repris_fuites if q_rep_rafnoc == 0 else q_repris_fuites
+    chosen: as-in-other-hours
+    because: >
+      Page 468 takes the leaks from sheet 6.2, which finds them once for all hours. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339), and air that leaks through ducts with a stopped fan has no cause.
+      It matters if the project gives no extra flow for one side of a group.
+    status: No official answer known.
+  leaks-of-a-side-used-for-extra-flow-only:
+    kind: gap
+    question: Do ducts leak at the extra flow if they carry no air in other hours?
+    where: Eq. 775, p. 468, against p. 339
+    options:
+      none:
+        says: No. The leaks are those of sheet 6.2, which are 0 there.
+      at-the-usual-pressure:
+        says: Yes, at the pressure of Table 60.
+        with: { balanced-ventilation-flows: { leaks-of-a-side-used-for-extra-flow-only: at-the-usual-pressure } }
+        sets:
+          q_repris_fuites_rafnoc: -s_per_h * T59[Cletres] * A_cond_rep * T60_dP[Usage_number]**0.667
+    chosen: none
+    because: >
+      Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
+    status: The pages lead to the choice. No official answer known.
+  excess-on-the-extra-flow:
+    kind: contradiction
+    question: Does the excess Cdep of Table 58 come on top of the extra flow?
+    where: The sentence above Eq. 775, p. 468, against qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404
+    options:
+      without:
+        says: No. The extra flow counts as given, and only the leaks are added.
+      with-excess:
+        says: Yes, as for the normal flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
+        effect: elsewhere
+        in: caller
+    chosen: without
+    because: >
+      Page 468 says in words that these flows leave out Cdep, and Eq. 775 has no such factor. The two tables describe the mass flow in these hours as « incluant les débits de fuite réseau et le coefficient de dépassement des bouches ».
+      They repeat the words of the line above it for the normal flow, and mean the units on a water loop, which is not covered here.
+    status: The equation and its sentence support the choice. No official answer known.
+  extra-flow-below-the-normal-flow:
+    kind: wording
+    question: Does an extra flow that is lower than the normal one replace it?
+    where: Eq. 775, p. 468, against p. 461
+    options:
+      replace:
+        says: Yes. The project gives the flow, and it counts as given.
+      larger-of-the-two:
+        says: No. The larger flow counts. The powers of the fans do not change with this option.
+        with: { balanced-ventilation-flows: { extra-flow-below-the-normal-flow: larger-of-the-two } }
+        sets:
+          q_spec_repris: q_rep_dep + Ratfuitevc * q_repris_fuites if i_rafnoc_active == 0 else min(q_rep_dep + Ratfuitevc * q_repris_fuites, q_rep_rafnoc + Ratfuitevc * q_repris_fuites_rafnoc)
+          q_repris_cond: q_rep_dep + q_repris_fuites if i_rafnoc_active == 0 else min(q_rep_dep + q_repris_fuites, q_rep_rafnoc + q_repris_fuites_rafnoc)
+    chosen: replace
+    because: >
+      Equation 775 has no comparison with the normal flow. Against it, p. 461 describes the function as raising the flows. The same sentence joins that to the bypass with "et/ou", so a function without a higher flow is possible too. The project should then give the flow that the fans really move.
+    status: The equation supports the choice.
+
 domain:
   - { require: SHAB_gr >= 0, because: an area is not negative }
   - { require: q_spec_rep_conv_pointe >= 0 and q_base_hygiene >= 0, per: terminal, because: 'Table 56 (p. 327) has the lower bound 0. The equations add the sign' }
@@ -408,6 +481,8 @@ domain:
   - { require: Cdep_eval >= 0, per: terminal, because: the excess does not turn the flow round }
   - { require: A_cond_projet >= 0, because: an area is not negative }
   - { require: Ratfuitevc_projet >= 0 and Ratfuitevc_projet <= 1, because: 'it is a share. Table 56 (p. 328) prints 0 and 1 for it, one column to the left of Min and Max' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: q_rep_rafnoc <= 0, because: 'Table 75 (p. 463) has the upper bound 0: air drawn out is negative' }
   - { require: theta_i_fin > -T_0, because: Eq. 132 divides by the temperature in kelvins }
   - { require: omega_i_fin > -(M_w / M_a), because: 'Eq. 132 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
 
@@ -427,12 +502,21 @@ properties:
   - name: the leaks outside the heated volume are the difference between the fan and the group
     zero: (q_repris_cond - q_spec_repris) - (1 - Ratfuitevc) * q_repris_fuites
   - name: a system that draws no air has no leaks
-    when: q_rep_dep == 0
+    when: q_rep_dep == 0 and i_rafnoc_active == 0
     true: q_repris_cond == 0 and q_m_spec_repris == 0
+  - name: while stronger ventilation runs, the group has the extra flow and the leaks that it has in any other hour
+    when: i_rafnoc_active == 1
+    zero: q_spec_repris - q_rep_rafnoc - Ratfuitevc * q_repris_fuites
+  - name: and the fan moves that flow with all the leaks
+    when: i_rafnoc_active == 1
+    zero: q_repris_cond - q_rep_rafnoc - q_repris_fuites
+  - name: in other hours the extra flow does not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [q_rep_rafnoc] }
   - name: twice the outlets and ducts take twice the air
     scale:
       by: '2'
-      of: [SHAB_gr, A_cond_projet, q_spec_rep_conv_pointe, q_base_hygiene, Qvarep_spec]
+      of: [SHAB_gr, A_cond_projet, q_spec_rep_conv_pointe, q_base_hygiene, Qvarep_spec, q_rep_rafnoc]
       grows: [q_spec_repris, q_repris_cond, q_m_spec_repris, A_cond_rep]
   - name: with own ducts, or in collective housing, the living area does not count
     when: Is_surf_cond_def == '0' or Usage_number == '2'

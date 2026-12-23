@@ -95,7 +95,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: other-tanks
-    because: The first rows are for a tank for hot water, and their formulas are those of the tests of electric water heaters. A tank that also holds water for the heating is no such product. The last row gives the larger loss, 3.2 against 2.3 W/K for 200 L.
+    because: The first rows are for a tank for hot water, and their formulas are those of the tests of electric water heaters. A tank that also holds water for the heating is no such product. The last row gives the larger loss for a vertical tank, 3.2 against 2.3 W/K for 200 L. For a horizontal one above about 400 L it is the smaller.
     status: No official answer known. No effect with an entered loss.
   temperature-of-the-losses:
     kind: contradiction

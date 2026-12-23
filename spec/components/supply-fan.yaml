@@ -1,10 +1,10 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.5.3.2.2, 6.5.3.3 and 6.5.3.4.2, Eqs. 640, 643 to 646, 656 to 658 and 662 to 672, for homes with supply only, and 5.6.3.1.1 and 5.6.3.4.1, Eqs. 133 and 155
+  section: 6.5.3.2.2, 6.5.3.3 and 6.5.3.4.2, Eqs. 640, 643 to 646, 656 to 658 and 662 to 672, for homes with supply only, 5.6.3.1.1 and 5.6.3.4.1, Eqs. 133 and 155, and 6.12.3.8, Eq. 779
   sheet: 6.5 C_VEN_Mécanique_SF
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -24,7 +24,7 @@ how_to_use: >
   H_vent serves no other component: we found no equation that takes it from this sheet.
   The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
   Not covered: a water loop in the ground that warms or cools the fresh air (Eqs. 628 to 635 and 659 to 661, and sheet 6.9). The text does not reserve it for other buildings, but this specification does not have that sheet. Fans in buildings other than homes (Eqs. 636 to 639) are left out too.
-  In an hour in which the fan runs faster to cool the rooms, Eq. 779 (p. 469) gives another power and Eq. 775 (p. 468) another flow. This component does not cover that, but extra-ventilation does.
+  In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and balanced-ventilation-flows gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here.
 
 indexes:
   group: { meaning: a group of rooms that the system serves }
@@ -46,6 +46,8 @@ constants:
 inputs:
   Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402). See the reading flow-of-the-fan-power' }
   Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
   q_spec_souffle: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
   q_souffle_cond: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
@@ -69,7 +71,7 @@ state:
 
 equations:
   Dugd_equ: { unit: h, eq: '640', page: 407, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fan runs at the high flow: those of the inlet that has the most. See the reading hours-at-the-high-flow' }
-  Pvent: { unit: W, eq: '643', page: 407, is: (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'mean power over the week, which holds in every hour, whether anyone is at home or not' }
+  Pvent: { unit: W, eq: 643 and 779, page: '407, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'power of the fan in this hour. Without stronger ventilation it is the mean over the week, whether anyone is at home or not. For those hours Eq. 779 refers to sheet 6.3, also for systems with one fan, whose own formula is Eq. 643' }
   q_spec_souffle_total: { unit: m**3/h, basis: 'The sum in Eq. 644, p. 407, taken over the groups. See the reading division-over-the-groups', is: 'sum_over(group, q_spec_souffle)', meaning: 'air that the system blows into all its groups. Only the chosen reading uses it. The name is ours' }
   Pvent_g: { unit: W, per: group, eq: '644', page: 407, is: Pvent * q_spec_souffle / q_spec_souffle_systems, meaning: part of the power for one group. See the reading division-over-the-groups }
   Cvent: { unit: W, eq: '645', page: 408, is: Pvent, meaning: 'electricity of the fan. The sentence above the equation has Wh, which is the same number for one hour. Table 64 (p. 404) calls it that of the zone. Here it is that of one system' }
@@ -479,6 +481,8 @@ readings:
 
 domain:
   - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }
+  - { require: P_vent_rafnoc_souf >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
   - { require: count(terminal) > 0, because: Eq. 640 takes the largest of the inlets }
   - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: a week has 168 hours }
   - { require: q_spec_souffle >= 0, per: group, because: 'what enters is positive (p. 136)' }
@@ -496,7 +500,17 @@ properties:
   - name: the groups together pay for the whole fan
     zero: sum_over(group, Cvent_g) - Cvent
   - name: over a week the fan runs at the high power in its hours and at the normal power in the others
+    when: i_rafnoc_active == 0
     zero: Cvent * h_week - Pventbase * h_week - Dugd_equ * (Pventpointe - Pventbase)
+  - name: while stronger ventilation runs, the fan uses the power given for it
+    when: i_rafnoc_active == 1
+    zero: Cvent - P_vent_rafnoc_souf
+  - name: and the powers of other hours do not count
+    when: i_rafnoc_active == 1
+    scale: { by: '3', of: [Pventbase, Pventpointe] }
+  - name: in other hours that power does not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [P_vent_rafnoc_souf] }
   - name: no inlet has more hours at the high flow than the fan
     per: terminal
     true: Dugd <= Dugd_equ
@@ -563,7 +577,7 @@ properties:
   - name: twice the flow, the ducts and the fan give the same air, twice as much
     scale:
       by: '2'
-      of: [Pventbase, Pventpointe, q_spec_souffle, q_souffle_cond, q_spec_souffle_systems, A_cond_souffle]
+      of: [Pventbase, Pventpointe, P_vent_rafnoc_souf, q_spec_souffle, q_souffle_cond, q_spec_souffle_systems, A_cond_souffle]
       grows: [Cvent, Cvent_g, q_m_spec_souffle, q_m_air_neuf, H_vent]
   - name: a fan with more power at the high flow never uses less and never blows in colder air
     rises: { by: '5', of: [Pventpointe], outputs: [Cvent, Cvent_g, T_air_souffle] }

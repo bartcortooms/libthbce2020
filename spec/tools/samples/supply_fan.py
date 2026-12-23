@@ -5,7 +5,7 @@ GROUP = {'q_spec_souffle': '120', 'q_souffle_cond': '150', 'q_spec_souffle_syste
 
 def system(*groups, **changed):
     """One hour of one system, with a list of what differs from GROUP for each group."""
-    given = {'Pventbase': '15', 'Pventpointe': '30', 'Dugd': ['14'], 'theta_ext': '4', 'theta_an': changed.get('theta_ext', '4'), 'we': '0.005',
+    given = {'Pventbase': '15', 'Pventpointe': '30', 'i_rafnoc_active': '0', 'P_vent_rafnoc_souf': '0', 'Dugd': ['14'], 'theta_ext': '4', 'theta_an': changed.get('theta_ext', '4'), 'we': '0.005',
              **{name: [str({**GROUP, **group}[name]) for group in groups] for name in GROUP}}
     return {**given, **changed}
 
@@ -20,7 +20,7 @@ def draw(rng):
                        'A_cond_souffle': pick(rng, 0, 15), 'Ratfuitevc': rng.choice(['0', '0.25', '0.5', '1', pick(rng, 0, 1, 2)]),
                        'R_souf': rng.choice(['0', pick(rng, 0, 2, 2)]), 'b': rng.choice(['0', '1', pick(rng, 0, 1, 2)]), 'theta_i_fin': pick(rng, 5, 36), 'rho_air_souffle_1': pick(rng, 1.1, 1.35, 3)})
     outdoors = pick(rng, -15, 38)
-    return system(*groups, Pventbase=pick(rng, 0, 60), Pventpointe=pick(rng, 0, 90), theta_ext=outdoors, theta_an=rng.choice([outdoors, outdoors, '19', pick(rng, 0, 28)]),
+    return system(*groups, Pventbase=pick(rng, 0, 60), Pventpointe=pick(rng, 0, 90), i_rafnoc_active=rng.choice(['0', '1']), P_vent_rafnoc_souf=pick(rng, 0, 200), theta_ext=outdoors, theta_an=rng.choice([outdoors, outdoors, '19', pick(rng, 0, 28)]),
                   we=rng.choice(['0', pick(rng, 0, 0.02, 4)]), Dugd=[rng.choice(['0', '7', '14', '28', '168', pick(rng, 0, 168)]) for _ in range(rng.choice([1, 2, 3]))])
 
 
@@ -38,6 +38,12 @@ NAMED = {
     'high-flow-all-week': system({}, Dugd=['168']),
     'one-power': system({}, Pventpointe='15'),
     'fan-without-power': system({}, Pventbase='0', Pventpointe='0'),
+    'extra-flow': system({'q_spec_souffle': '300', 'q_souffle_cond': '318'}, i_rafnoc_active='1', P_vent_rafnoc_souf='95'),
+    'extra-flow-at-rest': system({}, P_vent_rafnoc_souf='95'),
+    'extra-flow-in-two-groups': system({'q_spec_souffle': '300', 'q_souffle_cond': '318'}, NIGHT, i_rafnoc_active='1', P_vent_rafnoc_souf='95', Dugd=['14', '28']),
+    'extra-flow-without-power': system({'q_spec_souffle': '300', 'q_souffle_cond': '318'}, i_rafnoc_active='1'),
+    'refused-half-a-status': system({}, i_rafnoc_active='0.5'),
+    'refused-negative-power-at-the-extra-flow': system({}, P_vent_rafnoc_souf='-1'),
     'less-power-at-the-high-flow': system({}, Pventpointe='10'),
     'two-groups': system({}, NIGHT, Dugd=['14', '7']),
     'two-groups-and-another-system': system({'q_spec_souffle_systems': '180'}, NIGHT, Dugd=['14', '7']),

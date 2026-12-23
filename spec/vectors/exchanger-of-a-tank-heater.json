@@ -1,6 +1,6 @@
 {
  "component": "exchanger-of-a-tank-heater",
- "version": "0.1.1",
+ "version": "0.2.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -9,6 +9,8 @@
    "why": "base mode, request above the power of the generator. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1800,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -27,6 +29,8 @@
    "why": "base mode, request above the power of the generator. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1800,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -48,6 +52,8 @@
    "why": "base mode, request above the power of the generator. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1800,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -69,6 +75,8 @@
    "why": "backup mode, request below the power. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 700,
     "theta_b_moy_ech": 51.25,
     "P_max": 1500,
@@ -87,6 +95,8 @@
    "why": "backup mode, request below the power. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 700,
     "theta_b_moy_ech": 51.25,
     "P_max": 1500,
@@ -108,6 +118,8 @@
    "why": "backup mode, request below the power. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 700,
     "theta_b_moy_ech": 51.25,
     "P_max": 1500,
@@ -129,6 +141,8 @@
    "why": "nothing requested: every reading gives the tank temperature. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -147,6 +161,8 @@
    "why": "nothing requested: every reading gives the tank temperature. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -168,6 +184,8 @@
    "why": "nothing requested: every reading gives the tank temperature. The volume is ours and has no effect",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -189,6 +207,8 @@
    "why": "UA_hx = 0 with a request: A1 and A2 divide by zero (null)",
    "origin": "independent-reading",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 900,
     "theta_b_moy_ech": 42.5,
     "P_max": 1500,
@@ -203,6 +223,8 @@
    "id": "water-heater-at-full-power",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -225,6 +247,8 @@
    "id": "last-hour-of-the-heating",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 300,
     "theta_b_moy_ech": 54,
     "P_max": 1500,
@@ -247,6 +271,8 @@
    "id": "demand-equal-to-the-power",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1500,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -269,6 +295,8 @@
    "id": "nothing-asked",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -291,6 +319,8 @@
    "id": "machine-that-may-not-work",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 0,
@@ -313,6 +343,8 @@
    "id": "coil-with-its-own-coefficient",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 6000,
@@ -335,6 +367,8 @@
    "id": "coil-ignores-the-volume",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 6000,
@@ -357,6 +391,8 @@
    "id": "unknown-ignores-the-entered-number",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -379,6 +415,8 @@
    "id": "two-machines-on-one-tank",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1600,
@@ -401,6 +439,8 @@
    "id": "small-tank",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1000,
@@ -423,6 +463,8 @@
    "id": "tank-of-2000-litres",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 30000,
     "theta_b_moy_ech": 42,
     "P_max": 15000,
@@ -445,6 +487,8 @@
    "id": "very-large-tank",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 30000,
     "theta_b_moy_ech": 42,
     "P_max": 15000,
@@ -467,6 +511,8 @@
    "id": "refused-negative-demand",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": -1,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -481,6 +527,8 @@
    "id": "refused-negative-power",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": -1,
@@ -495,6 +543,8 @@
    "id": "refused-no-machine",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -509,6 +559,8 @@
    "id": "refused-half-a-machine",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -523,6 +575,8 @@
    "id": "refused-tank-without-water",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -537,6 +591,8 @@
    "id": "refused-coil-in-a-tank-without-water",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 6000,
@@ -551,6 +607,8 @@
    "id": "refused-negative-coefficient",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 1500,
@@ -565,6 +623,8 @@
    "id": "refused-exchanger-that-lets-nothing-through",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4000,
     "theta_b_moy_ech": 42,
     "P_max": 6000,
@@ -579,6 +639,8 @@
    "id": "random-21",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2179,
     "theta_b_moy_ech": 23.6,
     "P_max": 0,
@@ -601,6 +663,8 @@
    "id": "random-22",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2101,
     "theta_b_moy_ech": 26.8,
     "P_max": 0,
@@ -623,6 +687,8 @@
    "id": "random-23",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 33.4,
     "P_max": 0,
@@ -645,6 +711,8 @@
    "id": "random-24",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 6714,
     "theta_b_moy_ech": 47.2,
     "P_max": 1879,
@@ -667,6 +735,8 @@
    "id": "random-25",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 42.2,
     "P_max": 1280,
@@ -689,6 +759,8 @@
    "id": "random-26",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 57,
     "P_max": 1811,
@@ -711,6 +783,8 @@
    "id": "random-27",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 20.1,
     "P_max": 0,
@@ -733,6 +807,8 @@
    "id": "random-28",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 56.5,
     "P_max": 3030,
@@ -755,6 +831,8 @@
    "id": "random-29",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1795,
     "theta_b_moy_ech": 31.7,
     "P_max": 0,
@@ -777,6 +855,8 @@
    "id": "random-30",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 34.5,
     "P_max": 2572,
@@ -799,6 +879,8 @@
    "id": "random-31",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1282,
     "theta_b_moy_ech": 14.2,
     "P_max": 1839,
@@ -821,6 +903,8 @@
    "id": "random-32",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1139,
     "theta_b_moy_ech": 27,
     "P_max": 1377,
@@ -843,6 +927,8 @@
    "id": "random-33",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 111,
     "theta_b_moy_ech": 33.1,
     "P_max": 0,
@@ -865,6 +951,8 @@
    "id": "random-34",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2682,
     "theta_b_moy_ech": 14.1,
     "P_max": 2993,
@@ -887,6 +975,8 @@
    "id": "random-35",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 10617,
     "theta_b_moy_ech": 45.1,
     "P_max": 3031,
@@ -909,6 +999,8 @@
    "id": "random-36",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2438,
     "theta_b_moy_ech": 45,
     "P_max": 0,
@@ -931,6 +1023,8 @@
    "id": "random-37",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 914,
     "theta_b_moy_ech": 39.9,
     "P_max": 0,
@@ -953,6 +1047,8 @@
    "id": "random-38",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1538,
     "theta_b_moy_ech": 31.9,
     "P_max": 0,
@@ -975,6 +1071,8 @@
    "id": "random-39",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 8704,
     "theta_b_moy_ech": 19.8,
     "P_max": 0,
@@ -997,6 +1095,8 @@
    "id": "random-40",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1548,
     "theta_b_moy_ech": 40.9,
     "P_max": 2421,
@@ -1019,6 +1119,8 @@
    "id": "random-41",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 47.4,
     "P_max": 0,
@@ -1041,6 +1143,8 @@
    "id": "random-42",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 11004,
     "theta_b_moy_ech": 13.6,
     "P_max": 2445,
@@ -1063,6 +1167,8 @@
    "id": "random-43",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 46.6,
     "P_max": 2622,
@@ -1085,6 +1191,8 @@
    "id": "random-44",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 57,
     "P_max": 0,
@@ -1107,6 +1215,8 @@
    "id": "random-45",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1308,
     "theta_b_moy_ech": 13.1,
     "P_max": 1030,
@@ -1129,6 +1239,8 @@
    "id": "random-46",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 52,
     "P_max": 2385,
@@ -1151,6 +1263,8 @@
    "id": "random-47",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 3453,
     "theta_b_moy_ech": 22.8,
     "P_max": 3628,
@@ -1173,6 +1287,8 @@
    "id": "random-48",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 524,
     "theta_b_moy_ech": 48,
     "P_max": 3738,
@@ -1195,6 +1311,8 @@
    "id": "random-49",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 56.6,
     "P_max": 2012,
@@ -1217,6 +1335,8 @@
    "id": "random-50",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 76,
     "theta_b_moy_ech": 12.5,
     "P_max": 3029,
@@ -1239,6 +1359,8 @@
    "id": "random-51",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2070,
     "theta_b_moy_ech": 43.5,
     "P_max": 0,
@@ -1261,6 +1383,8 @@
    "id": "random-52",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 23.6,
     "P_max": 821,
@@ -1283,6 +1407,8 @@
    "id": "random-53",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1165,
     "theta_b_moy_ech": 33.3,
     "P_max": 2956,
@@ -1305,6 +1431,8 @@
    "id": "random-54",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1764,
     "theta_b_moy_ech": 14.7,
     "P_max": 2513,
@@ -1327,6 +1455,8 @@
    "id": "random-55",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 7243,
     "theta_b_moy_ech": 20.4,
     "P_max": 0,
@@ -1349,6 +1479,8 @@
    "id": "random-56",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 40.8,
     "P_max": 2025,
@@ -1371,6 +1503,8 @@
    "id": "random-57",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 322,
     "theta_b_moy_ech": 40.7,
     "P_max": 3116,
@@ -1393,6 +1527,8 @@
    "id": "random-58",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2236,
     "theta_b_moy_ech": 53.6,
     "P_max": 0,
@@ -1415,6 +1551,8 @@
    "id": "random-59",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 40.3,
     "P_max": 0,
@@ -1437,6 +1575,8 @@
    "id": "random-60",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 6143,
     "theta_b_moy_ech": 41.9,
     "P_max": 1795,
@@ -1459,6 +1599,8 @@
    "id": "random-61",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 9872,
     "theta_b_moy_ech": 31.3,
     "P_max": 0,
@@ -1481,6 +1623,8 @@
    "id": "random-62",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1516,
     "theta_b_moy_ech": 39.5,
     "P_max": 0,
@@ -1503,6 +1647,8 @@
    "id": "random-63",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 45,
     "P_max": 2279,
@@ -1525,6 +1671,8 @@
    "id": "random-64",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 11849,
     "theta_b_moy_ech": 31.6,
     "P_max": 0,
@@ -1547,6 +1695,8 @@
    "id": "random-65",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 270,
     "theta_b_moy_ech": 36.2,
     "P_max": 2285,
@@ -1569,6 +1719,8 @@
    "id": "random-66",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2182,
     "theta_b_moy_ech": 49.7,
     "P_max": 3646,
@@ -1591,6 +1743,8 @@
    "id": "random-67",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 11.6,
     "P_max": 2884,
@@ -1613,6 +1767,8 @@
    "id": "random-68",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2459,
     "theta_b_moy_ech": 47.7,
     "P_max": 3583,
@@ -1635,6 +1791,8 @@
    "id": "random-69",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1594,
     "theta_b_moy_ech": 50.5,
     "P_max": 2164,
@@ -1657,6 +1815,8 @@
    "id": "random-70",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 11420,
     "theta_b_moy_ech": 33.8,
     "P_max": 3778,
@@ -1679,6 +1839,8 @@
    "id": "random-71",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 6205,
     "theta_b_moy_ech": 36.5,
     "P_max": 0,
@@ -1701,6 +1863,8 @@
    "id": "random-72",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 27.6,
     "P_max": 0,
@@ -1723,6 +1887,8 @@
    "id": "random-73",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1872,
     "theta_b_moy_ech": 18.2,
     "P_max": 0,
@@ -1745,6 +1911,8 @@
    "id": "random-74",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 4151,
     "theta_b_moy_ech": 44,
     "P_max": 0,
@@ -1767,6 +1935,8 @@
    "id": "random-75",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 8368,
     "theta_b_moy_ech": 38.1,
     "P_max": 2978,
@@ -1789,6 +1959,8 @@
    "id": "random-76",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 45.2,
     "P_max": 824,
@@ -1811,6 +1983,8 @@
    "id": "random-77",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1474,
     "theta_b_moy_ech": 12.2,
     "P_max": 0,
@@ -1833,6 +2007,8 @@
    "id": "random-78",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 1163,
     "theta_b_moy_ech": 56.8,
     "P_max": 0,
@@ -1855,6 +2031,8 @@
    "id": "random-79",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 15.2,
     "P_max": 3925,
@@ -1877,6 +2055,8 @@
    "id": "random-80",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 2463,
     "theta_b_moy_ech": 19.7,
     "P_max": 0,
@@ -1899,6 +2079,8 @@
    "id": "random-81",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 53.5,
     "P_max": 1056,
@@ -1921,6 +2103,8 @@
    "id": "random-82",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 6508,
     "theta_b_moy_ech": 47.4,
     "P_max": 2354,
@@ -1943,6 +2127,8 @@
    "id": "random-83",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 10266,
     "theta_b_moy_ech": 49.8,
     "P_max": 3987,
@@ -1965,6 +2151,8 @@
    "id": "random-84",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 22.7,
     "P_max": 1699,
@@ -1987,6 +2175,8 @@
    "id": "random-85",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 426,
     "theta_b_moy_ech": 18.1,
     "P_max": 3760,
@@ -2009,6 +2199,8 @@
    "id": "random-86",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 10,
     "P_max": 2366,
@@ -2031,6 +2223,8 @@
    "id": "random-87",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 628,
     "theta_b_moy_ech": 29.7,
     "P_max": 2427,
@@ -2053,6 +2247,8 @@
    "id": "random-88",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 0,
     "theta_b_moy_ech": 43.8,
     "P_max": 0,
@@ -2075,6 +2271,8 @@
    "id": "random-89",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 148,
     "theta_b_moy_ech": 21.3,
     "P_max": 1935,
@@ -2097,6 +2295,8 @@
    "id": "random-90",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 5729,
     "theta_b_moy_ech": 49.5,
     "P_max": 972,
@@ -2119,6 +2319,8 @@
    "id": "random-91",
    "origin": "evaluator",
    "given": {
+    "Type_Raccordement_Base": "exchanger",
+    "theta_injecte_base": 55,
     "Q_req_sto": 10511,
     "theta_b_moy_ech": 38.9,
     "P_max": 0,
@@ -2135,6 +2337,210 @@
    },
    "intermediate": {
     "UA_hx_V": 2412
+   }
+  },
+  {
+   "id": "pipes",
+   "origin": "evaluator",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 50,
+    "Q_req_sto": 4000,
+    "theta_b_moy_ech": 30,
+    "P_max": 6000,
+    "R_dim": 1,
+    "origine_UA_hx": "entered",
+    "UA_hx_saisi": 750,
+    "V_tot": 300
+   },
+   "expect": {
+    "Q_req": 4000,
+    "UA_hx": 750,
+    "dtheta_hx": 5.333333333333333,
+    "theta_aval": 40
+   },
+   "intermediate": {
+    "UA_hx_V": 1800,
+    "demi_ecart": 10
+   }
+  },
+  {
+   "id": "pipes-ignore-the-exchanger",
+   "origin": "evaluator",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 50,
+    "Q_req_sto": 4000,
+    "theta_b_moy_ech": 30,
+    "P_max": 1000,
+    "R_dim": 1,
+    "origine_UA_hx": "entered",
+    "UA_hx_saisi": 1500,
+    "V_tot": 300
+   },
+   "expect": {
+    "Q_req": 4000,
+    "UA_hx": 1500,
+    "dtheta_hx": 0.6666666666666666,
+    "theta_aval": 40
+   },
+   "intermediate": {
+    "UA_hx_V": 1800,
+    "demi_ecart": 10
+   }
+  },
+  {
+   "id": "pipes-without-a-demand",
+   "origin": "evaluator",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 50,
+    "Q_req_sto": 0,
+    "theta_b_moy_ech": 30,
+    "P_max": 6000,
+    "R_dim": 1,
+    "origine_UA_hx": "entered",
+    "UA_hx_saisi": 750,
+    "V_tot": 300
+   },
+   "expect": {
+    "Q_req": 0,
+    "UA_hx": 750,
+    "dtheta_hx": 0,
+    "theta_aval": 30
+   },
+   "intermediate": {
+    "UA_hx_V": 1800,
+    "demi_ecart": 0
+   }
+  },
+  {
+   "id": "pipes-with-a-tank-warmer-than-the-water-sent-in",
+   "origin": "evaluator",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 50,
+    "Q_req_sto": 4000,
+    "theta_b_moy_ech": 52,
+    "P_max": 6000,
+    "R_dim": 1,
+    "origine_UA_hx": "entered",
+    "UA_hx_saisi": 750,
+    "V_tot": 300
+   },
+   "expect": {
+    "Q_req": 4000,
+    "UA_hx": 750,
+    "dtheta_hx": 5.333333333333333,
+    "theta_aval": 52
+   },
+   "intermediate": {
+    "UA_hx_V": 1800,
+    "demi_ecart": 0
+   }
+  },
+  {
+   "id": "pipes-T-draw-time-mean-of-zone-1",
+   "origin": "independent-reading",
+   "why": "A draw has cooled the bottom",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 60.0,
+    "Q_req_sto": 1000,
+    "theta_b_moy_ech": 32.0,
+    "P_max": 5000,
+    "R_dim": 1,
+    "origine_UA_hx": "unknown",
+    "UA_hx_saisi": 0,
+    "V_tot": 200.0
+   },
+   "readings": {
+    "heater-without-an-exchanger": "bottom-of-the-tank"
+   },
+   "expect": {
+    "theta_aval": 32.0
+   }
+  },
+  {
+   "id": "pipes-T-draw-flow-return-mean-time-mean",
+   "origin": "independent-reading",
+   "why": "A draw has cooled the bottom",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 60.0,
+    "Q_req_sto": 1000,
+    "theta_b_moy_ech": 32.0,
+    "P_max": 5000,
+    "R_dim": 1,
+    "origine_UA_hx": "unknown",
+    "UA_hx_saisi": 0,
+    "V_tot": 200.0
+   },
+   "expect": {
+    "theta_aval": 46.0
+   }
+  },
+  {
+   "id": "pipes-T-still-time-mean-of-zone-1",
+   "origin": "independent-reading",
+   "why": "No draw",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 55.0,
+    "Q_req_sto": 1000,
+    "theta_b_moy_ech": 38.7,
+    "P_max": 5000,
+    "R_dim": 1,
+    "origine_UA_hx": "unknown",
+    "UA_hx_saisi": 0,
+    "V_tot": 750.0
+   },
+   "readings": {
+    "heater-without-an-exchanger": "bottom-of-the-tank"
+   },
+   "expect": {
+    "theta_aval": 38.7
+   }
+  },
+  {
+   "id": "pipes-T-still-flow-return-mean-time-mean",
+   "origin": "independent-reading",
+   "why": "No draw",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 55.0,
+    "Q_req_sto": 1000,
+    "theta_b_moy_ech": 38.7,
+    "P_max": 5000,
+    "R_dim": 1,
+    "origine_UA_hx": "unknown",
+    "UA_hx_saisi": 0,
+    "V_tot": 750.0
+   },
+   "expect": {
+    "theta_aval": 46.85
+   }
+  },
+  {
+   "id": "pipes-T-bottom-warmer-time-mean-of-zone-1",
+   "origin": "independent-reading",
+   "why": "Bottom warmer than the water sent in",
+   "given": {
+    "Type_Raccordement_Base": "pipes",
+    "theta_injecte_base": 55.0,
+    "Q_req_sto": 1000,
+    "theta_b_moy_ech": 56.05,
+    "P_max": 5000,
+    "R_dim": 1,
+    "origine_UA_hx": "unknown",
+    "UA_hx_saisi": 0,
+    "V_tot": 300.0
+   },
+   "readings": {
+    "heater-without-an-exchanger": "bottom-of-the-tank"
+   },
+   "expect": {
+    "theta_aval": 56.05
    }
   }
  ]

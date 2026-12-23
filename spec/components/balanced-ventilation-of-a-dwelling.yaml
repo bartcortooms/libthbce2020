@@ -1,10 +1,10 @@
 id: balanced-ventilation-of-a-dwelling
 title: Air that a heat-recovery unit blows into a dwelling
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.3.3 for Type_ventilation_mecaniq = 1 without coils, humidifier or ground duct, Eqs. 390 to 398, 409, 412, 413, 420, 430, 443, 451, 452, 456, 458, 469 to 475, 484, 485, 487, 494 to 498, 506, 509, 510, 512 to 514, 517 to 520, 557, 558, 560 to 565 and 570, and 5.6.3.1.1 and 5.6.3.4.2, Eqs. 132, 133, 156 and 157
+  section: 6.3.3 for Type_ventilation_mecaniq = 1 without coils, humidifier or ground duct, Eqs. 390 to 398, 409, 412, 413, 420, 430, 443, 451, 452, 456 to 458, 469 to 475, 484, 485, 487, 492, 494 to 498, 506, 509, 510, 512 to 514, 517 to 520, 557, 558, 560 to 565 and 570, 5.6.3.1.1 and 5.6.3.4.2, Eqs. 132, 133, 156 and 157, and 6.12.3.5 and 6.12.3.8, Eqs. 776, 779 and 780
   sheet: 6.3 C_VEN_CTA et Double_flux
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -12,18 +12,18 @@ source:
     pages: pages of the PDF
 summary: >
   Balanced ventilation has two fans. One draws stale air out of the dwelling and the other blows in fresh air. Between them, a heat exchanger warms the fresh air with the heat of the stale air. This component gives the temperature, the humidity and the
-  mass of the air that enters each group in one hour, and the electricity of the unit. In mild weather a bypass can lead the fresh air past the exchanger. Ducts outside the heated volume lose heat and leak.
+  mass of the air that enters each group in one hour, and the electricity of the unit. In mild weather a bypass can lead the fresh air past the exchanger. So it does in an hour in which the unit runs faster to cool the rooms. Ducts outside the heated volume lose heat and leak.
 how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, with all groups that the unit serves. If these lie in several zones, see the reading unit-for-several-zones. It is for the installed unit, so for consumption and the summer indicator Th-D, not for the Bbio, which has bbio-ventilation.
   For Th-D that is a choice. Page 342 says that the sheet counts only "dans les modes de calcul Th-C et Th-DC", and the sheet does not say what Th-DC is. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs the pages on it.
-  The volume flows, the ducts and Dugd come from balanced-ventilation-flows, which runs once for the air drawn out and once for the air blown in.
+  The volume flows, the ducts and Dugd come from balanced-ventilation-flows, which has one run for the air drawn out and one for the air blown in.
+  With stronger ventilation against heat, extra-ventilation gives i_rafnoc_active for the hour. If it is 1, the flows from balanced-ventilation-flows are already those of that hour, the fans have other powers and the exchanger is passed. All else is calculated as in any hour. The mass flows below then hold the extra air: add it nowhere else.
   Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, and T_air_souffle with omega_air_souffle to air-entering-a-group. Keep rho_air_souffle for the next hour.
   W_aux_v_gr is the electricity of ventilation of each group (Eq. 570). Do not count W_vent and W_ech as well: they are its parts. The heat of the fans is already in the temperatures.
   T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing.
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
   Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct (the component ground-duct gives its air), and an exchanger described by its UA value (Eqs. 499 to 505).
-  Stronger ventilation against heat is not covered either. extra-ventilation gives its flows, bypass and powers, which this component does not take yet. Whoever adds that meets Eq. 457 (p. 372), which prints the power of the extract fan for the supply fan too. Equation 458 gives each fan its own.
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }
@@ -59,11 +59,14 @@ inputs:
   Ratfuitevc_souffle: { unit: '1', per: group, from: balanced-ventilation-flows.Ratfuitevc, run: supply, meaning: the same for the supply ducts }
   R_rep: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the extract ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
   R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
-  Dugd: { unit: h, per: terminal, meaning: 'hours per week at the high flow (Table 61, p. 344). Give Dugd of both runs of balanced-ventilation-flows, for every group' }
+  Dugd: { unit: h, per: terminal, meaning: 'hours per week at the high flow (Table 61, p. 344). Give one list: Dugd of both runs of balanced-ventilation-flows, for every group' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power' }
   Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
   Pvent_base_sou: { unit: W, meaning: electric power of the supply fan at the normal flow }
   Pvent_pointe_sou: { unit: W, meaning: the same at the high flow }
+  P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
+  P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   epsilon_saisi: { unit: '1', meaning: 'efficiency of the exchanger as documented, 0 to 1 (Table 61, p. 346): the share of the temperature difference that the fresh air recovers. It must hold for the normal flow of the dwelling (p. 360): see the reading flow-of-the-efficiency. 0 if there is no exchanger' }
   statut_echangeur: { unit: choice, one_of: [declared, justified, certified], meaning: 'what supports that value. Printed idstatut_echangeur 0, 1 and 2. declared if nothing is known (Table 61, p. 346)' }
   P_ech: { unit: W, meaning: 'electric power of the exchanger, for the motor of a rotary one (Table 61, p. 346). Give 0 for plates, and also without an exchanger: Eq. 496 then has no electricity, but epsilon_saisi does not switch it off here' }
@@ -101,8 +104,8 @@ functions:
 
 equations:
   Dugd_max: { unit: h, eq: '390', page: 360, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fans run at the high flow: those of the outlet that has the most. Printed Dugd again' }
-  Pvent_sou: { unit: W, eq: 391 and 458, page: '360, 372', is: ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'mean power of the supply fan over the week. Equations 392 and 459 give the same in empty hours' }
-  Pvent_rep: { unit: W, eq: 393 and 458, page: '360, 372', is: ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
+  Pvent_sou: { unit: W, eq: '391, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_souf if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'power of the supply fan in this hour. Without stronger ventilation it is the mean over the week, and Eqs. 392 and 459 give the same in empty hours. See the reading power-of-the-supply-fan' }
+  Pvent_rep: { unit: W, eq: '393, 457, 458 and 779', page: '360, 372, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: 'the same for the extract fan, with Eqs. 394 and 459' }
   A_cond_rep_ext: { unit: m**2, per: group, basis: 'Described without a formula in Table 61, p. 348, and on p. 360. See the reading ducts-outside', is: (1 - Ratfuitevc_rep) * A_cond_rep, meaning: area of the extract ducts outside the heated volume }
   A_cond_sou_ext: { unit: m**2, per: group, basis: The same for the supply ducts, is: (1 - Ratfuitevc_souffle) * A_cond_souffle, meaning: area of the supply ducts outside the heated volume }
   H_cond_rep_ext: { unit: W/K, per: group, eq: '395', page: 360, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that the extract ducts lose per kelvin }
@@ -114,9 +117,9 @@ equations:
     is: "epsilon_saisi if statut_echangeur == 'certified' else (c_justifie * epsilon_saisi if statut_echangeur == 'justified' else min(c_declare * epsilon_saisi, epsilon_utile_max))"
     meaning: 'efficiency that the calculation uses. Equation 396 prints ε for it'
   rho_i_fin: { unit: kg/m**3, per: group, eq: '412', page: 364, is: rho_dry(theta_i_fin), meaning: density of the air of the group as sheet 6.3 has it }
-  q_m_sou_cond_g: { unit: kg/s, per: group, eq: '420', page: 365, is: 1 / s_per_h * rho_air_souffle_1 * q_souffle_cond, meaning: mass that passes the supply fan for this group }
+  q_m_sou_cond_g: { unit: kg/s, per: group, eq: 419 and 420, page: 365, is: 1 / s_per_h * rho_air_souffle_1 * q_souffle_cond, meaning: mass that passes the supply fan for this group }
   q_m_sou_cond: { unit: kg/s, eq: '430', page: 367, is: 'sum_over(group, q_m_sou_cond_g)', meaning: 'mass that passes the supply fan. All of it is outdoor air (Eq. 432, p. 368)' }
-  q_m_rep_cond_g: { unit: kg/s, per: group, eq: '443', page: 369, is: 1 / s_per_h * rho_i_fin * q_repris_cond, meaning: 'mass that passes the extract fan for this group, negative' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, eq: 442 and 443, page: 369, is: 1 / s_per_h * rho_i_fin * q_repris_cond, meaning: 'mass that passes the extract fan for this group, negative' }
   q_m_rep_cond: { unit: kg/s, eq: '452', page: 371, is: 'sum_over(group, q_m_rep_cond_g)', meaning: 'mass that passes the extract fan, negative' }
   q_rep_fuites_hvc: { unit: m**3/h, per: group, basis: 'Eq. 430 less Eq. 428, p. 341', is: q_repris_cond - q_spec_repris, meaning: 'air that leaks into the extract ducts outside the heated volume, negative (Table 61, p. 344)' }
   q_m_rep_spec_g: { unit: kg/s, per: group, eq: '451', page: 371, is: 'min(0, q_m_rep_cond_g - 1 / s_per_h * rho_i_fin * q_rep_fuites_hvc)', meaning: 'mass drawn out of the group, negative. The equation weighs the leaks with the density of the room, although Eq. 470 gives them the temperature θlnc' }
@@ -142,10 +145,10 @@ equations:
   theta_i_bypass: { unit: degC, basis: 'The mean of p. 377, weighted as Eq. 472 weights the ducts. See the reading temperature-for-the-bypass', is: 'sum_over(group, q_m_rep_cond_g * theta_i_fin) / q_m_rep_cond', meaning: 'indoor temperature that steers the bypass, printed θi,fin. The name is ours' }
   delta_bypass:
     unit: '1'
-    eq: 494 and 495
-    page: 378
-    is: "1 if isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0"
-    meaning: '1 if the bypass is open. The equation shows the values for the time outside the heating season, as an example. Page 377 names both sets'
+    eq: '492, 494, 495 and 776'
+    page: '377, 378, 469'
+    is: "1 if i_rafnoc_active == 1 or isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0"
+    meaning: '1 if the fresh air goes past the exchanger. While stronger ventilation runs it does so in every unit: see the reading exchanger-without-a-bypass. Equation 494 shows the values for the time outside the heating season, as an example. Page 377 names both sets'
   epsilon_avant_gel: { unit: '1', eq: 496 and 498, page: 378, is: 0 if delta_bypass == 1 else epsilon_t, meaning: 'efficiency before the check for frost, printed ε. The name is ours' }
   theta_e_ech_min: { unit: degC, eq: '506', page: 379, is: theta_extr2 + (theta_s_ech_rep_LIM - theta_extr2) / epsilon_avant_gel if epsilon_avant_gel > 0 else -T_0, meaning: 'fresh air colder than this would cool the stale air below its limit. Page 379 does not use the equation if ε is 0. The −273 °C for that case is ours, so that no air is colder' }
   epsilon: { unit: '1', eq: '509', page: 379, is: 0 if theta_an < theta_e_ech_min else epsilon_avant_gel, meaning: 'efficiency of this hour. See the reading frost-without-a-coil' }
@@ -169,7 +172,7 @@ equations:
     is: theta_souf2 - (theta_souf2 - theta_lnc) * (1 - exp(-(H_cond_sou_ext / (C_pa * q_m_sou_cond_g))))
     meaning: 'temperature at which the air enters the group, after the supply ducts, printed θair,souffle with the index of the group. The leaks take air away and do not change the temperature'
   rho_air_souffle: { unit: kg/m**3, per: group, eq: '564', page: 385, is: rho_dry(T_air_souffle), meaning: 'density of that air, for Eq. 420 in the next hour' }
-  W_vent: { unit: W, eq: '565', page: 385, is: Pvent_rep + Pvent_sou, meaning: 'electricity of the fans. Table 61 has Wh, which is the same number for one hour' }
+  W_vent: { unit: W, eq: 565 and 780, page: '385, 469', is: Pvent_rep + Pvent_sou, meaning: 'electricity of the fans. Table 61 has Wh, which is the same number for one hour' }
   W_aux_v_gr: { unit: W, per: group, eq: '570', page: 386, is: q_m_sou_cond_g / q_m_sou_cond * (W_vent + W_ech), meaning: 'the part of each group in the electricity of the unit, by the air blown in. The equation also adds the pumps of humidifiers and of a ground duct, which are 0 here' }
   rho_int: { unit: kg/m**3, per: group, eq: '132', page: 142, is: 'rho_moist(theta_i_fin, omega_i_fin)', meaning: density of the air of the group as sheet 5.6 has it }
   rho_air_souff_56: { unit: kg/m**3, per: group, eq: '133', page: 142, is: 'rho_moist(T_air_souffle, omega_air_souffle)', meaning: 'density of the air blown in as sheet 5.6 has it. The name is ours' }
@@ -509,6 +512,73 @@ readings:
       would_choose: weekly-mean
       against: 'The reading calls its choice uncertain. Page 378 uses one efficiency in every hour, and every hour has the weekly mean flow, not the normal flow at which we enter the efficiency.'
 
+  exchanger-without-a-bypass:
+    kind: contradiction
+    question: Does the air go past the exchanger while stronger ventilation runs, if the unit has no bypass?
+    where: Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
+    options:
+      always-past-it:
+        says: Yes, by convention. Every exchanger is out of use while the function runs.
+      only-with-a-bypass:
+        says: No. The exchanger then goes on exchanging heat, and warms the fresh air.
+        sets:
+          delta_bypass: "1 if isbypass == '1' and (i_rafnoc_active == 1 or theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete)) else 0"
+    chosen: always-past-it
+    because: >
+      Equation 776 has no condition on a bypass. The sentence above it speaks of any system with an exchanger and says « on considère que le by-pass est activé », which is how a convention is worded. Note 2 on p. 356 says the same, for air handling units, of cooling with more air: the fresh air is then 100 % and the exchanger is passed.
+      Page 377 prints the same rule for exchangers that have a bypass or can stop, and limits only its own section to those. So nothing contradicts Eq. 776.
+      Against it, Table 61 (p. 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. The choice credits a home with cooling that it does not get. That is strange, but possible as a convention.
+    in_2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
+    status: Page 469 as printed, with p. 356. No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: only-with-a-bypass
+      against: 'Page 377 prints the same rule in a section that applies only to heat exchangers that have a bypass or can stop. Table 61 (page 346) knows exchangers without a bypass, and in reality those go on warming the fresh air.'
+  temperatures-while-the-bypass-is-open:
+    kind: wording
+    question: Do the temperatures still decide about the bypass while stronger ventilation runs?
+    where: Eq. 492 against « Sinon » and Eqs. 494 and 495, pp. 377 and 378, and Eq. 776, p. 469
+    options:
+      do-not-count:
+        says: No. The air goes past the exchanger in every such hour.
+      decide-again:
+        says: Yes. Equations 494 and 495 come after Eq. 492 and replace its value.
+        sets:
+          delta_bypass: "1 if isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0"
+    chosen: do-not-count
+    because: On p. 377 « Sinon » follows the test for indirect evaporative cooling (Eq. 493) and not Eq. 492, so a program that takes the lines in order would test the temperatures in these hours too. Then Eq. 492 would have no effect. Equation 776 gives 1 without any test, and leaves sheet 6.3 to the other hours.
+    status: Page 469 settles it.
+  power-of-the-supply-fan:
+    kind: contradiction
+    question: Which power does the supply fan have while stronger ventilation runs?
+    where: Eq. 779, p. 469, against Eq. 457, p. 372
+    options:
+      its-own:
+        says: Its own, Pvent_rafnoc_souf.
+      that-of-the-extract-fan:
+        says: That of the extract fan, as Eq. 457 prints it.
+        sets:
+          Pvent_sou: P_vent_rafnoc_rep if i_rafnoc_active == 1 else ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week
+    chosen: its-own
+    because: Equation 779 gives each fan its own power, and Table 75 (p. 463) and p. 432 list both. The second line of Eq. 457 repeats the right-hand side of the first, which looks like a slip.
+    status: Three other places on these pages support the choice. No official answer known.
+  ducts-after-the-fan:
+    kind: wording
+    question: Do the supply ducts still exchange heat with their surroundings while stronger ventilation runs?
+    where: Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
+    options:
+      yes:
+        says: Yes. Equation 562 holds as in any hour.
+      no:
+        says: No. The air reaches the rooms with the temperature behind the fan.
+        sets:
+          T_air_souffle: theta_souf2 if i_rafnoc_active == 1 or q_m_sou_cond_g == 0 else theta_souf2 - (theta_souf2 - theta_lnc) * (1 - exp(-(H_cond_sou_ext / (C_pa * q_m_sou_cond_g))))
+    chosen: 'yes'
+    because: >
+      Equation 778 sets the air blown in equal to the air behind the fan. Table 75 (p. 464) defines that temperature at the outlet of the system, and Eq. 560 has the same one before Eq. 562 counts the ducts for each terminal. Equation 778 is about air handling units and the parts that it switches off: ducts are not among them.
+    status: The definitions support the choice.
+
 domain:
   - { require: q_spec_repris <= 0, per: group, because: 'what leaves is negative (p. 136)' }
   - { require: q_repris_cond <= q_spec_repris, per: group, because: 'the leaks outside the heated volume add to the flow (Eqs. 428 and 430, p. 341)' }
@@ -524,6 +594,8 @@ domain:
   - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: 'Table 61 (p. 344) gives these limits' }
   - { require: Pvent_base_rep >= 0 and Pvent_pointe_rep >= 0, because: 'Table 61 (p. 344) has the lower bound 0' }
   - { require: Pvent_base_sou >= 0 and Pvent_pointe_sou >= 0, because: likewise }
+  - { require: P_vent_rafnoc_rep >= 0 and P_vent_rafnoc_souf >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
   - { require: P_ech >= 0, because: 'Table 61 (p. 346) has the lower bound 0' }
   - { require: epsilon_saisi >= 0 and epsilon_saisi <= 1, because: 'Table 61 (p. 346) gives these limits' }
   - { require: theta_s_ech_rep_LIM >= LIM_min and theta_s_ech_rep_LIM <= LIM_max, because: 'Table 61 (p. 347) gives these limits' }
@@ -537,7 +609,23 @@ domain:
 
 properties:
   - name: over a week the fans use the high power in their hours and the normal power in the others
+    when: i_rafnoc_active == 0
     zero: W_vent * h_week - (h_week - Dugd_max) * (Pvent_base_rep + Pvent_base_sou) - Dugd_max * (Pvent_pointe_rep + Pvent_pointe_sou)
+  - name: while stronger ventilation runs, the fans use the two powers given for it
+    when: i_rafnoc_active == 1
+    zero: W_vent - P_vent_rafnoc_rep - P_vent_rafnoc_souf
+  - name: and each power warms the air of its own fan
+    when: i_rafnoc_active == 1
+    zero: q_m_air_extrait * C_pa * (theta_extr2 - theta_extr1) - 0.8 * P_vent_rafnoc_rep
+  - name: and the fresh air goes past the exchanger, which rests, with or without a bypass
+    when: i_rafnoc_active == 1
+    true: delta_bypass == 1 and epsilon == 0 and W_ech == 0 and theta_souf1 == theta_ext and T_air_extrait == theta_extr2
+  - name: and the settings of the bypass and the powers of other hours do not count
+    when: i_rafnoc_active == 1
+    scale: { by: '3', of: [theta_ext_bypass_hiver, theta_ext_bypass_ete, theta_int_bypass_hiver, theta_int_bypass_ete, Pvent_base_rep, Pvent_pointe_rep, Pvent_base_sou, Pvent_pointe_sou, P_ech] }
+  - name: in other hours the powers for stronger ventilation do not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [P_vent_rafnoc_rep, P_vent_rafnoc_souf] }
   - name: no outlet has more hours at the high flow than the fans, and one has as many
     true: 'sum_over(terminal, 1 if Dugd == Dugd_max else 0) >= 1 and sum_over(terminal, 1 if Dugd > Dugd_max else 0) == 0'
   - name: the groups together pay for the whole unit
@@ -618,13 +706,13 @@ properties:
   - name: the temperature for the bypass lies between those of the coolest and the warmest group
     true: T_0 + theta_i_bypass >= (T_0 + min_over(group, theta_i_fin)) * (1 - 0.000000000001) and T_0 + theta_i_bypass <= (T_0 + max_over(group, theta_i_fin)) * (1 + 0.000000000001)
   - name: an open bypass sends in outdoor air that is cooler than the rooms, and the exchanger uses nothing
-    when: delta_bypass == 1
+    when: delta_bypass == 1 and i_rafnoc_active == 0
     true: isbypass == '1' and theta_souf1 == theta_ext and theta_ext < max_over(group, theta_i_fin) and W_ech == 0
   - name: in the heating season an open bypass means that both temperatures are above their settings
-    when: delta_bypass == 1 and Aut_ch == 1
+    when: delta_bypass == 1 and Aut_ch == 1 and i_rafnoc_active == 0
     true: theta_ext > theta_ext_bypass_hiver and max_over(group, theta_i_fin) > theta_int_bypass_hiver
   - name: and likewise in the rest of the year
-    when: delta_bypass == 1 and Aut_ch == 0
+    when: delta_bypass == 1 and Aut_ch == 0 and i_rafnoc_active == 0
     true: theta_ext > theta_ext_bypass_ete and max_over(group, theta_i_fin) > theta_int_bypass_ete
   - name: a bypass opens if every group and the outdoor air are above the highest setting
     when: isbypass == '1' and min_over(group, theta_i_fin) > max(theta_ext, theta_int_bypass_hiver, theta_int_bypass_ete) and theta_ext > max(theta_ext_bypass_hiver, theta_ext_bypass_ete)
@@ -658,7 +746,7 @@ properties:
     when: q_m_sou_cond >= q_m_nul
     scale:
       by: '2'
-      of: [q_spec_repris, q_repris_cond, q_spec_souffle, q_souffle_cond, A_cond_rep, A_cond_souffle, Pvent_base_rep, Pvent_pointe_rep, Pvent_base_sou, Pvent_pointe_sou, P_ech]
+      of: [q_spec_repris, q_repris_cond, q_spec_souffle, q_souffle_cond, A_cond_rep, A_cond_souffle, Pvent_base_rep, Pvent_pointe_rep, Pvent_base_sou, Pvent_pointe_sou, P_vent_rafnoc_rep, P_vent_rafnoc_souf, P_ech]
       grows: [q_m_spec_souffle, q_m_spec_repris, W_vent, W_ech, W_aux_v_gr, q_m_air_extrait]
   - name: air enters and leaves in the right direction
     per: group

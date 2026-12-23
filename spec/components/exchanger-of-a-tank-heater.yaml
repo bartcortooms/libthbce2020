@@ -1,6 +1,6 @@
 id: exchanger-of-a-tank-heater
 title: Temperature that a heater meets when it warms a tank through an exchanger
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,8 @@ how_to_use: >
   (5) This component gives theta_aval. (6) heat-pump-at-full-load again, with this theta_aval: only these results count from here on. (7) heat-pump-extract-air-limit, for extracted air only, then heat-pump-in-an-hour, with the same theta_aval and with Q_req.
   (8) tank-zones, run heating, with Q_fou of heat-pump-in-an-hour as Q_inj_1. (9) tank-totals, with its Q_cons. Equation 1946 (p. 1151) only gives Q_fou its name for the tank: Q_fou_sto_base, or Q_fou_sto_ap for a backup.
   For a tank that only holds water for the heating the steps are the same, with the run heating of the heat pump.
-  The exchanger loses no heat to the rooms (p. 1151). An electric element needs no exchanger, and that of a solar loop is part of solar-loop. Page 1161 speaks of the temperature of the zone and not of the mean along the exchanger: see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger. Left out: a heater connected to the tank by pipes without an exchanger (p. 1088).
+  The exchanger loses no heat to the rooms (p. 1151). An electric element needs no exchanger, and that of a solar loop is part of solar-loop. Page 1161 speaks of the temperature of the zone and not of the mean along the exchanger: see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger. 
+  A heater connected to the tank by pipes has no exchanger. Run this component for it too, with pipes: it then gives the temperature of the water that runs through the heater, see the reading heater-without-an-exchanger. Pass a height of 0 to tank-temperature-at-the-exchanger, and give Q_fou to tank-warmed-through-pipes instead of tank-zones. P_max, the coefficient and the volume then do not change theta_aval. dtheta_hx and UA_hx are then of no use: enter unknown.
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 constants:
@@ -32,6 +33,8 @@ constants:
   UA_hx_fixe: { unit: W/K, value: '800', basis: 'Th-BCE 2012, Table 219, p. 989', meaning: 'a constant coefficient that no formula of 2012 uses. It counts only in an option of the reading coefficient-that-is-not-known' }
 
 inputs:
+  Type_Raccordement_Base: { unit: choice, one_of: [exchanger, pipes], meaning: 'how the heater is connected to the tank (Table 281, p. 1088): 0 an exchanger in the lower part, 1 pipes at the top and the bottom. The words are ours' }
+  theta_injecte_base: { unit: degC, from: setpoint-of-a-tank.theta_c_base, meaning: 'temperature of the water that the heater sends into the top of the tank through pipes, as in tank-warmed-through-pipes. No effect with exchanger' }
   Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], take: one, serves: { tank-thermostat.Q_req_sto_base: base, tank-thermostat-of-a-backup.Q_req_sto_ap: backup }, meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
   theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: same, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in' }
   P_max: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give at the temperatures of this hour (2012, p. 989). The link holds for a heat pump without limits, calculated with theta_b_moy_ech as downstream temperature. For another heater it is its power. With 0 theta_aval is the temperature of the tank. See the readings temperature-of-the-greatest-power and limits-of-the-machine' }
@@ -57,11 +60,34 @@ equations:
     basis: 'Th-BCE 2012, Eq. 1496, p. 990. The text of 2020 says that the exchanger raises the temperature (pp. 1149 and 1161), without a formula'
     is: min(Q_req_sto, P_max * R_dim * one_hour) / (UA_hx * one_hour)
     meaning: 'how much warmer the fluid of the heater is than the water at the exchanger. The name is ours'
-  theta_aval: { unit: degC, basis: 'Th-BCE 2012, Eq. 1496, p. 990, with the sentence on p. 1161 of 2020', is: theta_b_moy_ech + dtheta_hx, meaning: 'temperature downstream of the heater in this hour: the mean of the water that leaves it and the water that returns' }
+  demi_ecart: { unit: K, basis: 'Ours, for the reading heater-without-an-exchanger', is: '(max(theta_injecte_base, theta_b_moy_ech) - theta_b_moy_ech) / 2 if Q_req_sto > 0 else 0 * (theta_injecte_base - theta_b_moy_ech)', meaning: 'half the difference between the water that the heater sends into the tank and the water that it takes out. 0 if nothing is asked. The name is ours' }
+  theta_aval: { unit: degC, basis: 'Th-BCE 2012, Eq. 1496, p. 990, with the sentence on p. 1161 of 2020', is: "theta_b_moy_ech + dtheta_hx if Type_Raccordement_Base == 'exchanger' else theta_b_moy_ech + 0 * dtheta_hx", meaning: 'temperature downstream of the heater in this hour: the mean of the water that leaves it and the water that returns' }
 
 outputs: [Q_req, UA_hx, dtheta_hx, theta_aval]
 
 readings:
+  heater-without-an-exchanger:
+    kind: contradiction
+    question: At which temperature does a heater work that is connected to the tank by pipes?
+    where: Step 3, p. 1161, against pp. 671 and 758, with Eq. 1787, p. 1098
+    options:
+      mean-of-the-water:
+        says: At the mean of the water that it takes out of the bottom and the water that it sends into the top.
+        sets:
+          theta_aval: "theta_b_moy_ech + dtheta_hx if Type_Raccordement_Base == 'exchanger' else theta_b_moy_ech + demi_ecart"
+      mean-of-all-that-leaves:
+        says: The same, but count that the water that leaves the bottom gets warmer while hot water comes in.
+        effect: not-calculated
+      bottom-of-the-tank:
+        says: At the temperature of the lowest zone.
+        effect: as-printed
+    chosen: mean-of-the-water
+    because: >
+      Page 1161 takes the zone of the heater and adds a correction for the exchanger. It does not name a tank without one. Page 671 defines the working temperature of a generation as the mean of departure and return, and p. 758 says the same of the tables of a heat pump. For this tank both are known, because Eq. 1787 has the water before and after the heater. As with an exchanger, the water that leaves the tank has the mean temperature of the lowest zone in this hour, half before the draws and half after them. For the other choice see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger.
+      The bottom gets warmer when more than one zone of water comes in. The mean of what leaves then depends on the heat of the heater, which is calculated after this temperature. It matters in an hour that heats a layered tank completely: from 20, 40, 52 and 55 °C to 55 °C the heater works at 37.5 °C here and would work at 46 °C with that option. In a tank that is nearly even there is no difference.
+      Against the choice, p. 1147 says that heaters with water always warm the tank through an exchanger, while p. 1155 and Table 281 (p. 1088) name pipes too. Also, p. 671 exempts the heaters of tanks from another rule, that all heaters of a generation work at one temperature, and p. 1800 takes the lowest zone for a CO2 heat pump, whose table of performance is made for that.
+      It matters for a heat pump. A tank at 30 °C at the bottom that is filled with water at 50 °C has it work at 40 °C and not at 30 °C, and it then needs about a fifth more electricity.
+    status: No official answer known. It depends on how-warm-is-the-water-sent-in of tank-warmed-through-pipes.
   rise-through-the-exchanger:
     kind: gap
     question: How much warmer than the tank is the fluid of the heater?
@@ -194,7 +220,7 @@ readings:
       mean:
         says: The mean of what leaves the heater and what returns.
       leaving:
-        says: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for a tank.
+        says: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for an exchanger.
         effect: not-calculated
     chosen: mean
     because: >
@@ -229,16 +255,19 @@ properties:
   - name: every litre has the same share of the coefficient
     zero: UA_hx_V * V_tot_1 - UA_hx_1 * V_tot
     because: both tanks of 2012 have 6 W/K for each litre (p. 990), and so has the straight line through them
+  - name: with pipes only the two temperatures of the water count
+    when: Type_Raccordement_Base == 'pipes' and Q_req_sto > 0 and theta_injecte_base >= theta_b_moy_ech
+    zero: 2 * theta_aval - theta_b_moy_ech - theta_injecte_base
   - name: the heater never works below the temperature of the tank
     true: theta_aval >= theta_b_moy_ech
   - name: without a demand the heater meets the tank itself
     when: Q_req_sto == 0
     zero: theta_aval - theta_b_moy_ech
   - name: a heater that can give what is asked passes exactly that heat through the exchanger
-    when: Q_req_sto <= P_max * R_dim * one_hour
+    when: Type_Raccordement_Base == 'exchanger' and Q_req_sto <= P_max * R_dim * one_hour
     zero: UA_hx * one_hour * (theta_aval - theta_b_moy_ech) - Q_req
   - name: a heater that is too small passes its full power
-    when: Q_req_sto > P_max * R_dim * one_hour
+    when: Type_Raccordement_Base == 'exchanger' and Q_req_sto > P_max * R_dim * one_hour
     zero: UA_hx * (theta_aval - theta_b_moy_ech) - P_max * R_dim
   - name: without an entered coefficient every litre counts the same
     when: origine_UA_hx == 'unknown'
@@ -249,7 +278,7 @@ properties:
   - name: the exchanger does not change the heat that is asked
     zero: Q_req - Q_req_sto
   - name: a warmer tank makes the heater warmer by the same amount
-    shift: { by: '5', of: [theta_b_moy_ech], outputs: [theta_aval] }
+    shift: { by: '5', of: [theta_b_moy_ech, theta_injecte_base], outputs: [theta_aval] }
   - name: twice the heat through twice the exchanger needs the same rise
     scale: { by: '2', of: [Q_req_sto, P_max, V_tot, UA_hx_saisi], grows: [Q_req, UA_hx] }
 

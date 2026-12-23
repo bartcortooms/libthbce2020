@@ -13,9 +13,9 @@ const near = (got, wanted) => expect(Math.abs(got - wanted), `${got} for ${wante
 /**
  * The library has no system that only blows air in. The supply side of its balanced system has the same fan and duct (Eqs. 519 and 562), if the exchanger
  * does nothing. It knows one group, no ground duct, and no humidity below 0.
- * Cases that follow an option that is not chosen are left out.
+ * Cases that follow an option that is not chosen are left out, and so are hours with stronger ventilation against heat, which the library does not have.
  */
-const done = cases.filter(({ expect: wanted, readings, given }) => wanted !== 'refused' && !readings && given.theta_i_fin.length === 1 && given.theta_an === given.theta_ext && given.we >= 0)
+const done = cases.filter(({ expect: wanted, readings, given }) => wanted !== 'refused' && !readings && !given.i_rafnoc_active && given.theta_i_fin.length === 1 && given.theta_an === given.theta_ext && given.we >= 0)
 
 const OWNER = { groupId: 'group', systemId: 'system', usage: 'INDIVIDUAL_HOUSE' }
 const OVERRUN = 1.15

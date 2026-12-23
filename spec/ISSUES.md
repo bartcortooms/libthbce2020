@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 127 |
-| Contradictions | Two places in the text disagree | 520 |
-| Gaps | The text does not say what to do, or leaves something undefined | 693 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 329 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 130 |
+| Contradictions | Two places in the text disagree | 524 |
+| Gaps | The text does not say what to do, or leaves something undefined | 698 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 333 |
 
 ## Errors
 
@@ -1250,6 +1250,33 @@ In 2012: Eq. 1514 (p. 1006) divides the demand in the same way.
 
 Status: No official answer known.
 
+### How much water is still to come after a pass that filled a whole zone?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `volume-after-a-whole-zone` · Eqs. 1787 and 1788, p. 1098
+
+- `from-the-heat-that-is-left` **(chosen)**: As much as the heat that is left needs, with the temperature that zone 1 has now.
+- `as-printed`: What is left of the first volume, minus one zone. The water that leaves the tank is counted at the temperature that zone 1 had at the start.
+
+Status: Conservation of energy. No official answer known.
+
+### What does the factor 1/3600 in the volume do?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `factor-3600` · Eq. 1787, p. 1098, and Eq. 1777, p. 1094
+
+- `left-out` **(chosen)**: Nothing. Leave it out.
+- `as-printed`: The volume is 3600 times as large, so any heat fills the whole tank.
+
+Status: Units. No official answer known.
+
+### What happens to zone 0, which the last pass counts down to?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `zone-below-the-bottom` · Eq. 1789, p. 1099
+
+- `stop-at-zone-1` **(chosen)**: There is none. Stop after zone 1, as the loop of Eq. 1788 does.
+- `as-printed`: Calculate it too.
+
+Status: The text settles it.
+
 ### Which equation cools the tank when a coil inside it takes heat for the rooms?
 
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `heat-taken-by-a-coil` · Eq. 1777, p. 1094, against Eq. 1786, p. 1097, with step 3, pp. 1225 and 1236
@@ -1559,6 +1586,15 @@ In 2012: Eqs. 560 and 561, p. 381, use the highest flow for every system but uni
 
 Status: Read in the sheet and in the previous official text. No official answer known for 2020.
 
+### Does the excess Cdep of Table 58 come on top of the extra flow?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `excess-on-the-extra-flow` · The sentence above Eq. 775, p. 468, against qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404
+
+- `without` **(chosen)**: No. The extra flow counts as given, and only the leaks are added.
+- `with-excess`: Yes, as for the normal flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
+
+Status: The equation and its sentence support the choice. No official answer known.
+
 ### Does the exchanger stop when it could freeze and has no coil to prevent that?
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `frost-without-a-coil` · The words before Eq. 509 against the title and the first paragraph of §6.3.3.4.6.4, all on p. 379
@@ -1599,6 +1635,26 @@ Status: No official answer known.
 - `by-supplied-air`: Over all groups by the air blown in. Run it once for the unit, with the groups of all zones. No formula changes.
 
 Status: No official answer known.
+
+### Does the air go past the exchanger while stronger ventilation runs, if the unit has no bypass?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
+
+- `always-past-it` **(chosen)**: Yes, by convention. Every exchanger is out of use while the function runs.
+- `only-with-a-bypass`: No. The exchanger then goes on exchanging heat, and warms the fresh air.
+
+In 2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
+
+Status: Page 469 as printed, with p. 356. No official answer known.
+
+### Which power does the supply fan have while stronger ventilation runs?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `power-of-the-supply-fan` · Eq. 779, p. 469, against Eq. 457, p. 372
+
+- `its-own` **(chosen)**: Its own, Pvent_rafnoc_souf.
+- `that-of-the-extract-fan`: That of the extract fan, as Eq. 457 prints it.
+
+Status: Three other places on these pages support the choice. No official answer known.
 
 ### Does the flow change between occupied and empty hours?
 
@@ -2764,9 +2820,19 @@ Status: No official answer known.
 
 Status: Settled by p. 1316.
 
+### At which temperature does a heater work that is connected to the tank by pipes?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `heater-without-an-exchanger` · Step 3, p. 1161, against pp. 671 and 758, with Eq. 1787, p. 1098
+
+- `mean-of-the-water` **(chosen)**: At the mean of the water that it takes out of the bottom and the water that it sends into the top.
+- `mean-of-all-that-leaves`: The same, but count that the water that leaves the bottom gets warmer while hot water comes in.
+- `bottom-of-the-tank`: At the temperature of the lowest zone.
+
+Status: No official answer known. It depends on how-warm-is-the-water-sent-in of tank-warmed-through-pipes.
+
 ### When may a summer-only function run in a home without a cooling system?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `season-of-an-uncooled-group` · Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `season-of-an-uncooled-group` · Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
 
 - `never` **(chosen)**: Never. The component takes Aut_fr_pro as season-of-the-day gives it, and that is 0 all year without a cooling system. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
 - `season-as-if-cooled`: In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.
@@ -2776,7 +2842,7 @@ Status: No official answer known. Uncertain.
 
 ### Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `memory-of-the-thermostat` · Eq. 774, p. 468, against Table 75, p. 464
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `memory-of-the-thermostat` · Eq. 774, p. 468, against Table 75, p. 464
 
 - `call-of-the-rooms` **(chosen)**: If the rooms called for cooling. The call is remembered also while the clock, the season or the outdoor air keep the function off.
 - `really-ran`: Only if the function ran.
@@ -2785,32 +2851,12 @@ Status: The equation and the figure agree. No official answer known.
 
 ### Which temperature must be low enough, that of the outdoor air or that of the air behind a ground duct?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `fresh-air-or-outdoor-air` · Eq. 773, p. 468, against Figure 81, p. 467, and Table 75, p. 463
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `fresh-air-or-outdoor-air` · Eq. 773, p. 468, against Figure 81, p. 467, and Table 75, p. 463
 
 - `fresh-air` **(chosen)**: That of the fresh air as it reaches the system, θan.
 - `outdoor-air`: That of the outdoor air. No formula changes. The caller then gives theta_ext in any case.
 
 Status: The equation supports the choice. No official answer known.
-
-### Does the air go past the exchanger if that has no bypass?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
-
-- `always-past-it` **(chosen)**: Yes, by convention. Every exchanger is out of use while the function runs.
-- `only-with-a-bypass`: No. The exchanger then goes on exchanging heat, and warms the fresh air.
-
-In 2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
-
-Status: Page 469 as printed, with p. 356. No official answer known.
-
-### Which power does the supply fan have?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `power-of-the-supply-fan` · Eq. 779, p. 469, against Eq. 457, p. 372
-
-- `its-own` **(chosen)**: Its own, Pvent_rafnoc_souf.
-- `that-of-the-extract-fan`: That of the extract fan, as Eq. 457 prints it.
-
-Status: Three other places on these pages support the choice. No official answer known.
 
 ### Does Cvent_g include the fan of a ground duct?
 
@@ -2913,6 +2959,15 @@ Status: No official answer known for 2020. The previous official text had a valu
 In 2012: Pages 370 and 380 have the same four classes and the same table.
 
 Status: No official answer known.
+
+### Does the excess Cdep of Table 58 come on top of the extra flow?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `excess-on-the-extra-flow` · The sentence above Eq. 775, p. 468, against qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404
+
+- `without` **(chosen)**: No. The extra flow counts as given, and only the leaks are added.
+- `with-excess`: Yes, as for the normal flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
+
+Status: The equation and its sentence support the choice. No official answer known.
 
 ### At which speed does a manual fan run after a restart?
 
@@ -6099,6 +6154,15 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### For which tanks do these formulas not hold?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `which-tanks` · p. 1098, against Table 291, p. 1155
+
+- `no-backup-in-the-tank` **(chosen)**: For a tank with a backup heater inside, because its zones may have different volumes.
+- `no-second-tank`: For two tanks, as the number 2 says in Table 291.
+
+Status: The text settles it.
+
 ### How can Eq. 1786 subtract a loss in W from a heat in Wh?
 
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `losses-in-watts` · Eq. 1786, p. 1097, with Table 281, pp. 1087 and 1089
@@ -7097,6 +7161,24 @@ Status: No official answer known.
 - `one-for-the-unit`: One value for both sides, the default unless all terminals are certified. No formula changes. The caller then gives default for the outlets too.
 
 Status: No official answer known.
+
+### Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
+
+- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
+- `none`: No. Ducts in which no air moves have no pressure.
+
+Status: No official answer known.
+
+### Do ducts leak at the extra flow if they carry no air in other hours?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
+
+- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
+- `at-the-usual-pressure`: Yes, at the pressure of Table 60.
+
+Status: The pages lead to the choice. No official answer known.
 
 ### Which indoor temperature opens the bypass of a unit that serves several groups?
 
@@ -8727,7 +8809,7 @@ Status: No official answer known.
 [Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `mean-or-hottest-fluid` · The words “température de fluide primaire”, p. 1149
 
 - `mean` **(chosen)**: The mean of what leaves the heater and what returns.
-- `leaving`: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for a tank.
+- `leaving`: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for an exchanger.
 
 In 2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
 
@@ -8744,7 +8826,7 @@ Status: No official answer known.
 
 ### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `other-conditions` · The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `other-conditions` · The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
 
 - `no-other-condition` **(chosen)**: No. Only the four factors of Eq. 766 count.
 - `empty-rooms-only`: It runs only in hours without occupation. This needs the occupation of the zone, so it is not calculated here.
@@ -8755,7 +8837,7 @@ Status: No official answer known.
 
 ### Which hours must pass the test of Eq. 767?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `hours-that-are-tested` · Eq. 767, pp. 466 and 467
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `hours-that-are-tested` · Eq. 767, pp. 466 and 467
 
 - `those-in-use` **(chosen)**: With code 1 the pair for the cooling season, with code 2 both pairs, otherwise none.
 - `both-pairs`: With codes 1 and 2 both pairs. This is a matter of the domain, and no formula changes.
@@ -8764,34 +8846,16 @@ Status: No official answer known. It decides only which inputs are refused.
 
 ### Which temperature do the indoor settings refer to?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `temperature-of-the-sensor` · Table 75, p. 463, against Eqs. 771 to 774, p. 468
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `temperature-of-the-sensor` · Table 75, p. 463, against Eqs. 771 to 774, p. 468
 
 - `operative` **(chosen)**: The operative temperature. The settings are compared with it as they are.
 - `as-the-sensor-sees-it`: That of a sensor, which may follow the air more than the walls. The sheet gives no conversion, so it is not calculated here.
 
 Status: The equations support the choice. No official answer known.
 
-### Do the ducts of a side without extra flow leak while the other side runs faster?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
-
-- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
-- `none`: No. Ducts in which no air moves have no pressure.
-
-Status: No official answer known.
-
-### Do ducts leak at the extra flow if they carry no air in other hours?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
-
-- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
-- `at-the-usual-pressure`: Yes. No formula changes here. The caller then calculates q_rep_fuites or q_souf_fuites by Eq. 419 or 420 with the pressure of Table 60.
-
-Status: The pages lead to the choice. No official answer known.
-
 ### May the temperature at which the function stops lie above the one at which it starts?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `stop-above-start` · Eq. 774 and Figure 81, pp. 467 and 468
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `stop-above-start` · Eq. 774 and Figure 81, pp. 467 and 468
 
 - `accept` **(chosen)**: Yes. The lower setting then has no effect. The function is on while the coldest group is at or above the upper one.
 - `refuse`: No. Such settings are an error. This is a matter of the domain, and no formula changes.
@@ -8800,7 +8864,7 @@ Status: No official answer known. Such settings are probably a mistake of the pr
 
 ### Did the rooms call for cooling before the first hour of the year?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `first-hour` · Eq. 774, p. 468
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `first-hour` · Eq. 774, p. 468
 
 - `False`: No. The value is 0.
 - `True`: Yes. The value is 1. A state input changes, no formula.
@@ -9105,6 +9169,24 @@ Status: No official answer known.
 In 2012: Table 61, p. 381, has the same two words. Page 380 has no choice between default and own values.
 
 Status: No official answer known.
+
+### Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-that-stands-still` · Eq. 775, p. 468, against p. 339
+
+- `as-in-other-hours` **(chosen)**: Yes. The leaks are the same in every hour.
+- `none`: No. Ducts in which no air moves have no pressure.
+
+Status: No official answer known.
+
+### Do ducts leak at the extra flow if they carry no air in other hours?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `leaks-of-a-side-used-for-extra-flow-only` · Eq. 775, p. 468, against p. 339
+
+- `none` **(chosen)**: No. The leaks are those of sheet 6.2, which are 0 there.
+- `at-the-usual-pressure`: Yes, at the pressure of Table 60.
+
+Status: The pages lead to the choice. No official answer known.
 
 ### Does the cold that dries the air count in the need that sets the speed?
 
@@ -12911,7 +12993,7 @@ Status: No official answer known.
 
 ### Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?
 
-[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `days-without-hot-water` · §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `days-without-hot-water` · §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674, 677 and 678
 
 - `stays-warm` **(chosen)**: No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it.
 - `switched-off`: Yes, if en_service of generation-control is 0 for every service of the tank. Pass 0 to the heater instead of Q_req_sto_base, and 0 for en_service to a heat pump. The tank then cools, and is heated again on the first day with a demand.
@@ -13004,6 +13086,33 @@ Status: No official answer known. No effect with one tank and one machine.
 In 2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.
 
 Status: No official answer known.
+
+### How warm is the water that the heater sends into the tank?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `how-warm-is-the-water-sent-in` · θinjecté,base in Table 281, p. 1087, and below Eq. 1787, p. 1098
+
+- `at-the-setpoint` **(chosen)**: As warm as the setpoint of the tank.
+- `another-temperature`: As warm as the user enters. Pass that value.
+
+Status: No official answer known.
+
+### How much water comes in if the bottom of the tank is already as warm as that water, or warmer?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `bottom-as-warm-as-the-water-sent-in` · Eq. 1787, p. 1098
+
+- `none` **(chosen)**: None. The heat of the heater then has no place.
+- `as-printed`: The formula divides by 0, or gives a volume below 0, with which Eq. 1789 makes the top zone hotter than any water.
+
+Status: No official answer known.
+
+### May the pipes end in other zones than the lowest and the highest?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `zones-of-the-pipes` · zp,base and Zinj,base in Table 281, p. 1089, against Eqs. 1788 and 1789, pp. 1098 and 1099
+
+- `top-and-bottom` **(chosen)**: No. The heater takes its water from zone 1 and sends it into zone 4, the conventional values.
+- `as-entered`: Yes, each from 1 to 4, as the table allows.
+
+Status: No official answer known. No effect with the conventional values.
 
 ### What happens to a zone below the one where the water of the heating comes back, or above the one where it leaves?
 
@@ -14301,6 +14410,15 @@ Status: No official answer known for 2020. The previous official text prints the
 
 Status: The meaning makes no difference here.
 
+### Does an extra flow that is lower than the normal one replace it?
+
+[Volume of air on one side of the balanced ventilation of a dwelling](components/balanced-ventilation-flows.yaml), `extra-flow-below-the-normal-flow` · Eq. 775, p. 468, against p. 461
+
+- `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
+- `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
+
+Status: The equation supports the choice.
+
 ### Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `efficiency-at-unequal-flows` · Eq. 505, p. 379, after the last case of the detailed method and without a heading of its own, against Eq. 498, p. 378
@@ -14333,6 +14451,24 @@ Status: Settled by the table and the equations.
 In 2012: Page 415 has the other order in its headings, niveau_détail_échangeur 0 for the detailed and 1 for the simplified method. So the 1 of the equations is not new.
 
 Status: Settled by the text.
+
+### Do the temperatures still decide about the bypass while stronger ventilation runs?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `temperatures-while-the-bypass-is-open` · Eq. 492 against « Sinon » and Eqs. 494 and 495, pp. 377 and 378, and Eq. 776, p. 469
+
+- `do-not-count` **(chosen)**: No. The air goes past the exchanger in every such hour.
+- `decide-again`: Yes. Equations 494 and 495 come after Eq. 492 and replace its value.
+
+Status: Page 469 settles it.
+
+### Do the supply ducts still exchange heat with their surroundings while stronger ventilation runs?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `ducts-after-the-fan` · Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
+
+- `True`: Yes. Equation 562 holds as in any hour.
+- `False`: No. The air reaches the rooms with the temperature behind the fan.
+
+Status: The definitions support the choice.
 
 ### Over which groups does the sum for the building run?
 
@@ -15079,7 +15215,7 @@ Status: Settled by that sentence.
 
 ### Does the function still run in the hour that begins at the end time?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `last-hour-of-the-period` · Eqs. 768 and 769, p. 467, and Table 75, p. 463
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `last-hour-of-the-period` · Eqs. 768 and 769, p. 467, and Table 75, p. 463
 
 - `True`: Yes. A period from 22 to 6 has nine hours and ends at 7 h.
 - `False`: No. It ends at 6 h, after eight hours. A period with equal start and end is then empty.
@@ -15088,30 +15224,12 @@ Status: The equations and the table settle it. Someone who enters the time on a 
 
 ### May the period start and end with the same hour?
 
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `start-equal-to-end` · The sentence above Eq. 767, p. 466, against Eqs. 767 and 768, p. 467
+[When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `start-equal-to-end` · The sentence above Eq. 767, p. 466, against Eqs. 767 and 768, p. 467
 
 - `one-hour` **(chosen)**: Yes. The function may then run in that one hour.
 - `refuse`: No. Such settings are an error. This is a matter of the domain, and no formula changes.
 
 Status: The equations support the choice.
-
-### Does an extra flow that is lower than the normal one replace it?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `extra-flow-below-the-normal-flow` · Eq. 775, p. 468, against p. 461
-
-- `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
-- `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
-
-Status: The equation supports the choice.
-
-### Do the supply ducts still exchange heat with their surroundings while the function runs?
-
-[When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `ducts-after-the-fan` · Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
-
-- `True`: Yes. Equation 562 follows as in any hour. No formula changes here.
-- `False`: No. The air reaches the rooms with the temperature behind the fan. No formula changes here. The caller then leaves Eq. 562 out.
-
-Status: The definitions support the choice.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each outlet?
 
@@ -15197,6 +15315,15 @@ Status: Read in the equation.
 In 2012: Table 65, p. 433, calls it an efficiency, and Eq. 777, p. 437, uses it in the same way.
 
 Status: Settled by the equation. No effect on the results.
+
+### Does an extra flow that is lower than the normal one replace it?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `extra-flow-below-the-normal-flow` · Eq. 775, p. 468, against p. 461
+
+- `replace` **(chosen)**: Yes. The project gives the flow, and it counts as given.
+- `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
+
+Status: The equation supports the choice.
 
 ### Which density of the air is that of the previous hour?
 
@@ -17088,6 +17215,24 @@ Status: The text itself settles it.
 
 Status: No official answer known.
 
+### Which temperature of zone 1 gives the volume, that before the losses or that after them?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `bottom-before-or-after-the-losses` · θb(i−1) in Eq. 1787, p. 1098
+
+- `after-the-losses` **(chosen)**: That after them.
+- `before-the-losses`: That after the draws, before the losses. The tank then does not gain exactly the heat of the heater.
+
+Status: The text settles it.
+
+### Do zones that the losses have turned upside down mix before the hot water comes in?
+
+[A tank that its heater warms through pipes at the top and the bottom](components/tank-warmed-through-pipes.yaml), `mixing-before-the-water-comes-in` · §9.9.3.2.5.3, p. 1099, with the list on p. 1092
+
+- `only-at-the-end` **(chosen)**: No. They mix once, after the water has come in.
+- `also-before`: Yes, and once more at the end.
+
+Status: The text settles it.
+
 ### Is Vp in Eqs. 1773 and 1776 the water of one run or of the whole hour?
 
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `volume-of-the-run` · Eq. 1773, p. 1093, and Eq. 1776, p. 1094, with Table 281, pp. 1087 and 1090
@@ -17126,7 +17271,7 @@ Status: Other sheets settle it. No official answer known.
 [Temperatures of the four zones of a storage tank](components/tank-zones.yaml), `zone-of-the-heater` · §9.9.3.2.5.1, p. 1097, against §9.9.3.2.4, p. 1095, and Eq. 1947, p. 1156
 
 - `lowest-zone` **(chosen)**: Zone 1 only. The others get heat by mixing.
-- `third-zone`: Zone 3 only. Figure 183 and the text under it (p. 1086) put the electric element of a backup heater there. The two lowest zones then stay cold.
+- `third-zone`: Zone 3 only, for a heater inside the tank or with an exchanger. Figure 183 and the text under it (p. 1086) put the electric element of a backup heater there. The two lowest zones then stay cold.
 - `several-zones`: Each zone that the heater crosses gets a share. Not calculated here, because the text gives no shares.
 
 In 2012: The same sentence gives all the heat to one zone (p. 974), and the figure is the same (p. 967).

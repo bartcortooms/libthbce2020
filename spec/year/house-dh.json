@@ -94,6 +94,10 @@
  "not_there": {
   "about": "What says that something is absent, and values without effect here.",
   "house": {
+   "extract-ventilation-of-a-dwelling": {
+    "i_rafnoc_active": 0,
+    "q_rep_rafnoc": 0
+   },
    "heating-and-cooling-need": {
     "id_em_froid": [0]
    },

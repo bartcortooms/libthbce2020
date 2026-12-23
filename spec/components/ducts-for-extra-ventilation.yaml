@@ -12,7 +12,7 @@ summary: >
 how_often: { is: once, page: 465 }
 how_to_use: >
   Run it once per building for each group and each side: once with the outlets (Isouf 0) and, if the system blows air in, once with the inlets (Isouf 1). It comes before the other components for ventilation.
-  q_rafnoc goes to extra-ventilation, which decides hour by hour when this flow replaces the normal one.
+  q_rafnoc goes to balanced-ventilation-flows or extract-ventilation-of-a-dwelling, where this flow replaces the normal one in the hours in which extra-ventilation says so.
   A_cond replaces the area of the ducts in balanced-ventilation-flows or extract-ventilation-of-a-dwelling, in all hours of the year. In collective housing with default ducts pass it there as A_cond_projet, with Is_surf_cond_def = 0 and the default share of Table 60 as Ratfuitevc_projet, which is 0.5 (p. 340).
   With ducts given by the project pass it there in place of their area, and keep their share. The area of a terminal whose extra flow is above its high flow is calculated here, the others keep what the project gives. See the reading ducts-given-by-the-project.
   In a house the chosen readings leave the area as those components calculate it.

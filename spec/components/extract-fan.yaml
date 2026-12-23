@@ -1,10 +1,10 @@
 id: extract-fan
 title: Fan of an extract ventilation system in dwellings, and the air it throws out
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.5.3.2.2, 6.5.3.3 and 6.5.3.4.1, Eqs. 640 to 642 and 645 to 655, for homes with extraction, with 5.6.3.1.1, Eq. 132
+  section: 6.5.3.2.2, 6.5.3.3 and 6.5.3.4.1, Eqs. 640 to 642 and 645 to 655, for homes with extraction, with 5.6.3.1.1, Eq. 132, and 6.12.3.8, Eq. 779
   sheet: 6.5 C_VEN_Mécanique_SF
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -22,7 +22,7 @@ how_to_use: >
   The summer indicator Th-D takes from the ventilation the air that leaves the rooms, which is q_m_spec_repris of extract-ventilation-of-a-dwelling. As far as the pages we read show, it needs nothing from here unless such a machine cools the rooms.
   Do not add the heat of this fan to the gains of a group. Equation 653 puts it in the air that leaves, and p. 1338 recovers only the electricity of local fans.
   A search in the text of the whole document found no use of the humidity of this air, nor of H_vent outside the tables of names (pp. 323 and 405). Formulas that are pictures escape such a search. H_vent of the Bbio report comes from bbio-ventilation.
-  In an hour in which the fan runs faster to cool the rooms, Eq. 779 (p. 469) gives another power and Eq. 775 (p. 468) another flow. This component does not cover that, but extra-ventilation does. Extraction at low pressure has its own sheet, 6.4 (pp. 396 to 399). For a system with one group its Eqs. 619 to 627 are
+  In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and extract-ventilation-of-a-dwelling gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here. Extraction at low pressure has its own sheet, 6.4 (pp. 396 to 399). For a system with one group its Eqs. 619 to 627 are
   the same as those used here.
 
 constants:
@@ -41,6 +41,8 @@ constants:
 inputs:
   Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 64, p. 402). See the reading flow-of-the-fan-power' }
   Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   Dugd: { unit: h, per: terminal, from: extract-ventilation-of-a-dwelling, meaning: 'hours per week at the high flow, for each outlet of the system, in all its groups. The same as Dugd in extract-ventilation-of-a-dwelling (second Table 57, p. 336)' }
   q_spec_repris: { unit: m**3/h, per: group, from: extract-ventilation-of-a-dwelling, meaning: 'air that this system draws out of the group, negative (Eq. 428, p. 341). 0 for a group without outlets' }
   q_repris_cond: { unit: m**3/h, per: group, from: extract-ventilation-of-a-dwelling, meaning: 'the same with all leaks of the ducts, as it passes the fan (Eq. 430, p. 341). Negative. Printed qrep,cond' }
@@ -57,7 +59,7 @@ state:
 
 equations:
   Dugd_equ: { unit: h, eq: '640', page: 407, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fan runs at the high flow: those of the outlet that has the most. See the reading hours-at-the-high-flow' }
-  Pvent: { unit: W, eq: '641', page: 407, is: (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'mean power over the week, which holds in every hour, whether anyone is at home or not' }
+  Pvent: { unit: W, eq: 641 and 779, page: '407, 469', is: P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'power of the fan in this hour. Without stronger ventilation it is the mean over the week, whether anyone is at home or not. For those hours Eq. 779 refers to sheet 6.3, also for systems with one fan, whose own formula is Eq. 641' }
   q_spec_repris_total: { unit: m**3/h, basis: 'The sum in Eq. 642, p. 407, taken over the groups. See the reading division-over-the-groups', is: 'sum_over(group, q_spec_repris)', meaning: 'air that the system draws out of all its groups. Only the chosen reading uses it. The name is ours' }
   Pvent_g: { unit: W, per: group, eq: '642', page: 407, is: Pvent * q_spec_repris / q_spec_repris_systems, meaning: part of the power for one group. See the reading division-over-the-groups }
   Cvent: { unit: W, eq: '645', page: 408, is: Pvent, meaning: 'electricity of the fan. See the reading power-or-energy. Table 64 (p. 404) calls it that of the zone. Here it is that of one system' }
@@ -387,6 +389,8 @@ readings:
 
 domain:
   - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }
+  - { require: P_vent_rafnoc_rep >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
   - { require: count(terminal) > 0, because: Eq. 640 takes the largest of the outlets }
   - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: a week has 168 hours }
   - { require: q_spec_repris <= 0, per: group, because: 'what leaves is negative (p. 136)' }
@@ -403,7 +407,17 @@ properties:
   - name: the groups together pay for the whole fan
     zero: sum_over(group, Cvent_g) - Cvent
   - name: over a week the fan runs at the high power in its hours and at the normal power in the others
+    when: i_rafnoc_active == 0
     zero: Cvent * h_week - Pventbase * h_week - Dugd_equ * (Pventpointe - Pventbase)
+  - name: while stronger ventilation runs, the fan uses the power given for it
+    when: i_rafnoc_active == 1
+    zero: Cvent - P_vent_rafnoc_rep
+  - name: and the powers of other hours do not count
+    when: i_rafnoc_active == 1
+    scale: { by: '3', of: [Pventbase, Pventpointe] }
+  - name: in other hours that power does not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [P_vent_rafnoc_rep] }
   - name: no outlet has more hours at the high flow than the fan
     per: terminal
     true: Dugd <= Dugd_equ
@@ -450,7 +464,7 @@ properties:
   - name: twice the flow, the ducts and the fan give the same air, twice as much
     scale:
       by: '2'
-      of: [Pventbase, Pventpointe, q_spec_repris, q_repris_cond, q_spec_repris_systems, A_cond_rep]
+      of: [Pventbase, Pventpointe, P_vent_rafnoc_rep, q_spec_repris, q_repris_cond, q_spec_repris_systems, A_cond_rep]
       grows: [Cvent, Cvent_g, q_m_air_extrait, H_vent]
   - name: a fan with more power at the high flow never uses less and never throws out colder air
     rises: { by: '5', of: [Pventpointe], outputs: [Cvent, Cvent_g, T_air_extrait] }

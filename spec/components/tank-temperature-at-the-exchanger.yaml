@@ -18,8 +18,9 @@ how_to_use: >
   Run it once per hour for each exchanger in the tank, after the last draw and before any heat goes in. An electric element needs no such temperature: its sheet takes none (pp. 690–692).
   The run base is for the main heater or the solar loop. Its theta_b_moy_ech goes to solar-loop, for one tank. Where several tanks share a solar loop, it goes to shared-solar-loop first. The run backup is for a second heater in the same tank.
   Only this temperature depends on the height of the exchanger. All its heat goes into the zone where it starts (p. 1095).
+  A heater connected by pipes without an exchanger (p. 1088) takes its water from the lowest zone (p. 1098). Pass 1 as z_ech and 0 as hrel_ech for it.
   If heat is also drawn from the tank for the rooms, the temperatures after that draw count (p. 1097, and the notes on pp. 1225 and 1236 for a coil in a solar tank, with the run coil of tank-zones): those of the run rooms-4 of tank-zones.
-  Left out: the correction for the exchanger itself, which makes the water of a heater warmer than the tank (sheet 9.13), a heater connected by pipes without an exchanger (p. 1088), for which the section gives no temperature, and a backup in a second tank (p. 1161).
+  Left out: the correction for the exchanger itself, which makes the water of a heater warmer than the tank (sheet 9.13), and a backup in a second tank (p. 1161).
 
 inputs:
   z_ech: { unit: '1', meaning: 'number of the lowest zone that holds the exchanger, from 1 at the bottom to 4 at the top. For the base it is z_base, which is 1 (Eq. 1947, p. 1156, and Eq. 1980, p. 1179). For the backup it is z_ap (p. 1096)' }

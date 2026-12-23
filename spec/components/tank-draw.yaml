@@ -30,6 +30,9 @@ how_to_use: >
   A tank for both does all eight: first the hot water and then the heating (pp. 1093 and 1160). rooms-1 is then a first pass again, but starts from the temperatures that draw-4 left.
   Its setpoint comes from setpoint-of-a-tank. What serves only the other service must still be given, and has no effect: for a tank for heating only 0 for Q_req_ECS and for theta_depart_aval_ECS, and for hot water only 0 for Q_req_CH and theta_depart_aval_ch and 4 for z_p_ch.
 
+  A tank gives its content at most once in an hour, because there are four passes of one zone (Eq. 1950, p. 1157) and the heater only works after them (p. 1160). That is V_tot times 1.163 Wh/K for each litre, times what the water in the tank is warmer than the water that comes back. A buffer tank of 200 L at 40 °C, with water that comes back from a floor at 31 °C, gives about 2 kWh in an hour, however strong the heat pump is. A real one is filled again within the hour.
+  What is missing is asked again in the next hours, also when the rooms no longer ask for heat. A program should warn the user if this happens every day: only a larger tank or a higher setpoint then helps.
+
   The page stops the passes as soon as nothing is missing (p. 1105). Here all four can always be done: a pass with nothing to draw has V_p = 0 and leaves the tank as it is. The results of draw-4 are then those of the hour, and those of rooms-4 for the heating.
   Its condition for going on can only mean what the pass before left, since nothing is known yet of the pass to come.
   Left out: a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water or the heating (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).

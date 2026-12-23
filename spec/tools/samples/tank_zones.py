@@ -4,6 +4,7 @@ from samples import pick
 
 BEFORE = ('theta_b1_before', 'theta_b2_before', 'theta_b3_before', 'theta_b4_before')
 LOSSES = ('phi_pertes_1', 'phi_pertes_2', 'phi_pertes_3', 'phi_pertes_4')
+PIPES = ('Q_inj_2', 'Q_inj_3', 'Q_inj_4')
 
 
 def draw(rng):
@@ -14,7 +15,7 @@ def draw(rng):
         water.sort(key=float)
     leaves = rng.choice('12344')
     given = {'service': 'heating' if rng.random() < 0.5 else 'hot-water', 'z_p_ch': leaves, 'z_inj_ch': str(rng.randint(1, int(leaves))),
-             'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20) if rng.random() < 0.6 else pick(rng, 20, 45), 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': rng.choice('1233344'), **dict.fromkeys(LOSSES, '0'),
+             'V_z': zone, 'V_p': '0', 'theta_entrant': pick(rng, 4, 20) if rng.random() < 0.6 else pick(rng, 20, 45), 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': rng.choice('1233344'), **dict.fromkeys(LOSSES, '0'), **dict.fromkeys(PIPES, '0'),
              'theta_max': rng.choice(['90', '80', pick(rng, 65, 95, 0), pick(rng, 25, 60, 0)]), **dict(zip(BEFORE, water))}
     kind = rng.random()
     if kind < 0.4:
@@ -30,6 +31,8 @@ def draw(rng):
         losses = [str(float(share * (Fraction(t) - air))) for t in water]
     else:
         losses = [pick(rng, -10, 40) for _ in LOSSES]
+    if rng.random() < 0.25:
+        given.update({name: pick(rng, -200, 2000, 0) for name in PIPES})
     return {**given, 'Q_inj_1': heat, **dict(zip(LOSSES, losses))}
 
 
@@ -41,7 +44,7 @@ def lost(*zones):
     return dict(zip(LOSSES, map(str, zones)))
 
 
-ORDINARY = {'service': 'hot-water', 'z_p_ch': '4', 'z_inj_ch': '1', 'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': '3', **lost(0, 0, 0, 0), 'theta_max': '90', **water(20, 40, 52, 55)}
+ORDINARY = {'service': 'hot-water', 'z_p_ch': '4', 'z_inj_ch': '1', 'V_z': '50', 'V_p': '0', 'theta_entrant': '10', 'Q_inj_1': '0', 'Q_inj_ap': '0', 'z_ap': '3', **lost(0, 0, 0, 0), **dict.fromkeys(PIPES, '0'), 'theta_max': '90', **water(20, 40, 52, 55)}
 HEATING = {**ORDINARY, 'Q_inj_1': '1163', **lost(0, 8, 13, 14)}
 ROOMS = {**ORDINARY, 'service': 'heating', 'V_p': '20', 'theta_entrant': '30', **water(32, 38, 42, 45)}
 # What cools a zone of 50 L by 1 K in an hour, in W. The heats above and below are multiples of it where it matters.
@@ -49,6 +52,10 @@ KELVIN = '58.15'
 
 # Cases chosen for a reason. The name says which.
 NAMED = {
+    'heat-through-pipes': {**HEATING, 'Q_inj_1': '1163', 'Q_inj_2': '700', 'Q_inj_3': '174.45', 'Q_inj_4': '0'},
+    'heat-through-pipes-that-cools-the-top': {**HEATING, 'Q_inj_1': '1163', 'Q_inj_2': '700', 'Q_inj_3': '-50', 'Q_inj_4': '-500'},
+    'refused-pipes-in-a-draw': {**ORDINARY, 'V_p': '20', 'Q_inj_3': '100'},
+    'refused-pipes-with-a-backup': {**ORDINARY, 'Q_inj_ap': '500', 'Q_inj_2': '100'},
     'draw-of-part-of-a-zone': {**ORDINARY, 'V_p': '20'},
     'draw-of-a-whole-zone': {**ORDINARY, 'V_p': '50'},
     'first-draw-of-the-year': {**ORDINARY, 'V_p': '30', **water(50, 50, 50, 50)},

@@ -15,7 +15,7 @@ summary: >
   This component decides that for one hour, and says how much heat would bring the whole tank to its setpoint, 55 °C for a tank that serves hot water only.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per tank and per hour, after the last draw and before the heater. tank-draw gives the order of the whole hour. Give Q_req_sto_base to joule-generator as Q_req, with hot-water as id_fougen (heating for a tank for the heating only), and with the power of the heater of this one tank. If a heat pump warms the tank, give it to exchanger-of-a-tank-heater, which has the order of that hour, and to heat-pump-in-an-hour.
+  Run it once per tank and per hour, after the last draw and before the heater. tank-draw gives the order of the whole hour. Give Q_req_sto_base to joule-generator as Q_req, with hot-water as id_fougen (heating for a tank for the heating only), and with the power of the heater of this one tank. If a heat pump or a boiler warms the tank, give it to exchanger-of-a-tank-heater, which has the order of that hour, and to the component of that heater.
   The heater gives at most its power, so a tank may need several hours.
   The setpoint is theta_c_base. The readings and accuracy say 55 °C, the value for hot water only: with a tank that serves the heating, read its own setpoint there.
   For a tank that serves the heating, the four temperatures after the draws are those after rooms-4 of tank-zones, and V_p_h counts the water of both services.
@@ -61,7 +61,7 @@ state:
   theta_b3_prev: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
   theta_b4_prev: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4', initial: { is: 50, because: note on p. 1092 } }
   theta_reg_1: { unit: degC, from: tank-thermostat.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg_base)(h−2)', initial: { is: 50, because: See the reading temperature-before-the-first-hour } }
-  phi_pertes_reg_1: { unit: W, from: tank-thermostat.phi_pertes_reg, meaning: 'heat lost in the previous hour by the zone with the sensor, printed Φpertes,z_reg_base(h−1)', initial: { is: 0, because: 'The text gives none. With a setpoint above 50 °C the condition holds with any heat loss, so the value has no effect. With a lower one the heater then stays off, as the tank is warm enough' } }
+  phi_pertes_reg_1: { unit: W, from: tank-thermostat.phi_pertes_reg, meaning: 'heat lost in the previous hour by the zone with the sensor, printed Φpertes,z_reg_base(h−1)', initial: { is: 0, because: 'The text gives none. The tank starts at 50 °C. With a higher setpoint the condition holds with any heat loss, so the value has no effect. With a lower one the heater then stays off, as the tank is warm enough. With exactly 50 °C the 0 keeps the heater off in the first hour, and any loss would let it start' } }
 
 equations:
   f_p:
@@ -133,7 +133,7 @@ readings:
   days-without-hot-water:
     kind: gap
     question: Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?
-    where: §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674 and 678
+    where: §9.10.3.2, pp. 1109 and 1110, and pp. 1156 to 1161, against pp. 674, 677 and 678
     options:
       stays-warm:
         says: No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it.

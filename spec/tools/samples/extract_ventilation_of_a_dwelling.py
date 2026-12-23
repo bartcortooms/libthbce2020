@@ -5,7 +5,7 @@ OUTLET = {'q_spec_rep_conv_pointe': '105', 'debit_de_base': 'hygiene', 'q_base_h
 
 def home(*outlets, **changed):
     """One hour of one group, with a list of what differs from OUTLET for each outlet."""
-    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'theta_i_fin': '19', 'omega_i_fin': '0.006',
+    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'theta_i_fin': '19', 'omega_i_fin': '0.006', 'i_rafnoc_active': '0', 'q_rep_rafnoc': '0',
              **{name: [str({**OUTLET, **outlet}[name]) for outlet in outlets] for name in OUTLET}}
     return {**given, **{name: str(value) for name, value in changed.items()}}
 
@@ -22,7 +22,7 @@ def draw(rng):
                         'composants': rng.choice(parts), 'Cdep_eval': pick(rng, 1, 1.3, 2)})
     return home(*outlets, Usage_number=rng.choice(['1', '1', '2']), SHAB_gr=pick(rng, 20, 200), Cletres=rng.choice(['A', 'B', 'C', 'DEF', 'DEF']), Is_surf_cond_def=rng.choice(['0', '1', '1']),
                 A_cond_projet=pick(rng, 1, 20), Ratfuitevc_projet=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), theta_i_fin='19' if rng.random() < 0.2 else pick(rng, 5, 38),
-                omega_i_fin=rng.choice(['0', pick(rng, 0, 0.02, 4)]))
+                omega_i_fin=rng.choice(['0', pick(rng, 0, 0.02, 4)]), i_rafnoc_active=rng.choice(['0', '0', '0', '1']), q_rep_rafnoc=rng.choice(['0', *['-' + pick(rng, 1, 400)] * 4]))
 
 
 KITCHEN = {}
@@ -38,6 +38,15 @@ NAMED = {
     'hours-from-an-assessment': home({'n_manual': 0, 'n_timed': '1.5'}, BATHROOM),
     'normal-flow-above-the-high-flow': home({'q_base_hygiene': 120}),
     'flat-outlet-with-a-high-flow-but-no-hours': home(KITCHEN, {'q_base_hygiene': 0, 'q_spec_rep_conv_pointe': 30, 'n_manual': 0}, Usage_number=2),
+    'extra-flow': home(KITCHEN, BATHROOM, TOILET, q_rep_rafnoc=-300, i_rafnoc_active=1),
+    'extra-flow-at-rest': home(KITCHEN, BATHROOM, TOILET, q_rep_rafnoc=-300),
+    'extra-flow-with-own-ducts': home(KITCHEN, i_rafnoc_active=1, q_rep_rafnoc=-250, **{**OWN, 'A_cond_projet': '12.5'}),
+    'extra-flow-in-a-flat': home(KITCHEN, BATHROOM, i_rafnoc_active=1, q_rep_rafnoc=-250, Usage_number=2, Cletres='A', **{**OWN, 'A_cond_projet': '12.5', 'Ratfuitevc_projet': '0.5'}),
+    'extra-flow-below-the-normal-flow': home(KITCHEN, BATHROOM, i_rafnoc_active=1, q_rep_rafnoc=-20),
+    'only-leaks-while-the-other-side-runs-faster': home(KITCHEN, BATHROOM, i_rafnoc_active=1),
+    'extra-flow-through-terminals-that-rest-in-other-hours': home({'q_spec_rep_conv_pointe': 0, 'q_base_hygiene': 0}, i_rafnoc_active=1, q_rep_rafnoc=-200),
+    'refused-half-a-status': home(KITCHEN, i_rafnoc_active='0.5'),
+    'refused-extra-flow-with-the-wrong-sign': home(KITCHEN, q_rep_rafnoc=1),
     'house-with-one-outlet': home(KITCHEN),
     'house-on-a-hot-day': home(KITCHEN, BATHROOM, TOILET, theta_i_fin=31, omega_i_fin='0.012'),
     'self-regulating-outlets': home(*[{**outlet, 'composants': 'self-regulating'} for outlet in (KITCHEN, BATHROOM, TOILET)]),

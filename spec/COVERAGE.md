@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,597 of 3,387 equation numbers are cited (about 47 %). 37 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,600 of 3,387 equation numbers are cited (about 47 %). 37 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -88,8 +88,8 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 9.6 | Hot water needs | 1049–1066 | 13 of 49 | [hot-water-needs](components/hot-water-needs.yaml) | 1680–1681, 1695–1728 | Uses other than homes (pp. 1053–1054). The two opening formulas (1680, 1681). Heat from waste water (1695–1728), which is specified from sheet 9.21. |
 | 9.7 | Hot water pipes of a group | 1067–1073 | 6 of 6 | [hot-water-pipes-of-a-group](components/hot-water-pipes-of-a-group.yaml) | – | Every numbered equation is cited. |
 | 9.8 | Hot water pipes between groups | 1074–1085 | 30 of 31 | [hot-water-pipes-between-groups](components/hot-water-pipes-between-groups.yaml) | 1735 | Eq. 1735. |
-| 9.9 | Storage tank | 1086–1099 | 18 of 25 | [tank-losses](components/tank-losses.yaml), [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml), [tank-totals](components/tank-totals.yaml), [tank-zones](components/tank-zones.yaml) | 1774–1775, 1777, 1787–1790 | Which zones a draw takes (1772), cold water preheated by waste water (1774, 1775), a coil inside the tank (1777) and heat brought in at the top of the tank (1787–1790). Of the default losses, those of other tanks (last row of Table 282) and of solar tanks (Table 283). |
-| 9.10 | Control of a tank | 1100–1113 | 24 of 34 | [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml) | 1809, 1816–1824 | Connections by pipes at the top and bottom, the flow through an exchanger for hot water (1809) and the optimised backup of a heat pump (1816–1824). |
+| 9.9 | Storage tank | 1086–1099 | 21 of 25 | [tank-losses](components/tank-losses.yaml), [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml), [tank-totals](components/tank-totals.yaml), [tank-warmed-through-pipes](components/tank-warmed-through-pipes.yaml), [tank-zones](components/tank-zones.yaml) | 1774–1775, 1777, 1790 | Which zones a draw takes (1772), cold water preheated by waste water (1774, 1775), a coil inside the tank (1777) and heat brought in at the top of the tank (1787–1790). Of the default losses, those of other tanks (last row of Table 282) and of solar tanks (Table 283). |
+| 9.10 | Control of a tank | 1100–1113 | 24 of 34 | [heating-water-at-a-tank](components/heating-water-at-a-tank.yaml), [tank-draw](components/tank-draw.yaml), [tank-draw-with-a-separate-backup](components/tank-draw-with-a-separate-backup.yaml), [tank-thermostat](components/tank-thermostat.yaml), [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml) | 1809, 1816–1824 | The flow through an exchanger for hot water (1809) and the optimised backup of a heat pump (1816–1824). |
 | 9.11 | Heat exchanger between a tank and the pipes | 1114–1123 | 0 of 41 | – | 1825–1865 | Nothing written yet. |
 | 9.12 | Hot water made through a tank of technical water (*eau technique*), which an exchanger keeps apart from the taps | 1124–1146 | 0 of 79 | – | 1866–1944 | Nothing written yet. |
 | 9.13 | Heater with an exchanger for a tank | 1147–1151 | 1 of 2 | [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml) | 1946 | Eq. 1946, which only gives the heat of the heater another name. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,597 are cited by at least one of the 175 components, about 47 %.
+- 1,600 are cited by at least one of the 176 components, about 47 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -182,7 +182,7 @@ Read the counts with care:
 The order is our estimate of how often houses and flats have it. It does not come from statistics.
 
 1. **A year with several groups or with cooling.** [YEAR.md](YEAR.md) joins the components for the Bbio, the Cep and the degree-hours of one zone with one group, without cooling equipment.
-2. **A buffer tank connected by pipes at its top and bottom** (9.9 and 9.10), and a tank for heating with a second heater.
+2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water** (9.11 and 9.12).
 4. **The assembly of shared solar hot water** (9.16 and 9.17). The solar loop and the tanks are specified.
 5. **Heaters that take turns** (8.17), and the results of one heater over the year (8.29).

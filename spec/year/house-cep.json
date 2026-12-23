@@ -322,6 +322,7 @@
    "hrel_ech": 0.3
   },
   "exchanger-of-a-tank-heater": {
+   "Type_Raccordement_Base": "exchanger",
    "origine_UA_hx": "unknown",
    "R_dim": 1,
    "UA_hx_saisi": 0
@@ -358,6 +359,14 @@
  "not_there": {
   "about": "What says that something is absent, and values without effect here. The parts are those above.",
   "house": {
+   "extract-ventilation-of-a-dwelling": {
+    "i_rafnoc_active": 0,
+    "q_rep_rafnoc": 0
+   },
+   "extract-fan": {
+    "i_rafnoc_active": 0,
+    "P_vent_rafnoc_rep": 0
+   },
    "heating-and-cooling-need": {
     "id_em_froid": [0]
    },
@@ -443,6 +452,9 @@
     "z_p_ch": 4
    },
    "tank-zones": {
+    "Q_inj_2": 0,
+    "Q_inj_3": 0,
+    "Q_inj_4": 0,
     "z_ap": 3,
     "theta_entrant": 10,
     "z_p_ch": 4,

@@ -6,7 +6,7 @@ GROUP = {'q_spec_repris': '-125', 'q_repris_cond': '-140', 'q_spec_souffle': '12
 
 def unit(*groups, **changed):
     """One hour of one unit, with a list of what differs from GROUP for each group."""
-    given = {'Dugd': ['14'], 'Pvent_base_rep': '18', 'Pvent_pointe_rep': '35', 'Pvent_base_sou': '21', 'Pvent_pointe_sou': '42', 'epsilon_saisi': '0.85', 'statut_echangeur': 'certified', 'P_ech': '0',
+    given = {'Dugd': ['14'], 'Pvent_base_rep': '18', 'Pvent_pointe_rep': '35', 'Pvent_base_sou': '21', 'Pvent_pointe_sou': '42', 'i_rafnoc_active': '0', 'P_vent_rafnoc_rep': '0', 'P_vent_rafnoc_souf': '0', 'epsilon_saisi': '0.85', 'statut_echangeur': 'certified', 'P_ech': '0',
              'theta_s_ech_rep_LIM': '5', 'isbypass': '1', 'theta_ext_bypass_hiver': '14', 'theta_ext_bypass_ete': '12', 'theta_int_bypass_hiver': '24', 'theta_int_bypass_ete': '22', 'Aut_ch': '1',
              'b_et': '0.9', 'theta_ext': '7', 'we': '0.005',
              **{name: [str({**GROUP, **group}[name]) for group in groups] for name in GROUP}}
@@ -25,7 +25,8 @@ def draw(rng):
                        'R_rep': rng.choice(['0', pick(rng, 0, 2, 2)]), 'R_sou': rng.choice(['0', pick(rng, 0, 2, 2)]), 'theta_i_fin': '20' if warm else pick(rng, 15, 32),
                        'omega_i_fin': '0' if warm else pick(rng, 0, 0.02, 4), 'rho_air_souffle_1': pick(rng, 1.1, 1.3, 2)})
     return unit(*groups, Dugd=[rng.choice(['0', '7', '14', '28', '168', pick(rng, 0, 168)]) for _ in range(rng.choice([1, 2, 3]))],
-                Pvent_base_rep=pick(rng, 0, 60), Pvent_pointe_rep=pick(rng, 0, 90), Pvent_base_sou=pick(rng, 0, 60), Pvent_pointe_sou=pick(rng, 0, 90), epsilon_saisi=rng.choice(['0', '0.5', pick(rng, 0.3, 1, 2), pick(rng, 0.3, 1, 2)]),
+                Pvent_base_rep=pick(rng, 0, 60), Pvent_pointe_rep=pick(rng, 0, 90), Pvent_base_sou=pick(rng, 0, 60), Pvent_pointe_sou=pick(rng, 0, 90), i_rafnoc_active=rng.choice(['0', '0', '1']), P_vent_rafnoc_rep=pick(rng, 0, 200), P_vent_rafnoc_souf=pick(rng, 0, 200),
+                epsilon_saisi=rng.choice(['0', '0.5', pick(rng, 0.3, 1, 2), pick(rng, 0.3, 1, 2)]),
                 statut_echangeur=rng.choice(['declared', 'justified', 'certified']), P_ech=rng.choice(['0', pick(rng, 1, 20)]), theta_s_ech_rep_LIM=rng.choice(['5', '0', '-5', pick(rng, -10, 10)]),
                 isbypass=rng.choice(['0', '1', '1']), theta_ext_bypass_hiver=pick(rng, 5, 18), theta_ext_bypass_ete=pick(rng, 5, 18), theta_int_bypass_hiver=pick(rng, 18, 26), theta_int_bypass_ete=pick(rng, 18, 26),
                 Aut_ch=rng.choice(['0', '1']), b_et=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), theta_ext=rng.choice([pick(rng, -15, 38), pick(rng, 8, 24)]), we=pick(rng, 0, 0.016, 4))
@@ -38,6 +39,8 @@ NO_DUCTS = {'A_cond_rep': '0', 'A_cond_souffle': '0', 'q_repris_cond': '-125', '
 NO_FANS = {'Pvent_base_rep': '0', 'Pvent_pointe_rep': '0', 'Pvent_base_sou': '0', 'Pvent_pointe_sou': '0'}
 MILD = {'theta_ext': '15', 'we': '0.008', 'Aut_ch': '0'}
 WARM = {'theta_i_fin': '25'}
+FAST = {'theta_i_fin': '26', 'q_spec_repris': '-300', 'q_repris_cond': '-315', 'q_spec_souffle': '280', 'q_souffle_cond': '296'}
+FASTER = {'i_rafnoc_active': '1', 'P_vent_rafnoc_rep': '95', 'P_vent_rafnoc_souf': '110', 'theta_ext': '17', 'we': '0.009', 'Aut_ch': '0'}
 
 # Cases chosen for a reason. The name says which.
 NAMED = {
@@ -61,6 +64,18 @@ NAMED = {
     'no-bypass-in-summer': unit(WARM, isbypass='0', **MILD),
     'hotter-outside': unit(WARM, theta_ext='34', we='0.012', Aut_ch='0'),
     'outdoors-at-the-limit-of-the-bypass': unit(WARM, theta_ext='12', we='0.008', Aut_ch='0'),
+    'extra-flow': unit(FAST, **FASTER),
+    'extra-flow-with-a-rotary-exchanger': unit(FAST, P_ech='12', **FASTER),
+    'extra-flow-without-a-bypass': unit(FAST, isbypass='0', P_ech='12', **FASTER),
+    'extra-flow-at-rest': unit(WARM, **{**FASTER, 'i_rafnoc_active': '0', 'theta_ext': '10'}),
+    'extra-flow-in-the-heating-season-and-frost': unit(FAST, **{**FASTER, 'theta_ext': '-3', 'we': '0.002', 'Aut_ch': '1'}),
+    'extra-flow-with-hot-air': unit(FAST, **{**FASTER, 'theta_ext': '34'}),
+    'extra-flow-in-two-groups': unit(FAST, SMALL, **FASTER),
+    'extra-flow-blown-in-only': unit({**FAST, 'q_spec_repris': '-5', 'q_repris_cond': '-20'}, **{**FASTER, 'P_vent_rafnoc_rep': '0'}),
+    'extra-flow-drawn-out-only': unit({**FAST, 'q_spec_souffle': '4', 'q_souffle_cond': '10'}, **{**FASTER, 'P_vent_rafnoc_souf': '0'}),
+    'refused-half-a-status': unit({}, i_rafnoc_active='0.5'),
+    'refused-negative-extra-power': unit({}, P_vent_rafnoc_rep='-1'),
+    'refused-negative-extra-supply-power': unit({}, P_vent_rafnoc_souf='-1'),
     'two-groups': unit({}, SMALL),
     'two-groups-and-the-bypass': unit({'theta_i_fin': '21'}, SMALL, theta_int_bypass_ete='21.5', **MILD),
     'kitchen-and-bedrooms-in-two-groups': unit(KITCHEN, BEDROOMS),
@@ -108,9 +123,6 @@ NAMED = {
 STEP = 'A step. The temperature on one side is a quotient, so rounding decides at the limit itself, and a test there would not be fair.'
 AT_THE_LIMIT = {
     'delta_bypass: theta_an < theta_i_bypass -> theta_an <= theta_i_bypass': STEP,
-    'delta_bypass: theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) -> theta_i_bypass >= (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete)': STEP,
-    'epsilon: theta_an < theta_e_ech_min -> theta_an <= theta_e_ech_min': STEP,
-    'theta_souf2: q_m_sou_cond >= q_m_nul -> q_m_sou_cond > q_m_nul': STEP.replace('temperature', 'flow').replace('quotient', 'product'),
     'domain: sum_over(group, q_repris_cond) < 0 -> sum_over(group, q_repris_cond) <= 0': 'Refused either way: Eq. 472 divides by the flow.',
     'domain: sum_over(group, q_souffle_cond) > 0 -> sum_over(group, q_souffle_cond) >= 0': 'Refused either way: Eq. 570 divides by the flow.',
     'domain: count(terminal) > 0 -> count(terminal) >= 0': 'Refused either way: there is no largest of nothing.',

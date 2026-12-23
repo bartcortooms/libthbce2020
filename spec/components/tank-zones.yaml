@@ -1,6 +1,6 @@
 id: tank-zones
 title: Temperatures of the four zones of a storage tank
-version: 0.6.0
+version: 0.7.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,8 +21,7 @@ how_to_use: >
   the temperature at the top after the run before. tank-draw (sheet 9.10, Eqs. 1793 to 1798) decides that between two
   runs, and stops as soon as nothing is left to draw. A tank that serves the heating has up to four more runs for that, rooms-1 to rooms-4, after those for the hot water or in their place, with heating as service. A solar tank with a coil for the rooms has the run coil in the place of these four, between the hot water and base. Give each run the results of the last one that was done. The results of the run heating are the
   temperatures at the end of the hour (Eq. 1790, p. 1099).
-  This component covers a tank for hot water, for the heating or for both, warmed in zone 1 by an electric element, a heat pump or a solar loop, with or without a backup heater inside it. It leaves out hot water that is heated by an exchanger inside the tank (Eq. 1777, p. 1094), zones of unequal volume (p. 1091: with a backup, the zones are equal only if its part f_aux of the tank is 0.5, the default. Do not use this component for another f_aux) and a heater that sends
-  hot water to the top (Eqs. 1787 to 1789, pp. 1098–1099). The temperature seen by an exchanger (Eqs. 1781 to 1785, pp. 1096–1097) is not needed here. For a heat pump tank-temperature-at-the-exchanger gives it. The
+  This component covers a tank for hot water, for the heating or for both, warmed in zone 1 by an electric element, a heat pump, a boiler or a solar loop, with or without a backup heater inside it. A tank with one heater that is connected by pipes at the top and the bottom takes its heat from tank-warmed-through-pipes, which spreads it over the zones (Eqs. 1787 to 1789, pp. 1098–1099). It leaves out hot water that is heated by an exchanger inside the tank (Eq. 1777, p. 1094), zones of unequal volume (p. 1091: with a backup, the zones are equal only if its part f_aux of the tank is 0.5, the default. Do not use this component for another f_aux). The temperature seen by an exchanger (Eqs. 1781 to 1785, pp. 1096–1097) is not needed here. For a heat pump tank-temperature-at-the-exchanger gives it. The
   sheet of an electric element takes no temperature (pp. 690–692). Everything here is for one tank. tank-totals counts identical ones.
   Water that comes from a loop, or that waste water has warmed first, changes only theta_entrant. See the readings water-from-a-loop and preheated-water. The alert on energy that is carried over (Eq. 1780, p. 1095) is in tank-totals.
 
@@ -41,7 +40,10 @@ inputs:
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
   V_p: { unit: L, from: [tank-draw, tank-draw-with-a-separate-backup], take: one, serves: { tank-draw: [draw-1, draw-2, draw-3, draw-4, rooms-1, rooms-2, rooms-3, rooms-4], tank-draw-with-a-separate-backup: [draw-1, draw-2, draw-3, draw-4] }, run: same, meaning: 'water drawn in this run, printed Vp in Eqs. 1773 and 1776 and Vp(i) on p. 1105. Each draw takes it from the run with the same name (Eqs. 1794, 1795, 1797 and 1798, pp. 1105–1106). 0 in the runs coil, base and heating. See the readings volume-of-the-run, unit-of-the-volume-drawn and cutting-the-draw' }
   theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, central-solar-tank.theta_entrant_dec, grey-water-recovery, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], central-solar-tank.theta_entrant_dec: [draw-1, draw-2, draw-3, draw-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, run: { central-solar-tank: before-the-draws }, meaning: 'temperature of the water that enters. For heating it is the water that comes back from the networks (p. 1093). For hot water it enters at the bottom. In the usual case it is cold water from the mains (p. 1159), otherwise water that waste water has warmed, or that comes from a central solar tank. See the readings water-from-a-loop and preheated-water. For a solar tank with a coil for the rooms sheets 9.19 and 9.20 print the cold water (Eqs. 2134 and 2148, pp. 1223 and 1234). Without a draw it has no effect' }
-  Q_inj_1: { unit: Wh, from: [joule-generator.Q_fou, heat-pump-hot-water-before-heating.Q_fou, heat-pump-in-an-hour.Q_fou, solar-loop.Q_sol, shared-solar-loop.Q_sol_unit, central-solar-tank.Q_fou_unit], take: one, serves: { joule-generator.Q_fou: [base, heating], heat-pump-hot-water-before-heating.Q_fou: [base, heating], heat-pump-in-an-hour.Q_fou: [base, heating], solar-loop.Q_sol: [base, heating], shared-solar-loop.Q_sol_unit: [base, heating], central-solar-tank.Q_fou_unit: [base, heating] }, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, shared-solar-loop: after-the-loop, central-solar-tank: after-the-draws }, collect: { own: ensemble }, meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For heat pumps it is what all machines of this one tank give. For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0' }
+  Q_inj_1: { unit: Wh, from: [tank-warmed-through-pipes.Q_inj_1, joule-generator.Q_fou, heat-pump-hot-water-before-heating.Q_fou, heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou, solar-loop.Q_sol, shared-solar-loop.Q_sol_unit, central-solar-tank.Q_fou_unit], take: one, serves: { tank-warmed-through-pipes.Q_inj_1: heating, joule-generator.Q_fou: [base, heating], heat-pump-hot-water-before-heating.Q_fou: [base, heating], heat-pump-in-an-hour.Q_fou: [base, heating], combustion-boiler.Q_fou: [base, heating], solar-loop.Q_sol: [base, heating], shared-solar-loop.Q_sol_unit: [base, heating], central-solar-tank.Q_fou_unit: [base, heating] }, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, shared-solar-loop: after-the-loop, central-solar-tank: after-the-draws }, collect: { own: ensemble }, meaning: 'heat that the only or main heater, or the sun, gives to zone 1 in this hour. For an electric heater it is what it really supplies (Eq. 1067, p. 692), printed Qfou there and Qfou,sto,base in Table 281. For heat pumps it is what all machines of this one tank give. For a heater connected by pipes it is only the part of its heat that zone 1 gains, see tank-warmed-through-pipes. For several tanks on one solar loop it is Q_sol_unit of shared-solar-loop. The links hold for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0' }
+  Q_inj_2: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: 'heat that zone 2 gains from a heater connected by pipes, printed Qinj[2] (Table 281, p. 1087). 0 in all other runs, and for a tank whose heater has an exchanger or is inside' }
+  Q_inj_3: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: the same for zone 3 }
+  Q_inj_4: { unit: Wh, from: tank-warmed-through-pipes, serves: { tank-warmed-through-pipes: heating }, meaning: 'the same for zone 4. Below 0 if the water sent in is cooler than the top of the tank' }
   Q_inj_ap: { unit: Wh, from: [joule-generator.Q_fou, combustion-boiler.Q_fou_ecs, heating-from-a-solar-tank.Q_i_ech], take: one, serves: { joule-generator.Q_fou: heating, combustion-boiler.Q_fou_ecs: heating, heating-from-a-solar-tank.Q_i_ech: coil }, meaning: 'heat that the backup heater gives to zone z_ap in this hour, Qinj of Eq. 1786 for that zone. The first two links hold for the run heating of a tank with a backup inside, an electric element or a boiler. In the run coil it is the heat that the coil for the rooms takes out, below 0. In all other runs, and without a backup, it is 0. The name is ours' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top (Table 284, p. 1102). See the reading zone-of-the-backup in tank-thermostat-of-a-backup. In the run coil it is the zone of that coil, 2 (Eqs. 2129 and 2143, pp. 1223 and 1233). It has no effect if Q_inj_ap is 0. Pass 3 for a tank without a backup' }
   phi_pertes_1: { unit: W, from: tank-losses, serves: { tank-losses: [base, heating] }, meaning: 'heat lost by zone 1 in this hour. The link holds for the run heating of a tank without a backup, and for the run base of a tank with one. In all other runs it is 0. See the reading losses-with-a-backup' }
@@ -61,7 +63,7 @@ runs:
   rooms-4: { page: '1106, 1160', meaning: the fourth and last }
   coil: { page: '1225, 1236', meaning: 'only for a solar tank with a coil that warms the rooms (sheets 9.19 and 9.20). Q_inj_ap is the heat that the coil takes out of zone 2, below 0. V_p, Q_inj_1 and the losses are 0. It starts from the results of the last draw, or from the end of the previous hour if there was none. The run base then starts from its results' }
   base: { page: '1097, 1160', meaning: 'only for a tank with a backup inside. V_p and Q_inj_ap are 0, Q_inj_1 is the heat of the main heater or the sun, and the losses count. It starts from the results of coil if the tank has one, otherwise from those of the last draw, or from the end of the previous hour if there was none' }
-  heating: { page: '1097, 1161', meaning: 'the last run of every hour. Without a backup: V_p and Q_inj_ap are 0, Q_inj_1 is the heat supplied, and the losses count. It starts from the results of the last draw, or from the end of the previous hour if there was none. With a backup: only Q_inj_ap counts, V_p, Q_inj_1 and the losses are 0, and it starts from the results of base. Only this run passes its state on to the next hour. The names of the runs are ours' }
+  heating: { page: '1097, 1161', meaning: 'the last run of every hour. Without a backup: V_p and Q_inj_ap are 0, Q_inj_1 is the heat supplied, or Q_inj_1 to Q_inj_4 its parts if the heater is connected by pipes, and the losses count. It starts from the results of the last draw, or from the end of the previous hour if there was none. With a backup: only Q_inj_ap counts, V_p, Q_inj_1 and the losses are 0, and it starts from the results of base. Only this run passes its state on to the next hour. The names of the runs are ours' }
 
 state:
   theta_b1_before: { unit: degC, from: tank-zones.theta_b1, run: heating, step: run, meaning: 'temperature of zone 1 before this run, printed θbz(i−1). The link holds for the first run of an hour, which starts from the end of the previous hour. The other runs start from the run before, as runs says', initial: { is: 50, because: note on p. 1092. In 2012 the same note stood beside a table that said 55 °C (pp. 971 and 968) } }
@@ -97,9 +99,9 @@ equations:
     page: 1097
     is: theta_d1 + (Q_inj_1 + heat_in(Q_inj_ap, z_ap, 1) - phi_pertes_1 * one_hour) / (rho_w * c_w * V_z)
     meaning: 'zone 1 after the heat and the losses. The page does not print the factor one_hour, see the reading losses-in-watts. It can be far hotter than the water above it, until the mixing below'
-  theta_h2: { unit: degC, eq: '1786', page: 1097, is: 'theta_d2 + (heat_in(Q_inj_ap, z_ap, 2) - phi_pertes_2 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 2 }
-  theta_h3: { unit: degC, eq: '1786', page: 1097, is: 'theta_d3 + (heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 3 }
-  theta_h4: { unit: degC, eq: '1786', page: 1097, is: 'theta_d4 + (heat_in(Q_inj_ap, z_ap, 4) - phi_pertes_4 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 4 }
+  theta_h2: { unit: degC, eq: '1786', page: 1097, is: 'theta_d2 + (Q_inj_2 + heat_in(Q_inj_ap, z_ap, 2) - phi_pertes_2 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 2 }
+  theta_h3: { unit: degC, eq: '1786', page: 1097, is: 'theta_d3 + (Q_inj_3 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 3 }
+  theta_h4: { unit: degC, eq: '1786', page: 1097, is: 'theta_d4 + (Q_inj_4 + heat_in(Q_inj_ap, z_ap, 4) - phi_pertes_4 * one_hour) / (rho_w * c_w * V_z)', meaning: the same for zone 4 }
   m_12: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2) / 2, meaning: 'temperature of zones 1 and 2 if they mix. The page weights each zone by its volume, and here all volumes are equal' }
   m_23: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3) / 2, meaning: the same for zones 2 and 3 }
   m_34: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h3 + theta_h4) / 2, meaning: the same for zones 3 and 4 }
@@ -292,10 +294,10 @@ readings:
       lowest-zone:
         says: Zone 1 only. The others get heat by mixing.
       third-zone:
-        says: Zone 3 only. Figure 183 and the text under it (p. 1086) put the electric element of a backup heater there. The two lowest zones then stay cold.
+        says: Zone 3 only, for a heater inside the tank or with an exchanger. Figure 183 and the text under it (p. 1086) put the electric element of a backup heater there. The two lowest zones then stay cold.
         sets:
           theta_h1: theta_d1 + (heat_in(Q_inj_ap, z_ap, 1) - phi_pertes_1 * one_hour) / (rho_w * c_w * V_z)
-          theta_h3: theta_d3 + (Q_inj_1 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)
+          theta_h3: theta_d3 + (Q_inj_1 + Q_inj_3 + heat_in(Q_inj_ap, z_ap, 3) - phi_pertes_3 * one_hour) / (rho_w * c_w * V_z)
       several-zones:
         says: Each zone that the heater crosses gets a share. Not calculated here, because the text gives no shares.
         effect: not-calculated
@@ -320,7 +322,7 @@ readings:
     because: >
       Eq. 1779 only lowers the temperatures, and no equation gives the difference back. The sheet of the electric heater does not know the temperature of the tank. A real thermostat would stop the heater.
       In a tank that was in order and below its maximum, and in which every zone loses heat, the temperatures are the same with both options. Only the electricity differs. This arises only if the maximum is below
-      the setpoint, see the next reading.
+      the setpoint, see the next reading, or below the temperature of water that a heater sends in through pipes.
     in_2012: The same equation, and nothing on this heat either (Eq. 1469, p. 974).
     status: No official answer known.
   value-of-the-maximum:
@@ -336,7 +338,7 @@ readings:
     chosen: that-of-the-product
     because: >
       The table gives limits and no conventional value. The setpoint of a tank for hot water only is 55 °C, and Eq. 1815 asks for just the heat that brings the whole tank to it. So a tank that starts at 50 °C, in air
-      below 55 °C, never passes 55 °C, and every maximum from 55 to 100 °C gives the same results. For a tank that serves the heating the same holds with its own setpoint. A value below 55 °C is allowed by the table and is not refused here, but it destroys heat again and again. A program should warn the user.
+      below 55 °C, never passes 55 °C, and every maximum from 55 to 100 °C gives the same results. For a tank that serves the heating the same holds with its own setpoint, and for a tank with pipes if the water sent in is at the setpoint. A value below 55 °C is allowed by the table and is not refused here, but it destroys heat again and again. A program should warn the user.
       The setpoint of a tank for heating may go up to 110 °C (Table 284, p. 1102), and its maximum only to 100 °C. With a setpoint above 100 °C heat is always destroyed.
     in_2012: The same limits and no conventional value (p. 968).
     status: The choice of 100 °C is ours. No official answer known.
@@ -402,6 +404,8 @@ domain:
   - { require: z_inj_ch == 1 or z_inj_ch == 2 or z_inj_ch == 3 or z_inj_ch == 4, because: the tank has four zones }
   - { require: z_p_ch >= z_inj_ch, because: 'the page gives an error message otherwise (p. 1093)' }
   - { require: Q_inj_ap == 0 or (Q_inj_1 == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0), because: 'the backup works after the base, in a run of its own (pp. 1160–1161). See the reading losses-with-a-backup' }
+  - { require: Q_inj_ap == 0 or (Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0), because: 'a tank with a backup inside does not take heat through pipes (p. 1098)' }
+  - { require: V_p == 0 or (Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0), because: 'a run is a draw or the heating, never both. See the reading losses-and-heat-in-the-draws' }
   - { require: V_p == 0 or (Q_inj_1 == 0 and Q_inj_ap == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0), because: 'a run is a draw or the heating, never both. See the reading losses-and-heat-in-the-draws' }
   - { require: theta_max >= 0 and theta_max <= theta_highest, because: Table 281 (p. 1088) gives these limits }
 
@@ -411,7 +415,7 @@ properties:
     zero: >
       rho_w * c_w * V_z * (theta_b1 + theta_b2 + theta_b3 + theta_b4 - theta_b1_before - theta_b2_before - theta_b3_before - theta_b4_before)
       - rho_w * c_w * V_p * (theta_entrant - (theta_b4_before if z_p == 4 else (theta_b3_before if z_p == 3 else (theta_b2_before if z_p == 2 else theta_b1_before))))
-      - Q_inj_1 - Q_inj_ap + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
+      - Q_inj_1 - Q_inj_2 - Q_inj_3 - Q_inj_4 - Q_inj_ap + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
   - name: at the end no zone is warmer than the one above it, or than the maximum
     true: theta_b1 <= theta_b2 and theta_b2 <= theta_b3 and theta_b3 <= theta_b4 and theta_b4 <= theta_max
   - name: mixing keeps the heat
@@ -443,15 +447,15 @@ properties:
     when: V_p == V_z and service == 'hot-water'
     true: theta_d1 == theta_entrant and theta_d2 == theta_b1_before and theta_d3 == theta_b2_before and theta_d4 == theta_b3_before
   - name: a run without draw, heat or losses leaves an ordered tank as it is
-    when: V_p == 0 and Q_inj_1 == 0 and Q_inj_ap == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before and theta_b4_before <= theta_max
+    when: V_p == 0 and Q_inj_1 == 0 and Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0 and Q_inj_ap == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before and theta_b4_before <= theta_max
     true: theta_b1 == theta_b1_before and theta_b2 == theta_b2_before and theta_b3 == theta_b3_before and theta_b4 == theta_b4_before
   - name: each zone gains its own heat and loses its own losses
     when: V_p == 0 and Q_inj_ap == 0
     true: >
       rho_w * c_w * V_z * (theta_h1 - theta_b1_before) == Q_inj_1 - phi_pertes_1 * one_hour
-      and rho_w * c_w * V_z * (theta_b2_before - theta_h2) == phi_pertes_2 * one_hour
-      and rho_w * c_w * V_z * (theta_b3_before - theta_h3) == phi_pertes_3 * one_hour
-      and rho_w * c_w * V_z * (theta_b4_before - theta_h4) == phi_pertes_4 * one_hour
+      and rho_w * c_w * V_z * (theta_b2_before - theta_h2) == phi_pertes_2 * one_hour - Q_inj_2
+      and rho_w * c_w * V_z * (theta_b3_before - theta_h3) == phi_pertes_3 * one_hour - Q_inj_3
+      and rho_w * c_w * V_z * (theta_b4_before - theta_h4) == phi_pertes_4 * one_hour - Q_inj_4
   - name: the heat of the backup warms its own zone and no other, before the mixing
     when: V_p == 0 and Q_inj_ap != 0
     true: >
@@ -466,13 +470,13 @@ properties:
     when: theta_max <= theta_highest - theta_highest / 20
     shift: { by: '5', of: [theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before, theta_entrant, theta_max] }
   - name: twice the tank with twice the draw, heat and losses has the same temperatures
-    scale: { by: '2', of: [V_z, V_p, Q_inj_1, Q_inj_ap, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4] }
+    scale: { by: '2', of: [V_z, V_p, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_inj_ap, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4] }
   - name: more heat of the backup never cools a zone
     when: V_p == 0 and Q_inj_1 == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0
     rises: { by: '500', of: [Q_inj_ap] }
   - name: more heat never cools a zone
     when: V_p == 0 and Q_inj_ap == 0
-    rises: { by: '500', of: [Q_inj_1] }
+    rises: { by: '500', of: [Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4] }
   - name: warmer water never cools a zone
     rises: { by: '3', of: [theta_entrant, theta_b2_before] }
 

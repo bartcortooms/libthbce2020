@@ -5,7 +5,7 @@ OUTLET = {'q_spec_conv_pointe': '105', 'debit_de_base': 'hygiene', 'q_base_hygie
 
 def home(*outlets, **changed):
     """One side of the system in one group, with a list of what differs from OUTLET for each outlet."""
-    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'Isouf': '0',
+    given = {'Usage_number': '1', 'SHAB_gr': '100', 'Cletres': 'DEF', 'Is_surf_cond_def': '1', 'A_cond_projet': '0', 'Ratfuitevc_projet': '0', 'Isouf': '0', 'i_rafnoc_active': '0', 'q_rafnoc': '0',
              **{name: [str({**OUTLET, **outlet}[name]) for outlet in outlets] for name in OUTLET}}
     return {**given, **{name: str(value) for name, value in changed.items()}}
 
@@ -20,8 +20,10 @@ def draw(rng):
         outlets.append({'q_base_hygiene': base, 'q_spec_conv_pointe': rng.choice([base, pick(rng, 15, 135)]), 'debit_de_base': source,
                         'Qvarep_spec': pick(rng, 10, 60), 'n_manual': rng.choice(['0', '1', '1', '2']), 'n_timed': rng.choice(['0', '0', '1', '2']),
                         'composants': rng.choice(parts), 'Cdep_eval': pick(rng, 1, 1.3, 2)})
+    side = rng.choice(['0', '1'])
     return home(*outlets, Usage_number=rng.choice(['1', '1', '2']), SHAB_gr=pick(rng, 20, 200), Cletres=rng.choice(['A', 'B', 'C', 'DEF', 'DEF']), Is_surf_cond_def=rng.choice(['0', '1', '1']),
-                A_cond_projet=pick(rng, 1, 20), Ratfuitevc_projet=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), Isouf=rng.choice(['0', '1']))
+                A_cond_projet=pick(rng, 1, 20), Ratfuitevc_projet=rng.choice(['0', '1', pick(rng, 0, 1, 2)]), Isouf=side,
+                i_rafnoc_active=rng.choice(['0', '0', '0', '1']), q_rafnoc=rng.choice(['0', *[('-' if side == '0' else '') + pick(rng, 1, 400)] * 4]))
 
 
 KITCHEN = {}
@@ -48,6 +50,22 @@ NAMED = {
     'hours-from-an-assessment': home({'n_manual': 0, 'n_timed': '1.5'}, BATHROOM),
     'normal-flow-above-the-high-flow': home({'q_base_hygiene': 120}),
     'flat-outlet-with-a-high-flow-but-no-hours': home(KITCHEN, {'q_base_hygiene': 0, 'q_spec_conv_pointe': 30, 'n_manual': 0}, Usage_number=2),
+    'extra-flow': home(KITCHEN, BATHROOM, TOILET, q_rafnoc=-300, i_rafnoc_active=1),
+    'extra-flow-at-rest': home(KITCHEN, BATHROOM, TOILET, q_rafnoc=-300),
+    'extra-flow-with-own-ducts': home(KITCHEN, i_rafnoc_active=1, q_rafnoc=-250, **{**OWN, 'A_cond_projet': '12.5'}),
+    'extra-flow-in-a-flat': home(KITCHEN, BATHROOM, i_rafnoc_active=1, q_rafnoc=-250, Usage_number=2, Cletres='A', **{**OWN, 'A_cond_projet': '12.5', 'Ratfuitevc_projet': '0.5'}),
+    'extra-flow-below-the-normal-flow': home(KITCHEN, BATHROOM, i_rafnoc_active=1, q_rafnoc=-20),
+    'only-leaks-while-the-other-side-runs-faster': home(KITCHEN, BATHROOM, i_rafnoc_active=1),
+    'extra-flow-through-terminals-that-rest-in-other-hours': home({'q_spec_conv_pointe': 0, 'q_base_hygiene': 0}, i_rafnoc_active=1, q_rafnoc=-200),
+    'refused-half-a-status': home(KITCHEN, i_rafnoc_active='0.5'),
+    'refused-extra-flow-with-the-wrong-sign': home(KITCHEN, q_rafnoc=1),
+    'supply-at-constant-flows': home(BATHROOM, TOILET, Isouf=1),
+    'supply-at-constant-flows-with-own-ducts': home(BATHROOM, TOILET, Isouf=1, Cletres='C', **OWN),
+    'flat-supply-at-constant-flows-with-own-ducts': home(BATHROOM, Isouf=1, Usage_number=2, Cletres='B', **OWN),
+    'extra-flow-supply': home(LIVING_ROOM, BEDROOM, BEDROOM, Isouf=1, i_rafnoc_active=1, q_rafnoc=280),
+    'extra-flow-supply-at-rest': home(LIVING_ROOM, BEDROOM, BEDROOM, Isouf=1, q_rafnoc=280),
+    'extra-flow-supply-below-the-normal-flow': home(LIVING_ROOM, BEDROOM, Isouf=1, i_rafnoc_active=1, q_rafnoc=20),
+    'refused-extra-supply-with-the-wrong-sign': home(LIVING_ROOM, Isouf=1, q_rafnoc=-1),
     'house-with-one-outlet': home(KITCHEN),
     'self-regulating-outlets': home(*[{**outlet, 'composants': 'self-regulating'} for outlet in (KITCHEN, BATHROOM, TOILET)]),
     'timer-in-the-kitchen': home({'n_manual': 0, 'n_timed': 1}, BATHROOM, TOILET),
