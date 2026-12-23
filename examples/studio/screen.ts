@@ -15,6 +15,12 @@ export function spareWorkers() {
   const { deviceMemory = 8, hardwareConcurrency = 1 } = navigator as Navigator & { deviceMemory?: number }
   return phone() || touch() || deviceMemory < 8 || hardwareConcurrency < 4 ? 1 : hardwareConcurrency < 8 ? 2 : 3
 }
+/**
+ * The year of Bbio is drawn on the opened house. A candidate beside the closed one, with no control on the page:
+ * `?maison=ouverte` shows it, `?maison=fermee` the closed one. A copy of the page can carry a wish of its own.
+ */
+export const opened = () =>
+  (new URLSearchParams(location.search).get('maison') ?? document.documentElement.dataset.maison) === 'ouverte'
 /** The visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 

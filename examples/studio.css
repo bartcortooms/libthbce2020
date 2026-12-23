@@ -224,11 +224,22 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .stream.act, .name.act { cursor: pointer; }
 .flow.lit .stream { opacity: .35; } .flow.lit .stream.on { opacity: 1; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
+/* The opened house: the flows cross its parts, and its names stand on the drawing. */
+.opened :is(.word, .val) { paint-order: stroke; stroke: var(--in-winter); stroke-width: 4px; stroke-linejoin: round; } .summer .opened :is(.word, .val) { stroke: var(--in-summer); }
+.opened .stream path { opacity: .88; } .opened .stream .inRoom, .opened .stream[data-part="internal"] path { opacity: .72; } .opened .beam { opacity: .88; }
+.opened.lit .beam { opacity: .3; } .opened.lit .beam.on { opacity: .88; } .opened .note { font-size: 12px; fill: var(--soft); }
+.opened .el.on .ring { stroke: var(--accent); stroke-width: 1.8px; }
+.opened .cut { fill: var(--paper); stroke: rgb(23 32 43 / .7); } .opened .inside { fill: none; stroke: rgb(23 32 43 / .3); }
+.opened .between { fill: var(--raised); stroke: rgb(23 32 43 / .7); } .opened .away { fill: none; stroke: rgb(23 32 43 / .38); stroke-dasharray: 3 3; pointer-events: none; }
+.opened .cutAway { opacity: .6; } .opened .heater .body { fill: var(--paper); stroke: rgb(23 32 43 / .7); } .opened .person { fill: var(--ink); } .opened :is(.heater, .person, .duct) { pointer-events: none; }
+.opened.sketch .compass { display: none; }
 .noPlan { fill: var(--raised); stroke: var(--edge); stroke-dasharray: 4 4; }
 .thread { stroke: var(--paper); stroke-width: 1; } .thread:hover { filter: brightness(.94); }
 .machine { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
 .machineName { font-weight: 600; }
 .house3d { overflow: visible; cursor: grab; touch-action: pan-y; user-select: none; }
+/* The drawing measures in metres, and so would its outline: the picture around it carries the focus. */
+.house3d:focus-visible { outline: none; } .flow:has(> :is(g, svg) > .house3d:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
 .house3d path { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .house3d .face { fill: var(--element-colour); stroke: rgb(23 32 43 / .7); }
 .house3d .trim { fill: var(--paper); stroke: rgb(23 32 43 / .7); }

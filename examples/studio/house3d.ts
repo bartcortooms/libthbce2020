@@ -1,6 +1,6 @@
 // The house on the picture: drag to turn it around its vertical axis, point at a part, choose it.
 import { s } from './dom.ts'
-import { scene } from './house-scene.ts'
+import { scene as closed } from './house-scene.ts'
 import { still } from './screen.ts'
 import type { Massing } from './model.ts'
 
@@ -19,13 +19,18 @@ interface HouseView {
   onSelect: (id: string) => void
   onTurn: (azimuth: number) => void
   label: string
+  /** Draws the house: closed from outside when it is not given. */
+  scene?: (...view: Parameters<typeof closed>) => Pick<ReturnType<typeof closed>, 'viewBox' | 'nodes' | 'groups'>
 }
 
 let instances = 0
 
 /** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
  * groups, so the timeline also works while a keyboard user is on a window. */
-export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onSelect, onTurn, label }: HouseView) {
+export function drawHouse(
+  massing: Massing,
+  { azimuth, size, paint, onHover, onSelect, onTurn, label, scene = closed }: HouseView
+) {
   const uid = 'h3d' + ++instances
   const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
   let drag:
@@ -50,8 +55,11 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
     svg.setAttribute('viewBox', viewBox)
     for (const node of groups) {
       const id = node.dataset.id!
-      node.setAttribute('role', 'button')
-      node.setAttribute('tabindex', '0')
+      // A part drawn in two pieces is one button.
+      if (node.dataset.again === undefined) {
+        node.setAttribute('role', 'button')
+        node.setAttribute('tabindex', '0')
+      }
       const hover = (event: PointerEvent) => {
         if (!drag && event.pointerType !== 'touch') onHover(id, event)
       }

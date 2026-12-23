@@ -45,7 +45,9 @@ import { syntheticRsee } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
 import { annual, flowsOf } from '../examples/studio/energy.ts'
-import { balance } from '../examples/studio/flow.ts'
+import { balance } from '../examples/studio/house-parts.ts'
+import { seat, shared } from '../examples/studio/labels.ts'
+import { arrow } from '../examples/studio/open-flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
 import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
@@ -1844,5 +1846,36 @@ describe('A described house', () => {
       expect(writeStudy(declare(describedInputs(own))).xml).toContain('<Entree_Projet>')
     // The format has no place for the light of a window beside an inside corner.
     expect(() => writeStudy(declare(describedInputs({ corner: 'front-left' })))).toThrow(/angle rentrant/)
+  })
+})
+
+describe('The opened house', () => {
+  const place = (x, y, cost = 0) => ({ box: [x, y, x + 40, y + 20], cost })
+  it('gives each name a place of its own, inside the picture and off the arrows', () => {
+    const names = [
+        [place(0, 0), place(50, 0, 10)],
+        [place(10, 5), place(100, 0, 40)],
+        [place(-20, 60), place(0, 60, 30)]
+      ],
+      arrows = [[0, 0, 30, 20]],
+      ranks = seat(names, arrows, () => 0, [0, 0, 200, 100]),
+      boxes = ranks.map((rank, i) => names[i][rank].box)
+    expect(ranks).toEqual([1, 1, 1])
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => expect(shared(a, b)).toBe(0)))
+    expect(seat(names, arrows, () => 0, [0, 0, 200, 100])).toEqual(ranks)
+  })
+  it('draws an arrow as thick as its heat, whichever way it points', () => {
+    for (const to of [
+      [80, 0],
+      [0, -80],
+      [48, 64]
+    ]) {
+      const points = arrow({ from: [0, 0], to }, 20)
+        .match(/-?[\d.]+ -?[\d.]+/g)
+        .map(pair => pair.split(' ').map(Number))
+      const [first, last] = [points[0], points.at(-1)]
+      expect(Math.hypot(first[0] - last[0], first[1] - last[1])).toBeCloseTo(20, 0)
+      expect(points[3]).toEqual(to)
+    }
   })
 })

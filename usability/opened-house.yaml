@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://kibitzer.dev/schema/study.schema.json
+# Two pictures of the year of Bbio, the same people, questions and house: today's closed house with ribbons, and the
+# opened house. Run it once for each on one build, and compare the answers.
+#   kibitzer simulate usability/opened-house.yaml --base-url <address> --start-path "/?maison=fermee"
+#   kibitzer simulate usability/opened-house.yaml --base-url <address> --start-path "/?maison=ouverte"
+# To test the picture and not the words beside it, serve a copy of the page that hides the drawing from the
+# accessibility tree and leaves out the calculation under it, for both pictures alike.
+#
+# Written before the first run.
+# Right answers for the example house: 1 the renewed air (1 886 kWh of winter losses, the windows come next with 1 314);
+# 2 the sun through the windows (2 564 kWh in winter); 3 the sun through the windows (2 363 kWh in summer); 4 a change
+# that acts on one of these flows (the air, the windows or their sun) with a reason that the picture gives.
+# An answer that names another flow first is wrong, even when it mentions the right one later.
+# The opened house is understood better when it has at least three more right answers over all questions than the closed
+# one, and is not behind by more than one on any question. Anything less is no difference.
+kibitzer: 1
+id: opened-house
+title: Where heat comes in and goes out, read from the picture
+project: atelier-thbce
+goal: >
+  Learn whether a house opened to view, with each flow on the part it crosses, is understood better than the closed
+  house with ribbons.
+
+hypotheses:
+  - id: read-from-picture
+    statement: Visitors read the largest loss and the largest free gain from the picture.
+    evidence: The answer names the flow, in one or two steps.
+  - id: leads-to-a-change
+    statement: The picture leads to a sensible first change.
+    evidence: The answer acts on one of the largest flows and says why.
+
+base_url: https://bartcortooms.github.io/libthbce2020
+locale: fr
+
+tasks:
+  - id: winter-loss
+    title: Where most heat leaves in winter
+    prompt: >
+      Regardez l’image de la maison. En hiver, par où cette maison perd-elle le plus de chaleur ? Donnez une seule réponse.
+    start_path: /
+    max_duration_s: 120
+    hypotheses: [read-from-picture]
+    success: { dom: { selector: "#image .half.winter" } }
+    answer: { required: true, matches: "\\bair\\b|ventil|a[ée]ration" }
+    follow_up: ["Qu’est-ce qui, dans l’image, vous a donné la réponse ? Quelque chose vous a-t-il gêné ?"]
+  - id: free-heat
+    title: What brings in the most heat for free
+    prompt: >
+      Regardez l’image de la maison. En hiver, qu’est-ce qui apporte le plus de chaleur à cette maison sans qu’on la paie ?
+      Donnez une seule réponse, et dites par quelle partie de la maison cette chaleur entre.
+    start_path: /
+    max_duration_s: 120
+    hypotheses: [read-from-picture]
+    success: { dom: { selector: "#image .half.winter" } }
+    answer: { required: true, matches: "(?=[\\s\\S]*soleil|[\\s\\S]*solaire)(?=[\\s\\S]*(fen[êe]tre|baie|vitr))" }
+  - id: summer-heat
+    title: What makes the house too warm in summer
+    prompt: >
+      Regardez l’image de la maison. En été, qu’est-ce qui réchauffe le plus cette maison ? Donnez une seule réponse.
+    start_path: /
+    max_duration_s: 120
+    hypotheses: [read-from-picture]
+    success: { dom: { selector: "#image .half.summer" } }
+    answer: { required: true, matches: "soleil|solaire" }
+  - id: first-change
+    title: What to change first
+    prompt: >
+      Regardez l’image de la maison. Si vous pouviez changer une seule chose dans cette maison, que changeriez-vous
+      en premier ? Dites pourquoi, d’après ce que montre l’image. Ne changez rien dans la page.
+    start_path: /
+    max_duration_s: 150
+    hypotheses: [leads-to-a-change]
+    success: { dom: { selector: "#image .half.winter" } }
+    answer: { required: true, matches: "\\bair\\b|ventil|[ée]tanch|fen[êe]tre|baie|vitr|volet|store|protection" }
+
+personas:
+  - id: future-owner
+    name: Future owner
+    description: >
+      Has just signed for a new house in France and received a study with three figures on it. Not an engineer.
+      Knows what insulation, double glazing and a heat pump are, not U-values or primary energy. Has ten minutes and one worry.
+    traits: { tech_literacy: medium, patience: low, domain_knowledge: none, reading: skims }
+    devices: [phone, desktop]
+    share: 0.7
+  - id: trade-student
+    name: Building trades student
+    description: >
+      Studies energy advice. Has heard the words Bbio, DH and Cep, has not read the method. Curious, wants to
+      see how one cause leads to one effect.
+    traits: { tech_literacy: high, patience: high, domain_knowledge: some, reading: reads }
+    devices: [desktop]
+    share: 0.3
+
+budget: { max_total: 5, currency: EUR, llm_max_usd: 1 }
+simulate: { max_steps: 6, runs_per_persona: 2 }

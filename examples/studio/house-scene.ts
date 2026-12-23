@@ -7,11 +7,11 @@ import { wingsOf } from './model.ts'
 import type { Massing, Point } from './model.ts'
 
 /** A corner in plan with its height. */
-type Corner = readonly [Point, number]
+export type Corner = readonly [Point, number]
 /** A part of the picture that can be pointed at, with the outlines that make it. */
-type Part = SVGElement & { parts: Point[][] }
+export type Part = SVGElement & { parts: Point[][] }
 /** A vertical face that looks at the viewer: `seg` is its foot in the view, `points` its outline on screen. */
-interface Side {
+export interface Side {
   a: Point
   b: Point
   i: number
@@ -24,16 +24,16 @@ interface Side {
 const elevation = (30 * Math.PI) / 180,
   sinE = Math.sin(elevation),
   cosE = Math.cos(elevation)
-const PLINTH = 0.4,
+export const PLINTH = 0.4,
   PLINTH_DEPTH = 0.3 // ground slab: margin beyond the walls and visible thickness
-const EAVES = 0.4,
+export const EAVES = 0.4,
   VERGE = 0.3,
   SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
 const REVEAL = 0.2 // window set back from the wall face
 const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the front left
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
 
-function polygonArea(points: Point[]) {
+export function polygonArea(points: Point[]) {
   let area = 0
   for (let i = 0; i < points.length; i++) {
     const [x1, y1] = points[i],
@@ -58,11 +58,16 @@ export function measure(massing: Massing) {
   return { walls, floor: area, roof: area }
 }
 
-const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+export const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
+export const spin = ([x, y]: Point, angle: number): Point => [
+  x * Math.cos(angle) - y * Math.sin(angle),
+  x * Math.sin(angle) + y * Math.cos(angle)
+]
+
 /** Outward unit normal of edge a→b for a polygon of the given orientation (1 counter-clockwise). */
-function normal(a: Point, b: Point, orient: number): Point {
+export function normal(a: Point, b: Point, orient: number): Point {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     length = Math.hypot(dx, dy) || 1
@@ -70,7 +75,7 @@ function normal(a: Point, b: Point, orient: number): Point {
 }
 
 /** Grow a polygon by a distance with mitred corners. */
-function offset(points: Point[], distance: number, orient: number) {
+export function offset(points: Point[], distance: number, orient: number) {
   return points.map((p, i): Point => {
     const prev = points[(i + points.length - 1) % points.length],
       next = points[(i + 1) % points.length]
@@ -91,7 +96,7 @@ function offset(points: Point[], distance: number, orient: number) {
 
 /** Vertical faces seen from above are drawn far to near: where their spans overlap on screen, the one
  * nearer the viewer at that abscissa is in front. A topological order holds for every concave plan. */
-function order(items: Side[]) {
+export function order(items: Side[]) {
   const depthAt = ([a, b]: Side['seg'], x: number) =>
     Math.abs(b[0] - a[0]) < 1e-9 ? Math.min(a[1], b[1]) : a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
   const before = items.map(() => new Set<number>())
@@ -120,8 +125,8 @@ function order(items: Side[]) {
   return result
 }
 
-const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
-const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
+export const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z'
+export const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
 /** One plane of the roof over an L, or a free gable, as corners on the drawing. */
 interface Plane {
@@ -135,7 +140,7 @@ interface Plane {
  * Two ridges over an L with one pitch: a hip over the outer corner, a valley over the inner one, and a gable at the end
  * of each wing. `u` runs from the outer corner along the wider wing, `w` along the other one.
  */
-function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
+export function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
   const { corner, ends, widths } = wingsOf(footprint),
     // The wing along x is the wider one, or the axes change places.
     along = widths[0] >= widths[1] ? 0 : 1,
@@ -162,6 +167,59 @@ function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
   ]
 }
 
+/**
+ * North on a small dial in the lower left corner, turning with the site. `px` is one pixel in metres: the dial has one
+ * size on the screen, whatever the house. `flat` is how much the ground is foreshortened.
+ */
+export function compass([left, bottom]: Point, px: number, turn: number, flat: number) {
+  const r = 17 * px,
+    centre = [left + r + 12 * px, bottom - r * flat - 11 * px],
+    north = spin([0, 1], turn),
+    at = (along: number, side: number): Point => [
+      centre[0] + (north[0] * along + north[1] * side) * r,
+      centre[1] - (north[1] * along - north[0] * side) * r * flat
+    ]
+  return s(
+    'g.compass',
+    { 'aria-hidden': 'true' },
+    s('ellipse', { cx: centre[0], cy: centre[1], rx: r, ry: r * flat }),
+    s('path.needle', { d: path([at(1, 0), at(0, 0.22), at(-0.55, 0), at(0, -0.22)]) }),
+    s('path.tip', { d: path([at(1, 0), at(0, 0.22), at(0, -0.22)]) }),
+    s(
+      'text',
+      {
+        x: at(1.55, 0)[0],
+        y: at(1.55, 0)[1] + 4 * px,
+        'text-anchor': 'middle',
+        style: { 'font-size': 12 * px + 'px' }
+      },
+      'N'
+    )
+  )
+}
+/** The hatching of the shaded sides and the soft edge of the shadows. `unit` is about one pixel in metres. */
+export const textures = (uid: string, unit: number) =>
+  s(
+    'defs',
+    s(
+      'pattern',
+      { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 2.8 * unit, height: 10 * unit },
+      s('rect', { x: 0, y: 0, width: 0.75 * unit, height: 10 * unit })
+    ),
+    ...(
+      [
+        ['soft', 0.09],
+        ['blur', 0.16]
+      ] as const
+    ).map(([name, stdDeviation]) =>
+      s(
+        'filter',
+        { id: `${uid}-${name}`, x: '-20%', y: '-20%', width: '140%', height: '140%' },
+        s('feGaussianBlur', { stdDeviation })
+      )
+    )
+  )
+
 /** The house as SVG parts, seen from an azimuth. `uid` keeps its patterns apart from those of another drawing. */
 export function scene(massing: Massing, azimuth: number, uid: string, size: [width: number, height: number]) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
@@ -176,10 +234,6 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
     cy = (y0 + y1) / 2
   const plan = (-(massing.rotation ?? 0) * Math.PI) / 180,
     turn = (azimuth * Math.PI) / 180
-  const spin = ([x, y]: Point, angle: number): Point => [
-    x * Math.cos(angle) - y * Math.sin(angle),
-    x * Math.sin(angle) + y * Math.cos(angle)
-  ]
   // Plan about its centre, then the whole site to the viewing azimuth. Larger view y is farther away.
   const toView = ([x, y]: Point) => spin(spin([x - cx, y - cy], plan), turn)
   const screen = ([x, y]: Point, z: number): Point => [x, -(z * cosE + y * sinE)]
@@ -511,58 +565,12 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
     }
   }
 
-  // North on a small dial in the corner, turning with the site. It has one size on the screen, whatever the house.
-  const px = Math.max(width / size[0], (maxY - minY) / size[1]),
-    r = 17 * px
-  const centre = [minX + r + 12 * px, maxY - r * sinE - 11 * px]
-  const north = spin([0, 1], turn)
-  const at = (along: number, side: number): Point => [
-    centre[0] + (north[0] * along + north[1] * side) * r,
-    centre[1] - (north[1] * along - north[0] * side) * r * sinE
-  ]
-  layers.push(
-    s(
-      'g.compass',
-      { 'aria-hidden': 'true' },
-      s('ellipse', { cx: centre[0], cy: centre[1], rx: r, ry: r * sinE }),
-      s('path.needle', { d: path([at(1, 0), at(0, 0.22), at(-0.55, 0), at(0, -0.22)]) }),
-      s('path.tip', { d: path([at(1, 0), at(0, 0.22), at(0, -0.22)]) }),
-      s(
-        'text',
-        {
-          x: at(1.55, 0)[0],
-          y: at(1.55, 0)[1] + 4 * px,
-          'text-anchor': 'middle',
-          style: { 'font-size': 12 * px + 'px' }
-        },
-        'N'
-      )
-    )
-  )
-
-  const defs = s(
-    'defs',
-    s(
-      'pattern',
-      { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 2.8 * unit, height: 10 * unit },
-      s('rect', { x: 0, y: 0, width: 0.75 * unit, height: 10 * unit })
-    ),
-    s(
-      'filter',
-      { id: `${uid}-soft`, x: '-20%', y: '-20%', width: '140%', height: '140%' },
-      s('feGaussianBlur', { stdDeviation: 0.09 })
-    ),
-    s(
-      'filter',
-      { id: `${uid}-blur`, x: '-20%', y: '-20%', width: '140%', height: '140%' },
-      s('feGaussianBlur', { stdDeviation: 0.16 })
-    )
-  )
+  layers.push(compass([minX, maxY], Math.max(width / size[0], (maxY - minY) / size[1]), turn, sinE))
   // A slope turned away from the viewer leaves nothing to select.
   const drawn = layers.filter(node => !node.parts || node.parts.length)
   return {
     viewBox: [minX, minY, width, maxY - minY].map(v => v.toFixed(3)).join(' '),
-    nodes: [defs, ...drawn],
+    nodes: [textures(uid, unit), ...drawn],
     groups: groups.filter(node => node.parts.length)
   }
 }

@@ -1,19 +1,28 @@
 // The heat balance drawn on the house itself: what comes in on one side, what leaves on the other, every band
 // on one scale. The needs that Bbio counts are strong, everything the house does by itself is pale. The same drawing
 // stands across the page, upright in half of it or lying in a row: see `Form`.
-import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
-import { h, s, tooltip } from './dom.ts'
+import { s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
-import { monthsIn, tally, over, pathNames } from './budget.ts'
+import { monthsIn, pathNames } from './budget.ts'
 import { drawHouse } from './house3d.ts'
-import { measure } from './house-scene.ts'
-import { massing } from './model.ts'
-import { heat, css, palette } from './color.ts'
+import {
+  balance,
+  blend,
+  darkest,
+  density,
+  flowTip,
+  fullest,
+  houseView,
+  incoming,
+  planOf,
+  seasonsOf,
+  settings
+} from './house-parts.ts'
+import { palette } from './color.ts'
 import { animate, ease, isRange, lengthOf, spread, text } from './tools.ts'
-import type { NeedRun, Run } from './types.ts'
-import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
+import type { NeedRun } from './types.ts'
 import type { Part, Path } from './budget.ts'
-import type { Massing } from './model.ts'
+import type { Balance, Plan } from './house-parts.ts'
 import type { Colour } from './color.ts'
 import type { Offered } from './options.ts'
 
@@ -29,14 +38,6 @@ interface Stream {
   at: number
   inner: number
 }
-/** Signed kWh by path. */
-type Balance = Partial<Record<string, number>>
-/** What the drawing of a house needs: its shape, and the budget lines and area behind each part. */
-interface Plan {
-  shape: Massing
-  parts: Record<string, { list: HeatBudgetLine[]; area: number }>
-}
-
 const order: Record<Side, Path[]> = {
   left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'],
   right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'sun', 'internal', 'storage', 'cooling']
@@ -49,100 +50,6 @@ const tones: Partial<Record<Path, Colour>> = {
   heating: 'heating',
   cooling: 'cooling'
 }
-/** The setting behind a part of the picture. */
-const settings: Partial<Record<Path, Offered>> = {
-  walls: 'wall',
-  roof: 'roof',
-  windows: 'glass',
-  air: 'q4',
-  sun: 'bay',
-  cooling: 'open',
-  storage: 'inertia'
-}
-
-/** Signed kWh by path over a part of the year. */
-export const balance = (run: NeedRun, part: Part): Balance =>
-  Object.fromEntries(tally(run.report.heatBudget, part).map(({ id, value }) => [id, value]))
-
-const plans = new WeakMap<Run, Plan | undefined>()
-/** Areas and budget lines behind each part of the drawing. Undefined when the declaration has no plan to draw. */
-function planOf(run: NeedRun) {
-  if (!plans.has(run)) plans.set(run, readPlan(run))
-  return plans.get(run)
-}
-function readPlan(run: NeedRun): Plan | undefined {
-  const shape = massing(run.house)
-  if (!shape) return
-  const lines = (...kinds: HeatBudgetLine['component'][]) =>
-      run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
-    parts: Plan['parts'] = {}
-  const put = (id: string, list: HeatBudgetLine[], area: number) => {
-    if (list.length && area > 0) parts[id] = { list, area }
-  }
-  function windowsOf() {
-    const panes = lines('window', 'vr-box'),
-      glass = shape!.windows.reduce((acc, bay) => acc + bay.areaM2, 0)
-    // Where the budget counts every window together, each shows their mean, and says so.
-    if (panes.every(line => line.bayIndex !== undefined))
-      for (const bay of shape!.windows)
-        put(
-          'window:' + bay.index,
-          panes.filter(line => line.bayIndex === bay.index),
-          bay.areaM2
-        )
-    else put('window', panes, glass)
-  }
-  if (isShaped(run.house)) {
-    const { footprintM2, roofM2, walls } = measureShape(run.house.shape)
-    shape.faces.forEach((side, edge) => {
-      // One wall for the storeys on a side.
-      const own = walls.filter(({ sideId }) => sideId === side),
-        names = own.map(({ level }) => [run.house.id, 'part', side, level].join('-'))
-      put(
-        'wall:' + edge,
-        lines('wall').filter(line => names.includes(line.componentId!)),
-        own.reduce((acc, { netM2 }) => acc + netM2, 0)
-      )
-    })
-    windowsOf()
-    put('roof', lines('roof'), roofM2)
-    put('floor', lines('floor'), footprintM2)
-    return { shape, parts }
-  }
-  const plan = shape.schematic ? undefined : inspectDrawing(run.house as Drawing)
-  if (plan && plan.status !== 'ready') return { shape, parts }
-  const areas: { roof: number; floor: number; walls?: number[] } = plan
-    ? { roof: plan.surfaces.roofOrCeilingM2, floor: plan.surfaces.groundFloorM2 }
-    : measure(shape)
-  const partial = plan?.geometry.kind === 'PARTIAL_UPPER_STOREY'
-  if (!partial)
-    shape.faces.forEach((face, edge) => {
-      // Stacked storeys share one footprint: the wall of a side is the walls of every storey on it.
-      const faces = plan?.geometry.faces.filter((_, i) => i % shape.faces.length === edge),
-        keys = faces ? faces.map(item => item.id) : ['wall-' + face]
-      put(
-        'wall:' + edge,
-        lines('wall').filter(line => keys.some(key => line.componentId === run.house.id + '-part-' + key)),
-        faces ? faces.reduce((acc, item) => acc + item.netLossAreaM2, 0) : areas.walls![edge]
-      )
-    })
-  windowsOf()
-  put('roof', lines('roof'), areas.roof)
-  put('floor', lines('floor'), areas.floor)
-  return { shape, parts }
-}
-const density = (plan: Plan | undefined, part: Part): Record<string, number> =>
-  Object.fromEntries(
-    Object.entries(plan?.parts ?? {}).map(([id, { list, area }]) => [
-      id,
-      list.reduce((acc, line) => acc + over(line, part), 0) / area
-    ])
-  )
-const partOf = (id: string): Path =>
-  id.startsWith('wall') ? 'walls' : id.startsWith('window') ? 'windows' : id.startsWith('roof') ? 'roof' : 'floor'
-const sourceOf = (values: Record<string, number>, id: string) =>
-  id in values ? id : id.startsWith('window') ? 'window' : id.startsWith('roof') ? 'roof' : id
-
 /** The longest names, where their column is narrow. */
 const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
   bridges: L('Jonctions', 'Junctions'),
@@ -309,53 +216,17 @@ export function flowPicture({
       return
     }
     drawing = drawHouse(plan.shape, {
+      ...houseView({
+        plan: () => plan,
+        run: () => run,
+        values: () => dens,
+        darkest: () => densMax,
+        canPick,
+        light,
+        pick
+      }),
       azimuth,
       size: [house.width, house.height],
-      label: L(
-        'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
-        'The house. Left and right arrows turn it, Enter on a part changes it.'
-      ),
-      paint(id) {
-        const value = dens[sourceOf(dens, id)]
-        return {
-          label:
-            pathNames(false, false)[partOf(id)] +
-            (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-          colour: value === undefined ? palette.raised : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax)),
-          selected: false
-        }
-      },
-      onHover(id, event) {
-        if (!id) {
-          light()
-          return tooltip(event)
-        }
-        const part = partOf(id),
-          source = sourceOf(dens, id),
-          value = dens[source]
-        light(part)
-        const area = plan!.parts[source]?.area,
-          key = settings[part]
-        const u = ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (run.inputs[key!] as number) : undefined
-        tooltip(
-          event,
-          h(
-            'div',
-            h('b', pathNames(false, false)[part]),
-            area
-              ? h(
-                  'div',
-                  n(area, 2) + ' m²',
-                  u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)'
-                )
-              : null,
-            value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-            source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null,
-            canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
-          )
-        )
-      },
-      onSelect: id => pick(partOf(id)),
       onTurn: next => {
         azimuth = next
         onTurn?.(next)
@@ -436,20 +307,7 @@ export function flowPicture({
     )
     node.addEventListener('pointerenter', () => light(item.id))
     node.addEventListener('pointermove', event =>
-      tooltip(
-        event,
-        h(
-          'div',
-          h('b', pathNames(false, open())[item.id]),
-          h(
-            'div',
-            n(item.value, 0) +
-              ' kWh · ' +
-              n((100 * item.value) / scale.sum, 0) +
-              L(' % de la chaleur échangée', '% of the heat exchanged')
-          )
-        )
-      )
+      tooltip(event, flowTip(pathNames(false, open())[item.id], item.value, scale.sum))
     )
     node.addEventListener('pointerleave', event => {
       light()
@@ -530,16 +388,6 @@ export function flowPicture({
         '.'
     )
   }
-  const blend = (a: Balance, b: Balance, t: number) =>
-    Object.fromEntries(
-      [...new Set([...Object.keys(a), ...Object.keys(b)])].map(id => [
-        id,
-        (a[id] ?? 0) + ((b[id] ?? 0) - (a[id] ?? 0)) * t
-      ])
-    )
-  const incoming = (values: Balance) =>
-    Object.values(values).reduce<number>((acc, value) => acc + Math.max(0, value!), 0)
-
   return {
     svg,
     light,
@@ -559,19 +407,15 @@ export function flowPicture({
       plan = planOf(next)
       growing = false
       const houses = [next, ...others],
-        all = houses.map(item => balance(item, part)),
-        most = (spans: Part[]) =>
-          Math.max(1e-6, ...houses.flatMap(item => spans.map(span => incoming(balance(item, span))))),
-        darkest = (spans: Part[]) =>
-          Math.max(1e-6, ...houses.flatMap(item => spans.flatMap(span => Object.values(density(planOf(item), span)))))
+        all = houses.map(item => balance(item, part))
       // The two seasons share one scale, so they compare by eye. A month would be a thread on it: the months, and days
       // that are no more than a month, have a wider scale of their own, by a whole number that the picture gives. Days
       // that hold more than a season have a thinner one.
-      const seasons = [monthsIn('winter'), monthsIn('summer')],
+      const seasons = seasonsOf(),
         singles = Array.from({ length: 12 }, (_, month) => [month]),
         here = Math.max(...all.map(incoming)),
-        total = most(seasons),
-        ofMonth = most(singles),
+        total = fullest(houses, seasons),
+        ofMonth = fullest(houses, singles),
         short = isRange(part) ? lengthOf(part) <= 31 && here <= ofMonth * 1.0001 : part.length === 1,
         wider = short
           ? Math.max(1, Math.floor(total / ofMonth))
@@ -585,7 +429,7 @@ export function flowPicture({
         wider
       }
       dens = density(plan, part)
-      densMax = Math.max(darkest(short ? singles : seasons), darkest([part]))
+      densMax = Math.max(darkest(houses, short ? singles : seasons), darkest(houses, [part]))
       before = reference ? balance(reference, part) : undefined
       beside = partner && balance(next, partner)
       target = all[0]

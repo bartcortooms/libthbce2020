@@ -1567,6 +1567,9 @@ describe('One scale, and what it says', () => {
     const after = await roof()
     expect(after).not.toEqual(before)
     expect(after.slice(0, after.length / 2)).toEqual(after.slice(after.length / 2))
+    // An outline of 2 px would be 2 m wide on a drawing that measures in metres.
+    expect(await page.locator('.winter .house3d').evaluate(node => getComputedStyle(node).outlineStyle)).toBe('none')
+    expect(await page.locator('.winter .flow').evaluate(node => getComputedStyle(node).outlineStyle)).toBe('solid')
     await close()
   })
   it('keeps what the drawing says of itself off its words', { timeout: 60000 }, async () => {
@@ -1610,6 +1613,169 @@ describe('One scale, and what it says', () => {
     ).not.toBe('rgb(0, 0, 0)')
     await close()
   })
+})
+
+describe('The opened house', () => {
+  const opened = '?maison=ouverte'
+  /** Every flow with a name, its arrow, and the part of the drawing on which it starts or ends. */
+  const flows = page =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.half')].map(half => {
+        const box = node => node.getBoundingClientRect().toJSON(),
+          parts = prefix => [...half.querySelectorAll(`.house3d [data-id^="${prefix}"]`)].map(box),
+          touches = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+          on = { sun: 'window', windows: 'window', walls: 'wall', roof: 'roof', floor: 'floor' }
+        return Object.fromEntries(
+          [...half.querySelectorAll('.name')].map(name => {
+            const id = name.dataset.part,
+              arrows = [...half.querySelectorAll(`.stream[data-part="${id}"] > path`)].map(box)
+            return [
+              id,
+              {
+                kwh: Number(name.querySelector('.val').firstChild.textContent.replace(/\D/g, '')),
+                attached: !on[id] || arrows.some(a => parts(on[id]).some(b => touches(a, b)))
+              }
+            ]
+          })
+        )
+      })
+    )
+  const everyFlow = ['air', 'bridges', 'floor', 'internal', 'roof', 'sun', 'walls', 'windows']
+  /** Every flow is drawn on its own part, and every word can be read. */
+  async function whole(page, where) {
+    for (const season of await flows(page)) {
+      expect(Object.keys(season), where).toEqual(expect.arrayContaining(everyFlow))
+      expect(
+        Object.keys(season).filter(id => !season[id].attached),
+        where
+      ).toEqual([])
+    }
+    expect((await words(page)).faults, where).toEqual([])
+    await sound(page, where)
+  }
+
+  it('is shown on request alone', { timeout: 60000 }, async () => {
+    for (const [link, count] of [
+      ['', 0],
+      [opened, 2]
+    ]) {
+      const { page, close } = await visit(widths[2], 'fr', 'reduce', link)
+      expect(await page.locator('.opened').count()).toBe(count)
+      await close()
+    }
+  })
+  for (const size of widths)
+    for (const language of ['fr', 'en'])
+      it(`${size[0]} px, ${language}: every flow stands on its part`, { timeout: 120000 }, async () => {
+        const { page, errors, close } = await visit(size, language, 'reduce', opened)
+        await whole(page, 'at opening')
+        for (const turns of [4, 4, 4, 4, 4]) {
+          for (let i = 0; i < turns; i++) await page.locator('.winter .house3d').press('ArrowRight')
+          await whole(page, 'turned')
+        }
+        expect(errors).toEqual([])
+        await close()
+      })
+  it('takes every example house, and one with an L, two levels and a neighbour', { timeout: 180000 }, async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', opened),
+      height = () => page.locator('.halves').evaluate(node => node.offsetHeight),
+      before = await height()
+    for (const house of [0, 2, 3, 4]) {
+      await choose(page, 'example', house)
+      await whole(page, 'house ' + house)
+      expect(await height()).toBe(before)
+      // The way back to the list.
+      if (await page.locator('button.back').count()) await page.locator('button.back').click()
+    }
+    await page.locator('[data-key="own"]').click()
+    await calculated(page)
+    await page.locator('[data-key="more-shape"]').click()
+    await page.locator('[data-key="more-sides"]').click()
+    for (const [answer, value] of [
+      ['storeys', 'slopes'],
+      ['storeys', 'two'],
+      ['corner', 'front-right'],
+      ['front', '45'],
+      ['leftBeside', 'joined'],
+      ['roof', 'flat']
+    ]) {
+      await page.locator('#own-' + answer).selectOption(value)
+      await calculated(page)
+      await whole(page, answer + ' ' + value)
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('draws both seasons on one scale, and gives what a change moves', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[3], 'fr', 'reduce', opened),
+      /** How thick the sun is where it crosses the room, for each kWh. */
+      thick = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('.half')].map(half => {
+            const points = half
+                .querySelector('.stream[data-part="sun"] .inRoom')
+                .getAttribute('d')
+                .match(/-?[\d.]+ -?[\d.]+/g)
+                .map(pair => pair.split(' ').map(Number)),
+              kwh = half.querySelector('.name[data-part="sun"] .val').firstChild.textContent.replace(/\D/g, '')
+            return Math.hypot(points[0][0] - points[3][0], points[0][1] - points[3][1]) / Number(kwh)
+          })
+        ),
+      [winter, summer] = await thick()
+    expect(Math.abs(summer / winter - 1)).toBeLessThan(0.02)
+    await choose(page, 'bay', 3)
+    expect(await page.locator('.winter .name[data-part="sun"] .change').innerText()).toMatch(/^\+/)
+    const [later, warm] = await thick()
+    expect(Math.abs(warm / later - 1)).toBeLessThan(0.02)
+    await close()
+  })
+  it('says of a study without a plan that its house is a sketch', { timeout: 60000 }, async () => {
+    for (const size of [widths[0], widths[2]]) {
+      const { page, errors, close } = await visit(size, 'fr', 'reduce', opened)
+      await command(page, 'Ouvrir')
+      await command(page, 'Essayer avec un exemple')
+      await page.waitForFunction(() => !document.querySelector('#sheet').open)
+      await calculated(page)
+      expect(await page.locator('.opened.sketch').count()).toBe(2)
+      expect(await page.locator('.opened .note').first().textContent()).toContain('Schéma')
+      expect((await words(page)).faults).toEqual([])
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
+  it('lights a part in both seasons, and opens its setting', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2], 'fr', 'reduce', opened)
+    await page.locator('.winter .name[data-part="roof"]').hover()
+    expect(await page.locator('.summer .stream[data-part="roof"]').getAttribute('class')).toContain('on')
+    expect(await page.locator('.summer .house3d .roof').first().getAttribute('class')).toContain('on')
+    await page.locator('.winter .house3d .roof').first().focus()
+    await page.keyboard.press('Enter')
+    expect(await page.getByRole('radio').count()).toBeGreaterThan(1)
+    await close()
+  })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: grows with the year, in sight of it`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size, 'fr', 'no-preference', opened),
+        kwh = async () => (await flows(page))[0].air.kwh,
+        whole = await kwh()
+      await page.locator('#replay').click()
+      await page.waitForFunction(() => /^Du 1er janvier au \d+/.test(document.querySelector('h1').textContent))
+      await page.waitForTimeout(900)
+      const early = await kwh(),
+        { bottom, top } = await page.evaluate(() => ({
+          bottom: document.querySelector('.halves').getBoundingClientRect().bottom,
+          top: document.querySelector('.canvas').getBoundingClientRect().top
+        }))
+      expect(early).toBeGreaterThan(0)
+      expect(early).toBeLessThan(whole / 2)
+      expect(bottom).toBeLessThanOrEqual(top)
+      await page.locator('#replay').click()
+      await page.waitForFunction(() => !document.body.classList.contains('replaying'))
+      await page.waitForTimeout(900)
+      expect(await kwh()).toBe(whole)
+      expect(errors).toEqual([])
+      await close()
+    })
 })
 
 describe('The year adding up', () => {

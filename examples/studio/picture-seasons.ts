@@ -3,6 +3,9 @@ import { h } from './dom.ts'
 import { L } from './i18n.ts'
 import { monthsIn } from './budget.ts'
 import { flowPicture, thickness } from './flow.ts'
+import { openPicture } from './open-flow.ts'
+import { opened } from './screen.ts'
+import type { Path } from './budget.ts'
 import type { NeedRun } from './types.ts'
 
 type Options = Pick<Parameters<typeof flowPicture>[0], 'narrow' | 'onPick' | 'canPick'> & { W: number; H: number }
@@ -18,24 +21,35 @@ export const monthsBetween = () =>
     month => !seasons().some(({ id }) => monthsIn(id).includes(month))
   )
 
+/** One season: its picture, closed or opened, under its name. */
+interface Half {
+  id: 'winter' | 'summer'
+  flow: ReturnType<typeof flowPicture> | ReturnType<typeof openPicture>
+  figure: HTMLElement
+}
 const gap = 14
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
 export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
   const caption = 26,
     [w, tall] = narrow ? [W, 186] : [(W - gap) / 2, H - caption]
-  const halves = seasons().map(({ id, name, when }, i) => {
-    const flow = flowPicture({
-      W: w,
-      H: tall,
-      form: narrow ? 'row' : 'upright',
-      narrow,
-      full: narrow ? tall * 0.48 : thickness(H),
-      name: name + ', ' + when,
-      onPick,
-      canPick,
-      onLight: part => halves[1 - i]?.flow.light(part),
-      onTurn: azimuth => halves[1 - i]?.flow.face(azimuth)
-    })
+  const halves: Half[] = seasons().map(({ id, name, when }, i) => {
+    const common = {
+        W: w,
+        H: tall,
+        narrow,
+        name: name + ', ' + when,
+        onPick,
+        canPick,
+        onLight: (part: Path | undefined) => halves[1 - i]?.flow.light(part),
+        onTurn: (azimuth: number) => halves[1 - i]?.flow.face(azimuth)
+      },
+      flow = opened()
+        ? openPicture({ ...common, season: id, full: tall * (narrow ? 0.4 : 0.36) })
+        : flowPicture({
+            ...common,
+            form: narrow ? 'row' : 'upright',
+            full: narrow ? tall * 0.48 : thickness(H)
+          })
     return {
       id,
       flow,

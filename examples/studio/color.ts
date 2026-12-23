@@ -49,6 +49,8 @@ export const palette = {
   'flow-people': '#ddd5dc',
   'flow-mass': '#dadee3',
   'flow-loss': '#cbd8e4',
+  // The sun in the opened house, where it crosses the room
+  beam: '#e2c06f',
   // Behind the two seasons
   'in-winter': '#f1f5fa',
   'in-summer': '#fdf8ec',
