@@ -46,6 +46,9 @@ const sourceNames = (narrow: boolean) => ({
   wood: narrow ? L('Bois', 'Wood') : L('Bois acheté', 'Wood bought')
 })
 
+const total = (item: Origin, goal: Part[0]) =>
+  item.parts.reduce((acc, part) => acc + (part[0] === goal ? part[1] : 0), 0)
+
 /**
  * `flows` comes from annual() or hourly(). `others` share its scale, `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
@@ -137,7 +140,14 @@ export function energyPicture({ W, run, flows: f, others = [], before, narrow }:
   }
   const gap = narrow ? 12 : sources.length > 3 ? 14 : 26,
     wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
-  let c = Math.max(narrow ? 14 : 20, (across - wLeft) / 2 - (narrow ? 0 : 20))
+  // A machine that hardly runs is much larger than what enters it. It then stands beside the bands that pass it by.
+  const inside = k * sources.reduce((acc, item) => acc + total(item, 'machine'), 0),
+    thick = Math.max(narrow ? 142 : 66, inside + 16),
+    passing = k * sources.reduce((acc, item) => acc + item.value, 0) - inside,
+    beside = inside < thick / 3 && passing > 30 && thick + wLeft + 14 < across
+  let c = beside
+    ? Math.max(thick - inside + 10, (across - wLeft) / 2)
+    : Math.max(narrow ? 14 : 20, (across - wLeft) / 2 - (narrow ? 0 : 20))
   for (const item of sources) {
     item.c = c
     c += item.value * k + gap
@@ -203,7 +213,8 @@ export function energyPicture({ W, run, flows: f, others = [], before, narrow }:
         : Math.max(id === 'pipes' ? 20 : 35, value * k + 7),
       at: 0
     }))
-  let place = Math.max(4, (across - outs.reduce((acc, item) => acc + item.room, 0)) / 2)
+  const high = outs.reduce((acc, item) => acc + item.room, 0)
+  let place = Math.max(4, beside ? across - high - 4 : (across - high) / 2)
   for (const item of outs) {
     item.at = place + item.room / 2
     place += item.room
@@ -215,14 +226,13 @@ export function energyPicture({ W, run, flows: f, others = [], before, narrow }:
       .flatMap(item => item.parts.filter(part => part[0] === 'machine').map(part => part[1]))
       .reduce((a, b) => a + b, 0),
     off = into * k < 0.6
-  const inside = into * k,
-    thick = Math.max(narrow ? 128 : 66, inside + 16),
-    first = sources.find(item => item.parts.some(part => part[0] === 'machine'))
-  const machineAt = Math.max(
-    1,
-    Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6))
-  )
-  let enter = machineAt + (thick - inside) / 2
+  const first = sources.find(item => item.parts.some(part => part[0] === 'machine'))
+  const machineAt = beside
+    ? Math.max(1, first!.c + inside - thick - 6)
+    : Math.max(1, Math.min(across - thick - 1, (first?.c ?? 40) - 8 - (thick - inside - 16) / 2 + (narrow ? 0 : 6)))
+  // Its flows join it at its middle, or at its foot when it stands beside the others.
+  const mouth = beside ? thick - inside - 4 : (thick - inside) / 2
+  let enter = machineAt + mouth
   const leave = Object.fromEntries(outs.map(item => [item.id, item.at - item.w / 2])) as Record<Part[0], number>
   for (const item of sources) {
     let from = item.c
@@ -244,7 +254,7 @@ export function energyPicture({ W, run, flows: f, others = [], before, narrow }:
       ({ air: 'from-air', grid: 'from-grid', sun: 'from-sun', gas: 'from-gas', wood: 'from-wood' } as const)[item.id]
     )
   }
-  let exit = machineAt + (thick - inside) / 2
+  let exit = machineAt + mouth
   for (const item of outs)
     if (!(direct as readonly string[]).includes(item.id) && item.id !== 'away') {
       stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value)

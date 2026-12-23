@@ -153,7 +153,8 @@ function about() {
     house = houses().find(([id]) => id === inputs.example)![1]
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
-    : house + L(' à ', ' in ') + cityOf(inputs.zone)
+    : // A long headline leaves room for the start of this line only: the place comes first.
+      cityOf(inputs.zone) + ', ' + house[0].toLowerCase() + house.slice(1)
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>

@@ -255,7 +255,7 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
       text(x1 - 24, (y(felt) + y(limit)) / 2 + 5, '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'),
       text(x1 - 24, (y(felt) + y(limit)) / 2 + 22, L('pendant une heure', 'for one hour'), 'val bare', 'end')
     )
-  const xs = [0, 1, 2].map(i => x0 + (narrow ? 20 + i * 45 : (x1 - x0) * (0.12 + 0.18 * i)))
+  const xs = [0, 1, 2].map(i => x0 + (narrow ? 20 + i * 42 : (x1 - x0) * (0.12 + 0.18 * i)))
   const dot = (x: number, value: number, label: string, below: boolean) =>
     svg.append(
       s('circle.node', { cx: x, cy: y(value), r: 9, fill: css(temperature(value)) }),

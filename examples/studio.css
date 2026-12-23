@@ -539,7 +539,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #stage { border-width: 1px 0; padding: 10px 14px 8px; }
   #busy { padding: 8px 14px 10px; } #busy.still { margin: -10px -14px 10px; }
   .stageHead h2 { font-size: 18px; } .stageHead p, .flowLead { font-size: 13.5px; } .distance > span { display: none; } .tools { gap: 6px; } .tools .seg button { padding: 6px 8px; min-height: 42px; } .stageHead { min-height: 0; gap: 6px; }
-  .seg button { padding: 6px 9px; font-size: 13px; } .jumps { flex-wrap: wrap; } .round { width: 32px; height: 32px; } .chip { padding: 5px 11px; border-radius: 16px; }
+  .seg button { padding: 6px 9px; font-size: 13px; } .jumps { flex-wrap: wrap; } .round { width: 44px; height: 44px; } .chip { padding: 5px 11px; border-radius: 22px; } .jumps .chip { min-height: 44px; }
   [data-narrow="true"] .frame.two { display: block; } [data-narrow="true"] .scale { position: static; margin: 2px 0 6px; }
   .sumParts i { font-size: 11.5px; padding-left: 5px; } .sumBar strong { font-size: 13px; } .sumBar .ceiling em { transform: translateX(-78%); } .sumBar .ceiling.low em { transform: translateX(-40%); } .sumBar:has(.high) { margin-top: 37px; } .sumBar .ceiling.high em { bottom: calc(100% + 15px); }
   /* The year stays in sight at the foot of the screen while the picture scrolls over it. */
