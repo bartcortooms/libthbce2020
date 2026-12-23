@@ -1,4 +1,5 @@
 import { isRecord, named, positive, nonnegative, type NeedWithExpertReason } from './compact-input.js';
+import { requireShutterControl, shutterControlOf } from './compact-shutters.js';
 import { captureOwnedField } from '../core/own-data.js';
 import { HouseGeometryError } from './residential-house-geometry.js';
 import { prepareResidentialHouse, type PreparedHouseAssembly, type HouseDeclarationSource, type ResidentialHousePreparationInput } from './residential-house.js';
@@ -771,12 +772,9 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       type.assembledSolarFactors?.e !== undefined && type.bareLight !== undefined && type.revealNearMask !== undefined &&
       nonnegative(type.aouvMaxFraction) && type.hasSecondPM === false, `envelope.windowTypes.${key}`,
     'Declare attributable bare c/e, light, reveal, thermal and opening data.');
-    if (type.pmType !== undefined) need(type.pmType === 'volet', `envelope.windowTypes.${key}.pmType`,
-      'The compact route admits only the manual volet as a movable protection.');
-    if (type.pmType !== undefined) need(type.gpmControl === 'manual', `envelope.windowTypes.${key}.gpmControl`,
-      'The compact route admits only manual management of the volet.');
+    if (type.pmType !== undefined) requireShutterControl(type, `envelope.windowTypes.${key}`, need);
     if (type.pmType !== undefined) need(
-      typeof type.pmMotorized === 'boolean' && type.uValueWithPM !== undefined &&
+      type.uValueWithPM !== undefined &&
       type.protectedAssembledSolarFactors?.c !== undefined && type.protectedAssembledSolarFactors?.e !== undefined &&
       type.protectedLightTransmission !== undefined && type.pmAirPassageClass !== undefined,
     `envelope.windowTypes.${key}`,
@@ -878,7 +876,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       baySolar: exteriorAirBaySolarProperties(`Compact bay ${index + 1}`, [], []),
       aouvMaxFraction: type.aouvMaxFraction, openingType: type.openingType, hasSecondPM: type.hasSecondPM,
       ...(type.pmType === undefined ? {} : { pmType: type.pmType, pmAirPassageClass: type.pmAirPassageClass,
-        gpmControl: type.gpmControl, pmMotorized: type.pmMotorized,
+        ...shutterControlOf(type),
         uValueWithPM: type.uValueWithPM, protectedAssembledSolarFactors: type.protectedAssembledSolarFactors,
         protectedLightTransmission: type.protectedLightTransmission }), type: 'window' };
   });

@@ -55,7 +55,7 @@ describe('manual exterior shutters', () => {
   it.each([
     ['missing summer data', window => { delete window.protectedAssembledSolarFactors.e }, 'envelope.windowTypes.clear'],
     ['missing air passage', window => { delete window.pmAirPassageClass }, 'envelope.windowTypes.clear'],
-    ['automatic control', window => { window.gpmControl = 'auto' }, 'envelope.windowTypes.clear.gpmControl'],
+    ['automatic control without a presence detector or its absence', window => { window.gpmControl = 'auto' }, 'envelope.windowTypes.clear.pmDetecPres'],
     ['mixed openable bays', (_, envelope) => {
       envelope.windowTypes.bare = exampleHouse('electric').envelope.windowTypes.clear
       envelope.windows[0].typeId = 'bare'

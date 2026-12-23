@@ -24,6 +24,7 @@ import { resolveGroupDailyInertia } from '../core/building/thermal-inertia.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { CalculationMode } from '../utils/constants.js';
+import { isSupportedShutter } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
@@ -431,7 +432,7 @@ export interface ResidentialDhExtractionAnnualInput<S extends DhResidentialExtra
 }
 
 /**
- * One MI, one group, exterior bays with optional manual PM1 shutters
+ * One MI, one group, exterior bays with optional PM1 shutters or roller blinds
  * and source-determined manual opening,
  * one Joule emitter, type1
  * fixed DF and explicitly declared comfort equipment/inertia. Unsupported
@@ -1237,13 +1238,13 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   for (const bay of building.envelope.windows) {
     const venetian = bay.pmType === 'store_venitien';
     if (bay.hasSecondPM === true ||
-        (bay.pmType !== undefined && (bay.gpmControl !== 'manual' || bay.hasSecondPM !== false ||
-          (venetian ? bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined ||
+        (bay.pmType !== undefined && (bay.hasSecondPM !== false ||
+          (venetian ? bay.gpmControl !== 'manual' || bay.inclination !== 90 || bay.baySolar?.exposure !== 'EXTERIOR_AIR' || bay.nonSolarizedBuffer !== undefined ||
             building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)) || bay.manualVenetianOpticsThD === undefined
-            : bay.pmType !== 'volet' || typeof bay.pmMotorized !== 'boolean')))) {
+            : !isSupportedShutter(bay))))) {
       throw new Error(venetian
         ? `Annual DH protected bay '${bay.id}' requires separately declared E90° manual Venetian PM1 and explicit no PM2.`
-        : `Annual DH protected bay '${bay.id}' requires one manual PM1 volet and explicit no PM2.`);
+        : `Annual DH protected bay '${bay.id}' requires one manual volet, or one completely declared automatic volet or roller blind, and explicit no PM2.`);
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY/manual law and first-OFF heat lag.
@@ -1319,7 +1320,7 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
 
   // Solar/lighting/scenario forcing is prepared ONCE per physical hour. Startup
   // evaluations never advance these producers or the source's season histories.
-  const prepareHour = (iteration: number, previousDayMaxOperativeC: Celsius, bufferPrevious?: { readonly airC: number; readonly operativeC: number }) => {
+  const prepareHour = (iteration: number, previousDayMaxOperativeC: Celsius, previous?: { readonly airC: number; readonly operativeC: number }) => {
     const climate = weather.getHour(iteration);
     const coldWaterTemperature = requireHourlyColdWaterTemperature(climate, 'Th-D ECS');
     const control = controls.hourlyControls[iteration];
@@ -1327,12 +1328,13 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const saisonGpm = saisonGpmFromSeasonType(authorization.seasonType);
     if (hasManualShutters) integrator.setDhPrevDayMaxOperative(iteration + 1,
       new Map([[group.id, previousDayMaxOperativeC]]));
+    if (previous !== undefined) integrator.setPrevHourOperative(new Map([[group.id, previous.operativeC]]));
     if (integrator.hasSolarizedBuffers()) {
       const startupOperative = integrator.solarizedStartupOperative(group.id);
-      if (iteration === 0 && startupOperative === undefined || iteration > 0 && bufferPrevious === undefined) throw new Error('Th-D buffer requires its own startup or actual previous operative endpoint.');
+      if (iteration === 0 && startupOperative === undefined || iteration > 0 && previous === undefined) throw new Error('Th-D buffer requires its own startup or actual previous operative endpoint.');
       integrator.prepareSolarizedBufferHour(iteration, climate, [{ groupId: group.id, previousEndHour: iteration,
-        previousAirTemperatureC: iteration === 0 ? 19 : bufferPrevious!.airC,
-        previousOperativeTemperatureC: iteration === 0 ? startupOperative! : bufferPrevious!.operativeC,
+        previousAirTemperatureC: iteration === 0 ? 19 : previous!.airC,
+        previousOperativeTemperatureC: iteration === 0 ? startupOperative! : previous!.operativeC,
         occupied: control.zoneOccupied, residentialOrAccommodation: true,
         heatingAuthorized: authorization.heatingAuthorized, coolingAuthorized: authorization.coolingAuthorized }]);
     }

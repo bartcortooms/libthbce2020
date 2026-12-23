@@ -10,9 +10,10 @@ const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.j
 
 const adaptive = g => g.calculation === 'Th-D' && g.is_confort_adaptatif === 1
 
-/** The library has the tables for homes only, and Table 34 only for a manual shutter without a second protection. */
+/** The library has the tables for homes only. By hand it has Table 34 only for a shutter without a second protection. */
 const covered = g => ['1', '2'].includes(g.Usage_number) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1) &&
-  (!adaptive(g) || g.Topj_1_max < TOPJ1_LIM_MANU_C || (g.protection === 'shutter' && g.management === 'manual' && g.second_protection === 'absent'))
+  (!adaptive(g) || g.Topj_1_max < TOPJ1_LIM_MANU_C || g.management === 'automatic' ||
+    (g.protection === 'shutter' && g.second_protection === 'absent'))
 
 function closing (g) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
@@ -28,7 +29,8 @@ function closing (g) {
     const day = { startHour: 1, endHour: g.Jour_auto === 1 ? 24 : 2 }
     const found = computeAutoRprot({
       ...common, detecPres: g.presence_detector === 'present', typeHorl: 2, daySchedule: { winter: day, mid: day, summer: day }, legalHour: 12,
-      ioccZone: g.i_occ_zone === 1, prevHourOperativeC: 30, pderogZ, eclimAutoLux: 1000, tophLimHighC: 26, tophLimLowC: 24, vventlimAutoMs: g.Vventlim_auto
+      ioccZone: g.i_occ_zone === 1, prevHourOperativeC: 30, pderogZ, eclimAutoLux: 1000, tophLimHighC: 26, tophLimLowC: 24, vventlimAutoMs: g.Vventlim_auto,
+      ...(g.calculation === 'Th-D' ? { adaptiveComfortPeriod: adaptive(g) } : {})
     })
     return { partGPM: found.partGpm, Rprot1_partGPM: found.rprotDerogationShare }
   }

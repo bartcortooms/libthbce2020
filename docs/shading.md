@@ -50,6 +50,26 @@ The [editable declaration](../src/shading.ts) adds the following fields to `shut
 
 Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
 
+## An automatic control
+
+An automatic control closes a shutter or a roller blind from the light on the window and the temperature of the room (Annexe III §5.9.3.4, Figure 44). Declare it on the window type. The library calculates it in Bbio, DH and Cep.
+
+```js
+const automatic = exampleShading()
+const type = automatic.envelope.windowTypes.clear
+delete type.pmMotorized
+Object.assign(type, {
+  gpmControl: 'auto',
+  gpmClockType: 1, // 0 no clock, 1 twilight, 2 set times (gpmDaySchedule)
+  pmDetecPres: false,
+  gpmAutoController: { eclimAutoLux: 32000, tophLimHighC: 25, tophLimLowC: 24 }
+})
+```
+
+**The settings have no default.** Table 33 gives the light limit and the two temperature limits no conventional value, and neither does the library: leaving one out is refused. The figures above only illustrate. Makers offer 10,000 to 80,000 lux and 24 to 26 °C, so calculate a house at both ends when the product is not known. An exterior roller blind also needs the wind speed at which it goes up (`vventlimAutoMs`).
+
+**Do not expect a lower DH.** As this library reads the text, an automatic control closes at most half of the shutter by day in Th-D, and all of it at night, when open windows would cool the house. Manual shutters get other values after a hot day (Table 34). The DH is then higher with the automatic control than with the manual one. [AMB-087](choices-envelope.md) says why, and that no official answer is known.
+
 ## Isolate the insulating effect
 
 Try a third run with a hypothetical shutter that adds no thermal resistance. Keep its solar, light and air passage data identical. Compare this run against the original shutter case to isolate the effect of deleting the U-value improvement, including any feedback through controls.
