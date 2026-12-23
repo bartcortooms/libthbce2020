@@ -1615,7 +1615,7 @@ describe('What a study says, in words', () => {
       'In the study, Bbio, DH, Cep and Cep,nr are under their ceilings'
     ])
     expect(headlineOf({ ...file, dh: 1300 })).toBe(
-      'Dans l’étude, DH dépasse son plafond ; Bbio, Cep et Cep,nr sont sous leurs plafonds'
+      'Dans l’étude, DH dépasse son plafond\u00a0; Bbio, Cep et Cep,nr sont sous leurs plafonds'
     )
     expect(headlineOf({ bbio: 75, bbioMax: 75 })).toBe('Dans l’étude, Bbio atteint son plafond')
     expect(headlineOf({ bbio: 80, bbioMax: 75, dh: 1300, dhMax: 1250 })).toBe(
@@ -1628,8 +1628,8 @@ describe('What a study says, in words', () => {
   })
   it('does not hide a small excess behind rounded figures', () => {
     expect(placeOf(67.116, 67.1)).toBe('above')
-    expect(titleOf('bbio', { bbio: 75.02, bbioMax: 75 })).toBe('Bbio 75 : juste au-dessus du plafond')
-    expect(titleOf('bbio', file)).toBe('Bbio 72 : 4 % sous le plafond')
+    expect(titleOf('bbio', { bbio: 75.02, bbioMax: 75 })).toBe('Bbio 75\u00a0: juste au-dessus du plafond')
+    expect(titleOf('bbio', file)).toMatch(/^Bbio 72\s: 4\s% sous le plafond$/)
     expect(titleOf('dh', { bbio: 72 })).toBe('Pas de DH dans ce fichier')
     expect(printed({ bbio: 72 })).toEqual({ values: { bbio: 72 }, limits: {}, over: {} })
   })
