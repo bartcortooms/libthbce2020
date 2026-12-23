@@ -3,7 +3,7 @@ import type { CompactCeilingFan } from './compact-ceiling-fan.js';
 /** REQ-103: serializable dedicated type104 ECS beside independently owned Joule heating. */
 import type { CompactDirectJouleInput, CompactIndependentAirConditioner, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather, ResidentialComposedEvaluationRequest } from './residential-evaluation-types.js';
-import { captureGasOwnData } from '../simulation/gas-radiator-heating.js';
+import { captureOwnData } from '../core/own-data.js';
 import { prepareStandaloneGasHotWater, requireStandaloneGasHotWaterCheckpoint, STANDALONE_GAS_ECS_TOPOLOGY,
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint, type StandaloneGasDhHotWaterCheckpoint } from '../simulation/standalone-gas-hot-water.js';
 import { wattHours } from '../utils/units.js';
@@ -50,7 +50,7 @@ const nonnegative = (value: unknown): value is number => typeof value === 'numbe
 export function authorCompactStandaloneGasHotWater(input: CompactStandaloneGasHotWaterInput, weather: ResidentialEvaluationWeather,
   authorEnvelope: (base: CompactDirectJouleInput, weather: ResidentialEvaluationWeather) => CompactNativeFamilyResult): CompactNativeFamilyResult {
   const invalid = (inputPath: string, message: string): Extract<CompactNativeFamilyResult, { status: 'invalid' }> => ({ status: 'invalid', reasons: [{ inputPath, message }] });
-  try { input = captureGasOwnData(input, 'compact'); }
+  try { input = captureOwnData(input, 'compact'); }
   catch (error) { return invalid('installation', error instanceof Error ? error.message : String(error)); }
   if (input.photovoltaic !== undefined) {
     const reasons = validateCompactPhotovoltaic(input.photovoltaic);

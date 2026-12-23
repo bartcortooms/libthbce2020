@@ -12,7 +12,7 @@ import {
   type DerivedResidentialHouseGeometry, type HouseGeometryIssue, type HouseJunction
 } from './method/authoring/residential-house-geometry.js'
 import type { ResidentialEvaluationWeather } from './method/authoring/residential-evaluation-types.js'
-import { captureGasOwnData, GasOwnDataInputError } from './method/simulation/gas-radiator-heating.js'
+import { captureOwnData, OwnDataInputError } from './method/core/own-data.js'
 
 type PhysicalInput = ExpertResidentialHouseInput | ExpertPartialUpperStoreyInput | ExpertPitchedHouseInput
 type DrawingInput<T extends PhysicalInput> = T extends unknown
@@ -51,7 +51,7 @@ export type DrawingInspection = InvalidPlan | (DimensionedPlan & {
 
 function invalid(error: unknown): InvalidPlan {
   if (error instanceof HouseGeometryError) return { status: 'invalid', reasons: [error.issue] }
-  if (error instanceof GasOwnDataInputError) return { status: 'invalid', reasons: [{
+  if (error instanceof OwnDataInputError) return { status: 'invalid', reasons: [{
     code: 'INVALID_GEOMETRY', inputPath: error.inputPath, componentId: 'house', message: error.message
   }] }
   throw error
@@ -74,7 +74,7 @@ function physicalInput(drawing: Drawing, scope: 'full'): PhysicalInput
 function physicalInput(drawing: ShellPlan, scope: 'plan'): ResidentialHousePlan
 function physicalInput(drawing: Drawing | ShellPlan | ShellDrawing): InspectionInput
 function physicalInput(drawing: Drawing | ShellPlan | ShellDrawing, scope?: 'full' | 'plan'): InspectionInput {
-  const data = captureGasOwnData(drawing, 'drawing')
+  const data = captureOwnData(drawing, 'drawing')
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new HouseGeometryError({
     code: 'INVALID_GEOMETRY', inputPath: 'drawing', componentId: 'house',
     message: 'Declare a drawing with its house, regulatory surface and envelope.'

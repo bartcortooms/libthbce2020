@@ -1,5 +1,5 @@
 import { Orientation, type EnvelopeOrientation } from '../core/building/types.js';
-import { captureGasOwnData } from '../simulation/gas-radiator-heating.js';
+import { captureOwnData } from '../core/own-data.js';
 import { deriveResidentialHouseGeometry, HouseGeometryError, type HouseGeometryIssue,
   type ResidentialHouseGeometry, type DerivedResidentialHouseGeometry, type HouseJunction } from './residential-house-geometry.js';
 
@@ -52,7 +52,7 @@ export function deriveRectangularPitchedHouse(raw: RectangularPitchedHouseGeomet
   }
   let input: RectangularPitchedHouseGeometry;
   try {
-    input = captureGasOwnData(raw, 'house');
+    input = captureOwnData(raw, 'house');
     // The shared capture rejects accessors/cycles before this original-array check.
     // Cloning must not erase sparse/nonstandard-array transport evidence.
     const arrays = (value: unknown, path: string): void => {

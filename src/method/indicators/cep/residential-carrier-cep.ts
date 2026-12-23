@@ -10,7 +10,7 @@
  * at zero, then each fuel's declared posts in order. The carrier order is
  * electricity, natural gas, wood.
  */
-import { capturePelletOwnData } from '../../core/generation/pellet-own-data.js';
+import { captureOwnData } from '../../core/own-data.js';
 import { ClimateZone } from '../../core/climate/types.js';
 import type { RegulatoryReferenceSurface } from '../../core/building/types.js';
 import type { ThCElectricityUses, ThCPeriodEnergy } from '../../simulation/annual-thc.js';
@@ -335,7 +335,7 @@ export function convertResidentialCarrierCep(input: ResidentialCarrierCepInput):
       const descriptor = Object.getOwnPropertyDescriptor(input, key);
       requireInput(descriptor !== undefined || !(key in input), [key], `Carrier conversion ${key} must be own data.`);
       if (descriptor?.value === undefined) continue;
-      try { Object.defineProperty(captured, key, { value: capturePelletOwnData(descriptor.value, `conversion.${key}`), enumerable: true }); }
+      try { Object.defineProperty(captured, key, { value: captureOwnData(descriptor.value, `conversion.${key}`), enumerable: true }); }
       catch (error) { throw new ResidentialCarrierCepInputError([key], error instanceof Error ? error.message : String(error)); }
     }
     input = captured;

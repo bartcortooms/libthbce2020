@@ -1,6 +1,6 @@
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { requireResidentialDuctReferenceSurface } from '../core/ventilation/residential-duct-reference-surface.js';
-import { captureManualLogOwnedField, captureManualLogOwnData } from '../core/generation/manual-log-own-data.js';
+import { captureOwnData, captureOwnedField } from '../core/own-data.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint, calculateManualLogComplementaryHeatingHour, type ManualLogComplementaryHeatingInstallation, type ManualLogHeatingCheckpoint } from './manual-log-complementary-heating.js';
 import { residentialResultTopology } from './residential-result-topology.js';
 import { withInvariantViolationScope } from '../validation/invariants/invariant-violation-log.js';
@@ -13,9 +13,8 @@ import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-led
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
-import { capturePelletOwnedField, capturePelletOwnData } from '../core/generation/pellet-own-data.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
-import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasOwnedField, captureGasOwnData, captureGasDayCeilingFan, type GasDayCeilingFan, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
+import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasDayCeilingFan, type GasDayCeilingFan, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { requirePairedJouleHeatingInstallation, type PairedJouleHeatingInstallation } from './paired-joule-towel-generation-hour.js';
 import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -357,7 +356,7 @@ function captureIndependentAirDhInput(input: ResidentialDhAirToAirHeatingAnnualI
   if ((descriptor === undefined && 'installedCooling' in input) || (descriptor !== undefined &&
       (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')))) throw new Error('installedCooling requires original enumerable own data, never an accessor.');
   if (descriptor === undefined || descriptor.value === undefined) return input;
-  const installed = captureGasOwnData<DhInstalledCoolingService>(descriptor.value, 'installedCooling');
+  const installed = captureOwnData<DhInstalledCoolingService>(descriptor.value, 'installedCooling');
   if (installed.kind !== 'INDEPENDENT_COOLING_ONLY') return input;
   if (![Object.prototype, null].includes(Object.getPrototypeOf(input))) throw new Error('Independent air/air mode requires plain own technical fields; building/weather classes remain separate.');
   const detachedDescriptors: Record<string, PropertyDescriptor> = Object.getOwnPropertyDescriptors(input);
@@ -369,7 +368,7 @@ function captureIndependentAirDhInput(input: ResidentialDhAirToAirHeatingAnnualI
     if (typeof key !== 'string' || field === undefined || !field.enumerable || !Object.hasOwn(field, 'value'))
       throw new Error(`${String(key)} requires original own technical data, never an accessor.`);
     if (field.value === undefined && optional.includes(key)) { Reflect.deleteProperty(detachedDescriptors, key); continue; }
-    detachedDescriptors[key] = { ...field, value: captureGasOwnData(field.value, key) };
+    detachedDescriptors[key] = { ...field, value: captureOwnData(field.value, key) };
   }
   const captured: ResidentialDhAirToAirHeatingAnnualInput = Object.create(Object.getPrototypeOf(input), detachedDescriptors);
   if (captured.airToAirHeatPump.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' || !('generator' in installed))
@@ -469,24 +468,24 @@ function declaredPhysicalOwner(input: object, key: string): boolean {
 /** Capture each installed physical owner's operands once at the common annual boundary. */
 function captureResidentialDhInstallation(input: ResidentialDhInstallationInput): ResidentialDhInstallationInput {
   if ('manualLogHeatingInstallation' in input && declaredPhysicalOwner(input, 'manualLogHeatingInstallation')) {
-    const installation = captureManualLogOwnedField<ManualLogComplementaryHeatingInstallation>(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
-    const checkpoint = captureManualLogOwnedField<ManualLogHeatingCheckpoint>(input, 'initialManualLogHeatingCheckpoint', 'initialManualLogHeatingCheckpoint');
+    const installation = captureOwnedField<ManualLogComplementaryHeatingInstallation>(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
+    const checkpoint = captureOwnedField<ManualLogHeatingCheckpoint>(input, 'initialManualLogHeatingCheckpoint', 'initialManualLogHeatingCheckpoint');
     const storageSelected = declaredPhysicalOwner(input, 'directJouleTank');
     if (!storageSelected || declaredPhysicalOwner(input, 'thermodynamicWaterHeater') || declaredPhysicalOwner(input, 'domesticHotWater')) throw new Error('Manual log DH requires its independently owned electric tank only.');
     const cetSelected = declaredPhysicalOwner(input, 'thermodynamicWaterHeater');
-    const emitter = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const system = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['system']>(input, 'system', 'system');
-    const numericalStartupSeeds = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
-    const comfortEnhancement = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['comfortEnhancement']>(input, 'comfortEnhancement', 'comfortEnhancement');
+    const emitter = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const system = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['system']>(input, 'system', 'system');
+    const numericalStartupSeeds = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
+    const comfortEnhancement = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['comfortEnhancement']>(input, 'comfortEnhancement', 'comfortEnhancement');
     if (comfortEnhancement !== 'NONE') throw new Error('Manual log DH requires explicitly absent comfort enhancement.');
-    const airInlets = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
+    const airInlets = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
     const domesticHotWater = !storageSelected && !cetSelected
-      ? captureManualLogOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
+      ? captureOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
     const directJouleTank = storageSelected
-      ? captureManualLogOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
+      ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
     const thermodynamicWaterHeater = cetSelected
-      ? captureManualLogOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
+      ? captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
     const unselected = !storageSelected && !cetSelected ? ['directJouleTank', 'thermodynamicWaterHeater']
       : storageSelected ? ['domesticHotWater', 'thermodynamicWaterHeater'] : ['domesticHotWater', 'directJouleTank'];
     for (const key of [...unselected, 'heatingBackup', 'pelletHeatingInstallation', 'sharedSystem', 'airToAirHeatPump', 'pairedJouleHeating', 'ceilingFan', 'ceilingFanEnsemble', 'sharedHp', 'sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation', 'gasHeatingInstallation', 'heatingInstallation', 'installedCooling']) {
@@ -498,7 +497,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     if ('assessedVentilationYear' in input) {
       const descriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
       if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw new Error('assessedVentilationYear requires enumerable own data');
-      if (descriptor.value !== undefined) assessedVentilationYear = captureManualLogOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
+      if (descriptor.value !== undefined) assessedVentilationYear = captureOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
     }
     const base = { ...input };
     for (const key of [...unselected, 'heatingBackup', 'pelletHeatingInstallation', 'domesticHotWater', 'directJouleTank', 'thermodynamicWaterHeater', 'sharedHp', 'sharedSystem',
@@ -517,23 +516,23 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       ...(thermodynamicWaterHeater === undefined ? {} : { thermodynamicWaterHeater }) } as ResidentialDhInstallationInput;
   }
   if ('pelletHeatingInstallation' in input && declaredPhysicalOwner(input, 'pelletHeatingInstallation')) {
-    const installation = capturePelletOwnedField<PelletComplementaryHeatingInstallation>(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
-    const checkpoint = capturePelletOwnedField<PelletHeatingCheckpoint>(input, 'initialPelletHeatingCheckpoint', 'initialPelletHeatingCheckpoint');
+    const installation = captureOwnedField<PelletComplementaryHeatingInstallation>(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
+    const checkpoint = captureOwnedField<PelletHeatingCheckpoint>(input, 'initialPelletHeatingCheckpoint', 'initialPelletHeatingCheckpoint');
     const storageSelected = declaredPhysicalOwner(input, 'directJouleTank');
     const cetSelected = declaredPhysicalOwner(input, 'thermodynamicWaterHeater');
-    const emitter = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const system = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['system']>(input, 'system', 'system');
-    const numericalStartupSeeds = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
-    const comfortEnhancement = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['comfortEnhancement']>(input, 'comfortEnhancement', 'comfortEnhancement');
+    const emitter = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const system = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['system']>(input, 'system', 'system');
+    const numericalStartupSeeds = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
+    const comfortEnhancement = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['comfortEnhancement']>(input, 'comfortEnhancement', 'comfortEnhancement');
     if (comfortEnhancement !== 'NONE') throw new Error('Pellet DH requires explicitly absent comfort enhancement.');
-    const airInlets = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
+    const airInlets = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
     const domesticHotWater = !storageSelected && !cetSelected
-      ? capturePelletOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
+      ? captureOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
     const directJouleTank = storageSelected
-      ? capturePelletOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
+      ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
     const thermodynamicWaterHeater = cetSelected
-      ? capturePelletOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
+      ? captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
     const unselected = !storageSelected && !cetSelected ? ['directJouleTank', 'thermodynamicWaterHeater']
       : storageSelected ? ['domesticHotWater', 'thermodynamicWaterHeater'] : ['domesticHotWater', 'directJouleTank'];
     for (const key of [...unselected, 'manualLogHeatingInstallation', 'sharedSystem', 'airToAirHeatPump', 'pairedJouleHeating', 'ceilingFan', 'ceilingFanEnsemble', 'sharedHp', 'sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation', 'gasHeatingInstallation', 'heatingInstallation', 'installedCooling']) {
@@ -545,7 +544,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     if ('assessedVentilationYear' in input) {
       const descriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
       if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw new Error('assessedVentilationYear requires enumerable own data');
-      if (descriptor.value !== undefined) assessedVentilationYear = capturePelletOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
+      if (descriptor.value !== undefined) assessedVentilationYear = captureOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
     }
     const base = { ...input };
     for (const key of [...unselected, 'manualLogHeatingInstallation', 'domesticHotWater', 'directJouleTank', 'thermodynamicWaterHeater', 'sharedHp', 'sharedSystem',
@@ -566,22 +565,22 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
   if ('gasHeatingInstallation' in input && declaredPhysicalOwner(input, 'gasHeatingInstallation')) {
 
     input = captureRadiatorIndependentMode(input, 'installedCooling');
-    const installation = captureGasOwnedField<GasRadiatorHeatingInstallation>(input, 'gasHeatingInstallation', 'gasHeatingInstallation');
-    const checkpoint = captureGasOwnedField<GasDhHeatingCheckpoint>(input, 'initialGasHeatingCheckpoint', 'initialGasHeatingCheckpoint');
+    const installation = captureOwnedField<GasRadiatorHeatingInstallation>(input, 'gasHeatingInstallation', 'gasHeatingInstallation');
+    const checkpoint = captureOwnedField<GasDhHeatingCheckpoint>(input, 'initialGasHeatingCheckpoint', 'initialGasHeatingCheckpoint');
     const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
     if (fan !== undefined) {
       const group = input.building.zones[0].groups[0];
       validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
     }
     const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
-    captureGasOwnedField(input, 'emitter', 'emitter');
-    captureGasOwnedField(input, 'ecsEmitter', 'ecsEmitter');
+    captureOwnedField(input, 'emitter', 'emitter');
+    captureOwnedField(input, 'ecsEmitter', 'ecsEmitter');
     const directJouleTank = Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value !== undefined
-      ? captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
+      ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
     const thermodynamicWaterHeater = Object.getOwnPropertyDescriptor(input, 'thermodynamicWaterHeater')?.value !== undefined
-      ? captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
+      ? captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
     const domesticHotWater = Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value === undefined && Object.getOwnPropertyDescriptor(input, 'thermodynamicWaterHeater')?.value === undefined
-      ? captureGasOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
+      ? captureOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater') : undefined;
     if (directJouleTank === undefined && thermodynamicWaterHeater === undefined && domesticHotWater === undefined) throw new Error('Gas DH requires a supported actual ECS topology.');
     const installedCooling = captureRadiatorCoolingField<DhInstalledCoolingService>(input, 'installedCooling', true, 'installedCooling');
     if (installedCooling !== undefined) {
@@ -600,7 +599,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       if ((key in input) && (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value') || descriptor.value !== undefined)) throw new Error(`Gas DH cannot carry an unselected ${key} owner.`);
     }
     let captured: ResidentialDhGasRadiatorAnnualInput = { ...input, comfortEnhancement, gasHeatingInstallation: installation, initialGasHeatingCheckpoint: checkpoint,
-      emitter: captureGasOwnedField(input, 'emitter', 'emitter'), ecsEmitter: captureGasOwnedField(input, 'ecsEmitter', 'ecsEmitter') };
+      emitter: captureOwnedField(input, 'emitter', 'emitter'), ecsEmitter: captureOwnedField(input, 'ecsEmitter', 'ecsEmitter') };
     if (Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value !== undefined) captured = { ...captured, directJouleTank: directJouleTank! };
     else if (Object.getOwnPropertyDescriptor(input, 'thermodynamicWaterHeater')?.value !== undefined) captured = { ...captured, thermodynamicWaterHeater: thermodynamicWaterHeater! };
     else captured = { ...captured, domesticHotWater: domesticHotWater! };
@@ -610,18 +609,18 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
   if ('standaloneGasHotWaterInstallation' in input && declaredPhysicalOwner(input, 'standaloneGasHotWaterInstallation')) {
 
     input = captureRadiatorIndependentMode(input, 'installedCooling');
-    const installation = captureGasOwnedField<StandaloneGasHotWaterInstallation>(input, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
-    const checkpoint = captureGasOwnedField<StandaloneGasDhHotWaterCheckpoint>(input, 'initialStandaloneGasHotWaterCheckpoint', 'initialStandaloneGasHotWaterCheckpoint');
+    const installation = captureOwnedField<StandaloneGasHotWaterInstallation>(input, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
+    const checkpoint = captureOwnedField<StandaloneGasDhHotWaterCheckpoint>(input, 'initialStandaloneGasHotWaterCheckpoint', 'initialStandaloneGasHotWaterCheckpoint');
     const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
     if (fan !== undefined) {
       const group = input.building.zones[0].groups[0];
       validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
     }
     const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
-    const directJouleHeatingInstallation = captureGasOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['directJouleHeatingInstallation']>(input, 'directJouleHeatingInstallation', 'directJouleHeatingInstallation');
-    const emitter = captureGasOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureGasOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const domesticHotWater = captureGasOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
+    const directJouleHeatingInstallation = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['directJouleHeatingInstallation']>(input, 'directJouleHeatingInstallation', 'directJouleHeatingInstallation');
+    const emitter = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const domesticHotWater = captureOwnedField<ResidentialDhStandaloneGasHotWaterAnnualInput['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
     const captured = { ...input, comfortEnhancement, standaloneGasHotWaterInstallation: installation, initialStandaloneGasHotWaterCheckpoint: checkpoint, directJouleHeatingInstallation, emitter, ecsEmitter, domesticHotWater };
     // REQ-051/052: actual DF owns a five-state stationary predecessor, including supply density.
     return captured as ResidentialDhInstallationInput;
@@ -629,17 +628,17 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
   if ('sharedGasHeatingInstallation' in input && declaredPhysicalOwner(input, 'sharedGasHeatingInstallation')) {
 
     input = captureRadiatorIndependentMode(input, 'installedCooling');
-    const installation = captureGasOwnedField<SharedGasRadiatorHeatingInstallation>(input, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
-    const checkpoint = captureGasOwnedField<SharedGasDhHeatingCheckpoint>(input, 'initialSharedGasHeatingCheckpoint', 'initialSharedGasHeatingCheckpoint');
+    const installation = captureOwnedField<SharedGasRadiatorHeatingInstallation>(input, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
+    const checkpoint = captureOwnedField<SharedGasDhHeatingCheckpoint>(input, 'initialSharedGasHeatingCheckpoint', 'initialSharedGasHeatingCheckpoint');
     const fan = captureGasDayCeilingFan(input, 'comfortEnhancement', 'comfortEnhancement');
     if (fan !== undefined) {
       const group = input.building.zones[0].groups[0];
       validateCeilingFanInstallation(fan, { groupId: group.id, area: group.area, volume: group.volume });
     }
     const comfortEnhancement = fan === undefined ? 'NONE' as const : fan;
-    const emitter = captureGasOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureGasOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const domesticHotWater = captureGasOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
+    const emitter = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const domesticHotWater = captureOwnedField<ResidentialDhSharedGasRadiatorAnnualInput['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
     const captured = { ...input, comfortEnhancement, sharedGasHeatingInstallation: installation, initialSharedGasHeatingCheckpoint: checkpoint, emitter, ecsEmitter, domesticHotWater };
     // REQ-051/052: actual DF owns a five-state stationary predecessor, including supply density.
     return captured as ResidentialDhInstallationInput;
@@ -648,12 +647,12 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
 
     input = captureRadiatorIndependentMode(input, 'installedCooling');
     // Capture selected owners from ORIGINAL descriptors before spreads; no accessor may become copied data.
-    const heatingInstallation = captureGasOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
-    const emitter = captureGasOwnedField<HeatingOnlyAirWaterHydronicInstallation['emitter']>(input, 'emitter', 'emitter');
-    const initialHeatingCheckpoint = captureGasOwnedField<HeatingOnlyAirWaterThDFloorPredecessor>(input, 'initialHeatingCheckpoint', 'initialHeatingCheckpoint');
-    const system = captureGasOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['system']>(input, 'system', 'system');
-    const airInlets = captureGasOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
-    const numericalStartupSeeds = captureGasOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
+    const heatingInstallation = captureOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
+    const emitter = captureOwnedField<HeatingOnlyAirWaterHydronicInstallation['emitter']>(input, 'emitter', 'emitter');
+    const initialHeatingCheckpoint = captureOwnedField<HeatingOnlyAirWaterThDFloorPredecessor>(input, 'initialHeatingCheckpoint', 'initialHeatingCheckpoint');
+    const system = captureOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['system']>(input, 'system', 'system');
+    const airInlets = captureOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
+    const numericalStartupSeeds = captureOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
     const radiator = emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR';
     const installedCooling = captureRadiatorCoolingField<DhInstalledCoolingService>(input, 'installedCooling', radiator, 'installedCooling');
     const heatingBackup = captureHeatingOnlyRadiatorBackup(input, radiator, 'heatingBackup');
@@ -663,10 +662,10 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       validateCeilingFanInstallation(selectedFan, { groupId: group.id, area: group.area, volume: group.volume });
     }
     const comfortEnhancement = radiator ? selectedFan === undefined ? 'NONE' as const : selectedFan
-      : captureGasOwnedField<'NONE'>(input, 'comfortEnhancement', 'comfortEnhancement');
+      : captureOwnedField<'NONE'>(input, 'comfortEnhancement', 'comfortEnhancement');
     const storageSelected = Object.getOwnPropertyDescriptor(input, 'directJouleTank')?.value !== undefined;
-    const directJouleTank = storageSelected ? captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
-    const thermodynamicWaterHeater = !storageSelected ? captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
+    const directJouleTank = storageSelected ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank') : undefined;
+    const thermodynamicWaterHeater = !storageSelected ? captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : undefined;
     if (heatingBackup !== undefined) {
       const ecs = directJouleTank === undefined ? thermodynamicWaterHeater : directJouleTank;
       if (ecs === undefined) throw new Error('Heating backup requires the independently selected ECS assembly.');
@@ -694,7 +693,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     if ('assessedVentilationYear' in input) {
       const descriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
       if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw new Error('assessedVentilationYear requires enumerable own data.');
-      if (descriptor.value !== undefined) assessedVentilationYear = captureGasOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
+      if (descriptor.value !== undefined) assessedVentilationYear = captureOwnedField<DhAssessedVentilationYear>(input, 'assessedVentilationYear', 'assessedVentilationYear');
     }
     const captured = { ...input, heatingInstallation, emitter, initialHeatingCheckpoint, system, airInlets, numericalStartupSeeds, comfortEnhancement,
       ...(installedCooling === undefined ? {} : { installedCooling }),
@@ -816,15 +815,15 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
   recording?: ComfortRecording
 ) {
   const capturedManualLogInput = 'manualLogHeatingInstallation' in rawInput ? (() => {
-    const installation = captureManualLogOwnedField<ManualLogComplementaryHeatingInstallation>(rawInput, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
-    const checkpoint = captureManualLogOwnedField<ManualLogHeatingCheckpoint>(rawInput, 'initialManualLogHeatingCheckpoint', 'initialManualLogHeatingCheckpoint');
-    const emitter = captureManualLogOwnedField<ResidentialDhManualLogComplementaryAnnualInput['emitter']>(rawInput, 'emitter', 'emitter');
+    const installation = captureOwnedField<ManualLogComplementaryHeatingInstallation>(rawInput, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
+    const checkpoint = captureOwnedField<ManualLogHeatingCheckpoint>(rawInput, 'initialManualLogHeatingCheckpoint', 'initialManualLogHeatingCheckpoint');
+    const emitter = captureOwnedField<ResidentialDhManualLogComplementaryAnnualInput['emitter']>(rawInput, 'emitter', 'emitter');
     const selected = Object.getOwnPropertyDescriptor(rawInput, 'directJouleTank')?.value !== undefined ? 'directJouleTank'
       : Object.getOwnPropertyDescriptor(rawInput, 'thermodynamicWaterHeater')?.value !== undefined ? 'thermodynamicWaterHeater' : 'domesticHotWater';
     const owned: Record<string, unknown> = {};
     const absentForeignOwners: string[] = [];
     for (const key of ['ecsEmitter', 'system', 'airInlets', 'numericalStartupSeeds', 'comfortEnhancement', selected]) {
-      owned[key] = captureManualLogOwnedField(rawInput, key, key);
+      owned[key] = captureOwnedField(rawInput, key, key);
     }
     for (const key of ['heatingBackup', 'pelletHeatingInstallation', 'domesticHotWater', 'directJouleTank', 'thermodynamicWaterHeater', 'sharedHp', 'sharedSystem',
       'airToAirHeatPump', 'gasHeatingInstallation', 'sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation',
@@ -839,21 +838,21 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const year = Object.getOwnPropertyDescriptor(rawInput, 'assessedVentilationYear');
     if ((year === undefined && 'assessedVentilationYear' in rawInput) || (year !== undefined &&
       (!year.enumerable || !Object.hasOwn(year, 'value')))) throw new Error('assessedVentilationYear requires own data.');
-    if (year !== undefined && year.value !== undefined) owned.assessedVentilationYear = captureManualLogOwnData(year.value, 'assessedVentilationYear');
+    if (year !== undefined && year.value !== undefined) owned.assessedVentilationYear = captureOwnData(year.value, 'assessedVentilationYear');
     const captured = { ...rawInput, ...owned, manualLogHeatingInstallation: installation, initialManualLogHeatingCheckpoint: checkpoint, emitter };
     for (const key of absentForeignOwners) Reflect.deleteProperty(captured, key);
     return captured;
   })() : undefined;
   const capturedPelletInput = 'pelletHeatingInstallation' in rawInput ? (() => {
-    const installation = capturePelletOwnedField<PelletComplementaryHeatingInstallation>(rawInput, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
-    const checkpoint = capturePelletOwnedField<PelletHeatingCheckpoint>(rawInput, 'initialPelletHeatingCheckpoint', 'initialPelletHeatingCheckpoint');
-    const emitter = capturePelletOwnedField<ResidentialDhPelletComplementaryAnnualInput['emitter']>(rawInput, 'emitter', 'emitter');
+    const installation = captureOwnedField<PelletComplementaryHeatingInstallation>(rawInput, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
+    const checkpoint = captureOwnedField<PelletHeatingCheckpoint>(rawInput, 'initialPelletHeatingCheckpoint', 'initialPelletHeatingCheckpoint');
+    const emitter = captureOwnedField<ResidentialDhPelletComplementaryAnnualInput['emitter']>(rawInput, 'emitter', 'emitter');
     const selected = Object.getOwnPropertyDescriptor(rawInput, 'directJouleTank')?.value !== undefined ? 'directJouleTank'
       : Object.getOwnPropertyDescriptor(rawInput, 'thermodynamicWaterHeater')?.value !== undefined ? 'thermodynamicWaterHeater' : 'domesticHotWater';
     const owned: Record<string, unknown> = {};
     const absentForeignOwners: string[] = [];
     for (const key of ['ecsEmitter', 'system', 'airInlets', 'numericalStartupSeeds', 'comfortEnhancement', selected]) {
-      owned[key] = capturePelletOwnedField(rawInput, key, key);
+      owned[key] = captureOwnedField(rawInput, key, key);
     }
     for (const key of ['manualLogHeatingInstallation', 'domesticHotWater', 'directJouleTank', 'thermodynamicWaterHeater', 'sharedHp', 'sharedSystem',
       'airToAirHeatPump', 'gasHeatingInstallation', 'sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation',
@@ -868,23 +867,23 @@ function runResidentialDhUnscoped<S extends DhExtractionStartupState, V extends 
     const year = Object.getOwnPropertyDescriptor(rawInput, 'assessedVentilationYear');
     if ((year === undefined && 'assessedVentilationYear' in rawInput) || (year !== undefined &&
       (!year.enumerable || !Object.hasOwn(year, 'value')))) throw new Error('assessedVentilationYear requires own data.');
-    if (year !== undefined && year.value !== undefined) owned.assessedVentilationYear = capturePelletOwnData(year.value, 'assessedVentilationYear');
+    if (year !== undefined && year.value !== undefined) owned.assessedVentilationYear = captureOwnData(year.value, 'assessedVentilationYear');
     const captured = { ...rawInput, ...owned, pelletHeatingInstallation: installation, initialPelletHeatingCheckpoint: checkpoint, emitter };
     for (const key of absentForeignOwners) Reflect.deleteProperty(captured, key);
     return captured;
   })() : undefined;
   const standaloneGasInput = capturedPelletInput === undefined && 'standaloneGasHotWaterInstallation' in rawInput ? (() => {
-    const installation = captureGasOwnedField<StandaloneGasHotWaterInstallation>(rawInput, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
-    const checkpoint = captureGasOwnedField<StandaloneGasDhHotWaterCheckpoint>(rawInput, 'initialStandaloneGasHotWaterCheckpoint', 'initialStandaloneGasHotWaterCheckpoint');
+    const installation = captureOwnedField<StandaloneGasHotWaterInstallation>(rawInput, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
+    const checkpoint = captureOwnedField<StandaloneGasDhHotWaterCheckpoint>(rawInput, 'initialStandaloneGasHotWaterCheckpoint', 'initialStandaloneGasHotWaterCheckpoint');
     return { ...rawInput, standaloneGasHotWaterInstallation: installation, initialStandaloneGasHotWaterCheckpoint: checkpoint };
   })() : undefined;
   const input = capturedManualLogInput !== undefined ? capturedManualLogInput : capturedPelletInput !== undefined ? capturedPelletInput : standaloneGasInput !== undefined ? standaloneGasInput : 'sharedGasHeatingInstallation' in rawInput ? (() => {
-    const installation = captureGasOwnedField<SharedGasRadiatorHeatingInstallation>(rawInput, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
-    const checkpoint = captureGasOwnedField<SharedGasDhHeatingCheckpoint>(rawInput, 'initialSharedGasHeatingCheckpoint', 'initialSharedGasHeatingCheckpoint');
+    const installation = captureOwnedField<SharedGasRadiatorHeatingInstallation>(rawInput, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
+    const checkpoint = captureOwnedField<SharedGasDhHeatingCheckpoint>(rawInput, 'initialSharedGasHeatingCheckpoint', 'initialSharedGasHeatingCheckpoint');
     return { ...rawInput, sharedGasHeatingInstallation: installation, initialSharedGasHeatingCheckpoint: checkpoint };
   })() : 'gasHeatingInstallation' in rawInput ? (() => {
-    const installation = captureGasOwnedField<GasRadiatorHeatingInstallation>(rawInput, 'gasHeatingInstallation', 'gasHeatingInstallation');
-    const checkpoint = captureGasOwnedField<GasDhHeatingCheckpoint>(rawInput, 'initialGasHeatingCheckpoint', 'initialGasHeatingCheckpoint');
+    const installation = captureOwnedField<GasRadiatorHeatingInstallation>(rawInput, 'gasHeatingInstallation', 'gasHeatingInstallation');
+    const checkpoint = captureOwnedField<GasDhHeatingCheckpoint>(rawInput, 'initialGasHeatingCheckpoint', 'initialGasHeatingCheckpoint');
     return { ...rawInput, gasHeatingInstallation: installation, initialGasHeatingCheckpoint: checkpoint };
   })() : rawInput;
   const { building: actualBuilding, system, inertia, comfortProfile } = input;

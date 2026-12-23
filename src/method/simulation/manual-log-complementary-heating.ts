@@ -1,5 +1,5 @@
 /** REQ-107: actual independent finite owners for complementary log/principal Joule heating. */
-import { captureManualLogOwnData } from '../core/generation/manual-log-own-data.js';
+import { captureOwnData } from '../core/own-data.js';
 import { calculateManualLogStoveHour, prepareManualLogStove, type ManualLogStoveDeclaration } from '../core/generation/manual-log-stove.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { resolveManualLogComplementaryEmission, type ManualLogComplementaryEmitterInput } from '../core/thermal-model/manual-log-heating-emission.js';
@@ -64,7 +64,7 @@ function electricOwners(installation: ManualLogComplementaryHeatingInstallation)
 }
 const preparedInstances = new WeakSet<object>();
 export function prepareManualLogComplementaryHeating(declaration: ManualLogComplementaryHeatingInstallation, groupId: string, groupAreaM2: number) {
-  const installation = captureManualLogOwnData(declaration, 'manualLogHeatingInstallation');
+  const installation = captureOwnData(declaration, 'manualLogHeatingInstallation');
   exact(installation, ['emitter', 'generators', 'source', 'basis'], 'manualLogHeatingInstallation');
   const emission = resolveManualLogComplementaryEmission(installation.emitter);
   const roles = installation.emitter.electricOwnership.kind === 'COMMON_AB' ? ['electricAB', 'electricBath'] : ['electricA', 'electricB', 'electricBath'];
@@ -85,15 +85,15 @@ export function prepareManualLogComplementaryHeating(declaration: ManualLogCompl
         !Number.isFinite(generator.nominalPower) || generator.nominalPower <= 0)
       throw new Error(`${owner.role} requires matching actual positive finite-capacity heating-only Joule equipment.`);
   }
-  const prepared = Object.freeze({ installation, emission: captureManualLogOwnData(emission, 'preparedManualLog.emission'), stove,
-    electric: captureManualLogOwnData(electric, 'preparedManualLog.electric') });
+  const prepared = Object.freeze({ installation, emission: captureOwnData(emission, 'preparedManualLog.emission'), stove,
+    electric: captureOwnData(electric, 'preparedManualLog.electric') });
   preparedInstances.add(prepared);
   return prepared;
 }
 export type PreparedManualLogComplementaryHeating = ReturnType<typeof prepareManualLogComplementaryHeating>;
 export function requireManualLogHeatingCheckpoint(previous: ManualLogHeatingCheckpoint, installation: ManualLogComplementaryHeatingInstallation,
   endHour: number, mode: 'TH_C' | 'TH_D'): ManualLogHeatingCheckpoint {
-  const checkpoint = captureManualLogOwnData(previous, 'manualLogHeatingCheckpoint');
+  const checkpoint = captureOwnData(previous, 'manualLogHeatingCheckpoint');
   const owners = electricOwners(installation);
   exact(checkpoint, ['endHour', 'mode', 'stove', ...owners.map(owner => owner.role), 'startupConvention', 'source'], 'manualLogHeatingCheckpoint');
   if (checkpoint.endHour !== endHour || !Number.isSafeInteger(endHour) || endHour < 0 || checkpoint.mode !== mode || !['TH_C', 'TH_D'].includes(mode) ||
@@ -119,7 +119,7 @@ export function calculateManualLogComplementaryHeatingHour(prepared: PreparedMan
   readonly heatingAuthorized: boolean; readonly groupRestartActive: boolean; readonly previous: ManualLogHeatingCheckpoint;
 }) {
   if (prepared === null || typeof prepared !== 'object' || !preparedInstances.has(prepared)) throw new Error('Log hour requires an authentic prepared installation.');
-  const input = captureManualLogOwnData(declaration, 'manualLogHeatingHour');
+  const input = captureOwnData(declaration, 'manualLogHeatingHour');
   exact(input, ['endHour', 'mode', 'freshGroupRequest', 'heatingAuthorized', 'groupRestartActive', 'previous'], 'manualLogHeatingHour');
   if (!Number.isSafeInteger(input.endHour) || input.endHour < 1 || !['TH_C', 'TH_D'].includes(input.mode) ||
       !Number.isFinite(input.freshGroupRequest) || input.freshGroupRequest < 0 || typeof input.heatingAuthorized !== 'boolean' ||

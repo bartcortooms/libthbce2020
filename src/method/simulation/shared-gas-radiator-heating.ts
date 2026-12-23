@@ -2,7 +2,8 @@
 import { prepareSharedNaturalGasCondensingBoiler, calculateSharedNaturalGasCondensingBoilerHour,
   type SharedNaturalGasCondensingBoilerDeclaration, type SharedNaturalGasCondensingBoilerState,
   type SharedNaturalGasCondensingBoilerHourRequest } from '../core/generation/shared-natural-gas-condensing-boiler.js';
-import { captureGasOwnData, prepareGasRadiatorHeating, recoverGasGeneration,
+import { captureOwnData } from '../core/own-data.js';
+import { prepareGasRadiatorHeating, recoverGasGeneration,
   type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
 import { celsius, type Celsius, type WattHours } from '../utils/units.js';
 import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
@@ -26,7 +27,7 @@ export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint
   readonly startupConvention: 'CALLER_AUTHORED_MODE_OWNED';
 }
 export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string) {
-  const installation = captureGasOwnData(raw, 'sharedGasInstallation');
+  const installation = captureOwnData(raw, 'sharedGasInstallation');
   const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, ...hydraulicInstallation } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
     'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource'].includes(key)) ||
@@ -47,7 +48,7 @@ export function sharedGasGenerationAmbient(installation: SharedGasRadiatorHeatin
 }
 export function requireSharedGasHeatingCheckpoint(raw: SharedGasHeatingCheckpoint,
   installation: SharedGasRadiatorHeatingInstallation, endHour: number): SharedGasHeatingCheckpoint {
-  const checkpoint = captureGasOwnData(raw, 'sharedGasCheckpoint');
+  const checkpoint = captureOwnData(raw, 'sharedGasCheckpoint');
   const boiler = checkpoint?.boiler, owner = installation.generator;
   if (!boiler || boiler.endHour !== endHour || boiler.generatorId !== owner.generatorId ||
       boiler.generationId !== owner.generationId || boiler.groupId !== owner.groupId ||
