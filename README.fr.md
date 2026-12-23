@@ -21,17 +21,16 @@ C’est un outil d’étude indépendant. Il n’est pas officiel, présente des
 | Voir un chiffre se construire | **Voir l’année s’additionner** additionne les heures jusqu’au chiffre et à son plafond |
 | Tester une idée de conception | Changez un réglage. Les chiffres et les images suivent, avec l’écart par rapport à avant. Chaque changement s’annule |
 | Trouver ce qui compte le plus | **Ce qui compte le plus** change chaque réglage à son tour, calcule chaque année et les classe selon leur effet |
-| Vérifier votre intuition | Prédisez ce qui se passe quand la baie sud double, puis lancez le calcul |
 | Voir comment un chiffre est calculé | Sous l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
 | Garder ou montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
 
-Vous ne savez pas par où commencer ? Quatorze courtes expériences demandent une prédiction, calculent l’année et expliquent le résultat, par exemple « Des volets : mieux l’été, pas gratuit l’hiver ».
+Vous ne savez pas par où commencer ? Ouvrez le premier réglage de la liste et essayez son meilleur choix : la réponse explique ce qu’il a changé.
 
 ## À qui il s’adresse
 
 À toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : celle qui construit ou achète une maison, l’étudiant, l’architecte. La page part d’images et de phrases simples. Chaque choix affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée ». Le thermicien trouve sous chaque image les équations, les conductances, les résidus et les enregistrements horaires bruts.
 
-Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images, les expériences, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
+Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images, les réglages, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
 
 ## Ce qu’il couvre
 

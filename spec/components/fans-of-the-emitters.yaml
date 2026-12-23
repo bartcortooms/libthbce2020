@@ -1,0 +1,365 @@
+id: fans-of-the-emitters
+title: Fans inside the heating and cooling emitters of a group, in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.1.3.8.1 to 8.1.3.8.4, Eqs. 811 to 816
+  sheet: 8.1, the emission of heat and cold
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A fan coil blows the air of the room over a warm or cold coil. This component decides at which speed its fan runs in this hour: high while the rooms are brought back to temperature, otherwise middle or low, depending on the need, and with some controls not at
+  all. From the speed follow the electricity, the heat that this gives to the room, and the air that passes the coil.
+how_to_use: >
+  Run it once per group and per hour in the calculation of energy use (Th-C), after heating-and-cooling-need. Do not run it in Bbio or for summer comfort: p. 524 limits it to Th-C, and p. 513 gives the emitters of Bbio no fans. Without it take 0 Wh.
+  Pass vitesse back in the next hour as vitesse_1.
+
+  W_vent_loc_tot goes to energy-use-of-a-zone-or-building. phi_vent_loc_vc goes to recovered-losses, which gives the heat to the room in the next hour. Q_m_recirc is only needed to find how much the coil dries the air (Eqs. 817 to 823, pp. 527 and
+  528), which is not calculated here.
+
+  Give the emitters in the same list and order as the two components on the equivalent emitter. The sheet speaks of ducted or cased emitters like fan coils, with at least three speeds (p. 524). Give every other emitter Gest_VCV none. Do not count a fan twice whose
+  electricity is already in the power of a heat pump or of direct geocooling.
+
+indexes:
+  emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
+
+constants:
+  Seuil_VCV_pvmv_ch: { unit: Wh/m**2, value: '20', table: '81', page: 507, meaning: 'need for heating in an hour, per square metre that the emitter serves, above which its fan runs at middle speed. See the reading conventional-thresholds' }
+  Seuil_VCV_pvmv_fr: { unit: Wh/m**2, value: '-20', table: '81', page: 507, meaning: 'the same for cooling, which is negative: below it the fan runs at middle speed' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 812 sets an energy in Wh equal to a power in W. See the reading power-or-energy' }
+  s_per_h: { unit: s/h, value: '3600', eq: '814', page: 526, meaning: seconds in an hour }
+
+inputs:
+  A_gr: { unit: m**2, meaning: useful floor area of the group (p. 509) }
+  Aut_ch_eff: { unit: '1', from: running-season-of-a-group, meaning: '1 if the heating of the group can run on this day, otherwise 0' }
+  Aut_fr_eff: { unit: '1', from: running-season-of-a-group, meaning: the same for cooling }
+  i_relance: { unit: '1', from: restart-of-heating, meaning: '1 if a restart of the heating or of the cooling is running in the group, otherwise 0. It does not tell which (Eq. 848, p. 561). Eq. 812 writes idrelance. We take the two as the same' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0. People who sleep are there. Eq. 812 writes idocc_zone' }
+  id_bch: { unit: '1', from: heating-and-cooling-need, meaning: '1 if the group is heated in this hour, otherwise 0' }
+  id_bfr: { unit: '1', from: heating-and-cooling-need, meaning: '1 if it is cooled, otherwise 0' }
+  rho_i_g: { unit: kg/m**3, from: zone-air-balance.rho_int, meaning: 'density of the air in the group at the end of the previous hour, printed ρi,g(h−1). See the reading density-of-the-previous-hour' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'heat that the emitter needs in this hour (Eq. 810, p. 524)' }
+  Q_sys_fr_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'cold that it needs, zero or negative. Before the drying of the air is added (Eq. 828, p. 529), which needs the flow found here' }
+  Rat_eff_ch: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'its share of the heating of the group (Eq. 797, p. 520)' }
+  Rat_eff_fr: { unit: '1', per: emitter, from: equivalent-cooling-emitter-of-a-group, meaning: its share of the cooling }
+  id_em_chaud: { unit: '1', per: emitter, meaning: '1 if the emitter can heat, otherwise 0 (p. 506)' }
+  id_em_froid: { unit: '1', per: emitter, meaning: '1 if it can cool, otherwise 0' }
+  Gest_VCV:
+    unit: choice
+    one_of: [none, manual, automatic-always-on, automatic-with-stop]
+    per: emitter
+    meaning: >
+      control of the fans. Table 81 (p. 507) numbers them 0 to 3. none: there is no fan. manual: people set the speed. automatic-always-on: the speed follows the need, but the fan never stops, for example because the thermostat sits in its air stream.
+      automatic-with-stop: the fan also stops when the setpoint is reached
+  i_spv: { unit: '1', per: emitter, meaning: '1 if the fan has a super low speed that it takes by itself, otherwise 0. No effect unless Gest_VCV is automatic-always-on' }
+  P_VCV_GV: { unit: W, per: emitter, meaning: 'electric power of the fans of the emitter at high speed. See the reading one-unit-or-all' }
+  P_VCV_MV: { unit: W, per: emitter, meaning: the same at middle speed }
+  P_VCV_PV: { unit: W, per: emitter, meaning: the same at low speed }
+  P_VCV_SPV: { unit: W, per: emitter, meaning: the same at super low speed }
+  Q_v_recirc_GV: { unit: m**3/h, per: emitter, meaning: air of the room that passes the emitter at high speed }
+  Q_v_recirc_MV: { unit: m**3/h, per: emitter, meaning: the same at middle speed }
+  Q_v_recirc_PV: { unit: m**3/h, per: emitter, meaning: 'the same at low speed. For the super low speed Eq. 812 takes 0' }
+
+state:
+  i_occ_zone_1: { unit: '1', from: zone-schedules.i_occ_zone, meaning: i_occ_zone of the previous hour, initial: 'Not stated. We take 0, so that a manual fan gets a speed in the first hour with people' }
+  vitesse_1: { unit: choice, one_of: [stopped, super-low, low, middle, high], per: emitter, from: fans-of-the-emitters.vitesse, meaning: 'speed of the previous hour. No effect unless Gest_VCV is manual', initial: Not stated. We take stopped }
+
+equations:
+  en_saison:
+    unit: '1'
+    per: emitter
+    eq: '811'
+    page: 525
+    is: 1 if (id_em_chaud == 1 and Aut_ch_eff == 1) or (id_em_froid == 1 and Aut_fr_eff == 1) else 0
+    meaning: '1 if the fan can run on this day: the season of one of its uses is open. The first line prints idem_chaud × Autch,eff and Autch,eff = 1, where 2012 prints idem_chaud = 1 (Eq. 875, p. 523). Both mean the same. The name is ours'
+  fort_besoin:
+    unit: '1'
+    per: emitter
+    eq: '812'
+    page: 525 and 526
+    is: 1 if Q_sys_ch_em > Rat_eff_ch * A_gr * Seuil_VCV_pvmv_ch or Q_sys_fr_em < Rat_eff_fr * A_gr * Seuil_VCV_pvmv_fr else 0
+    meaning: '1 if the need of this hour is high enough for the middle speed. The need includes the losses behind the emitter, so these can carry it over the threshold. See the readings at-the-threshold and need-to-dry-the-air. The name is ours'
+  vitesse_du_besoin: { unit: choice, one_of: [low, middle], per: emitter, eq: '812', page: 525 and 526, is: "'middle' if fort_besoin == 1 else 'low'", meaning: the speed that suits the need. The name is ours }
+  vitesse_manuelle:
+    unit: choice
+    one_of: [stopped, super-low, low, middle, high]
+    per: emitter
+    eq: '812'
+    page: 525
+    is: vitesse_du_besoin if i_occ_zone == 1 and i_occ_zone_1 == 0 else vitesse_1
+    meaning: >
+      speed of a fan with manual control when no restart is running. People choose it in the hour in which they arrive and then leave it. The page repeats the flow and the power of the previous hour. We repeat the speed, which is the same.
+      See the readings manual-fan-after-a-restart and manual-fan-at-the-start-of-a-season
+  sans_besoin: { unit: '1', per: emitter, eq: '812', page: 526, is: 1 if id_bch == 0 and id_bfr == 0 else 0, meaning: '1 if the group needs neither heat nor cold in this hour. See the reading need-of-the-other-use. The name is ours' }
+  vitesse_automatique:
+    unit: choice
+    one_of: [stopped, super-low, low, middle]
+    per: emitter
+    eq: '812'
+    page: 526
+    is: "vitesse_du_besoin if sans_besoin == 0 else ('stopped' if Gest_VCV == 'automatic-with-stop' else ('super-low' if i_spv == 1 else vitesse_du_besoin))"
+    meaning: speed of a fan with automatic control when no restart is running. The name is ours
+  vitesse:
+    unit: choice
+    one_of: [stopped, super-low, low, middle, high]
+    per: emitter
+    eq: 811 and 812
+    page: 525 and 526
+    is: "'stopped' if Gest_VCV == 'none' or en_saison == 0 else ('high' if i_relance == 1 else (vitesse_manuelle if Gest_VCV == 'manual' else vitesse_automatique))"
+    meaning: speed of the fans in this hour. Outside its seasons a fan does not run (p. 525). The name is ours
+  Q_v_recirc:
+    unit: m**3/h
+    per: emitter
+    eq: '812'
+    page: 525 and 526
+    is: "Q_v_recirc_GV if vitesse == 'high' else (Q_v_recirc_MV if vitesse == 'middle' else (Q_v_recirc_PV if vitesse == 'low' else 0 * Q_v_recirc_PV))"
+    meaning: 'air of the room that passes the emitter. At super low speed the page gives 0 m³/h with a power that is not 0'
+  puissance:
+    unit: W
+    per: emitter
+    eq: '812'
+    page: 525 and 526
+    is: "P_VCV_GV if vitesse == 'high' else (P_VCV_MV if vitesse == 'middle' else (P_VCV_PV if vitesse == 'low' else (P_VCV_SPV if vitesse == 'super-low' else 0 * P_VCV_SPV)))"
+    meaning: electric power of the fans in this hour. The name is ours
+  W_vent_loc: { unit: Wh, per: emitter, eq: '812', page: 525 and 526, is: puissance * one_hour, meaning: 'electricity used by the fans of the emitter, printed Wvent_loc with em above' }
+  phi_vent_loc_vc_em: { unit: Wh, per: emitter, eq: '813', page: 526, is: W_vent_loc, meaning: 'heat that they give to the room: all of it. Table 81 (p. 512) calls it Φvent_loc_amb' }
+  Q_m_recirc: { unit: kg/s, per: emitter, eq: '814', page: 526, is: rho_i_g * Q_v_recirc / s_per_h, meaning: the same air as a mass per second }
+  W_vent_loc_tot: { unit: Wh, eq: '815', page: 526, is: 'sum_over(emitter, W_vent_loc)', meaning: electricity used by the fans of all emitters of the group }
+  phi_vent_loc_vc: { unit: Wh, eq: '816', page: 527, is: 'sum_over(emitter, phi_vent_loc_vc_em)', meaning: heat that they all give to the room }
+
+outputs: [vitesse, W_vent_loc, Q_v_recirc, Q_m_recirc, W_vent_loc_tot, phi_vent_loc_vc]
+
+readings:
+  manual-fan-after-a-restart:
+    kind: contradiction
+    question: At which speed does a manual fan run after a restart?
+    where: Eq. 812, p. 525, against the text on pp. 524 and 525
+    options:
+      as-printed:
+        says: At high speed, as in the last hour of the restart, until people next arrive in an empty zone in an hour without a restart.
+      speed-before-the-restart:
+        says: At the speed that it had before the restart. Not calculated here.
+      chosen-on-arrival:
+        says: At the speed chosen from the need in the hour of arrival, also if the restart was then still running. Not calculated here.
+      by-the-need:
+        says: >
+          At low or middle speed, chosen from the need in the first hour after the restart. The option by-the-need of the next reading sets the same formula, and would replace this one. To follow both, choose from the need after high and also after stopped.
+        sets:
+          vitesse_manuelle: "vitesse_du_besoin if (i_occ_zone == 1 and i_occ_zone_1 == 0) or vitesse_1 == 'high' else vitesse_1"
+    chosen: as-printed
+    because: >
+      The equation repeats the value of the previous hour, whatever it was. Three cases follow. If people arrive after the restart, the fan runs at high speed until then. If they were there all along, it does so until they have been away and come back.
+      If they arrive while the restart still runs, the order of the equation passes over their choice, and the fan stays at high speed until the next arrival, a day later or after a weekend. This is the longest case. Against it, the text gives high
+      speed to the restart only, and a choice between low and middle to the other hours. But it lets that choice be made on arrival, and does not say what holds until then.
+    in_2012: Eq. 876, p. 523, and the text on p. 522 print the same.
+    status: >
+      No official answer known. Uncertain. All options agree if people arrive in the first hour after the restart. In the weekly timetables of the workbook to which p. 1409 refers (dated 29 April 2026) that is so for homes, offices and schools.
+      In shops, most restaurants, nurseries and airports heating is back to normal before people arrive, which is the first case. The other two do not occur in any of its 28 sheets, but can with other timetables.
+  manual-fan-at-the-start-of-a-season:
+    kind: contradiction
+    question: At which speed does a manual fan run when its season opens while people are already there?
+    where: Eq. 812, p. 525, against the text on the same page
+    options:
+      as-printed:
+        says: It stays off, as in the hour before, until people next arrive or a restart runs.
+      speed-of-the-last-season:
+        says: At the speed that it had when its season last closed. Not calculated here.
+      by-the-need:
+        says: >
+          At low or middle speed, chosen from the need in the first hour of the season. To combine it with by-the-need of the previous reading, see there.
+        sets:
+          vitesse_manuelle: "vitesse_du_besoin if (i_occ_zone == 1 and i_occ_zone_1 == 0) or vitesse_1 == 'stopped' else vitesse_1"
+    chosen: as-printed
+    because: >
+      The equation repeats the value of the previous hour, and outside the season that is 0. Against it, the text says that a manual fan always runs, with or without people. In a zone that is never empty the fan would stay off all season, unless a
+      restart runs. The page gives no value for the first hour.
+    in_2012: Eq. 876, p. 523, and the text on p. 522 print the same.
+    status: No official answer known. Uncertain. In a zone that is empty for a part of every day it matters for less than a day.
+  at-the-threshold:
+    kind: contradiction
+    question: At which speed does a fan run if the need is exactly 20 Wh/m²?
+    where: Eq. 812, pp. 525 and 526, against Table 81, p. 507
+    options:
+      low:
+        says: Low. The middle speed needs more than the threshold.
+      middle:
+        says: Middle, from the threshold on.
+        sets:
+          fort_besoin: 1 if (Q_sys_ch_em > 0 * Q_sys_ch_em and Q_sys_ch_em >= Rat_eff_ch * A_gr * Seuil_VCV_pvmv_ch) or (Q_sys_fr_em < 0 * Q_sys_fr_em and Q_sys_fr_em <= Rat_eff_fr * A_gr * Seuil_VCV_pvmv_fr) else 0
+    chosen: low
+    because: Eq. 812 compares strictly, three times. Table 81 describes the threshold as the need from which the middle speed runs, which includes the threshold itself.
+    in_2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
+    status: Follows the equation. It hardly ever matters.
+  need-to-dry-the-air:
+    kind: gap
+    question: Does the cold that dries the air count in the need that sets the speed?
+    where: Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
+    options:
+      without:
+        says: No. Only the need of Eq. 810 counts.
+      with:
+        says: Yes, the sum of Eq. 828 counts. Not calculated here.
+    chosen: without
+    because: Eq. 828 comes last in the sheet and gives the sum the same name, Qsys_fr. But the cold that dries the air depends on the flow of the fan, so using it here would go round in a circle.
+    status: Settled by the order of the sheet.
+  need-of-the-other-use:
+    kind: gap
+    question: Does a fan react to a need, or a restart, for a use that its emitter does not have?
+    where: Eq. 812, pp. 525 and 526
+    options:
+      as-printed:
+        says: Yes. A fan coil that only cools runs at low speed while the radiators heat, if its season is open.
+      own-use-only:
+        says: No. For the automatic controls only a need that the emitter can serve counts. For a restart this is not calculated here.
+        sets:
+          sans_besoin: 1 if id_bch * id_em_chaud == 0 and id_bfr * id_em_froid == 0 else 0
+    chosen: as-printed
+    because: >
+      The equation has no condition on the use of the emitter, and idbch and idbfr are those of the group. The signal of a restart is one for both uses too: a fan that only cools runs at high speed during a restart of the heating. Against it, Eq. 811 does look at the use, and a fan without anything to do has reached its setpoint. It matters only if both seasons are open on the
+      same day.
+    in_2012: Eq. 876, pp. 523 and 524, has no such condition either.
+    status: No official answer known. No effect if every fan coil heats and cools.
+  density-of-the-previous-hour:
+    kind: wording
+    question: Which density of the air is that of the previous hour?
+    where: Eq. 814, p. 526, with Eq. 132, p. 142
+    options:
+      end-of-the-previous-hour:
+        says: The one that follows from the temperature and humidity at the end of the previous hour. It is the rho_int that zone-air-balance calculates in this hour.
+      result-of-the-previous-hour:
+        says: The rho_int that zone-air-balance calculated one hour ago, from the state at the end of the hour before that. To calculate it, pass that value.
+    chosen: end-of-the-previous-hour
+    because: >
+      The text of p. 526 speaks of the density of the air in the previous hour, and the air at the end of that hour is the latest that is known. Against it, Eq. 132 names no hour for its result, so h−1 can also point to the result of one hour ago.
+    status: No official answer known. It changes only Q_m_recirc, and that very little.
+  one-unit-or-all:
+    kind: wording
+    question: Is the power that of one fan coil or of all fan coils of the emitter?
+    where: Table 81, p. 507, which speaks of the fan coil, with Eq. 815, p. 526
+    options:
+      all-units:
+        says: All of them together. The same holds for the flows. The caller adds them up.
+      one-unit:
+        says: One. The number of units would have to be multiplied in. Not calculated here.
+    chosen: all-units
+    because: Table 81 calls Wvent_loc the use of the fans of the emitter (p. 512), Eq. 812 sets it equal to the power, and Eq. 815 adds the emitters without a number of units. An emitter is a kind of appliance with its rooms, which can have several units.
+    in_2012: Table 77, p. 506, has the same words, and Eq. 878, p. 524, the same sum.
+    status: Settled by Eqs. 812 and 815.
+  power-or-energy:
+    kind: wording
+    question: Is Wvent_loc a power or the electricity of an hour?
+    where: Eq. 812, pp. 525 and 526, against Table 81, p. 512
+    options:
+      energy-of-an-hour:
+        says: The electricity of one hour in Wh.
+      power:
+        says: A power in W. The number is the same.
+    chosen: energy-of-an-hour
+    because: Table 81 gives it in Wh. Eq. 812 sets it equal to a power, and for a fan that stops it even prints 0 W. A step lasts one hour, so the numbers agree.
+    in_2012: Eq. 876, pp. 523 and 524, prints the same.
+    status: Settled by Table 81. The number does not change.
+  conventional-thresholds:
+    kind: gap
+    question: Are the 20 and −20 Wh/m² fixed, or defaults that a project may replace?
+    where: Table 81, p. 507, which gives them as conventional values, with limits
+    options:
+      fixed:
+        says: Fixed, for every emitter.
+      default:
+        says: Defaults. An emitter could have its own thresholds. Not calculated here.
+    chosen: fixed
+    because: The table calls them conventional, and the sheet names no source for other values. Against it, the table gives limits for them, and the symbols carry the index of the emitter.
+    in_2012: Table 77, p. 506, has the same values and limits.
+    status: No official answer known.
+
+domain:
+  - { require: A_gr > 0, because: a group has a floor area }
+  - { require: rho_i_g > 0, because: air has a mass }
+  - { require: (Aut_ch_eff == 0 or Aut_ch_eff == 1) and (Aut_fr_eff == 0 or Aut_fr_eff == 1), because: they are a yes or a no }
+  - { require: i_relance == 0 or i_relance == 1, because: it is a yes or a no }
+  - { require: (i_occ_zone == 0 or i_occ_zone == 1) and (i_occ_zone_1 == 0 or i_occ_zone_1 == 1), because: they are a yes or a no }
+  - { require: (id_bch == 0 or id_bch == 1) and (id_bfr == 0 or id_bfr == 1) and id_bch + id_bfr <= 1, because: 'they are a yes or a no, and a group is not heated and cooled in the same hour (p. 521)' }
+  - { require: (id_em_chaud == 0 or id_em_chaud == 1) and (id_em_froid == 0 or id_em_froid == 1) and (i_spv == 0 or i_spv == 1), per: emitter, because: they are a yes or a no }
+  - { require: Q_sys_ch_em >= 0 and Q_sys_fr_em <= 0, per: emitter, because: 'Eq. 810 (p. 524) gives needs with these signs' }
+  - { require: Rat_eff_ch >= 0 and Rat_eff_ch <= 1 and Rat_eff_fr >= 0 and Rat_eff_fr <= 1, per: emitter, because: 'they are shares (Eq. 797, p. 520)' }
+  - { require: P_VCV_GV >= 0 and P_VCV_MV >= 0 and P_VCV_PV >= 0 and P_VCV_SPV >= 0, per: emitter, because: 'lower limit in Table 81, p. 507. The text does not demand that a higher speed takes more power, so nothing checks that' }
+  - { require: Q_v_recirc_GV >= 0 and Q_v_recirc_MV >= 0 and Q_v_recirc_PV >= 0, per: emitter, because: 'lower limit in Table 81, p. 507' }
+
+properties:
+  - name: all electricity becomes heat in the room
+    zero: W_vent_loc_tot - phi_vent_loc_vc
+  - name: an emitter without a fan uses nothing and moves nothing
+    per: emitter
+    when: Gest_VCV == 'none'
+    true: "vitesse == 'stopped' and W_vent_loc == 0 * W_vent_loc and Q_v_recirc == 0 * Q_v_recirc"
+  - name: outside every season the fans use nothing
+    when: Aut_ch_eff == 0 and Aut_fr_eff == 0
+    zero: W_vent_loc_tot
+  - name: a fan that only heats does not run in the cooling season alone
+    per: emitter
+    when: id_em_froid == 0 and Aut_ch_eff == 0
+    zero: W_vent_loc
+  - name: a fan that only cools does not run in the heating season alone
+    per: emitter
+    when: id_em_chaud == 0 and Aut_fr_eff == 0
+    zero: W_vent_loc
+  - name: during a restart every fan in season runs at high speed
+    per: emitter
+    when: i_relance == 1 and id_em_chaud * Aut_ch_eff + id_em_froid * Aut_fr_eff >= 1 and Gest_VCV != 'none'
+    true: vitesse == 'high' and W_vent_loc == P_VCV_GV * one_hour and Q_v_recirc == Q_v_recirc_GV
+  - name: automatic fans run at high speed in a restart only
+    per: emitter
+    when: i_relance == 0 and Gest_VCV != 'manual'
+    true: vitesse != 'high'
+  - name: a fan that can stop does so when nothing is needed
+    per: emitter
+    when: Gest_VCV == 'automatic-with-stop' and i_relance == 0 and id_bch + id_bfr == 0
+    true: vitesse == 'stopped' and W_vent_loc == 0 * W_vent_loc
+  - name: a fan that must always run does so in its season
+    per: emitter
+    when: Gest_VCV == 'automatic-always-on' and id_em_chaud * Aut_ch_eff + id_em_froid * Aut_fr_eff >= 1
+    true: vitesse != 'stopped'
+  - name: without a super low speed it idles at low speed
+    per: emitter
+    when: Gest_VCV == 'automatic-always-on' and i_spv == 0 and id_em_chaud * Aut_ch_eff + id_em_froid * Aut_fr_eff >= 1 and i_relance == 0 and Q_sys_ch_em == 0 * Q_sys_ch_em and Q_sys_fr_em == 0 * Q_sys_fr_em
+    true: vitesse == 'low'
+  - name: a manual fan keeps its speed as long as nobody arrives
+    per: emitter
+    when: Gest_VCV == 'manual' and id_em_chaud * Aut_ch_eff + id_em_froid * Aut_fr_eff >= 1 and i_relance == 0 and (i_occ_zone == 0 or i_occ_zone_1 == 1)
+    true: vitesse == vitesse_1
+  - name: air passes the emitter only when its fan runs
+    per: emitter
+    when: vitesse == 'stopped' or vitesse == 'super-low'
+    zero: Q_m_recirc
+  - name: no hour costs more than the highest power on the list
+    per: emitter
+    true: W_vent_loc <= max(P_VCV_GV, P_VCV_MV, P_VCV_PV, P_VCV_SPV) * one_hour
+  - name: twice the power costs twice the electricity
+    scale: { by: '2', of: [P_VCV_GV, P_VCV_MV, P_VCV_PV, P_VCV_SPV], grows: [W_vent_loc, W_vent_loc_tot, phi_vent_loc_vc] }
+  - name: twice the flow gives twice the air
+    scale: { by: '2', of: [Q_v_recirc_GV, Q_v_recirc_MV, Q_v_recirc_PV], grows: [Q_v_recirc, Q_m_recirc] }
+  - name: only the need per square metre counts
+    scale: { by: '2', of: [A_gr, Q_sys_ch_em, Q_sys_fr_em] }
+  - name: a small emitter with the same need per square metre runs at the same speed
+    scale: { by: '0.5', of: [Rat_eff_ch, Rat_eff_fr, Q_sys_ch_em, Q_sys_fr_em] }
+  - name: an automatic fan in season is at work whenever the group is heated or cooled
+    per: emitter
+    when: (Gest_VCV == 'automatic-always-on' or Gest_VCV == 'automatic-with-stop') and id_em_chaud * Aut_ch_eff + id_em_froid * Aut_fr_eff >= 1 and id_bch + id_bfr == 1
+    true: vitesse != 'stopped' and vitesse != 'super-low'
+  - name: fans that share the heating of a group in proportion to their areas change speed together
+    when: >
+      id_bch == 1 and i_relance == 0 and Aut_ch_eff == 1 and count(emitter) > 0
+      and sum_over(emitter, 1 if (Gest_VCV == 'automatic-always-on' or Gest_VCV == 'automatic-with-stop') and id_em_chaud == 1 and Rat_eff_ch > 0 and Q_sys_fr_em == 0 * Q_sys_fr_em else 0) == count(emitter)
+      and sum_over(emitter, Rat_eff_ch) == 1 and min_over(emitter, Q_sys_ch_em / Rat_eff_ch) == max_over(emitter, Q_sys_ch_em / Rat_eff_ch)
+    true: "sum_over(emitter, 1 if vitesse == 'middle' else 0) == (count(emitter) if sum_over(emitter, Q_sys_ch_em) > A_gr * Seuil_VCV_pvmv_ch else 0)"
+  - name: the mass that passes in an hour is the volume times the density
+    per: emitter
+    zero: Q_m_recirc * s_per_h * one_hour - rho_i_g * (Q_v_recirc * one_hour)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

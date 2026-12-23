@@ -1,6 +1,6 @@
 {
  "component": "zone-schedules",
- "version": "0.1.1",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "cases": [
   {
@@ -816,13 +816,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 1,
+    "p_fr": 1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 1,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "out-for-the-day",
@@ -862,13 +861,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": 0,
+    "p_fr": 0,
     "p_ch_s": 0,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 0
-   }
+   "intermediate": {}
   },
   {
    "id": "week-of-holidays",
@@ -908,13 +906,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "empty-hour-in-holidays",
@@ -954,13 +951,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": 0,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "office-at-the-weekend",
@@ -1000,13 +996,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": -1,
     "p_fr_s": -1
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "office-in-a-week-of-holidays",
@@ -1046,13 +1041,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "school-in-a-week-of-holidays",
@@ -1092,13 +1086,12 @@
     "i_ecs": 0,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "school-in-a-week-of-lessons",
@@ -1138,13 +1131,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 1,
+    "p_fr": 1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 1,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "heating-reduced-and-cooling-normal",
@@ -1184,13 +1176,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 0,
+    "p_fr": 1,
     "p_ch_s": 0,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "short-reduction-in-the-year",
@@ -1230,13 +1221,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 0,
+    "p_fr": 0,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 0
-   }
+   "intermediate": {}
   },
   {
    "id": "long-reduction-in-the-week-wins",
@@ -1276,13 +1266,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": -1,
+    "p_fr": -1,
     "p_ch_s": -1,
     "p_fr_s": -1
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "ventilation-and-lighting-at-half",
@@ -1322,13 +1311,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 0.5,
+    "p_ch": 1,
+    "p_fr": 1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 1,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "half-a-week-of-lifts",
@@ -1368,13 +1356,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 1,
+    "p_fr": 1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 1,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "hot-water-factor-above-one",
@@ -1414,13 +1401,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 1,
+    "p_fr": 1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 1,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "refused-half-a-week-of-occupation",
@@ -1656,13 +1642,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0.25,
+    "p_ch": 0,
+    "p_fr": -1,
     "p_ch_s": 1,
     "p_fr_s": -1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-23",
@@ -1702,13 +1687,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0.4,
+    "p_ch": 0,
+    "p_fr": -1,
     "p_ch_s": 1,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-24",
@@ -1748,13 +1732,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 1,
+    "p_ch": 0,
+    "p_fr": 1,
     "p_ch_s": 0,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-25",
@@ -1794,13 +1777,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0.64,
+    "p_ch": -1,
+    "p_fr": 0,
     "p_ch_s": -1,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": 0
-   }
+   "intermediate": {}
   },
   {
    "id": "random-26",
@@ -1840,13 +1822,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0.8,
+    "p_ch": 0,
+    "p_fr": 1,
     "p_ch_s": 0,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-27",
@@ -1886,13 +1867,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 0,
+    "p_ch": 0,
+    "p_fr": -1,
     "p_ch_s": 0,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": -1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-28",
@@ -1932,13 +1912,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0,
+    "p_ch": 0,
+    "p_fr": 1,
     "p_ch_s": 0,
     "p_fr_s": 1
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 1
-   }
+   "intermediate": {}
   },
   {
    "id": "random-29",
@@ -1978,13 +1957,12 @@
     "i_ecs": 1,
     "i_occ_zone": 0,
     "I_ecl": 0.4,
+    "p_ch": 0,
+    "p_fr": 0,
     "p_ch_s": 0,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": 0,
-    "p_fr": 0
-   }
+   "intermediate": {}
   },
   {
    "id": "random-30",
@@ -2024,13 +2002,12 @@
     "i_ecs": 1,
     "i_occ_zone": 1,
     "I_ecl": 0.25,
+    "p_ch": -1,
+    "p_fr": 0,
     "p_ch_s": -1,
     "p_fr_s": 0
    },
-   "intermediate": {
-    "p_ch": -1,
-    "p_fr": 0
-   }
+   "intermediate": {}
   }
  ]
 }

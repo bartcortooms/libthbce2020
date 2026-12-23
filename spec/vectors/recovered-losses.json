@@ -1,0 +1,8197 @@
+{
+ "component": "recovered-losses",
+ "version": "0.1.4",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-losses-01",
+   "why": "every flow present, two elements in every sum, conventional shares",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 316.335,
+    "phi_recup_rad": 267.835
+   }
+  },
+  {
+   "id": "reader-losses-02",
+   "why": "same inputs",
+   "origin": "independent-reading",
+   "readings": {
+    "term-cut-off-in-print": "nothing"
+   },
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 312,
+    "phi_recup_rad": 272.17
+   }
+  },
+  {
+   "id": "reader-losses-04a",
+   "why": "two stores but three decentralised generators",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2,
+     6.4
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 17.16,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 588.01,
+    "phi_recup_conv": 318.255,
+    "phi_recup_rad": 269.755
+   }
+  },
+  {
+   "id": "reader-losses-04b",
+   "why": "two stores but three decentralised generators (inputs give only the two counted)",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 316.335,
+    "phi_recup_rad": 267.835
+   }
+  },
+  {
+   "id": "reader-losses-05a",
+   "why": "generation: phi_vc_tot of 320 and 95 contain 50 and 20 of auxiliaries",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 316.335,
+    "phi_recup_rad": 267.835
+   }
+  },
+  {
+   "id": "reader-losses-05b",
+   "why": "same, auxiliaries taken out (270 and 75)",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     270,
+     75
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 96.3,
+    "phi_recup": 563.77,
+    "phi_recup_conv": 306.135,
+    "phi_recup_rad": 257.635
+   }
+  },
+  {
+   "id": "reader-losses-06a",
+   "why": "second secondary and second primary network carry cold",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 316.335,
+    "phi_recup_rad": 267.835
+   }
+  },
+  {
+   "id": "reader-losses-06b",
+   "why": "second secondary and second primary network carry cold",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     -45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     -66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 38.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 12.42,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 429.81,
+    "phi_recup_conv": 239.155,
+    "phi_recup_rad": 190.655
+   }
+  },
+  {
+   "id": "reader-losses-07a",
+   "why": "solar loop loses 58 Wh to the heated volume",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     11
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 8.67,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 584.17,
+    "phi_recup_conv": 316.335,
+    "phi_recup_rad": 267.835
+   }
+  },
+  {
+   "id": "reader-losses-12a",
+   "why": "group of 100 m2 beside one of 150 m2 (area served 250); its hot-water emitters on the shared network serve 60 of its 100 m2 (210 in all)",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.285714285714286
+    ],
+    "phi_pertes_vc_prim_e": [
+     150
+    ],
+    "phi_aux_vc_dp_e": [
+     28
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 4.8,
+    "phi_pertes_dintgr_e_recup": 25.7142857142857,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 555.254285714286,
+    "phi_recup_conv": 301.877142857143,
+    "phi_recup_rad": 253.377142857143
+   }
+  },
+  {
+   "id": "reader-losses-12b",
+   "why": "same group",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     150
+    ],
+    "phi_aux_vc_dp_e": [
+     28
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 6.72,
+    "phi_pertes_dintgr_e_recup": 36,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 567.46,
+    "phi_recup_conv": 307.98,
+    "phi_recup_rad": 259.48
+   }
+  },
+  {
+   "id": "reader-losses-13",
+   "why": "losses-01 when the second hot-water network has no heating network of the same index: its pump is left out",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35,
+     0.8
+    ],
+    "phi_pertes_vc_dp": [
+     210,
+     66
+    ],
+    "phi_aux_vc_dp": [
+     40,
+     15
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.55
+    ],
+    "phi_pertes_vc_prim_e": [
+     150,
+     72
+    ],
+    "phi_aux_vc_dp_e": [
+     28,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.4,
+     0.7
+    ],
+    "phi_vc_tot": [
+     320,
+     95
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 75.78,
+    "phi_aux_dintgr_e_recup": 5.04,
+    "phi_pertes_dintgr_e_recup": 50.76,
+    "phi_pertes_gen_recup": 116.7,
+    "phi_recup": 580.54,
+    "phi_recup_conv": 314.52,
+    "phi_recup_rad": 266.02
+   }
+  },
+  {
+   "id": "reader-losses-08",
+   "why": "only the hot-water pipes inside the group (two networks); everything else zero",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_recup": 67.26,
+    "phi_recup_conv": 33.63,
+    "phi_recup_rad": 33.63
+   }
+  },
+  {
+   "id": "reader-losses-09",
+   "why": "no system at all: empty sums",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_recup": 0,
+    "phi_recup_conv": 0,
+    "phi_recup_rad": 0
+   }
+  },
+  {
+   "id": "reader-losses-10-group-1",
+   "why": "two groups sharing one network of each kind and one generation, ratios adding to 1: nothing lost or made in the sharing",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 31,
+    "phi_th_BA_vc": 17.5,
+    "phi_pertes_vc_ds": [
+     84,
+     45.5
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     7.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     88.4,
+     23.7
+    ],
+    "phi_dec_vc_sto": [
+     41,
+     36.5
+    ],
+    "phi_dec_vc_gnr": [
+     13,
+     9.2
+    ],
+    "Rat_surf_dp": [
+     0.35
+    ],
+    "phi_pertes_vc_dp": [
+     210
+    ],
+    "phi_aux_vc_dp": [
+     40
+    ],
+    "Rat_surface_prim_e": [
+     0.35
+    ],
+    "phi_pertes_vc_prim_e": [
+     150
+    ],
+    "phi_aux_vc_dp_e": [
+     28
+    ],
+    "Rat_surf_gen": [
+     0.35
+    ],
+    "phi_vc_tot": [
+     320
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 48.5,
+    "phi_pertes_dgr_recup": 129.5,
+    "phi_pertes_dgr_e_recup": 67.26,
+    "phi_aux_dgr_recup": 11.58,
+    "phi_pertes_sto_dec_recup": 46.5,
+    "phi_pertes_gnr_dec_recup": 13.32,
+    "phi_aux_dintgr_recup": 8.4,
+    "phi_pertes_dintgr_recup": 44.1,
+    "phi_aux_dintgr_e_recup": 5.88,
+    "phi_pertes_dintgr_e_recup": 31.5,
+    "phi_pertes_gen_recup": 67.2,
+    "phi_recup": 473.74,
+    "phi_recup_conv": 261.12,
+    "phi_recup_rad": 212.62
+   }
+  },
+  {
+   "id": "reader-losses-10-group-2",
+   "why": "two groups sharing one network of each kind and one generation, ratios adding to 1: nothing lost or made in the sharing",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 52,
+    "phi_th_BA_vc": 8,
+    "phi_pertes_vc_ds": [
+     61
+    ],
+    "phi_aux_vc_ds": [
+     9
+    ],
+    "phi_pertes_vc_2nd_e": [
+     57.9
+    ],
+    "phi_dec_vc_sto": [
+     22
+    ],
+    "phi_dec_vc_gnr": [
+     5
+    ],
+    "Rat_surf_dp": [
+     0.65
+    ],
+    "phi_pertes_vc_dp": [
+     210
+    ],
+    "phi_aux_vc_dp": [
+     40
+    ],
+    "Rat_surface_prim_e": [
+     0.65
+    ],
+    "phi_pertes_vc_prim_e": [
+     150
+    ],
+    "phi_aux_vc_dp_e": [
+     28
+    ],
+    "Rat_surf_gen": [
+     0.65
+    ],
+    "phi_vc_tot": [
+     320
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 60,
+    "phi_pertes_dgr_recup": 61,
+    "phi_pertes_dgr_e_recup": 34.74,
+    "phi_aux_dgr_recup": 5.4,
+    "phi_pertes_sto_dec_recup": 13.2,
+    "phi_pertes_gnr_dec_recup": 3,
+    "phi_aux_dintgr_recup": 15.6,
+    "phi_pertes_dintgr_recup": 81.9,
+    "phi_aux_dintgr_e_recup": 10.92,
+    "phi_pertes_dintgr_e_recup": 58.5,
+    "phi_pertes_gen_recup": 124.8,
+    "phi_recup": 469.06,
+    "phi_recup_conv": 264.53,
+    "phi_recup_rad": 204.53
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-1",
+   "why": "six hours in a row, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 5,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     0
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 5,
+    "phi_recup_rad": 0
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-2",
+   "why": "six hours in a row, hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 6,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     152.4
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 51.72,
+    "phi_recup_rad": 45.72
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-3",
+   "why": "six hours in a row, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 7,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     98.1
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 36.43,
+    "phi_recup_rad": 29.43
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-4",
+   "why": "six hours in a row, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 8,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     0
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 8,
+    "phi_recup_rad": 0
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-5",
+   "why": "six hours in a row, hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 9,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     0
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 9,
+    "phi_recup_rad": 0
+   }
+  },
+  {
+   "id": "reader-losses-11a-hour-6",
+   "why": "six hours in a row, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "phi_vent_loc_vc": 10,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     44
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_recup_conv": 23.2,
+    "phi_recup_rad": 13.2
+   }
+  },
+  {
+   "id": "house-with-hot-water-pipes-only",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     97.7
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 58.62,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 58.62,
+    "phi_recup_conv": 29.31,
+    "phi_recup_rad": 29.31
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 29.31,
+    "E_recup_rad": 29.31
+   }
+  },
+  {
+   "id": "hour-without-a-draw",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     0
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 0,
+    "phi_recup_conv": 0,
+    "phi_recup_rad": 0
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 0,
+    "E_recup_rad": 0
+   }
+  },
+  {
+   "id": "house-with-a-ceiling-fan",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     97.7
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 35,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 58.62,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 93.62,
+    "phi_recup_conv": 64.31,
+    "phi_recup_rad": 29.31
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 64.31,
+    "E_recup_rad": 29.31
+   }
+  },
+  {
+   "id": "house-with-a-tank-indoors",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     97.7
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     60
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 58.62,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 36,
+    "phi_geo_recup": 0,
+    "phi_recup": 94.62,
+    "phi_recup_conv": 47.31,
+    "phi_recup_rad": 47.31
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 47.31,
+    "E_recup_rad": 47.31
+   }
+  },
+  {
+   "id": "house-with-radiators",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     110
+    ],
+    "phi_aux_vc_ds": [
+     12
+    ],
+    "phi_pertes_vc_2nd_e": [
+     97.7
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     85
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 110,
+    "phi_pertes_dgr_e_recup": 58.62,
+    "phi_aux_dgr_recup": 7.2,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 51,
+    "phi_geo_recup": 0,
+    "phi_recup": 226.82,
+    "phi_recup_conv": 113.41,
+    "phi_recup_rad": 113.41
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 113.41,
+    "E_recup_rad": 113.41
+   }
+  },
+  {
+   "id": "cooling-pipes-take-heat-from-the-room",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -90
+    ],
+    "phi_aux_vc_ds": [
+     12
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -90,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 7.2,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": -82.8,
+    "phi_recup_conv": -41.4,
+    "phi_recup_rad": -41.4
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": -41.4,
+    "E_recup_rad": -41.4
+   }
+  },
+  {
+   "id": "geocooling-with-a-fan-coil",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -65
+    ],
+    "W_aux_vent_em": [
+     25
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -65,
+    "phi_recup": -65,
+    "phi_recup_conv": -20,
+    "phi_recup_rad": -45
+   },
+   "intermediate": {
+    "phi_geo_conv": -20,
+    "E_recup_conv": -20,
+    "E_recup_rad": -45
+   }
+  },
+  {
+   "id": "geocooling-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     5
+    ],
+    "W_aux_vent_em": [
+     5
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 5,
+    "phi_recup": 5,
+    "phi_recup_conv": 5,
+    "phi_recup_rad": 0
+   },
+   "intermediate": {
+    "phi_geo_conv": 5,
+    "E_recup_conv": 5,
+    "E_recup_rad": 0
+   }
+  },
+  {
+   "id": "geocooling-ceiling",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -90
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -90,
+    "phi_recup": -90,
+    "phi_recup_conv": -45,
+    "phi_recup_rad": -45
+   },
+   "intermediate": {
+    "phi_geo_conv": -45,
+    "E_recup_conv": -45,
+    "E_recup_rad": -45
+   }
+  },
+  {
+   "id": "no-equipment",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 0,
+    "phi_recup_conv": 0,
+    "phi_recup_rad": 0
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 0,
+    "E_recup_rad": 0
+   }
+  },
+  {
+   "id": "everything-at-once",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 55,
+    "phi_pertes_dgr_recup": 70,
+    "phi_pertes_dgr_e_recup": 96,
+    "phi_aux_dgr_recup": 12,
+    "phi_pertes_sto_dec_recup": 63,
+    "phi_pertes_gnr_dec_recup": 18,
+    "phi_aux_dintgr_recup": 3,
+    "phi_pertes_dintgr_recup": 24,
+    "phi_aux_dintgr_e_recup": 3.6,
+    "phi_pertes_dintgr_e_recup": 144,
+    "phi_pertes_gen_recup": 156,
+    "phi_geo_recup": -52,
+    "phi_recup": 592.6,
+    "phi_recup_conv": 336.3,
+    "phi_recup_rad": 256.3
+   },
+   "intermediate": {
+    "phi_geo_conv": -13.5,
+    "E_recup_conv": 336.3,
+    "E_recup_rad": 256.3
+   }
+  },
+  {
+   "id": "only-phi_vent_loc_vc",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 20,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 20,
+    "phi_recup_conv": 20,
+    "phi_recup_rad": 0
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 20,
+    "E_recup_rad": 0
+   }
+  },
+  {
+   "id": "only-phi_th_BA_vc",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 35,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 35,
+    "phi_recup_conv": 35,
+    "phi_recup_rad": 0
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 35,
+    "E_recup_rad": 0
+   }
+  },
+  {
+   "id": "only-phi_pertes_vc_ds",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 70,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 70,
+    "phi_recup_conv": 35,
+    "phi_recup_rad": 35
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 35,
+    "E_recup_rad": 35
+   }
+  },
+  {
+   "id": "only-phi_aux_vc_ds",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 12,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 12,
+    "phi_recup_conv": 6,
+    "phi_recup_rad": 6
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 6,
+    "E_recup_rad": 6
+   }
+  },
+  {
+   "id": "only-phi_pertes_vc_2nd_e",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 96,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 96,
+    "phi_recup_conv": 48,
+    "phi_recup_rad": 48
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 48,
+    "E_recup_rad": 48
+   }
+  },
+  {
+   "id": "only-phi_dec_vc_sto",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 63,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 63,
+    "phi_recup_conv": 31.5,
+    "phi_recup_rad": 31.5
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 31.5,
+    "E_recup_rad": 31.5
+   }
+  },
+  {
+   "id": "only-phi_dec_vc_gnr",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 18,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 18,
+    "phi_recup_conv": 9,
+    "phi_recup_rad": 9
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 9,
+    "E_recup_rad": 9
+   }
+  },
+  {
+   "id": "only-phi_pertes_vc_dp",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 24,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 24,
+    "phi_recup_conv": 12,
+    "phi_recup_rad": 12
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 12,
+    "E_recup_rad": 12
+   }
+  },
+  {
+   "id": "only-phi_aux_vc_dp",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 3,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 3,
+    "phi_recup_conv": 1.5,
+    "phi_recup_rad": 1.5
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 1.5,
+    "E_recup_rad": 1.5
+   }
+  },
+  {
+   "id": "only-phi_pertes_vc_prim_e",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 144,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 144,
+    "phi_recup_conv": 72,
+    "phi_recup_rad": 72
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 72,
+    "E_recup_rad": 72
+   }
+  },
+  {
+   "id": "only-phi_aux_vc_dp_e",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 3.6,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 3.6,
+    "phi_recup_conv": 1.8,
+    "phi_recup_rad": 1.8
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 1.8,
+    "E_recup_rad": 1.8
+   }
+  },
+  {
+   "id": "only-phi_vc_tot",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 156,
+    "phi_geo_recup": 0,
+    "phi_recup": 156,
+    "phi_recup_conv": 78,
+    "phi_recup_rad": 78
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 78,
+    "E_recup_rad": 78
+   }
+  },
+  {
+   "id": "only-phi_pertes_vc_em",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -52,
+    "phi_recup": -52,
+    "phi_recup_conv": -26,
+    "phi_recup_rad": -26
+   },
+   "intermediate": {
+    "phi_geo_conv": -26,
+    "E_recup_conv": -26,
+    "E_recup_rad": -26
+   }
+  },
+  {
+   "id": "only-W_aux_vent_em",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     0,
+     0
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     0,
+     0
+    ],
+    "phi_dec_vc_sto": [
+     0,
+     0
+    ],
+    "phi_dec_vc_gnr": [
+     0,
+     0
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     0,
+     0
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_em": [
+     0,
+     0
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 0,
+    "phi_recup_conv": 12.5,
+    "phi_recup_rad": -12.5
+   },
+   "intermediate": {
+    "phi_geo_conv": 12.5,
+    "E_recup_conv": 12.5,
+    "E_recup_rad": -12.5
+   }
+  },
+  {
+   "id": "refused-negative-fan",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": -1,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-ceiling-fan",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": -1,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-geocooling-fan",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-pump",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     -1
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-shared-pump",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     -1
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-shared-hot-water-pump",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     -1
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surf_dp-below-0",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.5,
+     -0.1
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surf_dp-above-1",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.5,
+     1.1
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surface_prim_e-below-0",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.5,
+     -0.1
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surface_prim_e-above-1",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.5,
+     1.1
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.25,
+     1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surf_gen-below-0",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.5,
+     -0.1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-Rat_surf_gen-above-1",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 20,
+    "phi_th_BA_vc": 35,
+    "phi_pertes_vc_ds": [
+     110,
+     -40
+    ],
+    "phi_aux_vc_ds": [
+     12,
+     8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     90,
+     70
+    ],
+    "phi_dec_vc_sto": [
+     50,
+     55
+    ],
+    "phi_dec_vc_gnr": [
+     14,
+     16
+    ],
+    "Rat_surf_dp": [
+     0.25,
+     0.5
+    ],
+    "phi_pertes_vc_dp": [
+     400,
+     -120
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     10
+    ],
+    "Rat_surface_prim_e": [
+     0.2,
+     0.4
+    ],
+    "phi_pertes_vc_prim_e": [
+     600,
+     300
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     15
+    ],
+    "Rat_surf_gen": [
+     0.5,
+     1.1
+    ],
+    "phi_vc_tot": [
+     800,
+     60
+    ],
+    "phi_pertes_vc_em": [
+     -70,
+     18
+    ],
+    "W_aux_vent_em": [
+     25,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     66.1,
+     524.9
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     68
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     280.7
+    ],
+    "phi_dec_vc_gnr": [
+     408,
+     564.7,
+     300.4
+    ],
+    "Rat_surf_dp": [
+     0.07,
+     0.81,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     495.6,
+     -174.4,
+     5.5
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0,
+     47.8
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     0.35,
+     0.52
+    ],
+    "phi_pertes_vc_prim_e": [
+     191.1,
+     -169.4,
+     10.9
+    ],
+    "phi_aux_vc_dp_e": [
+     52.4,
+     0,
+     1.4
+    ],
+    "Rat_surf_gen": [
+     0.82,
+     1,
+     0
+    ],
+    "phi_vc_tot": [
+     -123.6,
+     -15.7,
+     483.4
+    ],
+    "phi_pertes_vc_em": [
+     101.3
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 591,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 40.8,
+    "phi_pertes_sto_dec_recup": 168.42,
+    "phi_pertes_gnr_dec_recup": 763.86,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": -63.9432,
+    "phi_aux_dintgr_e_recup": 0.4368,
+    "phi_pertes_dintgr_e_recup": -32.1732,
+    "phi_pertes_gen_recup": -70.2312,
+    "phi_geo_recup": 101.3,
+    "phi_recup": 1499.4692,
+    "phi_recup_conv": 749.7346,
+    "phi_recup_rad": 749.7346
+   },
+   "intermediate": {
+    "phi_geo_conv": 50.65,
+    "E_recup_conv": 749.7346,
+    "E_recup_rad": 749.7346
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 52.7,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     80.8,
+     -196.3
+    ],
+    "phi_aux_vc_ds": [
+     24.9,
+     71.3
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     -2.8
+    ],
+    "phi_dec_vc_gnr": [
+     51.2,
+     443.9
+    ],
+    "Rat_surf_dp": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     26,
+     -53.4
+    ],
+    "phi_aux_vc_dp": [
+     45,
+     10.9
+    ],
+    "Rat_surface_prim_e": [
+     0.25
+    ],
+    "phi_pertes_vc_prim_e": [
+     552.2
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     -145
+    ],
+    "phi_pertes_vc_em": [
+     523.7,
+     354,
+     -71.3
+    ],
+    "W_aux_vent_em": [
+     0,
+     73.3,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 52.7,
+    "phi_pertes_dgr_recup": -115.5,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 57.72,
+    "phi_pertes_sto_dec_recup": -1.68,
+    "phi_pertes_gnr_dec_recup": 297.06,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 82.83,
+    "phi_pertes_gen_recup": -87,
+    "phi_geo_recup": 806.4,
+    "phi_recup": 1092.53,
+    "phi_recup_conv": 609.265,
+    "phi_recup_rad": 483.265
+   },
+   "intermediate": {
+    "phi_geo_conv": 439.85,
+    "E_recup_conv": 609.265,
+    "E_recup_rad": 483.265
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 19.8,
+    "phi_pertes_vc_ds": [
+     411.2,
+     126.2
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     56.3
+    ],
+    "phi_dec_vc_sto": [
+     450.9,
+     -18.9,
+     -9.2
+    ],
+    "phi_dec_vc_gnr": [
+     18.2
+    ],
+    "Rat_surf_dp": [
+     0.44,
+     0.35
+    ],
+    "phi_pertes_vc_dp": [
+     -162.5,
+     -43.3
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     1,
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     192.9,
+     564.4,
+     -33.5
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 19.8,
+    "phi_pertes_dgr_recup": 537.4,
+    "phi_pertes_dgr_e_recup": 33.78,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 253.68,
+    "phi_pertes_gnr_dec_recup": 10.92,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": -51.993,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 95.64,
+    "phi_geo_recup": 0,
+    "phi_recup": 899.227,
+    "phi_recup_conv": 459.5135,
+    "phi_recup_rad": 439.7135
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 459.5135,
+    "E_recup_rad": 439.7135
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 3.9,
+    "phi_th_BA_vc": 23.7,
+    "phi_pertes_vc_ds": [
+     112.7,
+     192.7,
+     489.5
+    ],
+    "phi_aux_vc_ds": [
+     60.6,
+     57.3,
+     79.7
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     528.6
+    ],
+    "Rat_surf_dp": [
+     1,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     303,
+     264.3
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     1,
+     0.09,
+     0.07
+    ],
+    "phi_pertes_vc_prim_e": [
+     520.4,
+     -21.3,
+     564
+    ],
+    "phi_aux_vc_dp_e": [
+     23.3,
+     58.6,
+     68.3
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     176.7
+    ],
+    "phi_pertes_vc_em": [
+     246.8
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 27.6,
+    "phi_pertes_dgr_recup": 794.9,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 118.56,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 317.16,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 340.38,
+    "phi_aux_dintgr_e_recup": 20.013,
+    "phi_pertes_dintgr_e_recup": 334.7778,
+    "phi_pertes_gen_recup": 106.02,
+    "phi_geo_recup": 246.8,
+    "phi_recup": 2306.2108,
+    "phi_recup_conv": 1166.9054,
+    "phi_recup_rad": 1139.3054
+   },
+   "intermediate": {
+    "phi_geo_conv": 123.4,
+    "E_recup_conv": 1166.9054,
+    "E_recup_rad": 1139.3054
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     487.1,
+     595.8
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     216
+    ],
+    "phi_dec_vc_sto": [
+     284.9
+    ],
+    "phi_dec_vc_gnr": [
+     170.5,
+     377.1
+    ],
+    "Rat_surf_dp": [
+     0.7
+    ],
+    "phi_pertes_vc_dp": [
+     593.4
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     -141.3
+    ],
+    "phi_aux_vc_dp_e": [
+     3.8
+    ],
+    "Rat_surf_gen": [
+     0
+    ],
+    "phi_vc_tot": [
+     -128
+    ],
+    "phi_pertes_vc_em": [
+     174.8,
+     218.4,
+     261.7
+    ],
+    "W_aux_vent_em": [
+     0,
+     51.4,
+     20.2
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 1082.9,
+    "phi_pertes_dgr_e_recup": 129.6,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 170.94,
+    "phi_pertes_gnr_dec_recup": 328.56,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 249.228,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 654.9,
+    "phi_recup": 2616.128,
+    "phi_recup_conv": 1343.864,
+    "phi_recup_rad": 1272.264
+   },
+   "intermediate": {
+    "phi_geo_conv": 363.25,
+    "E_recup_conv": 1343.864,
+    "E_recup_rad": 1272.264
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 2.3,
+    "phi_th_BA_vc": 29.9,
+    "phi_pertes_vc_ds": [
+     -105.6,
+     97.7
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     20.2
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -55.5
+    ],
+    "phi_dec_vc_sto": [
+     442.3
+    ],
+    "phi_dec_vc_gnr": [
+     383.2
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     59.5
+    ],
+    "phi_aux_vc_dp": [
+     40.8
+    ],
+    "Rat_surface_prim_e": [
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     516.7
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     -191.9
+    ],
+    "phi_pertes_vc_em": [
+     -60.5
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 32.2,
+    "phi_pertes_dgr_recup": -7.9,
+    "phi_pertes_dgr_e_recup": -33.3,
+    "phi_aux_dgr_recup": 12.12,
+    "phi_pertes_sto_dec_recup": 265.38,
+    "phi_pertes_gnr_dec_recup": 229.92,
+    "phi_aux_dintgr_recup": 24.48,
+    "phi_pertes_dintgr_recup": 35.7,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": -115.14,
+    "phi_geo_recup": -60.5,
+    "phi_recup": 382.96,
+    "phi_recup_conv": 207.58,
+    "phi_recup_rad": 175.38
+   },
+   "intermediate": {
+    "phi_geo_conv": -30.25,
+    "E_recup_conv": 207.58,
+    "E_recup_rad": 175.38
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -14.1
+    ],
+    "phi_aux_vc_ds": [
+     2.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -88.5
+    ],
+    "phi_dec_vc_sto": [
+     83.5
+    ],
+    "phi_dec_vc_gnr": [
+     561.9,
+     65,
+     360.9
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     224.6
+    ],
+    "phi_aux_vc_dp": [
+     42.8
+    ],
+    "Rat_surface_prim_e": [
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     468.2
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -14.1,
+    "phi_pertes_dgr_e_recup": -53.1,
+    "phi_aux_dgr_recup": 1.38,
+    "phi_pertes_sto_dec_recup": 50.1,
+    "phi_pertes_gnr_dec_recup": 592.68,
+    "phi_aux_dintgr_recup": 25.68,
+    "phi_pertes_dintgr_recup": 134.76,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 737.4,
+    "phi_recup_conv": 368.7,
+    "phi_recup_rad": 368.7
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 368.7,
+    "E_recup_rad": 368.7
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 50.2,
+    "phi_th_BA_vc": 27.6,
+    "phi_pertes_vc_ds": [
+     396.2
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     583.5
+    ],
+    "phi_dec_vc_sto": [
+     374.6,
+     70.4
+    ],
+    "phi_dec_vc_gnr": [
+     61.4,
+     -177.1,
+     -88.1
+    ],
+    "Rat_surf_dp": [
+     1,
+     0.15,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     -1.5,
+     358.3,
+     132.3
+    ],
+    "phi_aux_vc_dp": [
+     45,
+     0,
+     38.7
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     1,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     351.9,
+     177.1,
+     219.3
+    ],
+    "phi_aux_vc_dp_e": [
+     40.2,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.51,
+     0
+    ],
+    "phi_vc_tot": [
+     -127,
+     -37.8
+    ],
+    "phi_pertes_vc_em": [
+     -7.3
+    ],
+    "W_aux_vent_em": [
+     63.8
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 77.8,
+    "phi_pertes_dgr_recup": 396.2,
+    "phi_pertes_dgr_e_recup": 350.1,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 267,
+    "phi_pertes_gnr_dec_recup": -122.28,
+    "phi_aux_dintgr_recup": 27,
+    "phi_pertes_dintgr_recup": 31.347,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 106.26,
+    "phi_pertes_gen_recup": -38.862,
+    "phi_geo_recup": -7.3,
+    "phi_recup": 1087.265,
+    "phi_recup_conv": 614.4325,
+    "phi_recup_rad": 472.8325
+   },
+   "intermediate": {
+    "phi_geo_conv": 28.25,
+    "E_recup_conv": 614.4325,
+    "E_recup_rad": 472.8325
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 60.2,
+    "phi_pertes_vc_ds": [
+     -158.2
+    ],
+    "phi_aux_vc_ds": [
+     63
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -80.1,
+     -18.2,
+     510
+    ],
+    "phi_dec_vc_sto": [
+     -112.4
+    ],
+    "phi_dec_vc_gnr": [
+     148.6
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     218.9
+    ],
+    "phi_aux_vc_dp_e": [
+     20.6
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     73.2,
+     -196.5
+    ],
+    "W_aux_vent_em": [
+     42.2,
+     74.3
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 60.2,
+    "phi_pertes_dgr_recup": -158.2,
+    "phi_pertes_dgr_e_recup": 247.02,
+    "phi_aux_dgr_recup": 37.8,
+    "phi_pertes_sto_dec_recup": -67.44,
+    "phi_pertes_gnr_dec_recup": 89.16,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 12.36,
+    "phi_pertes_dintgr_e_recup": 131.34,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -123.3,
+    "phi_recup": 228.94,
+    "phi_recup_conv": 202.82,
+    "phi_recup_rad": 26.12
+   },
+   "intermediate": {
+    "phi_geo_conv": -3.4,
+    "E_recup_conv": 202.82,
+    "E_recup_rad": 26.12
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     405.1
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     301.5,
+     -40.4,
+     -192.5
+    ],
+    "Rat_surf_dp": [
+     0.52,
+     0,
+     0.82
+    ],
+    "phi_pertes_vc_dp": [
+     145.2,
+     -122.6,
+     -120.4
+    ],
+    "phi_aux_vc_dp": [
+     59.8,
+     71.1,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.87,
+     0,
+     0.07
+    ],
+    "phi_pertes_vc_prim_e": [
+     76.2,
+     328.3,
+     75.1
+    ],
+    "phi_aux_vc_dp_e": [
+     67.1,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.41,
+     1,
+     1
+    ],
+    "phi_vc_tot": [
+     -139.8,
+     170.4,
+     79.4
+    ],
+    "phi_pertes_vc_em": [
+     302.3,
+     232.7
+    ],
+    "W_aux_vent_em": [
+     52.1,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 243.06,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 41.16,
+    "phi_aux_dintgr_recup": 18.6576,
+    "phi_pertes_dintgr_recup": -13.9344,
+    "phi_aux_dintgr_e_recup": 35.0262,
+    "phi_pertes_dintgr_e_recup": 42.9306,
+    "phi_pertes_gen_recup": 115.4892,
+    "phi_geo_recup": 535,
+    "phi_recup": 1017.3892,
+    "phi_recup_conv": 534.7446,
+    "phi_recup_rad": 482.6446
+   },
+   "intermediate": {
+    "phi_geo_conv": 293.55,
+    "E_recup_conv": 534.7446,
+    "E_recup_rad": 482.6446
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 51.7,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     424.5,
+     210.3,
+     44.7
+    ],
+    "phi_aux_vc_ds": [
+     60.1,
+     2.8,
+     38.5
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     563.4,
+     538.7,
+     360.7
+    ],
+    "phi_dec_vc_gnr": [
+     302.9,
+     459.8,
+     293.2
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     581.9
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0.94,
+     0,
+     0
+    ],
+    "phi_vc_tot": [
+     62.5,
+     369.2,
+     -114.9
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 51.7,
+    "phi_pertes_dgr_recup": 679.5,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 60.84,
+    "phi_pertes_sto_dec_recup": 877.68,
+    "phi_pertes_gnr_dec_recup": 633.54,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 349.14,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 35.25,
+    "phi_geo_recup": 0,
+    "phi_recup": 2687.65,
+    "phi_recup_conv": 1369.675,
+    "phi_recup_rad": 1317.975
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 1369.675,
+    "E_recup_rad": 1317.975
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 1.3,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     508.1
+    ],
+    "phi_aux_vc_ds": [
+     31.3
+    ],
+    "phi_pertes_vc_2nd_e": [
+     486.9,
+     530.4,
+     6.1
+    ],
+    "phi_dec_vc_sto": [
+     -145.8,
+     -168.1,
+     343.9
+    ],
+    "phi_dec_vc_gnr": [
+     500.9
+    ],
+    "Rat_surf_dp": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     227.9,
+     571.4
+    ],
+    "phi_aux_vc_dp": [
+     69.8,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.3,
+     0.66,
+     0.31
+    ],
+    "phi_pertes_vc_prim_e": [
+     -87.9,
+     389.2,
+     518.8
+    ],
+    "phi_aux_vc_dp_e": [
+     7.2,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.21,
+     0,
+     0
+    ],
+    "phi_vc_tot": [
+     -125.6,
+     470.1,
+     180.6
+    ],
+    "phi_pertes_vc_em": [
+     324.4,
+     343.7,
+     155
+    ],
+    "W_aux_vent_em": [
+     77.8,
+     41.9,
+     64.7
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 1.3,
+    "phi_pertes_dgr_recup": 508.1,
+    "phi_pertes_dgr_e_recup": 614.04,
+    "phi_aux_dgr_recup": 18.78,
+    "phi_pertes_sto_dec_recup": 18,
+    "phi_pertes_gnr_dec_recup": 300.54,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 1.296,
+    "phi_pertes_dintgr_e_recup": 234.798,
+    "phi_pertes_gen_recup": -15.8256,
+    "phi_geo_recup": 823.1,
+    "phi_recup": 2504.1284,
+    "phi_recup_conv": 1344.9142,
+    "phi_recup_rad": 1159.2142
+   },
+   "intermediate": {
+    "phi_geo_conv": 503.75,
+    "E_recup_conv": 1344.9142,
+    "E_recup_rad": 1159.2142
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 27.4,
+    "phi_th_BA_vc": 56.5,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     310
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     523.4
+    ],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     -54.3
+    ],
+    "phi_aux_vc_dp": [
+     71.8
+    ],
+    "Rat_surface_prim_e": [
+     0.47
+    ],
+    "phi_pertes_vc_prim_e": [
+     185.6
+    ],
+    "phi_aux_vc_dp_e": [
+     60.4
+    ],
+    "Rat_surf_gen": [
+     0.43,
+     0
+    ],
+    "phi_vc_tot": [
+     -34.5,
+     -106.4
+    ],
+    "phi_pertes_vc_em": [
+     -48.2,
+     55.8,
+     12.5
+    ],
+    "W_aux_vent_em": [
+     36.2,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 83.9,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 186,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 314.04,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 17.0328,
+    "phi_pertes_dintgr_e_recup": 52.3392,
+    "phi_pertes_gen_recup": -8.901,
+    "phi_geo_recup": 20.1,
+    "phi_recup": 664.511,
+    "phi_recup_conv": 392.3055,
+    "phi_recup_rad": 272.2055
+   },
+   "intermediate": {
+    "phi_geo_conv": 28.15,
+    "E_recup_conv": 392.3055,
+    "E_recup_rad": 272.2055
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 34.6,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -80.4,
+     308.7
+    ],
+    "phi_aux_vc_ds": [
+     49.9,
+     14.2
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     335
+    ],
+    "phi_dec_vc_gnr": [
+     152.4,
+     39.9
+    ],
+    "Rat_surf_dp": [
+     0.29,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     287.4,
+     45.8
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.91
+    ],
+    "phi_pertes_vc_prim_e": [
+     -82.4
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     1,
+     0,
+     0
+    ],
+    "phi_vc_tot": [
+     253.1,
+     19.1,
+     -101.9
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 34.6,
+    "phi_pertes_dgr_recup": 228.3,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 38.46,
+    "phi_pertes_sto_dec_recup": 201,
+    "phi_pertes_gnr_dec_recup": 115.38,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 77.4876,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": -44.9904,
+    "phi_pertes_gen_recup": 151.86,
+    "phi_geo_recup": 0,
+    "phi_recup": 802.0972,
+    "phi_recup_conv": 418.3486,
+    "phi_recup_rad": 383.7486
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 418.3486,
+    "E_recup_rad": 383.7486
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 10.8,
+    "phi_pertes_vc_ds": [
+     522.5
+    ],
+    "phi_aux_vc_ds": [
+     75
+    ],
+    "phi_pertes_vc_2nd_e": [
+     293,
+     -36.1
+    ],
+    "phi_dec_vc_sto": [
+     -88.7,
+     493.4,
+     312.8
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.06,
+     0,
+     0.54
+    ],
+    "phi_pertes_vc_dp": [
+     193.5,
+     111.7,
+     171.8
+    ],
+    "phi_aux_vc_dp": [
+     79.7,
+     63.3,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.16,
+     0.4,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     466,
+     72.6,
+     103
+    ],
+    "phi_aux_vc_dp_e": [
+     38,
+     18.9,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.91
+    ],
+    "phi_vc_tot": [
+     318.5
+    ],
+    "phi_pertes_vc_em": [
+     124.9,
+     -125.6
+    ],
+    "W_aux_vent_em": [
+     37.7,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 10.8,
+    "phi_pertes_dgr_recup": 522.5,
+    "phi_pertes_dgr_e_recup": 154.14,
+    "phi_aux_dgr_recup": 45,
+    "phi_pertes_sto_dec_recup": 430.5,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 2.8692,
+    "phi_pertes_dintgr_recup": 62.6292,
+    "phi_aux_dintgr_e_recup": 8.184,
+    "phi_pertes_dintgr_e_recup": 123.96,
+    "phi_pertes_gen_recup": 173.901,
+    "phi_geo_recup": -0.7,
+    "phi_recup": 1533.7834,
+    "phi_recup_conv": 791.1417,
+    "phi_recup_rad": 742.6417
+   },
+   "intermediate": {
+    "phi_geo_conv": 18.5,
+    "E_recup_conv": 791.1417,
+    "E_recup_rad": 742.6417
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 54.7,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -23.9
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     465.4
+    ],
+    "Rat_surf_dp": [
+     0,
+     0,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     546,
+     -129.9,
+     -199.3
+    ],
+    "phi_aux_vc_dp": [
+     59.5,
+     53.4,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.16
+    ],
+    "phi_pertes_vc_prim_e": [
+     437.1
+    ],
+    "phi_aux_vc_dp_e": [
+     17.2
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     255.3
+    ],
+    "phi_pertes_vc_em": [
+     511.6
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 54.7,
+    "phi_pertes_dgr_recup": -23.9,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 279.24,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": -119.58,
+    "phi_aux_dintgr_e_recup": 1.6512,
+    "phi_pertes_dintgr_e_recup": 41.9616,
+    "phi_pertes_gen_recup": 153.18,
+    "phi_geo_recup": 511.6,
+    "phi_recup": 898.8528,
+    "phi_recup_conv": 476.7764,
+    "phi_recup_rad": 422.0764
+   },
+   "intermediate": {
+    "phi_geo_conv": 255.8,
+    "E_recup_conv": 476.7764,
+    "E_recup_rad": 422.0764
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -156.4,
+     27.7,
+     -13
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0,
+     64.9
+    ],
+    "phi_pertes_vc_2nd_e": [
+     212.9
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     529.1,
+     427.9,
+     393.4
+    ],
+    "Rat_surf_dp": [
+     0.89
+    ],
+    "phi_pertes_vc_dp": [
+     425.6
+    ],
+    "phi_aux_vc_dp": [
+     74.2
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     0.72,
+     0.3
+    ],
+    "phi_pertes_vc_prim_e": [
+     250.4,
+     11.2,
+     166
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     330.7
+    ],
+    "phi_pertes_vc_em": [
+     237.7
+    ],
+    "W_aux_vent_em": [
+     39.2
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -141.7,
+    "phi_pertes_dgr_e_recup": 127.74,
+    "phi_aux_dgr_recup": 38.94,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 810.24,
+    "phi_aux_dintgr_recup": 39.6228,
+    "phi_pertes_dintgr_recup": 227.2704,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 34.7184,
+    "phi_pertes_gen_recup": 198.42,
+    "phi_geo_recup": 237.7,
+    "phi_recup": 1572.9516,
+    "phi_recup_conv": 806.0758,
+    "phi_recup_rad": 766.8758
+   },
+   "intermediate": {
+    "phi_geo_conv": 138.45,
+    "E_recup_conv": 806.0758,
+    "E_recup_rad": 766.8758
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 65.5,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     -152.9
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     -89.3
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     118.5
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     280
+    ],
+    "W_aux_vent_em": [
+     68.6
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 65.5,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": -91.74,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": -53.58,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 71.1,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 280,
+    "phi_recup": 271.28,
+    "phi_recup_conv": 202.69,
+    "phi_recup_rad": 68.59
+   },
+   "intermediate": {
+    "phi_geo_conv": 174.3,
+    "E_recup_conv": 202.69,
+    "E_recup_rad": 68.59
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -190.2
+    ],
+    "phi_aux_vc_ds": [
+     32
+    ],
+    "phi_pertes_vc_2nd_e": [
+     183.1,
+     515.6,
+     454.9
+    ],
+    "phi_dec_vc_sto": [
+     -112.9,
+     255.4
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     561.7,
+     494.7,
+     -178.6
+    ],
+    "phi_aux_vc_dp": [
+     31.2,
+     28.1,
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     141.7,
+     357.2
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -190.2,
+    "phi_pertes_dgr_e_recup": 692.16,
+    "phi_aux_dgr_recup": 19.2,
+    "phi_pertes_sto_dec_recup": 85.5,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 35.58,
+    "phi_pertes_dintgr_recup": 526.68,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 214.32,
+    "phi_geo_recup": 0,
+    "phi_recup": 1383.24,
+    "phi_recup_conv": 691.62,
+    "phi_recup_rad": 691.62
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 691.62,
+    "E_recup_rad": 691.62
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 23.1,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     75.8
+    ],
+    "phi_dec_vc_sto": [
+     489.8,
+     66.2
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.43
+    ],
+    "phi_pertes_vc_dp": [
+     429.9
+    ],
+    "phi_aux_vc_dp": [
+     72.9
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     280.8,
+     590.7
+    ],
+    "phi_pertes_vc_em": [
+     71.8
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 23.1,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 45.48,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 333.6,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 18.8082,
+    "phi_pertes_dintgr_recup": 110.9142,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 354.42,
+    "phi_geo_recup": 71.8,
+    "phi_recup": 958.1224,
+    "phi_recup_conv": 490.6112,
+    "phi_recup_rad": 467.5112
+   },
+   "intermediate": {
+    "phi_geo_conv": 35.9,
+    "E_recup_conv": 490.6112,
+    "E_recup_rad": 467.5112
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -114.7,
+     239,
+     -7.5
+    ],
+    "phi_aux_vc_ds": [
+     9.1,
+     72.1,
+     76.7
+    ],
+    "phi_pertes_vc_2nd_e": [
+     427.7,
+     525.2
+    ],
+    "phi_dec_vc_sto": [
+     486.6
+    ],
+    "phi_dec_vc_gnr": [
+     353.8,
+     585.1
+    ],
+    "Rat_surf_dp": [
+     0,
+     0.55,
+     0.45
+    ],
+    "phi_pertes_vc_dp": [
+     523.8,
+     385,
+     -70.7
+    ],
+    "phi_aux_vc_dp": [
+     42.8,
+     77.2,
+     34.4
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     191.6,
+     264.5
+    ],
+    "W_aux_vent_em": [
+     32,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 116.8,
+    "phi_pertes_dgr_e_recup": 571.74,
+    "phi_aux_dgr_recup": 94.74,
+    "phi_pertes_sto_dec_recup": 291.96,
+    "phi_pertes_gnr_dec_recup": 563.34,
+    "phi_aux_dintgr_recup": 34.764,
+    "phi_pertes_dintgr_recup": 107.961,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 456.1,
+    "phi_recup": 2237.405,
+    "phi_recup_conv": 1134.7025,
+    "phi_recup_rad": 1102.7025
+   },
+   "intermediate": {
+    "phi_geo_conv": 244.05,
+    "E_recup_conv": 1134.7025,
+    "E_recup_rad": 1102.7025
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 72.5,
+    "phi_th_BA_vc": 23.1,
+    "phi_pertes_vc_ds": [
+     189.3
+    ],
+    "phi_aux_vc_ds": [
+     74.8
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -174.1,
+     445.1
+    ],
+    "phi_dec_vc_sto": [
+     -73.7,
+     189.9,
+     66.5
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0,
+     0.43
+    ],
+    "phi_pertes_vc_dp": [
+     207,
+     -68
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     42.6
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     493.4,
+     273.5
+    ],
+    "phi_pertes_vc_em": [
+     314.5,
+     85.6
+    ],
+    "W_aux_vent_em": [
+     39.3,
+     2.4
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 95.6,
+    "phi_pertes_dgr_recup": 189.3,
+    "phi_pertes_dgr_e_recup": 162.6,
+    "phi_aux_dgr_recup": 44.88,
+    "phi_pertes_sto_dec_recup": 109.62,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 10.9908,
+    "phi_pertes_dintgr_recup": -17.544,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 164.1,
+    "phi_geo_recup": 400.1,
+    "phi_recup": 1159.6468,
+    "phi_recup_conv": 648.4734,
+    "phi_recup_rad": 511.1734
+   },
+   "intermediate": {
+    "phi_geo_conv": 220.9,
+    "E_recup_conv": 648.4734,
+    "E_recup_rad": 511.1734
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 79.1,
+    "phi_th_BA_vc": 19.1,
+    "phi_pertes_vc_ds": [
+     375,
+     259.9
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     74.7
+    ],
+    "phi_pertes_vc_2nd_e": [
+     585.7
+    ],
+    "phi_dec_vc_sto": [
+     562.6
+    ],
+    "phi_dec_vc_gnr": [
+     -95.4,
+     -190.4,
+     -87.5
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     197.9
+    ],
+    "phi_aux_vc_dp_e": [
+     18.4
+    ],
+    "Rat_surf_gen": [
+     0
+    ],
+    "phi_vc_tot": [
+     -40.9
+    ],
+    "phi_pertes_vc_em": [
+     -176.4
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 98.2,
+    "phi_pertes_dgr_recup": 634.9,
+    "phi_pertes_dgr_e_recup": 351.42,
+    "phi_aux_dgr_recup": 44.82,
+    "phi_pertes_sto_dec_recup": 337.56,
+    "phi_pertes_gnr_dec_recup": -223.98,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 11.04,
+    "phi_pertes_dintgr_e_recup": 118.74,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -176.4,
+    "phi_recup": 1196.3,
+    "phi_recup_conv": 647.25,
+    "phi_recup_rad": 549.05
+   },
+   "intermediate": {
+    "phi_geo_conv": -88.2,
+    "E_recup_conv": 647.25,
+    "E_recup_rad": 549.05
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     238.2
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     258.4,
+     46.8
+    ],
+    "phi_dec_vc_sto": [
+     210.9
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.22,
+     0.1,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     147.2,
+     568.6,
+     251.9
+    ],
+    "phi_aux_vc_dp": [
+     41.5,
+     32.2,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     583.4
+    ],
+    "phi_aux_vc_dp_e": [
+     22.1
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     516.2,
+     592.3
+    ],
+    "W_aux_vent_em": [
+     22.7,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 238.2,
+    "phi_pertes_dgr_e_recup": 183.12,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 126.54,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 7.41,
+    "phi_pertes_dintgr_recup": 53.5464,
+    "phi_aux_dintgr_e_recup": 13.26,
+    "phi_pertes_dintgr_e_recup": 350.04,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 1108.5,
+    "phi_recup": 2080.6164,
+    "phi_recup_conv": 1051.6582,
+    "phi_recup_rad": 1028.9582
+   },
+   "intermediate": {
+    "phi_geo_conv": 565.6,
+    "E_recup_conv": 1051.6582,
+    "E_recup_rad": 1028.9582
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 6.2,
+    "phi_pertes_vc_ds": [
+     105.6,
+     -197.5,
+     -41.7
+    ],
+    "phi_aux_vc_ds": [
+     68.5,
+     0,
+     45.7
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -141.5,
+     560.5
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     463.5,
+     -159.6
+    ],
+    "Rat_surf_dp": [
+     1,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     -132.7,
+     267.8
+    ],
+    "phi_aux_vc_dp": [
+     22.7,
+     65.1
+    ],
+    "Rat_surface_prim_e": [
+     0.49,
+     1,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     113.5,
+     196.1,
+     -190.7
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0,
+     42
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -69.8,
+     -33.4,
+     336.4
+    ],
+    "W_aux_vent_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 6.2,
+    "phi_pertes_dgr_recup": -133.6,
+    "phi_pertes_dgr_e_recup": 251.4,
+    "phi_aux_dgr_recup": 68.52,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 182.34,
+    "phi_aux_dintgr_recup": 13.62,
+    "phi_pertes_dintgr_recup": -79.62,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 151.029,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 233.2,
+    "phi_recup": 693.089,
+    "phi_recup_conv": 349.6445,
+    "phi_recup_rad": 343.4445
+   },
+   "intermediate": {
+    "phi_geo_conv": 116.6,
+    "E_recup_conv": 349.6445,
+    "E_recup_rad": 343.4445
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 66,
+    "phi_th_BA_vc": 4.2,
+    "phi_pertes_vc_ds": [
+     390.8
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -20,
+     -143.4
+    ],
+    "phi_dec_vc_sto": [
+     -195.3
+    ],
+    "phi_dec_vc_gnr": [
+     -3.5
+    ],
+    "Rat_surf_dp": [
+     1,
+     0.17
+    ],
+    "phi_pertes_vc_dp": [
+     442,
+     272.4
+    ],
+    "phi_aux_vc_dp": [
+     4,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     0.77,
+     0.24
+    ],
+    "phi_pertes_vc_prim_e": [
+     595.4,
+     531.8,
+     -104.7
+    ],
+    "phi_aux_vc_dp_e": [
+     41.6,
+     18.4,
+     0
+    ],
+    "Rat_surf_gen": [
+     1,
+     0,
+     0
+    ],
+    "phi_vc_tot": [
+     170.6,
+     1.5,
+     -134.7
+    ],
+    "phi_pertes_vc_em": [
+     309.4,
+     -51.9
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 70.2,
+    "phi_pertes_dgr_recup": 390.8,
+    "phi_pertes_dgr_e_recup": -98.04,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": -117.18,
+    "phi_pertes_gnr_dec_recup": -2.1,
+    "phi_aux_dintgr_recup": 2.4,
+    "phi_pertes_dintgr_recup": 292.9848,
+    "phi_aux_dintgr_e_recup": 8.5008,
+    "phi_pertes_dintgr_e_recup": 230.6148,
+    "phi_pertes_gen_recup": 102.36,
+    "phi_geo_recup": 257.5,
+    "phi_recup": 1138.0404,
+    "phi_recup_conv": 604.1202,
+    "phi_recup_rad": 533.9202
+   },
+   "intermediate": {
+    "phi_geo_conv": 128.75,
+    "E_recup_conv": 604.1202,
+    "E_recup_rad": 533.9202
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 11.3,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     540.9,
+     -80.3,
+     332.5
+    ],
+    "phi_dec_vc_sto": [
+     150.1,
+     -107.2
+    ],
+    "phi_dec_vc_gnr": [
+     -2.5
+    ],
+    "Rat_surf_dp": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     292.1,
+     87.4,
+     63.4
+    ],
+    "phi_aux_vc_dp": [
+     48.4,
+     41.1,
+     37.1
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     1,
+     0.49
+    ],
+    "phi_vc_tot": [
+     589.6,
+     520.6,
+     185.5
+    ],
+    "phi_pertes_vc_em": [
+     332.3
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 11.3,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 475.86,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 25.74,
+    "phi_pertes_gnr_dec_recup": -1.5,
+    "phi_aux_dintgr_recup": 75.96,
+    "phi_pertes_dintgr_recup": 265.74,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 366.897,
+    "phi_geo_recup": 332.3,
+    "phi_recup": 1552.297,
+    "phi_recup_conv": 781.7985,
+    "phi_recup_rad": 770.4985
+   },
+   "intermediate": {
+    "phi_geo_conv": 166.15,
+    "E_recup_conv": 781.7985,
+    "E_recup_rad": 770.4985
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 2.4,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     203.7
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     367.9
+    ],
+    "phi_dec_vc_gnr": [
+     456.1,
+     321.6,
+     99.7
+    ],
+    "Rat_surf_dp": [
+     0.3,
+     0,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     186.3,
+     -183.7,
+     414.3
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     40.6,
+     44.7
+    ],
+    "Rat_surface_prim_e": [
+     0.8
+    ],
+    "phi_pertes_vc_prim_e": [
+     13.2
+    ],
+    "phi_aux_vc_dp_e": [
+     58.8
+    ],
+    "Rat_surf_gen": [
+     0,
+     0.84,
+     1
+    ],
+    "phi_vc_tot": [
+     311.1,
+     -193,
+     78.5
+    ],
+    "phi_pertes_vc_em": [
+     415.8
+    ],
+    "W_aux_vent_em": [
+     12.9
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 2.4,
+    "phi_pertes_dgr_recup": 203.7,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 220.74,
+    "phi_pertes_gnr_dec_recup": 526.44,
+    "phi_aux_dintgr_recup": 26.82,
+    "phi_pertes_dintgr_recup": 282.114,
+    "phi_aux_dintgr_e_recup": 28.224,
+    "phi_pertes_dintgr_e_recup": 6.336,
+    "phi_pertes_gen_recup": -50.172,
+    "phi_geo_recup": 415.8,
+    "phi_recup": 1662.402,
+    "phi_recup_conv": 838.851,
+    "phi_recup_rad": 823.551
+   },
+   "intermediate": {
+    "phi_geo_conv": 214.35,
+    "E_recup_conv": 838.851,
+    "E_recup_rad": 823.551
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -79
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     135.4,
+     59.1
+    ],
+    "phi_dec_vc_sto": [
+     372.9,
+     -137.9,
+     539.3
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     387.2
+    ],
+    "phi_aux_vc_dp": [
+     67.8
+    ],
+    "Rat_surface_prim_e": [
+     0.14,
+     0,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     453.5,
+     127.8,
+     49.7
+    ],
+    "phi_aux_vc_dp_e": [
+     68.3,
+     37.1,
+     40.9
+    ],
+    "Rat_surf_gen": [
+     0.86
+    ],
+    "phi_vc_tot": [
+     589.4
+    ],
+    "phi_pertes_vc_em": [
+     -18.7,
+     167.3
+    ],
+    "W_aux_vent_em": [
+     0,
+     78.9
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -79,
+    "phi_pertes_dgr_e_recup": 116.7,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 464.58,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 30.2772,
+    "phi_pertes_dintgr_e_recup": 67.914,
+    "phi_pertes_gen_recup": 304.1304,
+    "phi_geo_recup": 148.6,
+    "phi_recup": 1053.2016,
+    "phi_recup_conv": 566.0508,
+    "phi_recup_rad": 487.1508
+   },
+   "intermediate": {
+    "phi_geo_conv": 113.75,
+    "E_recup_conv": 566.0508,
+    "E_recup_rad": 487.1508
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 30.1,
+    "phi_th_BA_vc": 21.4,
+    "phi_pertes_vc_ds": [
+     -189.5,
+     187.8,
+     56.7
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     58.4,
+     38
+    ],
+    "phi_pertes_vc_2nd_e": [
+     418.6,
+     -97.8,
+     -94.6
+    ],
+    "phi_dec_vc_sto": [
+     80.1,
+     136.7
+    ],
+    "phi_dec_vc_gnr": [
+     265.9
+    ],
+    "Rat_surf_dp": [
+     0.17
+    ],
+    "phi_pertes_vc_dp": [
+     -189.2
+    ],
+    "phi_aux_vc_dp": [
+     71.2
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     0.68
+    ],
+    "phi_vc_tot": [
+     357.1,
+     130.8
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 51.5,
+    "phi_pertes_dgr_recup": 55,
+    "phi_pertes_dgr_e_recup": 135.72,
+    "phi_aux_dgr_recup": 57.84,
+    "phi_pertes_sto_dec_recup": 130.08,
+    "phi_pertes_gnr_dec_recup": 159.54,
+    "phi_aux_dintgr_recup": 7.2624,
+    "phi_pertes_dintgr_recup": -19.2984,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 53.3664,
+    "phi_geo_recup": 0,
+    "phi_recup": 631.0104,
+    "phi_recup_conv": 341.2552,
+    "phi_recup_rad": 289.7552
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 341.2552,
+    "E_recup_rad": 289.7552
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 25.4,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     334.6,
+     -6.5,
+     357.5
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     0.42,
+     1,
+     0.9
+    ],
+    "phi_pertes_vc_prim_e": [
+     283.5,
+     -183.8,
+     92.6
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     14
+    ],
+    "phi_pertes_vc_em": [
+     410.2,
+     177.4,
+     540.7
+    ],
+    "W_aux_vent_em": [
+     0,
+     56.4,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 25.4,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 411.36,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 11.166,
+    "phi_pertes_gen_recup": 8.4,
+    "phi_geo_recup": 1128.3,
+    "phi_recup": 1584.626,
+    "phi_recup_conv": 833.213,
+    "phi_recup_rad": 751.413
+   },
+   "intermediate": {
+    "phi_geo_conv": 592.35,
+    "E_recup_conv": 833.213,
+    "E_recup_rad": 751.413
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 29,
+    "phi_th_BA_vc": 76,
+    "phi_pertes_vc_ds": [
+     315.5,
+     -49.8,
+     363
+    ],
+    "phi_aux_vc_ds": [
+     43.5,
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -129.6
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.32,
+     0.61,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     -119.1,
+     525.7,
+     518.6
+    ],
+    "phi_aux_vc_dp": [
+     26.6,
+     40.1,
+     4.2
+    ],
+    "Rat_surface_prim_e": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     170.5,
+     -146,
+     309.4
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.25
+    ],
+    "phi_vc_tot": [
+     121.7
+    ],
+    "phi_pertes_vc_em": [
+     264.7
+    ],
+    "W_aux_vent_em": [
+     54.6
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 105,
+    "phi_pertes_dgr_recup": 628.7,
+    "phi_pertes_dgr_e_recup": -77.76,
+    "phi_aux_dgr_recup": 26.1,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 19.7838,
+    "phi_pertes_dintgr_recup": 169.539,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 200.34,
+    "phi_pertes_gen_recup": 18.255,
+    "phi_geo_recup": 264.7,
+    "phi_recup": 1354.6578,
+    "phi_recup_conv": 757.1289,
+    "phi_recup_rad": 597.5289
+   },
+   "intermediate": {
+    "phi_geo_conv": 159.65,
+    "E_recup_conv": 757.1289,
+    "E_recup_rad": 597.5289
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 43,
+    "phi_pertes_vc_ds": [
+     290.2,
+     549.7,
+     -144.7
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     61.4,
+     1.4
+    ],
+    "phi_pertes_vc_2nd_e": [
+     348.2
+    ],
+    "phi_dec_vc_sto": [
+     -156.3,
+     406.2,
+     -84.5
+    ],
+    "phi_dec_vc_gnr": [
+     -100.6,
+     -31,
+     20.5
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     135.8
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     -44.6
+    ],
+    "phi_aux_vc_dp_e": [
+     78
+    ],
+    "Rat_surf_gen": [
+     0.79
+    ],
+    "phi_vc_tot": [
+     425.4
+    ],
+    "phi_pertes_vc_em": [
+     588.5,
+     573.7
+    ],
+    "W_aux_vent_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 43,
+    "phi_pertes_dgr_recup": 695.2,
+    "phi_pertes_dgr_e_recup": 208.92,
+    "phi_aux_dgr_recup": 37.68,
+    "phi_pertes_sto_dec_recup": 99.24,
+    "phi_pertes_gnr_dec_recup": -66.66,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 81.48,
+    "phi_aux_dintgr_e_recup": 46.8,
+    "phi_pertes_dintgr_e_recup": -26.76,
+    "phi_pertes_gen_recup": 201.6396,
+    "phi_geo_recup": 1162.2,
+    "phi_recup": 2482.7396,
+    "phi_recup_conv": 1262.8698,
+    "phi_recup_rad": 1219.8698
+   },
+   "intermediate": {
+    "phi_geo_conv": 581.1,
+    "E_recup_conv": 1262.8698,
+    "E_recup_rad": 1219.8698
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 75.7,
+    "phi_pertes_vc_ds": [
+     371.5,
+     -32.6,
+     504.6
+    ],
+    "phi_aux_vc_ds": [
+     77.9,
+     0,
+     12.6
+    ],
+    "phi_pertes_vc_2nd_e": [
+     65.8
+    ],
+    "phi_dec_vc_sto": [
+     591,
+     232.9,
+     57.6
+    ],
+    "phi_dec_vc_gnr": [
+     188.4
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     393.6,
+     429.4,
+     228
+    ],
+    "phi_aux_vc_dp_e": [
+     9.2,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0.87,
+     0.8
+    ],
+    "phi_vc_tot": [
+     379.3,
+     418.5
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 75.7,
+    "phi_pertes_dgr_recup": 843.5,
+    "phi_pertes_dgr_e_recup": 39.48,
+    "phi_aux_dgr_recup": 54.3,
+    "phi_pertes_sto_dec_recup": 528.9,
+    "phi_pertes_gnr_dec_recup": 113.04,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 5.52,
+    "phi_pertes_dintgr_e_recup": 630.6,
+    "phi_pertes_gen_recup": 398.8746,
+    "phi_geo_recup": 0,
+    "phi_recup": 2689.9146,
+    "phi_recup_conv": 1382.8073,
+    "phi_recup_rad": 1307.1073
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 1382.8073,
+    "E_recup_rad": 1307.1073
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 58.6,
+    "phi_th_BA_vc": 34.9,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     594.2
+    ],
+    "phi_dec_vc_gnr": [
+     80.7
+    ],
+    "Rat_surf_dp": [
+     0.25
+    ],
+    "phi_pertes_vc_dp": [
+     124.9
+    ],
+    "phi_aux_vc_dp": [
+     42.6
+    ],
+    "Rat_surface_prim_e": [
+     0.78
+    ],
+    "phi_pertes_vc_prim_e": [
+     -181.8
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -54.8
+    ],
+    "W_aux_vent_em": [
+     73.9
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 93.5,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 356.52,
+    "phi_pertes_gnr_dec_recup": 48.42,
+    "phi_aux_dintgr_recup": 6.39,
+    "phi_pertes_dintgr_recup": 18.735,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": -85.0824,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -54.8,
+    "phi_recup": 383.6826,
+    "phi_recup_conv": 275.5413,
+    "phi_recup_rad": 108.1413
+   },
+   "intermediate": {
+    "phi_geo_conv": 9.55,
+    "E_recup_conv": 275.5413,
+    "E_recup_rad": 108.1413
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 40.9,
+    "phi_pertes_vc_ds": [
+     151.8,
+     10.1,
+     595.2
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     56,
+     50.6
+    ],
+    "phi_pertes_vc_2nd_e": [
+     378.9
+    ],
+    "phi_dec_vc_sto": [
+     336.6
+    ],
+    "phi_dec_vc_gnr": [
+     234.8
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     512
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     1,
+     0
+    ],
+    "phi_vc_tot": [
+     553.3,
+     -191.7
+    ],
+    "phi_pertes_vc_em": [
+     126.7,
+     151.7,
+     -28.6
+    ],
+    "W_aux_vent_em": [
+     0,
+     13.3,
+     58.2
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 40.9,
+    "phi_pertes_dgr_recup": 757.1,
+    "phi_pertes_dgr_e_recup": 227.34,
+    "phi_aux_dgr_recup": 63.96,
+    "phi_pertes_sto_dec_recup": 201.96,
+    "phi_pertes_gnr_dec_recup": 140.88,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 307.2,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 331.98,
+    "phi_geo_recup": 249.8,
+    "phi_recup": 2321.12,
+    "phi_recup_conv": 1216.76,
+    "phi_recup_rad": 1104.36
+   },
+   "intermediate": {
+    "phi_geo_conv": 160.65,
+    "E_recup_conv": 1216.76,
+    "E_recup_rad": 1104.36
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 41.4,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -18.3,
+     292.5
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     16.7
+    ],
+    "phi_pertes_vc_2nd_e": [
+     595.1,
+     -135.1,
+     131.6
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     270.6
+    ],
+    "Rat_surf_dp": [
+     0,
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     53.2,
+     -59.4
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.06,
+     1,
+     0.85
+    ],
+    "phi_pertes_vc_prim_e": [
+     332.1,
+     212.1,
+     587.4
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0,
+     0
+    ],
+    "Rat_surf_gen": [
+     0
+    ],
+    "phi_vc_tot": [
+     264.7
+    ],
+    "phi_pertes_vc_em": [
+     -172.4
+    ],
+    "W_aux_vent_em": [
+     49.5
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 41.4,
+    "phi_pertes_dgr_recup": 274.2,
+    "phi_pertes_dgr_e_recup": 354.96,
+    "phi_aux_dgr_recup": 10.02,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 162.36,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": -35.64,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 438.7896,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -172.4,
+    "phi_recup": 1073.6896,
+    "phi_recup_conv": 582.2948,
+    "phi_recup_rad": 491.3948
+   },
+   "intermediate": {
+    "phi_geo_conv": -61.45,
+    "E_recup_conv": 582.2948,
+    "E_recup_rad": 491.3948
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 17,
+    "phi_pertes_vc_ds": [
+     79.9,
+     576
+    ],
+    "phi_aux_vc_ds": [
+     11.1,
+     57.6
+    ],
+    "phi_pertes_vc_2nd_e": [
+     524.2,
+     579
+    ],
+    "phi_dec_vc_sto": [
+     101.4
+    ],
+    "phi_dec_vc_gnr": [
+     343.6,
+     115.3
+    ],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     482.7
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     510.3
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     0,
+     0.1,
+     1
+    ],
+    "phi_vc_tot": [
+     -106.1,
+     -176.8,
+     32.9
+    ],
+    "phi_pertes_vc_em": [
+     151.2
+    ],
+    "W_aux_vent_em": [
+     52.2
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 17,
+    "phi_pertes_dgr_recup": 655.9,
+    "phi_pertes_dgr_e_recup": 661.92,
+    "phi_aux_dgr_recup": 41.22,
+    "phi_pertes_sto_dec_recup": 60.84,
+    "phi_pertes_gnr_dec_recup": 275.34,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 9.132,
+    "phi_geo_recup": 151.2,
+    "phi_recup": 1872.552,
+    "phi_recup_conv": 970.876,
+    "phi_recup_rad": 901.676
+   },
+   "intermediate": {
+    "phi_geo_conv": 101.7,
+    "E_recup_conv": 970.876,
+    "E_recup_rad": 901.676
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 72.6,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     300.4
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     147.3
+    ],
+    "phi_dec_vc_sto": [
+     251.1,
+     576.9,
+     319.7
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.12
+    ],
+    "phi_pertes_vc_dp": [
+     225
+    ],
+    "phi_aux_vc_dp": [
+     62.7
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     -182.5,
+     -8
+    ],
+    "phi_aux_vc_dp_e": [
+     62.7,
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     -106.1
+    ],
+    "phi_pertes_vc_em": [
+     593.5
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 72.6,
+    "phi_pertes_dgr_recup": 300.4,
+    "phi_pertes_dgr_e_recup": 88.38,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 688.62,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 4.5144,
+    "phi_pertes_dintgr_recup": 16.2,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": -4.8,
+    "phi_pertes_gen_recup": -63.66,
+    "phi_geo_recup": 593.5,
+    "phi_recup": 1695.7544,
+    "phi_recup_conv": 884.1772,
+    "phi_recup_rad": 811.5772
+   },
+   "intermediate": {
+    "phi_geo_conv": 296.75,
+    "E_recup_conv": 884.1772,
+    "E_recup_rad": 811.5772
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 11.9,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -170.5,
+     586.6,
+     94.8
+    ],
+    "phi_aux_vc_ds": [
+     7.3,
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     502
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [
+     197.6,
+     453.7
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     170.4
+    ],
+    "phi_aux_vc_dp_e": [
+     74.6
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     164,
+     450.5
+    ],
+    "W_aux_vent_em": [
+     0,
+     3.2
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 11.9,
+    "phi_pertes_dgr_recup": 510.9,
+    "phi_pertes_dgr_e_recup": 301.2,
+    "phi_aux_dgr_recup": 4.38,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 390.78,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 44.76,
+    "phi_pertes_dintgr_e_recup": 102.24,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 614.5,
+    "phi_recup": 1980.66,
+    "phi_recup_conv": 997.88,
+    "phi_recup_rad": 982.78
+   },
+   "intermediate": {
+    "phi_geo_conv": 308.85,
+    "E_recup_conv": 997.88,
+    "E_recup_rad": 982.78
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 72.4,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -87.5,
+     200.6,
+     490.3
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     55.8,
+     71.7
+    ],
+    "phi_pertes_vc_2nd_e": [
+     498.9,
+     318.3
+    ],
+    "phi_dec_vc_sto": [
+     36,
+     -181.2
+    ],
+    "phi_dec_vc_gnr": [
+     -53.2
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     0.24
+    ],
+    "phi_pertes_vc_prim_e": [
+     440
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     0,
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     406.8,
+     522.8,
+     337.7
+    ],
+    "phi_pertes_vc_em": [
+     76
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 72.4,
+    "phi_pertes_dgr_recup": 603.4,
+    "phi_pertes_dgr_e_recup": 490.32,
+    "phi_aux_dgr_recup": 76.5,
+    "phi_pertes_sto_dec_recup": -87.12,
+    "phi_pertes_gnr_dec_recup": -31.92,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 63.36,
+    "phi_pertes_gen_recup": 202.62,
+    "phi_geo_recup": 76,
+    "phi_recup": 1465.56,
+    "phi_recup_conv": 768.98,
+    "phi_recup_rad": 696.58
+   },
+   "intermediate": {
+    "phi_geo_conv": 38,
+    "E_recup_conv": 768.98,
+    "E_recup_rad": 696.58
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 24.9,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     -83.5,
+     124.7
+    ],
+    "phi_dec_vc_sto": [
+     0.6
+    ],
+    "phi_dec_vc_gnr": [
+     -57.2,
+     99.4
+    ],
+    "Rat_surf_dp": [
+     1,
+     0,
+     0.29
+    ],
+    "phi_pertes_vc_dp": [
+     170.2,
+     26.6,
+     -6.2
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0,
+     18.7
+    ],
+    "Rat_surface_prim_e": [
+     0.37,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     33.8,
+     300.8
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     159.6,
+     524.4,
+     442.1
+    ],
+    "W_aux_vent_em": [
+     67.7,
+     34.6,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 24.9,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 24.72,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0.36,
+    "phi_pertes_gnr_dec_recup": 25.32,
+    "phi_aux_dintgr_recup": 3.2538,
+    "phi_pertes_dintgr_recup": 101.0412,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 7.5036,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 1126.1,
+    "phi_recup": 1313.1986,
+    "phi_recup_conv": 720.1993,
+    "phi_recup_rad": 592.9993
+   },
+   "intermediate": {
+    "phi_geo_conv": 614.2,
+    "E_recup_conv": 720.1993,
+    "E_recup_rad": 592.9993
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 60.1,
+    "phi_pertes_vc_ds": [
+     142.5,
+     95.1
+    ],
+    "phi_aux_vc_ds": [
+     31.4,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     374.5,
+     396.2
+    ],
+    "phi_dec_vc_sto": [
+     225.9,
+     224.1,
+     -53.6
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     16.7
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     0.34
+    ],
+    "phi_pertes_vc_prim_e": [
+     235.1,
+     69.4
+    ],
+    "phi_aux_vc_dp_e": [
+     66.2,
+     76.8
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 60.1,
+    "phi_pertes_dgr_recup": 237.6,
+    "phi_pertes_dgr_e_recup": 462.42,
+    "phi_aux_dgr_recup": 18.84,
+    "phi_pertes_sto_dec_recup": 237.84,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 15.6672,
+    "phi_pertes_dintgr_e_recup": 14.1576,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 1046.6248,
+    "phi_recup_conv": 553.3624,
+    "phi_recup_rad": 493.2624
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 553.3624,
+    "E_recup_rad": 493.2624
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 50.5,
+    "phi_pertes_vc_ds": [
+     -89.2,
+     -195.3,
+     -171.8
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     34.2,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     362
+    ],
+    "phi_dec_vc_gnr": [
+     257
+    ],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     360.7
+    ],
+    "phi_aux_vc_dp": [
+     74.1
+    ],
+    "Rat_surface_prim_e": [
+     1,
+     0,
+     0.74
+    ],
+    "phi_pertes_vc_prim_e": [
+     107.9,
+     56,
+     269.2
+    ],
+    "phi_aux_vc_dp_e": [
+     70.6,
+     51.9,
+     30.4
+    ],
+    "Rat_surf_gen": [
+     0.8
+    ],
+    "phi_vc_tot": [
+     -110.6
+    ],
+    "phi_pertes_vc_em": [
+     -194.8
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 50.5,
+    "phi_pertes_dgr_recup": -456.3,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 20.52,
+    "phi_pertes_sto_dec_recup": 217.2,
+    "phi_pertes_gnr_dec_recup": 154.2,
+    "phi_aux_dintgr_recup": 44.46,
+    "phi_pertes_dintgr_recup": 216.42,
+    "phi_aux_dintgr_e_recup": 55.8576,
+    "phi_pertes_dintgr_e_recup": 184.2648,
+    "phi_pertes_gen_recup": -53.088,
+    "phi_geo_recup": -194.8,
+    "phi_recup": 239.2344,
+    "phi_recup_conv": 144.8672,
+    "phi_recup_rad": 94.3672
+   },
+   "intermediate": {
+    "phi_geo_conv": -97.4,
+    "E_recup_conv": 144.8672,
+    "E_recup_rad": 94.3672
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -21.4,
+     453.7
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     233.6
+    ],
+    "phi_dec_vc_sto": [],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     584.1,
+     345.6,
+     147.3
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     18.3,
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -188.1,
+     138,
+     203.4
+    ],
+    "W_aux_vent_em": [
+     78.1,
+     0,
+     42.8
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 432.3,
+    "phi_pertes_dgr_e_recup": 140.16,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 0,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 10.98,
+    "phi_pertes_dintgr_e_recup": 646.2,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 153.3,
+    "phi_recup": 1382.94,
+    "phi_recup_conv": 751.92,
+    "phi_recup_rad": 631.02
+   },
+   "intermediate": {
+    "phi_geo_conv": 137.1,
+    "E_recup_conv": 751.92,
+    "E_recup_rad": 631.02
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 16.8,
+    "phi_pertes_vc_ds": [],
+    "phi_aux_vc_ds": [],
+    "phi_pertes_vc_2nd_e": [
+     260.4,
+     106.7
+    ],
+    "phi_dec_vc_sto": [
+     57.2
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0.14
+    ],
+    "phi_pertes_vc_dp": [
+     436.5
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [
+     0.75,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     483.8,
+     222.9
+    ],
+    "phi_aux_vc_dp_e": [
+     0,
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -131.8,
+     -9.2
+    ],
+    "W_aux_vent_em": [
+     4.8,
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 16.8,
+    "phi_pertes_dgr_recup": 0,
+    "phi_pertes_dgr_e_recup": 220.26,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 34.32,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 36.666,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 217.71,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -141,
+    "phi_recup": 384.756,
+    "phi_recup_conv": 203.178,
+    "phi_recup_rad": 181.578
+   },
+   "intermediate": {
+    "phi_geo_conv": -68.1,
+    "E_recup_conv": 203.178,
+    "E_recup_rad": 181.578
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 70.4,
+    "phi_pertes_vc_ds": [
+     -137.4,
+     329.2,
+     454.1
+    ],
+    "phi_aux_vc_ds": [
+     35,
+     0,
+     8.9
+    ],
+    "phi_pertes_vc_2nd_e": [
+     310.9
+    ],
+    "phi_dec_vc_sto": [
+     435.9
+    ],
+    "phi_dec_vc_gnr": [
+     518.3
+    ],
+    "Rat_surf_dp": [],
+    "phi_pertes_vc_dp": [],
+    "phi_aux_vc_dp": [],
+    "Rat_surface_prim_e": [
+     0.54
+    ],
+    "phi_pertes_vc_prim_e": [
+     394.3
+    ],
+    "phi_aux_vc_dp_e": [
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     199.4
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 70.4,
+    "phi_pertes_dgr_recup": 645.9,
+    "phi_pertes_dgr_e_recup": 186.54,
+    "phi_aux_dgr_recup": 26.34,
+    "phi_pertes_sto_dec_recup": 261.54,
+    "phi_pertes_gnr_dec_recup": 310.98,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 127.7532,
+    "phi_pertes_gen_recup": 119.64,
+    "phi_geo_recup": 0,
+    "phi_recup": 1749.0932,
+    "phi_recup_conv": 909.7466,
+    "phi_recup_rad": 839.3466
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 909.7466,
+    "E_recup_rad": 839.3466
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     184.1,
+     562.8
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     266.9,
+     177.7
+    ],
+    "phi_dec_vc_sto": [
+     -152.8,
+     -9.2
+    ],
+    "phi_dec_vc_gnr": [
+     102.3,
+     221,
+     542.5
+    ],
+    "Rat_surf_dp": [
+     0.72
+    ],
+    "phi_pertes_vc_dp": [
+     63
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     -17.4
+    ],
+    "phi_pertes_vc_em": [
+     -88.8
+    ],
+    "W_aux_vent_em": [
+     0
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": 746.9,
+    "phi_pertes_dgr_e_recup": 266.76,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": -97.2,
+    "phi_pertes_gnr_dec_recup": 519.48,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 27.216,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": -10.44,
+    "phi_geo_recup": -88.8,
+    "phi_recup": 1363.916,
+    "phi_recup_conv": 681.958,
+    "phi_recup_rad": 681.958
+   },
+   "intermediate": {
+    "phi_geo_conv": -44.4,
+    "E_recup_conv": 681.958,
+    "E_recup_rad": 681.958
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 12.5,
+    "phi_th_BA_vc": 50.1,
+    "phi_pertes_vc_ds": [
+     507.7,
+     72.5
+    ],
+    "phi_aux_vc_ds": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     120.9
+    ],
+    "phi_dec_vc_gnr": [
+     455.1,
+     516.5,
+     465.5
+    ],
+    "Rat_surf_dp": [
+     0.61
+    ],
+    "phi_pertes_vc_dp": [
+     450.4
+    ],
+    "phi_aux_vc_dp": [
+     71.5
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     0.61
+    ],
+    "phi_pertes_vc_prim_e": [
+     531.6,
+     -98.9
+    ],
+    "phi_aux_vc_dp_e": [
+     71.2,
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 62.6,
+    "phi_pertes_dgr_recup": 580.2,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 72.54,
+    "phi_pertes_gnr_dec_recup": 862.26,
+    "phi_aux_dintgr_recup": 26.169,
+    "phi_pertes_dintgr_recup": 164.8464,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": -36.1974,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": 0,
+    "phi_recup": 1732.418,
+    "phi_recup_conv": 897.509,
+    "phi_recup_rad": 834.909
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 897.509,
+    "E_recup_rad": 834.909
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 59.3,
+    "phi_th_BA_vc": 9.3,
+    "phi_pertes_vc_ds": [
+     589.3,
+     185.4,
+     451.7
+    ],
+    "phi_aux_vc_ds": [
+     64,
+     0,
+     7.5
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     59.2,
+     -7.8
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     -24
+    ],
+    "phi_aux_vc_dp": [
+     0
+    ],
+    "Rat_surface_prim_e": [],
+    "phi_pertes_vc_prim_e": [],
+    "phi_aux_vc_dp_e": [],
+    "Rat_surf_gen": [
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     -20.4,
+     478.2
+    ],
+    "phi_pertes_vc_em": [
+     262.4
+    ],
+    "W_aux_vent_em": [
+     51.5
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 68.6,
+    "phi_pertes_dgr_recup": 1226.4,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 42.9,
+    "phi_pertes_sto_dec_recup": 30.84,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 0,
+    "phi_pertes_dintgr_e_recup": 0,
+    "phi_pertes_gen_recup": 286.92,
+    "phi_geo_recup": 262.4,
+    "phi_recup": 1918.06,
+    "phi_recup_conv": 1019.08,
+    "phi_recup_rad": 898.98
+   },
+   "intermediate": {
+    "phi_geo_conv": 156.95,
+    "E_recup_conv": 1019.08,
+    "E_recup_rad": 898.98
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 0,
+    "phi_pertes_vc_ds": [
+     -192.6,
+     -151.7
+    ],
+    "phi_aux_vc_ds": [
+     43.2,
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     234.7
+    ],
+    "phi_dec_vc_gnr": [],
+    "Rat_surf_dp": [
+     1
+    ],
+    "phi_pertes_vc_dp": [
+     48.6
+    ],
+    "phi_aux_vc_dp": [
+     27.1
+    ],
+    "Rat_surface_prim_e": [
+     1,
+     0.8,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     264.3,
+     553.1,
+     353.9
+    ],
+    "phi_aux_vc_dp_e": [
+     7.1,
+     34,
+     0
+    ],
+    "Rat_surf_gen": [
+     1
+    ],
+    "phi_vc_tot": [
+     509.2
+    ],
+    "phi_pertes_vc_em": [],
+    "W_aux_vent_em": []
+   },
+   "expect": {
+    "phi_vent_loc_recup": 0,
+    "phi_pertes_dgr_recup": -344.3,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 25.92,
+    "phi_pertes_sto_dec_recup": 140.82,
+    "phi_pertes_gnr_dec_recup": 0,
+    "phi_aux_dintgr_recup": 16.26,
+    "phi_pertes_dintgr_recup": 29.16,
+    "phi_aux_dintgr_e_recup": 20.58,
+    "phi_pertes_dintgr_e_recup": 424.068,
+    "phi_pertes_gen_recup": 305.52,
+    "phi_geo_recup": 0,
+    "phi_recup": 618.028,
+    "phi_recup_conv": 309.014,
+    "phi_recup_rad": 309.014
+   },
+   "intermediate": {
+    "phi_geo_conv": 0,
+    "E_recup_conv": 309.014,
+    "E_recup_rad": 309.014
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 0,
+    "phi_th_BA_vc": 2.8,
+    "phi_pertes_vc_ds": [
+     -77.1
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [
+     -23.4
+    ],
+    "phi_dec_vc_sto": [
+     -176.7,
+     502.1
+    ],
+    "phi_dec_vc_gnr": [
+     191.3
+    ],
+    "Rat_surf_dp": [
+     0,
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     199.9,
+     -8.5
+    ],
+    "phi_aux_vc_dp": [
+     0,
+     0
+    ],
+    "Rat_surface_prim_e": [
+     1,
+     1,
+     1
+    ],
+    "phi_pertes_vc_prim_e": [
+     325.6,
+     -57.8,
+     93.9
+    ],
+    "phi_aux_vc_dp_e": [
+     53.6,
+     41.1,
+     0
+    ],
+    "Rat_surf_gen": [],
+    "phi_vc_tot": [],
+    "phi_pertes_vc_em": [
+     -192
+    ],
+    "W_aux_vent_em": [
+     43.5
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 2.8,
+    "phi_pertes_dgr_recup": -77.1,
+    "phi_pertes_dgr_e_recup": -14.04,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 195.24,
+    "phi_pertes_gnr_dec_recup": 114.78,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 56.82,
+    "phi_pertes_dintgr_e_recup": 217.02,
+    "phi_pertes_gen_recup": 0,
+    "phi_geo_recup": -192,
+    "phi_recup": 303.52,
+    "phi_recup_conv": 174.91,
+    "phi_recup_rad": 128.61
+   },
+   "intermediate": {
+    "phi_geo_conv": -74.25,
+    "E_recup_conv": 174.91,
+    "E_recup_rad": 128.61
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "phi_vent_loc_vc": 47,
+    "phi_th_BA_vc": 40.6,
+    "phi_pertes_vc_ds": [
+     -84.8
+    ],
+    "phi_aux_vc_ds": [
+     0
+    ],
+    "phi_pertes_vc_2nd_e": [],
+    "phi_dec_vc_sto": [
+     142,
+     218.5
+    ],
+    "phi_dec_vc_gnr": [
+     388.3
+    ],
+    "Rat_surf_dp": [
+     0
+    ],
+    "phi_pertes_vc_dp": [
+     233.6
+    ],
+    "phi_aux_vc_dp": [
+     3.3
+    ],
+    "Rat_surface_prim_e": [
+     0,
+     1,
+     0
+    ],
+    "phi_pertes_vc_prim_e": [
+     477.7,
+     465.1,
+     273.7
+    ],
+    "phi_aux_vc_dp_e": [
+     46.1,
+     42.5,
+     0
+    ],
+    "Rat_surf_gen": [
+     1,
+     0,
+     1
+    ],
+    "phi_vc_tot": [
+     -110.7,
+     -163.5,
+     102.1
+    ],
+    "phi_pertes_vc_em": [
+     501
+    ],
+    "W_aux_vent_em": [
+     62.5
+    ]
+   },
+   "expect": {
+    "phi_vent_loc_recup": 87.6,
+    "phi_pertes_dgr_recup": -84.8,
+    "phi_pertes_dgr_e_recup": 0,
+    "phi_aux_dgr_recup": 0,
+    "phi_pertes_sto_dec_recup": 216.3,
+    "phi_pertes_gnr_dec_recup": 232.98,
+    "phi_aux_dintgr_recup": 0,
+    "phi_pertes_dintgr_recup": 0,
+    "phi_aux_dintgr_e_recup": 25.5,
+    "phi_pertes_dintgr_e_recup": 279.06,
+    "phi_pertes_gen_recup": -5.16,
+    "phi_geo_recup": 501,
+    "phi_recup": 1252.48,
+    "phi_recup_conv": 701.29,
+    "phi_recup_rad": 551.19
+   },
+   "intermediate": {
+    "phi_geo_conv": 281.75,
+    "E_recup_conv": 701.29,
+    "E_recup_rad": 551.19
+   }
+  }
+ ]
+}

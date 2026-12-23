@@ -1,11 +1,14 @@
 """python3 -m unittest discover -s spec/tools"""
+import random
 import unittest
 from types import SimpleNamespace
 from fractions import Fraction
 
 import yaml
 
+import samples
 import vectors
+from chain import broken_links
 from check import broken_properties, cut_texts
 from compare import at_a_limit
 from mutate import comparisons, notices
@@ -131,6 +134,33 @@ class Roots(unittest.TestCase):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
 
 
+class Memory(unittest.TestCase):
+    def test_results_that_are_remembered_are_those_that_are_calculated(self):
+        for name in ('tank-draw', 'solar-loop', 'group-windows'):
+            component = Component.load(name)
+            draw = samples.of(name).draw
+            for seed in range(5):
+                given = draw(random.Random(seed))
+
+                def result():
+                    try:
+                        return component.run(given)
+                    except SpecError as error:
+                        return str(error)
+                fresh = result()
+                component.memory = {}
+                self.assertEqual(result(), fresh)
+                filled = len(component.memory)
+                self.assertEqual(result(), fresh)
+                self.assertEqual(len(component.memory), filled)
+                del component.memory
+
+    def test_a_changed_table_is_noticed(self):
+        component = Component.load('solar-loop')
+        other = Component({**component.data, 'constants': {}})
+        self.assertNotEqual(component.surroundings, other.surroundings)
+
+
 class AtALimit(unittest.TestCase):
     LIMIT = Component(yaml.safe_load("""
 id: limit
@@ -179,6 +209,46 @@ domain: [{ require: x >= 0, because: x }]
         self.assertFalse(notices({'given': {'x': '5.5'}, 'expect': {'y': 0}}, function))
         self.assertTrue(notices({'given': {'x': '0'}, 'expect': {'y': 2}}, domain))
         self.assertFalse(notices({'given': {'x': '-1'}, 'expect': 'refused'}, domain))
+
+
+class Links(unittest.TestCase):
+    """The component taker takes one value from the component toy."""
+
+    def fault(self, link, unit='W/K', toy_text=TEXT, section='inputs'):
+        taker = Component({'id': 'taker', section: {'total': {'unit': unit, **link}}, 'outputs': []})
+        source = Component(yaml.load(toy_text, Loader=yaml.BaseLoader))
+        [(name, item, component, output)] = taker.links()
+        self.assertEqual(component, 'toy')
+        return taker.broken_link(name, item, output, source)
+
+    def test_a_link_gives_the_output_of_the_same_name_or_the_one_it_names(self):
+        self.assertIsNone(self.fault({'from': 'toy'}))
+        self.assertIsNone(self.fault({'from': 'toy.rise'}, unit='K'))
+        self.assertIsNone(self.fault({'from': 'toy.rise'}, unit='K', section='state'))
+
+    def test_a_link_to_what_is_no_output_is_a_fault(self):
+        self.assertIn('no output P', self.fault({'from': 'toy.P'}))
+
+    def test_so_is_another_unit(self):
+        self.assertIn('another unit', self.fault({'from': 'toy.rise'}))
+        self.assertIn('another unit', self.fault({'from': 'toy'}, unit='kW/K'))
+
+    def test_a_component_with_several_runs_needs_the_name_of_one(self):
+        runs = TEXT + 'runs: { cold: { meaning: x }, warm: { meaning: x } }\n'
+        self.assertIsNone(self.fault({'from': 'toy', 'run': 'warm'}, toy_text=runs))
+        self.assertIn('cold, warm', self.fault({'from': 'toy'}, toy_text=runs))
+        self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
+        self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
+
+    def test_a_value_can_come_from_one_of_several_components(self):
+        source = Component(yaml.load(TEXT, Loader=yaml.BaseLoader))
+        taker = Component({'id': 'taker', 'inputs': {'rise': {'unit': 'K', 'from': ['toy', 'toy.P', 'later'], 'run': 'warm'}}, 'outputs': []})
+        self.assertEqual([link[2:] for link in taker.links()], [('toy', 'rise'), ('toy', 'P'), ('later', 'rise')])
+        self.assertEqual(broken_links({'taker': taker, 'toy': source}), (['taker: rise: toy has no output P'], ['taker.rise from later']))
+
+    def test_a_component_that_does_not_exist_yet_is_listed_apart(self):
+        taker = Component({'id': 'taker', 'inputs': {'x': {'unit': 'W', 'from': 'later.y'}}, 'outputs': []})
+        self.assertEqual(broken_links({'taker': taker}), ([], ['taker.x from later']))
 
 
 if __name__ == '__main__':

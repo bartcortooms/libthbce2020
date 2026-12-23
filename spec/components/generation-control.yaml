@@ -1,0 +1,248 @@
+id: generation-control
+title: What a heater is asked for in one hour
+version: 0.2.4
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.5 and 8.17.3.7
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A house asks its heaters for heat, for the rooms or for hot water. A heater that is too weak cannot give all of it in the same hour, and the rest is asked again in the next one.
+  This component adds the two and says what the heater must try to give in this hour, or 0 when it is switched off for the season.
+how_to_use: >
+  It covers a generation, the text's word for the heaters that work together (p. 653), with one heater for each service and one group: for example electric radiators, or an electric water heater without a tank.
+  Equal heaters, such as the radiators of a house, count as one here. Give their power together to joule-generator. See the reading equal-heaters. In a house with radiators and an electric tank, we take each as a generation of its own. See the reading one-generation-or-two.
+  Run it once per service and per hour, in the energy calculation (Th-C), after the demand of the hour is known. Then give Q_req to the heater, for example to joule-generator, and keep its Q_fou for the next hour.
+  Such a heater does nothing else, so its whole power is available (R_pui_dispo = 1, pp. 675 and 677).
+  For heating, Q_req_tot_sr is also Q_req_gen_ch of season-day-totals (Eq. 1002, p. 669, with one group, and Eq. 2499, p. 1389). Do not pass Q_req_tot_ar there.
+
+  An electric tank (type 502 in Table 111, p. 666) is not such a heater. The steps on pp. 674 to 677 are for heaters that give their heat at once (p. 674), and a tank needs a cascade, in which it comes first (p. 673).
+  The hot-water run is still needed, but it then says what is asked of the tank and not of its element. Give Q_req to tank-draw, whose how_to_use has the order of the hour, as Q_req_ECS (Figure 198, p. 1158, and Eq. 1952, p. 1159). Take for Q_fou_1 the heat that the tank gave, Q_fou_ECS of tank-totals (Eq. 1954, p. 1159).
+  Calculate the tank in every hour, also when Q_req is 0, because it loses heat. What its element is asked follows from the temperatures in the tank (tank-thermostat). Never give Q_req of this run to joule-generator for an element in a tank.
+  See the reading hot-water-that-a-tank-could-not-give.
+
+  Left out: heaters in cascade (pp. 678–681) or taking turns (pp. 681–687), several heaters that share a demand (Eqs. 1017 and 1018, p. 674), cooling, air handling units, which have demands of their own in Table 110 (p. 656) and are not named in Eq. 993, and the sharing among several groups. Eq. 1028 has the group on its left side and the whole generation on its right, with no share. With one group they are the same.
+  The temperatures of the water and of the heat source (Eqs. 1008 to 1013, pp. 671–672) have no effect on an electric heater. For other heaters, the temperature of the water is in temperature-of-a-generation. Eq. 1009 stands under hot water but prints the names of heating, theta_aval_ch and theta_wm_ch. The air around the heater is in air-around-the-generation.
+  Figure 110 (p. 667) serves cooling before hot water, and the steps on pp. 674 to 677 serve hot water first. With one heater for each service and no cooling the order has no effect.
+  Misprints on the pages, without effect here: pp. 677 and 680 add the efficiency of heating to that of cooling, p. 680 adds the heat given for heating to that for cooling, pp. 678 and 680 print Rreq = Rrest for Qreq = Qrest, p. 673 names id_priorite of one heater where the mode id_type_priorite is meant,
+  and pp. 675 and 677 add a W_aux that the call of the heater does not return.
+  The sums over the heaters and the warnings for a heater that is too weak are in generation-totals, which comes after the heater.
+
+indexes:
+  dp: demands that this heater serves. The text sums over networks between groups. Without such a network each demand of the group takes its place
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, hot-water], meaning: 'the service, 1 for heating (Eq. 1025, p. 676) and 3 for hot water (Eq. 1019, p. 674). It is id_fougen of joule-generator' }
+  Q_sys: { unit: Wh, per: dp, from: [pipes-between-groups.Q_sys_ch, heating-and-cooling-need.Q_sys_ch, hot-water-pipes-of-a-group.Q_w_2nd_e, hot-water-pipes-between-groups.Q_w_prim_e], meaning: 'heat asked in this hour, with the losses of the pipes (p. 656), printed Qsys_ch and Qsys_ecs. For heating with water it is Q_sys_ch of pipes-between-groups, one for each shared network. For electric radiators it is Q_sys_ch of heating-and-cooling-need, because a network that does not exist loses nothing (Eq. 872, p. 585, and Eq. 919, p. 607). For hot water it is Q_w_2nd_e of hot-water-pipes-of-a-group, one for each emitter that this heater supplies (Eq. 1764, p. 1085). With hot water pipes shared by several groups it is Q_w_prim_e of hot-water-pipes-between-groups instead, one for each shared network' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554). No effect on hot water' }
+  id_encl: { unit: '1', from: [zone-schedules.i_ecs, hot-water-pipes-between-groups], meaning: '1 on a day on which water is heated. With one group it is the indicator of its zone (Eq. 1007, p. 670, and Eq. 1736, p. 1078). With shared hot water pipes it is id_encl of hot-water-pipes-between-groups, the highest if there are several networks. Eq. 1736 makes a value of the day from one of the hour, and does not say whether one hour is enough. i_ecs is the same all day. No effect on heating' }
+
+state:
+  Q_req_tot_ar_1: { unit: Wh, from: generation-control.Q_req_tot_ar, meaning: 'Q_req_tot_ar of the hour before, for the same service', initial: '0. See the reading first-hour' }
+  Q_fou_1: { unit: Wh, from: [joule-generator.Q_fou, wood-stove.Q_fou], meaning: 'heat that the heater gave in the hour before, for the same service. 0 if it was switched off (p. 668). For a tank it is Q_fou_ECS of tank-totals. Another kind of heater may supply it', initial: '0. See the reading first-hour' }
+  Q_req_1: { unit: Wh, from: generation-control.Q_req_tot_sr, meaning: 'demand of the hour before without what was left over, printed Qreq_ch(h−1) and Qreq_ecs(h−1). With one group Eqs. 1002 and 1004 (p. 669) make it Q_req_tot_sr. It has no effect in the chosen option of what-is-carried-over', initial: '0. See the reading first-hour' }
+
+equations:
+  en_service: { unit: '1', basis: 'The words on p. 674 (hot water) and p. 677 (heating): outside its period the heater is switched off for the service. The name is ours', is: Aut_ch if id_fonction == 'heating' else id_encl, meaning: 1 if the heater may work today }
+  Q_rep_1: { unit: Wh, eq: '1028', page: 677, is: Q_req_tot_ar_1 - Q_fou_1, meaning: 'heat that was still missing at the end of the hour before, printed Qrep(h) there. We calculate it one hour later, because it needs the result of the heater' }
+  Q_req_tot_sr: { unit: Wh, eq: '993, 995', page: 668, is: 'sum_over(dp, Q_sys)', meaning: demand of this hour alone }
+  Q_req_tot_ar: { unit: Wh, eq: '1014, 1016', page: 673, is: Q_req_tot_sr + Q_req_1, meaning: 'demand of this hour with what was left over. See the reading what-is-carried-over' }
+  Q_req: { unit: Wh, eq: '1020, 1026', page: '675, 677', is: Q_req_tot_ar * en_service, meaning: 'heat asked of the heater. The equations also multiply by the share of this heater in the total power, and by 0 if it cooled in this hour. With one heater that never cools both factors are 1. They hold only while the heater is on. The 0 for a heater that is off is ours: without demand an electric heater does nothing' }
+
+outputs: [en_service, Q_rep_1, Q_req_tot_sr, Q_req_tot_ar, Q_req]
+
+readings:
+  what-is-carried-over:
+    kind: error
+    question: What is added to the demand of this hour, the whole demand of the hour before or only the part that was not met?
+    where: Eqs. 1014 and 1016, p. 673, against the sentence above them, Eq. 1028, p. 677, and Table 110, p. 657
+    options:
+      unmet-part:
+        says: Only the part that was not met, Q_rep(h−1).
+        sets:
+          Q_req_tot_ar: Q_req_tot_sr + Q_rep_1
+      whole-demand:
+        says: The whole demand of the hour before, as the equations print. Eqs. 1002 and 1004 (p. 669) give that name to the demand without what was left over.
+      whole-demand-with-the-rest:
+        says: The whole demand of the hour before, with what was left over then. Eqs. 1014 and 1016 print the name with gen alone above it, and it is defined only for a generation and a group.
+        sets:
+          Q_req_tot_ar: Q_req_tot_sr + Q_req_tot_ar_1
+    chosen: unmet-part
+    because: >
+      As printed, every demand is counted in its own hour and again in the next one, also when the heater has met it. A heater that is strong enough would then use twice the energy that is needed. With what was left over included, the demand would grow in every hour. The sentence above the equations speaks of
+      energy carried over. Table 110 lists Q_rep(h−1) among the inputs, as the demand carried over to hour h, and with Eqs. 1014 to 1016 as printed nothing would use it.
+    in_2012: Eqs. 1061 to 1063, p. 652, print Q_rep(h−1), under the same sentence.
+    status: No official answer known. The 2012 text agrees.
+  demand-outside-the-season:
+    kind: gap
+    question: What happens to heat that is still missing when the heater is switched off for the season?
+    where: pp. 674 and 677, with Eq. 1028, p. 677
+    options:
+      it-waits:
+        says: It stays, hour after hour, until the heater works again.
+      it-is-dropped:
+        says: It is dropped. While the heater is off, nothing is taken over from the hour before.
+        sets:
+          Q_rep_1: Q_req_tot_ar_1 - Q_fou_1 if en_service == 1 else 0 * Q_req_tot_ar_1
+    chosen: it-waits
+    because: >
+      The text switches off the heater and says nothing of the demand. Eq. 1028 follows as a step of its own, for every service, and with a supply of 0 it keeps all of it. Against it, heat that was missing in spring is of no use to the rooms in autumn. The missing heat also lets
+      the hours of a weak heater count on, so generation-totals gives a false warning after 73 hours of summer.
+      The two differ only if something is missing in the last hour of the season, or if heat is asked while the heater is off. heating-and-cooling-need asks for nothing outside the season. In homes water is heated every day.
+    in_2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
+    status: No official answer known.
+  first-hour:
+    kind: gap
+    question: What is left over before the first hour of the calculation?
+    where: Table 110, p. 657, and Eqs. 1014 and 1016, p. 673
+    options:
+      nothing:
+        says: Nothing. Pass 0 for the three values of the hour before.
+      warm-up:
+        says: What a calculation of the hours before gives. Pass those values.
+    chosen: nothing
+    because: Nothing was asked before the calculation starts. The sheet gives a first value for its warnings, 0 (p. 659), and sets the results of each heater to 0 at the start of every hour (p. 668), but says nothing of the heat left over. The state decides, so no formula changes.
+    in_2012: The table of names has no first value either (p. 634).
+    status: No official answer known.
+  mode-of-a-single-heater:
+    kind: gap
+    question: Which of the three modes applies to a service with one heater?
+    where: p. 673, with p. 670 (restart of heating) and pp. 678–681
+    options:
+      without-priority:
+        says: Mode 1, without priority, which these equations follow.
+      cascade:
+        says: Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. That exception is not calculated here.
+    chosen: without-priority
+    because: >
+      The mode is a property of the generation (p. 658), and the text does not say what to choose for one heater. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670 adds that during a restart, the heat and the
+      consumption of the heater with the highest priority number do not count in a cascade. With one heater nothing would then be heated, which cannot be the purpose of a restart.
+      There is no choice for a generation with a tank: it must be a cascade (pp. 667 and 673). For hot water that makes no difference, because the rule for the restart is about heating. If the radiators belonged to that generation, their only heater would be left out in a restart. See the readings one-generation-or-two and heater-left-out-in-a-restart.
+      Eqs. 1029 and 1030 (p. 678) print Qrep_tot_ar, a name that Table 110 does not have. We take it for Qreq_tot_ar, and set it anew for each service, which the page prints only once.
+    in_2012: The three modes are the same (p. 653). Eq. 1072, p. 658, prints Qreq_tot_ar. The rule for the restart is not between Eqs. 1052 and 1053, p. 649.
+    status: No official answer known.
+  one-generation-or-two:
+    kind: gap
+    question: Do the electric radiators and the electric tank of a house form one generation or two?
+    where: p. 653, with pp. 658, 664, 667, 670 and 673, and Eq. 2497, p. 1389
+    options:
+      two:
+        says: Two, one for heating and one for hot water. Neither depends on the other.
+      one:
+        says: One, for both services. It must then be a cascade, because it has a tank.
+    chosen: two
+    because: >
+      A generation is a set of heaters that supply energy together, for one or more uses (p. 653). Radiators and a tank share no use and do not help each other. A group may have several generations (Eq. 2497). Against it, one generation for both is allowed too: p. 664 only asks that each use has
+      a heater, and priorities are set for each use apart (p. 667).
+      With one generation, four things change. The mode must be a cascade (pp. 667 and 673). During a restart the heat of the radiators would then not count (p. 670). The air around the tank is at 20 °C in the heating season and not at 23 °C (p. 670, air-around-the-generation), so in that season water at 55 °C loses 9 % more.
+      And weak hours of radiators and of a water heater without a tank are counted together (Eq. 1059, p. 688, generation-totals), with a restart ending both. The rule for the restart is the strongest reason against one generation. The text leaves the choice to whoever describes the house, so take what the description says if it says it.
+    in_2012: The same definition (p. 630) and the same rule for tanks (pp. 646 and 652).
+    status: No official answer known.
+  equal-heaters:
+    kind: gap
+    question: Does one run stand for one heater or for all equal ones, such as the radiators of a house?
+    where: Rat_dim, p. 658, with Eqs. 1017 and 1018 and Figure 112, p. 674
+    options:
+      all-together:
+        says: For all. Q_req is asked of all of them, so pass their power together, and Q_fou_1 is what all gave.
+      one-by-one:
+        says: For one. Divide Q_req by the number of heaters, and multiply the heat and the electricity by it afterwards.
+    chosen: all-together
+    because: >
+      Eqs. 1017 and 1018 multiply the power of one by the number, Rat_dim. If all heaters are equal, the share is 1 whatever the number, so Eqs. 1020 and 1026 ask the whole demand of them together. Figure 112 says that one call describes a heater or a number of equal ones. But sheet 8.18 takes the power without a number (Eq. 1066, p. 692).
+      Passing the power of one with the whole demand would leave most of it unmet. For a heater without losses both options give the same energy. joule-generator chooses the same, in its reading several-heaters. The input decides, so no formula changes.
+    in_2012: The number is there (p. 636), and Figure 90, p. 653, says the same.
+    status: No official answer known.
+  heater-left-out-in-a-restart:
+    kind: gap
+    question: What becomes of the demand on the heater that does not count during a restart?
+    where: §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
+    options:
+      asked-again:
+        says: Its heat was not given, so the demand is asked again in the next hour.
+      given-for-nothing:
+        says: It gives its heat, and neither that nor its consumption is counted. Only what it could not give is asked again.
+    chosen: asked-again
+    because: >
+      The page says only that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that no result shows. The rule holds only in a cascade, so in the chosen option of mode-of-a-single-heater it has no effect here, and neither option is calculated.
+      Its first line looks for the heater with the highest id_relance_ch, which is a value of the generation. The last line names the highest id_priorite_ch, which each heater has. We take the last line.
+    in_2012: The rule is not between Eqs. 1052 and 1053, p. 649.
+    status: No official answer known.
+  water-heater-of-the-whole-year:
+    kind: contradiction
+    question: Does the only water heater of a house work in summer?
+    where: Table 110, p. 657, against the conditions on p. 675
+    options:
+      all-year:
+        says: Yes, on every day on which water is heated.
+      eight-months:
+        says: Not from June to September. The table gives a water heater of the whole year the number 1, and p. 675 lets number 1 work from October to May. This is not calculated here.
+    chosen: all-year
+    because: >
+      The table has 1 for the whole year, 2 for winter and 3 for summer. The page has 0 for the whole year, 1 for October to May and 2 for May to October. So the numbers do not match, and the meaning in words counts. The condition for calling the heater reads
+      “demand, or hot water only and in its months”. If “and” goes before “or”, a demand in this hour is enough. The months then matter only in an hour without a new demand: p. 675 tests the demand without what was left over (Eq. 1004), so outside its months
+      the heater would leave that waiting. In a cascade, p. 678 tests the demand with it. If the months counted for every call, the hot water of four months would wait until October. For a heater that works all year, none of this makes a difference.
+    in_2012: Neither the table (p. 635) nor the condition (p. 655) has months. A demand is enough.
+    status: No official answer known.
+  hot-water-that-a-tank-could-not-give:
+    kind: contradiction
+    question: Is hot water that a tank could not give asked again in the next hour?
+    where: Table 110, pp. 657 and 660, against p. 1106
+    options:
+      asked-again:
+        says: Yes. Pass for Q_fou_1 the heat that the tank gave.
+      dropped:
+        says: No. Pass Q_req_tot_ar_1 for Q_fou_1.
+    chosen: asked-again
+    because: >
+      Page 1106 says that what is left after the last draw is carried over to the next hour, and a tank stands in a cascade, where Eq. 1034 (p. 681) carries over what the last heater left. Against it, Table 110 names the heat carried over for hot water only for heaters that
+      give their heat at once. The table of the tank control has the same rest among its inputs (p. 1101), but Eqs. 1793 (p. 1105) and 1952 (p. 1159) do not add it. So add it here and not in the tank too, or it counts twice. The state decides, so no formula changes.
+    in_2012: The table of names has the same limit (p. 637).
+    status: No official answer known.
+
+domain:
+  - { require: Q_sys >= 0, per: dp, because: 'a heater is asked for heat, not for cold. Pipes in a room warmer than their water could give a negative demand, which joule-generator refuses too' }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: id_encl == 0 or id_encl == 1, because: it is an indicator }
+  - { require: Q_req_1 >= 0, because: 'it is the demand of another hour, and none is negative' }
+  - { require: Q_fou_1 >= 0, because: a heater gives heat and takes none }
+  - { require: Q_fou_1 <= Q_req_tot_ar_1, because: 'a heater gives at most what it is asked (Eq. 1067, p. 692). More would make the heat left over negative' }
+
+properties:
+  - name: no heat is lost or counted twice from one hour to the next
+    zero: Q_req_tot_ar + Q_fou_1 - Q_req_tot_ar_1 - sum_over(dp, Q_sys)
+  - name: a heater that met the whole demand starts again with the demand of this hour
+    when: Q_fou_1 == Q_req_tot_ar_1
+    zero: Q_req_tot_ar - Q_req_tot_sr
+  - name: a heater that gave nothing finds all of the earlier demand again
+    when: Q_fou_1 == 0
+    zero: Q_rep_1 - Q_req_tot_ar_1
+  - name: outside the heating season no heat is asked for the rooms
+    when: "id_fonction == 'heating' and Aut_ch == 0"
+    true: Q_req == 0 and en_service == 0
+  - name: in the heating season the heater is asked for everything
+    when: "id_fonction == 'heating' and Aut_ch == 1"
+    true: Q_req == Q_req_tot_ar and en_service == 1
+  - name: the heating season does not stop the hot water
+    when: "id_fonction == 'hot-water' and id_encl == 1"
+    true: Q_req == Q_req_tot_ar and en_service == 1
+  - name: no water is heated on a day without hot water
+    when: "id_fonction == 'hot-water' and id_encl == 0"
+    true: Q_req == 0 and en_service == 0
+  - name: nothing it returns is negative
+    true: Q_rep_1 >= 0 and Q_req_tot_sr >= 0 and Q_req >= 0 and Q_req_tot_ar >= Q_req_tot_sr
+  - name: twice the heat everywhere is twice every result
+    scale: { by: '2', of: [Q_sys, Q_req_tot_ar_1, Q_fou_1, Q_req_1], grows: [Q_rep_1, Q_req_tot_sr, Q_req_tot_ar, Q_req] }
+  - name: more demand never lowers a result
+    rises: { by: '250', of: [Q_sys] }
+  - name: a heater that gave less is never asked for less afterwards
+    rises: { by: '-10', of: [Q_fou_1] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

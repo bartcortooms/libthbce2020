@@ -1,6 +1,6 @@
 {
  "component": "group-gains",
- "version": "0.1.2",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "cases": [
   {

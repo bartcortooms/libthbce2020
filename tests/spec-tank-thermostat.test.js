@@ -1,0 +1,123 @@
+// The library against the test cases of the implementation-neutral specification in spec/.
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { prepareDhDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
+import { hotWaterLitres } from '../dist/method/core/thermal-model/dh-joule-storage.js'
+import { celsius, celsiusToKelvin, wattHours, watts, wattsPerKelvin } from '../dist/method/utils/units.js'
+import { UsageType } from '../dist/method/core/building/types.js'
+
+const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/tank-thermostat.json', import.meta.url), 'utf8'))
+const kelvin = value => celsiusToKelvin(celsius(value))
+const GROUP = { groupId: 'group', generationId: 'generation' }
+
+/** A house with one tank, without losses from the tank or the pipes. */
+const house = ({ volume, controller, delivered }) => prepareDhDirectJouleTankHour({
+  kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK',
+  assemblyId: 'assembly',
+  location: 'HEATED_VOLUME',
+  backup: 'NONE',
+  emitter: {
+    ...GROUP,
+    kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER',
+    emitterId: 'taps',
+    secondaryNetworkId: 'pipes',
+    usage: UsageType.SINGLE_FAMILY_HOUSE,
+    groupArea: 100,
+    servedAreaShare: 1,
+    servedDwellingCount: 1,
+    mixingShares: { ordinary: 1, economic: 0, timed: 0 },
+    applianceClass: 'STANDARD_OR_OTHER',
+    greywaterRecovery: 'NONE'
+  },
+  secondary: {
+    kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS',
+    groupId: 'group',
+    networkId: 'pipes',
+    storageAssemblyId: 'assembly',
+    heatedPipeLength: 0,
+    pipeInternalDiameter: 0.01,
+    identicalNetworks: 1,
+    distributionTemperature: delivered,
+    outsidePipe: 'NONE',
+    primaryNetwork: 'NONE',
+    greywaterRecovery: 'NONE',
+    drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND'
+  },
+  tank: {
+    ...GROUP,
+    tankId: 'tank',
+    kind: 'BASE_ONLY_DIRECT_JOULE_ECS_TANK',
+    volume: hotWaterLitres(volume),
+    maximumTemperature: kelvin(100),
+    lossStatus: 'CERTIFIED',
+    lossCoefficient: wattsPerKelvin(0)
+  },
+  generator: { ...GROUP, kind: 'DIRECT_JOULE', generatorId: 'heater', service: 'ECS', nominalPower: watts(1000) },
+  controller
+})
+
+/** One hour. At 40 °C the entering water needs no heating, so the taps ask nothing and all the energy to draw is `asked`, left from the hour before. */
+function hour (tank, { endHour, temperatures, asked, state }) {
+  const previous = tank.initialCheckpoint()
+  return tank.evaluate({
+    endHour,
+    previous: {
+      ...previous,
+      ...state,
+      endHour: endHour - 1,
+      tank: { ...previous.tank, endHour: endHour - 1, temperatures: temperatures.map(kelvin) },
+      unservedDrawCarry: wattHours(asked)
+    },
+    coldWaterBasis: 'SITE_CORRECTED',
+    coldWater: { endHour, temperature: celsius(40) },
+    meanAirTemperature: kelvin(20)
+  })
+}
+
+const PROGRAMMING = { permanent: 'PERMANENT', night: 'NIGHT_ONLY', day: 'DAY_ONLY' }
+const zones = (g, name) => [1, 2, 3, 4].map(z => g[name.replace('#', z)])
+const before = g => zones(g, 'theta_b#_prev')
+
+/** The hour that starts at the legal time of the case, on the second day of January, one hour ahead of UTC. */
+const evaluate = g => hour(house({
+  volume: 4 * g.V_z,
+  delivered: 40,
+  controller: {
+    sensorZone: g.z_reg_base,
+    programming: PROGRAMMING[g.type_gest_base],
+    hysteresis: g.Statut_dtheta === 'default' ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'DECLARED', kelvin: g.dtheta_base }
+  }
+}), {
+  endHour: 24 + g.hleg,
+  temperatures: before(g),
+  // The library finds the water to draw from an energy. Only whether there is any matters here.
+  asked: g.V_p_h,
+  state: { olderSensorTemperature: kelvin(g.theta_reg_1), previousSensorLoss: watts(g.phi_pertes_reg_1) }
+})
+
+// The library follows the chosen reading of every ambiguity, so it is not compared with the others.
+const done = cases.filter(item => item.expect !== 'refused' && !item.readings)
+// The library accepts only a tank as an hour leaves it, and can draw only if the top is warmer than what it delivers.
+const possible = done.filter(({ given: g }) => before(g).every((t, i, all) => i === 0 || t >= all[i - 1]) && (g.V_p_h === 0 || g.theta_b4_prev > 40))
+// The library calculates the temperatures after a draw itself, so the heat is compared without a draw.
+const still = possible.filter(({ given: g }) => g.V_p_h === 0 && zones(g, 'theta_b#_drawn').every((t, i) => t === before(g)[i]))
+
+describe('the thermostat of an electric hot water tank', () => {
+  it.each(possible)('decides: $id', ({ given, expect: wanted }) => {
+    const { controller } = evaluate(given)
+    expect(controller.programmingEligible).toBe(wanted.f_p === 1)
+    expect(controller.active).toBe(wanted.i_active_base === 1)
+  })
+
+  it.each(still.filter(item => item.expect.Q_req_sto_base > 0))('asks: $id', ({ given, expect: wanted }) => {
+    // This tank has no losses, so they are taken off the result of the case.
+    const lacking = Math.max(0, wanted.Q_req_sto_base - zones(given, 'phi_pertes_#').reduce((sum, loss) => sum + loss))
+    expect(Math.abs(evaluate(given).controller.chargeRequest - lacking)).toBeLessThanOrEqual(absolute * Math.max(1, lacking))
+  })
+
+  it('compares enough cases of both kinds', () => {
+    expect(possible.length).toBeGreaterThan(50)
+    expect(still.filter(item => item.expect.Q_req_sto_base > 0).length).toBeGreaterThan(9)
+  })
+})

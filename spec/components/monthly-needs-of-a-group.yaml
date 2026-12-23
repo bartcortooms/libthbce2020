@@ -1,6 +1,6 @@
 id: monthly-needs-of-a-group
 title: Needs of a group in one month
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,7 +14,7 @@ summary: >
   Bbio says how much a building asks for, before any equipment is chosen: heat, cold and artificial light. This component adds up what
   one group of rooms needs in every hour of a month, and divides it by the floor area that the regulation counts.
 how_to_use: >
-  Run it once per group and per month, with all hours of that month. Q_sys_ch and Q_sys_fr are the needs with the season applied, which
+  Run it once per group and per month, with all hours of that month: those with its number as IMOIS of legal-time. Q_sys_ch and Q_sys_fr are the needs with the season applied, which
   heating-and-cooling-need gives. The three needs of the twelve months go to bbio-of-a-group, and SREF_gr to bbio-of-a-zone-or-building.
 
 indexes:
@@ -91,7 +91,7 @@ readings:
     chosen: calendar
     because: >
       Page 1356 calls m the month of the simulation, and the same sheet uses IMOIS, the number of the month in Table 1 (p. 28), for its winter means (Eqs. 2407 and 2408, p. 1362). It does not say whether the month follows
-      legal time or UTC, nor to which month the hour that ends at midnight belongs. The year has the same total either way, provided that every hour has a month. The months of the scenarios end 25 hours before the year does, and needs in those hours would be lost.
+      legal time or UTC, nor to which month the hour that ends at midnight belongs. IMOIS of legal-time follows UTC, see its reading clock-of-the-month. The year has the same total either way, provided that every hour has a month. The months of the scenarios end 25 hours before the year does, and needs in those hours would be lost.
       Against it, p. 81 uses the months of the scenarios in the sheet on seasons.
     in_2012: Eqs. 87 to 89, p. 108, do not say it either.
     status: No official answer known. It changes the months, not the Bbio of the year.

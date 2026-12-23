@@ -1,6 +1,6 @@
 """Plant every small error of a few kinds in a component, one at a time, and report which ones the checks catch.
 
-python3 spec/tools/mutate.py component [--list] [--comparisons]
+python3 spec/tools/mutate.py component [--list] [--comparisons] [--sample N]
 
 An error counts as caught by "units" if check() reports it, and by "properties" if a property breaks on random inputs.
 "crash" counts errors that leave no result for any random input, so that the first run shows them.
@@ -12,6 +12,7 @@ A "comparison" error swaps < and <=, or > and >=, in a formula or in the domain.
 cases in the file are tried, also those of the evaluator, and no random inputs. Without a case that notices it, it is missed. Where
 no case can tell the two forms apart, AT_THE_LIMIT in the sampler says why, and the error counts as silent.
 --comparisons tries this kind only, which is much faster, and always lists what is missed.
+--sample N tries one in N of the wrong names, by far the largest kind, for a quick look at a draft.
 """
 import ast
 import copy
@@ -23,7 +24,7 @@ from fractions import Fraction
 
 import samples
 from check import broken_properties, close, flat
-from thspec import GIVEN, ROOT, Component, SpecError, names, parse, parse_unit, real
+from thspec import GIVEN, ROOT, Component, SpecError, names_in, parse, parse_unit, real
 
 
 def variants(text, units):
@@ -138,7 +139,7 @@ def comparisons(component):
 def runs_in_order(component):
     known = {n for s in GIVEN for n in (component.data.get(s) or {})}
     for name, item in component.equations().items():
-        if names(parse(item.get('is') or item['zero'])) - known - {name if 'zero' in item else None} - set(component.scope.tables):
+        if names_in(item.get('is') or item['zero']) - known - {name if 'zero' in item else None} - set(component.scope.tables):
             return False
         known.add(name)
     return True
@@ -168,7 +169,7 @@ def judge(component, data, cases, truth, independent=()):
         try:
             wrong = changed.run(given)
             differs = differs or any(not close(wrong[n], right[n]) for n in component.data['outputs'])
-            if broken_properties(changed, given):
+            if broken_properties(changed, given, env=wrong):
                 return 'properties'
         except (SpecError, ZeroDivisionError):
             differs = True
@@ -181,6 +182,7 @@ def judge(component, data, cases, truth, independent=()):
 
 
 if __name__ == '__main__':
+    Component.memory = {}
     component = Component.load(sys.argv[1])
     only = '--comparisons' in sys.argv
     path = ROOT / 'vectors' / f'{component.id}.json'
@@ -196,7 +198,12 @@ if __name__ == '__main__':
             except SpecError:
                 pass
         independent = [case for case in cases_on_file if case['origin'] != 'evaluator']
+        every = int(sys.argv[sys.argv.index('--sample') + 1]) if '--sample' in sys.argv else 1
+        names_tried = 0
         for kind, label, data in mutants(component):
+            names_tried += kind == 'wrong name'
+            if kind == 'wrong name' and names_tried % every:
+                continue
             verdict = judge(component, data, cases, truth, independent)
             counts[kind, verdict] += 1
             if verdict == 'missed':
@@ -214,6 +221,8 @@ if __name__ == '__main__':
             missed.append(f'comparison: {label}' + (' is noticed, but AT_THE_LIMIT says that no case can' if found else ''))
     missed += [f'comparison: AT_THE_LIMIT names an unknown one: {label}' for label in reasons if label not in labels]
     verdicts = ('units', 'crash', 'properties', 'cases', 'missed', 'silent')
+    if '--sample' in sys.argv:
+        print(f'A sample: one in {every} of the wrong names')
     print(f'{"":14}' + ''.join(f'{v:>12}' for v in verdicts))
     for kind in sorted({k for k, _ in counts}):
         print(f'{kind:14}' + ''.join(f'{counts[kind, v]:12}' for v in verdicts))

@@ -1,0 +1,10779 @@
+{
+ "component": "pipes-between-groups",
+ "version": "0.3.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-T01-hour-1",
+   "why": "Fixed heating: demand, then restart, then carried demand only, then nothing: always wm",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.215
+    ],
+    "theta_dep_ds": [
+     46.5
+    ],
+    "theta_ret_ds": [
+     39.25
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 46.5,
+    "theta_ret": 39.25,
+    "q_eff": 0.215,
+    "theta_moy": 42.875
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "q_resid": 0.02,
+    "q_tot_req": 0.215
+   }
+  },
+  {
+   "id": "reader-T01-hour-2",
+   "why": "Fixed heating: demand, then restart, then carried demand only, then nothing: always wm",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.215
+    ],
+    "theta_dep_ds": [
+     46.5
+    ],
+    "theta_ret_ds": [
+     39.25
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "i_relance_ds": [
+     1
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1800,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 46.5,
+    "theta_ret": 39.25,
+    "q_eff": 0.215,
+    "theta_moy": 42.875
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "q_resid": 0.02,
+    "q_tot_req": 0.215
+   }
+  },
+  {
+   "id": "reader-T01-hour-3",
+   "why": "Fixed heating: demand, then restart, then carried demand only, then nothing: always wm",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     19.5
+    ],
+    "theta_ret_ds": [
+     19.5
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "theta_max_ch": 50,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "q_resid": 0.02,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "reader-T03-MAX",
+   "why": "Following, two running groups on one network",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.215,
+     0.264
+    ],
+    "theta_dep_ds": [
+     46.5,
+     34.5
+    ],
+    "theta_ret_ds": [
+     39.25,
+     30.25
+    ],
+    "q_resid_ds": [
+     0.02,
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     55,
+     40
+    ],
+    "theta_ret_dim_ch": [
+     45,
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1300
+    ],
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20,
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3100,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 46.5,
+    "theta_ret": 34.2896659707724,
+    "q_eff": 0.479,
+    "theta_moy": 40.3948329853862
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3100,
+    "q_resid": 0.07,
+    "q_tot_req": 0.479
+   }
+  },
+  {
+   "id": "reader-T03-MIN",
+   "why": "Following, two running groups on one network",
+   "origin": "independent-reading",
+   "readings": {
+    "highest-or-lowest-departure": "lowest"
+   },
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.215,
+     0.264
+    ],
+    "theta_dep_ds": [
+     46.5,
+     34.5
+    ],
+    "theta_ret_ds": [
+     39.25,
+     30.25
+    ],
+    "q_resid_ds": [
+     0.02,
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     55,
+     40
+    ],
+    "theta_ret_dim_ch": [
+     45,
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1300
+    ],
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20,
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3100,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 34.5,
+    "theta_ret": 34.2896659707724,
+    "q_eff": 0.479,
+    "theta_moy": 34.3948329853862
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3100,
+    "q_resid": 0.07,
+    "q_tot_req": 0.479
+   }
+  },
+  {
+   "id": "reader-T04-MAX",
+   "why": "Following, two groups on one network, one stopped: its residual flow is still in (903) and passes by",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.03,
+     0
+    ],
+    "theta_dep_ds": [
+     44.25,
+     19.25
+    ],
+    "theta_ret_ds": [
+     38.5,
+     19.25
+    ],
+    "q_resid_ds": [
+     0.02,
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     55,
+     40
+    ],
+    "theta_ret_dim_ch": [
+     45,
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20,
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 44.25,
+    "theta_ret": 41.7857142857143,
+    "q_eff": 0.07,
+    "theta_moy": 43.0178571428571
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "q_resid": 0.07,
+    "q_tot_req": 0.03
+   }
+  },
+  {
+   "id": "reader-T04-MIN",
+   "why": "Following, two groups on one network, one stopped: its residual flow is still in (903) and passes by",
+   "origin": "independent-reading",
+   "readings": {
+    "highest-or-lowest-departure": "lowest"
+   },
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.03,
+     0
+    ],
+    "theta_dep_ds": [
+     44.25,
+     19.25
+    ],
+    "theta_ret_ds": [
+     38.5,
+     19.25
+    ],
+    "q_resid_ds": [
+     0.02,
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     55,
+     40
+    ],
+    "theta_ret_dim_ch": [
+     45,
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20,
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 19.25,
+    "theta_ret": 27.5,
+    "q_eff": 0.07,
+    "theta_moy": 23.375
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "q_resid": 0.07,
+    "q_tot_req": 0.03
+   }
+  },
+  {
+   "id": "reader-T05-dp2",
+   "why": "Following, two groups each on its own network: the warmest network",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.264
+    ],
+    "theta_dep_ds": [
+     34.5
+    ],
+    "theta_ret_ds": [
+     30.25
+    ],
+    "q_resid_ds": [
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     40
+    ],
+    "theta_ret_dim_ch": [
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1300
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1300,
+    "theta_max_ch": 36.5,
+    "delta_fonct": 1,
+    "theta_dep": 34.5,
+    "theta_ret": 30.25,
+    "q_eff": 0.264,
+    "theta_moy": 32.375
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1300,
+    "q_resid": 0.05,
+    "q_tot_req": 0.264
+   }
+  },
+  {
+   "id": "reader-T06-table-hour-1",
+   "why": "Demand carried over, none new, two hours in a row: the temperature is kept from hour to hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.215
+    ],
+    "theta_dep_ds": [
+     46.5
+    ],
+    "theta_ret_ds": [
+     39.25
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     6200
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 6200,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 46.5,
+    "theta_ret": 39.25,
+    "q_eff": 0.215,
+    "theta_moy": 42.875
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6200,
+    "q_resid": 0.02,
+    "q_tot_req": 0.215
+   }
+  },
+  {
+   "id": "reader-T08-formula-dp2",
+   "why": "Restart of one of two groups on separate networks: the design temperature of the warmest network, although that group does not restart",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.264
+    ],
+    "theta_dep_ds": [
+     34.5
+    ],
+    "theta_ret_ds": [
+     30.25
+    ],
+    "q_resid_ds": [
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     40
+    ],
+    "theta_ret_dim_ch": [
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1300
+    ],
+    "i_relance_ds": [
+     1
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1300,
+    "theta_max_ch": 36.5,
+    "delta_fonct": 1,
+    "theta_dep": 34.5,
+    "theta_ret": 30.25,
+    "q_eff": 0.264,
+    "theta_moy": 32.375
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1300,
+    "q_resid": 0.05,
+    "q_tot_req": 0.264
+   }
+  },
+  {
+   "id": "reader-T08-text-dp1",
+   "why": "Restart of one of two groups on separate networks: the design temperature of the warmest network, although that group does not restart",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-or-departure": "departure"
+   },
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.215
+    ],
+    "theta_dep_ds": [
+     46.5
+    ],
+    "theta_ret_ds": [
+     39.25
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "theta_max_ch": 55,
+    "delta_fonct": 1,
+    "theta_dep": 46.5,
+    "theta_ret": 39.25,
+    "q_eff": 0.215,
+    "theta_moy": 42.875
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "q_resid": 0.02,
+    "q_tot_req": 0.215
+   }
+  },
+  {
+   "id": "reader-T08-text-dp2",
+   "why": "Restart of one of two groups on separate networks: the design temperature of the warmest network, although that group does not restart",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-or-departure": "departure"
+   },
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.264
+    ],
+    "theta_dep_ds": [
+     34.5
+    ],
+    "theta_ret_ds": [
+     30.25
+    ],
+    "q_resid_ds": [
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     40
+    ],
+    "theta_ret_dim_ch": [
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ],
+    "Q_sys_ch_ds": [
+     1300
+    ],
+    "i_relance_ds": [
+     1
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1300,
+    "theta_max_ch": 40,
+    "delta_fonct": 1,
+    "theta_dep": 34.5,
+    "theta_ret": 30.25,
+    "q_eff": 0.264,
+    "theta_moy": 32.375
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1300,
+    "q_resid": 0.05,
+    "q_tot_req": 0.264
+   }
+  },
+  {
+   "id": "reader-T09-hour-1",
+   "why": "Restart without new demand but with carried demand: restart goes first; the next hour, carried only, keeps the restart temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     17.5
+    ],
+    "theta_ret_ds": [
+     17.5
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "i_relance_ds": [
+     1
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "theta_max_ch": 50,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "q_resid": 0.02,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "reader-T09-hour-2",
+   "why": "Restart without new demand but with carried demand: restart goes first; the next hour, carried only, keeps the restart temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     18.25
+    ],
+    "theta_ret_ds": [
+     18.25
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "theta_max_ch": 50,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "q_resid": 0.02,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "reader-T10-order-dp2",
+   "why": "No demand and nothing carried, after an hour with demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     20.75
+    ],
+    "theta_ret_ds": [
+     20.75
+    ],
+    "q_resid_ds": [
+     0.05
+    ],
+    "theta_dep_dim_ch": [
+     40
+    ],
+    "theta_ret_dim_ch": [
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "theta_max_ch": 36.5,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "q_resid": 0.05,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "reader-T19-dp1",
+   "why": "Air units, heating, two networks, demand: weighted by demand between networks, by area within one",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1350,
+     0
+    ],
+    "A_gr": [
+     82.5,
+     36
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.5
+    ],
+    "theta_i_mean": [
+     19.25,
+     20.5
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     0,
+     0
+    ],
+    "theta_ret_ds": [
+     0,
+     0
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0,
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0,
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 1350,
+    "A_dess_ch": 100.5,
+    "theta_i_aval_eq": 19.4738805970149
+   },
+   "intermediate": {
+    "Rat_surf": [
+     0.82089552238806,
+     0.17910447761194
+    ]
+   }
+  },
+  {
+   "id": "reader-T19-dp2",
+   "why": "Air units, heating, two networks, demand: weighted by demand between networks, by area within one",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     450
+    ],
+    "A_gr": [
+     55
+    ],
+    "Rat_eff_ch_ds": [
+     0.8
+    ],
+    "theta_i_mean": [
+     18.75
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     0
+    ],
+    "theta_ret_ds": [
+     0
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 450,
+    "A_dess_ch": 44,
+    "theta_i_aval_eq": 18.75
+   },
+   "intermediate": {
+    "Rat_surf": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-T20-dp1",
+   "why": "Air units, heating, no demand: weighted by area",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     82.5,
+     36
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.5
+    ],
+    "theta_i_mean": [
+     19.25,
+     20.5
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     0,
+     0
+    ],
+    "theta_ret_ds": [
+     0,
+     0
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0,
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0,
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "A_dess_ch": 100.5,
+    "theta_i_aval_eq": 19.4738805970149
+   },
+   "intermediate": {
+    "Rat_surf": [
+     0.82089552238806,
+     0.17910447761194
+    ]
+   }
+  },
+  {
+   "id": "reader-T20-dp2",
+   "why": "Air units, heating, no demand: weighted by area",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     55
+    ],
+    "Rat_eff_ch_ds": [
+     0.8
+    ],
+    "theta_i_mean": [
+     18.75
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     0
+    ],
+    "theta_ret_ds": [
+     0
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "A_dess_ch": 44,
+    "theta_i_aval_eq": 18.75
+   },
+   "intermediate": {
+    "Rat_surf": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-T21-formula-hour-1-dp1",
+   "why": "Air units, heating, demand and then only a carried demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3350,
+     0
+    ],
+    "A_gr": [
+     82.5,
+     36
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.5
+    ],
+    "theta_i_mean": [
+     19.25,
+     20.5
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     0,
+     0
+    ],
+    "theta_ret_ds": [
+     0,
+     0
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0,
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0,
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 3350,
+    "A_dess_ch": 100.5,
+    "theta_i_aval_eq": 19.4738805970149
+   },
+   "intermediate": {
+    "Rat_surf": [
+     0.82089552238806,
+     0.17910447761194
+    ]
+   }
+  },
+  {
+   "id": "reader-T21-formula-hour-2-dp1",
+   "why": "Air units, heating, demand and then only a carried demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     82.5,
+     36
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.5
+    ],
+    "theta_i_mean": [
+     19.75,
+     20.75
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     0,
+     0
+    ],
+    "theta_ret_ds": [
+     0,
+     0
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0,
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0,
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "A_dess_ch": 100.5,
+    "theta_i_aval_eq": 19.9291044776119
+   },
+   "intermediate": {
+    "Rat_surf": [
+     0.82089552238806,
+     0.17910447761194
+    ]
+   }
+  },
+  {
+   "id": "reader-T21-formula-hour-2-dp2",
+   "why": "Air units, heating, demand and then only a carried demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     55
+    ],
+    "Rat_eff_ch_ds": [
+     0.8
+    ],
+    "theta_i_mean": [
+     19.5
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     0
+    ],
+    "theta_ret_ds": [
+     0
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     0
+    ],
+    "theta_ret_dim_ch": [
+     0
+    ],
+    "dtheta_em_dim_ch": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "A_dess_ch": 44,
+    "theta_i_aval_eq": 19.5
+   },
+   "intermediate": {
+    "Rat_surf": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "reader-T25-hour-1",
+   "why": "Reversible generator: cooling took the first hour, all heat of that hour is carried; the second hour has no new heat demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.215
+    ],
+    "theta_dep_ds": [
+     36.5
+    ],
+    "theta_ret_ds": [
+     33.75
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     600
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 600,
+    "theta_max_ch": 50,
+    "delta_fonct": 1,
+    "theta_dep": 36.5,
+    "theta_ret": 33.75,
+    "q_eff": 0.215,
+    "theta_moy": 35.125
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 600,
+    "q_resid": 0.02,
+    "q_tot_req": 0.215
+   }
+  },
+  {
+   "id": "reader-T25-hour-2",
+   "why": "Reversible generator: cooling took the first hour, all heat of that hour is carried; the second hour has no new heat demand",
+   "origin": "independent-reading",
+   "given": {
+    "id_type": "water",
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     21.5
+    ],
+    "theta_ret_ds": [
+     21.5
+    ],
+    "q_resid_ds": [
+     0.02
+    ],
+    "theta_dep_dim_ch": [
+     55
+    ],
+    "theta_ret_dim_ch": [
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "i_relance_ds": [
+     0
+    ],
+    "A_gr": [
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "theta_max_ch": 50,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "q_resid": 0.02,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "heated-floor-alone",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 32.5,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29,
+    "q_eff": 0.4,
+    "theta_moy": 31
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "heated-floor-and-radiators",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3000,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 45,
+    "theta_ret": 30.2,
+    "q_eff": 0.5,
+    "theta_moy": 37.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3000,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.5
+   }
+  },
+  {
+   "id": "one-network-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.4,
+     0
+    ],
+    "theta_dep_ds": [
+     33,
+     20
+    ],
+    "theta_ret_ds": [
+     29,
+     20
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29,
+    "q_eff": 0.4,
+    "theta_moy": 31
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "all-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     19,
+     20
+    ],
+    "theta_ret_ds": [
+     19,
+     20
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "room-at-rest-warmer-than-the-water",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     24
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.4,
+     0
+    ],
+    "theta_dep_ds": [
+     22,
+     24
+    ],
+    "theta_ret_ds": [
+     20,
+     24
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 21,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 24,
+    "theta_ret": 20,
+    "q_eff": 0.4,
+    "theta_moy": 22
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "lowest-flow-larger-than-the-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.4,
+     0
+    ],
+    "theta_dep_ds": [
+     33,
+     20
+    ],
+    "theta_ret_ds": [
+     29,
+     20
+    ],
+    "q_resid_ds": [
+     0.3,
+     0.3
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 30.333333333333332,
+    "q_eff": 0.6,
+    "theta_moy": 31.666666666666668
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0.6,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "lowest-flow-equal-to-the-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.4,
+     0
+    ],
+    "theta_dep_ds": [
+     33,
+     20
+    ],
+    "theta_ret_ds": [
+     29,
+     20
+    ],
+    "q_resid_ds": [
+     0.3,
+     0.1
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29,
+    "q_eff": 0.4,
+    "theta_moy": 31
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0.4,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "lowest-flow-of-one-network",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0.5
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 32.5,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29.8,
+    "q_eff": 0.5,
+    "theta_moy": 31.4
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32.5
+    ],
+    "q_resid": 0.5,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "one-group-restarts",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3000,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 45,
+    "theta_ret": 30.2,
+    "q_eff": 0.5,
+    "theta_moy": 37.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3000,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.5
+   }
+  },
+  {
+   "id": "constant-return-design",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     30
+    ],
+    "theta_ret_dim_ch": [
+     32
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 34.5,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29,
+    "q_eff": 0.4,
+    "theta_moy": 31
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     34.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "departure-above-the-design-drop",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     45
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 42.5,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 29,
+    "q_eff": 0.4,
+    "theta_moy": 31
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     42.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "water-that-does-not-cool",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     33
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 32.5,
+    "delta_fonct": 1,
+    "theta_dep": 33,
+    "theta_ret": 33,
+    "q_eff": 0.4,
+    "theta_moy": 33
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.4
+   }
+  },
+  {
+   "id": "two-networks-in-one-group",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     100,
+     100
+    ],
+    "Rat_eff_ch_ds": [
+     0.7,
+     0.3
+    ],
+    "theta_i_mean": [
+     19,
+     19
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3000,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 45,
+    "delta_fonct": 1,
+    "theta_dep": 45,
+    "theta_ret": 30.2,
+    "q_eff": 0.5,
+    "theta_moy": 37.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3000,
+    "A_dess_ds": [
+     70,
+     30
+    ],
+    "Rat_surf": [
+     0.7,
+     0.3
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.5
+   }
+  },
+  {
+   "id": "air-to-air-one-group",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "air-to-air-two-groups",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3000,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3000,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "air-to-air-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     19,
+     20
+    ],
+    "theta_ret_ds": [
+     19,
+     20
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 100,
+    "theta_i_aval_eq": 19.4,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     60,
+     40
+    ],
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "network-that-serves-nothing",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3000,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3000,
+    "A_dess_ds": [
+     60,
+     0
+    ],
+    "Rat_surf": [
+     1,
+     0
+    ],
+    "theta_max_ds": [
+     32.5,
+     45
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "air-ignores-what-water-would-refuse",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     0.5
+    ],
+    "q_eff_ds": [
+     -1
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     60
+    ],
+    "q_resid_ds": [
+     -1
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     0
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1800,
+    "A_dess_ch": 60,
+    "theta_i_aval_eq": 19,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1800,
+    "A_dess_ds": [
+     60
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     35
+    ],
+    "q_resid": -1,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     -5
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-restart",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0.5
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-without-area",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     0,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     -0.1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nothing-served",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     0
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-flow-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-running-without-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-running",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800,
+     1200
+    ],
+    "A_gr": [
+     60,
+     40
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     20
+    ],
+    "delta_fonct_ds": [
+     0.5,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.1
+    ],
+    "theta_dep_ds": [
+     33,
+     45
+    ],
+    "theta_ret_ds": [
+     29,
+     35
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35,
+     50
+    ],
+    "theta_ret_dim_ch": [
+     30,
+     40
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-return-warmer-than-departure",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     34
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-lowest-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     -0.1
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-design-drop",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1800
+    ],
+    "A_gr": [
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.4
+    ],
+    "theta_dep_ds": [
+     33
+    ],
+    "theta_ret_ds": [
+     29
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35
+    ],
+    "theta_ret_dim_ch": [
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     66.6
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     18.2
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     18.2
+    ],
+    "theta_ret_ds": [
+     18.2
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     55.9
+    ],
+    "theta_ret_dim_ch": [
+     48.9
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 66.6,
+    "theta_i_aval_eq": 18.2,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     66.6
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     52.4
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3030,
+     3087
+    ],
+    "A_gr": [
+     103.7,
+     122.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     20.5,
+     20.1
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.48,
+     0.1
+    ],
+    "theta_dep_ds": [
+     37.8,
+     48.3
+    ],
+    "theta_ret_ds": [
+     32,
+     46.5
+    ],
+    "q_resid_ds": [
+     0.27,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     58.3,
+     37.7
+    ],
+    "theta_ret_dim_ch": [
+     43.3,
+     30.7
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 6117,
+    "A_dess_ch": 213.86,
+    "theta_i_aval_eq": 20.2939586645469,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6117,
+    "A_dess_ds": [
+     103.7,
+     110.16
+    ],
+    "Rat_surf": [
+     0.4848966613672496,
+     0.5151033386327504
+    ],
+    "theta_max_ds": [
+     50.8,
+     34.2
+    ],
+    "q_resid": 0.27,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2864,
+     612
+    ],
+    "A_gr": [
+     144.5,
+     27.9
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     18.5,
+     23.3
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.59,
+     0.59
+    ],
+    "theta_dep_ds": [
+     26.6,
+     48
+    ],
+    "theta_ret_ds": [
+     24.3,
+     40.1
+    ],
+    "q_resid_ds": [
+     0,
+     0.34
+    ],
+    "theta_dep_dim_ch": [
+     58.5,
+     53.3
+    ],
+    "theta_ret_dim_ch": [
+     43.5,
+     46.3
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3476,
+    "A_dess_ch": 172.4,
+    "theta_i_aval_eq": 19.276798143851508,
+    "theta_max_ch": 51,
+    "delta_fonct": 1,
+    "theta_dep": 48,
+    "theta_ret": 32.2,
+    "q_eff": 1.18,
+    "theta_moy": 40.1
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3476,
+    "A_dess_ds": [
+     144.5,
+     27.9
+    ],
+    "Rat_surf": [
+     0.8381670533642691,
+     0.16183294663573086
+    ],
+    "theta_max_ds": [
+     51,
+     49.8
+    ],
+    "q_resid": 0.34,
+    "q_tot_req": 1.18
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     67.4,
+     69.8
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     21.1,
+     19
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     21.1,
+     19
+    ],
+    "theta_ret_ds": [
+     21.1,
+     19
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     42.7,
+     43.2
+    ],
+    "theta_ret_dim_ch": [
+     32.7,
+     28.3
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 137.2,
+    "theta_i_aval_eq": 20.031632653061223,
+    "theta_max_ch": 38.2,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     67.4,
+     69.8
+    ],
+    "Rat_surf": [
+     0.4912536443148688,
+     0.5087463556851312
+    ],
+    "theta_max_ds": [
+     37.7,
+     38.2
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3276,
+     3236
+    ],
+    "A_gr": [
+     76.8,
+     143.7
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     18.7,
+     22.2
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.8,
+     0.36
+    ],
+    "theta_dep_ds": [
+     43.4,
+     49.2
+    ],
+    "theta_ret_ds": [
+     38.5,
+     45.8
+    ],
+    "q_resid_ds": [
+     0,
+     0.25
+    ],
+    "theta_dep_dim_ch": [
+     49.6,
+     60
+    ],
+    "theta_ret_dim_ch": [
+     37.6,
+     45
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 6512,
+    "A_dess_ch": 220.5,
+    "theta_i_aval_eq": 20.98095238095238,
+    "theta_max_ch": 52.5,
+    "delta_fonct": 1,
+    "theta_dep": 49.2,
+    "theta_ret": 40.765517241379314,
+    "q_eff": 1.16,
+    "theta_moy": 44.98275862068966
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6512,
+    "A_dess_ds": [
+     76.8,
+     143.7
+    ],
+    "Rat_surf": [
+     0.34829931972789113,
+     0.6517006802721088
+    ],
+    "theta_max_ds": [
+     44.6,
+     52.5
+    ],
+    "q_resid": 0.25,
+    "q_tot_req": 1.16
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3904
+    ],
+    "A_gr": [
+     138.8
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19.1
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.37
+    ],
+    "theta_dep_ds": [
+     31.7
+    ],
+    "theta_ret_ds": [
+     27.1
+    ],
+    "q_resid_ds": [
+     0.23
+    ],
+    "theta_dep_dim_ch": [
+     42
+    ],
+    "theta_ret_dim_ch": [
+     35
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3904,
+    "A_dess_ch": 138.8,
+    "theta_i_aval_eq": 19.1,
+    "theta_max_ch": 38.5,
+    "delta_fonct": 1,
+    "theta_dep": 31.7,
+    "theta_ret": 27.1,
+    "q_eff": 0.37,
+    "theta_moy": 29.4
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3904,
+    "A_dess_ds": [
+     138.8
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     38.5
+    ],
+    "q_resid": 0.23,
+    "q_tot_req": 0.37
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     2146
+    ],
+    "A_gr": [
+     145.8,
+     25.7
+    ],
+    "Rat_eff_ch_ds": [
+     0.4,
+     0.9
+    ],
+    "theta_i_mean": [
+     20.6,
+     21.7
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.13
+    ],
+    "theta_dep_ds": [
+     20.6,
+     44.5
+    ],
+    "theta_ret_ds": [
+     20.6,
+     41.8
+    ],
+    "q_resid_ds": [
+     0.43,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     53.2,
+     47.7
+    ],
+    "theta_ret_dim_ch": [
+     46.2,
+     44.9
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 2146,
+    "A_dess_ch": 81.45,
+    "theta_i_aval_eq": 20.912375690607735,
+    "theta_max_ch": 49.7,
+    "delta_fonct": 1,
+    "theta_dep": 44.5,
+    "theta_ret": 43.68372093023256,
+    "q_eff": 0.43,
+    "theta_moy": 44.09186046511628
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2146,
+    "A_dess_ds": [
+     58.32,
+     23.13
+    ],
+    "Rat_surf": [
+     0.7160220994475138,
+     0.2839779005524862
+    ],
+    "theta_max_ds": [
+     49.7,
+     48.4
+    ],
+    "q_resid": 0.43,
+    "q_tot_req": 0.13
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     893,
+     0
+    ],
+    "A_gr": [
+     52.7,
+     21.9
+    ],
+    "Rat_eff_ch_ds": [
+     0.47,
+     0.75
+    ],
+    "theta_i_mean": [
+     20.7,
+     19.5
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.47,
+     0
+    ],
+    "theta_dep_ds": [
+     32.3,
+     19.5
+    ],
+    "theta_ret_ds": [
+     29.9,
+     19.5
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     49.1,
+     37.1
+    ],
+    "theta_ret_dim_ch": [
+     40.6,
+     27.9
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 893,
+    "A_dess_ch": 41.194,
+    "theta_i_aval_eq": 20.2215322619799,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 893,
+    "A_dess_ds": [
+     24.769,
+     16.425
+    ],
+    "Rat_surf": [
+     0.6012768849832499,
+     0.39872311501675
+    ],
+    "theta_max_ds": [
+     45.6,
+     33.6
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     845,
+     1134
+    ],
+    "A_gr": [
+     32.6,
+     104.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     22.5,
+     17.7
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.4,
+     0.33
+    ],
+    "theta_dep_ds": [
+     37.5,
+     35.2
+    ],
+    "theta_ret_ds": [
+     35.6,
+     26.7
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     45.6,
+     61.2
+    ],
+    "theta_ret_dim_ch": [
+     42.8,
+     46.2
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1979,
+    "A_dess_ch": 126.65,
+    "theta_i_aval_eq": 18.935530990919858,
+    "theta_max_ch": 53.7,
+    "delta_fonct": 1,
+    "theta_dep": 37.5,
+    "theta_ret": 31.576712328767123,
+    "q_eff": 0.73,
+    "theta_moy": 34.538356164383565
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1979,
+    "A_dess_ds": [
+     32.6,
+     94.05
+    ],
+    "Rat_surf": [
+     0.25740228977497037,
+     0.7425977102250296
+    ],
+    "theta_max_ds": [
+     45.3,
+     53.7
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.73
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     122.1
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20.4
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     20.4
+    ],
+    "theta_ret_ds": [
+     20.4
+    ],
+    "q_resid_ds": [
+     0.41
+    ],
+    "theta_dep_dim_ch": [
+     63.2
+    ],
+    "theta_ret_dim_ch": [
+     48.2
+    ],
+    "dtheta_em_dim_ch": [
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 122.1,
+    "theta_i_aval_eq": 20.4,
+    "theta_max_ch": 55.7,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     122.1
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     55.7
+    ],
+    "q_resid": 0.41,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3566,
+     576,
+     1790
+    ],
+    "A_gr": [
+     86,
+     37.2,
+     125.8
+    ],
+    "Rat_eff_ch_ds": [
+     0.3,
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20.5,
+     20.1,
+     18.5
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.87,
+     0.15,
+     1.19
+    ],
+    "theta_dep_ds": [
+     44.1,
+     29.7,
+     30.7
+    ],
+    "theta_ret_ds": [
+     33,
+     28.2,
+     25.7
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0.3
+    ],
+    "theta_dep_dim_ch": [
+     38.6,
+     49.7,
+     58.6
+    ],
+    "theta_ret_dim_ch": [
+     31.5,
+     34.7,
+     43.6
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     15,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 5932,
+    "A_dess_ch": 188.8,
+    "theta_i_aval_eq": 19.0885593220339,
+    "theta_max_ch": 51.1,
+    "delta_fonct": 1,
+    "theta_dep": 44.1,
+    "theta_ret": 28.74343891402715,
+    "q_eff": 2.21,
+    "theta_moy": 36.42171945701357
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 5932,
+    "A_dess_ds": [
+     25.8,
+     37.2,
+     125.8
+    ],
+    "Rat_surf": [
+     0.13665254237288135,
+     0.19703389830508475,
+     0.6663135593220338
+    ],
+    "theta_max_ds": [
+     35.1,
+     42.2,
+     51.1
+    ],
+    "q_resid": 0.3,
+    "q_tot_req": 2.21
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2644
+    ],
+    "A_gr": [
+     57.6
+    ],
+    "Rat_eff_ch_ds": [
+     0.76
+    ],
+    "theta_i_mean": [
+     17.3
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.12
+    ],
+    "theta_dep_ds": [
+     46.8
+    ],
+    "theta_ret_ds": [
+     40.8
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     42.3
+    ],
+    "theta_ret_dim_ch": [
+     33
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2644,
+    "A_dess_ch": 43.776,
+    "theta_i_aval_eq": 17.3,
+    "theta_max_ch": 38,
+    "delta_fonct": 1,
+    "theta_dep": 46.8,
+    "theta_ret": 40.8,
+    "q_eff": 0.12,
+    "theta_moy": 43.8
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2644,
+    "A_dess_ds": [
+     43.776
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     38
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.12
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     133.6
+    ],
+    "Rat_eff_ch_ds": [
+     0.46
+    ],
+    "theta_i_mean": [
+     17.2
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     17.2
+    ],
+    "theta_ret_ds": [
+     17.2
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     50.3
+    ],
+    "theta_ret_dim_ch": [
+     43.3
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 61.456,
+    "theta_i_aval_eq": 17.2,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     61.456
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     46.8
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     1,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3205,
+     2442,
+     1267
+    ],
+    "A_gr": [
+     64.3,
+     27.5,
+     139.3
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     23.6,
+     23.1,
+     20
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.71,
+     0.38,
+     1.18
+    ],
+    "theta_dep_ds": [
+     45.9,
+     50.9,
+     41.4
+    ],
+    "theta_ret_ds": [
+     42.5,
+     46.2,
+     38.4
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0.35
+    ],
+    "theta_dep_dim_ch": [
+     37.3,
+     52.7,
+     44
+    ],
+    "theta_ret_dim_ch": [
+     27.3,
+     42.7,
+     29
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     10,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 6914,
+    "A_dess_ch": 231.1,
+    "theta_i_aval_eq": 21.370532237126785,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6914,
+    "A_dess_ds": [
+     64.3,
+     27.5,
+     139.3
+    ],
+    "Rat_surf": [
+     0.27823453050627434,
+     0.11899610558199913,
+     0.6027693639117265
+    ],
+    "theta_max_ds": [
+     32.3,
+     47.7,
+     36.5
+    ],
+    "q_resid": 0.35,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     3941
+    ],
+    "A_gr": [
+     19.4,
+     72.5
+    ],
+    "Rat_eff_ch_ds": [
+     0.11,
+     1
+    ],
+    "theta_i_mean": [
+     19.1,
+     19.4
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.6
+    ],
+    "theta_dep_ds": [
+     19.1,
+     59.7
+    ],
+    "theta_ret_ds": [
+     19.1,
+     48.2
+    ],
+    "q_resid_ds": [
+     0.15,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     47.8,
+     36.7
+    ],
+    "theta_ret_dim_ch": [
+     42.8,
+     29.7
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3941,
+    "A_dess_ch": 74.634,
+    "theta_i_aval_eq": 19.39142214004341,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3941,
+    "A_dess_ds": [
+     2.134,
+     72.5
+    ],
+    "Rat_surf": [
+     0.0285928665219605,
+     0.9714071334780395
+    ],
+    "theta_max_ds": [
+     45.3,
+     34.2
+    ],
+    "q_resid": 0.15,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     1958,
+     0
+    ],
+    "A_gr": [
+     107.2,
+     72.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19.8,
+     23.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.27,
+     0
+    ],
+    "theta_dep_ds": [
+     37.5,
+     23.6
+    ],
+    "theta_ret_ds": [
+     28.4,
+     23.6
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     45.7,
+     43.6
+    ],
+    "theta_ret_dim_ch": [
+     35.7,
+     38.6
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1958,
+    "A_dess_ch": 179.7,
+    "theta_i_aval_eq": 21.333110740122425,
+    "theta_max_ch": 41.1,
+    "delta_fonct": 1,
+    "theta_dep": 37.5,
+    "theta_ret": 28.4,
+    "q_eff": 0.27,
+    "theta_moy": 32.95
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1958,
+    "A_dess_ds": [
+     107.2,
+     72.5
+    ],
+    "Rat_surf": [
+     0.5965498052309405,
+     0.4034501947690595
+    ],
+    "theta_max_ds": [
+     40.7,
+     41.1
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.27
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     3166,
+     417
+    ],
+    "A_gr": [
+     33,
+     117.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     21.3,
+     21.3
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.06,
+     0.28
+    ],
+    "theta_dep_ds": [
+     44.2,
+     34.3
+    ],
+    "theta_ret_ds": [
+     38.1,
+     26.2
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     52.5,
+     42.2
+    ],
+    "theta_ret_dim_ch": [
+     42.5,
+     37.2
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3583,
+    "A_dess_ch": 138.66,
+    "theta_i_aval_eq": 21.3,
+    "theta_max_ch": 47.5,
+    "delta_fonct": 1,
+    "theta_dep": 44.2,
+    "theta_ret": 28.3,
+    "q_eff": 0.34,
+    "theta_moy": 36.25
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3583,
+    "A_dess_ds": [
+     33,
+     105.66
+    ],
+    "Rat_surf": [
+     0.23799221116399827,
+     0.7620077888360017
+    ],
+    "theta_max_ds": [
+     47.5,
+     39.7
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.34
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2714,
+     618
+    ],
+    "A_gr": [
+     92.6,
+     57.4
+    ],
+    "Rat_eff_ch_ds": [
+     0.84,
+     0.9
+    ],
+    "theta_i_mean": [
+     19.3,
+     20.9
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.72,
+     0.55
+    ],
+    "theta_dep_ds": [
+     40.4,
+     42.7
+    ],
+    "theta_ret_ds": [
+     34.7,
+     36
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     30.4,
+     35
+    ],
+    "theta_ret_dim_ch": [
+     28,
+     25.9
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3332,
+    "A_dess_ch": 129.444,
+    "theta_i_aval_eq": 19.93854639844257,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3332,
+    "A_dess_ds": [
+     77.784,
+     51.66
+    ],
+    "Rat_surf": [
+     0.6009085009733939,
+     0.3990914990266061
+    ],
+    "theta_max_ds": [
+     31.5,
+     30.9
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     3906,
+     3790
+    ],
+    "A_gr": [
+     38.3,
+     49.3
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     23.8,
+     20.4
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.93,
+     0.86
+    ],
+    "theta_dep_ds": [
+     32.6,
+     31.2
+    ],
+    "theta_ret_ds": [
+     26.5,
+     28.5
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     51.9,
+     59.9
+    ],
+    "theta_ret_dim_ch": [
+     36.9,
+     49.9
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 7696,
+    "A_dess_ch": 83.77,
+    "theta_i_aval_eq": 21.799045004178108,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 7696,
+    "A_dess_ds": [
+     34.47,
+     49.3
+    ],
+    "Rat_surf": [
+     0.41148382475826667,
+     0.5885161752417333
+    ],
+    "theta_max_ds": [
+     44.4,
+     54.9
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1021,
+     3182,
+     0
+    ],
+    "A_gr": [
+     70.7,
+     40.9,
+     18.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.3,
+     0.9
+    ],
+    "theta_i_mean": [
+     20.8,
+     23.4,
+     22.2
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.11,
+     0.35,
+     0
+    ],
+    "theta_dep_ds": [
+     56.3,
+     42.6,
+     22.2
+    ],
+    "theta_ret_ds": [
+     45.9,
+     32,
+     22.2
+    ],
+    "q_resid_ds": [
+     0,
+     0.4,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     41.1,
+     35.2,
+     56.7
+    ],
+    "theta_ret_dim_ch": [
+     31.1,
+     29.3,
+     46.7
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4203,
+    "A_dess_ch": 99.26,
+    "theta_i_aval_eq": 21.35115857344348,
+    "theta_max_ch": 51.7,
+    "delta_fonct": 1,
+    "theta_dep": 56.3,
+    "theta_ret": 35.323913043478264,
+    "q_eff": 0.46,
+    "theta_moy": 45.81195652173913
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4203,
+    "A_dess_ds": [
+     70.7,
+     12.27,
+     16.29
+    ],
+    "Rat_surf": [
+     0.7122708039492243,
+     0.1236147491436631,
+     0.16411444690711263
+    ],
+    "theta_max_ds": [
+     36.1,
+     32.7,
+     51.7
+    ],
+    "q_resid": 0.4,
+    "q_tot_req": 0.46
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3926,
+     2203
+    ],
+    "A_gr": [
+     45,
+     48.7
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     0.75
+    ],
+    "theta_i_mean": [
+     20.7,
+     22.3
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.42,
+     0.49
+    ],
+    "theta_dep_ds": [
+     44.3,
+     33.7
+    ],
+    "theta_ret_ds": [
+     41.3,
+     27.5
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     37.7,
+     53.2
+    ],
+    "theta_ret_dim_ch": [
+     32.7,
+     38.2
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 6129,
+    "A_dess_ch": 77.025,
+    "theta_i_aval_eq": 21.4587147030185,
+    "theta_max_ch": 45.7,
+    "delta_fonct": 1,
+    "theta_dep": 44.3,
+    "theta_ret": 33.86923076923077,
+    "q_eff": 0.91,
+    "theta_moy": 39.08461538461538
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6129,
+    "A_dess_ds": [
+     40.5,
+     36.525
+    ],
+    "Rat_surf": [
+     0.5258033106134372,
+     0.4741966893865628
+    ],
+    "theta_max_ds": [
+     35.2,
+     45.7
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.91
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     839,
+     1841
+    ],
+    "A_gr": [
+     128.1,
+     28.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     21.1,
+     17.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.72,
+     0.22
+    ],
+    "theta_dep_ds": [
+     48.3,
+     52.1
+    ],
+    "theta_ret_ds": [
+     37.5,
+     42
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     47.8,
+     62.8
+    ],
+    "theta_ret_dim_ch": [
+     37.8,
+     47.8
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 2680,
+    "A_dess_ch": 156.6,
+    "theta_i_aval_eq": 20.46302681992337,
+    "theta_max_ch": 55.3,
+    "delta_fonct": 1,
+    "theta_dep": 52.1,
+    "theta_ret": 38.5531914893617,
+    "q_eff": 0.94,
+    "theta_moy": 45.32659574468085
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2680,
+    "A_dess_ds": [
+     128.1,
+     28.5
+    ],
+    "Rat_surf": [
+     0.8180076628352491,
+     0.18199233716475097
+    ],
+    "theta_max_ds": [
+     42.8,
+     55.3
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.94
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2993
+    ],
+    "A_gr": [
+     59.5
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     22.8
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.45
+    ],
+    "theta_dep_ds": [
+     39.7
+    ],
+    "theta_ret_ds": [
+     28.4
+    ],
+    "q_resid_ds": [
+     0.08
+    ],
+    "theta_dep_dim_ch": [
+     46.9
+    ],
+    "theta_ret_dim_ch": [
+     36.9
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2993,
+    "A_dess_ch": 59.5,
+    "theta_i_aval_eq": 22.8,
+    "theta_max_ch": 41.9,
+    "delta_fonct": 1,
+    "theta_dep": 39.7,
+    "theta_ret": 28.4,
+    "q_eff": 0.45,
+    "theta_moy": 34.05
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2993,
+    "A_dess_ds": [
+     59.5
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     41.9
+    ],
+    "q_resid": 0.08,
+    "q_tot_req": 0.45
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3105,
+     0
+    ],
+    "A_gr": [
+     94,
+     93
+    ],
+    "Rat_eff_ch_ds": [
+     0.7,
+     1
+    ],
+    "theta_i_mean": [
+     20.6,
+     22
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.63,
+     0
+    ],
+    "theta_dep_ds": [
+     38.5,
+     22
+    ],
+    "theta_ret_ds": [
+     33.1,
+     22
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     45.5,
+     44.2
+    ],
+    "theta_ret_dim_ch": [
+     40.6,
+     40.1
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3105,
+    "A_dess_ch": 158.8,
+    "theta_i_aval_eq": 21.419899244332495,
+    "theta_max_ch": 44.1,
+    "delta_fonct": 1,
+    "theta_dep": 38.5,
+    "theta_ret": 33.1,
+    "q_eff": 0.63,
+    "theta_moy": 35.8
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3105,
+    "A_dess_ds": [
+     65.8,
+     93
+    ],
+    "Rat_surf": [
+     0.41435768261964734,
+     0.5856423173803527
+    ],
+    "theta_max_ds": [
+     44.1,
+     43.6
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.63
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3194,
+     3865,
+     1107
+    ],
+    "A_gr": [
+     47.6,
+     37.5,
+     117.8
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     21.8,
+     18.2,
+     20.5
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.55,
+     0.34,
+     0.79
+    ],
+    "theta_dep_ds": [
+     54.1,
+     37.2,
+     45.4
+    ],
+    "theta_ret_ds": [
+     43.2,
+     35.2,
+     39.9
+    ],
+    "q_resid_ds": [
+     0.11,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     48.4,
+     56.9,
+     52.3
+    ],
+    "theta_ret_dim_ch": [
+     46.4,
+     41.9,
+     45.3
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 8166,
+    "A_dess_ch": 191.12,
+    "theta_i_aval_eq": 20.372488488907493,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 8166,
+    "A_dess_ds": [
+     47.6,
+     37.5,
+     106.02
+    ],
+    "Rat_surf": [
+     0.24905818334030974,
+     0.1962118041021348,
+     0.5547300125575555
+    ],
+    "theta_max_ds": [
+     48.9,
+     49.4,
+     48.8
+    ],
+    "q_resid": 0.11,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     1123
+    ],
+    "A_gr": [
+     81.5,
+     45.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     18.8,
+     20.7
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.37
+    ],
+    "theta_dep_ds": [
+     18.8,
+     33.6
+    ],
+    "theta_ret_ds": [
+     18.8,
+     28.8
+    ],
+    "q_resid_ds": [
+     0,
+     0.08
+    ],
+    "theta_dep_dim_ch": [
+     33.5,
+     59.8
+    ],
+    "theta_ret_dim_ch": [
+     27.6,
+     44.8
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1123,
+    "A_dess_ch": 127,
+    "theta_i_aval_eq": 19.480708661417324,
+    "theta_max_ch": 52.3,
+    "delta_fonct": 1,
+    "theta_dep": 33.6,
+    "theta_ret": 28.8,
+    "q_eff": 0.37,
+    "theta_moy": 31.2
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1123,
+    "A_dess_ds": [
+     81.5,
+     45.5
+    ],
+    "Rat_surf": [
+     0.6417322834645669,
+     0.35826771653543305
+    ],
+    "theta_max_ds": [
+     31,
+     52.3
+    ],
+    "q_resid": 0.08,
+    "q_tot_req": 0.37
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3909,
+     1114
+    ],
+    "A_gr": [
+     30.5,
+     39.7
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     21.5,
+     20.2
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     1.02,
+     0.45
+    ],
+    "theta_dep_ds": [
+     43.7,
+     37.9
+    ],
+    "theta_ret_ds": [
+     38.7,
+     35.6
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     34.4,
+     47.7
+    ],
+    "theta_ret_dim_ch": [
+     29.4,
+     37.7
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 5023,
+    "A_dess_ch": 66.23,
+    "theta_i_aval_eq": 20.79867129699532,
+    "theta_max_ch": 42.7,
+    "delta_fonct": 1,
+    "theta_dep": 43.7,
+    "theta_ret": 37.751020408163264,
+    "q_eff": 1.47,
+    "theta_moy": 40.72551020408163
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 5023,
+    "A_dess_ds": [
+     30.5,
+     35.73
+    ],
+    "Rat_surf": [
+     0.4605163823040918,
+     0.5394836176959082
+    ],
+    "theta_max_ds": [
+     31.9,
+     42.7
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.47
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     3654,
+     0,
+     1264
+    ],
+    "A_gr": [
+     122.5,
+     137.2,
+     58.1
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     0.36,
+     1
+    ],
+    "theta_i_mean": [
+     22.7,
+     19.2,
+     19.2
+    ],
+    "delta_fonct_ds": [
+     1,
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     1.11,
+     0,
+     1.05
+    ],
+    "theta_dep_ds": [
+     54.1,
+     19.2,
+     45
+    ],
+    "theta_ret_ds": [
+     45.8,
+     19.2,
+     33.5
+    ],
+    "q_resid_ds": [
+     0,
+     0.48,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     41.9,
+     48,
+     39.5
+    ],
+    "theta_ret_dim_ch": [
+     36.9,
+     33,
+     29.5
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4918,
+    "A_dess_ch": 217.742,
+    "theta_i_aval_eq": 20.972166141580402,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4918,
+    "A_dess_ds": [
+     110.25,
+     49.392,
+     58.1
+    ],
+    "Rat_surf": [
+     0.5063331833086864,
+     0.22683726612229152,
+     0.2668295505690221
+    ],
+    "theta_max_ds": [
+     39.4,
+     40.5,
+     34.5
+    ],
+    "q_resid": 0.48,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2771,
+     0,
+     1610
+    ],
+    "A_gr": [
+     68.8,
+     80.3,
+     61
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     22.6,
+     17.2,
+     22
+    ],
+    "delta_fonct_ds": [
+     1,
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0.68,
+     0,
+     0.3
+    ],
+    "theta_dep_ds": [
+     47.5,
+     17.2,
+     47.8
+    ],
+    "theta_ret_ds": [
+     35.8,
+     17.2,
+     44.2
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     44.4,
+     31.6,
+     46.9
+    ],
+    "theta_ret_dim_ch": [
+     33.2,
+     26.6,
+     38.4
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     5,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4381,
+    "A_dess_ch": 204,
+    "theta_i_aval_eq": 20.312941176470588,
+    "theta_max_ch": 43.4,
+    "delta_fonct": 1,
+    "theta_dep": 47.8,
+    "theta_ret": 38.371428571428574,
+    "q_eff": 0.98,
+    "theta_moy": 43.08571428571429
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4381,
+    "A_dess_ds": [
+     68.8,
+     80.3,
+     54.9
+    ],
+    "Rat_surf": [
+     0.33725490196078434,
+     0.39362745098039215,
+     0.2691176470588235
+    ],
+    "theta_max_ds": [
+     40.7,
+     29.1,
+     43.4
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.98
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     380,
+     72
+    ],
+    "A_gr": [
+     67.9,
+     103.7
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.32
+    ],
+    "theta_i_mean": [
+     19.1,
+     21.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.67,
+     0.59
+    ],
+    "theta_dep_ds": [
+     55.6,
+     56
+    ],
+    "theta_ret_ds": [
+     46.9,
+     47.6
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     48.4,
+     52.3
+    ],
+    "theta_ret_dim_ch": [
+     43.4,
+     42.1
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 452,
+    "A_dess_ch": 101.084,
+    "theta_i_aval_eq": 19.920703573265797,
+    "theta_max_ch": 49.6,
+    "delta_fonct": 1,
+    "theta_dep": 56,
+    "theta_ret": 47.227777777777774,
+    "q_eff": 1.26,
+    "theta_moy": 51.61388888888889
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 452,
+    "A_dess_ds": [
+     67.9,
+     33.184
+    ],
+    "Rat_surf": [
+     0.6717185706936805,
+     0.3282814293063195
+    ],
+    "theta_max_ds": [
+     45.9,
+     49.6
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.26
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2254
+    ],
+    "A_gr": [
+     68.4
+    ],
+    "Rat_eff_ch_ds": [
+     0.9
+    ],
+    "theta_i_mean": [
+     17.6
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.88
+    ],
+    "theta_dep_ds": [
+     29.9
+    ],
+    "theta_ret_ds": [
+     25
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     40.5
+    ],
+    "theta_ret_dim_ch": [
+     33.5
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 2254,
+    "A_dess_ch": 61.56,
+    "theta_i_aval_eq": 17.6,
+    "theta_max_ch": 37,
+    "delta_fonct": 1,
+    "theta_dep": 29.9,
+    "theta_ret": 25,
+    "q_eff": 0.88,
+    "theta_moy": 27.45
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2254,
+    "A_dess_ds": [
+     61.56
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     37
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.88
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1301
+    ],
+    "A_gr": [
+     86.6
+    ],
+    "Rat_eff_ch_ds": [
+     0.27
+    ],
+    "theta_i_mean": [
+     22.5
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.91
+    ],
+    "theta_dep_ds": [
+     55.8
+    ],
+    "theta_ret_ds": [
+     49.9
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     33.2
+    ],
+    "theta_ret_dim_ch": [
+     27
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1301,
+    "A_dess_ch": 23.382,
+    "theta_i_aval_eq": 22.5,
+    "theta_max_ch": 32,
+    "delta_fonct": 1,
+    "theta_dep": 55.8,
+    "theta_ret": 49.9,
+    "q_eff": 0.91,
+    "theta_moy": 52.85
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1301,
+    "A_dess_ds": [
+     23.382
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.91
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1153,
+     3396
+    ],
+    "A_gr": [
+     115.2,
+     136.9
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.37
+    ],
+    "theta_i_mean": [
+     19.5,
+     19.7
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.15,
+     1.03
+    ],
+    "theta_dep_ds": [
+     34.8,
+     40.8
+    ],
+    "theta_ret_ds": [
+     30.7,
+     29.1
+    ],
+    "q_resid_ds": [
+     0,
+     0.19
+    ],
+    "theta_dep_dim_ch": [
+     42,
+     37
+    ],
+    "theta_ret_dim_ch": [
+     27,
+     30
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 4549,
+    "A_dess_ch": 165.853,
+    "theta_i_aval_eq": 19.561081801354213,
+    "theta_max_ch": 34.5,
+    "delta_fonct": 1,
+    "theta_dep": 40.8,
+    "theta_ret": 29.303389830508475,
+    "q_eff": 1.18,
+    "theta_moy": 35.05169491525424
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4549,
+    "A_dess_ds": [
+     115.2,
+     50.653
+    ],
+    "Rat_surf": [
+     0.6945909932289437,
+     0.3054090067710563
+    ],
+    "theta_max_ds": [
+     34.5,
+     33.5
+    ],
+    "q_resid": 0.19,
+    "q_tot_req": 1.18
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3443
+    ],
+    "A_gr": [
+     56.9
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     23.1
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     1.19
+    ],
+    "theta_dep_ds": [
+     45
+    ],
+    "theta_ret_ds": [
+     35
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     30.6
+    ],
+    "theta_ret_dim_ch": [
+     25.6
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3443,
+    "A_dess_ch": 56.9,
+    "theta_i_aval_eq": 23.1,
+    "theta_max_ch": 28.1,
+    "delta_fonct": 1,
+    "theta_dep": 45,
+    "theta_ret": 35,
+    "q_eff": 1.19,
+    "theta_moy": 40
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3443,
+    "A_dess_ds": [
+     56.9
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     28.1
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.19
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     3960,
+     3531,
+     0
+    ],
+    "A_gr": [
+     37.2,
+     36,
+     114.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.67,
+     0.9
+    ],
+    "theta_i_mean": [
+     18.8,
+     22.3,
+     20.8
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.28,
+     0.26,
+     0
+    ],
+    "theta_dep_ds": [
+     35.6,
+     53.3,
+     20.8
+    ],
+    "theta_ret_ds": [
+     27.7,
+     43.6,
+     20.8
+    ],
+    "q_resid_ds": [
+     0,
+     0.09,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     49.6,
+     62.5,
+     32.7
+    ],
+    "theta_ret_dim_ch": [
+     44.6,
+     47.5,
+     25.7
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 7491,
+    "A_dess_ch": 164.37,
+    "theta_i_aval_eq": 20.567475816754882,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 7491,
+    "A_dess_ds": [
+     37.2,
+     24.12,
+     103.05
+    ],
+    "Rat_surf": [
+     0.22631867129038147,
+     0.14674210622376346,
+     0.6269392224858551
+    ],
+    "theta_max_ds": [
+     47.1,
+     55,
+     29.2
+    ],
+    "q_resid": 0.09,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2226,
+     0
+    ],
+    "A_gr": [
+     53.4,
+     85.8
+    ],
+    "Rat_eff_ch_ds": [
+     0.74,
+     0.9
+    ],
+    "theta_i_mean": [
+     17.1,
+     18.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.14,
+     0
+    ],
+    "theta_dep_ds": [
+     35.6,
+     18.6
+    ],
+    "theta_ret_ds": [
+     33.4,
+     18.6
+    ],
+    "q_resid_ds": [
+     0.11,
+     0.31
+    ],
+    "theta_dep_dim_ch": [
+     51.3,
+     45.8
+    ],
+    "theta_ret_dim_ch": [
+     42.6,
+     38.8
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2226,
+    "A_dess_ch": 116.736,
+    "theta_i_aval_eq": 18.092238898026316,
+    "theta_max_ch": 47.8,
+    "delta_fonct": 1,
+    "theta_dep": 35.6,
+    "theta_ret": 34.86666666666667,
+    "q_eff": 0.42,
+    "theta_moy": 35.233333333333334
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2226,
+    "A_dess_ds": [
+     39.516,
+     77.22
+    ],
+    "Rat_surf": [
+     0.3385074013157895,
+     0.6614925986842105
+    ],
+    "theta_max_ds": [
+     47.8,
+     42.3
+    ],
+    "q_resid": 0.42,
+    "q_tot_req": 0.14
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     1,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2169,
+     0,
+     1914
+    ],
+    "A_gr": [
+     90.1,
+     93.1,
+     82.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.24,
+     0.9
+    ],
+    "theta_i_mean": [
+     22.8,
+     18.5,
+     23.4
+    ],
+    "delta_fonct_ds": [
+     1,
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0.98,
+     0,
+     0.75
+    ],
+    "theta_dep_ds": [
+     37.7,
+     18.5,
+     58
+    ],
+    "theta_ret_ds": [
+     31.4,
+     18.5,
+     47.2
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     50.8,
+     45.6,
+     52
+    ],
+    "theta_ret_dim_ch": [
+     40.8,
+     31,
+     47
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4083,
+    "A_dess_ch": 186.604,
+    "theta_i_aval_eq": 22.523568626610363,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4083,
+    "A_dess_ds": [
+     90.1,
+     22.344,
+     74.16
+    ],
+    "Rat_surf": [
+     0.4828406679385222,
+     0.1197401984952091,
+     0.3974191335662687
+    ],
+    "theta_max_ds": [
+     45.8,
+     40.6,
+     49.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2015
+    ],
+    "A_gr": [
+     103.6
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     17.9
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.86
+    ],
+    "theta_dep_ds": [
+     56
+    ],
+    "theta_ret_ds": [
+     47.4
+    ],
+    "q_resid_ds": [
+     0.37
+    ],
+    "theta_dep_dim_ch": [
+     36.7
+    ],
+    "theta_ret_dim_ch": [
+     31.7
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2015,
+    "A_dess_ch": 103.6,
+    "theta_i_aval_eq": 17.9,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2015,
+    "A_dess_ds": [
+     103.6
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     34.2
+    ],
+    "q_resid": 0.37,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3608,
+     2061,
+     1400
+    ],
+    "A_gr": [
+     71.6,
+     58.1,
+     34.2
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1,
+     0.89
+    ],
+    "theta_i_mean": [
+     18.1,
+     19.4,
+     22.8
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.26,
+     1.07,
+     0.69
+    ],
+    "theta_dep_ds": [
+     37.5,
+     56.3,
+     47.7
+    ],
+    "theta_ret_ds": [
+     30.8,
+     47.1,
+     40.1
+    ],
+    "q_resid_ds": [
+     0,
+     0.28,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     61.5,
+     41.1,
+     33.6
+    ],
+    "theta_ret_dim_ch": [
+     46.5,
+     26.1,
+     26.6
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 7069,
+    "A_dess_ch": 152.978,
+    "theta_i_aval_eq": 19.52888912131156,
+    "theta_max_ch": 54,
+    "delta_fonct": 1,
+    "theta_dep": 56.3,
+    "theta_ret": 42.61089108910891,
+    "q_eff": 2.02,
+    "theta_moy": 49.45544554455446
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 7069,
+    "A_dess_ds": [
+     64.44,
+     58.1,
+     30.438
+    ],
+    "Rat_surf": [
+     0.4212370406202199,
+     0.37979317287453096,
+     0.19896978650524913
+    ],
+    "theta_max_ds": [
+     54,
+     33.6,
+     30.1
+    ],
+    "q_resid": 0.28,
+    "q_tot_req": 2.02
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     946,
+     2662
+    ],
+    "A_gr": [
+     71.8,
+     83.2
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.57
+    ],
+    "theta_i_mean": [
+     20.8,
+     23.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.25,
+     0.35
+    ],
+    "theta_dep_ds": [
+     44,
+     47.8
+    ],
+    "theta_ret_ds": [
+     33.6,
+     37.4
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     55,
+     48.4
+    ],
+    "theta_ret_dim_ch": [
+     40,
+     33.4
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3608,
+    "A_dess_ch": 119.224,
+    "theta_i_aval_eq": 21.91376232973227,
+    "theta_max_ch": 47.5,
+    "delta_fonct": 1,
+    "theta_dep": 47.8,
+    "theta_ret": 35.81666666666667,
+    "q_eff": 0.6,
+    "theta_moy": 41.80833333333333
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3608,
+    "A_dess_ds": [
+     71.8,
+     47.424
+    ],
+    "Rat_surf": [
+     0.6022277393813327,
+     0.3977722606186674
+    ],
+    "theta_max_ds": [
+     47.5,
+     40.9
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.6
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     235,
+     3107
+    ],
+    "A_gr": [
+     55.6,
+     139.8
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     19.8,
+     22
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.55,
+     0.48
+    ],
+    "theta_dep_ds": [
+     39.9,
+     59.4
+    ],
+    "theta_ret_ds": [
+     33.3,
+     48.1
+    ],
+    "q_resid_ds": [
+     0,
+     0.06
+    ],
+    "theta_dep_dim_ch": [
+     57,
+     43.3
+    ],
+    "theta_ret_dim_ch": [
+     42,
+     36
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3342,
+    "A_dess_ch": 189.84,
+    "theta_i_aval_eq": 21.420101137800252,
+    "theta_max_ch": 49.5,
+    "delta_fonct": 1,
+    "theta_dep": 59.4,
+    "theta_ret": 40.197087378640774,
+    "q_eff": 1.03,
+    "theta_moy": 49.79854368932039
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3342,
+    "A_dess_ds": [
+     50.04,
+     139.8
+    ],
+    "Rat_surf": [
+     0.263590391908976,
+     0.7364096080910241
+    ],
+    "theta_max_ds": [
+     49.5,
+     41
+    ],
+    "q_resid": 0.06,
+    "q_tot_req": 1.03
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2278,
+     3917
+    ],
+    "A_gr": [
+     89.4,
+     80.3
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     22.2,
+     18
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.05,
+     0.85
+    ],
+    "theta_dep_ds": [
+     33.2,
+     50.6
+    ],
+    "theta_ret_ds": [
+     27.3,
+     43.5
+    ],
+    "q_resid_ds": [
+     0,
+     0.26
+    ],
+    "theta_dep_dim_ch": [
+     43.5,
+     45.5
+    ],
+    "theta_ret_dim_ch": [
+     28.5,
+     40.5
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 6195,
+    "A_dess_ch": 161.67,
+    "theta_i_aval_eq": 20.322508814251254,
+    "theta_max_ch": 43,
+    "delta_fonct": 1,
+    "theta_dep": 50.6,
+    "theta_ret": 42.6,
+    "q_eff": 0.9,
+    "theta_moy": 46.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6195,
+    "A_dess_ds": [
+     89.4,
+     72.27
+    ],
+    "Rat_surf": [
+     0.5529782891074411,
+     0.44702171089255893
+    ],
+    "theta_max_ds": [
+     36,
+     43
+    ],
+    "q_resid": 0.26,
+    "q_tot_req": 0.9
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     91.7,
+     61.3
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     18.9,
+     19.7
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     18.9,
+     19.7
+    ],
+    "theta_ret_ds": [
+     18.9,
+     19.7
+    ],
+    "q_resid_ds": [
+     0,
+     0.38
+    ],
+    "theta_dep_dim_ch": [
+     47.3,
+     48.2
+    ],
+    "theta_ret_dim_ch": [
+     42.3,
+     43.2
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 143.83,
+    "theta_i_aval_eq": 19.240958075505805,
+    "theta_max_ch": 45.7,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     82.53,
+     61.3
+    ],
+    "Rat_surf": [
+     0.5738024056177432,
+     0.42619759438225685
+    ],
+    "theta_max_ds": [
+     44.8,
+     45.7
+    ],
+    "q_resid": 0.38,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2485,
+     1936
+    ],
+    "A_gr": [
+     125.3,
+     23.3
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.41
+    ],
+    "theta_i_mean": [
+     23.7,
+     20.4
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     1.11,
+     0.06
+    ],
+    "theta_dep_ds": [
+     32.1,
+     36.3
+    ],
+    "theta_ret_ds": [
+     28.5,
+     32.5
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     53.1,
+     51.3
+    ],
+    "theta_ret_dim_ch": [
+     43.1,
+     46.3
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 4421,
+    "A_dess_ch": 134.853,
+    "theta_i_aval_eq": 23.466227670129697,
+    "theta_max_ch": 48.8,
+    "delta_fonct": 1,
+    "theta_dep": 36.3,
+    "theta_ret": 28.705128205128204,
+    "q_eff": 1.17,
+    "theta_moy": 32.5025641025641
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4421,
+    "A_dess_ds": [
+     125.3,
+     9.553
+    ],
+    "Rat_surf": [
+     0.929159900039302,
+     0.07084009996069794
+    ],
+    "theta_max_ds": [
+     48.1,
+     48.8
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.17
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     148.9
+    ],
+    "Rat_eff_ch_ds": [
+     0.78
+    ],
+    "theta_i_mean": [
+     22.4
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     22.4
+    ],
+    "theta_ret_ds": [
+     22.4
+    ],
+    "q_resid_ds": [
+     0.46
+    ],
+    "theta_dep_dim_ch": [
+     48.3
+    ],
+    "theta_ret_dim_ch": [
+     33.3
+    ],
+    "dtheta_em_dim_ch": [
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 116.142,
+    "theta_i_aval_eq": 22.4,
+    "theta_max_ch": 40.8,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     116.142
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     40.8
+    ],
+    "q_resid": 0.46,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     3381,
+     1029
+    ],
+    "A_gr": [
+     112.5,
+     60.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.41
+    ],
+    "theta_i_mean": [
+     18.1,
+     18.7
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.52,
+     0.09
+    ],
+    "theta_dep_ds": [
+     38,
+     46.2
+    ],
+    "theta_ret_ds": [
+     34.4,
+     35.4
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     35.9,
+     61.3
+    ],
+    "theta_ret_dim_ch": [
+     30.9,
+     46.3
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4410,
+    "A_dess_ch": 137.141,
+    "theta_i_aval_eq": 18.20780583487068,
+    "theta_max_ch": 53.8,
+    "delta_fonct": 1,
+    "theta_dep": 46.2,
+    "theta_ret": 34.54754098360656,
+    "q_eff": 0.61,
+    "theta_moy": 40.37377049180328
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4410,
+    "A_dess_ds": [
+     112.5,
+     24.641
+    ],
+    "Rat_surf": [
+     0.8203236085488658,
+     0.17967639145113423
+    ],
+    "theta_max_ds": [
+     33.4,
+     53.8
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.61
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     795,
+     1293
+    ],
+    "A_gr": [
+     103.1,
+     21.9
+    ],
+    "Rat_eff_ch_ds": [
+     0.29,
+     0.9
+    ],
+    "theta_i_mean": [
+     20.1,
+     23.7
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.52,
+     0.88
+    ],
+    "theta_dep_ds": [
+     36.6,
+     53.6
+    ],
+    "theta_ret_ds": [
+     31.4,
+     45.1
+    ],
+    "q_resid_ds": [
+     0,
+     0.49
+    ],
+    "theta_dep_dim_ch": [
+     44.6,
+     64.2
+    ],
+    "theta_ret_dim_ch": [
+     34.6,
+     49.2
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 2088,
+    "A_dess_ch": 49.609,
+    "theta_i_aval_eq": 21.530304984982564,
+    "theta_max_ch": 56.7,
+    "delta_fonct": 1,
+    "theta_dep": 53.6,
+    "theta_ret": 40.011428571428574,
+    "q_eff": 1.4,
+    "theta_moy": 46.80571428571429
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2088,
+    "A_dess_ds": [
+     29.899,
+     19.71
+    ],
+    "Rat_surf": [
+     0.6026930597270657,
+     0.39730694027293434
+    ],
+    "theta_max_ds": [
+     39.6,
+     56.7
+    ],
+    "q_resid": 0.49,
+    "q_tot_req": 1.4
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     396,
+     0,
+     0
+    ],
+    "A_gr": [
+     87.6,
+     77.6,
+     106.2
+    ],
+    "Rat_eff_ch_ds": [
+     0.78,
+     0.1,
+     1
+    ],
+    "theta_i_mean": [
+     23.1,
+     20.9,
+     20.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0.83,
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     53,
+     20.9,
+     20.6
+    ],
+    "theta_ret_ds": [
+     49.6,
+     20.9,
+     20.6
+    ],
+    "q_resid_ds": [
+     0.27,
+     0.36,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     54,
+     34.7,
+     43.8
+    ],
+    "theta_ret_dim_ch": [
+     49,
+     27.6,
+     37.5
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     7,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 396,
+    "A_dess_ch": 182.288,
+    "theta_i_aval_eq": 21.549859562889495,
+    "theta_max_ch": 51.5,
+    "delta_fonct": 1,
+    "theta_dep": 53,
+    "theta_ret": 49.6,
+    "q_eff": 0.83,
+    "theta_moy": 51.3
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 396,
+    "A_dess_ds": [
+     68.328,
+     7.76,
+     106.2
+    ],
+    "Rat_surf": [
+     0.37483542526112523,
+     0.04256999912226806,
+     0.5825945756166067
+    ],
+    "theta_max_ds": [
+     51.5,
+     31.2,
+     42.5
+    ],
+    "q_resid": 0.63,
+    "q_tot_req": 0.83
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     67.8
+    ],
+    "Rat_eff_ch_ds": [
+     0.9
+    ],
+    "theta_i_mean": [
+     17.6
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     17.6
+    ],
+    "theta_ret_ds": [
+     17.6
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     36.7
+    ],
+    "theta_ret_dim_ch": [
+     29.7
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 61.02,
+    "theta_i_aval_eq": 17.6,
+    "theta_max_ch": 33.2,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     61.02
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     33.2
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2147,
+     2670,
+     0
+    ],
+    "A_gr": [
+     117.1,
+     20.8,
+     23.9
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     18.3,
+     22.8,
+     21.8
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.89,
+     0.12,
+     0
+    ],
+    "theta_dep_ds": [
+     58.1,
+     54.9,
+     21.8
+    ],
+    "theta_ret_ds": [
+     48.2,
+     48.2,
+     21.8
+    ],
+    "q_resid_ds": [
+     0.48,
+     0,
+     0.34
+    ],
+    "theta_dep_dim_ch": [
+     51.9,
+     57.1,
+     37.9
+    ],
+    "theta_ret_dim_ch": [
+     42.4,
+     47.1,
+     32.9
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 4817,
+    "A_dess_ch": 148.01,
+    "theta_i_aval_eq": 19.434315248969664,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4817,
+    "A_dess_ds": [
+     105.39,
+     18.72,
+     23.9
+    ],
+    "Rat_surf": [
+     0.7120464833457198,
+     0.1264779406796838,
+     0.1614755759745963
+    ],
+    "theta_max_ds": [
+     49.4,
+     52.1,
+     35.4
+    ],
+    "q_resid": 0.82,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     3660,
+     1853
+    ],
+    "A_gr": [
+     104,
+     27.9,
+     104.8
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     0.51,
+     1
+    ],
+    "theta_i_mean": [
+     17.2,
+     20.3,
+     23.5
+    ],
+    "delta_fonct_ds": [
+     0,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.53,
+     0.78
+    ],
+    "theta_dep_ds": [
+     17.2,
+     38.8,
+     42.2
+    ],
+    "theta_ret_ds": [
+     17.2,
+     27.6,
+     32.4
+    ],
+    "q_resid_ds": [
+     0.42,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     55.5,
+     40.5,
+     50.1
+    ],
+    "theta_ret_dim_ch": [
+     48.5,
+     33.5,
+     35.1
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     7,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 5513,
+    "A_dess_ch": 212.629,
+    "theta_i_aval_eq": 20.512576835709147,
+    "theta_max_ch": 52,
+    "delta_fonct": 1,
+    "theta_dep": 42.2,
+    "theta_ret": 30.458015267175572,
+    "q_eff": 1.31,
+    "theta_moy": 36.329007633587786
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 5513,
+    "A_dess_ds": [
+     93.6,
+     14.229,
+     104.8
+    ],
+    "Rat_surf": [
+     0.4402033589021253,
+     0.0669193760023327,
+     0.492877265095542
+    ],
+    "theta_max_ds": [
+     52,
+     37,
+     42.6
+    ],
+    "q_resid": 0.42,
+    "q_tot_req": 1.31
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3912
+    ],
+    "A_gr": [
+     28
+    ],
+    "Rat_eff_ch_ds": [
+     0.34
+    ],
+    "theta_i_mean": [
+     19.5
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.49
+    ],
+    "theta_dep_ds": [
+     26.8
+    ],
+    "theta_ret_ds": [
+     26
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     30.5
+    ],
+    "theta_ret_dim_ch": [
+     25.5
+    ],
+    "dtheta_em_dim_ch": [
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3912,
+    "A_dess_ch": 9.52,
+    "theta_i_aval_eq": 19.5,
+    "theta_max_ch": 28,
+    "delta_fonct": 1,
+    "theta_dep": 26.8,
+    "theta_ret": 26,
+    "q_eff": 0.49,
+    "theta_moy": 26.4
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3912,
+    "A_dess_ds": [
+     9.52
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     28
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.49
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3307
+    ],
+    "A_gr": [
+     118.7
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     19.3
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.53
+    ],
+    "theta_dep_ds": [
+     40.7
+    ],
+    "theta_ret_ds": [
+     29.3
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     40.1
+    ],
+    "theta_ret_dim_ch": [
+     25.1
+    ],
+    "dtheta_em_dim_ch": [
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3307,
+    "A_dess_ch": 118.7,
+    "theta_i_aval_eq": 19.3,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3307,
+    "A_dess_ds": [
+     118.7
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     32.6
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3201,
+     1921
+    ],
+    "A_gr": [
+     45,
+     86.9
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.33
+    ],
+    "theta_i_mean": [
+     22.9,
+     21.4
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.37,
+     0.72
+    ],
+    "theta_dep_ds": [
+     56.4,
+     41.4
+    ],
+    "theta_ret_ds": [
+     46.2,
+     31.4
+    ],
+    "q_resid_ds": [
+     0.46,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     61.3,
+     40.7
+    ],
+    "theta_ret_dim_ch": [
+     46.3,
+     33.7
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 5122,
+    "A_dess_ch": 73.677,
+    "theta_i_aval_eq": 22.316161081477258,
+    "theta_max_ch": 53.8,
+    "delta_fonct": 1,
+    "theta_dep": 56.4,
+    "theta_ret": 36.423853211009174,
+    "q_eff": 1.09,
+    "theta_moy": 46.41192660550459
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 5122,
+    "A_dess_ds": [
+     45,
+     28.677
+    ],
+    "Rat_surf": [
+     0.6107740543181726,
+     0.38922594568182745
+    ],
+    "theta_max_ds": [
+     53.8,
+     37.2
+    ],
+    "q_resid": 0.46,
+    "q_tot_req": 1.09
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3771,
+     2464,
+     3534
+    ],
+    "A_gr": [
+     115.7,
+     99.8,
+     146.2
+    ],
+    "Rat_eff_ch_ds": [
+     0.73,
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     19.2,
+     21.5,
+     22.1
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.7,
+     1.05,
+     0.84
+    ],
+    "theta_dep_ds": [
+     46.8,
+     53.4,
+     39.1
+    ],
+    "theta_ret_ds": [
+     45.8,
+     43.9,
+     34.7
+    ],
+    "q_resid_ds": [
+     0,
+     0.44,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     49.2,
+     41.6,
+     36.7
+    ],
+    "theta_ret_dim_ch": [
+     39.2,
+     26.6,
+     31.7
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 9769,
+    "A_dess_ch": 315.841,
+    "theta_i_aval_eq": 21.134903954838034,
+    "theta_max_ch": 44.2,
+    "delta_fonct": 1,
+    "theta_dep": 53.4,
+    "theta_ret": 41.42972972972973,
+    "q_eff": 2.59,
+    "theta_moy": 47.41486486486487
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 9769,
+    "A_dess_ds": [
+     84.461,
+     99.8,
+     131.58
+    ],
+    "Rat_surf": [
+     0.26741619992337917,
+     0.3159817756402747,
+     0.41660202443634614
+    ],
+    "theta_max_ds": [
+     44.2,
+     34.1,
+     34.2
+    ],
+    "q_resid": 0.44,
+    "q_tot_req": 2.59
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1292,
+     599,
+     2834
+    ],
+    "A_gr": [
+     38.5,
+     59.9,
+     109.3
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     21,
+     20.1,
+     21
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.38,
+     0.23,
+     0.06
+    ],
+    "theta_dep_ds": [
+     44.1,
+     48.1,
+     47.5
+    ],
+    "theta_ret_ds": [
+     36.9,
+     46.1,
+     38.2
+    ],
+    "q_resid_ds": [
+     0,
+     0.45,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     42.3,
+     60.6,
+     50.6
+    ],
+    "theta_ret_dim_ch": [
+     35.3,
+     41.6,
+     40.6
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 4725,
+    "A_dess_ch": 196.77,
+    "theta_i_aval_eq": 20.726025308736087,
+    "theta_max_ch": 53.1,
+    "delta_fonct": 1,
+    "theta_dep": 48.1,
+    "theta_ret": 40.17462686567164,
+    "q_eff": 0.67,
+    "theta_moy": 44.13731343283582
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4725,
+    "A_dess_ds": [
+     38.5,
+     59.9,
+     98.37
+    ],
+    "Rat_surf": [
+     0.19565990750622556,
+     0.30441632362656906,
+     0.49992376886720535
+    ],
+    "theta_max_ds": [
+     38.8,
+     53.1,
+     45.6
+    ],
+    "q_resid": 0.45,
+    "q_tot_req": 0.67
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1614
+    ],
+    "A_gr": [
+     42.2
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     21.2
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.59
+    ],
+    "theta_dep_ds": [
+     29.1
+    ],
+    "theta_ret_ds": [
+     27.8
+    ],
+    "q_resid_ds": [
+     0.15
+    ],
+    "theta_dep_dim_ch": [
+     61.4
+    ],
+    "theta_ret_dim_ch": [
+     46.4
+    ],
+    "dtheta_em_dim_ch": [
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1614,
+    "A_dess_ch": 42.2,
+    "theta_i_aval_eq": 21.2,
+    "theta_max_ch": 53.9,
+    "delta_fonct": 1,
+    "theta_dep": 29.1,
+    "theta_ret": 27.8,
+    "q_eff": 0.59,
+    "theta_moy": 28.45
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1614,
+    "A_dess_ds": [
+     42.2
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     53.9
+    ],
+    "q_resid": 0.15,
+    "q_tot_req": 0.59
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     1579
+    ],
+    "A_gr": [
+     126.7,
+     106.3
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     22.2,
+     18.6
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.45
+    ],
+    "theta_dep_ds": [
+     22.2,
+     38.6
+    ],
+    "theta_ret_ds": [
+     22.2,
+     35
+    ],
+    "q_resid_ds": [
+     0.17,
+     0.37
+    ],
+    "theta_dep_dim_ch": [
+     45.3,
+     48.4
+    ],
+    "theta_ret_dim_ch": [
+     40.3,
+     33.4
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1579,
+    "A_dess_ch": 220.33,
+    "theta_i_aval_eq": 20.463150728452774,
+    "theta_max_ch": 42.8,
+    "delta_fonct": 1,
+    "theta_dep": 38.6,
+    "theta_ret": 35.6,
+    "q_eff": 0.54,
+    "theta_moy": 37.1
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1579,
+    "A_dess_ds": [
+     114.03,
+     106.3
+    ],
+    "Rat_surf": [
+     0.5175418690146598,
+     0.4824581309853402
+    ],
+    "theta_max_ds": [
+     42.8,
+     40.9
+    ],
+    "q_resid": 0.54,
+    "q_tot_req": 0.45
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     3538
+    ],
+    "A_gr": [
+     106.1,
+     60
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     20.1,
+     19.7
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.1
+    ],
+    "theta_dep_ds": [
+     20.1,
+     48
+    ],
+    "theta_ret_ds": [
+     20.1,
+     40
+    ],
+    "q_resid_ds": [
+     0.29,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     49.6,
+     64.8
+    ],
+    "theta_ret_dim_ch": [
+     42.6,
+     49.8
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3538,
+    "A_dess_ch": 155.49,
+    "theta_i_aval_eq": 19.94564923789311,
+    "theta_max_ch": 57.3,
+    "delta_fonct": 1,
+    "theta_dep": 48,
+    "theta_ret": 45.241379310344826,
+    "q_eff": 0.29,
+    "theta_moy": 46.62068965517241
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3538,
+    "A_dess_ds": [
+     95.49,
+     60
+    ],
+    "Rat_surf": [
+     0.6141230947327803,
+     0.38587690526721974
+    ],
+    "theta_max_ds": [
+     46.1,
+     57.3
+    ],
+    "q_resid": 0.29,
+    "q_tot_req": 0.1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     1,
+     1,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1885,
+     1410,
+     1666
+    ],
+    "A_gr": [
+     138.6,
+     121.6,
+     85.7
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     17.4,
+     18.1,
+     22.1
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.07,
+     0.47,
+     0.6
+    ],
+    "theta_dep_ds": [
+     51.1,
+     46.1,
+     56
+    ],
+    "theta_ret_ds": [
+     48.5,
+     44.4,
+     47.6
+    ],
+    "q_resid_ds": [
+     0.11,
+     0.49,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     39.9,
+     44.1,
+     37.6
+    ],
+    "theta_ret_dim_ch": [
+     29.9,
+     39.1,
+     30.6
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 4961,
+    "A_dess_ch": 333.74,
+    "theta_i_aval_eq": 18.83644154131959,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4961,
+    "A_dess_ds": [
+     138.6,
+     109.44,
+     85.7
+    ],
+    "Rat_surf": [
+     0.41529334212261043,
+     0.3279199376760352,
+     0.25678672020135435
+    ],
+    "theta_max_ds": [
+     34.9,
+     41.6,
+     34.1
+    ],
+    "q_resid": 0.6,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     340
+    ],
+    "A_gr": [
+     99.2,
+     84.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     20.6,
+     20.4
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.68
+    ],
+    "theta_dep_ds": [
+     20.6,
+     45.7
+    ],
+    "theta_ret_ds": [
+     20.6,
+     44.6
+    ],
+    "q_resid_ds": [
+     0.12,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     60.1,
+     42.6
+    ],
+    "theta_ret_dim_ch": [
+     45.1,
+     32.6
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 340,
+    "A_dess_ch": 183.3,
+    "theta_i_aval_eq": 20.50823786142935,
+    "theta_max_ch": 52.6,
+    "delta_fonct": 1,
+    "theta_dep": 45.7,
+    "theta_ret": 44.6,
+    "q_eff": 0.68,
+    "theta_moy": 45.15
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 340,
+    "A_dess_ds": [
+     99.2,
+     84.1
+    ],
+    "Rat_surf": [
+     0.541189307146754,
+     0.45881069285324605
+    ],
+    "theta_max_ds": [
+     52.6,
+     37.6
+    ],
+    "q_resid": 0.12,
+    "q_tot_req": 0.68
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     1230,
+     316,
+     1620
+    ],
+    "A_gr": [
+     76.7,
+     128.3,
+     26.3
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9,
+     1
+    ],
+    "theta_i_mean": [
+     21.6,
+     22,
+     18.1
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     1,
+     1.12,
+     0.57
+    ],
+    "theta_dep_ds": [
+     32.6,
+     37.7,
+     53.1
+    ],
+    "theta_ret_ds": [
+     31.6,
+     35.1,
+     43.5
+    ],
+    "q_resid_ds": [
+     0.28,
+     0.08,
+     0.29
+    ],
+    "theta_dep_dim_ch": [
+     31,
+     45.2,
+     43.2
+    ],
+    "theta_ret_dim_ch": [
+     26,
+     40.2,
+     25.5
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3166,
+    "A_dess_ch": 218.47,
+    "theta_i_aval_eq": 21.39007644070124,
+    "theta_max_ch": 42.7,
+    "delta_fonct": 1,
+    "theta_dep": 53.1,
+    "theta_ret": 35.57881040892193,
+    "q_eff": 2.69,
+    "theta_moy": 44.33940520446097
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3166,
+    "A_dess_ds": [
+     76.7,
+     115.47,
+     26.3
+    ],
+    "Rat_surf": [
+     0.35107795120611524,
+     0.5285393875589326,
+     0.12038266123495217
+    ],
+    "theta_max_ds": [
+     28.5,
+     42.7,
+     35.7
+    ],
+    "q_resid": 0.65,
+    "q_tot_req": 2.69
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1858,
+     1356,
+     0
+    ],
+    "A_gr": [
+     142.3,
+     62,
+     117.2
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     22.8,
+     19.9,
+     20.1
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.75,
+     0.24,
+     0
+    ],
+    "theta_dep_ds": [
+     46.9,
+     38.9,
+     20.1
+    ],
+    "theta_ret_ds": [
+     36.8,
+     27.2,
+     20.1
+    ],
+    "q_resid_ds": [
+     0.34,
+     0,
+     0.44
+    ],
+    "theta_dep_dim_ch": [
+     48.7,
+     57.3,
+     43.2
+    ],
+    "theta_ret_dim_ch": [
+     44.9,
+     47.3,
+     33.2
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     10,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3214,
+    "A_dess_ch": 307.27,
+    "theta_i_aval_eq": 21.185003417190092,
+    "theta_max_ch": 52.3,
+    "delta_fonct": 1,
+    "theta_dep": 46.9,
+    "theta_ret": 34.472727272727276,
+    "q_eff": 0.99,
+    "theta_moy": 40.68636363636364
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3214,
+    "A_dess_ds": [
+     128.07,
+     62,
+     117.2
+    ],
+    "Rat_surf": [
+     0.4167995573925212,
+     0.20177693884856965,
+     0.3814235037589091
+    ],
+    "theta_max_ds": [
+     48.4,
+     52.3,
+     38.2
+    ],
+    "q_resid": 0.78,
+    "q_tot_req": 0.99
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     1426
+    ],
+    "A_gr": [
+     137.8,
+     93.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.63
+    ],
+    "theta_i_mean": [
+     17.2,
+     20.4
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     1.07
+    ],
+    "theta_dep_ds": [
+     17.2,
+     47.5
+    ],
+    "theta_ret_ds": [
+     17.2,
+     45.7
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     47.9,
+     44.9
+    ],
+    "theta_ret_dim_ch": [
+     37.9,
+     37.9
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1426,
+    "A_dess_ch": 196.642,
+    "theta_i_aval_eq": 18.157549251940075,
+    "theta_max_ch": 42.9,
+    "delta_fonct": 1,
+    "theta_dep": 47.5,
+    "theta_ret": 45.7,
+    "q_eff": 1.07,
+    "theta_moy": 46.6
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1426,
+    "A_dess_ds": [
+     137.8,
+     58.842
+    ],
+    "Rat_surf": [
+     0.7007658587687269,
+     0.29923414123127307
+    ],
+    "theta_max_ds": [
+     42.9,
+     41.4
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.07
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     500
+    ],
+    "A_gr": [
+     139.1,
+     23.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.62
+    ],
+    "theta_i_mean": [
+     21.6,
+     18.2
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.65
+    ],
+    "theta_dep_ds": [
+     21.6,
+     33.3
+    ],
+    "theta_ret_ds": [
+     21.6,
+     28.4
+    ],
+    "q_resid_ds": [
+     0.43,
+     0.15
+    ],
+    "theta_dep_dim_ch": [
+     62.2,
+     55.3
+    ],
+    "theta_ret_dim_ch": [
+     47.2,
+     45.3
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 500,
+    "A_dess_ch": 153.608,
+    "theta_i_aval_eq": 21.278876100203114,
+    "theta_max_ch": 54.7,
+    "delta_fonct": 1,
+    "theta_dep": 33.3,
+    "theta_ret": 28.4,
+    "q_eff": 0.65,
+    "theta_moy": 30.85
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 500,
+    "A_dess_ds": [
+     139.1,
+     14.508
+    ],
+    "Rat_surf": [
+     0.9055517941773866,
+     0.0944482058226134
+    ],
+    "theta_max_ds": [
+     54.7,
+     50.3
+    ],
+    "q_resid": 0.58,
+    "q_tot_req": 0.65
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1
+    ],
+    "Q_sys_ch_ds": [
+     1723
+    ],
+    "A_gr": [
+     120.8
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     18.2
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     1.15
+    ],
+    "theta_dep_ds": [
+     51.1
+    ],
+    "theta_ret_ds": [
+     50
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     52.9
+    ],
+    "theta_ret_dim_ch": [
+     42.9
+    ],
+    "dtheta_em_dim_ch": [
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1723,
+    "A_dess_ch": 120.8,
+    "theta_i_aval_eq": 18.2,
+    "theta_max_ch": 47.9,
+    "delta_fonct": 1,
+    "theta_dep": 51.1,
+    "theta_ret": 50,
+    "q_eff": 1.15,
+    "theta_moy": 50.55
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1723,
+    "A_dess_ds": [
+     120.8
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     47.9
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.15
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     2371,
+     528,
+     866
+    ],
+    "A_gr": [
+     127,
+     125.6,
+     24.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.72,
+     1
+    ],
+    "theta_i_mean": [
+     20.6,
+     17.4,
+     20.8
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.64,
+     0.98,
+     1.08
+    ],
+    "theta_dep_ds": [
+     38.1,
+     40.4,
+     35.1
+    ],
+    "theta_ret_ds": [
+     29.2,
+     37.7,
+     33.5
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     57,
+     64.3,
+     52.9
+    ],
+    "theta_ret_dim_ch": [
+     47,
+     49.3,
+     45.9
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3765,
+    "A_dess_ch": 241.532,
+    "theta_i_aval_eq": 19.421843896460924,
+    "theta_max_ch": 56.8,
+    "delta_fonct": 1,
+    "theta_dep": 40.4,
+    "theta_ret": 34.005185185185184,
+    "q_eff": 2.7,
+    "theta_moy": 37.202592592592595
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3765,
+    "A_dess_ds": [
+     127,
+     90.432,
+     24.1
+    ],
+    "Rat_surf": [
+     0.5258102446052697,
+     0.374410016064124,
+     0.0997797393306063
+    ],
+    "theta_max_ds": [
+     52,
+     56.8,
+     49.4
+    ],
+    "q_resid": 0,
+    "q_tot_req": 2.7
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     3526,
+     378
+    ],
+    "A_gr": [
+     80.5,
+     68.1,
+     65.9
+    ],
+    "Rat_eff_ch_ds": [
+     0.24,
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     19,
+     19.1,
+     17.3
+    ],
+    "delta_fonct_ds": [
+     0,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.69,
+     0.58
+    ],
+    "theta_dep_ds": [
+     19,
+     37.5,
+     31.2
+    ],
+    "theta_ret_ds": [
+     19,
+     31.2,
+     30
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     55.1,
+     56.9,
+     39
+    ],
+    "theta_ret_dim_ch": [
+     40.1,
+     49.9,
+     34
+    ],
+    "dtheta_em_dim_ch": [
+     15,
+     7,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 3904,
+    "A_dess_ch": 153.32,
+    "theta_i_aval_eq": 18.313722932428906,
+    "theta_max_ch": 53.4,
+    "delta_fonct": 1,
+    "theta_dep": 37.5,
+    "theta_ret": 30.65196850393701,
+    "q_eff": 1.27,
+    "theta_moy": 34.07598425196851
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3904,
+    "A_dess_ds": [
+     19.32,
+     68.1,
+     65.9
+    ],
+    "Rat_surf": [
+     0.126010957474563,
+     0.44416905817897206,
+     0.4298199843464649
+    ],
+    "theta_max_ds": [
+     47.6,
+     53.4,
+     36.5
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.27
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1566,
+     1341
+    ],
+    "A_gr": [
+     93,
+     76.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     18.1,
+     17.9
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.8,
+     0.11
+    ],
+    "theta_dep_ds": [
+     49.5,
+     31.1
+    ],
+    "theta_ret_ds": [
+     42.5,
+     30.1
+    ],
+    "q_resid_ds": [
+     0.18,
+     0.49
+    ],
+    "theta_dep_dim_ch": [
+     42.3,
+     42.7
+    ],
+    "theta_ret_dim_ch": [
+     32.3,
+     35.7
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2907,
+    "A_dess_ch": 169.1,
+    "theta_i_aval_eq": 18.009994086339443,
+    "theta_max_ch": 39.2,
+    "delta_fonct": 1,
+    "theta_dep": 49.5,
+    "theta_ret": 41.0010989010989,
+    "q_eff": 0.91,
+    "theta_moy": 45.25054945054945
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2907,
+    "A_dess_ds": [
+     93,
+     76.1
+    ],
+    "Rat_surf": [
+     0.5499704316972206,
+     0.4500295683027794
+    ],
+    "theta_max_ds": [
+     37.3,
+     39.2
+    ],
+    "q_resid": 0.67,
+    "q_tot_req": 0.91
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2770,
+     3807
+    ],
+    "A_gr": [
+     148.5,
+     63.8
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.64
+    ],
+    "theta_i_mean": [
+     21.8,
+     20.4
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.97,
+     0.43
+    ],
+    "theta_dep_ds": [
+     37.7,
+     52.7
+    ],
+    "theta_ret_ds": [
+     35.4,
+     46.5
+    ],
+    "q_resid_ds": [
+     0.14,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     49.4,
+     41.9
+    ],
+    "theta_ret_dim_ch": [
+     44.4,
+     26.9
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 6577,
+    "A_dess_ch": 189.332,
+    "theta_i_aval_eq": 21.498071113176852,
+    "theta_max_ch": 46.9,
+    "delta_fonct": 1,
+    "theta_dep": 52.7,
+    "theta_ret": 38.809285714285714,
+    "q_eff": 1.4,
+    "theta_moy": 45.754642857142855
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 6577,
+    "A_dess_ds": [
+     148.5,
+     40.832
+    ],
+    "Rat_surf": [
+     0.7843365094120381,
+     0.2156634905879619
+    ],
+    "theta_max_ds": [
+     46.9,
+     34.4
+    ],
+    "q_resid": 0.14,
+    "q_tot_req": 1.4
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     688,
+     563,
+     0
+    ],
+    "A_gr": [
+     75.9,
+     92.9,
+     79.6
+    ],
+    "Rat_eff_ch_ds": [
+     0.19,
+     0.81,
+     1
+    ],
+    "theta_i_mean": [
+     17.3,
+     20.9,
+     18
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.24,
+     0.09,
+     0
+    ],
+    "theta_dep_ds": [
+     47.5,
+     57,
+     18
+    ],
+    "theta_ret_ds": [
+     38.9,
+     48.8,
+     18
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     38.2,
+     55.7,
+     63.6
+    ],
+    "theta_ret_dim_ch": [
+     28.2,
+     40.7,
+     49.5
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 1251,
+    "A_dess_ch": 169.27,
+    "theta_i_aval_eq": 19.229558693212027,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1251,
+    "A_dess_ds": [
+     14.421,
+     75.249,
+     79.6
+    ],
+    "Rat_surf": [
+     0.08519525019200094,
+     0.44455012701600993,
+     0.47025462279198915
+    ],
+    "theta_max_ds": [
+     33.2,
+     48.2,
+     57
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     3204
+    ],
+    "A_gr": [
+     144.3
+    ],
+    "Rat_eff_ch_ds": [
+     0.9
+    ],
+    "theta_i_mean": [
+     19.8
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.63
+    ],
+    "theta_dep_ds": [
+     32.3
+    ],
+    "theta_ret_ds": [
+     30.6
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     41.7
+    ],
+    "theta_ret_dim_ch": [
+     33.9
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 3204,
+    "A_dess_ch": 129.87,
+    "theta_i_aval_eq": 19.8,
+    "theta_max_ch": 38.2,
+    "delta_fonct": 1,
+    "theta_dep": 32.3,
+    "theta_ret": 30.6,
+    "q_eff": 0.63,
+    "theta_moy": 31.45
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 3204,
+    "A_dess_ds": [
+     129.87
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     38.2
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.63
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     0
+    ],
+    "A_gr": [
+     53,
+     132.2
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     23.3,
+     17
+    ],
+    "delta_fonct_ds": [
+     0,
+     0
+    ],
+    "q_eff_ds": [
+     0,
+     0
+    ],
+    "theta_dep_ds": [
+     23.3,
+     17
+    ],
+    "theta_ret_ds": [
+     23.3,
+     17
+    ],
+    "q_resid_ds": [
+     0,
+     0.43
+    ],
+    "theta_dep_dim_ch": [
+     50,
+     40.8
+    ],
+    "theta_ret_dim_ch": [
+     40.4,
+     34.4
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 171.98,
+    "theta_i_aval_eq": 18.941504826142573,
+    "theta_max_ch": 45.4,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     53,
+     118.98
+    ],
+    "Rat_surf": [
+     0.3081753692289801,
+     0.6918246307710199
+    ],
+    "theta_max_ds": [
+     45.4,
+     39.4
+    ],
+    "q_resid": 0.43,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     0,
+     2458
+    ],
+    "A_gr": [
+     10.2,
+     61.7
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1
+    ],
+    "theta_i_mean": [
+     18.3,
+     17
+    ],
+    "delta_fonct_ds": [
+     0,
+     1
+    ],
+    "q_eff_ds": [
+     0,
+     0.55
+    ],
+    "theta_dep_ds": [
+     18.3,
+     38.2
+    ],
+    "theta_ret_ds": [
+     18.3,
+     33.6
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     44.4,
+     46.7
+    ],
+    "theta_ret_dim_ch": [
+     37.4,
+     41.7
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 2458,
+    "A_dess_ch": 71.9,
+    "theta_i_aval_eq": 17.18442280945758,
+    "theta_max_ch": 44.2,
+    "delta_fonct": 1,
+    "theta_dep": 38.2,
+    "theta_ret": 33.6,
+    "q_eff": 0.55,
+    "theta_moy": 35.9
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2458,
+    "A_dess_ds": [
+     10.2,
+     61.7
+    ],
+    "Rat_surf": [
+     0.14186369958275383,
+     0.8581363004172462
+    ],
+    "theta_max_ds": [
+     40.9,
+     44.2
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.55
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0,
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2740,
+     3701,
+     1830
+    ],
+    "A_gr": [
+     59.2,
+     28.1,
+     123.1
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     18.1,
+     20.2,
+     17.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.19,
+     0.36,
+     0.48
+    ],
+    "theta_dep_ds": [
+     35.9,
+     49.1,
+     35.7
+    ],
+    "theta_ret_ds": [
+     27.3,
+     48.1,
+     27.7
+    ],
+    "q_resid_ds": [
+     0,
+     0,
+     0.23
+    ],
+    "theta_dep_dim_ch": [
+     45,
+     38.4,
+     46.9
+    ],
+    "theta_ret_dim_ch": [
+     40,
+     31.9,
+     31.9
+    ],
+    "dtheta_em_dim_ch": [
+     5,
+     7,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 8271,
+    "A_dess_ch": 198.09,
+    "theta_i_aval_eq": 18.118249280630017,
+    "theta_max_ch": 42.5,
+    "delta_fonct": 1,
+    "theta_dep": 49.1,
+    "theta_ret": 34.75631067961165,
+    "q_eff": 1.03,
+    "theta_moy": 41.928155339805826
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 8271,
+    "A_dess_ds": [
+     59.2,
+     28.1,
+     110.79
+    ],
+    "Rat_surf": [
+     0.29885405623706396,
+     0.1418547125044172,
+     0.5592912312585189
+    ],
+    "theta_max_ds": [
+     42.5,
+     35.4,
+     39.4
+    ],
+    "q_resid": 0.23,
+    "q_tot_req": 1.03
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1224
+    ],
+    "A_gr": [
+     44.3
+    ],
+    "Rat_eff_ch_ds": [
+     0.63
+    ],
+    "theta_i_mean": [
+     21
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     0.36
+    ],
+    "theta_dep_ds": [
+     39.7
+    ],
+    "theta_ret_ds": [
+     28.1
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     56.5
+    ],
+    "theta_ret_dim_ch": [
+     49.5
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1224,
+    "A_dess_ch": 27.909,
+    "theta_i_aval_eq": 21,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1224,
+    "A_dess_ds": [
+     27.909
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     53
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1
+    ],
+    "Q_sys_ch_ds": [
+     2915
+    ],
+    "A_gr": [
+     103.1
+    ],
+    "Rat_eff_ch_ds": [
+     0.9
+    ],
+    "theta_i_mean": [
+     17.7
+    ],
+    "delta_fonct_ds": [
+     1
+    ],
+    "q_eff_ds": [
+     1.17
+    ],
+    "theta_dep_ds": [
+     36.2
+    ],
+    "theta_ret_ds": [
+     28.8
+    ],
+    "q_resid_ds": [
+     0
+    ],
+    "theta_dep_dim_ch": [
+     42.2
+    ],
+    "theta_ret_dim_ch": [
+     35.2
+    ],
+    "dtheta_em_dim_ch": [
+     7
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 2915,
+    "A_dess_ch": 92.79,
+    "theta_i_aval_eq": 17.7,
+    "theta_max_ch": 38.7,
+    "delta_fonct": 1,
+    "theta_dep": 36.2,
+    "theta_ret": 28.8,
+    "q_eff": 1.17,
+    "theta_moy": 32.5
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 2915,
+    "A_dess_ds": [
+     92.79
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     38.7
+    ],
+    "q_resid": 0,
+    "q_tot_req": 1.17
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "air",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1755,
+     2310
+    ],
+    "A_gr": [
+     40.4,
+     116.4
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.9
+    ],
+    "theta_i_mean": [
+     19.8,
+     18.5
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     0.63,
+     1.19
+    ],
+    "theta_dep_ds": [
+     35.2,
+     31.4
+    ],
+    "theta_ret_ds": [
+     27.4,
+     26.6
+    ],
+    "q_resid_ds": [
+     0,
+     0.41
+    ],
+    "theta_dep_dim_ch": [
+     45.7,
+     52.1
+    ],
+    "theta_ret_dim_ch": [
+     35.7,
+     47.1
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     5
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 4065,
+    "A_dess_ch": 145.16,
+    "theta_i_aval_eq": 18.86180766051254,
+    "theta_max_ch": 0,
+    "delta_fonct": 0,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "q_eff": 0,
+    "theta_moy": 0
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 4065,
+    "A_dess_ds": [
+     40.4,
+     104.76
+    ],
+    "Rat_surf": [
+     0.27831358500964454,
+     0.7216864149903555
+    ],
+    "theta_max_ds": [
+     40.7,
+     49.6
+    ],
+    "q_resid": 0.41,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     1
+    ],
+    "Q_sys_ch_ds": [
+     0
+    ],
+    "A_gr": [
+     89.2
+    ],
+    "Rat_eff_ch_ds": [
+     1
+    ],
+    "theta_i_mean": [
+     20.4
+    ],
+    "delta_fonct_ds": [
+     0
+    ],
+    "q_eff_ds": [
+     0
+    ],
+    "theta_dep_ds": [
+     20.4
+    ],
+    "theta_ret_ds": [
+     20.4
+    ],
+    "q_resid_ds": [
+     0.2
+    ],
+    "theta_dep_dim_ch": [
+     62.5
+    ],
+    "theta_ret_dim_ch": [
+     42.8
+    ],
+    "dtheta_em_dim_ch": [
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 1,
+    "Q_sys_ch": 0,
+    "A_dess_ch": 89.2,
+    "theta_i_aval_eq": 20.4,
+    "theta_max_ch": 55,
+    "delta_fonct": 0,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "q_eff": 0,
+    "theta_moy": 20
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 0,
+    "A_dess_ds": [
+     89.2
+    ],
+    "Rat_surf": [
+     1
+    ],
+    "theta_max_ds": [
+     55
+    ],
+    "q_resid": 0.2,
+    "q_tot_req": 0
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     573,
+     1057
+    ],
+    "A_gr": [
+     48.9,
+     100.5
+    ],
+    "Rat_eff_ch_ds": [
+     1,
+     0.7
+    ],
+    "theta_i_mean": [
+     21.8,
+     19
+    ],
+    "delta_fonct_ds": [
+     1,
+     1
+    ],
+    "q_eff_ds": [
+     1.04,
+     0.64
+    ],
+    "theta_dep_ds": [
+     29.9,
+     50.8
+    ],
+    "theta_ret_ds": [
+     27.1,
+     39.6
+    ],
+    "q_resid_ds": [
+     0.33,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     40.4,
+     41.4
+    ],
+    "theta_ret_dim_ch": [
+     30.4,
+     26.4
+    ],
+    "dtheta_em_dim_ch": [
+     10,
+     15
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1630,
+    "A_dess_ch": 119.25,
+    "theta_i_aval_eq": 20.14817610062893,
+    "theta_max_ch": 35.4,
+    "delta_fonct": 1,
+    "theta_dep": 50.8,
+    "theta_ret": 31.86190476190476,
+    "q_eff": 1.68,
+    "theta_moy": 41.33095238095238
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1630,
+    "A_dess_ds": [
+     48.9,
+     70.35
+    ],
+    "Rat_surf": [
+     0.410062893081761,
+     0.589937106918239
+    ],
+    "theta_max_ds": [
+     35.4,
+     33.9
+    ],
+    "q_resid": 0.33,
+    "q_tot_req": 1.68
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "i_relance_ds": [
+     0,
+     0
+    ],
+    "Q_sys_ch_ds": [
+     1798,
+     0
+    ],
+    "A_gr": [
+     33.2,
+     138.4
+    ],
+    "Rat_eff_ch_ds": [
+     0.9,
+     0.35
+    ],
+    "theta_i_mean": [
+     23.7,
+     23.6
+    ],
+    "delta_fonct_ds": [
+     1,
+     0
+    ],
+    "q_eff_ds": [
+     0.25,
+     0
+    ],
+    "theta_dep_ds": [
+     56.4,
+     23.6
+    ],
+    "theta_ret_ds": [
+     47.8,
+     23.6
+    ],
+    "q_resid_ds": [
+     0,
+     0
+    ],
+    "theta_dep_dim_ch": [
+     43.3,
+     45.1
+    ],
+    "theta_ret_dim_ch": [
+     35.5,
+     35.1
+    ],
+    "dtheta_em_dim_ch": [
+     7,
+     10
+    ]
+   },
+   "expect": {
+    "i_relance": 0,
+    "Q_sys_ch": 1798,
+    "A_dess_ch": 78.32,
+    "theta_i_aval_eq": 23.638151174668028,
+    "theta_max_ch": 40.1,
+    "delta_fonct": 1,
+    "theta_dep": 56.4,
+    "theta_ret": 47.8,
+    "q_eff": 0.25,
+    "theta_moy": 52.1
+   },
+   "intermediate": {
+    "Q_sys_ds_req_ch": 1798,
+    "A_dess_ds": [
+     29.88,
+     48.44
+    ],
+    "Rat_surf": [
+     0.381511746680286,
+     0.618488253319714
+    ],
+    "theta_max_ds": [
+     39.8,
+     40.1
+    ],
+    "q_resid": 0,
+    "q_tot_req": 0.25
+   }
+  }
+ ]
+}

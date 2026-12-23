@@ -1,0 +1,8385 @@
+{
+ "component": "extract-fan",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-E1",
+   "why": "Two groups, of which the first has another system too. Eq. 642 as printed gives the groups together more than the fan uses. The reader took dry air and 20 °C as reference, and gave no humidity: omega_i_fin does not count here",
+   "origin": "independent-reading",
+   "readings": {
+    "division-over-the-groups": "over-the-systems",
+    "sign-of-the-extracted-air": "as-printed",
+    "density-of-the-air": "dry-at-20"
+   },
+   "given": {
+    "Pventbase": 28.0,
+    "Pventpointe": 45.0,
+    "Dugd": [
+     7.0,
+     14.0,
+     3.5
+    ],
+    "q_spec_repris": [
+     -82.5,
+     -41.25
+    ],
+    "q_repris_cond": [
+     -90.0,
+     -45.0
+    ],
+    "q_spec_repris_systems": [
+     -112.5,
+     -41.25
+    ],
+    "A_cond_rep": [
+     4.0,
+     2.4
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.8,
+     0.6
+    ],
+    "theta_ext": 4.0,
+    "theta_i_fin": [
+     19.5,
+     21.0
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 29.4166666666667,
+    "Cvent_g": [
+     21.5722222222222,
+     29.4166666666667
+    ],
+    "T_air_extrait": 18.2263720492499,
+    "q_m_air_extrait": -0.0450002616431188,
+    "H_vent": -45.2702632129775
+   },
+   "intermediate": {
+    "Dugd_equ": 14.0,
+    "Pvent": 29.4166666666667,
+    "Pvent_g": [
+     21.5722222222222,
+     29.4166666666667
+    ],
+    "rho_i_g_prev": [
+     1.20205128205128,
+     1.19591836734694
+    ],
+    "A_cond_rep_ext": [
+     3.0,
+     1.2
+    ],
+    "H_cond_rep_ext": [
+     4.83870967741935,
+     0.983606557377049
+    ],
+    "T_lnc": [
+     7.1,
+     10.8
+    ],
+    "theta_i_cond": [
+     18.4666666666667,
+     20.15
+    ],
+    "T_extr1_g": [
+     16.7855040608803,
+     19.5580318267224
+    ],
+    "T_extr1": 17.7065311721907,
+    "T_extr2": 18.2263720492499
+   }
+  },
+  {
+   "id": "reader-E1-sumg",
+   "why": "The same with the power divided over the groups",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-extracted-air": "as-printed",
+    "density-of-the-air": "dry-at-20"
+   },
+   "given": {
+    "Pventbase": 28.0,
+    "Pventpointe": 45.0,
+    "Dugd": [
+     7.0,
+     14.0,
+     3.5
+    ],
+    "q_spec_repris": [
+     -82.5,
+     -41.25
+    ],
+    "q_repris_cond": [
+     -90.0,
+     -45.0
+    ],
+    "q_spec_repris_systems": [
+     -112.5,
+     -41.25
+    ],
+    "A_cond_rep": [
+     4.0,
+     2.4
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.8,
+     0.6
+    ],
+    "theta_ext": 4.0,
+    "theta_i_fin": [
+     19.5,
+     21.0
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 29.4166666666667,
+    "Cvent_g": [
+     19.6111111111111,
+     9.80555555555556
+    ],
+    "T_air_extrait": 18.2263720492499,
+    "q_m_air_extrait": -0.0450002616431188,
+    "H_vent": -45.2702632129775
+   },
+   "intermediate": {
+    "Dugd_equ": 14.0,
+    "Pvent": 29.4166666666667,
+    "Pvent_g": [
+     19.6111111111111,
+     9.80555555555556
+    ],
+    "rho_i_g_prev": [
+     1.20205128205128,
+     1.19591836734694
+    ],
+    "A_cond_rep_ext": [
+     3.0,
+     1.2
+    ],
+    "H_cond_rep_ext": [
+     4.83870967741935,
+     0.983606557377049
+    ],
+    "T_lnc": [
+     7.1,
+     10.8
+    ],
+    "theta_i_cond": [
+     18.4666666666667,
+     20.15
+    ],
+    "T_extr1_g": [
+     16.7855040608803,
+     19.5580318267224
+    ],
+    "T_extr1": 17.7065311721907,
+    "T_extr2": 18.2263720492499
+   }
+  },
+  {
+   "id": "reader-E1-abs",
+   "why": "The same with a positive flow of extracted air",
+   "origin": "independent-reading",
+   "readings": {
+    "density-of-the-air": "dry-at-20"
+   },
+   "given": {
+    "Pventbase": 28.0,
+    "Pventpointe": 45.0,
+    "Dugd": [
+     7.0,
+     14.0,
+     3.5
+    ],
+    "q_spec_repris": [
+     -82.5,
+     -41.25
+    ],
+    "q_repris_cond": [
+     -90.0,
+     -45.0
+    ],
+    "q_spec_repris_systems": [
+     -112.5,
+     -41.25
+    ],
+    "A_cond_rep": [
+     4.0,
+     2.4
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.8,
+     0.6
+    ],
+    "theta_ext": 4.0,
+    "theta_i_fin": [
+     19.5,
+     21.0
+    ],
+    "omega_i_fin": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 29.4166666666667,
+    "Cvent_g": [
+     19.6111111111111,
+     9.80555555555556
+    ],
+    "T_air_extrait": 18.2263720492499,
+    "q_m_air_extrait": 0.0450002616431188,
+    "H_vent": 45.2702632129775
+   },
+   "intermediate": {
+    "Dugd_equ": 14.0,
+    "Pvent": 29.4166666666667,
+    "Pvent_g": [
+     19.6111111111111,
+     9.80555555555556
+    ],
+    "rho_i_g_prev": [
+     1.20205128205128,
+     1.19591836734694
+    ],
+    "A_cond_rep_ext": [
+     3.0,
+     1.2
+    ],
+    "H_cond_rep_ext": [
+     4.83870967741935,
+     0.983606557377049
+    ],
+    "T_lnc": [
+     7.1,
+     10.8
+    ],
+    "theta_i_cond": [
+     18.4666666666667,
+     20.15
+    ],
+    "T_extr1_g": [
+     16.7855040608803,
+     19.5580318267224
+    ],
+    "T_extr1": 17.7065311721907,
+    "T_extr2": 18.2263720492499
+   }
+  },
+  {
+   "id": "reader-E1-abs-and-a-group-without-air",
+   "why": "The numbers of reader-E1-abs. We added a third group without air, which pays nothing (Eq. 642) and has no weight in the mixture (Eqs. 652 to 654)",
+   "origin": "independent-reading",
+   "readings": {
+    "density-of-the-air": "dry-at-20"
+   },
+   "given": {
+    "Pventbase": 28.0,
+    "Pventpointe": 45.0,
+    "Dugd": [
+     7.0,
+     14.0,
+     3.5
+    ],
+    "q_spec_repris": [
+     -82.5,
+     -41.25,
+     0
+    ],
+    "q_repris_cond": [
+     -90.0,
+     -45.0,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -112.5,
+     -41.25,
+     -30
+    ],
+    "A_cond_rep": [
+     4.0,
+     2.4,
+     5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5,
+     0.25
+    ],
+    "R_rep": [
+     0.6,
+     1.2,
+     0.6
+    ],
+    "b": [
+     0.8,
+     0.6,
+     0.9
+    ],
+    "theta_ext": 4.0,
+    "theta_i_fin": [
+     19.5,
+     21.0,
+     25
+    ],
+    "omega_i_fin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 29.4166666666667,
+    "Cvent_g": [
+     19.6111111111111,
+     9.80555555555556,
+     0
+    ],
+    "T_air_extrait": 18.2263720492499,
+    "q_m_air_extrait": 0.0450002616431188,
+    "H_vent": 45.2702632129775
+   },
+   "intermediate": {
+    "Dugd_equ": 14.0,
+    "Pvent": 29.4166666666667,
+    "T_extr1": 17.7065311721907,
+    "T_extr2": 18.2263720492499
+   }
+  },
+  {
+   "id": "other-reader-density",
+   "why": "Mass flow and density of moist air from the independent reading of extract-ventilation-of-a-dwelling (reader-house-403), which used the same Eq. 132. No leaks, so that the same air passes the fan. The inputs without effect on the flow are ours",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-extracted-air": "as-printed"
+   },
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "q_spec_repris": [
+     -83.3493302755738
+    ],
+    "q_repris_cond": [
+     -83.3493302755738
+    ],
+    "q_spec_repris_systems": [
+     -83.3493302755738
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_ext": 4,
+    "theta_i_fin": [
+     20.386779097966446
+    ],
+    "omega_i_fin": [
+     0.006
+    ]
+   },
+   "expect": {
+    "q_m_air_extrait": -0.0275515841744258
+   },
+   "intermediate": {
+    "rho_i_g_prev": [
+     1.19
+    ]
+   }
+  },
+  {
+   "id": "winter-hour-of-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 15.698496716793896,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.698496716793896
+   }
+  },
+  {
+   "id": "summer-hour-outdoors-warmer",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 34,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     26
+    ],
+    "omega_i_fin": [
+     0.011
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 28.377857078218344,
+    "omega_air_extrait": 0.011,
+    "q_m_air_extrait": 0.048507604089661906,
+    "H_vent": 48.798649714199875
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.1641824981518858
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     33.2
+    ],
+    "theta_i_cond": [
+     27.44
+    ],
+    "T_extr1_g": [
+     28.111456264340553
+    ],
+    "T_extr1": 28.111456264340553,
+    "T_extr2": 28.377857078218344
+   }
+  },
+  {
+   "id": "three-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14,
+     28,
+     7
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 17.5,
+    "Cvent_g": [
+     17.5
+    ],
+    "T_air_extrait": 15.718495888960364,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 17.5,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     17.5
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.718495888960364
+   }
+  },
+  {
+   "id": "no-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     0,
+     0
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 15,
+    "Cvent_g": [
+     15
+    ],
+    "T_air_extrait": 15.678497544627428,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 0,
+    "Pvent": 15,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     15
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.678497544627428
+   }
+  },
+  {
+   "id": "high-flow-all-week",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     168
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 30,
+    "Cvent_g": [
+     30
+    ],
+    "T_air_extrait": 15.918487610625043,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 30,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     30
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.918487610625043
+   }
+  },
+  {
+   "id": "one-power",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 15,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 15,
+    "Cvent_g": [
+     15
+    ],
+    "T_air_extrait": 15.678497544627428,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 15,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     15
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.678497544627428
+   }
+  },
+  {
+   "id": "fan-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 0,
+    "Pventpointe": 0,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 0,
+    "Cvent_g": [
+     0
+    ],
+    "T_air_extrait": 15.438507478629813,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 0,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     0
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.438507478629813
+   }
+  },
+  {
+   "id": "less-power-at-the-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 10,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 14.583333333333334,
+    "Cvent_g": [
+     14.583333333333334
+    ],
+    "T_air_extrait": 15.671831153905272,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 14.583333333333334,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     14.583333333333334
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.438507478629813
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.671831153905272
+   }
+  },
+  {
+   "id": "two-groups",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14,
+     7
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120,
+     -45
+    ],
+    "q_repris_cond": [
+     -150,
+     -48
+    ],
+    "q_spec_repris_systems": [
+     -120,
+     -45
+    ],
+    "A_cond_rep": [
+     5,
+     2.5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.9,
+     0.6
+    ],
+    "theta_i_fin": [
+     19.5,
+     17
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.009
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     11.818181818181818,
+     4.431818181818182
+    ],
+    "T_air_extrait": 15.787152198919134,
+    "omega_air_extrait": 0.007487567788810351,
+    "q_m_air_extrait": 0.06572704048780004,
+    "H_vent": 66.12140273072684
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -165,
+    "Pvent_g": [
+     11.818181818181818,
+     4.431818181818182
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898,
+     1.2017395423381905
+    ],
+    "A_cond_rep_ext": [
+     3.75,
+     1.25
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194,
+     1.0245901639344261
+    ],
+    "T_lnc": [
+     5.55,
+     9.2
+    ],
+    "theta_i_cond": [
+     16.71,
+     16.5125
+    ],
+    "T_extr1_g": [
+     15.438507478629813,
+     16.062160946301574
+    ],
+    "T_extr1": 15.590544149738125,
+    "T_extr2": 15.787152198919134
+   }
+  },
+  {
+   "id": "two-groups-and-another-system",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14,
+     7
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120,
+     -45
+    ],
+    "q_repris_cond": [
+     -150,
+     -48
+    ],
+    "q_spec_repris_systems": [
+     -180,
+     -45
+    ],
+    "A_cond_rep": [
+     5,
+     2.5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.9,
+     0.6
+    ],
+    "theta_i_fin": [
+     19.5,
+     17
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.009
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     11.818181818181818,
+     4.431818181818182
+    ],
+    "T_air_extrait": 15.787152198919134,
+    "omega_air_extrait": 0.007487567788810351,
+    "q_m_air_extrait": 0.06572704048780004,
+    "H_vent": 66.12140273072684
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -165,
+    "Pvent_g": [
+     11.818181818181818,
+     4.431818181818182
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898,
+     1.2017395423381905
+    ],
+    "A_cond_rep_ext": [
+     3.75,
+     1.25
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194,
+     1.0245901639344261
+    ],
+    "T_lnc": [
+     5.55,
+     9.2
+    ],
+    "theta_i_cond": [
+     16.71,
+     16.5125
+    ],
+    "T_extr1_g": [
+     15.438507478629813,
+     16.062160946301574
+    ],
+    "T_extr1": 15.590544149738125,
+    "T_extr2": 15.787152198919134
+   }
+  },
+  {
+   "id": "three-groups",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120,
+     -45,
+     -30
+    ],
+    "q_repris_cond": [
+     -150,
+     -48,
+     -32
+    ],
+    "q_spec_repris_systems": [
+     -120,
+     -45,
+     -120
+    ],
+    "A_cond_rep": [
+     5,
+     2.5,
+     5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5,
+     0.25
+    ],
+    "R_rep": [
+     0.6,
+     1.2,
+     0.6
+    ],
+    "b": [
+     0.9,
+     0.6,
+     0
+    ],
+    "theta_i_fin": [
+     19.5,
+     17,
+     22
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.009,
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     10,
+     3.75,
+     2.5
+    ],
+    "T_air_extrait": 16.643907099816975,
+    "omega_air_extrait": 0.00742033194045905,
+    "q_m_air_extrait": 0.07624066769869274,
+    "H_vent": 76.6981117048849
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -195,
+    "Pvent_g": [
+     10,
+     3.75,
+     2.5
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898,
+     1.2017395423381905,
+     1.1827830612254293
+    ],
+    "A_cond_rep_ext": [
+     3.75,
+     1.25,
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194,
+     1.0245901639344261,
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55,
+     9.2,
+     22
+    ],
+    "theta_i_cond": [
+     16.71,
+     16.5125,
+     22
+    ],
+    "T_extr1_g": [
+     15.438507478629813,
+     16.062160946301574,
+     22
+    ],
+    "T_extr1": 16.47441140153928,
+    "T_extr2": 16.643907099816975
+   }
+  },
+  {
+   "id": "group-without-air",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120,
+     0
+    ],
+    "q_repris_cond": [
+     -150,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -120,
+     -30
+    ],
+    "A_cond_rep": [
+     5,
+     5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.25
+    ],
+    "R_rep": [
+     0.6,
+     0.6
+    ],
+    "b": [
+     0.9,
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5,
+     25
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.012
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25,
+     0
+    ],
+    "T_air_extrait": 15.698496716793896,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898,
+     1.1673979774259935
+    ],
+    "A_cond_rep_ext": [
+     3.75,
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194,
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55,
+     6.1
+    ],
+    "theta_i_cond": [
+     16.71,
+     25
+    ],
+    "T_extr1_g": [
+     15.438507478629813,
+     25
+    ],
+    "T_extr1": 15.438507478629813,
+    "T_extr2": 15.698496716793896
+   }
+  },
+  {
+   "id": "ducts-in-the-heated-volume",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -120
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 19.824986547705105,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.039763077271966,
+    "H_vent": 40.001655735597794
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     19.5
+    ],
+    "T_extr1_g": [
+     19.5
+    ],
+    "T_extr1": 19.5,
+    "T_extr2": 19.824986547705105
+   }
+  },
+  {
+   "id": "ducts-all-outside",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 15.30771437308409,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     5
+    ],
+    "H_cond_rep_ext": [
+     8.064516129032258
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.047725134920007
+    ],
+    "T_extr1": 15.047725134920007,
+    "T_extr2": 15.30771437308409
+   }
+  },
+  {
+   "id": "no-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -120
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     0
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 19.824986547705105,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.039763077271966,
+    "H_vent": 40.001655735597794
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     19.5
+    ],
+    "T_extr1_g": [
+     19.5
+    ],
+    "T_extr1": 19.5,
+    "T_extr2": 19.824986547705105
+   }
+  },
+  {
+   "id": "leaks-only",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     0
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 16.969989238164082,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     16.71
+    ],
+    "T_extr1": 16.71,
+    "T_extr2": 16.969989238164082
+   }
+  },
+  {
+   "id": "no-leaks",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -120
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 17.867422211425165,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.039763077271966,
+    "H_vent": 40.001655735597794
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     19.5
+    ],
+    "T_extr1_g": [
+     17.542435663720063
+    ],
+    "T_extr1": 17.542435663720063,
+    "T_extr2": 17.867422211425165
+   }
+  },
+  {
+   "id": "ducts-without-insulation",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 6.072488023498251,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     187.5
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     5.812498785334167
+    ],
+    "T_extr1": 5.812498785334167,
+    "T_extr2": 6.072488023498251
+   }
+  },
+  {
+   "id": "ducts-outdoors",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 15.247219769974985,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     4
+    ],
+    "theta_i_cond": [
+     16.4
+    ],
+    "T_extr1_g": [
+     14.987230531810901
+    ],
+    "T_extr1": 14.987230531810901,
+    "T_extr2": 15.247219769974985
+   }
+  },
+  {
+   "id": "surroundings-as-warm-as-the-group",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 19.759989238164085,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.049703846589957495,
+    "H_vent": 50.002069669497246
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     19.5
+    ],
+    "theta_i_cond": [
+     19.5
+    ],
+    "T_extr1_g": [
+     19.5
+    ],
+    "T_extr1": 19.5,
+    "T_extr2": 19.759989238164085
+   }
+  },
+  {
+   "id": "small-flow-in-long-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -5
+    ],
+    "q_repris_cond": [
+     -12
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     15
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.1
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 8.799865477436525,
+    "omega_air_extrait": 0.007,
+    "q_m_air_extrait": 0.0039763077271966,
+    "H_vent": 4.000165573559779
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -5,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.19289231815898
+    ],
+    "A_cond_rep_ext": [
+     11.25
+    ],
+    "H_cond_rep_ext": [
+     93.75
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     11.3625
+    ],
+    "T_extr1_g": [
+     5.550000000385485
+    ],
+    "T_extr1": 5.550000000385485,
+    "T_extr2": 8.799865477436525
+   }
+  },
+  {
+   "id": "dry-air-at-19-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 15.334831408802675,
+    "omega_air_extrait": 0,
+    "q_m_air_extrait": 0.05,
+    "H_vent": 50.3
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.5
+    ],
+    "theta_i_cond": [
+     16.3
+    ],
+    "T_extr1_g": [
+     15.076382104627724
+    ],
+    "T_extr1": 15.076382104627724,
+    "T_extr2": 15.334831408802675
+   }
+  },
+  {
+   "id": "humidity-just-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     -0.0001
+    ]
+   },
+   "expect": {
+    "Cvent": 16.25,
+    "Cvent_g": [
+     16.25
+    ],
+    "T_air_extrait": 15.702506277865469,
+    "omega_air_extrait": -0.0001,
+    "q_m_air_extrait": 0.04991757408168619,
+    "H_vent": 50.217079526176306
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 16.25,
+    "q_spec_repris_total": -120,
+    "Pvent_g": [
+     16.25
+    ],
+    "rho_i_g_prev": [
+     1.1980217779604685
+    ],
+    "A_cond_rep_ext": [
+     3.75
+    ],
+    "H_cond_rep_ext": [
+     6.048387096774194
+    ],
+    "T_lnc": [
+     5.55
+    ],
+    "theta_i_cond": [
+     16.71
+    ],
+    "T_extr1_g": [
+     15.443630211740922
+    ],
+    "T_extr1": 15.443630211740922,
+    "T_extr2": 15.702506277865469
+   }
+  },
+  {
+   "id": "refused-negative-normal-power",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": -1,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-high-power",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": -1,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-outlets",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hours",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14,
+     -1
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-a-week",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     169
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-blown-in",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120,
+     5
+    ],
+    "q_repris_cond": [
+     -150,
+     -48
+    ],
+    "q_spec_repris_systems": [
+     -120,
+     -45
+    ],
+    "A_cond_rep": [
+     5,
+     2.5
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0.6,
+     1.2
+    ],
+    "b": [
+     0.9,
+     0.6
+    ],
+    "theta_i_fin": [
+     19.5,
+     17
+    ],
+    "omega_i_fin": [
+     0.007,
+     0.009
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-fan-moves-less-than-leaves-the-group",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -119
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-air-at-all",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     0
+    ],
+    "q_spec_repris_systems": [
+     -30
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     25
+    ],
+    "omega_i_fin": [
+     0.012
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-only-leaks",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     0
+    ],
+    "q_repris_cond": [
+     -30
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [],
+    "q_repris_cond": [],
+    "q_spec_repris_systems": [],
+    "A_cond_rep": [],
+    "Ratfuitevc": [],
+    "R_rep": [],
+    "b": [],
+    "theta_i_fin": [],
+    "omega_i_fin": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-duct-area",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     -1
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-resistance",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     -0.01
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     -0.1
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     1.1
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-b-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     -0.1
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-b-above-1",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     1.1
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-group-below-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     -300
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-outdoors-at-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": -273,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     0.007
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-impossible-humidity",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15,
+    "Pventpointe": 30,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 4,
+    "q_spec_repris": [
+     -120
+    ],
+    "q_repris_cond": [
+     -150
+    ],
+    "q_spec_repris_systems": [
+     -120
+    ],
+    "A_cond_rep": [
+     5
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.6
+    ],
+    "b": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19.5
+    ],
+    "omega_i_fin": [
+     -0.7
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 43.5,
+    "Pventpointe": 57,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": -8.6,
+    "q_spec_repris": [
+     -141
+    ],
+    "q_repris_cond": [
+     -200
+    ],
+    "q_spec_repris_systems": [
+     -141
+    ],
+    "A_cond_rep": [
+     0.7
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0.23
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     34.4
+    ],
+    "omega_i_fin": [
+     0.0178
+    ]
+   },
+   "expect": {
+    "Cvent": 44.625,
+    "Cvent_g": [
+     44.625
+    ],
+    "T_air_extrait": 20.96423145972326,
+    "omega_air_extrait": 0.0178,
+    "q_m_air_extrait": 0.06265862174350917,
+    "H_vent": 63.03457347397023
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 44.625,
+    "q_spec_repris_total": -141,
+    "Pvent_g": [
+     44.625
+    ],
+    "rho_i_g_prev": [
+     1.1278551913831651
+    ],
+    "A_cond_rep_ext": [
+     0.7
+    ],
+    "H_cond_rep_ext": [
+     2.8
+    ],
+    "T_lnc": [
+     -8.6
+    ],
+    "theta_i_cond": [
+     21.715
+    ],
+    "T_extr1_g": [
+     20.397875600827152
+    ],
+    "T_extr1": 20.397875600827152,
+    "T_extr2": 20.96423145972326
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 46.7,
+    "Pventpointe": 64.2,
+    "Dugd": [
+     119.6
+    ],
+    "theta_ext": -6.5,
+    "q_spec_repris": [
+     -124,
+     -199
+    ],
+    "q_repris_cond": [
+     -125,
+     -201
+    ],
+    "q_spec_repris_systems": [
+     -124,
+     -284
+    ],
+    "A_cond_rep": [
+     1.4,
+     12.3
+    ],
+    "Ratfuitevc": [
+     1,
+     0.91
+    ],
+    "R_rep": [
+     0.54,
+     1.58
+    ],
+    "b": [
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     25.1,
+     19
+    ],
+    "omega_i_fin": [
+     0.0018,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 59.15833333333333,
+    "Cvent_g": [
+     22.7109391124871,
+     36.447394220846235
+    ],
+    "T_air_extrait": 21.426137485474438,
+    "omega_air_extrait": 0.0006809436967630492,
+    "q_m_air_extrait": 0.10776937643901904,
+    "H_vent": 108.41599269765317
+   },
+   "intermediate": {
+    "Dugd_equ": 119.6,
+    "Pvent": 59.15833333333333,
+    "q_spec_repris_total": -323,
+    "Pvent_g": [
+     22.7109391124871,
+     36.447394220846235
+    ],
+    "rho_i_g_prev": [
+     1.1741580414437487,
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     0,
+     1.107
+    ],
+    "H_cond_rep_ext": [
+     0,
+     0.691875
+    ],
+    "T_lnc": [
+     25.1,
+     -6.5
+    ],
+    "theta_i_cond": [
+     25.1,
+     18.746268656716417
+    ],
+    "T_extr1_g": [
+     25.1,
+     18.488443692862948
+    ],
+    "T_extr1": 20.98960902238459,
+    "T_extr2": 21.426137485474438
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 57.2,
+    "Pventpointe": 63.6,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 30.1,
+    "q_spec_repris": [
+     -27,
+     -126,
+     -233
+    ],
+    "q_repris_cond": [
+     -61,
+     -181,
+     -234
+    ],
+    "q_spec_repris_systems": [
+     -27,
+     -202,
+     -233
+    ],
+    "A_cond_rep": [
+     4.7,
+     6.8,
+     0.8
+    ],
+    "Ratfuitevc": [
+     0,
+     0.93,
+     1
+    ],
+    "R_rep": [
+     0.85,
+     1.67,
+     0
+    ],
+    "b": [
+     0.27,
+     1,
+     0.23
+    ],
+    "theta_i_fin": [
+     30.1,
+     7.9,
+     9.9
+    ],
+    "omega_i_fin": [
+     0.013,
+     0.0175,
+     0.0002
+    ]
+   },
+   "expect": {
+    "Cvent": 57.733333333333334,
+    "Cvent_g": [
+     4.038341968911917,
+     18.84559585492228,
+     34.84939550949914
+    ],
+    "T_air_extrait": 14.461691452122926,
+    "omega_air_extrait": 0.00836370620212851,
+    "q_m_air_extrait": 0.1620023224646775,
+    "H_vent": 162.97433639946556
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 57.733333333333334,
+    "q_spec_repris_total": -386,
+    "Pvent_g": [
+     4.038341968911917,
+     18.84559585492228,
+     34.84939550949914
+    ],
+    "rho_i_g_prev": [
+     1.1470777866589807,
+     1.2344723843028347,
+     1.23844920652918
+    ],
+    "A_cond_rep_ext": [
+     4.7,
+     0.476,
+     0
+    ],
+    "H_cond_rep_ext": [
+     5.402298850574713,
+     0.2816568047337278,
+     0
+    ],
+    "T_lnc": [
+     30.1,
+     30.1,
+     14.546
+    ],
+    "theta_i_cond": [
+     30.1,
+     14.64585635359116,
+     9.919854700854701
+    ],
+    "T_extr1_g": [
+     30.1,
+     14.715411712198351,
+     9.919854700854701
+    ],
+    "T_extr1": 14.17829304911634,
+    "T_extr2": 14.461691452122926
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 18.4,
+    "Pventpointe": 88.2,
+    "Dugd": [
+     69.2
+    ],
+    "theta_ext": -10.4,
+    "q_spec_repris": [
+     -135,
+     -106
+    ],
+    "q_repris_cond": [
+     -137,
+     -152
+    ],
+    "q_spec_repris_systems": [
+     -135,
+     -106
+    ],
+    "A_cond_rep": [
+     13.8,
+     13.8
+    ],
+    "Ratfuitevc": [
+     1,
+     0
+    ],
+    "R_rep": [
+     0.24,
+     0
+    ],
+    "b": [
+     0,
+     0.07
+    ],
+    "theta_i_fin": [
+     14.7,
+     20.4
+    ],
+    "omega_i_fin": [
+     0.0144,
+     0.0158
+    ]
+   },
+   "expect": {
+    "Cvent": 47.15095238095238,
+    "Cvent_g": [
+     26.41235921754594,
+     20.738593163406442
+    ],
+    "T_air_extrait": 16.936881371307376,
+    "omega_air_extrait": 0.015129194044198822,
+    "q_m_air_extrait": 0.09590257900387684,
+    "H_vent": 96.4779944779001
+   },
+   "intermediate": {
+    "Dugd_equ": 69.2,
+    "Pvent": 47.15095238095238,
+    "q_spec_repris_total": -241,
+    "Pvent_g": [
+     26.41235921754594,
+     20.738593163406442
+    ],
+    "rho_i_g_prev": [
+     1.2074831919758957,
+     1.183053204692493
+    ],
+    "A_cond_rep_ext": [
+     0,
+     13.8
+    ],
+    "H_cond_rep_ext": [
+     0,
+     690
+    ],
+    "T_lnc": [
+     14.7,
+     18.244
+    ],
+    "theta_i_cond": [
+     14.7,
+     19.747526315789475
+    ],
+    "T_extr1_g": [
+     14.7,
+     18.244001635928633
+    ],
+    "T_extr1": 16.545903489678604,
+    "T_extr2": 16.936881371307376
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 32,
+    "Pventpointe": 34.4,
+    "Dugd": [
+     14,
+     14,
+     14
+    ],
+    "theta_ext": -0.7,
+    "q_spec_repris": [
+     -158,
+     -57,
+     -129
+    ],
+    "q_repris_cond": [
+     -209,
+     -96,
+     -129
+    ],
+    "q_spec_repris_systems": [
+     -158,
+     -57,
+     -209
+    ],
+    "A_cond_rep": [
+     4.7,
+     2.6,
+     5.7
+    ],
+    "Ratfuitevc": [
+     0,
+     1,
+     0.5
+    ],
+    "R_rep": [
+     0,
+     0,
+     0
+    ],
+    "b": [
+     0,
+     1,
+     0.86
+    ],
+    "theta_i_fin": [
+     14.6,
+     9.3,
+     19.7
+    ],
+    "omega_i_fin": [
+     0.01,
+     0.0199,
+     0.0077
+    ]
+   },
+   "expect": {
+    "Cvent": 32.2,
+    "Cvent_g": [
+     14.78953488372093,
+     5.33546511627907,
+     12.075
+    ],
+    "T_air_extrait": 9.213994415267582,
+    "omega_air_extrait": 0.01154839362632249,
+    "q_m_air_extrait": 0.14571659454116442,
+    "H_vent": 146.59089410841142
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 32.2,
+    "q_spec_repris_total": -344,
+    "Pvent_g": [
+     14.78953488372093,
+     5.33546511627907,
+     12.075
+    ],
+    "rho_i_g_prev": [
+     1.2110472505107064,
+     1.226638418658975,
+     1.1915781147301763
+    ],
+    "A_cond_rep_ext": [
+     4.7,
+     0,
+     2.85
+    ],
+    "H_cond_rep_ext": [
+     235,
+     0,
+     142.5
+    ],
+    "T_lnc": [
+     14.6,
+     -0.7,
+     2.156
+    ],
+    "theta_i_cond": [
+     14.6,
+     5.2375,
+     19.7
+    ],
+    "T_extr1_g": [
+     14.6,
+     5.2375,
+     2.791871265828393
+    ],
+    "T_extr1": 9.038267265524235,
+    "T_extr2": 9.213994415267582
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 4.8,
+    "Pventpointe": 41,
+    "Dugd": [
+     0
+    ],
+    "theta_ext": -11.2,
+    "q_spec_repris": [
+     -105,
+     -28,
+     -197
+    ],
+    "q_repris_cond": [
+     -105,
+     -48,
+     -218
+    ],
+    "q_spec_repris_systems": [
+     -105,
+     -49,
+     -197
+    ],
+    "A_cond_rep": [
+     10.4,
+     5.2,
+     11.5
+    ],
+    "Ratfuitevc": [
+     0.32,
+     1,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     0,
+     0
+    ],
+    "b": [
+     0.63,
+     0.07,
+     0.19
+    ],
+    "theta_i_fin": [
+     8.3,
+     12.8,
+     18.3
+    ],
+    "omega_i_fin": [
+     0.0193,
+     0.0111,
+     0.0023
+    ]
+   },
+   "expect": {
+    "Cvent": 4.8,
+    "Cvent_g": [
+     1.5272727272727273,
+     0.4072727272727273,
+     2.8654545454545453
+    ],
+    "T_air_extrait": 7.859773850005336,
+    "omega_air_extrait": 0.008332935024338134,
+    "q_m_air_extrait": 0.12489452625288312,
+    "H_vent": 125.64389341040042
+   },
+   "intermediate": {
+    "Dugd_equ": 0,
+    "Pvent": 4.8,
+    "q_spec_repris_total": -330,
+    "Pvent_g": [
+     1.5272727272727273,
+     0.4072727272727273,
+     2.8654545454545453
+    ],
+    "rho_i_g_prev": [
+     1.2314273119383707,
+     1.217879428491718,
+     1.201202817381871
+    ],
+    "A_cond_rep_ext": [
+     7.072,
+     0,
+     8.625
+    ],
+    "H_cond_rep_ext": [
+     353.6,
+     0,
+     431.25
+    ],
+    "T_lnc": [
+     -3.985,
+     11.12,
+     12.695
+    ],
+    "theta_i_cond": [
+     8.3,
+     12.1,
+     17.76006880733945
+    ],
+    "T_extr1_g": [
+     -3.9843093827819063,
+     12.1,
+     12.708968329192624
+    ],
+    "T_extr1": 7.829211282292976,
+    "T_extr2": 7.859773850005336
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 23.4,
+    "Pventpointe": 79.6,
+    "Dugd": [
+     28,
+     10.5,
+     28
+    ],
+    "theta_ext": 8.3,
+    "q_spec_repris": [
+     -113,
+     0,
+     -173
+    ],
+    "q_repris_cond": [
+     -113,
+     0,
+     -173
+    ],
+    "q_spec_repris_systems": [
+     -113,
+     -1,
+     -173
+    ],
+    "A_cond_rep": [
+     5.9,
+     3.9,
+     5.6
+    ],
+    "Ratfuitevc": [
+     1,
+     0.5,
+     1
+    ],
+    "R_rep": [
+     0.42,
+     0.98,
+     0
+    ],
+    "b": [
+     0.03,
+     1,
+     0.44
+    ],
+    "theta_i_fin": [
+     15.8,
+     19.2,
+     6.7
+    ],
+    "omega_i_fin": [
+     0.0006,
+     0.0191,
+     0.0113
+    ]
+   },
+   "expect": {
+    "Cvent": 32.766666666666666,
+    "Cvent_g": [
+     12.946270396270396,
+     0,
+     19.82039627039627
+    ],
+    "T_air_extrait": 10.506200900544941,
+    "omega_air_extrait": 0.0071376444522401545,
+    "q_m_air_extrait": 0.09786528937725818,
+    "H_vent": 98.45248111352173
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 32.766666666666666,
+    "q_spec_repris_total": -286,
+    "Pvent_g": [
+     12.946270396270396,
+     0,
+     19.82039627039627
+    ],
+    "rho_i_g_prev": [
+     1.2128529225218687,
+     1.1856287204320788,
+     1.2442928411165217
+    ],
+    "A_cond_rep_ext": [
+     0,
+     1.95,
+     0
+    ],
+    "H_cond_rep_ext": [
+     0,
+     1.95,
+     0
+    ],
+    "T_lnc": [
+     15.575,
+     8.3,
+     7.404
+    ],
+    "theta_i_cond": [
+     15.8,
+     19.2,
+     6.7
+    ],
+    "T_extr1_g": [
+     15.8,
+     19.2,
+     6.7
+    ],
+    "T_extr1": 10.239947241552766,
+    "T_extr2": 10.506200900544941
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 24.3,
+    "Pventpointe": 21.5,
+    "Dugd": [
+     155.6
+    ],
+    "theta_ext": 34.1,
+    "q_spec_repris": [
+     -127,
+     -14,
+     0
+    ],
+    "q_repris_cond": [
+     -130,
+     -39,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -127,
+     -14,
+     -1
+    ],
+    "A_cond_rep": [
+     3.7,
+     0.6,
+     9.8
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5,
+     1
+    ],
+    "R_rep": [
+     0.22,
+     0,
+     0.93
+    ],
+    "b": [
+     0.28,
+     0,
+     0.18
+    ],
+    "theta_i_fin": [
+     29.3,
+     14.2,
+     32.8
+    ],
+    "omega_i_fin": [
+     0.0084,
+     0.0098,
+     0.0039
+    ]
+   },
+   "expect": {
+    "Cvent": 21.706666666666667,
+    "Cvent_g": [
+     19.551394799054375,
+     2.155271867612293,
+     0
+    ],
+    "T_air_extrait": 26.257812829606404,
+    "omega_air_extrait": 0.008735773801407658,
+    "q_m_air_extrait": 0.054784851817411995,
+    "H_vent": 55.11356092831647
+   },
+   "intermediate": {
+    "Dugd_equ": 155.6,
+    "Pvent": 21.706666666666667,
+    "q_spec_repris_total": -141,
+    "Pvent_g": [
+     19.551394799054375,
+     2.155271867612293,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1532555413424233,
+     1.2128781068761065,
+     1.1431389829822125
+    ],
+    "A_cond_rep_ext": [
+     2.775,
+     0.3,
+     0
+    ],
+    "H_cond_rep_ext": [
+     11.5625,
+     15,
+     0
+    ],
+    "T_lnc": [
+     30.644,
+     14.2,
+     33.034
+    ],
+    "theta_i_cond": [
+     29.331015384615384,
+     14.2,
+     32.8
+    ],
+    "T_extr1_g": [
+     29.647676544658218,
+     14.2,
+     32.8
+    ],
+    "T_extr1": 25.94273006157551,
+    "T_extr2": 26.257812829606404
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 26.7,
+    "Pventpointe": 63.3,
+    "Dugd": [
+     168
+    ],
+    "theta_ext": 36.6,
+    "q_spec_repris": [
+     -116
+    ],
+    "q_repris_cond": [
+     -116
+    ],
+    "q_spec_repris_systems": [
+     -116
+    ],
+    "A_cond_rep": [
+     7.5
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     10.5
+    ],
+    "omega_i_fin": [
+     0.0151
+    ]
+   },
+   "expect": {
+    "Cvent": 63.3,
+    "Cvent_g": [
+     63.3
+    ],
+    "T_air_extrait": 11.775412824767795,
+    "omega_air_extrait": 0.0151,
+    "q_m_air_extrait": 0.03946798337719607,
+    "H_vent": 39.70479127745924
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 63.3,
+    "q_spec_repris_total": -116,
+    "Pvent_g": [
+     63.3
+    ],
+    "rho_i_g_prev": [
+     1.2248684496371194
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     10.5
+    ],
+    "theta_i_cond": [
+     10.5
+    ],
+    "T_extr1_g": [
+     10.5
+    ],
+    "T_extr1": 10.5,
+    "T_extr2": 11.775412824767795
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 42.1,
+    "Pventpointe": 46.3,
+    "Dugd": [
+     168,
+     14
+    ],
+    "theta_ext": 11,
+    "q_spec_repris": [
+     -221
+    ],
+    "q_repris_cond": [
+     -234
+    ],
+    "q_spec_repris_systems": [
+     -300
+    ],
+    "A_cond_rep": [
+     6.5
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.02
+    ],
+    "theta_i_fin": [
+     22.7
+    ],
+    "omega_i_fin": [
+     0.0007
+    ]
+   },
+   "expect": {
+    "Cvent": 46.3,
+    "Cvent_g": [
+     46.3
+    ],
+    "T_air_extrait": 22.94755179501762,
+    "omega_air_extrait": 0.0007,
+    "q_m_air_extrait": 0.07699117055654116,
+    "H_vent": 77.45311757988041
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 46.3,
+    "q_spec_repris_total": -221,
+    "Pvent_g": [
+     46.3
+    ],
+    "rho_i_g_prev": [
+     1.1844795470237102
+    ],
+    "A_cond_rep_ext": [
+     6.5
+    ],
+    "H_cond_rep_ext": [
+     325
+    ],
+    "T_lnc": [
+     22.466
+    ],
+    "theta_i_cond": [
+     22.687
+    ],
+    "T_extr1_g": [
+     22.469327016501776
+    ],
+    "T_extr1": 22.469327016501776,
+    "T_extr2": 22.94755179501762
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 6.1,
+    "Pventpointe": 83,
+    "Dugd": [
+     0,
+     28
+    ],
+    "theta_ext": -9.5,
+    "q_spec_repris": [
+     -74
+    ],
+    "q_repris_cond": [
+     -114
+    ],
+    "q_spec_repris_systems": [
+     -74
+    ],
+    "A_cond_rep": [
+     2.3
+    ],
+    "Ratfuitevc": [
+     0.5
+    ],
+    "R_rep": [
+     0.84
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     18.8
+    ],
+    "omega_i_fin": [
+     0.0077
+    ]
+   },
+   "expect": {
+    "Cvent": 18.916666666666668,
+    "Cvent_g": [
+     18.916666666666668
+    ],
+    "T_air_extrait": 19.197442507233383,
+    "omega_air_extrait": 0.0077,
+    "q_m_air_extrait": 0.03784968796806562,
+    "H_vent": 38.07678609587402
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 18.916666666666668,
+    "q_spec_repris_total": -74,
+    "Pvent_g": [
+     18.916666666666668
+    ],
+    "rho_i_g_prev": [
+     1.195253304254704
+    ],
+    "A_cond_rep_ext": [
+     1.15
+    ],
+    "H_cond_rep_ext": [
+     1.3372093023255813
+    ],
+    "T_lnc": [
+     18.8
+    ],
+    "theta_i_cond": [
+     18.8
+    ],
+    "T_extr1_g": [
+     18.8
+    ],
+    "T_extr1": 18.8,
+    "T_extr2": 19.197442507233383
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 42.2,
+    "Pventpointe": 62,
+    "Dugd": [
+     0,
+     28
+    ],
+    "theta_ext": 17.5,
+    "q_spec_repris": [
+     -208
+    ],
+    "q_repris_cond": [
+     -224
+    ],
+    "q_spec_repris_systems": [
+     -208
+    ],
+    "A_cond_rep": [
+     10
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     18.6
+    ],
+    "omega_i_fin": [
+     0.0181
+    ]
+   },
+   "expect": {
+    "Cvent": 45.5,
+    "Cvent_g": [
+     45.5
+    ],
+    "T_air_extrait": 17.995790054622717,
+    "omega_air_extrait": 0.0181,
+    "q_m_air_extrait": 0.07396722909763735,
+    "H_vent": 74.41103247222317
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 45.5,
+    "q_spec_repris_total": -208,
+    "Pvent_g": [
+     45.5
+    ],
+    "rho_i_g_prev": [
+     1.1887590390691716
+    ],
+    "A_cond_rep_ext": [
+     7.5
+    ],
+    "H_cond_rep_ext": [
+     375
+    ],
+    "T_lnc": [
+     17.5
+    ],
+    "theta_i_cond": [
+     18.521428571428572
+    ],
+    "T_extr1_g": [
+     17.5066152805247
+    ],
+    "T_extr1": 17.5066152805247,
+    "T_extr2": 17.995790054622717
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 31.4,
+    "Pventpointe": 14.5,
+    "Dugd": [
+     28,
+     168,
+     14
+    ],
+    "theta_ext": 37.6,
+    "q_spec_repris": [
+     -217
+    ],
+    "q_repris_cond": [
+     -217
+    ],
+    "q_spec_repris_systems": [
+     -217
+    ],
+    "A_cond_rep": [
+     10.8
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     22.1
+    ],
+    "omega_i_fin": [
+     0.0149
+    ]
+   },
+   "expect": {
+    "Cvent": 14.5,
+    "Cvent_g": [
+     14.5
+    ],
+    "T_air_extrait": 22.262546836617247,
+    "omega_air_extrait": 0.0149,
+    "q_m_air_extrait": 0.0709384159625076,
+    "H_vent": 71.36404645828264
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 14.5,
+    "q_spec_repris_total": -217,
+    "Pvent_g": [
+     14.5
+    ],
+    "rho_i_g_prev": [
+     1.1768585136637206
+    ],
+    "A_cond_rep_ext": [
+     10.8
+    ],
+    "H_cond_rep_ext": [
+     540
+    ],
+    "T_lnc": [
+     22.1
+    ],
+    "theta_i_cond": [
+     22.1
+    ],
+    "T_extr1_g": [
+     22.1
+    ],
+    "T_extr1": 22.1,
+    "T_extr2": 22.262546836617247
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 3.8,
+    "Pventpointe": 39.2,
+    "Dugd": [
+     168,
+     14
+    ],
+    "theta_ext": 31,
+    "q_spec_repris": [
+     -14
+    ],
+    "q_repris_cond": [
+     -53
+    ],
+    "q_spec_repris_systems": [
+     -72
+    ],
+    "A_cond_rep": [
+     6.3
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     6.2
+    ],
+    "omega_i_fin": [
+     0.0126
+    ]
+   },
+   "expect": {
+    "Cvent": 39.2,
+    "Cvent_g": [
+     39.2
+    ],
+    "T_air_extrait": 7.899960512421601,
+    "omega_air_extrait": 0.0126,
+    "q_m_air_extrait": 0.018337462546252997,
+    "H_vent": 18.447487321530517
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 39.2,
+    "q_spec_repris_total": -14,
+    "Pvent_g": [
+     39.2
+    ],
+    "rho_i_g_prev": [
+     1.2455634937077507
+    ],
+    "A_cond_rep_ext": [
+     6.3
+    ],
+    "H_cond_rep_ext": [
+     315
+    ],
+    "T_lnc": [
+     6.2
+    ],
+    "theta_i_cond": [
+     6.2
+    ],
+    "T_extr1_g": [
+     6.2
+    ],
+    "T_extr1": 6.2,
+    "T_extr2": 7.899960512421601
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 60,
+    "Pventpointe": 36.2,
+    "Dugd": [
+     14,
+     14,
+     62.1
+    ],
+    "theta_ext": 13.3,
+    "q_spec_repris": [
+     -137,
+     -170
+    ],
+    "q_repris_cond": [
+     -140,
+     -170
+    ],
+    "q_spec_repris_systems": [
+     -137,
+     -170
+    ],
+    "A_cond_rep": [
+     1,
+     3.4
+    ],
+    "Ratfuitevc": [
+     1,
+     0.3
+    ],
+    "R_rep": [
+     0,
+     0.73
+    ],
+    "b": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     29,
+     13
+    ],
+    "omega_i_fin": [
+     0.0044,
+     0.0092
+    ]
+   },
+   "expect": {
+    "Cvent": 51.2025,
+    "Cvent_g": [
+     22.849324104234526,
+     28.35317589576547
+    ],
+    "T_air_extrait": 20.41915644139475,
+    "omega_air_extrait": 0.007093383976200549,
+    "q_m_air_extrait": 0.10253685036653751,
+    "H_vent": 103.15207146873672
+   },
+   "intermediate": {
+    "Dugd_equ": 62.1,
+    "Pvent": 51.2025,
+    "q_spec_repris_total": -307,
+    "Pvent_g": [
+     22.849324104234526,
+     28.35317589576547
+    ],
+    "rho_i_g_prev": [
+     1.1571737786361131,
+     1.2184019547675244
+    ],
+    "A_cond_rep_ext": [
+     0,
+     2.38
+    ],
+    "H_cond_rep_ext": [
+     0,
+     3.1733333333333333
+    ],
+    "T_lnc": [
+     29,
+     13
+    ],
+    "theta_i_cond": [
+     29,
+     13
+    ],
+    "T_extr1_g": [
+     29,
+     13
+    ],
+    "T_extr1": 20.022053412664835,
+    "T_extr2": 20.41915644139475
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 10.7,
+    "Pventpointe": 55.7,
+    "Dugd": [
+     28,
+     0
+    ],
+    "theta_ext": 6.4,
+    "q_spec_repris": [
+     -52,
+     -53,
+     -237
+    ],
+    "q_repris_cond": [
+     -93,
+     -111,
+     -276
+    ],
+    "q_spec_repris_systems": [
+     -52,
+     -80,
+     -237
+    ],
+    "A_cond_rep": [
+     8.1,
+     6.4,
+     12.2
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5,
+     1
+    ],
+    "R_rep": [
+     0,
+     0,
+     1.48
+    ],
+    "b": [
+     1,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     19,
+     8.9,
+     8.9
+    ],
+    "omega_i_fin": [
+     0,
+     0.0018,
+     0.0025
+    ]
+   },
+   "expect": {
+    "Cvent": 18.2,
+    "Cvent_g": [
+     2.767251461988304,
+     2.82046783625731,
+     12.612280701754386
+    ],
+    "T_air_extrait": 8.516785379180309,
+    "omega_air_extrait": 0.0018657162090610685,
+    "q_m_air_extrait": 0.1644352155623329,
+    "H_vent": 165.4218268557069
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 18.2,
+    "q_spec_repris_total": -342,
+    "Pvent_g": [
+     2.767251461988304,
+     2.82046783625731,
+     12.612280701754386
+    ],
+    "rho_i_g_prev": [
+     1.2,
+     1.2416336011152234,
+     1.241106689494959
+    ],
+    "A_cond_rep_ext": [
+     6.075,
+     3.2,
+     0
+    ],
+    "H_cond_rep_ext": [
+     303.75,
+     160,
+     0
+    ],
+    "T_lnc": [
+     6.4,
+     8.9,
+     8.9
+    ],
+    "theta_i_cond": [
+     13.44516129032258,
+     8.9,
+     8.9
+    ],
+    "T_extr1_g": [
+     6.400414844679973,
+     8.9,
+     8.9
+    ],
+    "T_extr1": 8.42876797375835,
+    "T_extr2": 8.516785379180309
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 57.7,
+    "Pventpointe": 73.5,
+    "Dugd": [
+     7,
+     168,
+     166.1
+    ],
+    "theta_ext": 37.9,
+    "q_spec_repris": [
+     -180
+    ],
+    "q_repris_cond": [
+     -229
+    ],
+    "q_spec_repris_systems": [
+     -180
+    ],
+    "A_cond_rep": [
+     5.4
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.27
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     32.4
+    ],
+    "omega_i_fin": [
+     0.0165
+    ]
+   },
+   "expect": {
+    "Cvent": 73.5,
+    "Cvent_g": [
+     73.5
+    ],
+    "T_air_extrait": 33.20877704795507,
+    "omega_air_extrait": 0.0165,
+    "q_m_air_extrait": 0.07226874739179966,
+    "H_vent": 72.70235987615045
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 73.5,
+    "q_spec_repris_total": -180,
+    "Pvent_g": [
+     73.5
+    ],
+    "rho_i_g_prev": [
+     1.13610257908506
+    ],
+    "A_cond_rep_ext": [
+     4.05
+    ],
+    "H_cond_rep_ext": [
+     13.96551724137931
+    ],
+    "T_lnc": [
+     32.4
+    ],
+    "theta_i_cond": [
+     32.4
+    ],
+    "T_extr1_g": [
+     32.4
+    ],
+    "T_extr1": 32.4,
+    "T_extr2": 33.20877704795507
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 30.6,
+    "Pventpointe": 22.1,
+    "Dugd": [
+     14,
+     168
+    ],
+    "theta_ext": 0.7,
+    "q_spec_repris": [
+     -143,
+     -41,
+     -67
+    ],
+    "q_repris_cond": [
+     -150,
+     -41,
+     -118
+    ],
+    "q_spec_repris_systems": [
+     -154,
+     -41,
+     -67
+    ],
+    "A_cond_rep": [
+     9.2,
+     2.7,
+     14.9
+    ],
+    "Ratfuitevc": [
+     1,
+     0.25,
+     0
+    ],
+    "R_rep": [
+     0,
+     1.54,
+     0.76
+    ],
+    "b": [
+     1,
+     1,
+     0.16
+    ],
+    "theta_i_fin": [
+     14.3,
+     6.9,
+     28.8
+    ],
+    "omega_i_fin": [
+     0.0191,
+     0.0181,
+     0.0116
+    ]
+   },
+   "expect": {
+    "Cvent": 22.1,
+    "Cvent_g": [
+     12.590836653386454,
+     3.60996015936255,
+     5.899203187250996
+    ],
+    "T_air_extrait": 17.33611586134753,
+    "omega_air_extrait": 0.016186910378024923,
+    "q_m_air_extrait": 0.10214017507021164,
+    "H_vent": 102.75301612063292
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 22.1,
+    "q_spec_repris_total": -251,
+    "Pvent_g": [
+     12.590836653386454,
+     3.60996015936255,
+     5.899203187250996
+    ],
+    "rho_i_g_prev": [
+     1.2058500247485326,
+     1.2384499313775292,
+     1.1529718589322315
+    ],
+    "A_cond_rep_ext": [
+     0,
+     2.025,
+     14.9
+    ],
+    "H_cond_rep_ext": [
+     0,
+     1.2980769230769231,
+     19.102564102564102
+    ],
+    "T_lnc": [
+     0.7,
+     0.7,
+     24.304
+    ],
+    "theta_i_cond": [
+     13.665333333333333,
+     6.9,
+     26.856813559322035
+    ],
+    "T_extr1_g": [
+     13.665333333333333,
+     6.357973673857174,
+     25.848566171508452
+    ],
+    "T_extr1": 17.164052785561573,
+    "T_extr2": 17.33611586134753
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 36.5,
+    "Pventpointe": 35.7,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 29.5,
+    "q_spec_repris": [
+     -33
+    ],
+    "q_repris_cond": [
+     -59
+    ],
+    "q_spec_repris_systems": [
+     -33
+    ],
+    "A_cond_rep": [
+     4.4
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.8
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 36.43333333333333,
+    "Cvent_g": [
+     36.43333333333333
+    ],
+    "T_air_extrait": 28.87312511423104,
+    "omega_air_extrait": 0,
+    "q_m_air_extrait": 0.019666666666666666,
+    "H_vent": 19.784666666666666
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 36.43333333333333,
+    "q_spec_repris_total": -33,
+    "Pvent_g": [
+     36.43333333333333
+    ],
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     4.4
+    ],
+    "H_cond_rep_ext": [
+     220
+    ],
+    "T_lnc": [
+     27.4
+    ],
+    "theta_i_cond": [
+     22.701694915254237
+    ],
+    "T_extr1_g": [
+     27.39993038430551
+    ],
+    "T_extr1": 27.39993038430551,
+    "T_extr2": 28.87312511423104
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 4.5,
+    "Pventpointe": 87.6,
+    "Dugd": [
+     145.6
+    ],
+    "theta_ext": -8.7,
+    "q_spec_repris": [
+     -147
+    ],
+    "q_repris_cond": [
+     -147
+    ],
+    "q_spec_repris_systems": [
+     -147
+    ],
+    "A_cond_rep": [
+     0.6
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.04
+    ],
+    "theta_i_fin": [
+     35.1
+    ],
+    "omega_i_fin": [
+     0.0195
+    ]
+   },
+   "expect": {
+    "Cvent": 76.52,
+    "Cvent_g": [
+     76.52
+    ],
+    "T_air_extrait": 35.58856433690857,
+    "omega_air_extrait": 0.0195,
+    "q_m_air_extrait": 0.04590407772309715,
+    "H_vent": 46.17950218943574
+   },
+   "intermediate": {
+    "Dugd_equ": 145.6,
+    "Pvent": 76.52,
+    "q_spec_repris_total": -147,
+    "Pvent_g": [
+     76.52
+    ],
+    "rho_i_g_prev": [
+     1.1241814952595222
+    ],
+    "A_cond_rep_ext": [
+     0.6
+    ],
+    "H_cond_rep_ext": [
+     30
+    ],
+    "T_lnc": [
+     33.348
+    ],
+    "theta_i_cond": [
+     35.1
+    ],
+    "T_extr1_g": [
+     34.26295455123175
+    ],
+    "T_extr1": 34.26295455123175,
+    "T_extr2": 35.58856433690857
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 55.6,
+    "Pventpointe": 32.5,
+    "Dugd": [
+     7,
+     28,
+     7
+    ],
+    "theta_ext": 10.5,
+    "q_spec_repris": [
+     -152
+    ],
+    "q_repris_cond": [
+     -164
+    ],
+    "q_spec_repris_systems": [
+     -215
+    ],
+    "A_cond_rep": [
+     3.3
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0.01
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 51.75,
+    "Cvent_g": [
+     51.75
+    ],
+    "T_air_extrait": 12.318771460693313,
+    "omega_air_extrait": 0,
+    "q_m_air_extrait": 0.05466666666666667,
+    "H_vent": 54.99466666666667
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 51.75,
+    "q_spec_repris_total": -152,
+    "Pvent_g": [
+     51.75
+    ],
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     3.3
+    ],
+    "H_cond_rep_ext": [
+     110
+    ],
+    "T_lnc": [
+     10.5
+    ],
+    "theta_i_cond": [
+     18.378048780487806
+    ],
+    "T_extr1_g": [
+     11.56597118915183
+    ],
+    "T_extr1": 11.56597118915183,
+    "T_extr2": 12.318771460693313
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 28.5,
+    "Pventpointe": 58.3,
+    "Dugd": [
+     28
+    ],
+    "theta_ext": -2.6,
+    "q_spec_repris": [
+     -86
+    ],
+    "q_repris_cond": [
+     -136
+    ],
+    "q_spec_repris_systems": [
+     -153
+    ],
+    "A_cond_rep": [
+     11.8
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     7.1
+    ],
+    "omega_i_fin": [
+     0.0009
+    ]
+   },
+   "expect": {
+    "Cvent": 33.46666666666667,
+    "Cvent_g": [
+     33.46666666666667
+    ],
+    "T_air_extrait": 4.097273200002319,
+    "omega_air_extrait": 0.0009,
+    "q_m_air_extrait": 0.047233413761500184,
+    "H_vent": 47.51681424406919
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 33.46666666666667,
+    "q_spec_repris_total": -86,
+    "Pvent_g": [
+     33.46666666666667
+    ],
+    "rho_i_g_prev": [
+     1.2502962466279461
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     -2.6
+    ],
+    "theta_i_cond": [
+     3.5338235294117646
+    ],
+    "T_extr1_g": [
+     3.5338235294117646
+    ],
+    "T_extr1": 3.5338235294117646,
+    "T_extr2": 4.097273200002319
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 15.5,
+    "Pventpointe": 39,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 10.1,
+    "q_spec_repris": [
+     -82
+    ],
+    "q_repris_cond": [
+     -90
+    ],
+    "q_spec_repris_systems": [
+     -82
+    ],
+    "A_cond_rep": [
+     12.8
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.06
+    ],
+    "b": [
+     0.79
+    ],
+    "theta_i_fin": [
+     23.5
+    ],
+    "omega_i_fin": [
+     0.0134
+    ]
+   },
+   "expect": {
+    "Cvent": 17.458333333333332,
+    "Cvent_g": [
+     17.458333333333332
+    ],
+    "T_air_extrait": 13.552415876909285,
+    "omega_air_extrait": 0.0134,
+    "q_m_air_extrait": 0.02930837523309273,
+    "H_vent": 29.484225484491287
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 17.458333333333332,
+    "q_spec_repris_total": -82,
+    "Pvent_g": [
+     17.458333333333332
+    ],
+    "rho_i_g_prev": [
+     1.1723350093237093
+    ],
+    "A_cond_rep_ext": [
+     9.6
+    ],
+    "H_cond_rep_ext": [
+     120
+    ],
+    "T_lnc": [
+     12.914
+    ],
+    "theta_i_cond": [
+     22.55902222222222
+    ],
+    "T_extr1_g": [
+     13.078716248136159
+    ],
+    "T_extr1": 13.078716248136159,
+    "T_extr2": 13.552415876909285
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 20.3,
+    "Pventpointe": 56.2,
+    "Dugd": [
+     28,
+     14
+    ],
+    "theta_ext": -11,
+    "q_spec_repris": [
+     -92,
+     -63,
+     -68
+    ],
+    "q_repris_cond": [
+     -112,
+     -119,
+     -97
+    ],
+    "q_spec_repris_systems": [
+     -132,
+     -63,
+     -134
+    ],
+    "A_cond_rep": [
+     1.3,
+     9.2,
+     5.2
+    ],
+    "Ratfuitevc": [
+     0,
+     0.32,
+     0.25
+    ],
+    "R_rep": [
+     1.9,
+     1.77,
+     0
+    ],
+    "b": [
+     1,
+     0.35,
+     0
+    ],
+    "theta_i_fin": [
+     33.9,
+     35.1,
+     20.5
+    ],
+    "omega_i_fin": [
+     0.0066,
+     0.0198,
+     0.0124
+    ]
+   },
+   "expect": {
+    "Cvent": 26.283333333333335,
+    "Cvent_g": [
+     10.843348281016443,
+     7.425336322869955,
+     8.014648729446936
+    ],
+    "T_air_extrait": 24.508487228709,
+    "omega_air_extrait": 0.013067597972377625,
+    "q_m_air_extrait": 0.10446294530464693,
+    "H_vent": 105.08972297647482
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 26.283333333333335,
+    "q_spec_repris_total": -223,
+    "Pvent_g": [
+     10.843348281016443,
+     7.425336322869955,
+     8.014648729446936
+    ],
+    "rho_i_g_prev": [
+     1.1371933160280419,
+     1.1239860093097127,
+     1.1850166659147678
+    ],
+    "A_cond_rep_ext": [
+     1.3,
+     6.256,
+     3.9
+    ],
+    "H_cond_rep_ext": [
+     0.6770833333333334,
+     3.494972067039106,
+     195
+    ],
+    "T_lnc": [
+     -11,
+     18.965,
+     20.5
+    ],
+    "theta_i_cond": [
+     25.882142857142856,
+     27.507058823529412,
+     20.5
+    ],
+    "T_extr1_g": [
+     25.187140817079104,
+     26.744529561097913,
+     20.5
+    ],
+    "T_extr1": 24.308404232283426,
+    "T_extr2": 24.508487228709
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 58.8,
+    "Pventpointe": 17.2,
+    "Dugd": [
+     7
+    ],
+    "theta_ext": 25.6,
+    "q_spec_repris": [
+     -28
+    ],
+    "q_repris_cond": [
+     -49
+    ],
+    "q_spec_repris_systems": [
+     -28
+    ],
+    "A_cond_rep": [
+     3.4
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     28
+    ],
+    "omega_i_fin": [
+     0.0101
+    ]
+   },
+   "expect": {
+    "Cvent": 57.06666666666667,
+    "Cvent_g": [
+     57.06666666666667
+    ],
+    "T_air_extrait": 30.881530759409788,
+    "omega_air_extrait": 0.0101,
+    "q_m_air_extrait": 0.015748937228184372,
+    "H_vent": 15.843430851553476
+   },
+   "intermediate": {
+    "Dugd_equ": 7,
+    "Pvent": 57.06666666666667,
+    "q_spec_repris_total": -28,
+    "Pvent_g": [
+     57.06666666666667
+    ],
+    "rho_i_g_prev": [
+     1.1570647759482395
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     28
+    ],
+    "theta_i_cond": [
+     28
+    ],
+    "T_extr1_g": [
+     28
+    ],
+    "T_extr1": 28,
+    "T_extr2": 30.881530759409788
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 7.7,
+    "Pventpointe": 2.4,
+    "Dugd": [
+     0
+    ],
+    "theta_ext": 37.2,
+    "q_spec_repris": [
+     -82,
+     -222,
+     0
+    ],
+    "q_repris_cond": [
+     -94,
+     -247,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -82,
+     -222,
+     -41
+    ],
+    "A_cond_rep": [
+     0.8,
+     4.3,
+     11
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0,
+     0
+    ],
+    "R_rep": [
+     0.28,
+     0,
+     1.32
+    ],
+    "b": [
+     0,
+     0.76,
+     0
+    ],
+    "theta_i_fin": [
+     14.3,
+     19,
+     26.7
+    ],
+    "omega_i_fin": [
+     0.0197,
+     0,
+     0.0167
+    ]
+   },
+   "expect": {
+    "Cvent": 7.7,
+    "Cvent_g": [
+     2.076973684210526,
+     5.623026315789474,
+     0
+    ],
+    "T_air_extrait": 27.089713602758167,
+    "omega_air_extrait": 0.005448276947407089,
+    "q_m_air_extrait": 0.11380846096160782,
+    "H_vent": 114.49131172737746
+   },
+   "intermediate": {
+    "Dugd_equ": 0,
+    "Pvent": 7.7,
+    "q_spec_repris_total": -304,
+    "Pvent_g": [
+     2.076973684210526,
+     5.623026315789474,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.205430419806257,
+     1.2,
+     1.1575748745317382
+    ],
+    "A_cond_rep_ext": [
+     0.6,
+     4.3,
+     11
+    ],
+    "H_cond_rep_ext": [
+     2,
+     215,
+     8.208955223880597
+    ],
+    "T_lnc": [
+     14.3,
+     32.832,
+     26.7
+    ],
+    "theta_i_cond": [
+     14.3,
+     20.4,
+     26.7
+    ],
+    "T_extr1_g": [
+     14.3,
+     31.904708836019495,
+     26.7
+    ],
+    "T_extr1": 27.035910393527164,
+    "T_extr2": 27.089713602758167
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 11.8,
+    "Pventpointe": 20.1,
+    "Dugd": [
+     168,
+     28,
+     28
+    ],
+    "theta_ext": -1.9,
+    "q_spec_repris": [
+     -148
+    ],
+    "q_repris_cond": [
+     -200
+    ],
+    "q_spec_repris_systems": [
+     -148
+    ],
+    "A_cond_rep": [
+     11.9
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     17.1
+    ],
+    "omega_i_fin": [
+     0.0096
+    ]
+   },
+   "expect": {
+    "Cvent": 20.1,
+    "Cvent_g": [
+     20.1
+    ],
+    "T_air_extrait": 12.399582479845975,
+    "omega_air_extrait": 0.0096,
+    "q_m_air_extrait": 0.06671646206229861,
+    "H_vent": 67.1167608346724
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 20.1,
+    "q_spec_repris_total": -148,
+    "Pvent_g": [
+     20.1
+    ],
+    "rho_i_g_prev": [
+     1.200896317121375
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     -1.9
+    ],
+    "theta_i_cond": [
+     12.16
+    ],
+    "T_extr1_g": [
+     12.16
+    ],
+    "T_extr1": 12.16,
+    "T_extr2": 12.399582479845975
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 27.5,
+    "Pventpointe": 32.9,
+    "Dugd": [
+     0,
+     14
+    ],
+    "theta_ext": -7.9,
+    "q_spec_repris": [
+     -59,
+     -152,
+     -89
+    ],
+    "q_repris_cond": [
+     -104,
+     -158,
+     -144
+    ],
+    "q_spec_repris_systems": [
+     -63,
+     -213,
+     -89
+    ],
+    "A_cond_rep": [
+     13.7,
+     9.5,
+     12.9
+    ],
+    "Ratfuitevc": [
+     1,
+     0.5,
+     0.5
+    ],
+    "R_rep": [
+     0,
+     0.61,
+     0.41
+    ],
+    "b": [
+     1,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     35.6,
+     7.1,
+     28.2
+    ],
+    "omega_i_fin": [
+     0.0187,
+     0.0184,
+     0.0094
+    ]
+   },
+   "expect": {
+    "Cvent": 27.95,
+    "Cvent_g": [
+     5.496833333333333,
+     14.161333333333333,
+     8.291833333333333
+    ],
+    "T_air_extrait": 10.032657724091655,
+    "omega_air_extrait": 0.01534240579542238,
+    "q_m_air_extrait": 0.1330158112499596,
+    "H_vent": 133.81390611745934
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 27.95,
+    "q_spec_repris_total": -300,
+    "Pvent_g": [
+     5.496833333333333,
+     14.161333333333333,
+     8.291833333333333
+    ],
+    "rho_i_g_prev": [
+     1.1228814194359644,
+     1.2373496699563884,
+     1.1567778126764223
+    ],
+    "A_cond_rep_ext": [
+     0,
+     4.75,
+     6.45
+    ],
+    "H_cond_rep_ext": [
+     0,
+     7.5396825396825395,
+     15
+    ],
+    "T_lnc": [
+     -7.9,
+     7.1,
+     -7.9
+    ],
+    "theta_i_cond": [
+     16.777884615384615,
+     7.1,
+     14.411805555555556
+    ],
+    "T_extr1_g": [
+     16.777884615384615,
+     7.1,
+     8.26539830195935
+    ],
+    "T_extr1": 9.86555999375283,
+    "T_extr2": 10.032657724091655
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 49.3,
+    "Pventpointe": 22.8,
+    "Dugd": [
+     168,
+     139.8
+    ],
+    "theta_ext": 30.4,
+    "q_spec_repris": [
+     -50
+    ],
+    "q_repris_cond": [
+     -61
+    ],
+    "q_spec_repris_systems": [
+     -109
+    ],
+    "A_cond_rep": [
+     2.9
+    ],
+    "Ratfuitevc": [
+     0.5
+    ],
+    "R_rep": [
+     1.06
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     12.6
+    ],
+    "omega_i_fin": [
+     0.0043
+    ]
+   },
+   "expect": {
+    "Cvent": 22.8,
+    "Cvent_g": [
+     22.8
+    ],
+    "T_air_extrait": 17.593770752006904,
+    "omega_air_extrait": 0.0043,
+    "q_m_air_extrait": 0.020734847348392305,
+    "H_vent": 20.85925643248266
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 22.8,
+    "q_spec_repris_total": -50,
+    "Pvent_g": [
+     22.8
+    ],
+    "rho_i_g_prev": [
+     1.2236959090854476
+    ],
+    "A_cond_rep_ext": [
+     1.45
+    ],
+    "H_cond_rep_ext": [
+     1.3425925925925926
+    ],
+    "T_lnc": [
+     30.4
+    ],
+    "theta_i_cond": [
+     15.809836065573771
+    ],
+    "T_extr1_g": [
+     16.719338815325013
+    ],
+    "T_extr1": 16.719338815325013,
+    "T_extr2": 17.593770752006904
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 14.2,
+    "Pventpointe": 58,
+    "Dugd": [
+     0
+    ],
+    "theta_ext": -7.8,
+    "q_spec_repris": [
+     -13,
+     -68,
+     -134
+    ],
+    "q_repris_cond": [
+     -45,
+     -68,
+     -192
+    ],
+    "q_spec_repris_systems": [
+     -13,
+     -68,
+     -134
+    ],
+    "A_cond_rep": [
+     5.4,
+     11.7,
+     11.1
+    ],
+    "Ratfuitevc": [
+     0,
+     0.5,
+     0.95
+    ],
+    "R_rep": [
+     0.75,
+     0,
+     1.58
+    ],
+    "b": [
+     0.52,
+     0.6,
+     0.75
+    ],
+    "theta_i_fin": [
+     10.8,
+     17.4,
+     19
+    ],
+    "omega_i_fin": [
+     0.0051,
+     0.0132,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 14.2,
+    "Cvent_g": [
+     0.8586046511627907,
+     4.4911627906976745,
+     8.850232558139535
+    ],
+    "T_air_extrait": 9.118895717260713,
+    "omega_air_extrait": 0.0036956208953641267,
+    "q_m_air_extrait": 0.10199771701793799,
+    "H_vent": 102.60970332004561
+   },
+   "intermediate": {
+    "Dugd_equ": 0,
+    "Pvent": 14.2,
+    "q_spec_repris_total": -215,
+    "Pvent_g": [
+     0.8586046511627907,
+     4.4911627906976745,
+     8.850232558139535
+    ],
+    "rho_i_g_prev": [
+     1.2308639046503966,
+     1.1971015522839548,
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     5.4,
+     5.85,
+     0.555
+    ],
+    "H_cond_rep_ext": [
+     7.012987012987013,
+     292.5,
+     0.346875
+    ],
+    "T_lnc": [
+     1.128,
+     2.28,
+     -1.1
+    ],
+    "theta_i_cond": [
+     3.9221333333333335,
+     17.4,
+     12.928125
+    ],
+    "T_extr1_g": [
+     2.9041203918048293,
+     2.2800393707737894,
+     12.852750352099912
+    ],
+    "T_extr1": 9.008184940088231,
+    "T_extr2": 9.118895717260713
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 30,
+    "Pventpointe": 47.3,
+    "Dugd": [
+     146.8,
+     0,
+     14
+    ],
+    "theta_ext": -10.6,
+    "q_spec_repris": [
+     -216,
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     -216,
+     0,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -216,
+     -1,
+     -1
+    ],
+    "A_cond_rep": [
+     4.1,
+     8.4,
+     3.8
+    ],
+    "Ratfuitevc": [
+     0.5,
+     1,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     1.11,
+     0
+    ],
+    "b": [
+     1,
+     1,
+     0.35
+    ],
+    "theta_i_fin": [
+     33,
+     11.7,
+     35.7
+    ],
+    "omega_i_fin": [
+     0.0179,
+     0.0134,
+     0.013
+    ]
+   },
+   "expect": {
+    "Cvent": 45.11690476190476,
+    "Cvent_g": [
+     45.11690476190476,
+     0,
+     0
+    ],
+    "T_air_extrait": -0.3327314142134387,
+    "omega_air_extrait": 0.0179,
+    "q_m_air_extrait": 0.06797696003310577,
+    "H_vent": 68.3848217933044
+   },
+   "intermediate": {
+    "Dugd_equ": 146.8,
+    "Pvent": 45.11690476190476,
+    "q_spec_repris_total": -216,
+    "Pvent_g": [
+     45.11690476190476,
+     0,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1329493338850962,
+     1.220924939460765,
+     1.1262691193272987
+    ],
+    "A_cond_rep_ext": [
+     2.05,
+     0,
+     2.85
+    ],
+    "H_cond_rep_ext": [
+     102.5,
+     0,
+     142.5
+    ],
+    "T_lnc": [
+     -10.6,
+     -10.6,
+     19.495
+    ],
+    "theta_i_cond": [
+     33,
+     11.7,
+     35.7
+    ],
+    "T_extr1_g": [
+     -0.8605316316157416,
+     11.7,
+     35.7
+    ],
+    "T_extr1": -0.8605316316157416,
+    "T_extr2": -0.3327314142134387
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 23.6,
+    "Pventpointe": 55.5,
+    "Dugd": [
+     141.8,
+     7
+    ],
+    "theta_ext": 0.8,
+    "q_spec_repris": [
+     -29,
+     0
+    ],
+    "q_repris_cond": [
+     -29,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -29,
+     -1
+    ],
+    "A_cond_rep": [
+     8.3,
+     6.6
+    ],
+    "Ratfuitevc": [
+     0.54,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     0.14
+    ],
+    "b": [
+     0.11,
+     0
+    ],
+    "theta_i_fin": [
+     34.2,
+     24.3
+    ],
+    "omega_i_fin": [
+     0.0049,
+     0.0103
+    ]
+   },
+   "expect": {
+    "Cvent": 50.52511904761905,
+    "Cvent_g": [
+     50.52511904761905,
+     0
+    ],
+    "T_air_extrait": 34.91181550741733,
+    "omega_air_extrait": 0.0049,
+    "q_m_air_extrait": 0.009161128888676465,
+    "H_vent": 9.216095662008524
+   },
+   "intermediate": {
+    "Dugd_equ": 141.8,
+    "Pvent": 50.52511904761905,
+    "q_spec_repris_total": -29,
+    "Pvent_g": [
+     50.52511904761905,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1372435861805268,
+     1.171325710887806
+    ],
+    "A_cond_rep_ext": [
+     3.818,
+     4.95
+    ],
+    "H_cond_rep_ext": [
+     190.9,
+     30.9375
+    ],
+    "T_lnc": [
+     30.526,
+     24.3
+    ],
+    "theta_i_cond": [
+     34.2,
+     24.3
+    ],
+    "T_extr1_g": [
+     30.52600000370909,
+     24.3
+    ],
+    "T_extr1": 30.52600000370909,
+    "T_extr2": 34.91181550741733
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 2.4,
+    "Pventpointe": 1,
+    "Dugd": [
+     168
+    ],
+    "theta_ext": 5.7,
+    "q_spec_repris": [
+     -123
+    ],
+    "q_repris_cond": [
+     -126
+    ],
+    "q_spec_repris_systems": [
+     -123
+    ],
+    "A_cond_rep": [
+     12.8
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.31
+    ],
+    "theta_i_fin": [
+     24.1
+    ],
+    "omega_i_fin": [
+     0.0056
+    ]
+   },
+   "expect": {
+    "Cvent": 1,
+    "Cvent_g": [
+     1
+    ],
+    "T_air_extrait": 18.415331200611508,
+    "omega_air_extrait": 0.0056,
+    "q_m_air_extrait": 0.0411393321776422,
+    "H_vent": 41.38616817070805
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 1,
+    "q_spec_repris_total": -123,
+    "Pvent_g": [
+     1
+    ],
+    "rho_i_g_prev": [
+     1.1754094907897772
+    ],
+    "A_cond_rep_ext": [
+     12.8
+    ],
+    "H_cond_rep_ext": [
+     640
+    ],
+    "T_lnc": [
+     18.396
+    ],
+    "theta_i_cond": [
+     23.964190476190478
+    ],
+    "T_extr1_g": [
+     18.39600107087589
+    ],
+    "T_extr1": 18.39600107087589,
+    "T_extr2": 18.415331200611508
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 0,
+    "Pventpointe": 44.8,
+    "Dugd": [
+     7,
+     40.8,
+     14
+    ],
+    "theta_ext": 28.7,
+    "q_spec_repris": [
+     -236,
+     0,
+     -113
+    ],
+    "q_repris_cond": [
+     -286,
+     0,
+     -132
+    ],
+    "q_spec_repris_systems": [
+     -236,
+     -1,
+     -113
+    ],
+    "A_cond_rep": [
+     2.2,
+     13.9,
+     6
+    ],
+    "Ratfuitevc": [
+     0.5,
+     0.25,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     0,
+     1.99
+    ],
+    "b": [
+     1,
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     19,
+     31.4,
+     12.4
+    ],
+    "omega_i_fin": [
+     0,
+     0.02,
+     0.0034
+    ]
+   },
+   "expect": {
+    "Cvent": 10.88,
+    "Cvent_g": [
+     7.357249283667622,
+     0,
+     3.522750716332378
+    ],
+    "T_air_extrait": 21.44227477659192,
+    "omega_air_extrait": 0.0010890211762823192,
+    "q_m_air_extrait": 0.1402580283327299,
+    "H_vent": 141.0995765027263
+   },
+   "intermediate": {
+    "Dugd_equ": 40.8,
+    "Pvent": 10.88,
+    "q_spec_repris_total": -349,
+    "Pvent_g": [
+     7.357249283667622,
+     0,
+     3.522750716332378
+    ],
+    "rho_i_g_prev": [
+     1.2,
+     1.137516320514871,
+     1.2252189545289978
+    ],
+    "A_cond_rep_ext": [
+     1.1,
+     10.425,
+     4.5
+    ],
+    "H_cond_rep_ext": [
+     55,
+     521.25,
+     2.2388059701492535
+    ],
+    "T_lnc": [
+     28.7,
+     28.7,
+     28.7
+    ],
+    "theta_i_cond": [
+     20.695804195804197,
+     31.4,
+     14.746212121212121
+    ],
+    "T_extr1_g": [
+     24.18915861539011,
+     31.4,
+     15.42060495533043
+    ],
+    "T_extr1": 21.380587844456926,
+    "T_extr2": 21.44227477659192
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 0.3,
+    "Pventpointe": 37.8,
+    "Dugd": [
+     14,
+     0,
+     168
+    ],
+    "theta_ext": 20.9,
+    "q_spec_repris": [
+     -226
+    ],
+    "q_repris_cond": [
+     -233
+    ],
+    "q_spec_repris_systems": [
+     -226
+    ],
+    "A_cond_rep": [
+     3.4
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0.2
+    ],
+    "b": [
+     0.38
+    ],
+    "theta_i_fin": [
+     23.1
+    ],
+    "omega_i_fin": [
+     0.0059
+    ]
+   },
+   "expect": {
+    "Cvent": 37.8,
+    "Cvent_g": [
+     37.8
+    ],
+    "T_air_extrait": 23.320909696770816,
+    "omega_air_extrait": 0.0059,
+    "q_m_air_extrait": 0.07631828271785224,
+    "H_vent": 76.77619241415935
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 37.8,
+    "q_spec_repris_total": -226,
+    "Pvent_g": [
+     37.8
+    ],
+    "rho_i_g_prev": [
+     1.179166599932481
+    ],
+    "A_cond_rep_ext": [
+     3.4
+    ],
+    "H_cond_rep_ext": [
+     15.454545454545455
+    ],
+    "T_lnc": [
+     22.264
+    ],
+    "theta_i_cond": [
+     23.074884120171674
+    ],
+    "T_extr1_g": [
+     22.927037598544402
+    ],
+    "T_extr1": 22.927037598544402,
+    "T_extr2": 23.320909696770816
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 58.3,
+    "Pventpointe": 29.9,
+    "Dugd": [
+     14,
+     0
+    ],
+    "theta_ext": 34.2,
+    "q_spec_repris": [
+     -173,
+     -26
+    ],
+    "q_repris_cond": [
+     -185,
+     -26
+    ],
+    "q_spec_repris_systems": [
+     -173,
+     -26
+    ],
+    "A_cond_rep": [
+     13.9,
+     6
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.25
+    ],
+    "R_rep": [
+     1.71,
+     0.57
+    ],
+    "b": [
+     0.93,
+     0
+    ],
+    "theta_i_fin": [
+     31.3,
+     5.2
+    ],
+    "omega_i_fin": [
+     0.009,
+     0.0046
+    ]
+   },
+   "expect": {
+    "Cvent": 55.93333333333333,
+    "Cvent_g": [
+     48.62546063651591,
+     7.30787269681742
+    ],
+    "T_air_extrait": 28.832288037349333,
+    "omega_air_extrait": 0.008412390680703553,
+    "q_m_air_extrait": 0.06792519626436856,
+    "H_vent": 68.33274744195477
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 55.93333333333333,
+    "q_spec_repris_total": -199,
+    "Pvent_g": [
+     48.62546063651591,
+     7.30787269681742
+    ],
+    "rho_i_g_prev": [
+     1.1452660771543715,
+     1.256018549160311
+    ],
+    "A_cond_rep_ext": [
+     10.425,
+     4.5
+    ],
+    "H_cond_rep_ext": [
+     6.026011560693641,
+     7.627118644067797
+    ],
+    "T_lnc": [
+     33.997,
+     5.2
+    ],
+    "theta_i_cond": [
+     31.47494054054054,
+     5.2
+    ],
+    "T_extr1_g": [
+     31.719001421201344,
+     5.2
+    ],
+    "T_extr1": 28.177453154489154,
+    "T_extr2": 28.832288037349333
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 58.9,
+    "Pventpointe": 24.2,
+    "Dugd": [
+     0,
+     28
+    ],
+    "theta_ext": 29.3,
+    "q_spec_repris": [
+     -140,
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     -153,
+     0,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -140,
+     -52,
+     -1
+    ],
+    "A_cond_rep": [
+     2,
+     1.8,
+     12.3
+    ],
+    "Ratfuitevc": [
+     0.37,
+     0,
+     0.4
+    ],
+    "R_rep": [
+     0,
+     0.67,
+     1.07
+    ],
+    "b": [
+     0.8,
+     0,
+     1
+    ],
+    "theta_i_fin": [
+     32.8,
+     29.3,
+     18.7
+    ],
+    "omega_i_fin": [
+     0.0161,
+     0.0086,
+     0.001
+    ]
+   },
+   "expect": {
+    "Cvent": 53.11666666666667,
+    "Cvent_g": [
+     53.11666666666667,
+     0,
+     0
+    ],
+    "T_air_extrait": 31.575137264209072,
+    "omega_air_extrait": 0.0161,
+    "q_m_air_extrait": 0.048232479981896344,
+    "H_vent": 48.52187486178772
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 53.11666666666667,
+    "q_spec_repris_total": -140,
+    "Pvent_g": [
+     53.11666666666667,
+     0,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1348818819269728,
+     1.1531179715352413,
+     1.2005028360262555
+    ],
+    "A_cond_rep_ext": [
+     1.26,
+     1.8,
+     7.38
+    ],
+    "H_cond_rep_ext": [
+     63,
+     2.608695652173913,
+     6.770642201834862
+    ],
+    "T_lnc": [
+     30,
+     29.3,
+     29.3
+    ],
+    "theta_i_cond": [
+     32.56209150326797,
+     29.3,
+     18.7
+    ],
+    "T_extr1_g": [
+     30.69938105210116,
+     29.3,
+     18.7
+    ],
+    "T_extr1": 30.69938105210116,
+    "T_extr2": 31.575137264209072
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 8,
+    "Pventpointe": 51.3,
+    "Dugd": [
+     168,
+     28
+    ],
+    "theta_ext": 27.6,
+    "q_spec_repris": [
+     -196
+    ],
+    "q_repris_cond": [
+     -245
+    ],
+    "q_spec_repris_systems": [
+     -240
+    ],
+    "A_cond_rep": [
+     9.3
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     6.9
+    ],
+    "omega_i_fin": [
+     0.0057
+    ]
+   },
+   "expect": {
+    "Cvent": 51.3,
+    "Cvent_g": [
+     51.3
+    ],
+    "T_air_extrait": 27.801366856421527,
+    "omega_air_extrait": 0.0057,
+    "q_m_air_extrait": 0.08490366425502444,
+    "H_vent": 85.41308624055458
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 51.3,
+    "q_spec_repris_total": -196,
+    "Pvent_g": [
+     51.3
+    ],
+    "rho_i_g_prev": [
+     1.2475640461962774
+    ],
+    "A_cond_rep_ext": [
+     6.975
+    ],
+    "H_cond_rep_ext": [
+     348.75
+    ],
+    "T_lnc": [
+     27.6
+    ],
+    "theta_i_cond": [
+     11.04
+    ],
+    "T_extr1_g": [
+     27.320878423016648
+    ],
+    "T_extr1": 27.320878423016648,
+    "T_extr2": 27.801366856421527
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 45.1,
+    "Pventpointe": 66.6,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 36.7,
+    "q_spec_repris": [
+     -30,
+     0
+    ],
+    "q_repris_cond": [
+     -64,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -30,
+     -1
+    ],
+    "A_cond_rep": [
+     10.9,
+     0.9
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0,
+     0
+    ],
+    "b": [
+     0.06,
+     0.02
+    ],
+    "theta_i_fin": [
+     13.3,
+     34.2
+    ],
+    "omega_i_fin": [
+     0.0063,
+     0.0129
+    ]
+   },
+   "expect": {
+    "Cvent": 46.891666666666666,
+    "Cvent_g": [
+     46.891666666666666,
+     0
+    ],
+    "T_air_extrait": 16.424371484951116,
+    "omega_air_extrait": 0.0063,
+    "q_m_air_extrait": 0.02167531604765041,
+    "H_vent": 21.805367943936314
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 46.891666666666666,
+    "q_spec_repris_total": -30,
+    "Pvent_g": [
+     46.891666666666666,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.2192365276803356,
+     1.1318352213814304
+    ],
+    "A_cond_rep_ext": [
+     8.175,
+     0.45
+    ],
+    "H_cond_rep_ext": [
+     408.75,
+     22.5
+    ],
+    "T_lnc": [
+     14.704,
+     34.25
+    ],
+    "theta_i_cond": [
+     14.045875,
+     34.2
+    ],
+    "T_extr1_g": [
+     14.703999995243457,
+     34.2
+    ],
+    "T_extr1": 14.703999995243457,
+    "T_extr2": 16.424371484951116
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 41.6,
+    "Pventpointe": 70.7,
+    "Dugd": [
+     0,
+     7
+    ],
+    "theta_ext": 3.5,
+    "q_spec_repris": [
+     -169
+    ],
+    "q_repris_cond": [
+     -213
+    ],
+    "q_spec_repris_systems": [
+     -169
+    ],
+    "A_cond_rep": [
+     3.7
+    ],
+    "Ratfuitevc": [
+     0.5
+    ],
+    "R_rep": [
+     0.02
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     18.1
+    ],
+    "omega_i_fin": [
+     0.0003
+    ]
+   },
+   "expect": {
+    "Cvent": 42.8125,
+    "Cvent_g": [
+     42.8125
+    ],
+    "T_air_extrait": 10.05191497592457,
+    "omega_air_extrait": 0.0003,
+    "q_m_air_extrait": 0.07120649006118028,
+    "H_vent": 71.63372900154735
+   },
+   "intermediate": {
+    "Dugd_equ": 7,
+    "Pvent": 42.8125,
+    "q_spec_repris_total": -169,
+    "Pvent_g": [
+     42.8125
+    ],
+    "rho_i_g_prev": [
+     1.2034899728650188
+    ],
+    "A_cond_rep_ext": [
+     1.85
+    ],
+    "H_cond_rep_ext": [
+     46.25
+    ],
+    "T_lnc": [
+     3.5
+    ],
+    "theta_i_cond": [
+     15.084037558685447
+    ],
+    "T_extr1_g": [
+     9.573788254373326
+    ],
+    "T_extr1": 9.573788254373326,
+    "T_extr2": 10.05191497592457
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 56.2,
+    "Pventpointe": 30.6,
+    "Dugd": [
+     168,
+     118.4
+    ],
+    "theta_ext": -4.6,
+    "q_spec_repris": [
+     -158
+    ],
+    "q_repris_cond": [
+     -162
+    ],
+    "q_spec_repris_systems": [
+     -170
+    ],
+    "A_cond_rep": [
+     8.4
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0.63
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 30.6,
+    "Cvent_g": [
+     30.6
+    ],
+    "T_air_extrait": 15.106745668769259,
+    "omega_air_extrait": 0,
+    "q_m_air_extrait": 0.054,
+    "H_vent": 54.324
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 30.6,
+    "q_spec_repris_total": -158,
+    "Pvent_g": [
+     30.6
+    ],
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     6.3
+    ],
+    "H_cond_rep_ext": [
+     9.692307692307692
+    ],
+    "T_lnc": [
+     -4.6
+    ],
+    "theta_i_cond": [
+     18.417283950617286
+    ],
+    "T_extr1_g": [
+     14.65611611277191
+    ],
+    "T_extr1": 14.65611611277191,
+    "T_extr2": 15.106745668769259
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 31.7,
+    "Pventpointe": 46.7,
+    "Dugd": [
+     14,
+     14,
+     28
+    ],
+    "theta_ext": -12,
+    "q_spec_repris": [
+     -39
+    ],
+    "q_repris_cond": [
+     -77
+    ],
+    "q_spec_repris_systems": [
+     -80
+    ],
+    "A_cond_rep": [
+     3.2
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0.18
+    ],
+    "theta_i_fin": [
+     6.9
+    ],
+    "omega_i_fin": [
+     0.0113
+    ]
+   },
+   "expect": {
+    "Cvent": 34.2,
+    "Cvent_g": [
+     34.2
+    ],
+    "T_air_extrait": 6.243718998145125,
+    "omega_air_extrait": 0.0113,
+    "q_m_air_extrait": 0.02659502450264223,
+    "H_vent": 26.75459464965808
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 34.2,
+    "q_spec_repris_total": -39,
+    "Pvent_g": [
+     34.2
+    ],
+    "rho_i_g_prev": [
+     1.2434037429806757
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     3.498
+    ],
+    "theta_i_cond": [
+     5.2210909090909094
+    ],
+    "T_extr1_g": [
+     5.2210909090909094
+    ],
+    "T_extr1": 5.2210909090909094,
+    "T_extr2": 6.243718998145125
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 13.2,
+    "Pventpointe": 3.2,
+    "Dugd": [
+     168,
+     7,
+     28
+    ],
+    "theta_ext": 13.8,
+    "q_spec_repris": [
+     -71,
+     0,
+     0
+    ],
+    "q_repris_cond": [
+     -102,
+     0,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -71,
+     -1,
+     -1
+    ],
+    "A_cond_rep": [
+     11,
+     14.3,
+     11.4
+    ],
+    "Ratfuitevc": [
+     0,
+     1,
+     0.5
+    ],
+    "R_rep": [
+     1.56,
+     0,
+     1.65
+    ],
+    "b": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     18,
+     8.8,
+     19
+    ],
+    "omega_i_fin": [
+     0.0116,
+     0.0046,
+     0.0028
+    ]
+   },
+   "expect": {
+    "Cvent": 3.2,
+    "Cvent_g": [
+     3.2,
+     0,
+     0
+    ],
+    "T_air_extrait": 18.075110276326317,
+    "omega_air_extrait": 0.0116,
+    "q_m_air_extrait": 0.03387993940113234,
+    "H_vent": 34.08321903753914
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 3.2,
+    "q_spec_repris_total": -71,
+    "Pvent_g": [
+     3.2,
+     0,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1957625670987886,
+     1.2399728899091502,
+     1.1979603401839956
+    ],
+    "A_cond_rep_ext": [
+     11,
+     0,
+     5.7
+    ],
+    "H_cond_rep_ext": [
+     6.962025316455696,
+     0,
+     3.413173652694611
+    ],
+    "T_lnc": [
+     18,
+     8.8,
+     19
+    ],
+    "theta_i_cond": [
+     18,
+     8.8,
+     19
+    ],
+    "T_extr1_g": [
+     18,
+     8.8,
+     19
+    ],
+    "T_extr1": 18,
+    "T_extr2": 18.075110276326317
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 49.6,
+    "Pventpointe": 68.4,
+    "Dugd": [
+     131.1,
+     0,
+     0
+    ],
+    "theta_ext": 35,
+    "q_spec_repris": [
+     -243
+    ],
+    "q_repris_cond": [
+     -254
+    ],
+    "q_spec_repris_systems": [
+     -243
+    ],
+    "A_cond_rep": [
+     8.9
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     1.03
+    ],
+    "b": [
+     0.83
+    ],
+    "theta_i_fin": [
+     14.7
+    ],
+    "omega_i_fin": [
+     0.0082
+    ]
+   },
+   "expect": {
+    "Cvent": 64.27071428571429,
+    "Cvent_g": [
+     64.27071428571429
+    ],
+    "T_air_extrait": 17.539992148762895,
+    "omega_air_extrait": 0.0082,
+    "q_m_air_extrait": 0.08550802730300926,
+    "H_vent": 86.02107546682731
+   },
+   "intermediate": {
+    "Dugd_equ": 131.1,
+    "Pvent": 64.27071428571429,
+    "q_spec_repris_total": -243,
+    "Pvent_g": [
+     64.27071428571429
+    ],
+    "rho_i_g_prev": [
+     1.2119247964206037
+    ],
+    "A_cond_rep_ext": [
+     8.9
+    ],
+    "H_cond_rep_ext": [
+     8.476190476190476
+    ],
+    "T_lnc": [
+     31.549
+    ],
+    "theta_i_cond": [
+     15.429681102362204
+    ],
+    "T_extr1_g": [
+     16.942271518678478
+    ],
+    "T_extr1": 16.942271518678478,
+    "T_extr2": 17.539992148762895
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 57.1,
+    "Pventpointe": 31.1,
+    "Dugd": [
+     14
+    ],
+    "theta_ext": 7.2,
+    "q_spec_repris": [
+     -202
+    ],
+    "q_repris_cond": [
+     -236
+    ],
+    "q_spec_repris_systems": [
+     -202
+    ],
+    "A_cond_rep": [
+     2.4
+    ],
+    "Ratfuitevc": [
+     0
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     17.4
+    ],
+    "omega_i_fin": [
+     0.0052
+    ]
+   },
+   "expect": {
+    "Cvent": 54.93333333333333,
+    "Cvent_g": [
+     54.93333333333333
+    ],
+    "T_air_extrait": 17.954011489476716,
+    "omega_air_extrait": 0.0052,
+    "q_m_air_extrait": 0.07885135983743477,
+    "H_vent": 79.32446799645938
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 54.93333333333333,
+    "q_spec_repris_total": -202,
+    "Pvent_g": [
+     54.93333333333333
+    ],
+    "rho_i_g_prev": [
+     1.2028173534523947
+    ],
+    "A_cond_rep_ext": [
+     2.4
+    ],
+    "H_cond_rep_ext": [
+     120
+    ],
+    "T_lnc": [
+     17.4
+    ],
+    "theta_i_cond": [
+     17.4
+    ],
+    "T_extr1_g": [
+     17.4
+    ],
+    "T_extr1": 17.4,
+    "T_extr2": 17.954011489476716
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 43,
+    "Pventpointe": 74.9,
+    "Dugd": [
+     28
+    ],
+    "theta_ext": 16.9,
+    "q_spec_repris": [
+     -86,
+     -49
+    ],
+    "q_repris_cond": [
+     -94,
+     -103
+    ],
+    "q_spec_repris_systems": [
+     -86,
+     -49
+    ],
+    "A_cond_rep": [
+     0.6,
+     4.9
+    ],
+    "Ratfuitevc": [
+     0,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     0
+    ],
+    "b": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     13.2,
+     15.6
+    ],
+    "omega_i_fin": [
+     0.0137,
+     0.0073
+    ]
+   },
+   "expect": {
+    "Cvent": 48.31666666666667,
+    "Cvent_g": [
+     30.779506172839508,
+     17.53716049382716
+    ],
+    "T_air_extrait": 16.84583160852494,
+    "omega_air_extrait": 0.010361077255274328,
+    "q_m_air_extrait": 0.06629200089932936,
+    "H_vent": 66.68975290472534
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 48.31666666666667,
+    "q_spec_repris_total": -135,
+    "Pvent_g": [
+     30.779506172839508,
+     17.53716049382716
+    ],
+    "rho_i_g_prev": [
+     1.214311453082488,
+     1.2087954043478821
+    ],
+    "A_cond_rep_ext": [
+     0.6,
+     3.675
+    ],
+    "H_cond_rep_ext": [
+     30,
+     183.75
+    ],
+    "T_lnc": [
+     16.9,
+     16.9
+    ],
+    "theta_i_cond": [
+     13.514893617021277,
+     16.281553398058254
+    ],
+    "T_extr1_g": [
+     15.578370059794812,
+     16.89685473347395
+    ],
+    "T_extr1": 16.26623232003223,
+    "T_extr2": 16.84583160852494
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 21.4,
+    "Pventpointe": 61.5,
+    "Dugd": [
+     0,
+     152.7
+    ],
+    "theta_ext": -1.7,
+    "q_spec_repris": [
+     -77
+    ],
+    "q_repris_cond": [
+     -91
+    ],
+    "q_spec_repris_systems": [
+     -77
+    ],
+    "A_cond_rep": [
+     8.4
+    ],
+    "Ratfuitevc": [
+     0.5
+    ],
+    "R_rep": [
+     1.55
+    ],
+    "b": [
+     0.99
+    ],
+    "theta_i_fin": [
+     31
+    ],
+    "omega_i_fin": [
+     0.0038
+    ]
+   },
+   "expect": {
+    "Cvent": 57.848035714285714,
+    "Cvent_g": [
+     57.848035714285714
+    ],
+    "T_air_extrait": 25.20741657527272,
+    "omega_air_extrait": 0.0038,
+    "q_m_air_extrait": 0.029068862823234537,
+    "H_vent": 29.243276000173942
+   },
+   "intermediate": {
+    "Dugd_equ": 152.7,
+    "Pvent": 57.848035714285714,
+    "q_spec_repris_total": -77,
+    "Pvent_g": [
+     57.848035714285714
+    ],
+    "rho_i_g_prev": [
+     1.1499769908092783
+    ],
+    "A_cond_rep_ext": [
+     4.2
+    ],
+    "H_cond_rep_ext": [
+     2.6751592356687897
+    ],
+    "T_lnc": [
+     -1.373
+    ],
+    "theta_i_cond": [
+     26.019538461538463
+    ],
+    "T_extr1_g": [
+     23.624884284049493
+    ],
+    "T_extr1": 23.624884284049493,
+    "T_extr2": 25.20741657527272
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 6.9,
+    "Pventpointe": 47.3,
+    "Dugd": [
+     168
+    ],
+    "theta_ext": -11.2,
+    "q_spec_repris": [
+     -213
+    ],
+    "q_repris_cond": [
+     -218
+    ],
+    "q_spec_repris_systems": [
+     -223
+    ],
+    "A_cond_rep": [
+     7.9
+    ],
+    "Ratfuitevc": [
+     0.25
+    ],
+    "R_rep": [
+     0
+    ],
+    "b": [
+     1
+    ],
+    "theta_i_fin": [
+     17.3
+    ],
+    "omega_i_fin": [
+     0.0041
+    ]
+   },
+   "expect": {
+    "Cvent": 47.3,
+    "Cvent_g": [
+     47.3
+    ],
+    "T_air_extrait": -10.193568110153382,
+    "omega_air_extrait": 0.0041,
+    "q_m_air_extrait": 0.07291066463435984,
+    "H_vent": 73.348128622166
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 47.3,
+    "q_spec_repris_total": -213,
+    "Pvent_g": [
+     47.3
+    ],
+    "rho_i_g_prev": [
+     1.2040293242371352
+    ],
+    "A_cond_rep_ext": [
+     5.925
+    ],
+    "H_cond_rep_ext": [
+     296.25
+    ],
+    "T_lnc": [
+     -11.2
+    ],
+    "theta_i_cond": [
+     16.646330275229356
+    ],
+    "T_extr1_g": [
+     -10.709464026120415
+    ],
+    "T_extr1": -10.709464026120415,
+    "T_extr2": -10.193568110153382
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 41.3,
+    "Pventpointe": 83.9,
+    "Dugd": [
+     14,
+     28
+    ],
+    "theta_ext": -7.4,
+    "q_spec_repris": [
+     -152,
+     -92,
+     0
+    ],
+    "q_repris_cond": [
+     -199,
+     -92,
+     0
+    ],
+    "q_spec_repris_systems": [
+     -152,
+     -92,
+     -11
+    ],
+    "A_cond_rep": [
+     0.1,
+     10.3,
+     9.6
+    ],
+    "Ratfuitevc": [
+     0.25,
+     1,
+     0.32
+    ],
+    "R_rep": [
+     1.04,
+     1.39,
+     0
+    ],
+    "b": [
+     0,
+     1,
+     0
+    ],
+    "theta_i_fin": [
+     19.3,
+     12.2,
+     14.5
+    ],
+    "omega_i_fin": [
+     0.0114,
+     0.0135,
+     0.0137
+    ]
+   },
+   "expect": {
+    "Cvent": 48.4,
+    "Cvent_g": [
+     30.15081967213115,
+     18.249180327868853,
+     0
+    ],
+    "T_air_extrait": 17.416298069178737,
+    "omega_air_extrait": 0.012074564115347368,
+    "q_m_air_extrait": 0.09695779289499867,
+    "H_vent": 97.53953965236866
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 48.4,
+    "q_spec_repris_total": -244,
+    "Pvent_g": [
+     30.15081967213115,
+     18.249180327868853,
+     0
+    ],
+    "rho_i_g_prev": [
+     1.1905853607114063,
+     1.218712691743754,
+     1.2088206534685495
+    ],
+    "A_cond_rep_ext": [
+     0.075,
+     0,
+     6.528
+    ],
+    "H_cond_rep_ext": [
+     0.07075471698113207,
+     0,
+     326.4
+    ],
+    "T_lnc": [
+     19.3,
+     -7.4,
+     14.5
+    ],
+    "theta_i_cond": [
+     19.3,
+     12.2,
+     14.5
+    ],
+    "T_extr1_g": [
+     19.3,
+     12.2,
+     14.5
+    ],
+    "T_extr1": 17.019330848111277,
+    "T_extr2": 17.416298069178737
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 20.8,
+    "Pventpointe": 3.8,
+    "Dugd": [
+     7
+    ],
+    "theta_ext": 11.4,
+    "q_spec_repris": [
+     -17,
+     -111
+    ],
+    "q_repris_cond": [
+     -62,
+     -111
+    ],
+    "q_spec_repris_systems": [
+     -17,
+     -111
+    ],
+    "A_cond_rep": [
+     0.3,
+     1.6
+    ],
+    "Ratfuitevc": [
+     0,
+     0
+    ],
+    "R_rep": [
+     0,
+     0.78
+    ],
+    "b": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     29.2,
+     17.1
+    ],
+    "omega_i_fin": [
+     0.0145,
+     0.0029
+    ]
+   },
+   "expect": {
+    "Cvent": 20.091666666666665,
+    "Cvent_g": [
+     2.6684244791666667,
+     17.4232421875
+    ],
+    "T_air_extrait": 16.004706833484455,
+    "omega_air_extrait": 0.006930661612529444,
+    "q_m_air_extrait": 0.05697335874176492,
+    "H_vent": 57.31519889421551
+   },
+   "intermediate": {
+    "Dugd_equ": 7,
+    "Pvent": 20.091666666666665,
+    "q_spec_repris_total": -128,
+    "Pvent_g": [
+     2.6684244791666667,
+     17.4232421875
+    ],
+    "rho_i_g_prev": [
+     1.1494788488074006,
+     1.2057333589576114
+    ],
+    "A_cond_rep_ext": [
+     0.3,
+     1.6
+    ],
+    "H_cond_rep_ext": [
+     15,
+     2
+    ],
+    "T_lnc": [
+     11.4,
+     11.4
+    ],
+    "theta_i_cond": [
+     16.280645161290323,
+     17.1
+    ],
+    "T_extr1_g": [
+     13.69811659055723,
+     16.803192643546538
+    ],
+    "T_extr1": 15.724269294342363,
+    "T_extr2": 16.004706833484455
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 1.5,
+    "Pventpointe": 52.7,
+    "Dugd": [
+     168,
+     7
+    ],
+    "theta_ext": 17.9,
+    "q_spec_repris": [
+     -75,
+     0,
+     -169
+    ],
+    "q_repris_cond": [
+     -84,
+     0,
+     -185
+    ],
+    "q_spec_repris_systems": [
+     -75,
+     -1,
+     -169
+    ],
+    "A_cond_rep": [
+     10.2,
+     1.3,
+     7.8
+    ],
+    "Ratfuitevc": [
+     0.5,
+     0,
+     0.25
+    ],
+    "R_rep": [
+     0,
+     1.78,
+     1.35
+    ],
+    "b": [
+     0.29,
+     0,
+     0.08
+    ],
+    "theta_i_fin": [
+     11.8,
+     16.3,
+     19
+    ],
+    "omega_i_fin": [
+     0.0056,
+     0.0054,
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 52.7,
+    "Cvent_g": [
+     16.19877049180328,
+     0,
+     36.50122950819672
+    ],
+    "T_air_extrait": 17.73410463396882,
+    "omega_air_extrait": 0.0017747522624705742,
+    "q_m_air_extrait": 0.09027737731736306,
+    "H_vent": 90.81904158126723
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 52.7,
+    "q_spec_repris_total": -244,
+    "Pvent_g": [
+     16.19877049180328,
+     0,
+     36.50122950819672
+    ],
+    "rho_i_g_prev": [
+     1.2261733136012738,
+     1.207245579580198,
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     5.1,
+     1.3,
+     5.85
+    ],
+    "H_cond_rep_ext": [
+     255,
+     0.7222222222222222,
+     4.2700729927007295
+    ],
+    "T_lnc": [
+     13.569,
+     16.3,
+     18.912
+    ],
+    "theta_i_cond": [
+     11.989535714285715,
+     16.3,
+     18.99238918918919
+    ],
+    "T_extr1_g": [
+     13.568775694780538,
+     16.3,
+     18.987042023206676
+    ],
+    "T_extr1": 17.269884804449102,
+    "T_extr2": 17.73410463396882
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 14.5,
+    "Pventpointe": 75.4,
+    "Dugd": [
+     0,
+     8,
+     168
+    ],
+    "theta_ext": 31.9,
+    "q_spec_repris": [
+     -94,
+     0,
+     -96
+    ],
+    "q_repris_cond": [
+     -106,
+     0,
+     -99
+    ],
+    "q_spec_repris_systems": [
+     -94,
+     -1,
+     -136
+    ],
+    "A_cond_rep": [
+     13,
+     14.1,
+     13.3
+    ],
+    "Ratfuitevc": [
+     0,
+     0.53,
+     0.89
+    ],
+    "R_rep": [
+     1.71,
+     0,
+     0
+    ],
+    "b": [
+     1,
+     0.83,
+     0.88
+    ],
+    "theta_i_fin": [
+     10,
+     20.8,
+     11.3
+    ],
+    "omega_i_fin": [
+     0.0067,
+     0.0104,
+     0.0027
+    ]
+   },
+   "expect": {
+    "Cvent": 75.4,
+    "Cvent_g": [
+     37.30315789473684,
+     0,
+     38.09684210526316
+    ],
+    "T_air_extrait": 22.390107165284963,
+    "omega_air_extrait": 0.0047704637006615955,
+    "q_m_air_extrait": 0.0701478650083358,
+    "H_vent": 70.56875219838581
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 75.4,
+    "q_spec_repris_total": -190,
+    "Pvent_g": [
+     37.30315789473684,
+     0,
+     38.09684210526316
+    ],
+    "rho_i_g_prev": [
+     1.2331579939698305,
+     1.1852091960983768,
+     1.2304804714061293
+    ],
+    "A_cond_rep_ext": [
+     13,
+     6.627,
+     1.463
+    ],
+    "H_cond_rep_ext": [
+     7.514450867052023,
+     331.35,
+     73.15
+    ],
+    "T_lnc": [
+     31.9,
+     30.013,
+     29.428
+    ],
+    "theta_i_cond": [
+     12.479245283018868,
+     20.8,
+     11.849333333333334
+    ],
+    "T_extr1_g": [
+     16.090326340082004,
+     20.8,
+     27.37803638404767
+    ],
+    "T_extr1": 21.53533790664162,
+    "T_extr2": 22.390107165284963
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 8.8,
+    "Pventpointe": 75,
+    "Dugd": [
+     7,
+     168,
+     168
+    ],
+    "theta_ext": -8.1,
+    "q_spec_repris": [
+     -28
+    ],
+    "q_repris_cond": [
+     -33
+    ],
+    "q_spec_repris_systems": [
+     -69
+    ],
+    "A_cond_rep": [
+     12.3
+    ],
+    "Ratfuitevc": [
+     0.23
+    ],
+    "R_rep": [
+     0.97
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     18.8
+    ],
+    "omega_i_fin": [
+     0.0114
+    ]
+   },
+   "expect": {
+    "Cvent": 75,
+    "Cvent_g": [
+     75
+    ],
+    "T_air_extrait": 24.255540253340907,
+    "omega_air_extrait": 0.0114,
+    "q_m_air_extrait": 0.010932399789511608,
+    "H_vent": 10.997994188248677
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 75,
+    "q_spec_repris_total": -28,
+    "Pvent_g": [
+     75
+    ],
+    "rho_i_g_prev": [
+     1.1926254315830844
+    ],
+    "A_cond_rep_ext": [
+     9.471
+    ],
+    "H_cond_rep_ext": [
+     9.566666666666666
+    ],
+    "T_lnc": [
+     18.8
+    ],
+    "theta_i_cond": [
+     18.8
+    ],
+    "T_extr1_g": [
+     18.8
+    ],
+    "T_extr1": 18.8,
+    "T_extr2": 24.255540253340907
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 1.2,
+    "Pventpointe": 55.4,
+    "Dugd": [
+     7,
+     28
+    ],
+    "theta_ext": 6.9,
+    "q_spec_repris": [
+     -42,
+     -98,
+     -194
+    ],
+    "q_repris_cond": [
+     -44,
+     -98,
+     -194
+    ],
+    "q_spec_repris_systems": [
+     -42,
+     -98,
+     -194
+    ],
+    "A_cond_rep": [
+     10.5,
+     5.5,
+     8.8
+    ],
+    "Ratfuitevc": [
+     1,
+     0.5,
+     0
+    ],
+    "R_rep": [
+     0,
+     0.36,
+     0.54
+    ],
+    "b": [
+     1,
+     0.38,
+     0
+    ],
+    "theta_i_fin": [
+     11.5,
+     29.7,
+     34
+    ],
+    "omega_i_fin": [
+     0.0049,
+     0.0116,
+     0.0069
+    ]
+   },
+   "expect": {
+    "Cvent": 10.233333333333333,
+    "Cvent_g": [
+     1.2868263473053891,
+     3.0025948103792417,
+     5.943912175648703
+    ],
+    "T_air_extrait": 29.13786127172305,
+    "omega_air_extrait": 0.00798839779677597,
+    "q_m_air_extrait": 0.10755293218400701,
+    "H_vent": 108.19824977711104
+   },
+   "intermediate": {
+    "Dugd_equ": 28,
+    "Pvent": 10.233333333333333,
+    "q_spec_repris_total": -334,
+    "Pvent_g": [
+     1.2868263473053891,
+     3.0025948103792417,
+     5.943912175648703
+    ],
+    "rho_i_g_prev": [
+     1.2279832325998519,
+     1.1495437959225223,
+     1.1366185650908482
+    ],
+    "A_cond_rep_ext": [
+     0,
+     2.75,
+     8.8
+    ],
+    "H_cond_rep_ext": [
+     0,
+     7.2368421052631575,
+     15.714285714285714
+    ],
+    "T_lnc": [
+     6.9,
+     21.036,
+     34
+    ],
+    "theta_i_cond": [
+     11.290909090909091,
+     29.7,
+     34
+    ],
+    "T_extr1_g": [
+     11.290909090909091,
+     27.920662213280263,
+     34
+    ],
+    "T_extr1": 29.062197694137172,
+    "T_extr2": 29.13786127172305
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 20.7,
+    "Pventpointe": 55.4,
+    "Dugd": [
+     168,
+     120.8,
+     28
+    ],
+    "theta_ext": 1.8,
+    "q_spec_repris": [
+     -41,
+     -40
+    ],
+    "q_repris_cond": [
+     -55,
+     -49
+    ],
+    "q_spec_repris_systems": [
+     -41,
+     -40
+    ],
+    "A_cond_rep": [
+     3.7,
+     10.7
+    ],
+    "Ratfuitevc": [
+     0.5,
+     0.25
+    ],
+    "R_rep": [
+     0.27,
+     0
+    ],
+    "b": [
+     1,
+     0.03
+    ],
+    "theta_i_fin": [
+     23.9,
+     20.2
+    ],
+    "omega_i_fin": [
+     0.0047,
+     0.0009
+    ]
+   },
+   "expect": {
+    "Cvent": 55.4,
+    "Cvent_g": [
+     28.041975308641977,
+     27.358024691358025
+    ],
+    "T_air_extrait": 17.64220548361849,
+    "omega_air_extrait": 0.002895557844667732,
+    "q_m_air_extrait": 0.0342370456297078,
+    "H_vent": 34.44246790348605
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 55.4,
+    "q_spec_repris_total": -81,
+    "Pvent_g": [
+     28.041975308641977,
+     27.358024691358025
+    ],
+    "rho_i_g_prev": [
+     1.1768383633712813,
+     1.1944337608475024
+    ],
+    "A_cond_rep_ext": [
+     1.85,
+     8.025
+    ],
+    "H_cond_rep_ext": [
+     6.379310344827586,
+     401.25
+    ],
+    "T_lnc": [
+     1.8,
+     19.648
+    ],
+    "theta_i_cond": [
+     18.274545454545454,
+     20.09861224489796
+    ],
+    "T_extr1_g": [
+     13.378175969504019,
+     19.648000000009976
+    ],
+    "T_extr1": 16.355421966125128,
+    "T_extr2": 17.64220548361849
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 9.2,
+    "Pventpointe": 73,
+    "Dugd": [
+     0,
+     14
+    ],
+    "theta_ext": 10.1,
+    "q_spec_repris": [
+     -106
+    ],
+    "q_repris_cond": [
+     -114
+    ],
+    "q_spec_repris_systems": [
+     -106
+    ],
+    "A_cond_rep": [
+     9.7
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0.34
+    ],
+    "b": [
+     0.02
+    ],
+    "theta_i_fin": [
+     19
+    ],
+    "omega_i_fin": [
+     0
+    ]
+   },
+   "expect": {
+    "Cvent": 14.516666666666667,
+    "Cvent_g": [
+     14.516666666666667
+    ],
+    "T_air_extrait": 19.291300059293363,
+    "omega_air_extrait": 0,
+    "q_m_air_extrait": 0.038,
+    "H_vent": 38.228
+   },
+   "intermediate": {
+    "Dugd_equ": 14,
+    "Pvent": 14.516666666666667,
+    "q_spec_repris_total": -106,
+    "Pvent_g": [
+     14.516666666666667
+    ],
+    "rho_i_g_prev": [
+     1.2
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     18.822
+    ],
+    "theta_i_cond": [
+     18.987508771929825
+    ],
+    "T_extr1_g": [
+     18.987508771929825
+    ],
+    "T_extr1": 18.987508771929825,
+    "T_extr2": 19.291300059293363
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 55.1,
+    "Pventpointe": 25.7,
+    "Dugd": [
+     11.1,
+     7,
+     0
+    ],
+    "theta_ext": 25.9,
+    "q_spec_repris": [
+     -184,
+     -129
+    ],
+    "q_repris_cond": [
+     -228,
+     -129
+    ],
+    "q_spec_repris_systems": [
+     -184,
+     -135
+    ],
+    "A_cond_rep": [
+     13.2,
+     4.3
+    ],
+    "Ratfuitevc": [
+     0.25,
+     0.5
+    ],
+    "R_rep": [
+     0,
+     1.74
+    ],
+    "b": [
+     1,
+     1
+    ],
+    "theta_i_fin": [
+     26,
+     5.2
+    ],
+    "omega_i_fin": [
+     0.0127,
+     0.0198
+    ]
+   },
+   "expect": {
+    "Cvent": 53.1575,
+    "Cvent_g": [
+     31.249137380191694,
+     21.908362619808308
+    ],
+    "T_air_extrait": 18.65978747236373,
+    "omega_air_extrait": 0.015377900301351452,
+    "q_m_air_extrait": 0.11826238473967704,
+    "H_vent": 118.97195904811511
+   },
+   "intermediate": {
+    "Dugd_equ": 11.1,
+    "Pvent": 53.1575,
+    "q_spec_repris_total": -313,
+    "Pvent_g": [
+     31.249137380191694,
+     21.908362619808308
+    ],
+    "rho_i_g_prev": [
+     1.1630127262834347,
+     1.2447882439551492
+    ],
+    "A_cond_rep_ext": [
+     9.9,
+     2.15
+    ],
+    "H_cond_rep_ext": [
+     495,
+     1.2215909090909092
+    ],
+    "T_lnc": [
+     25.9,
+     25.9
+    ],
+    "theta_i_cond": [
+     25.980701754385965,
+     5.2
+    ],
+    "T_extr1_g": [
+     25.900101321754075,
+     5.755926474244667
+    ],
+    "T_extr1": 18.30234189997636,
+    "T_extr2": 18.65978747236373
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Pventbase": 49.8,
+    "Pventpointe": 22.9,
+    "Dugd": [
+     7,
+     168,
+     14
+    ],
+    "theta_ext": -0.3,
+    "q_spec_repris": [
+     -57
+    ],
+    "q_repris_cond": [
+     -57
+    ],
+    "q_spec_repris_systems": [
+     -57
+    ],
+    "A_cond_rep": [
+     5.5
+    ],
+    "Ratfuitevc": [
+     1
+    ],
+    "R_rep": [
+     0.05
+    ],
+    "b": [
+     0
+    ],
+    "theta_i_fin": [
+     26.5
+    ],
+    "omega_i_fin": [
+     0.0022
+    ]
+   },
+   "expect": {
+    "Cvent": 22.9,
+    "Cvent_g": [
+     22.9
+    ],
+    "T_air_extrait": 27.48439365589578,
+    "omega_air_extrait": 0.0022,
+    "q_m_air_extrait": 0.018499444279646105,
+    "H_vent": 18.610440945323983
+   },
+   "intermediate": {
+    "Dugd_equ": 168,
+    "Pvent": 22.9,
+    "q_spec_repris_total": -57,
+    "Pvent_g": [
+     22.9
+    ],
+    "rho_i_g_prev": [
+     1.1683859545039645
+    ],
+    "A_cond_rep_ext": [
+     0
+    ],
+    "H_cond_rep_ext": [
+     0
+    ],
+    "T_lnc": [
+     26.5
+    ],
+    "theta_i_cond": [
+     26.5
+    ],
+    "T_extr1_g": [
+     26.5
+    ],
+    "T_extr1": 26.5,
+    "T_extr2": 27.48439365589578
+   }
+  }
+ ]
+}

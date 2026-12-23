@@ -1,0 +1,374 @@
+id: equivalent-cooling-emitter-of-a-group
+title: One equivalent cooling emitter for a group
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.1.3.1.3, 8.1.3.1.4, 8.1.3.1.6 to 8.1.3.1.8 and 8.1.3.2, for cooling
+  sheet: 8.1, the emission of heat and cold
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A home can have an air conditioner in the living room and a cooled ceiling in the bedrooms. The method replaces them by one imaginary cooling emitter. This component finds three things for each real one: how much of its cold goes straight to the
+  air, how the temperature differs between the top and the bottom of the room, and how precisely it is controlled. It then takes the average, weighted by the part of the cooling that each emitter provides. It is the counterpart of
+  equivalent-emitter-of-a-group, which does the same for heating.
+how_to_use: >
+  Run it once per group. Nothing here changes during the year. It describes the emitters of the project, for energy use (Th-C). In Bbio do not run it: p. 513 gives a conventional emitter, whose variation of 0 K in time lies above the limit here.
+  For summer comfort (Th-D) see the reading emitter-in-summer-comfort of heating-and-cooling-need. The averages go into Eqs. 800 to 805 and 825 to 827 of the same sheet, and Rat_eff_fr into Eqs. 810 and 812, once per emitter.
+  heating-and-cooling-need takes them under the same names.
+
+  Both components must get the same list of emitters in the same order. Give an emitter that only heats a Rat_s_fr of 0 here, and an emitter that only cools a Rat_s_ch of 0 there. The other values of such an emitter then change nothing, but they must be
+  allowed ones. An appliance that heats and cools is one emitter, with its own class, convection and control for each use.
+
+  The loss behind an emitter, P_per, is not calculated here. It has one value for both uses, and equivalent-emitter-of-a-group gives it for every emitter on the list. See the reading one-back-loss-for-both.
+
+indexes:
+  emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'
+
+constants:
+  P_sd_fr: { unit: '1', value: '0.5', eq: '§8.1.3.1.7', page: 518, meaning: 'share of the air temperature in what the thermostat senses. The rest is the radiant temperature. The same for every thermostat' }
+  margin_tested: { unit: K, value: '-0.5', eq: '§8.1.3.1.6', page: 517, meaning: 'added to a variation in time that was tested and not certified. The name is ours' }
+  limit_cooling: { unit: K, value: '-0.4', eq: '§8.1.3.1.6', page: 517, meaning: 'highest certified variation in time for cooling, the one nearest to 0. Table 81 (p. 508) has the same limit. The name is ours' }
+  h_4: { unit: m, value: '4', table: '84', page: 515, meaning: 'ceiling height where the second column begins. The names of the three heights are ours' }
+  h_6: { unit: m, value: '6', table: '84', page: 515, meaning: ceiling height where the third column begins }
+  h_8: { unit: m, value: '8', table: '84', page: 515, meaning: ceiling height where the last column begins }
+  rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the sum of the shares may exceed 1, because shares such as 1/3 are rounded' }
+
+tables:
+  T84:
+    unit: K
+    by: [class_em, height]
+    table: '84'
+    page: 515
+    meaning: variation in space by class of emitter and height of the ceiling
+    values:
+      A: { below-4: '0', 4-to-6: '0.4', 6-to-8: '0.8', above-8: '1.2' }
+      B: { below-4: '0', 4-to-6: '0.2', 6-to-8: '0.4', above-8: '0.6' }
+      C: { below-4: '0', 4-to-6: '0', 6-to-8: '0', above-8: '0' }
+  T86:
+    unit: '1'
+    by: [convection]
+    table: '86'
+    page: 517
+    meaning: share of the cold that goes straight to the air
+    values: { cold-air: '0.95', cold-beam: '0.80', cooled-ceiling: '0.50', cooled-wall: '0.35', cooled-floor: '0.20' }
+  T87:
+    unit: K
+    by: [full_stop]
+    table: '87'
+    page: 518
+    meaning: 'default variation in time for cooling, by whether the control can stop the emitter completely'
+    values: { 'no': '-2.0', 'yes': '-1.8' }
+
+inputs:
+  Rat_s_fr: { unit: '1', per: emitter, meaning: 'floor area of the rooms that the emitter cools, divided by the floor area of the group. 0 if it only heats. See the reading area-of-the-group' }
+  Rat_t_fr: { unit: '1', per: emitter, meaning: 'part of the cooling of those rooms that this emitter provides. 1 if it is alone there' }
+  convection:
+    unit: choice
+    one_of: [cold-air, cold-beam, cooled-ceiling, cooled-wall, cooled-floor]
+    per: emitter
+    meaning: 'row of Table 86, p. 517. cold-air: air that is blown, as by fan coils. cooled-ceiling: also cooled panels on a ceiling. See the reading emitter-in-no-row'
+  spatial_source: { unit: choice, one_of: [class, justified], per: emitter, meaning: 'where the variation in space comes from: the class of the emitter, or a value that can be justified (p. 515)' }
+  class_em:
+    unit: choice
+    one_of: [A, B, C]
+    per: emitter
+    meaning: >
+      class of the emitter for cooling (p. 515), which is not its class for heating. A: cooled floor, and air that is let in to displace the air of the room. B: other blown air, emitters that stir the air of the room, beams fed with water (poutres climatiques).
+      C: cooled ceiling and all others. No effect with a justified value
+  h_sp: { unit: m, per: emitter, meaning: 'height of the ceiling of the rooms that the emitter cools. The name is ours. No effect with a justified value, but it must still be above 0. See the reading rooms-of-different-heights' }
+  delta_vs_own: { unit: K, per: emitter, meaning: 'justified variation in space, with the sign of Table 84: see the reading sign-of-the-variation-in-space. Table 81 (p. 506) sets no limits. No effect unless spatial_source is justified' }
+  temporal_source: { unit: choice, one_of: [default, certified, tested], per: emitter, meaning: 'where the variation in time comes from: Table 87, a certified value, or a test by an accredited laboratory (p. 517)' }
+  full_stop: { unit: choice, one_of: ['yes', 'no'], per: emitter, meaning: 'whether the control and the emitter together can stop the cooling completely. The text gives no test for it, and does not link it to a fan that can stop (Gest_VCV of fans-of-the-emitters). No effect unless temporal_source is default' }
+  delta_vt_own: { unit: K, per: emitter, meaning: 'certified or tested variation in time, a negative number. If the certificate gives it as a positive one, pass the opposite (note on p. 517). Pass it as measured: the −0.5 K for a tested one is added here, after the change of sign, as +0.5 K is for heating. So 0 is allowed for a tested value, and gives −0.5 K, but not for a certified one. No effect with the default' }
+
+equations:
+  height_variation:
+    unit: K
+    per: emitter
+    basis: 'Table 84, p. 515. The name is ours'
+    is: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp < h_8 else T84[class_em, 'above-8']))"
+    meaning: variation in space by class. See the reading ceiling-of-eight-metres
+  delta_vs_fr:
+    unit: K
+    per: emitter
+    basis: '§8.1.3.1.3, p. 515'
+    is: "delta_vs_own if spatial_source == 'justified' else height_variation"
+    meaning: 'variation in space of the emitter, printed δθvs_fr with the index em. See the reading sign-of-the-variation-in-space'
+  P_emconv_fr: { unit: '1', per: emitter, basis: 'Table 86, p. 517', is: 'T86[convection]', meaning: 'share of the cold that goes straight to the air. The rest is radiation. Eq. 798 calls it Pem_fr' }
+  delta_vt_fr:
+    unit: K
+    per: emitter
+    basis: '§8.1.3.1.6, pp. 517 and 518'
+    is: "T87[full_stop] if temporal_source == 'default' else (delta_vt_own + margin_tested if temporal_source == 'tested' else delta_vt_own)"
+    meaning: 'variation in time of the emitter, printed δθvt_fr with the index em. The control lets the temperature drift, so the method lowers the setpoint by this much'
+  Rat_fr: { unit: '1', per: emitter, eq: '796', page: 519, is: Rat_s_fr * Rat_t_fr, meaning: 'part of the cooling of the group that the emitter provides, if every square metre needs the same cold, which the text does not say' }
+  Rat_em_eq_fr: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_fr)', meaning: 'part of the group that has cooling. No equation of this sheet uses it. See the reading rooms-without-cooling' }
+  Rat_eff_fr:
+    unit: '1'
+    per: emitter
+    eq: '797'
+    page: 520
+    is: Rat_fr / Rat_em_eq_fr if Rat_em_eq_fr > 0 else 0
+    meaning: 'the same part, among the emitters that are there. The sentence above the equation gives 0 where the sum is 0. Eq. 798 writes Ratfr_eff. Table 81 (p. 509) calls it a whole number, a slip'
+  P_sd_eq_fr: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_fr * P_sd_fr)', meaning: share of the air temperature in what the equivalent thermostat senses }
+  P_em_eq_fr: { unit: '1', eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_fr * P_emconv_fr)', meaning: share of the cold of the equivalent emitter that goes straight to the air. Table 81 (p. 511) calls it Pemconv_eq_fr }
+  delta_vt_eq_fr: { unit: K, eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_fr * delta_vt_fr)', meaning: 'variation in time of the equivalent emitter, zero or negative. Table 81 (p. 511) leaves out eq' }
+  delta_vs_eq_fr: { unit: K, eq: '798', page: 520, is: 'sum_over(emitter, Rat_eff_fr * delta_vs_fr)', meaning: 'variation in space of the equivalent emitter. Table 81 (p. 511) leaves out eq' }
+
+outputs: [Rat_eff_fr, Rat_em_eq_fr, P_sd_eq_fr, P_em_eq_fr, delta_vt_eq_fr, delta_vs_eq_fr]
+
+readings:
+  sign-of-the-variation-in-space:
+    kind: wording
+    question: Does the variation in space raise or lower the cooling setpoint?
+    where: Table 84, p. 515, with Eq. 800, p. 521, and the note on p. 517
+    options:
+      raises:
+        says: It raises it. A high ceiling makes cooling a little easier.
+      lowers:
+        says: It lowers it, as the variation in time does. The values of Table 84 and justified values are then sizes.
+        sets:
+          delta_vs_eq_fr: '-sum_over(emitter, Rat_eff_fr * delta_vs_fr)'
+      table-raises-own-value-lowers:
+        says: Table 84 raises it, but a justified value that is given as a positive number lowers it. To calculate it, pass the opposite as delta_vs_own.
+    chosen: raises
+    because: >
+      Table 84 has no value below 0, and Eq. 800 adds it to the setpoint. Eqs. 825 and 826 (p. 528) subtract the same sum from the operative temperature, so where Table 84 counts, people are cooler than the average of the room. Physics allows it: cold air stays low, and
+      the class with the highest values, cooled floors and displacement of air, is the one where this should be strongest. If the values were penalties, class C, which takes all other cases, would be the most favourable one. The note on p. 517 defines
+      the variation in time as negative and says nothing of the one in space. Against it, both variations raise the need for heating, and the one in time raises that for cooling. The text does not explain the sign.
+    in_2012: Table 80, p. 514, has the same values, and p. 515 has a like note, also about time only.
+    status: Follows the equation. No official answer known. No effect if all ceilings are below 4 m and no value is justified.
+  ceiling-of-eight-metres:
+    kind: gap
+    question: Which column of Table 84 holds for a ceiling of exactly 8 m?
+    where: Table 84, p. 515
+    options:
+      last-column:
+        says: The last, with the higher ceilings.
+      third-column:
+        says: The third, with those from 6 m.
+        sets:
+          height_variation: "T84[class_em, 'below-4'] if h_sp < h_4 else (T84[class_em, '4-to-6'] if h_sp < h_6 else (T84[class_em, '6-to-8'] if h_sp <= h_8 else T84[class_em, 'above-8']))"
+    chosen: last-column
+    because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. We treat 8 m alike, as for heating.
+    in_2012: Table 80, p. 514, has the same headings and values.
+    status: No official answer known.
+  rooms-of-different-heights:
+    kind: gap
+    question: Which height counts if an emitter cools rooms with different ceilings?
+    where: §8.1.3.1.3, p. 515, which speaks of the height of the room served
+    options:
+      room-by-room:
+        says: Each its own. Give the emitter once for every height, with the floor area of those rooms in Rat_s_fr.
+      one-height:
+        says: One height for the emitter, for example the average weighted by floor area. The caller works it out.
+    chosen: room-by-room
+    because: Table 84 goes by the room, and Eq. 798 then weighs the values by floor area. The text has one value per emitter and does not mention this case.
+    in_2012: The same sentence, p. 514.
+    status: No official answer known. No effect if all ceilings are below 4 m, or with a justified value.
+  emitter-in-no-row:
+    kind: gap
+    question: Which share of convection has an emitter that Table 86 does not name, such as a radiator with cold water or a beam that also blows in fresh air?
+    where: Table 86, p. 517, against the classes on p. 515
+    options:
+      nearest-row:
+        says: The row of the emitters that cool in the same way. For every beam that is cold-beam, 0.80.
+      beam-that-blows-is-blown-air:
+        says: The same, but 0.95 for a beam that blows in air.
+    chosen: nearest-row
+    because: >
+      Table 86 has a row for beams and does not divide it. Against it, p. 515 puts beams in one class with blown air. The text has no row for other cases. For a radiator with cold water no row is near: cooled-wall is a guess.
+      Whoever fills in convection decides, so no formula changes.
+    in_2012: Table 82, p. 515, has the same rows.
+    status: No official answer known.
+  certified-value-above-the-limit:
+    kind: gap
+    question: What happens to a certified value between −0.4 K and 0?
+    where: §8.1.3.1.6, p. 517
+    options:
+      refuse:
+        says: It cannot be entered. The component refuses it.
+      lower-to-the-limit:
+        says: The limit is used instead. To calculate it, pass −0.4 K as delta_vt_own.
+    chosen: refuse
+    because: The sentence is about the value that is entered. It does not say what someone with a better certificate must do, and entering the limit seems the only way for them.
+    in_2012: Page 515 has no limit. Table 77, p. 507, allows up to 0.
+    status: No official answer known.
+  limit-of-a-tested-value:
+    kind: gap
+    question: Does the limit of −0.4 K also hold for a tested value, before −0.5 K is added?
+    where: §8.1.3.1.6, p. 517
+    options:
+      no-limit:
+        says: No. The result is at most −0.5 K, which is beyond the limit.
+      before-the-addition:
+        says: Yes. The result is then at most −0.9 K. To calculate it, pass at most −0.4 K as delta_vt_own.
+    chosen: no-limit
+    because: >
+      The sentence with the limit stands under the certified value, and the tested value comes after it as another alternative. Against it, the sentence speaks of the value entered, and a tested value is entered too. A limit that
+      holds after the addition changes nothing.
+    in_2012: Page 515 adds the same −0.5 K and has no limit.
+    status: No official answer known.
+  one-back-loss-for-both:
+    kind: gap
+    question: Does an emitter that heats and cools lose the same share behind it in both uses?
+    where: Eq. 795, p. 517, with Eq. 810, p. 524
+    options:
+      one-value:
+        says: Yes. P_per is the value that equivalent-emitter-of-a-group calculates, also for an emitter that only cools.
+      each-its-own:
+        says: No. The surface resistance R_si inside R_i differs between a warm and a cold floor. Not calculated here.
+    chosen: one-value
+    because: Page 517 speaks of heat or cold and prints one formula. Table 81 (p. 507) has one Pper, and Eq. 810 uses it for both needs. The text names R_si without saying for which direction of the heat.
+    in_2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
+    status: Settled by Eq. 810 for the one value. No official answer known on R_si.
+  conventional-thermostat:
+    kind: gap
+    question: Is the 0.5 of the thermostat fixed, or a default that a project may replace?
+    where: Table 81, p. 508, which gives limits and a conventional value, and §8.1.3.1.7, p. 518
+    options:
+      fixed:
+        says: Fixed, for every emitter.
+      default:
+        says: A default. An emitter could have its own value, from 0 to 1. Not calculated here.
+    chosen: fixed
+    because: Page 518 gives 0.5 whatever the control is. Against it, the table has limits, and Eq. 798 has the value inside the sum, with the index of the emitter.
+    in_2012: Page 516 has the same sentence, and Table 77, p. 507, the same limits.
+    status: Settled by p. 518.
+  area-of-the-group:
+    kind: contradiction
+    question: Is the area that an emitter cools divided by the whole floor area of the group, or by the part that is cooled?
+    where: Table 81, p. 509, against §8.1.3.1.8, p. 518
+    options:
+      whole-group:
+        says: The whole floor area, as p. 518 says.
+      cooled-part:
+        says: Only the part with cooling, as Table 81 can be read. To calculate it, pass Rat_s_fr with that area.
+    chosen: whole-group
+    because: >
+      Table 81 adds the words for cooling to the group, which may only separate this ratio from the one for heating. If the shares were of the cooled part, their sum would be 1 in every group with cooling, and Rat_em_eq_fr would say nothing.
+      As long as all emitters use the same area, only Rat_em_eq_fr differs, because Eq. 797 divides by the sum.
+    in_2012: Table 77, p. 507, and p. 516 have the same two wordings.
+    status: Page 518 supports the choice. No effect on the other results.
+  shares-above-one:
+    kind: gap
+    question: What happens if the shares add up to more than 1?
+    where: The sentence above Eq. 797, p. 520
+    options:
+      refuse:
+        says: The input is wrong, and is refused.
+      normalise:
+        says: Calculate Eq. 797 all the same. To do so, first divide each Rat_t_fr by the sum of the shares. Rat_em_eq_fr is then 1.
+    chosen: refuse
+    because: >
+      The sentence says that the sum must never exceed 1, and not what to do if it does. Eq. 797 would hide the error. In one room the values of Rat_t_fr must not exceed 1 together either, but the inputs do not show which emitters share a
+      room, so this is left to the caller.
+    in_2012: Page 517 has the same sentence.
+    status: No official answer known on what to do.
+  rooms-without-cooling:
+    kind: wording
+    question: What if the shares add up to less than 1, because some rooms have no cooling?
+    where: Eqs. 797 and 798, p. 520
+    options:
+      emitters-cool-it-all:
+        says: The emitters that are there provide the cooling of the whole group. The shares are raised until they add up to 1.
+      only-their-part:
+        says: The shares stay as they are. The averages then fall short too, as if the missing part had an emitter with only zeros.
+        sets:
+          Rat_eff_fr: Rat_fr
+    chosen: emitters-cool-it-all
+    because: >
+      Eq. 797 divides by the sum. An air conditioner in one room is then charged with cooling the whole group. Rat_em_eq_fr could reduce the need, but no equation on pp. 520 to 529 uses it.
+    in_2012: Eqs. 862 and 863, p. 517, print the same.
+    status: Settled by Eq. 797.
+  group-without-cooling:
+    kind: gap
+    question: What is the equivalent emitter of a group without any cooling?
+    where: §8.1.3.2, p. 520, with Eqs. 802, 807 and 809, pp. 521 to 524
+    options:
+      all-zero:
+        says: One with zeros only, as the text gives. The caller must see that it cools nothing.
+      none:
+        says: There is none, and the sheet is not applied for cooling. Not calculated here.
+    chosen: all-zero
+    because: The sentence above Eq. 797 makes the shares 0, and Eq. 798 then gives 0 everywhere. These zeros would not stop Eqs. 802 to 809 from cooling the group. Whether it is cooled follows from i_clim and the cooling season, in heating-and-cooling-need.
+    in_2012: Page 517 has the same sentence.
+    status: No official answer known.
+  emitters-that-only-heat:
+    kind: gap
+    question: Does an emitter that only heats count in Eq. 797 for cooling?
+    where: Eqs. 797 and 798, p. 520, with idem_froid in Table 81, p. 506
+    options:
+      left-out:
+        says: No. Give it a Rat_s_fr of 0.
+      counted:
+        says: Yes, if a share for cooling was entered for it. List it with that share. Cold would then disappear, because Eq. 810 multiplies its part by 0.
+    chosen: left-out
+    because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
+    in_2012: Eqs. 862 and 863, p. 517, have no condition either.
+    status: No official answer known. The balance of heat supports the choice.
+
+domain:
+  - { require: Rat_s_fr >= 0 and Rat_s_fr <= 1, per: emitter, because: 'a part of the group (Table 81, p. 509)' }
+  - { require: Rat_t_fr >= 0 and Rat_t_fr <= 1, per: emitter, because: 'a part of the cooling (Table 81, p. 509)' }
+  - { require: Rat_em_eq_fr <= 1 + rounding, because: 'page 520 demands a sum of at most 1. See the reading shares-above-one. The margin for rounding is ours' }
+  - { require: h_sp > 0, per: emitter, because: a room has a height }
+  - { require: temporal_source != 'certified' or delta_vt_fr <= limit_cooling, per: emitter, because: 'page 517 accepts no certified value nearer to 0. See the reading certified-value-above-the-limit. This also catches a value that was not made negative' }
+  - { require: temporal_source != 'tested' or delta_vt_fr <= margin_tested, per: emitter, because: 'a tested drift for cooling is zero or negative, so with the −0.5 K it is at most that. Our addition' }
+
+properties:
+  - name: the emitters together provide all the cold
+    when: Rat_em_eq_fr > 0
+    zero: sum_over(emitter, Rat_eff_fr) - 1
+  - name: without any emitter there is nothing
+    when: Rat_em_eq_fr == 0
+    true: P_sd_eq_fr == 0 and P_em_eq_fr == 0 and delta_vt_eq_fr == 0 and delta_vs_eq_fr == 0 and sum_over(emitter, Rat_eff_fr) == 0
+  - name: only the proportions between the emitters matter
+    scale: { by: '0.5', of: [Rat_t_fr], grows: [Rat_em_eq_fr] }
+  - name: cold to the air adds up over the emitters
+    zero: P_em_eq_fr * Rat_em_eq_fr - sum_over(emitter, P_emconv_fr * Rat_s_fr * Rat_t_fr)
+  - name: the variation in time is their weighted average
+    zero: delta_vt_eq_fr * Rat_em_eq_fr - sum_over(emitter, delta_vt_fr * Rat_s_fr * Rat_t_fr)
+  - name: the variation in space is their weighted average
+    zero: delta_vs_eq_fr * Rat_em_eq_fr - sum_over(emitter, delta_vs_fr * Rat_s_fr * Rat_t_fr)
+  - name: the equivalent emitter lies between the real ones
+    when: Rat_em_eq_fr > 0
+    true: >
+      P_em_eq_fr >= min_over(emitter, P_emconv_fr) and P_em_eq_fr <= max_over(emitter, P_emconv_fr) and delta_vt_eq_fr >= min_over(emitter, delta_vt_fr) and delta_vt_eq_fr <= max_over(emitter, delta_vt_fr)
+      and delta_vs_eq_fr >= min_over(emitter, delta_vs_fr) and delta_vs_eq_fr <= max_over(emitter, delta_vs_fr)
+  - name: the thermostat gives air and radiation the same weight
+    when: Rat_em_eq_fr > 0
+    zero: P_sd_eq_fr - (1 - P_sd_eq_fr)
+  - name: imprecise control never makes cooling cheaper
+    true: delta_vt_eq_fr <= 0
+  - name: no control keeps the temperature closer than the limit
+    per: emitter
+    true: delta_vt_fr <= limit_cooling
+  - name: a higher ceiling never makes cooling harder
+    rises: { by: '2', of: [h_sp], outputs: [delta_vs_eq_fr] }
+  - name: under a low ceiling the class of the emitter does not matter
+    per: emitter
+    when: h_sp < h_4 and spatial_source == 'class'
+    zero: delta_vs_fr
+  - name: a cooled ceiling spreads its cold evenly at any height
+    per: emitter
+    when: class_em == 'C' and spatial_source == 'class'
+    zero: delta_vs_fr
+  - name: a justified variation in space is used as it is
+    when: "Rat_em_eq_fr > 0 and sum_over(emitter, 1 if spatial_source == 'justified' else 0) == count(emitter)"
+    shift: { by: '1', of: [delta_vs_own], outputs: [delta_vs_eq_fr] }
+  - name: a measured variation in time counts in full
+    when: "Rat_em_eq_fr > 0 and sum_over(emitter, 1 if temporal_source != 'default' else 0) == count(emitter)"
+    shift: { by: '-1', of: [delta_vt_own], outputs: [delta_vt_eq_fr] }
+  - name: a value that is only tested counts half a kelvin more
+    per: emitter
+    when: temporal_source == 'tested'
+    zero: delta_vt_fr - delta_vt_own - margin_tested
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

@@ -1,6 +1,6 @@
 id: long-heat-storage
 title: Heat stored over two weeks and over the year
-version: 0.3.0
+version: 0.3.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -78,16 +78,20 @@ state:
   theta_mq_past:
     unit: degC
     per: past_hour
+    from: group-heat-balance.theta_mq_end
+    run: real-power
     meaning: >
       temperature of the daily mass at the end of that hour (theta_mq_end, Eq. 365, of the component group-heat-balance).
       The temperature before the first hour may be given too, with an age equal to `hour`. The chosen readings ignore it. Three options of hours-in-the-means need it in hour 25, and in hour 337 for the yearly mass.
     initial: The list is empty in the first hour. The first 336 hours do not use it for the yearly mass, nor the first 24 for the two-week mass
   theta_ms_previous:
     unit: degC
+    from: long-heat-storage.theta_ms_end
     meaning: temperature of the two-week mass at the end of the previous hour
     initial: 18 °C (note under Eq. 354, p. 318). See the reading first-hour.
   theta_ma_previous:
     unit: degC
+    from: long-heat-storage.theta_ma_end
     meaning: temperature of the yearly mass at the end of the previous hour
     initial: 18 °C (note under Eq. 358, p. 318). See the reading first-hour.
 
