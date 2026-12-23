@@ -73,7 +73,7 @@ inputs:
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: air temperature of the group at the end of the previous hour (Table 21), initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour. } }
-  omega_i_fin: { unit: '1', per: group, from: water-balance-of-a-group.omega_i_end, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21). Eq. 132 leaves out the mark fin, initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour and that of water-balance-of-a-group } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21). Eq. 132 leaves out the mark fin, initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour and that of water-balance-of-a-group } }
 
 functions:
   rho_moist:

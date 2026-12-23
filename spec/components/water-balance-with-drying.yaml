@@ -1,0 +1,444 @@
+id: water-balance-with-drying
+title: Humidity of the air in a group whose cooling dries the air, and the cold that this takes
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.3.3.1, 8.3.3.2 and 8.3.3.4, Eqs. 829 to 837, with 834 for a group that nothing cools
+  sheet: 8.3 C_Emi_Bilan hydrique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Water condenses on a coil that is colder than the dew point of the room. The air becomes drier, and the coil must give more cold. This component follows the humidity through one hour. The coil can dry the air during the whole hour, stop when the air
+  is as dry as the coil can make it, or start when the air has become humid enough. The results are the humidity at the end of the hour and the cold that the drying took.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour in the calculation of energy use (Th-C), after cooling-coils-of-the-emitters. There it replaces water-balance-of-a-group, also in hours without cooling and in groups without any: the result is then the same as there. In Bbio, coils take no water from the air
+  (p. 548), so use water-balance-of-a-group. The page names no other calculation. For summer comfort nothing is added to the need for cold either, see cooling-need-with-drying: use water-balance-of-a-group there too.
+
+  Nothing goes round in a circle. The need for cold is found first, without drying (Eq. 810). The flow and the temperature of the coil follow from it (Eqs. 817 to 823), then the drying, from the humidity at the end of the previous hour. The cold for the drying is added last (Eq. 828), by
+  cooling-need-with-drying, which also holds the sum over the emitters (Eq. 838). It changes neither the coil nor the temperatures of this hour.
+
+  Keep omega_i_end. In the next hour it is omega_i_fin here and in every component that takes the omega_i_end of water-balance-of-a-group. All of them must still use the old value in this hour.
+
+  The readings first-hour, which-volume, which-density, kitchens-and-bathrooms, air-from-another-group and damp-air of water-balance-of-a-group hold here too.
+
+indexes:
+  emitter: 'an emitter of the group (index em) with the rooms that it cools, in the same order as in heating-and-cooling-need. The list can be empty'
+
+constants:
+  T: { unit: s, value: '3600', eq: '835', page: 549, meaning: length of the time step }
+  s_per_h: { unit: s/h, value: '3600', basis: 'The scenarios give kg/h and Table 89 asks for kg/s. See the reading moisture-per-hour-or-per-second', meaning: seconds in an hour }
+  un: { unit: s, value: '1', eq: '835', page: 549, meaning: 'the 1 from which the page subtracts a time. The name and the unit are ours. See the reading one-or-3600' }
+  L_v_eau: { unit: kJ/kg, value: '2500', table: '89', page: 545, meaning: heat that a kilogram of water gives off when it condenses }
+  kJ_per_Wh: { unit: kJ/Wh, value: '3.6', eq: '836', page: 550, meaning: kilojoules in a watt-hour }
+  rounding: { unit: '1', value: '0.000000001', basis: Ours, meaning: 'how far the sum of the shares may lie from 1, because shares such as 1/3 are rounded' }
+
+inputs:
+  sum_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'all air that enters the group in this hour (Eq. 173, p. 159), also through its ventilation' }
+  sum_omega_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'water vapour that enters with it (Eq. 174, pp. 159–160). Can be slightly negative, because the outdoor humidity can' }
+  w_int_occ: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'moisture of the people in the group (Eq. 40, p. 61). Table 89 writes Aω_int_occ' }
+  w_int: { unit: kg/h, from: occupants-and-internal-gains, meaning: 'other moisture in the group (Eq. 44, p. 61). Table 89 writes Aω_int_hors_occ. 0 in homes (p. 22)' }
+  V: { unit: m**3, meaning: 'volume of the group (Table 89, p. 544)' }
+  rho_int: { unit: kg/m**3, from: zone-air-balance, collect: { own: group }, meaning: 'density of the air of the group, calculated in this hour from the temperature and humidity at the end of the previous one (Eq. 132, p. 142). Printed ρi,g(h−1)' }
+  id_bfr: { unit: '1', from: heating-and-cooling-need, meaning: '1 if the group is cooled in this hour, otherwise 0 (Table 89, p. 544)' }
+  Rat_eff_fr: { unit: '1', per: emitter, from: equivalent-cooling-emitter-of-a-group, meaning: 'share of the emitter in the cooling of the group (Eq. 797, p. 520). Here also its share in the volume, the entering air and the moisture. See the reading which-share' }
+  Q_m_recirc_eff: { unit: kg/s, per: emitter, from: cooling-coils-of-the-emitters, meaning: 'air of the room that is cooled to the temperature of the coil (Eqs. 819 and 822, p. 527). It is the flow of this emitter alone, in all its rooms, so no equation multiplies it by the share. 0 for an emitter that does not dry the air, or whose fan stands still in this hour' }
+  omega_sat: { unit: '1', per: emitter, from: cooling-coils-of-the-emitters, meaning: 'humidity of saturated air at the temperature of the coil (Eq. 823, p. 528), in kg of water vapour per kg of dry air' }
+  Q_m_recirc: { unit: kg/s, per: emitter, from: fans-of-the-emitters, meaning: 'all air that the fans of the emitter move (Eq. 814, p. 526). No effect with the chosen option of the reading cooled-air-or-all-air' }
+
+state:
+  omega_i_fin: { unit: '1', from: water-balance-with-drying.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour, printed ωi,g,fin(h−1). The same for the rooms of every emitter', initial: { is: omega_i_first, because: Not stated in the text. See the reading first-hour of water-balance-of-a-group. } }
+
+functions:
+  A_w:
+    of: { part: '1', recirc: kg/s, w_sat: '1', w_ini: '1', air: kg/s, vapeur: kg/s }
+    unit: '1'
+    eq: 831 to 833
+    page: 547 and 548
+    is: (part * vapeur + recirc * w_sat) / (part * air + recirc) - w_ini
+    meaning: 'how far the humidity would move if nothing changed for ever. Printed A'
+  B_w:
+    of: { part: '1', recirc: kg/s, air: kg/s, masse: kg }
+    unit: 1/s
+    eq: 831 to 833
+    page: 547 and 548
+    is: (part * air + recirc) / (part * masse)
+    meaning: 'part of the air of the rooms that is renewed or dried per second. Printed B'
+  CalculHumiditeSpeFin:
+    of: { part: '1', recirc: kg/s, w_sat: '1', duree: s, w_ini: '1', air: kg/s, vapeur: kg/s, masse: kg }
+    unit: '1'
+    eq: '831'
+    page: 547
+    is: w_ini + A_w(part, recirc, w_sat, w_ini, air, vapeur) * (1 - exp(-B_w(part, recirc, air, masse) * duree))
+    meaning: 'humidity after a time, from the humidity w_ini. The last three arguments are ours: the page takes them from the group'
+  CalculHumiditeSpeMoy:
+    of: { part: '1', recirc: kg/s, w_sat: '1', duree: s, w_ini: '1', air: kg/s, vapeur: kg/s, masse: kg }
+    unit: '1'
+    eq: '832'
+    page: 547
+    is: w_ini + A_w(part, recirc, w_sat, w_ini, air, vapeur) * (1 - (1 - exp(-B_w(part, recirc, air, masse) * duree)) / (B_w(part, recirc, air, masse) * duree))
+    meaning: mean humidity during that time
+  CalculTemps:
+    of: { part: '1', recirc: kg/s, w_sat: '1', w_ini: '1', w_fin: '1', air: kg/s, vapeur: kg/s, masse: kg }
+    unit: s
+    eq: '833'
+    page: 548
+    is: -log(1 - (w_fin - w_ini) / A_w(part, recirc, w_sat, w_ini, air, vapeur)) / B_w(part, recirc, air, masse)
+    meaning: 'time that the humidity takes from w_ini to w_fin. The page calls the argument of the logarithm C'
+
+equations:
+  Aw_int_occ: { unit: kg/s, table: '89', page: 544, basis: 'The conversion is not printed. See the reading moisture-per-hour-or-per-second', is: w_int_occ / s_per_h, meaning: 'moisture of the people, printed Aω_int_occ' }
+  Aw_int_hors_occ: { unit: kg/s, table: '89', page: 544, basis: As above, is: w_int / s_per_h, meaning: 'other moisture, printed Aω_int_hors_occ' }
+  A_int: { unit: kg/s, eq: '830', page: 546, is: Aw_int_occ + Aw_int_hors_occ, meaning: 'all moisture given off inside the group, printed Aω_int' }
+  vapeur: { unit: kg/s, eq: '831, the bracket above the line of A', page: 547, is: sum_omega_Qma + A_int, meaning: 'all vapour that comes into the air of the group. The name is ours' }
+  m_air: { unit: kg, eq: '831, the product below the line of B', page: 547, is: V * rho_int, meaning: 'air in the group. The name is ours. See the reading dry-or-moist-air' }
+  part_totale: { unit: '1', basis: 'Ours, for the domain and the reading group-without-cooling', is: 'sum_over(emitter, Rat_eff_fr)', meaning: 'sum of the shares: 1, or 0 if nothing cools the group' }
+  Q_batt: { unit: kg/s, per: emitter, eq: '835', page: 549, is: Q_m_recirc_eff, meaning: 'air that the coil dries. The name is ours. See the reading emitter-without-rooms' }
+  Q_temps: { unit: kg/s, per: emitter, eq: '835', page: 549, is: Q_m_recirc, meaning: 'the flow with which the page finds the time until the drying stops. The name is ours. See the reading cooled-air-or-all-air' }
+  active: { unit: '1', per: emitter, eq: '835', page: 549, is: id_bfr, meaning: '1 if the coil can dry the air in this hour, otherwise 0. The name is ours. See the reading no-air-enters' }
+  omega_sans_deshu: { unit: '1', eq: '834', page: 548, is: 'CalculHumiditeSpeFin(1, 0, 0, T, omega_i_fin, sum_Qma, vapeur, m_air)', meaning: 'humidity of the group at the end of the hour if nothing dries the air, as in Bbio' }
+  omega_fin_sans_deshu: { unit: '1', per: emitter, eq: '835', page: 549 and 550, is: 'CalculHumiditeSpeFin(Rat_eff_fr, 0, omega_sat, T, omega_i_fin, sum_Qma, vapeur, m_air)', meaning: 'the same for the rooms of the emitter, printed ωi,g,fin,sans_deshu. See the reading emitter-without-rooms' }
+  omega_fin_deshu_perm:
+    unit: '1'
+    per: emitter
+    eq: '835'
+    page: 549
+    is: CalculHumiditeSpeFin(Rat_eff_fr, Q_batt, omega_sat, T, omega_i_fin, sum_Qma, vapeur, m_air) if active == 1 and omega_i_fin >= omega_sat else omega_i_fin
+    meaning: 'humidity at the end of the hour if the coil took part all the time. Only used if the hour starts with drying. Otherwise we give the humidity at the start, which has no effect'
+  cas:
+    unit: choice
+    one_of: [none, whole-hour, stops, starts]
+    per: emitter
+    eq: '835'
+    page: 549 and 550
+    is: >
+      'none' if active == 0
+      else (('whole-hour' if omega_fin_deshu_perm >= omega_sat else 'stops') if omega_i_fin >= omega_sat
+      else ('none' if omega_fin_sans_deshu <= omega_sat else 'starts'))
+    meaning: >
+      which of the cases of the page applies. none: the coil never dries the air. whole-hour: it does so during the whole hour. stops: from the start until the air is as dry as saturated air at the coil. starts: from the time at which the air has become more humid than that. The name is ours. See the reading no-air-enters for closed rooms, and accuracy for values almost at a limit
+  dt_avant: { unit: s, per: emitter, eq: '835', page: 550, is: "CalculTemps(Rat_eff_fr, 0, omega_sat, omega_i_fin, omega_sat, sum_Qma, vapeur, m_air) if cas == 'starts' else 0", meaning: 'time before the drying starts, printed dtsec' }
+  dt_deshu:
+    unit: s
+    per: emitter
+    eq: '835'
+    page: 549 and 550
+    is: >
+      T if cas == 'whole-hour'
+      else (CalculTemps(Rat_eff_fr, Q_temps, omega_sat, omega_i_fin, omega_sat, sum_Qma, vapeur, m_air) if cas == 'stops'
+      else (T - dt_avant if cas == 'starts' else 0))
+    meaning: time during which the coil dries the air
+  dt_apres: { unit: s, per: emitter, eq: '835', page: 549, is: "un - dt_deshu if cas == 'stops' else 0", meaning: 'time after the drying has stopped, also printed dtsec. The coil takes no more water out until the end of the hour. See the reading one-or-3600' }
+  omega_moy_deshu:
+    unit: '1'
+    per: emitter
+    eq: '835'
+    page: 549 and 550
+    is: "0 if cas == 'none' else CalculHumiditeSpeMoy(Rat_eff_fr, Q_batt, omega_sat, dt_deshu, omega_sat if cas == 'starts' else omega_i_fin, sum_Qma, vapeur, m_air)"
+    meaning: 'mean humidity while the coil dries the air, printed ωi,g,moy_deshu. 0 if it does not. See the reading drying-of-no-length'
+  omega_fin_em:
+    unit: '1'
+    per: emitter
+    eq: '835'
+    page: 549 and 550
+    is: >
+      omega_fin_sans_deshu if cas == 'none'
+      else (omega_fin_deshu_perm if cas == 'whole-hour'
+      else (CalculHumiditeSpeFin(Rat_eff_fr, 0, omega_sat, dt_apres, omega_sat, sum_Qma, vapeur, m_air) if cas == 'stops'
+      else CalculHumiditeSpeFin(Rat_eff_fr, Q_batt, omega_sat, dt_deshu, omega_sat, sum_Qma, vapeur, m_air)))
+    meaning: 'humidity in the rooms of the emitter at the end of the hour, printed ωi,g,fin with em above'
+  Q_sys_lat_em: { unit: Wh, per: emitter, eq: '836', page: 550, is: '-L_v_eau / kJ_per_Wh * dt_deshu * Q_batt * max(0, omega_moy_deshu - omega_sat)', meaning: 'cold that the emitter gives to dry the air, printed Qsys_lat with em above. Zero or negative' }
+  omega_i_end: { unit: '1', eq: '837', page: 550, is: 'sum_over(emitter, Rat_eff_fr * omega_fin_em)', meaning: 'kg of water vapour per kg of dry air in the group at the end of this hour, printed ωi,g,fin(h). See the reading group-without-cooling' }
+
+outputs: [Q_sys_lat_em, omega_fin_em, omega_i_end]
+
+readings:
+  one-or-3600:
+    kind: error
+    question: How long does the hour last after the drying has stopped?
+    where: Eq. 835, p. 549, against the same difference on p. 550
+    options:
+      rest-of-the-hour:
+        says: 3600 seconds less the time of the drying.
+        sets:
+          dt_apres: "T - dt_deshu if cas == 'stops' else 0"
+      as-printed:
+        says: 1 less that time, with both in seconds.
+        effect: as-printed
+      one-hour-used-as-seconds:
+        says: 1 hour less that time in hours, and the result goes unconverted into Eq. 831, which takes it for seconds.
+        sets:
+          dt_apres: "un - dt_deshu / 3600 if cas == 'stops' else 0"
+    chosen: rest-of-the-hour
+    because: >
+      The page takes a time in seconds from 1. Everything else in the equation is in seconds, and Table 89 (p. 545) gives dtdeshu in seconds. So the rest would be negative as soon as the drying lasts more than a second, and a time cannot be. Page 550 prints 3600 less the other
+      part of the hour, and with it the parts make up the hour. The table lists Δtsec in hours, and 1 is right if both are in hours. Converted to the seconds that Eq. 831 takes (p. 547), that gives the same as our reading. Unconverted, less than a second would be left of the hour.
+    in_2012: Eq. 898, pp. 533 and 534, prints the same 1 and the same 3600.
+    status: Settled by the units and by p. 550.
+  cooled-air-or-all-air:
+    kind: error
+    question: With which flow does the time until the drying stops follow, the air that is cooled or all air of the fan?
+    where: Eq. 835, p. 549, the line with CalculTemps
+    options:
+      cooled-air:
+        says: The air that is cooled to the temperature of the coil, Qm_recirc_eff, as in every other line.
+        sets:
+          Q_temps: Q_batt
+      all-air:
+        says: All air that the fans move, Qm_recirc.
+        effect: as-printed
+    chosen: cooled-air
+    because: >
+      The line prints Qm_recirc, without eff. The mean humidity during the same time and the cold of Eq. 836 have Qm_recirc_eff, and Eq. 829 (p. 546) lets only that flow dry the air. With two different flows water is not conserved: the humidity falls to that of the coil in a time in which the
+      coil has not taken that much water. Table 89 (p. 544) does not list Qm_recirc without eff either. Against it, p. 549 calls all air that is moved and touches the coil the flow of recirculation, and sheet 8.1 has a value with exactly the printed name. The difference only exists in hours in which the drying stops. With a coil of constant temperature, whose flow does not come from the fan (Eq. 822, p. 527), the printed flow can also give a time longer than the hour.
+    in_2012: Eq. 898, p. 533, prints the same.
+    status: No official answer known. Our reading keeps the balance of water.
+  no-air-enters:
+    kind: gap
+    question: What is the humidity in an hour in which no air enters?
+    where: Eqs. 831 to 833, pp. 547 and 548
+    options:
+      as-printed:
+        says: Without entering air and without air over the coil, a division by zero, so no value.
+        effect: as-printed
+      moisture-stays:
+        says: All moisture given off in the group stays in its air until the coil takes it out. So without drying the humidity rises in a straight line.
+        sets:
+          active: 1 if id_bfr == 1 and Q_batt > 0 else 0
+          cas: >
+            'none' if active == 0
+            else (('whole-hour' if vapeur >= sum_Qma * omega_sat or omega_fin_deshu_perm >= omega_sat else 'stops') if omega_i_fin >= omega_sat
+            else ('none' if omega_fin_sans_deshu <= omega_sat else 'starts'))
+          omega_sans_deshu: CalculHumiditeSpeFin(1, 0, 0, T, omega_i_fin, sum_Qma, vapeur, m_air) if sum_Qma > 0 else omega_i_fin + vapeur * T / m_air
+          dt_avant: >
+            0 if cas != 'starts'
+            else (CalculTemps(Rat_eff_fr, 0, omega_sat, omega_i_fin, omega_sat, sum_Qma, vapeur, m_air) if sum_Qma > 0
+            else (omega_sat - omega_i_fin) * m_air / vapeur)
+    chosen: moisture-stays
+    because: >
+      This is what Eq. 829 (p. 546), of which the three functions are the solution, gives without entering air. It is also their limit for ever smaller flows. A coil without air dries nothing, so we also skip its cases. Where air enters, that changes no result: the page then divides the hour in two parts with the same formula.
+      In closed rooms the drying never stops, because the air comes ever closer to the humidity of the coil and does not reach it. We write that condition out, for all air that is at least as humid as the coil where it enters. In exact numbers it changes nothing. In rounded ones the printed comparison alone
+      can find a drying that stops, and then no time for it.
+    in_2012: Eqs. 894 to 896, pp. 531 and 532, are the same.
+    status: Algebra, from the equation on p. 546.
+  emitter-without-rooms:
+    kind: gap
+    question: What happens to an emitter with a share of 0?
+    where: Eqs. 831 to 835, pp. 547 to 550
+    options:
+      dries-nothing:
+        says: It has no rooms to cool, so it dries nothing. Its rooms get the humidity without drying, which does not count in the group.
+        sets:
+          Q_batt: Q_m_recirc_eff if Rat_eff_fr > 0 else 0
+          omega_fin_sans_deshu: omega_sans_deshu
+      as-printed:
+        says: The equations divide by zero, so no value.
+        effect: as-printed
+    chosen: dries-nothing
+    because: >
+      An emitter that only heats stands in the list with a share of 0, and B then divides by the air of no rooms. Eq. 837 gives its humidity no weight. For any other share the option changes nothing: without a flow over the coil, the share stands above and below the line in A and in B, and disappears.
+    in_2012: Eqs. 894 to 898, pp. 531 to 534, are the same.
+    status: Algebra. The flow of an emitter without rooms is ignored, which is ours.
+  drying-of-no-length:
+    kind: gap
+    question: What is the mean humidity during a drying that stops as soon as it starts?
+    where: Eqs. 832 and 835, pp. 547 and 549
+    options:
+      humidity-of-the-coil:
+        says: That of saturated air at the coil. No cold follows from it.
+        sets:
+          omega_moy_deshu: >
+            0 if cas == 'none' else (omega_sat if dt_deshu == 0
+            else CalculHumiditeSpeMoy(Rat_eff_fr, Q_batt, omega_sat, dt_deshu, omega_sat if cas == 'starts' else omega_i_fin, sum_Qma, vapeur, m_air))
+      as-printed:
+        says: The equation divides by zero, so no value.
+        effect: as-printed
+    chosen: humidity-of-the-coil
+    because: The hour can start with exactly the humidity of saturated air at the coil while drier air enters. The page then finds a time of 0. This is the limit for a short time, and Eq. 836 multiplies it by that time.
+    in_2012: Eqs. 895 and 898, pp. 531 and 533, are the same.
+    status: Algebra. It changes no other result.
+  group-without-cooling:
+    kind: gap
+    question: What is the humidity of a group that no emitter cools?
+    where: Eq. 837, p. 550, against p. 549
+    options:
+      as-in-bbio:
+        says: That of the whole group without drying, as in Bbio.
+        sets:
+          omega_i_end: 'sum_over(emitter, Rat_eff_fr * omega_fin_em) if part_totale > 0 else omega_sans_deshu'
+      as-printed:
+        says: The sum has no terms, or only shares of 0. So 0, perfectly dry air.
+        effect: as-printed
+    chosen: as-in-bbio
+    because: Page 549 says that the calculation differs from that of Bbio only if cooling emitters serve the group and are asked for cold. A mean without weights has no value either.
+    in_2012: Page 533 says the same.
+    status: Settled by p. 549.
+  one-time-or-one-per-emitter:
+    kind: wording
+    question: Has each emitter its own time of drying, or has the group one?
+    where: Eqs. 835 and 836, pp. 549 and 550, and Table 89, pp. 544 and 545
+    options:
+      per-emitter:
+        says: Each has its own.
+      one-for-the-group:
+        says: The group has one, such as that of the last emitter. The cold then depends on the order of the list. Not calculated here.
+        effect: not-calculated
+    chosen: per-emitter
+    because: >
+      Page 549 finds the time inside the process for each emitter, from its own flow and coil, and Eq. 836 multiplies it by the flow and the mean humidity of that emitter. Only then does the cold agree with the water that the emitter took out. Against it, dtdeshu has no mark em, and
+      Table 89 calls it the total time of the hour. The table also lists a Δthum with em, which no equation uses.
+    in_2012: Eqs. 898 and 899, pp. 533 and 534, print it without the mark too.
+    status: Settled by the place in the text and by the balance of water.
+  mean-humidity-of-the-hour:
+    kind: gap
+    question: What is the mean humidity of the group, which Table 89 lists as a result?
+    where: Table 89, p. 545, ωi,g,moy(h)
+    options:
+      not-given:
+        says: It is left out.
+      mean-over-the-hour:
+        says: The mean over all parts of the hour, weighted by the shares. Not calculated here.
+        effect: not-calculated
+      mean-of-start-and-end:
+        says: Halfway between the humidity at the start and at the end of the hour. Not calculated here.
+        effect: not-calculated
+    chosen: not-given
+    because: No equation of the sheet gives or uses it. The mean of Eq. 835 is another one. It counts only the time of the drying, and is 0 without drying.
+    status: No official answer known. No result here depends on it.
+  which-share:
+    kind: wording
+    question: Which share divides the group into rooms?
+    where: Eqs. 831 to 837, pp. 547 to 550, with Table 89, p. 544, and Eqs. 796 to 798, pp. 519 and 520
+    options:
+      share-of-the-cooling:
+        says: The share of the emitter in the cooling, among the emitters that cool. The shares add up to 1, so the rooms make up the whole group, also if a part of it has no cooling.
+      share-of-the-heating:
+        says: Its share in the heating. Not calculated here.
+        effect: not-calculated
+      share-of-the-floor-area:
+        says: Its part of the floor area. Rooms without cooling then stay apart, and nothing dries their air. Not calculated here.
+        effect: not-calculated
+    chosen: share-of-the-cooling
+    because: The equations write Rateff and Ratem_eff without saying for which use. Table 89 lists only Rateff_fr, for cold. Eq. 837 needs shares that add up to 1, which Eq. 797 gives.
+    in_2012: Eqs. 894 to 900, pp. 531 to 534, write it in the same ways.
+    status: Settled by Table 89.
+  one-air-or-rooms-apart:
+    kind: contradiction
+    question: Do several emitters dry the same air, or does each have its own rooms?
+    where: Eq. 829, p. 546, against p. 549
+    options:
+      rooms-apart:
+        says: Each has its own rooms during the hour. All rooms start the next hour with the mean of the group.
+      one-air:
+        says: All dry the one air of the group, as the sum in Eq. 829 says. Not calculated here.
+        effect: not-calculated
+      rooms-apart-all-year:
+        says: Each has its own rooms, which also start with their own humidity of the previous hour. Not calculated here.
+        effect: not-calculated
+    chosen: rooms-apart
+    because: Page 549 announces the first as a simplification, and Eq. 835 starts every emitter from ωi,g,fin(h−1) without the mark em. With one emitter there is no difference.
+    in_2012: Page 533 says the same.
+    status: Settled by p. 549.
+  moisture-per-hour-or-per-second:
+    kind: contradiction
+    question: In which unit do the scenarios give the moisture?
+    where: Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
+    options:
+      kg-per-hour:
+        says: In kg/h. Eq. 830 needs kg/s, so divide by 3600.
+      kg-per-second:
+        says: In kg/s, as Table 89 says of the same values.
+        with: { water-balance-of-a-group: { moisture-per-hour-or-per-second: kg-per-second } }
+        sets:
+          Aw_int_occ: w_int_occ / s_per_h * 3600
+          Aw_int_hors_occ: w_int / s_per_h * 3600
+    chosen: kg-per-hour
+    because: Page 21 gives 0.055 kg per hour for an adult at rest, and Eq. 40 multiplies such a value by the number of people. water-balance-of-a-group has the same reading, with more reasons.
+    status: Settled by the size of the numbers.
+  dry-or-moist-air:
+    kind: contradiction
+    question: Is the mass of air in the group that of dry air or of moist air?
+    where: Eq. 831, p. 547, and Table 89, p. 544, with Eq. 132, p. 142
+    options:
+      density-as-printed:
+        says: Multiply the volume by the printed density, which includes the water vapour.
+      dry-air:
+        says: Take the mass of the dry air alone. Not calculated here, because the entering air and the air over the coil would have to be given in dry air too.
+        effect: not-calculated
+    chosen: density-as-printed
+    because: Table 89 calls the entering flows dry air and counts humidity per kg of dry air. The equation prints the density of sheet 5.6 without a correction. The difference is about 1 % of the mass at 0.01 kg/kg. water-balance-of-a-group has the same reading.
+    in_2012: Eq. 894, p. 531, is the same.
+    status: No official answer known. The formula as printed.
+
+domain:
+  - { require: sum_Qma >= 0, because: it is a sum of flows that enter }
+  - { require: sum_Qma > 0 or sum_omega_Qma == 0, because: without air no vapour enters either }
+  - { require: w_int_occ >= 0 and w_int >= 0, because: people and activities give off moisture and take none }
+  - { require: V > 0, because: 'Eq. 831 divides by the mass of the air in the group. Table 89 lets the volume be 0, but a group has air' }
+  - { require: rho_int > 0, because: likewise }
+  - { require: id_bfr == 0 or id_bfr == 1, because: it is an indicator }
+  - { require: Rat_eff_fr >= 0, per: emitter, because: it is a share }
+  - { require: Q_m_recirc_eff >= 0 and Q_m_recirc >= 0, per: emitter, because: a fan does not blow backwards }
+  - { require: omega_sat > 0, per: emitter, because: 'saturated air holds some water at any temperature: Eq. 823 (p. 528) is an exponential' }
+  - { require: abs(part_totale - 1) <= rounding or (part_totale == 0 and id_bfr == 0), because: 'Eq. 797 (p. 520) gives shares that add up to 1, or only shares of 0. A group in which nothing cools cannot be cooled' }
+
+properties:
+  - name: 'the coil takes out what the water balance asks for, if it dries all the time'
+    per: emitter
+    when: cas == 'whole-hour'
+    zero: Rat_eff_fr * (m_air * (omega_fin_em - omega_i_fin) - (vapeur - sum_Qma * omega_moy_deshu) * T) - Q_sys_lat_em * kJ_per_Wh / L_v_eau
+  - name: 'the same until the drying stops, when the air is as humid as saturated air at the coil'
+    per: emitter
+    when: cas == 'stops'
+    zero: Rat_eff_fr * (m_air * (omega_sat - omega_i_fin) - (vapeur - sum_Qma * omega_moy_deshu) * dt_deshu) - Q_sys_lat_em * kJ_per_Wh / L_v_eau
+  - name: the same from the time at which it starts
+    per: emitter
+    when: cas == 'starts'
+    zero: Rat_eff_fr * (m_air * (omega_fin_em - omega_sat) - (vapeur - sum_Qma * omega_moy_deshu) * dt_deshu) - Q_sys_lat_em * kJ_per_Wh / L_v_eau
+  - name: 'before the drying starts, the way to go to the humidity of the entering air and the moisture together falls with the air that enters'
+    per: emitter
+    when: cas == 'starts'
+    zero: (vapeur - sum_Qma * omega_sat) - (vapeur - sum_Qma * omega_i_fin) * exp(-sum_Qma * dt_avant / m_air)
+  - name: the same after the drying has stopped
+    per: emitter
+    when: cas == 'stops'
+    zero: (vapeur - sum_Qma * omega_fin_em) - (vapeur - sum_Qma * omega_sat) * exp(-sum_Qma * (T - dt_deshu) / m_air)
+  - name: the parts of the hour make up the hour, and none is negative
+    per: emitter
+    when: cas == 'stops' or cas == 'starts'
+    true: dt_avant >= 0 and dt_deshu >= 0 and dt_apres >= 0 and abs(dt_avant + dt_deshu + dt_apres - T) <= rounding * T
+  - name: drying never makes the air more humid and never gives cold back
+    per: emitter
+    true: omega_fin_em <= omega_sans_deshu and Q_sys_lat_em <= 0
+  - name: the coil gives cold for the drying whenever the air ends drier than it would without a coil
+    per: emitter
+    when: Q_sys_lat_em == 0
+    zero: omega_fin_em - omega_sans_deshu
+  - name: 'the air never becomes drier than the driest of three: the air at the start, saturated air at the coil, and what enters'
+    per: emitter
+    true: sum_Qma * omega_fin_em >= min(sum_Qma * omega_sat, vapeur, sum_Qma * omega_i_fin)
+  - name: the coil never takes out more water than there was and has come in
+    per: emitter
+    when: sum_omega_Qma >= 0 and omega_i_fin >= 0
+    true: -Q_sys_lat_em * kJ_per_Wh / L_v_eau <= Rat_eff_fr * (m_air * omega_i_fin + vapeur * T)
+  - name: 'without cooling the humidity follows the water balance without a coil'
+    when: id_bfr == 0 and sum_Qma > 0
+    zero: (vapeur - sum_Qma * omega_i_end) - (vapeur - sum_Qma * omega_i_fin) * exp(-sum_Qma * T / (V * rho_int))
+  - name: without cooling and without entering air the water given off is in the air of the group
+    when: id_bfr == 0 and sum_Qma == 0
+    zero: (omega_i_end - omega_i_fin) * V * rho_int - A_int * T
+  - name: moisture of people and of activities counts alike
+    zero: A_int * s_per_h - w_int_occ - w_int
+  - name: more moisture or more humid air at the start never gives drier air at the end
+    rises: { by: '0.001', of: [w_int_occ, omega_i_fin], outputs: [omega_i_end, omega_fin_em] }
+  - name: 'a group twice as large, with twice the air, moisture and coils, has the same humidity and needs twice the cold'
+    scale: { by: '2', of: [sum_Qma, sum_omega_Qma, w_int_occ, w_int, V, Q_m_recirc_eff, Q_m_recirc], grows: [Q_sys_lat_em] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Exponentials and one logarithm. For very little air over the coil and from outside, 1 − exp(−x) and the mean of Eq. 832 lose digits: use expm1 and log1p, or a series for a small x. If the air reaches the humidity of the coil almost exactly at the end of the hour, rounding decides between whole-hour and stops. Both give the same result there.

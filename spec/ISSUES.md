@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 113 |
-| Contradictions | Two places in the text disagree | 490 |
-| Gaps | The text does not say what to do, or leaves something undefined | 652 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 305 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 117 |
+| Contradictions | Two places in the text disagree | 497 |
+| Gaps | The text does not say what to do, or leaves something undefined | 657 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 311 |
 
 ## Errors
 
@@ -268,6 +268,17 @@ Status: Shown from the equations and settled by p. 1384.
 In 2012: Nothing comparable was found.
 
 Status: Shown from the equations and Table 335.
+
+### Which cell gets the coefficient of 32 °C for a machine that cools the air of the rooms?
+
+[Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cell-at-32-degrees` · The second line of Eq. 1265, p. 797, against the words above it and Figure 133, p. 796
+
+- `row-at-32` **(chosen)**: The cell at 32 °C inside in the column of the pivot, (3,4). The cell that the equation names is filled from its own row, like all others.
+- `as-printed`: The cell (4,3), at 37 °C inside and 25 °C outside. No line fills (3,4), so without entered values the whole row at 32 °C stays 0.
+
+In 2012: The equation prints the same numbers (p. 771), but there the column comes first. (4,3) was then column 4 and row 3, the right cell. Its other cells were turned round for 2020.
+
+Status: Shown from the page itself. No official correction known.
 
 ### Does a cascade begin with the whole demand or only with what was left over from the hour before?
 
@@ -666,9 +677,9 @@ In 2012: Eq. 1259 (p. 873) prints ρinter.
 
 Status: No official correction known for 2020. The previous official text prints the density of the fluid.
 
-### If hot water took a part of the hour, does the electricity for heating count only for the time that is left?
+### If hot water took a part of the hour, does the electricity for heating or cooling count only for the time that is left?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-in-the-time-left` · Eq. 1293, p. 813, with Eqs. 1300 to 1310, pp. 816 and 817, against p. 1691
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-in-the-time-left` · Eqs. 1293 and 1294, pp. 813 and 814, with Eqs. 1300 to 1310, pp. 816 and 817, against p. 1691
 
 - `time-left` **(chosen)**: Yes. The power of the compressor is reduced in the same way as the heat.
 - `whole-hour`: No. Only the heat is reduced.
@@ -676,6 +687,15 @@ Status: No official correction known for 2020. The previous official text prints
 In 2012: The pages that we read (pp. 786 to 790) have no such factor.
 
 Status: Shown from the equations. No official correction known. No effect on a machine with one service.
+
+### What if hot water takes more than three quarters of the hour before cooling?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `no-time-left-to-cool` · Eq. 1294, p. 814
+
+- `nothing` **(chosen)**: The machine does not cool in this hour. All that is asked is still missing.
+- `as-printed`: The part of the hour, and with it the power, is below 0. The machine then warms the rooms.
+
+Status: Shown from the equation. No official correction known. No effect on a machine that makes no hot water.
 
 ### From which cell does the table of a machine from ground water to room air grow?
 
@@ -1160,6 +1180,29 @@ Status: No official answer known. The 2012 text agrees.
 - `as-printed`: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
 
 Status: No official correction known.
+
+### How long does the hour last after the drying has stopped?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `one-or-3600` · Eq. 835, p. 549, against the same difference on p. 550
+
+- `rest-of-the-hour` **(chosen)**: 3600 seconds less the time of the drying.
+- `as-printed`: 1 less that time, with both in seconds.
+- `one-hour-used-as-seconds`: 1 hour less that time in hours, and the result goes unconverted into Eq. 831, which takes it for seconds.
+
+In 2012: Eq. 898, pp. 533 and 534, prints the same 1 and the same 3600.
+
+Status: Settled by the units and by p. 550.
+
+### With which flow does the time until the drying stops follow, the air that is cooled or all air of the fan?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `cooled-air-or-all-air` · Eq. 835, p. 549, the line with CalculTemps
+
+- `cooled-air` **(chosen)**: The air that is cooled to the temperature of the coil, Qm_recirc_eff, as in every other line.
+- `all-air`: All air that the fans move, Qm_recirc.
+
+In 2012: Eq. 898, p. 533, prints the same.
+
+Status: No official answer known. Our reading keeps the balance of water.
 
 ### Are heat and electricity still added after the first 24 hours of stage E?
 
@@ -2011,6 +2054,28 @@ Status: The equation. No official answer known.
 In 2012: Nothing comparable was found.
 
 Status: Settled by the edition.
+
+### Does the table grow from the column or from the row of the pivot?
+
+[Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1263 against that equation, p. 795, and the same on p. 797
+
+- `column-first` **(chosen)**: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+- `row-first`: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here.
+
+In 2012: The same sentence without the brackets, and the same order in the equations (p. 766).
+
+Status: The equations settle it. No official answer known.
+
+### Can the pivot be a declared EER while other cells are certified or justified?
+
+[Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `declared-pivot-beside-measured-cells` · The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+
+- `not-possible` **(chosen)**: No. With measured values the pivot is one of them. A declared EER counts only if nothing was measured.
+- `possible`: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+
+In 2012: The equations for cooling use a declared pivot only where nothing was measured (p. 765).
+
+Status: The equation settles it. No official answer known.
 
 ### Is the lowest design temperature the average of departure and return, the departure, or colder than both?
 
@@ -3300,7 +3365,7 @@ Status: No official answer known.
 
 ### If extracted air holds enough heat for only a part of the full power, does the electricity fall too?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-when-the-air-is-the-limit` · Eqs. 1291, p. 813, and 1296 to 1306, pp. 814 to 816, against Eq. 1455, p. 929
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-when-the-air-is-the-limit` · Eqs. 1291 and 1292, p. 813, and 1296 to 1306, pp. 814 to 816, against Eqs. 1455 and 1457, p. 929
 
 - `stays-at-full-load` **(chosen)**: No. The limited heat counts as full load, with all the electricity of full load. The COP then falls.
 - `falls-with-the-heat`: Yes. The machine works as at the same heat with enough air. The electricity is counted against the full power without the limit of the air.
@@ -3312,7 +3377,7 @@ Status: No official answer known for 2020. The previous official text let the el
 
 ### Does a machine that is not called in this hour, as a machine that only heats in summer, use its power at rest?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-out-of-season` · Eqs. 1324 and 1337, pp. 818 and 820, against pp. 677 and 819
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `electricity-out-of-season` · Eqs. 1324 and 1337, pp. 818 and 820, against pp. 677 and 819
 
 - `nothing` **(chosen)**: No. It uses nothing, and both results are 0.
 - `only-in-the-second-result`: The electricity Q_cons is 0, but W_aux_pro still holds the power at rest, because Eq. 1337 has no condition.
@@ -3322,9 +3387,9 @@ In 2012: Page 789 says it outright. Outside its season the machine is switched o
 
 Status: No official answer known for 2020. The previous official text gives 0.
 
-### If hot water took a part of the hour, for how long does the power at rest count in the run for heating?
+### If hot water took a part of the hour, for how long does the power at rest count in the run for heating or cooling?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-beside-hot-water` · Eqs. 1303, 1310 and 1317, pp. 816 and 817, and Eq. 1324, p. 818, against Eq. 1325 and the words above it, p. 819
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-beside-hot-water` · Eqs. 1303, 1310 and 1317, pp. 816 and 817, and Eq. 1324, p. 818, against Eqs. 1325 and 1326 and the words above them, p. 819
 
 - `time-left` **(chosen)**: For the time that is left, in every regime. The formula therefore has no test of the regime.
 - `whole-hour`: For the whole hour if there is any heating. For the time that is left if there is none, whether nothing is asked or the machine is past its limits.
@@ -3336,7 +3401,7 @@ Status: No official answer known. No effect on a machine with one service.
 
 ### With which temperatures are the limits compared, those of the words or those of the equation?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `temperature-that-is-tested` · The words on p. 814 against Eq. 1296, p. 814
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `temperature-that-is-tested` · The words on p. 814 against Eq. 1296, p. 814, and those on p. 815 against Eq. 1297
 
 - `mean` **(chosen)**: Those of the equation, θaval(h), for water the mean of flow and return, and θamont(h), that of the source. They are the same temperatures as in the table of performances.
 - `flow`: Those of the words, the water that leaves the machine and the outside air. Pass these as theta_aval and theta_amont here, and the others to heat-pump-at-full-load.
@@ -3345,9 +3410,27 @@ In 2012: The same words and the same equation (p. 729).
 
 Status: No official answer known.
 
+### Can a machine make hot water and cool in the same hour?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `hot-water-and-cooling-in-one-hour` · Pages 811 to 814 and 676, against Eq. 1020, p. 675, and pp. 667, 668 and 821
+
+- `hot-water-first` **(chosen)**: Yes. It makes hot water first and cools in the time that is left. Pass that time as R_puis_dispo.
+- `cooling-alone`: No. In an hour with a demand for cooling it makes no hot water. Pass 1 for R_puis_dispo.
+
+Status: No official answer known. No effect on a machine that makes no hot water.
+
+### What does the run for heating of a reversible machine give in an hour in which cooling is asked?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `machine-that-cools-in-this-hour` · Page 813 against pp. 677 and 680
+
+- `not-called` **(chosen)**: Nothing at all. The machine is not called for heating. Pass 0 for en_service and for Q_req.
+- `called-without-power`: It is called and can give nothing. Its power at rest then counts for heating too, and the heat that was asked is still missing. This is not calculated here.
+
+Status: Page 819 settles it. No official answer known.
+
 ### Does a machine that heats a tank use its power at rest in every hour, or only in hours in which it is called?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `rest-hours-of-a-tank` · Eq. 1324, p. 818, and p. 675, against step 3 on p. 1160
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `rest-hours-of-a-tank` · Eq. 1324, p. 818, and p. 675, against step 3 on p. 1160
 
 - `every-hour` **(chosen)**: In every hour in which its hot water service is switched on. Pass 1 for en_service in all hours, also in summer. On days without hot water that holds too, with the chosen option of days-without-hot-water in tank-thermostat.
 - `only-when-allowed`: Only in hours in which the control of the tank lets it work. Pass i_active_base of tank-thermostat for en_service.
@@ -3356,9 +3439,9 @@ In 2012: Page 789 says that a machine is switched on during its season and off o
 
 Status: No official answer known.
 
-### Is W_aux_pro added to the electricity of a machine that heats a tank?
+### Is W_aux_pro added to the electricity of the machine?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-in-two-results` · Eqs. 1336 and 1337, p. 820, with Eq. 1960, p. 1163
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `power-at-rest-in-two-results` · Eqs. 1336 and 1337, p. 820, with Eq. 1960, p. 1163
 
 - `inside` **(chosen)**: No. Q_cons contains it. Take Q_cons alone, or pass 0 for W_aux_pro in Eq. 1960.
 - `added`: Yes, as Eq. 1960 adds the two for every kind of heater.
@@ -3369,7 +3452,7 @@ Status: No official answer known.
 
 ### If hot water took a part of the hour, does W_aux_pro of the heating hold the power at rest of the whole hour?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `second-result-beside-hot-water` · Eq. 1337, p. 820, with pp. 675 and 677, against p. 819
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `second-result-beside-hot-water` · Eq. 1337, p. 820, with pp. 675 and 677, against p. 819
 
 - `whole-hour` **(chosen)**: Yes, as printed. W_aux_pro is then more than the power at rest in Q_cons.
 - `time-left`: No. Only for the time that is left, as in Q_cons.
@@ -5983,6 +6066,38 @@ Status: Settled by the size of the numbers.
 In 2012: Page 528, Eqs. 892 and 894, pp. 530–531, and Eq. 241, p. 178, are the same.
 
 Status: No official answer known. The previous official text prints the same.
+
+### Do several emitters dry the same air, or does each have its own rooms?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `one-air-or-rooms-apart` · Eq. 829, p. 546, against p. 549
+
+- `rooms-apart` **(chosen)**: Each has its own rooms during the hour. All rooms start the next hour with the mean of the group.
+- `one-air`: All dry the one air of the group, as the sum in Eq. 829 says. Not calculated here.
+- `rooms-apart-all-year`: Each has its own rooms, which also start with their own humidity of the previous hour. Not calculated here.
+
+In 2012: Page 533 says the same.
+
+Status: Settled by p. 549.
+
+### In which unit do the scenarios give the moisture?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `moisture-per-hour-or-per-second` · Table 89, p. 544, against p. 21 and Eqs. 40 and 44, p. 61
+
+- `kg-per-hour` **(chosen)**: In kg/h. Eq. 830 needs kg/s, so divide by 3600.
+- `kg-per-second`: In kg/s, as Table 89 says of the same values.
+
+Status: Settled by the size of the numbers.
+
+### Is the mass of air in the group that of dry air or of moist air?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `dry-or-moist-air` · Eq. 831, p. 547, and Table 89, p. 544, with Eq. 132, p. 142
+
+- `density-as-printed` **(chosen)**: Multiply the volume by the printed density, which includes the water vapour.
+- `dry-air`: Take the mass of the dry air alone. Not calculated here, because the entering air and the air over the coil would have to be given in dry air too.
+
+In 2012: Eq. 894, p. 531, is the same.
+
+Status: No official answer known. The formula as printed.
 
 ### The sheet also speaks of cycles A and B and says that the draws belong to stage C. Which stage is which?
 
@@ -9479,7 +9594,7 @@ Status: No official answer known.
 
 ### How do the limit of extracted air and the time left after hot water go together?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 and 1293, p. 813
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 and 1293, p. 813
 
 - `both` **(chosen)**: The air limits the power, and the time that is left then reduces it.
 - `time-only`: Eq. 1293 replaces Eq. 1291. The air does not limit the heating of such a machine.
@@ -9489,7 +9604,7 @@ Status: No official answer known. No effect on a machine with one service, or on
 
 ### Which COP has the compressor at its minimum load, when it goes on and off there?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `cop-at-the-minimum-load` · COPLRcontmin_net in Eq. 1313, p. 817
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `cop-at-the-minimum-load` · COPLRcontmin_net in Eq. 1313, p. 817
 
 - `end-of-the-line` **(chosen)**: That of Eq. 1308 at the minimum load, the COP of the compressor alone at full load times CCP_net.
 - `whole-machine`: The COP of the whole machine at that load, COPpc × Ccp.
@@ -9500,7 +9615,7 @@ Status: No official answer known. The nomenclature and Eq. 1308 point the same w
 
 ### What holds for a compressor that can slow down, but whose smallest load is full load?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `minimum-load-of-1` · Eq. 1308, p. 817, with LRcontmin on p. 751
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `minimum-load-of-1` · Eq. 1308, p. 817, with LRcontmin on p. 751
 
 - `as-on-off` **(chosen)**: It counts as one that only switches on and off. Ccp_util then has no effect.
 - `as-printed`: Eq. 1308 divides by 1 − LRcontmin, which is 0. This cannot be calculated.
@@ -9511,7 +9626,7 @@ Status: No official answer known. It matters only if someone enters 1 for a comp
 
 ### Does the machine lose heat to the rooms that the calculation can use?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `losses-to-the-rooms` · The list on p. 748, against pp. 811 to 821, and φvc on p. 675
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `losses-to-the-rooms` · The list on p. 748, against pp. 811 to 821, and φvc on p. 675
 
 - `none` **(chosen)**: No. Pass 0 for phi_vc.
 - `unknown`: Yes, but the text does not say how much. This cannot be calculated.
@@ -9520,7 +9635,7 @@ Status: No official answer known.
 
 ### What does the machine use if its power at full load is hardly more than its power at rest, or if its minimum load is 0?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `hours-without-a-result` · Eqs. 1300, 1307 and 1314, pp. 816 and 817, with LRcontmin on p. 751
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `hours-without-a-result` · Eqs. 1300, 1307 and 1314, pp. 816 and 817, with LRcontmin on p. 751
 
 - `refused` **(chosen)**: There is no result. The rules of the domain refuse the hour, and with it the year.
 - `as-printed`: The equations divide by zero or give a negative power of the compressor.
@@ -12790,6 +12905,60 @@ In 2012: Pages 530 to 532 have no limit either.
 
 Status: The formulas as printed.
 
+### What is the humidity in an hour in which no air enters?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `no-air-enters` · Eqs. 831 to 833, pp. 547 and 548
+
+- `as-printed`: Without entering air and without air over the coil, a division by zero, so no value.
+- `moisture-stays` **(chosen)**: All moisture given off in the group stays in its air until the coil takes it out. So without drying the humidity rises in a straight line.
+
+In 2012: Eqs. 894 to 896, pp. 531 and 532, are the same.
+
+Status: Algebra, from the equation on p. 546.
+
+### What happens to an emitter with a share of 0?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `emitter-without-rooms` · Eqs. 831 to 835, pp. 547 to 550
+
+- `dries-nothing` **(chosen)**: It has no rooms to cool, so it dries nothing. Its rooms get the humidity without drying, which does not count in the group.
+- `as-printed`: The equations divide by zero, so no value.
+
+In 2012: Eqs. 894 to 898, pp. 531 to 534, are the same.
+
+Status: Algebra. The flow of an emitter without rooms is ignored, which is ours.
+
+### What is the mean humidity during a drying that stops as soon as it starts?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `drying-of-no-length` · Eqs. 832 and 835, pp. 547 and 549
+
+- `humidity-of-the-coil` **(chosen)**: That of saturated air at the coil. No cold follows from it.
+- `as-printed`: The equation divides by zero, so no value.
+
+In 2012: Eqs. 895 and 898, pp. 531 and 533, are the same.
+
+Status: Algebra. It changes no other result.
+
+### What is the humidity of a group that no emitter cools?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `group-without-cooling` · Eq. 837, p. 550, against p. 549
+
+- `as-in-bbio` **(chosen)**: That of the whole group without drying, as in Bbio.
+- `as-printed`: The sum has no terms, or only shares of 0. So 0, perfectly dry air.
+
+In 2012: Page 533 says the same.
+
+Status: Settled by p. 549.
+
+### What is the mean humidity of the group, which Table 89 lists as a result?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `mean-humidity-of-the-hour` · Table 89, p. 545, ωi,g,moy(h)
+
+- `not-given` **(chosen)**: It is left out.
+- `mean-over-the-hour`: The mean over all parts of the hour, weighted by the shares. Not calculated here.
+- `mean-of-start-and-end`: Halfway between the humidity at the start and at the end of the hour. Not calculated here.
+
+Status: No official answer known. No result here depends on it.
+
 ### Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
 
 [Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `from-kelvins-to-heat` · Eq. 2227, p. 1275, and p. 1278
@@ -13769,6 +13938,26 @@ In 2012: Nothing comparable was found.
 
 Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
 
+### Does the largest useful EER also limit the cells beside the pivot?
+
+[Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cap-on-other-cells` · Val_util_max on p. 755, against p. 756 and Eq. 1238, p. 763
+
+- `only-a-declared-pivot` **(chosen)**: No. It limits a declared EER at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher.
+- `every-cell`: Yes. No cell of the table counts for more. EER_pivot is then the value before this limit.
+
+Status: The equation settles it. No official answer known.
+
+### Is a declared EER capped before or after it is reduced by 20 %?
+
+[Performance of an electric cooling machine at full load, for all pairs of temperatures](components/cooling-machine-performance-table.yaml), `cap-and-reduction` · Page 756 against Eq. 1238, p. 763
+
+- `after` **(chosen)**: After. The EER used can reach the largest useful value itself.
+- `before`: Before. A declared EER then never counts for more than the default.
+
+In 2012: The same order for cooling, with the cap cut off at the edge of the page (p. 765).
+
+Status: The equation settles it. No official answer known.
+
 ### Is the cold that dries the air added to the need for cold or taken from it?
 
 [The need for cold of a group, with the drying of the air](components/cooling-need-with-drying.yaml), `sign-of-the-drying` · Eq. 828, p. 529, with Eq. 836, p. 550
@@ -14511,19 +14700,19 @@ Status: No official answer known. The 2012 text says it in words.
 
 ### When does a machine of the second kind stop, the one with a limit on both temperatures?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `two-kinds-of-limit` · Lim_θ on p. 751 and Eq. 1296, p. 814
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `two-kinds-of-limit` · Lim_θ on p. 751 and Eqs. 1296 and 1297, pp. 814 and 815
 
 - `both-passed` **(chosen)**: Only if both limits are passed in the same hour.
 - `either-passed`: If one of them is passed. Each temperature has its limit, and each stops the machine.
-- `side-of-the-heat-alone`: If both are passed, or if only the one on the side of the heat is. Read from left to right, the second line of the equation holds for every machine with limits as soon as θaval is above θmax,av.
+- `side-of-the-heat-alone`: If both are passed, or if only the one on the side of the heat is, or for cooling that of what is cooled. Read from left to right, the second line of the equation holds for every machine with limits as soon as θaval is past its limit.
 
-In 2012: The same line (p. 729).
+In 2012: The same line (p. 729), and the same words for cooling (p. 769).
 
 Status: The text itself settles it. No official answer known.
 
 ### What does a machine with limits give when the temperatures are within them?
 
-[Heat and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `limits-that-are-not-reached` · Eq. 1296, p. 814
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `limits-that-are-not-reached` · Eq. 1296, p. 814, and Eq. 1297, p. 815
 
 - `as-without-limits` **(chosen)**: The same as a machine without limits.
 - `nothing-defined`: The equation has no line for it. This cannot be calculated.
@@ -14531,6 +14720,26 @@ Status: The text itself settles it. No official answer known.
 In 2012: The same gap (p. 729).
 
 Status: The text itself settles it. No official answer known.
+
+### Does a machine for three services lose 15 minutes in every hour that it cools, or only in an hour with hot water?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `time-to-change-over` · Eq. 1294 and the words above it, p. 814
+
+- `only-after-hot-water` **(chosen)**: Only in an hour in which it made hot water first. R_puis_dispo is then below 1.
+- `in-every-hour`: In every hour, as the equation has no condition. This would need one more input, which tells such a machine from one that never makes hot water. It is not calculated here.
+
+Status: The text itself settles it. No official answer known.
+
+### In which run does a machine that heats and cools use its power at rest, on days when both are in season?
+
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `rest-of-a-reversible-machine` · Page 819, with the condition above the call for cooling, pp. 676 and 679
+
+- `heating-unless-it-cools` **(chosen)**: In that for heating, but in an hour with a demand for cooling in that for cooling. For cooling, pass 1 for en_service only if cooling is in season and either something is asked or heating is not in season.
+- `both`: In both runs, in every hour in which both are in season. Pass 1 to both.
+
+In 2012: Page 789 says that a machine is always on in its season and absorbs 0 outside it.
+
+Status: Page 819 settles it. No official answer known.
 
 ### Does the check use the values as entered or after their correction?
 
@@ -16317,6 +16526,29 @@ Status: Settled by p. 22 for homes. For other uses no official answer known.
 In 2012: Page 532 says the same.
 
 Status: Settled by p. 548.
+
+### Has each emitter its own time of drying, or has the group one?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `one-time-or-one-per-emitter` · Eqs. 835 and 836, pp. 549 and 550, and Table 89, pp. 544 and 545
+
+- `per-emitter` **(chosen)**: Each has its own.
+- `one-for-the-group`: The group has one, such as that of the last emitter. The cold then depends on the order of the list. Not calculated here.
+
+In 2012: Eqs. 898 and 899, pp. 533 and 534, print it without the mark too.
+
+Status: Settled by the place in the text and by the balance of water.
+
+### Which share divides the group into rooms?
+
+[Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `which-share` · Eqs. 831 to 837, pp. 547 to 550, with Table 89, p. 544, and Eqs. 796 to 798, pp. 519 and 520
+
+- `share-of-the-cooling` **(chosen)**: The share of the emitter in the cooling, among the emitters that cool. The shares add up to 1, so the rooms make up the whole group, also if a part of it has no cooling.
+- `share-of-the-heating`: Its share in the heating. Not calculated here.
+- `share-of-the-floor-area`: Its part of the floor area. Rooms without cooling then stay apart, and nothing dries their air. Not calculated here.
+
+In 2012: Eqs. 894 to 900, pp. 531 to 534, write it in the same ways.
+
+Status: Settled by Table 89.
 
 ### Stage E can last longer than 24 hours. Does the programme of draws start again?
 

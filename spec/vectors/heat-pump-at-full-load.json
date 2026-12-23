@@ -5,6 +5,853 @@
  "relative": true,
  "cases": [
   {
+   "id": "reader-cooling-H30a",
+   "why": "through table T06, both temperatures between printed ones",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 28.3,
+    "theta_aval": 11.7,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     4,
+     9.5,
+     15,
+     20.5,
+     26
+    ],
+    "COP_util_1": [
+     3.93984,
+     4.3776,
+     4.70592,
+     5.68,
+     5.36256
+    ],
+    "COP_util_2": [
+     3.44736,
+     3.8304,
+     4.11768,
+     4.97,
+     4.69224
+    ],
+    "COP_util_3": [
+     2.95488,
+     3.62,
+     3.52944,
+     3.879,
+     4.02192
+    ],
+    "COP_util_4": [
+     2.4624,
+     2.736,
+     2.9412,
+     3.55,
+     3.3516
+    ],
+    "COP_util_5": [
+     1.96992,
+     2.1888,
+     2.35296,
+     2.84,
+     2.68128
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     8.660925,
+     9.165,
+     9.669075,
+     10.036,
+     10.677225
+    ],
+    "Pabs_util_2": [
+     7.9947,
+     8.46,
+     8.9253,
+     9.264,
+     9.8559
+    ],
+    "Pabs_util_3": [
+     7.328475,
+     6.35,
+     8.181525,
+     6.9,
+     9.034575
+    ],
+    "Pabs_util_4": [
+     6.66225,
+     7.05,
+     7.43775,
+     7.72,
+     8.21325
+    ],
+    "Pabs_util_5": [
+     5.996025,
+     6.345,
+     6.693975,
+     6.948,
+     7.391925
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 7123.0317,
+    "COP_pc": 3.33109632,
+    "Pfou_pc_brut": 23727.5046831133
+   }
+  },
+  {
+   "id": "reader-cooling-H32a",
+   "why": "through table T06, both temperatures below the first printed ones",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 2,
+    "theta_aval": 3,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     4,
+     9.5,
+     15,
+     20.5,
+     26
+    ],
+    "COP_util_1": [
+     3.93984,
+     4.3776,
+     4.70592,
+     5.68,
+     5.36256
+    ],
+    "COP_util_2": [
+     3.44736,
+     3.8304,
+     4.11768,
+     4.97,
+     4.69224
+    ],
+    "COP_util_3": [
+     2.95488,
+     3.62,
+     3.52944,
+     3.879,
+     4.02192
+    ],
+    "COP_util_4": [
+     2.4624,
+     2.736,
+     2.9412,
+     3.55,
+     3.3516
+    ],
+    "COP_util_5": [
+     1.96992,
+     2.1888,
+     2.35296,
+     2.84,
+     2.68128
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     8.660925,
+     9.165,
+     9.669075,
+     10.036,
+     10.677225
+    ],
+    "Pabs_util_2": [
+     7.9947,
+     8.46,
+     8.9253,
+     9.264,
+     9.8559
+    ],
+    "Pabs_util_3": [
+     7.328475,
+     6.35,
+     8.181525,
+     6.9,
+     9.034575
+    ],
+    "Pabs_util_4": [
+     6.66225,
+     7.05,
+     7.43775,
+     7.72,
+     8.21325
+    ],
+    "Pabs_util_5": [
+     5.996025,
+     6.345,
+     6.693975,
+     6.948,
+     7.391925
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 8660.925,
+    "COP_pc": 3.93984,
+    "Pfou_pc_brut": 34122.658752
+   }
+  },
+  {
+   "id": "reader-cooling-H32b",
+   "why": "through table T06, both temperatures below the first printed ones",
+   "origin": "independent-reading",
+   "readings": {
+    "below-the-table": "extend-the-line"
+   },
+   "given": {
+    "theta_amont": 2,
+    "theta_aval": 3,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     4,
+     9.5,
+     15,
+     20.5,
+     26
+    ],
+    "COP_util_1": [
+     3.93984,
+     4.3776,
+     4.70592,
+     5.68,
+     5.36256
+    ],
+    "COP_util_2": [
+     3.44736,
+     3.8304,
+     4.11768,
+     4.97,
+     4.69224
+    ],
+    "COP_util_3": [
+     2.95488,
+     3.62,
+     3.52944,
+     3.879,
+     4.02192
+    ],
+    "COP_util_4": [
+     2.4624,
+     2.736,
+     2.9412,
+     3.55,
+     3.3516
+    ],
+    "COP_util_5": [
+     1.96992,
+     2.1888,
+     2.35296,
+     2.84,
+     2.68128
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     8.660925,
+     9.165,
+     9.669075,
+     10.036,
+     10.677225
+    ],
+    "Pabs_util_2": [
+     7.9947,
+     8.46,
+     8.9253,
+     9.264,
+     9.8559
+    ],
+    "Pabs_util_3": [
+     7.328475,
+     6.35,
+     8.181525,
+     6.9,
+     9.034575
+    ],
+    "Pabs_util_4": [
+     6.66225,
+     7.05,
+     7.43775,
+     7.72,
+     8.21325
+    ],
+    "Pabs_util_5": [
+     5.996025,
+     6.345,
+     6.693975,
+     6.948,
+     7.391925
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 8767.0275,
+    "COP_pc": 4.00500654545455,
+    "Pfou_pc_brut": 35112.00252168
+   }
+  },
+  {
+   "id": "reader-cooling-H33",
+   "why": "through table T06, exactly on printed temperatures 25 and 20.5",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 25,
+    "theta_aval": 20.5,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     4,
+     9.5,
+     15,
+     20.5,
+     26
+    ],
+    "COP_util_1": [
+     3.93984,
+     4.3776,
+     4.70592,
+     5.68,
+     5.36256
+    ],
+    "COP_util_2": [
+     3.44736,
+     3.8304,
+     4.11768,
+     4.97,
+     4.69224
+    ],
+    "COP_util_3": [
+     2.95488,
+     3.62,
+     3.52944,
+     3.879,
+     4.02192
+    ],
+    "COP_util_4": [
+     2.4624,
+     2.736,
+     2.9412,
+     3.55,
+     3.3516
+    ],
+    "COP_util_5": [
+     1.96992,
+     2.1888,
+     2.35296,
+     2.84,
+     2.68128
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     8.660925,
+     9.165,
+     9.669075,
+     10.036,
+     10.677225
+    ],
+    "Pabs_util_2": [
+     7.9947,
+     8.46,
+     8.9253,
+     9.264,
+     9.8559
+    ],
+    "Pabs_util_3": [
+     7.328475,
+     6.35,
+     8.181525,
+     6.9,
+     9.034575
+    ],
+    "Pabs_util_4": [
+     6.66225,
+     7.05,
+     7.43775,
+     7.72,
+     8.21325
+    ],
+    "Pabs_util_5": [
+     5.996025,
+     6.345,
+     6.693975,
+     6.948,
+     7.391925
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 6900,
+    "COP_pc": 3.879,
+    "Pfou_pc_brut": 26765.1
+   }
+  },
+  {
+   "id": "reader-cooling-H34",
+   "why": "air/recycled air, both temperatures above the last printed ones",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 47.5,
+    "theta_aval": 38,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     22,
+     27,
+     32,
+     37
+    ],
+    "COP_util_1": [
+     3.456,
+     3.84,
+     4.128,
+     4.416
+    ],
+    "COP_util_2": [
+     3.024,
+     3.36,
+     3.612,
+     3.864
+    ],
+    "COP_util_3": [
+     2.592,
+     2.88,
+     3.096,
+     3.312
+    ],
+    "COP_util_4": [
+     2.16,
+     2.4,
+     2.58,
+     2.76
+    ],
+    "COP_util_5": [
+     1.728,
+     1.92,
+     2.064,
+     2.208
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     2.65525,
+     2.795,
+     2.93475,
+     3.0745
+    ],
+    "Pabs_util_2": [
+     2.451,
+     2.58,
+     2.709,
+     2.838
+    ],
+    "Pabs_util_3": [
+     2.24675,
+     2.365,
+     2.48325,
+     2.6015
+    ],
+    "Pabs_util_4": [
+     2.0425,
+     2.15,
+     2.2575,
+     2.365
+    ],
+    "Pabs_util_5": [
+     1.83825,
+     1.935,
+     2.03175,
+     2.1285
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 2128.5,
+    "COP_pc": 2.208,
+    "Pfou_pc_brut": 4699.728
+   }
+  },
+  {
+   "id": "reader-cooling-H35",
+   "why": "air/recycled air, exactly on the first printed temperatures 5 and 22",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 5,
+    "theta_aval": 22,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     22,
+     27,
+     32,
+     37
+    ],
+    "COP_util_1": [
+     3.456,
+     3.84,
+     4.128,
+     4.416
+    ],
+    "COP_util_2": [
+     3.024,
+     3.36,
+     3.612,
+     3.864
+    ],
+    "COP_util_3": [
+     2.592,
+     2.88,
+     3.096,
+     3.312
+    ],
+    "COP_util_4": [
+     2.16,
+     2.4,
+     2.58,
+     2.76
+    ],
+    "COP_util_5": [
+     1.728,
+     1.92,
+     2.064,
+     2.208
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     2.65525,
+     2.795,
+     2.93475,
+     3.0745
+    ],
+    "Pabs_util_2": [
+     2.451,
+     2.58,
+     2.709,
+     2.838
+    ],
+    "Pabs_util_3": [
+     2.24675,
+     2.365,
+     2.48325,
+     2.6015
+    ],
+    "Pabs_util_4": [
+     2.0425,
+     2.15,
+     2.2575,
+     2.365
+    ],
+    "Pabs_util_5": [
+     1.83825,
+     1.935,
+     2.03175,
+     2.1285
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 2655.25,
+    "COP_pc": 3.456,
+    "Pfou_pc_brut": 9176.544
+   }
+  },
+  {
+   "id": "reader-cooling-H36a",
+   "why": "air/recycled air, 30 degC inside and 33 degC outside: the empty row of the literal (1265)",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 33,
+    "theta_aval": 30,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     22,
+     27,
+     32,
+     37
+    ],
+    "COP_util_1": [
+     3.456,
+     3.84,
+     4.128,
+     4.416
+    ],
+    "COP_util_2": [
+     3.024,
+     3.36,
+     3.612,
+     3.864
+    ],
+    "COP_util_3": [
+     2.592,
+     2.88,
+     3.096,
+     3.312
+    ],
+    "COP_util_4": [
+     2.16,
+     2.4,
+     2.58,
+     2.76
+    ],
+    "COP_util_5": [
+     1.728,
+     1.92,
+     2.064,
+     2.208
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     2.65525,
+     2.795,
+     2.93475,
+     3.0745
+    ],
+    "Pabs_util_2": [
+     2.451,
+     2.58,
+     2.709,
+     2.838
+    ],
+    "Pabs_util_3": [
+     2.24675,
+     2.365,
+     2.48325,
+     2.6015
+    ],
+    "Pabs_util_4": [
+     2.0425,
+     2.15,
+     2.2575,
+     2.365
+    ],
+    "Pabs_util_5": [
+     1.83825,
+     1.935,
+     2.03175,
+     2.1285
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 2258.79,
+    "COP_pc": 2.60832,
+    "Pfou_pc_brut": 5891.6471328
+   }
+  },
+  {
+   "id": "reader-cooling-H37",
+   "why": "air/recycled air, 24.6 degC inside and 47 degC outside: one inside, one outside the table",
+   "origin": "independent-reading",
+   "given": {
+    "theta_amont": 47,
+    "theta_aval": 24.6,
+    "N_amont": 5,
+    "Val_theta_amont_1": 5,
+    "Val_theta_amont_2": 15,
+    "Val_theta_amont_3": 25,
+    "Val_theta_amont_4": 35,
+    "Val_theta_amont_5": 45,
+    "Val_theta_amont_6": 0,
+    "Val_theta_aval": [
+     22,
+     27,
+     32,
+     37
+    ],
+    "COP_util_1": [
+     3.456,
+     3.84,
+     4.128,
+     4.416
+    ],
+    "COP_util_2": [
+     3.024,
+     3.36,
+     3.612,
+     3.864
+    ],
+    "COP_util_3": [
+     2.592,
+     2.88,
+     3.096,
+     3.312
+    ],
+    "COP_util_4": [
+     2.16,
+     2.4,
+     2.58,
+     2.76
+    ],
+    "COP_util_5": [
+     1.728,
+     1.92,
+     2.064,
+     2.208
+    ],
+    "COP_util_6": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Pabs_util_1": [
+     2.65525,
+     2.795,
+     2.93475,
+     3.0745
+    ],
+    "Pabs_util_2": [
+     2.451,
+     2.58,
+     2.709,
+     2.838
+    ],
+    "Pabs_util_3": [
+     2.24675,
+     2.365,
+     2.48325,
+     2.6015
+    ],
+    "Pabs_util_4": [
+     2.0425,
+     2.15,
+     2.2575,
+     2.365
+    ],
+    "Pabs_util_5": [
+     1.83825,
+     1.935,
+     2.03175,
+     2.1285
+    ],
+    "Pabs_util_6": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1888.56,
+    "COP_pc": 1.82784,
+    "Pfou_pc_brut": 3451.9855104
+   }
+  },
+  {
    "id": "reader-T01",
    "why": "on a point of the table, on/off. The columns that the table does not have hold 0",
    "origin": "independent-reading",

@@ -33,7 +33,7 @@ inputs:
   theta_i: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of this hour, theta_i_end of group-heat-balance. Not used for a group that takes air from the hall: give any number, such as that of the previous hour. See the reading temperature-of-the-giving-group' }
 
 state:
-  omega_i_fin: { unit: '1', per: group, from: water-balance-of-a-group.omega_i_end, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance. } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour. See the reading humidity-of-the-giving-group', initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance. } }
 
 equations:
   q_into_hall: { unit: kg/s, per: group, eq: 'the last item of §5.6.3.8', page: 159, is: 'max(0, -q_m_hall)', meaning: 'air that the group gives to the hall, Qmaj in Eq. (1). The name is ours' }

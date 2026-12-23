@@ -94,7 +94,7 @@ inputs:
 
 state:
   theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: air temperature of the group at the end of the previous hour, initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
-  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour, initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+  omega_i_fin: { unit: '1', from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour, initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
   P_ib: { unit: Pa, from: zone-air-balance, meaning: 'pressure in the zone in the previous hour. See the reading origin-of-the-pressure', initial: { is: 0, because: Not stated. See the reading pressure-of-the-first-hour } }
   rho_ext_prev: { unit: kg/m**3, from: natural-draught-in-a-duct.rho_ext, meaning: 'density of the outdoor air in the previous hour, with which P_ib was found. The name is ours', initial: { is: rho_first, because: See the reading pressure-of-the-first-hour } }
   rho_int_prev: { unit: kg/m**3, from: zone-air-balance.rho_int, collect: { own: group }, meaning: 'density of the air of the group with which P_ib was found in the previous hour. The name is ours', initial: { is: rho_first, because: See the reading pressure-of-the-first-hour } }

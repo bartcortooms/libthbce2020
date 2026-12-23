@@ -1,0 +1,8600 @@
+{
+ "component": "water-balance-with-drying",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-bbio",
+   "why": "Eq. 834, two inflows",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "omega_i_end": 0.0107084382850326
+   }
+  },
+  {
+   "id": "reader-02-no-need-two-emitters",
+   "why": "id_bfr = 0: two rooms, same humidity as 01 because Rat cancels, no latent heat",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.6,
+     0.4
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0.05
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1,
+     0.0625
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.0107084382850326,
+     0.0107084382850326
+    ],
+    "omega_i_end": 0.0107084382850326
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-03-all-hour-one",
+   "why": "branch b, one emitter",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -341.98730397002
+    ],
+    "omega_fin_em": [
+     0.0100263404396036
+    ],
+    "omega_i_end": 0.0100263404396036
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600
+    ]
+   }
+  },
+  {
+   "id": "reader-04a-stops-3600-recirc",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14048344255029
+    ],
+    "omega_fin_em": [
+     0.00868005235283975
+    ],
+    "omega_i_end": 0.00868005235283975
+   },
+   "intermediate": {
+    "dt_deshu": [
+     857.064487794146
+    ]
+   }
+  },
+  {
+   "id": "reader-04b-stops-3600-eff",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14561165909022
+    ],
+    "omega_fin_em": [
+     0.00868528777230655
+    ],
+    "omega_i_end": 0.00868528777230655
+   },
+   "intermediate": {
+    "dt_deshu": [
+     879.272691150711
+    ]
+   }
+  },
+  {
+   "id": "reader-04c-stops-literal-recirc",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "as-printed",
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14048344255029
+    ],
+    "omega_fin_em": [
+     0.00984352580982165
+    ],
+    "omega_i_end": 0.00984352580982165
+   },
+   "intermediate": {
+    "dt_deshu": [
+     857.064487794146
+    ]
+   }
+  },
+  {
+   "id": "reader-04d-stops-literal-eff",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14561165909022
+    ],
+    "omega_fin_em": [
+     0.0098531119748684
+    ],
+    "omega_i_end": 0.0098531119748684
+   },
+   "intermediate": {
+    "dt_deshu": [
+     879.272691150711
+    ]
+   }
+  },
+  {
+   "id": "reader-04e-stops-hours-recirc",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "one-hour-used-as-seconds",
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14048344255029
+    ],
+    "omega_fin_em": [
+     0.00949971573636926
+    ],
+    "omega_i_end": 0.00949971573636926
+   },
+   "intermediate": {
+    "dt_deshu": [
+     857.064487794146
+    ]
+   }
+  },
+  {
+   "id": "reader-04f-stops-hours-eff",
+   "why": "branch c, the drying stops within the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "one-hour-used-as-seconds"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.14561165909022
+    ],
+    "omega_fin_em": [
+     0.00949971803776628
+    ],
+    "omega_i_end": 0.00949971803776628
+   },
+   "intermediate": {
+    "dt_deshu": [
+     879.272691150711
+    ]
+   }
+  },
+  {
+   "id": "reader-05a-stops-recirc-smaller-recirc",
+   "why": "branch c, Q_m_recirc below Q_m_recirc_eff (possible with 822)",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.09
+    ],
+    "omega_sat": [
+     0.0089
+    ],
+    "Q_m_recirc": [
+     0.03
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -54.267730774935
+    ],
+    "omega_fin_em": [
+     0.00863897554326682
+    ],
+    "omega_i_end": 0.00863897554326682
+   },
+   "intermediate": {
+    "dt_deshu": [
+     2554.61468834784
+    ]
+   }
+  },
+  {
+   "id": "reader-05b-stops-recirc-smaller-eff",
+   "why": "branch c, Q_m_recirc below Q_m_recirc_eff (possible with 822)",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.09
+    ],
+    "omega_sat": [
+     0.0089
+    ],
+    "Q_m_recirc": [
+     0.03
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -55.6856275666296
+    ],
+    "omega_fin_em": [
+     0.00854598852070961
+    ],
+    "omega_i_end": 0.00854598852070961
+   },
+   "intermediate": {
+    "dt_deshu": [
+     2132.89128704629
+    ]
+   }
+  },
+  {
+   "id": "reader-05c-stops-after-the-hour-recirc",
+   "why": "branch c, Q_m_recirc so small that CalculTemps as printed exceeds the hour",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.09
+    ],
+    "omega_sat": [
+     0.0086
+    ],
+    "Q_m_recirc": [
+     0.001
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -80.8692000362577
+    ],
+    "omega_fin_em": [
+     0.00870528446018616
+    ],
+    "omega_i_end": 0.00870528446018616
+   },
+   "intermediate": {
+    "dt_deshu": [
+     4056.60108638449
+    ]
+   }
+  },
+  {
+   "id": "reader-05d-stops-after-the-hour-eff",
+   "why": "branch c, Q_m_recirc so small that CalculTemps as printed exceeds the hour",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.09
+    ],
+    "omega_sat": [
+     0.0086
+    ],
+    "Q_m_recirc": [
+     0.001
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -89.7726321069497
+    ],
+    "omega_fin_em": [
+     0.008436462931475
+    ],
+    "omega_i_end": 0.008436462931475
+   },
+   "intermediate": {
+    "dt_deshu": [
+     2813.01975879443
+    ]
+   }
+  },
+  {
+   "id": "reader-06-none",
+   "why": "branch d, one emitter, humidity rises but stays below saturation",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0125
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0100537063664705
+    ],
+    "omega_i_end": 0.0100537063664705
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-07-starts-later",
+   "why": "branch e, one emitter",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0098
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.009
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -24.6465978036955
+    ],
+    "omega_fin_em": [
+     0.010269744140152
+    ],
+    "omega_i_end": 0.010269744140152
+   },
+   "intermediate": {
+    "dt_deshu": [
+     1703.27981382922
+    ]
+   }
+  },
+  {
+   "id": "reader-08-start-at-limit-rising",
+   "why": "w_i_g_fin(h-1) = w_sat exactly, humid inflow: branch b",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -98.0214519127248
+    ],
+    "omega_fin_em": [
+     0.0103003213261871
+    ],
+    "omega_i_end": 0.0103003213261871
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600
+    ]
+   }
+  },
+  {
+   "id": "reader-09a-start-at-limit-falling",
+   "why": "w_i_g_fin(h-1) = w_sat exactly, dry inflow: branch c with dt_deshu = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00849223429185615
+    ],
+    "omega_i_end": 0.00849223429185615
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-09b-start-at-limit-falling",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air",
+    "drying-of-no-length": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-09c-start-at-limit-falling",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "as-printed",
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00949962692210826
+    ],
+    "omega_i_end": 0.00949962692210826
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-10-equilibrium-at-limit",
+   "why": "w(h-1) = w_sat = humidity of the balance: A = 0, w_fin_deshu_perm = w_sat exactly: branch b, zero latent heat",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.00034,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0095
+    ],
+    "omega_i_end": 0.0095
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600
+    ]
+   }
+  },
+  {
+   "id": "reader-11a-end-at-limit-no-inflow",
+   "why": "no inflow, ends exactly at w_sat (0.0085 + 0.00008375 x 3600 / 301.5 = 0.0095): branch d by <=",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.18,
+    "w_int": 0.1215,
+    "V": 250,
+    "rho_int": 1.206,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0095
+    ],
+    "omega_i_end": 0.0095
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-11b-end-at-limit-no-inflow",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air",
+    "no-air-enters": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.18,
+    "w_int": 0.1215,
+    "V": 250,
+    "rho_int": 1.206,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-12-just-above-the-end-limit",
+   "why": "11a with w_sat lower by 1e-7: branch e, short drying",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.18,
+    "w_int": 0.1215,
+    "V": 250,
+    "rho_int": 1.206,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0094999
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -9.99968159964343e-07
+    ],
+    "omega_fin_em": [
+     0.00949999999522403
+    ],
+    "omega_i_end": 0.00949999999522403
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0.36
+    ]
+   }
+  },
+  {
+   "id": "reader-13-no-inflow-drying",
+   "why": "all Q_maj zero, recirculation not zero: 831 and 832 defined",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -292.192304828773
+    ],
+    "omega_fin_em": [
+     0.00956972464217334
+    ],
+    "omega_i_end": 0.00956972464217334
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600
+    ]
+   }
+  },
+  {
+   "id": "reader-14-no-flow-no-gain",
+   "why": "all flows and gains zero: humidity must stay",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.08
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.1
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0085
+    ],
+    "omega_i_end": 0.0085
+   },
+   "intermediate": {
+    "dt_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-15-emitter-without-recirculation-humid",
+   "why": "Q_m_recirc_eff = 0, w above w_sat: branch b with zero latent heat; same final humidity as 834",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0113631702035947
+    ],
+    "omega_i_end": 0.0113631702035947
+   }
+  },
+  {
+   "id": "reader-16a-emitter-without-recirculation-dry",
+   "why": "Q_m_recirc_eff = 0, dry inflow: branch c, must equal 834",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air",
+    "no-air-enters": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0091
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00849223429185615
+    ],
+    "omega_i_end": 0.00849223429185615
+   }
+  },
+  {
+   "id": "reader-16b-emitter-without-recirculation-dry",
+   "why": "same data: the result differs from 834 though nothing is dried",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "as-printed",
+    "cooled-air-or-all-air": "all-air",
+    "no-air-enters": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0091
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00949962692210826
+    ],
+    "omega_i_end": 0.00949962692210826
+   }
+  },
+  {
+   "id": "reader-16c-emitter-without-recirculation-dry",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "one-hour-used-as-seconds",
+    "cooled-air-or-all-air": "all-air",
+    "no-air-enters": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0091
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00909979456831542
+    ],
+    "omega_i_end": 0.00909979456831542
+   }
+  },
+  {
+   "id": "reader-17a-no-emitter",
+   "why": "id_bfr = 0, no cooling emitter in the group",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.0107084382850326
+   }
+  },
+  {
+   "id": "reader-17b-no-emitter",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "group-without-cooling": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.0
+   }
+  },
+  {
+   "id": "reader-18a-emitter-with-zero-share",
+   "why": "a second emitter with Rat_eff_fr = 0",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.1,
+     0
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": {
+    "omega_i_end": 0.0100263404396036
+   }
+  },
+  {
+   "id": "reader-18b-emitter-with-zero-share",
+   "why": "same data",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air",
+    "emitter-without-rooms": "as-printed"
+   },
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.1,
+     0
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-19a-three-emitters",
+   "why": "b dries all hour, d does not dry, e reaches w_sat but has no recirculation",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0.05,
+     0
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0125,
+     0.0098
+    ],
+    "Q_m_recirc": [
+     0.1,
+     0.0625,
+     0
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -176.298517422184,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.00932585614738868,
+     0.0107084382850326,
+     0.0107084382850326
+    ],
+    "omega_i_end": 0.0100171472162107
+   }
+  },
+  {
+   "id": "reader-20a-three-emitters-mixed",
+   "why": "em1 dries all hour, em2 stops, em3 never dries",
+   "origin": "independent-reading",
+   "readings": {
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.216,
+    "w_int": 0.108,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.45,
+     0.35,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.03,
+     0.04,
+     0.05
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0094,
+     0.011
+    ],
+    "Q_m_recirc": [
+     0.0375,
+     0.05,
+     0.0625
+    ],
+    "omega_i_fin": 0.0097
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -44.9300674804427,
+     -4.25937199247831,
+     0
+    ],
+    "omega_fin_em": [
+     0.00872114830961183,
+     0.00901510287933142,
+     0.00905539310560168
+    ],
+    "omega_i_end": 0.00889088136821166
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600,
+     1094.61265719777,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-20b-three-emitters-mixed",
+   "why": "em1 dries all hour, em2 stops, em3 never dries",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.216,
+    "w_int": 0.108,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.45,
+     0.35,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.03,
+     0.04,
+     0.05
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0094,
+     0.011
+    ],
+    "Q_m_recirc": [
+     0.0375,
+     0.05,
+     0.0625
+    ],
+    "omega_i_fin": 0.0097
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -44.9300674804427,
+     -4.265612064371,
+     0
+    ],
+    "omega_fin_em": [
+     0.00872114830961183,
+     0.00902113638158444,
+     0.00905539310560168
+    ],
+    "omega_i_end": 0.00889299309400022
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600,
+     1143.24913401796,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-20c-three-emitters-mixed",
+   "why": "em1 dries all hour, em2 stops, em3 never dries",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "as-printed",
+    "cooled-air-or-all-air": "all-air"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.216,
+    "w_int": 0.108,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.45,
+     0.35,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.03,
+     0.04,
+     0.05
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0094,
+     0.011
+    ],
+    "Q_m_recirc": [
+     0.0375,
+     0.05,
+     0.0625
+    ],
+    "omega_i_fin": 0.0097
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -44.9300674804427,
+     -4.25937199247831,
+     0
+    ],
+    "omega_fin_em": [
+     0.00872114830961183,
+     0.0096259890983491,
+     0.00905539310560168
+    ],
+    "omega_i_end": 0.00910469154486785
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600,
+     1094.61265719777,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-20d-three-emitters-mixed",
+   "why": "em1 dries all hour, em2 stops, em3 never dries",
+   "origin": "independent-reading",
+   "readings": {
+    "one-or-3600": "one-hour-used-as-seconds"
+   },
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.000324,
+    "w_int_occ": 0.216,
+    "w_int": 0.108,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.45,
+     0.35,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.03,
+     0.04,
+     0.05
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0094,
+     0.011
+    ],
+    "Q_m_recirc": [
+     0.0375,
+     0.05,
+     0.0625
+    ],
+    "omega_i_fin": 0.0097
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -44.9300674804427,
+     -4.265612064371,
+     0
+    ],
+    "omega_fin_em": [
+     0.00872114830961183,
+     0.00939987154980477,
+     0.00905539310560168
+    ],
+    "omega_i_end": 0.00902555040287733
+   },
+   "intermediate": {
+    "dt_deshu": [
+     3600,
+     1143.24913401796,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-21a-two-emitters-late-and-all-hour",
+   "why": "em1 starts later, em2 dries all hour",
+   "origin": "independent-reading",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.000415,
+    "w_int_occ": 0.108,
+    "w_int": 0.036,
+    "V": 250,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.7,
+     0.3
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0.05
+    ],
+    "omega_sat": [
+     0.0098,
+     0.0092
+    ],
+    "Q_m_recirc": [
+     0.1,
+     0.0625
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -55.2309291560764,
+     -65.6278334855799
+    ],
+    "omega_fin_em": [
+     0.0103696666492514,
+     0.00982817997685967
+    ],
+    "omega_i_end": 0.0102072206475339
+   },
+   "intermediate": {
+    "dt_deshu": [
+     2838.29665113766,
+     3600
+    ]
+   }
+  },
+  {
+   "id": "dries-the-whole-hour",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -759.7255424252487
+    ],
+    "omega_fin_em": [
+     0.009670065038066845
+    ],
+    "omega_i_end": 0.009670065038066845
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.009670065038066845
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010399313856063122
+    ]
+   }
+  },
+  {
+   "id": "stops-within-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.00024,
+    "w_int_occ": 0.05,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.3
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.0105
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -92.32342368626762
+    ],
+    "omega_fin_em": [
+     0.008594616803389547
+    ],
+    "omega_i_end": 0.008594616803389547
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.388888888888889e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 1.388888888888889e-05,
+    "vapeur": 0.0002538888888888889,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.3
+    ],
+    "Q_temps": [
+     0.3
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.008885459264153349,
+    "omega_fin_sans_deshu": [
+     0.008885459264153349
+    ],
+    "omega_fin_deshu_perm": [
+     0.009149961346109124
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     1124.628680965728
+    ],
+    "dt_apres": [
+     2475.371319034272
+    ],
+    "omega_moy_deshu": [
+     0.009894043332874585
+    ]
+   }
+  },
+  {
+   "id": "stops-with-a-fan-that-moves-more-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.1,
+    "sum_omega_Qma": 0.0007,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.4
+    ],
+    "omega_sat": [
+     0.009
+    ],
+    "Q_m_recirc": [
+     0.5
+    ],
+    "omega_i_fin": 0.0098
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -63.24833755782487
+    ],
+    "omega_fin_em": [
+     0.007936216379740301
+    ],
+    "omega_i_end": 0.007936216379740301
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0007305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.4
+    ],
+    "Q_temps": [
+     0.4
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.008034102515763582,
+    "omega_fin_sans_deshu": [
+     0.008034102515763582
+    ],
+    "omega_fin_deshu_perm": [
+     0.00866353158236297
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     709.0996272545817
+    ],
+    "dt_apres": [
+     2890.9003727454183
+    ],
+    "omega_moy_deshu": [
+     0.009321102996612382
+    ]
+   }
+  },
+  {
+   "id": "starts-within-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.12,
+    "sum_omega_Qma": 0.0018,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0105
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -484.98203478030973
+    ],
+    "omega_fin_em": [
+     0.012436323792589538
+    ],
+    "omega_i_end": 0.012436323792589538
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0018305555555555555,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.013940622157099241,
+    "omega_fin_sans_deshu": [
+     0.013940622157099241
+    ],
+    "omega_fin_deshu_perm": [
+     0.0095
+    ],
+    "cas": [
+     "starts"
+    ],
+    "dt_avant": [
+     465.28433635649765
+    ],
+    "dt_deshu": [
+     3134.7156636435025
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.01189241921161982
+    ]
+   }
+  },
+  {
+   "id": "never-humid-enough",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.00032,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.012
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.009
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.008908203369533803
+    ],
+    "omega_i_end": 0.008908203369533803
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.00035055555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.008908203369533803,
+    "omega_fin_sans_deshu": [
+     0.008908203369533803
+    ],
+    "omega_fin_deshu_perm": [
+     0.009
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "three-emitters-in-three-cases",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.1,
+    "sum_omega_Qma": 0.0013,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "Q_m_recirc_eff": [
+     0.08,
+     0.05,
+     0
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0112,
+     0.009
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2,
+     0
+    ],
+    "omega_i_fin": 0.0108
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -396.7391653417432,
+     -56.473637518258265,
+     0
+    ],
+    "omega_fin_em": [
+     0.010366703269062022,
+     0.011942436329739159,
+     0.012573763397306512
+    ],
+    "omega_i_end": 0.01128083521291406
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0013305555555555555,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.08,
+     0.05,
+     0
+    ],
+    "Q_temps": [
+     0.08,
+     0.05,
+     0
+    ],
+    "active": [
+     1,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.012573763397306512,
+    "omega_fin_sans_deshu": [
+     0.012573763397306512,
+     0.012573763397306512,
+     0.012573763397306512
+    ],
+    "omega_fin_deshu_perm": [
+     0.010366703269062022,
+     0.0108,
+     0.0108
+    ],
+    "cas": [
+     "whole-hour",
+     "starts",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     508.7485681792371,
+     0
+    ],
+    "dt_deshu": [
+     3600,
+     3091.2514318207627,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010483695826708717,
+     0.011726143148300252,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-dries-and-the-other-starts",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.1,
+    "sum_omega_Qma": 0.00104,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.7,
+     0.3
+    ],
+    "Q_m_recirc_eff": [
+     0.3,
+     0.05
+    ],
+    "omega_sat": [
+     0.0099,
+     0.0103
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ],
+    "omega_i_fin": 0.0101
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -83.07966649119217,
+     -0.07912976858832471
+    ],
+    "omega_fin_em": [
+     0.00999475219688226,
+     0.010311138030542562
+    ],
+    "omega_i_end": 0.01008966794698035
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0,
+    "vapeur": 0.00104,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.3,
+     0.05
+    ],
+    "Q_temps": [
+     0.3,
+     0.05
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.010312379652892575,
+    "omega_fin_sans_deshu": [
+     0.010312379652892575,
+     0.010312379652892575
+    ],
+    "omega_fin_deshu_perm": [
+     0.00999475219688226,
+     0.0101
+    ],
+    "cas": [
+     "whole-hour",
+     "starts"
+    ],
+    "dt_avant": [
+     0,
+     3213.440944354221
+    ],
+    "dt_deshu": [
+     3600,
+     386.55905564577915
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010010772888654923,
+     0.010305895444181321
+    ]
+   }
+  },
+  {
+   "id": "fan-coil-beside-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0072
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -759.7255424252487,
+     0
+    ],
+    "omega_fin_em": [
+     0.009670065038066845,
+     0.012491381963083763
+    ],
+    "omega_i_end": 0.009670065038066845
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16,
+     0
+    ],
+    "Q_temps": [
+     0.16,
+     0
+    ],
+    "active": [
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763,
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.009670065038066845,
+     0.012
+    ],
+    "cas": [
+     "whole-hour",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     3600,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010399313856063122,
+     0
+    ]
+   }
+  },
+  {
+   "id": "heater-with-a-flow-of-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0.1
+    ],
+    "omega_sat": [
+     0.0085,
+     0.008
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.1
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -759.7255424252487,
+     0
+    ],
+    "omega_fin_em": [
+     0.009670065038066845,
+     0.012491381963083763
+    ],
+    "omega_i_end": 0.009670065038066845
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16,
+     0
+    ],
+    "Q_temps": [
+     0.16,
+     0
+    ],
+    "active": [
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763,
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.009670065038066845,
+     0.012
+    ],
+    "cas": [
+     "whole-hour",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     3600,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010399313856063122,
+     0
+    ]
+   }
+  },
+  {
+   "id": "coil-without-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012491381963083763
+    ],
+    "omega_i_end": 0.012491381963083763
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "coil-without-air-in-closed-rooms",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012376068376068377
+    ],
+    "omega_i_end": 0.012376068376068377
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 3.0555555555555554e-05,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012376068376068377,
+    "omega_fin_sans_deshu": [
+     0.012376068376068377
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "not-cooled-in-this-hour",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012491381963083763
+    ],
+    "omega_i_end": 0.012491381963083763
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "only-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0072
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012491381963083763
+    ],
+    "omega_i_end": 0.012491381963083763
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 0,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-emitters",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.012491381963083763
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "no-emitters-in-closed-rooms",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.012376068376068377
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 3.0555555555555554e-05,
+    "m_air": 292.5,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.012376068376068377,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "closed-rooms-dried-all-hour",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -654.7276189896862
+    ],
+    "omega_fin_em": [
+     0.009152793944119152
+    ],
+    "omega_i_end": 0.009152793944119152
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 3.0555555555555554e-05,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012376068376068377,
+    "omega_fin_sans_deshu": [
+     0.012376068376068377
+    ],
+    "omega_fin_deshu_perm": [
+     0.009152793944119152
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010136819047474216
+    ]
+   }
+  },
+  {
+   "id": "closed-rooms-with-a-large-coil",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 88,
+    "rho_int": 1.2,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     1.59
+    ],
+    "omega_sat": [
+     0.00655
+    ],
+    "Q_m_recirc": [
+     2
+    ],
+    "omega_i_fin": 0.00985
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -242
+    ],
+    "omega_fin_em": [
+     0.00655
+    ],
+    "omega_i_end": 0.00655
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0,
+    "vapeur": 0,
+    "m_air": 105.6,
+    "part_totale": 1,
+    "Q_batt": [
+     1.59
+    ],
+    "Q_temps": [
+     1.59
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.00985,
+    "omega_fin_sans_deshu": [
+     0.00985
+    ],
+    "omega_fin_deshu_perm": [
+     0.00655
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.006610880503144654
+    ]
+   }
+  },
+  {
+   "id": "closed-rooms-that-become-humid",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.3,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0098
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.0095
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -67.86730695015116
+    ],
+    "omega_fin_em": [
+     0.01019152505296336
+    ],
+    "omega_i_end": 0.01019152505296336
+   },
+   "intermediate": {
+    "Aw_int_occ": 8.333333333333333e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 8.333333333333333e-05,
+    "vapeur": 8.333333333333333e-05,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.010525641025641026,
+    "omega_fin_sans_deshu": [
+     0.010525641025641026
+    ],
+    "omega_fin_deshu_perm": [
+     0.0095
+    ],
+    "cas": [
+     "starts"
+    ],
+    "dt_avant": [
+     1053
+    ],
+    "dt_deshu": [
+     2547
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010039813805477566
+    ]
+   }
+  },
+  {
+   "id": "closed-rooms-with-dry-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.012
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.009
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.009376068376068376
+    ],
+    "omega_i_end": 0.009376068376068376
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 3.0555555555555554e-05,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.009376068376068376,
+    "omega_fin_sans_deshu": [
+     0.009376068376068376
+    ],
+    "omega_fin_deshu_perm": [
+     0.009
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "as-humid-as-the-coil-and-drier-air-enters",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0002,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.007139249948383425
+    ],
+    "omega_i_end": 0.007139249948383425
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0,
+    "vapeur": 0.0002,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.007139249948383425,
+    "omega_fin_sans_deshu": [
+     0.007139249948383425
+    ],
+    "omega_fin_deshu_perm": [
+     0.007859712529545088
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     3600
+    ],
+    "omega_moy_deshu": [
+     0.0085
+    ]
+   }
+  },
+  {
+   "id": "as-humid-as-the-coil-and-humid-air-enters",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -239.49197268063216
+    ],
+    "omega_fin_em": [
+     0.009371502390341409
+    ],
+    "omega_i_end": 0.009371502390341409
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.010352132014700338,
+    "omega_fin_sans_deshu": [
+     0.010352132014700338
+    ],
+    "omega_fin_deshu_perm": [
+     0.009371502390341409
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.00909872993170158
+    ]
+   }
+  },
+  {
+   "id": "nothing-changes",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.05,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.01
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.01
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.01
+    ],
+    "omega_i_end": 0.01
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0,
+    "vapeur": 0.0005,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.01,
+    "omega_fin_sans_deshu": [
+     0.01
+    ],
+    "omega_fin_deshu_perm": [
+     0.01
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.01
+    ]
+   }
+  },
+  {
+   "id": "other-moisture",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0.4,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -899.3710075451509
+    ],
+    "omega_fin_em": [
+     0.010178229697158045
+    ],
+    "omega_i_end": 0.010178229697158045
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0.00011111111111111112,
+    "A_int": 0.00014166666666666668,
+    "vapeur": 0.0006416666666666667,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.013571342321509616,
+    "omega_fin_sans_deshu": [
+     0.013571342321509616
+    ],
+    "omega_fin_deshu_perm": [
+     0.010178229697158045
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010748427518862878
+    ]
+   }
+  },
+  {
+   "id": "air-below-0",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": -8e-06,
+    "w_int_occ": 0,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": -0.0001
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     -0.00013887857290333073
+    ],
+    "omega_i_end": -0.00013887857290333073
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0,
+    "vapeur": -8e-06,
+    "m_air": 292.5,
+    "part_totale": 1,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": -0.00013887857290333073,
+    "omega_fin_sans_deshu": [
+     -0.00013887857290333073
+    ],
+    "omega_fin_deshu_perm": [
+     -0.0001
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "shares-that-miss-1-by-the-rounding",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.999999999
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -759.7255420002955
+    ],
+    "omega_fin_em": [
+     0.009670065036941755
+    ],
+    "omega_i_end": 0.00967006502727169
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.0555555555555554e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 0.0005305555555555556,
+    "m_air": 292.5,
+    "part_totale": 0.999999999,
+    "Q_batt": [
+     0.16
+    ],
+    "Q_temps": [
+     0.16
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012491381963083763,
+    "omega_fin_sans_deshu": [
+     0.012491381963083763
+    ],
+    "omega_fin_deshu_perm": [
+     0.009670065036941755
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010399313855000739
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": -0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-water-without-air",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-moisture-of-people",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": -0.1,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-other-moisture",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": -0.1,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-volume",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 0,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-density",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 0,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-indicator",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0.5,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     -0.5,
+     1.5
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0.16
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-shares-below-1",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.5,
+     0.4
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0.16
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-shares-below-1-without-cooling",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.5,
+     0.4
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0.16
+    ],
+    "omega_sat": [
+     0.0085,
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cooled-without-an-emitter",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0072
+    ],
+    "Q_m_recirc": [
+     0
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-air-of-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     -0.1
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-air-of-the-fan",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0.0085
+    ],
+    "Q_m_recirc": [
+     -0.1
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-saturated-air-without-water",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.04,
+    "sum_omega_Qma": 0.0005,
+    "w_int_occ": 0.11,
+    "w_int": 0,
+    "V": 250,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "omega_sat": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.2
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.236,
+    "sum_omega_Qma": 0.0028084,
+    "w_int_occ": 0.12,
+    "w_int": 0.43,
+    "V": 409,
+    "rho_int": 1.15,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.237
+    ],
+    "omega_sat": [
+     0.0134
+    ],
+    "Q_m_recirc": [
+     0.059
+    ],
+    "omega_i_fin": 0.0125
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012539583617884589
+    ],
+    "omega_i_end": 0.012539583617884589
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.3333333333333335e-05,
+    "Aw_int_hors_occ": 0.00011944444444444444,
+    "A_int": 0.00015277777777777777,
+    "vapeur": 0.0029611777777777777,
+    "m_air": 470.35,
+    "part_totale": 1,
+    "Q_batt": [
+     0.237
+    ],
+    "Q_temps": [
+     0.237
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012539583617884589,
+    "omega_fin_sans_deshu": [
+     0.012539583617884589
+    ],
+    "omega_fin_deshu_perm": [
+     0.0125
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.294,
+    "sum_omega_Qma": 0.004851,
+    "w_int_occ": 0.17,
+    "w_int": 0,
+    "V": 201,
+    "rho_int": 1.22,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.174
+    ],
+    "omega_sat": [
+     0.0071
+    ],
+    "Q_m_recirc": [
+     0.006
+    ],
+    "omega_i_fin": 0.011
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.01658504186854789
+    ],
+    "omega_i_end": 0.01658504186854789
+   },
+   "intermediate": {
+    "Aw_int_occ": 4.722222222222222e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 4.722222222222222e-05,
+    "vapeur": 0.004898222222222222,
+    "m_air": 245.22,
+    "part_totale": 1,
+    "Q_batt": [
+     0.174
+    ],
+    "Q_temps": [
+     0.174
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.01658504186854789,
+    "omega_fin_sans_deshu": [
+     0.01658504186854789
+    ],
+    "omega_fin_deshu_perm": [
+     0.011
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.256,
+    "sum_omega_Qma": 0.0009472,
+    "w_int_occ": 0.21,
+    "w_int": 0.62,
+    "V": 356,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.089
+    ],
+    "omega_sat": [
+     0.0138
+    ],
+    "Q_m_recirc": [
+     0.409
+    ],
+    "omega_i_fin": 0.0054
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.004691385907084842
+    ],
+    "omega_i_end": 0.004691385907084842
+   },
+   "intermediate": {
+    "Aw_int_occ": 5.833333333333333e-05,
+    "Aw_int_hors_occ": 0.0001722222222222222,
+    "A_int": 0.00023055555555555554,
+    "vapeur": 0.0011777555555555555,
+    "m_air": 423.64,
+    "part_totale": 1,
+    "Q_batt": [
+     0.089
+    ],
+    "Q_temps": [
+     0.089
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.004691385907084842,
+    "omega_fin_sans_deshu": [
+     0.004691385907084842
+    ],
+    "omega_fin_deshu_perm": [
+     0.0054
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.4,
+    "w_int": 0.22,
+    "V": 268,
+    "rho_int": 1.26,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.151,
+     0.298
+    ],
+    "omega_sat": [
+     0.0087,
+     0.0072
+    ],
+    "Q_m_recirc": [
+     0.042,
+     0.161
+    ],
+    "omega_i_fin": 0.007
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -1.7271610021589665,
+     -181.84049424229408
+    ],
+    "omega_fin_em": [
+     0.008817644575906858,
+     0.007543659126446618
+    ],
+    "omega_i_end": 0.008053253306230714
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00011111111111111112,
+    "Aw_int_hors_occ": 6.111111111111111e-05,
+    "A_int": 0.0001722222222222222,
+    "vapeur": 0.0001722222222222222,
+    "m_air": 337.68,
+    "part_totale": 1,
+    "Q_batt": [
+     0.151,
+     0.298
+    ],
+    "Q_temps": [
+     0.151,
+     0.298
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.00883605780620706,
+    "omega_fin_sans_deshu": [
+     0.00883605780620706,
+     0.00883605780620706
+    ],
+    "omega_fin_deshu_perm": [
+     0.007,
+     0.007
+    ],
+    "cas": [
+     "starts",
+     "starts"
+    ],
+    "dt_avant": [
+     3333.228387096774,
+     392.14451612903224
+    ],
+    "dt_deshu": [
+     266.7716129032258,
+     3207.855483870968
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.008761741724237774,
+     0.007473918923588941
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.279,
+    "sum_omega_Qma": 0.000837,
+    "w_int_occ": 0.38,
+    "w_int": 0.97,
+    "V": 299,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0
+    ],
+    "omega_sat": [
+     0.0133,
+     0.0127
+    ],
+    "Q_m_recirc": [
+     0.224,
+     0.009
+    ],
+    "omega_i_fin": 0.0064
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.004460524955302093,
+     0.004460524955302093
+    ],
+    "omega_i_end": 0.004460524955302093
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00010555555555555555,
+    "Aw_int_hors_occ": 0.00026944444444444444,
+    "A_int": 0.000375,
+    "vapeur": 0.001212,
+    "m_air": 349.83,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0
+    ],
+    "Q_temps": [
+     0,
+     0
+    ],
+    "active": [
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.004460524955302093,
+    "omega_fin_sans_deshu": [
+     0.004460524955302093,
+     0.004460524955302093
+    ],
+    "omega_fin_deshu_perm": [
+     0.0064,
+     0.0064
+    ],
+    "cas": [
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.25,
+    "w_int": 0.01,
+    "V": 346,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.199
+    ],
+    "omega_sat": [
+     0.007
+    ],
+    "Q_m_recirc": [
+     0.392
+    ],
+    "omega_i_fin": 0.0071
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -118.57329818937198
+    ],
+    "omega_fin_em": [
+     0.007316773815046642
+    ],
+    "omega_i_end": 0.007316773815046642
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.944444444444444e-05,
+    "Aw_int_hors_occ": 2.777777777777778e-06,
+    "A_int": 7.222222222222222e-05,
+    "vapeur": 7.222222222222222e-05,
+    "m_air": 411.74,
+    "part_totale": 1,
+    "Q_batt": [
+     0.199
+    ],
+    "Q_temps": [
+     0.199
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.007731466459416136,
+    "omega_fin_sans_deshu": [
+     0.007731466459416136
+    ],
+    "omega_fin_deshu_perm": [
+     0.007316773815046642
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.007238338287817833
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.277,
+    "sum_omega_Qma": 0.0034348,
+    "w_int_occ": 0.26,
+    "w_int": 0.47,
+    "V": 122,
+    "rho_int": 1.21,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.36,
+     0.358
+    ],
+    "omega_sat": [
+     0.0137,
+     0.0087
+    ],
+    "Q_m_recirc": [
+     0.467,
+     0.341
+    ],
+    "omega_i_fin": 0.0052
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     -1090.2635030020483
+    ],
+    "omega_fin_em": [
+     0.01312281026916834,
+     0.010105201572086804
+    ],
+    "omega_i_end": 0.011312245050919418
+   },
+   "intermediate": {
+    "Aw_int_occ": 7.222222222222222e-05,
+    "Aw_int_hors_occ": 0.00013055555555555555,
+    "A_int": 0.00020277777777777777,
+    "vapeur": 0.003637577777777778,
+    "m_air": 147.62,
+    "part_totale": 1,
+    "Q_batt": [
+     0.36,
+     0.358
+    ],
+    "Q_temps": [
+     0.36,
+     0.358
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.01312281026916834,
+    "omega_fin_sans_deshu": [
+     0.01312281026916834,
+     0.01312281026916834
+    ],
+    "omega_fin_deshu_perm": [
+     0.0052,
+     0.0052
+    ],
+    "cas": [
+     "none",
+     "starts"
+    ],
+    "dt_avant": [
+     0,
+     310.18815532497484
+    ],
+    "dt_deshu": [
+     0,
+     3289.811844675025
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0.010033029865930243
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.138,
+    "sum_omega_Qma": 0.0022632,
+    "w_int_occ": 0.49,
+    "w_int": 0.82,
+    "V": 226,
+    "rho_int": 1.3,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0087
+    ],
+    "Q_m_recirc": [
+     0.455
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.017739663027593968
+    ],
+    "omega_i_end": 0.017739663027593968
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.0001361111111111111,
+    "Aw_int_hors_occ": 0.00022777777777777778,
+    "A_int": 0.0003638888888888889,
+    "vapeur": 0.002627088888888889,
+    "m_air": 293.8,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.017739663027593968,
+    "omega_fin_sans_deshu": [
+     0.017739663027593968
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.17,
+    "w_int": 0,
+    "V": 20,
+    "rho_int": 1.23,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0077
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.014610569105691057
+   },
+   "intermediate": {
+    "Aw_int_occ": 4.722222222222222e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 4.722222222222222e-05,
+    "vapeur": 4.722222222222222e-05,
+    "m_air": 24.6,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.014610569105691057,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.27,
+    "w_int": 0.51,
+    "V": 503,
+    "rho_int": 1.19,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.205
+    ],
+    "omega_sat": [
+     0.0104
+    ],
+    "Q_m_recirc": [
+     0.398
+    ],
+    "omega_i_fin": 0.0063
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.007603105735335884
+    ],
+    "omega_i_end": 0.007603105735335884
+   },
+   "intermediate": {
+    "Aw_int_occ": 7.5e-05,
+    "Aw_int_hors_occ": 0.00014166666666666668,
+    "A_int": 0.00021666666666666666,
+    "vapeur": 0.00021666666666666666,
+    "m_air": 598.57,
+    "part_totale": 1,
+    "Q_batt": [
+     0.205
+    ],
+    "Q_temps": [
+     0.205
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.007603105735335884,
+    "omega_fin_sans_deshu": [
+     0.007603105735335884
+    ],
+    "omega_fin_deshu_perm": [
+     0.0063
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.167,
+    "sum_omega_Qma": 0.0020708,
+    "w_int_occ": 0,
+    "w_int": 0.96,
+    "V": 113,
+    "rho_int": 1.22,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.285,
+     0.378,
+     0.212
+    ],
+    "omega_sat": [
+     0.0131,
+     0.0103,
+     0.0111
+    ],
+    "Q_m_recirc": [
+     0.359,
+     0.027,
+     0.037
+    ],
+    "omega_i_fin": 0.0129
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -75.48290185095932,
+     -960.0674242752456,
+     0
+    ],
+    "omega_fin_em": [
+     0.013214588115276715,
+     0.011220069589198434,
+     0.013982804220768027
+    ],
+    "omega_i_end": 0.011718699220718004
+   },
+   "intermediate": {
+    "Aw_int_occ": 0,
+    "Aw_int_hors_occ": 0.0002666666666666667,
+    "A_int": 0.0002666666666666667,
+    "vapeur": 0.0023374666666666666,
+    "m_air": 137.86,
+    "part_totale": 1,
+    "Q_batt": [
+     0.285,
+     0.378,
+     0
+    ],
+    "Q_temps": [
+     0.285,
+     0.378,
+     0
+    ],
+    "active": [
+     1,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.013982804220768027,
+    "omega_fin_sans_deshu": [
+     0.013982804220768027,
+     0.013982804220768027,
+     0.013982804220768027
+    ],
+    "omega_fin_deshu_perm": [
+     0.0129,
+     0.011220069589198434,
+     0.0129
+    ],
+    "cas": [
+     "starts",
+     "whole-hour",
+     "none"
+    ],
+    "dt_avant": [
+     166.1897823822519,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     3433.810217617748,
+     3600,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.01321106825054162,
+     0.011315944364312429,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.219,
+    "sum_omega_Qma": 0.0033726,
+    "w_int_occ": 0.23,
+    "w_int": 0,
+    "V": 204,
+    "rho_int": 1.27,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.116,
+     0.104
+    ],
+    "omega_sat": [
+     0.012,
+     0.0127
+    ],
+    "Q_m_recirc": [
+     0.115,
+     0.353
+    ],
+    "omega_i_fin": 0.0082
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -288.66456146397894,
+     -225.34304213367537
+    ],
+    "omega_fin_em": [
+     0.013581409927536469,
+     0.014332886328771426
+    ],
+    "omega_i_end": 0.014032295768277444
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.38888888888889e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 6.38888888888889e-05,
+    "vapeur": 0.003436488888888889,
+    "m_air": 259.08,
+    "part_totale": 1,
+    "Q_batt": [
+     0.116,
+     0.104
+    ],
+    "Q_temps": [
+     0.116,
+     0.104
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.015334464466488803,
+    "omega_fin_sans_deshu": [
+     0.015334464466488803,
+     0.015334464466488803
+    ],
+    "omega_fin_deshu_perm": [
+     0.0082,
+     0.0082
+    ],
+    "cas": [
+     "starts",
+     "starts"
+    ],
+    "dt_avant": [
+     837.2241781424682,
+     1085.9449554428847
+    ],
+    "dt_deshu": [
+     2762.775821857532,
+     2514.0550445571153
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.013297036883688296,
+     0.013941076418075345
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.143,
+    "sum_omega_Qma": 0.0015444,
+    "w_int_occ": 0.07,
+    "w_int": 0.58,
+    "V": 359,
+    "rho_int": 1.22,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.045
+    ],
+    "omega_sat": [
+     0.0083
+    ],
+    "Q_m_recirc": [
+     0.22
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -369.97313759865165
+    ],
+    "omega_fin_em": [
+     0.01134070415134598
+    ],
+    "omega_i_end": 0.01134070415134598
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.9444444444444445e-05,
+    "Aw_int_hors_occ": 0.0001611111111111111,
+    "A_int": 0.00018055555555555555,
+    "vapeur": 0.0017249555555555556,
+    "m_air": 437.98,
+    "part_totale": 1,
+    "Q_batt": [
+     0.045
+    ],
+    "Q_temps": [
+     0.045
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012043293743939698,
+    "omega_fin_sans_deshu": [
+     0.012043293743939698
+    ],
+    "omega_fin_deshu_perm": [
+     0.01134070415134598
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.011588650111988015
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.029,
+    "sum_omega_Qma": 0.0002958,
+    "w_int_occ": 0.04,
+    "w_int": 0,
+    "V": 397,
+    "rho_int": 1.18,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.251,
+     0.019,
+     0.22
+    ],
+    "omega_sat": [
+     0.0131,
+     0.0072,
+     0.0136
+    ],
+    "Q_m_recirc": [
+     0.106,
+     0.462,
+     0.299
+    ],
+    "omega_i_fin": 0.0085
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.00891615220063662,
+     0.00891615220063662,
+     0.00891615220063662
+    ],
+    "omega_i_end": 0.00891615220063662
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.1111111111111112e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 1.1111111111111112e-05,
+    "vapeur": 0.00030691111111111113,
+    "m_air": 468.46,
+    "part_totale": 1,
+    "Q_batt": [
+     0.251,
+     0.019,
+     0
+    ],
+    "Q_temps": [
+     0.251,
+     0.019,
+     0
+    ],
+    "active": [
+     0,
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.00891615220063662,
+    "omega_fin_sans_deshu": [
+     0.00891615220063662,
+     0.00891615220063662,
+     0.00891615220063662
+    ],
+    "omega_fin_deshu_perm": [
+     0.0085,
+     0.0085,
+     0.0085
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.234,
+    "sum_omega_Qma": 0.0006786,
+    "w_int_occ": 0.08,
+    "w_int": 0.72,
+    "V": 408,
+    "rho_int": 1.2,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.011,
+     0
+    ],
+    "omega_sat": [
+     0.0124,
+     0.0113,
+     0.0099
+    ],
+    "Q_m_recirc": [
+     0.104,
+     0.352,
+     0.402
+    ],
+    "omega_i_fin": 0.0086
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.004699791117819558,
+     0.004699791117819558,
+     0.004699791117819558
+    ],
+    "omega_i_end": 0.004699791117819558
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.2222222222222223e-05,
+    "Aw_int_hors_occ": 0.0002,
+    "A_int": 0.00022222222222222223,
+    "vapeur": 0.0009008222222222222,
+    "m_air": 489.6,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0.011,
+     0
+    ],
+    "Q_temps": [
+     0,
+     0.011,
+     0
+    ],
+    "active": [
+     0,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.004699791117819558,
+    "omega_fin_sans_deshu": [
+     0.004699791117819558,
+     0.004699791117819558,
+     0.004699791117819558
+    ],
+    "omega_fin_deshu_perm": [
+     0.0086,
+     0.0086,
+     0.0086
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.279,
+    "sum_omega_Qma": 0.0012834,
+    "w_int_occ": 0.32,
+    "w_int": 0,
+    "V": 555,
+    "rho_int": 1.15,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.011,
+     0.092
+    ],
+    "omega_sat": [
+     0.0071,
+     0.0101
+    ],
+    "Q_m_recirc": [
+     0.233,
+     0.35
+    ],
+    "omega_i_fin": 0.0064
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.005225665202309318,
+     0.005225665202309318
+    ],
+    "omega_i_end": 0.005225665202309318
+   },
+   "intermediate": {
+    "Aw_int_occ": 8.888888888888889e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 8.888888888888889e-05,
+    "vapeur": 0.0013722888888888889,
+    "m_air": 638.25,
+    "part_totale": 1,
+    "Q_batt": [
+     0.011,
+     0.092
+    ],
+    "Q_temps": [
+     0.011,
+     0.092
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.005225665202309318,
+    "omega_fin_sans_deshu": [
+     0.005225665202309318,
+     0.005225665202309318
+    ],
+    "omega_fin_deshu_perm": [
+     0.0064,
+     0.0064
+    ],
+    "cas": [
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.249,
+    "sum_omega_Qma": 0.004482,
+    "w_int_occ": 0.26,
+    "w_int": 0.97,
+    "V": 505,
+    "rho_int": 1.14,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.359
+    ],
+    "omega_sat": [
+     0.0063,
+     0.0088
+    ],
+    "Q_m_recirc": [
+     0.139,
+     0.144
+    ],
+    "omega_i_fin": 0.0097
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.017333704300819777,
+     0.017333704300819777
+    ],
+    "omega_i_end": 0.017333704300819777
+   },
+   "intermediate": {
+    "Aw_int_occ": 7.222222222222222e-05,
+    "Aw_int_hors_occ": 0.00026944444444444444,
+    "A_int": 0.00034166666666666666,
+    "vapeur": 0.004823666666666667,
+    "m_air": 575.7,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0.359
+    ],
+    "Q_temps": [
+     0,
+     0.359
+    ],
+    "active": [
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.017333704300819777,
+    "omega_fin_sans_deshu": [
+     0.017333704300819777,
+     0.017333704300819777
+    ],
+    "omega_fin_deshu_perm": [
+     0.0097,
+     0.0097
+    ],
+    "cas": [
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.266,
+    "sum_omega_Qma": 0.0014098,
+    "w_int_occ": 0.25,
+    "w_int": 0.98,
+    "V": 562,
+    "rho_int": 1.27,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.343,
+     0.039,
+     0.117
+    ],
+    "omega_sat": [
+     0.0119,
+     0.0132,
+     0.0102
+    ],
+    "Q_m_recirc": [
+     0.178,
+     0.183,
+     0.464
+    ],
+    "omega_i_fin": 0.0157
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -243.27866040946813,
+     -26.57007370271606,
+     0
+    ],
+    "omega_fin_em": [
+     0.008411862254672118,
+     0.00894663694451864,
+     0.008967354617782938
+    ],
+    "omega_i_end": 0.008812943272057009
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.944444444444444e-05,
+    "Aw_int_hors_occ": 0.0002722222222222222,
+    "A_int": 0.00034166666666666666,
+    "vapeur": 0.0017514666666666667,
+    "m_air": 713.74,
+    "part_totale": 1,
+    "Q_batt": [
+     0.343,
+     0.039,
+     0
+    ],
+    "Q_temps": [
+     0.343,
+     0.039,
+     0
+    ],
+    "active": [
+     1,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.008967354617782938,
+    "omega_fin_sans_deshu": [
+     0.008967354617782938,
+     0.008967354617782938,
+     0.008967354617782938
+    ],
+    "omega_fin_deshu_perm": [
+     0.011037996809506026,
+     0.00928184725810992,
+     0.0157
+    ],
+    "cas": [
+     "stops",
+     "stops",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     735.0057963709903,
+     836.7043061602029,
+     0
+    ],
+    "dt_apres": [
+     2864.99420362901,
+     2763.295693839797,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.013289573821626488,
+     0.014372515628226452,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.199,
+    "sum_omega_Qma": 0.0018905,
+    "w_int_occ": 0.46,
+    "w_int": 0,
+    "V": 451,
+    "rho_int": 1.14,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.294
+    ],
+    "omega_sat": [
+     0.0069
+    ],
+    "Q_m_recirc": [
+     0.273
+    ],
+    "omega_i_fin": 0.0069
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -692.0605679523878
+    ],
+    "omega_fin_em": [
+     0.00816721434564688
+    ],
+    "omega_i_end": 0.00816721434564688
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.0001277777777777778,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.0001277777777777778,
+    "vapeur": 0.0020182777777777777,
+    "m_air": 514.14,
+    "part_totale": 1,
+    "Q_batt": [
+     0.294
+    ],
+    "Q_temps": [
+     0.294
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.009337309234095162,
+    "omega_fin_sans_deshu": [
+     0.009337309234095162
+    ],
+    "omega_fin_deshu_perm": [
+     0.00816721434564688
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.007841579004016854
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.159,
+    "sum_omega_Qma": 0.0005247,
+    "w_int_occ": 0.22,
+    "w_int": 0.19,
+    "V": 509,
+    "rho_int": 1.21,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.272,
+     0
+    ],
+    "omega_sat": [
+     0.0107,
+     0.0125,
+     0.0103
+    ],
+    "Q_m_recirc": [
+     0.008,
+     0.487,
+     0.459
+    ],
+    "omega_i_fin": 0.0046
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.0042467315782114,
+     0.0042467315782114,
+     0.0042467315782114
+    ],
+    "omega_i_end": 0.0042467315782114
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.111111111111111e-05,
+    "Aw_int_hors_occ": 5.277777777777778e-05,
+    "A_int": 0.00011388888888888889,
+    "vapeur": 0.0006385888888888889,
+    "m_air": 615.89,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0.272,
+     0
+    ],
+    "Q_temps": [
+     0,
+     0.272,
+     0
+    ],
+    "active": [
+     0,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.0042467315782114,
+    "omega_fin_sans_deshu": [
+     0.0042467315782114,
+     0.0042467315782114,
+     0.0042467315782114
+    ],
+    "omega_fin_deshu_perm": [
+     0.0046,
+     0.0046,
+     0.0046
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.215,
+    "sum_omega_Qma": 0.0035905,
+    "w_int_occ": 0.43,
+    "w_int": 0,
+    "V": 122,
+    "rho_int": 1.19,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.142
+    ],
+    "omega_sat": [
+     0.0103
+    ],
+    "Q_m_recirc": [
+     0.456
+    ],
+    "omega_i_fin": 0.0125
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.017232549534855902
+    ],
+    "omega_i_end": 0.017232549534855902
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00011944444444444444,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00011944444444444444,
+    "vapeur": 0.0037099444444444445,
+    "m_air": 145.18,
+    "part_totale": 1,
+    "Q_batt": [
+     0.142
+    ],
+    "Q_temps": [
+     0.142
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.017232549534855902,
+    "omega_fin_sans_deshu": [
+     0.017232549534855902
+    ],
+    "omega_fin_deshu_perm": [
+     0.0125
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.169,
+    "sum_omega_Qma": 0.0019604,
+    "w_int_occ": 0.27,
+    "w_int": 0,
+    "V": 327,
+    "rho_int": 1.23,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.294
+    ],
+    "omega_sat": [
+     0.0095
+    ],
+    "Q_m_recirc": [
+     0.133
+    ],
+    "omega_i_fin": 0.0092
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -471.02069654270304
+    ],
+    "omega_fin_em": [
+     0.010408526356972645
+    ],
+    "omega_i_end": 0.010408526356972645
+   },
+   "intermediate": {
+    "Aw_int_occ": 7.5e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 7.5e-05,
+    "vapeur": 0.0020354,
+    "m_air": 402.21,
+    "part_totale": 1,
+    "Q_batt": [
+     0.294
+    ],
+    "Q_temps": [
+     0.294
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.011417224038601907,
+    "omega_fin_sans_deshu": [
+     0.011417224038601907
+    ],
+    "omega_fin_deshu_perm": [
+     0.0092
+    ],
+    "cas": [
+     "starts"
+    ],
+    "dt_avant": [
+     265.32222891486015
+    ],
+    "dt_deshu": [
+     3334.6777710851397
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.010191833005976128
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.182,
+    "sum_omega_Qma": 0.0016562,
+    "w_int_occ": 0.09,
+    "w_int": 0.9,
+    "V": 238,
+    "rho_int": 1.26,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0051
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.009991047317853202
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.5e-05,
+    "Aw_int_hors_occ": 0.00025,
+    "A_int": 0.000275,
+    "vapeur": 0.0019312,
+    "m_air": 299.88,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.009991047317853202,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.258,
+    "sum_omega_Qma": 0.0014964,
+    "w_int_occ": 0.33,
+    "w_int": 0.4,
+    "V": 47,
+    "rho_int": 1.2,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.042
+    ],
+    "omega_sat": [
+     0.007
+    ],
+    "Q_m_recirc": [
+     0.214
+    ],
+    "omega_i_fin": 0.0063
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.006585960358832135
+    ],
+    "omega_i_end": 0.006585960358832135
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.166666666666667e-05,
+    "Aw_int_hors_occ": 0.00011111111111111112,
+    "A_int": 0.00020277777777777777,
+    "vapeur": 0.0016991777777777778,
+    "m_air": 56.4,
+    "part_totale": 1,
+    "Q_batt": [
+     0.042
+    ],
+    "Q_temps": [
+     0.042
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.006585960358832135,
+    "omega_fin_sans_deshu": [
+     0.006585960358832135
+    ],
+    "omega_fin_deshu_perm": [
+     0.0063
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.097,
+    "sum_omega_Qma": 0.0004656,
+    "w_int_occ": 0.35,
+    "w_int": 0.37,
+    "V": 581,
+    "rho_int": 1.21,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.321,
+     0,
+     0
+    ],
+    "omega_sat": [
+     0.0068,
+     0.008,
+     0.0114
+    ],
+    "Q_m_recirc": [
+     0.176,
+     0.107,
+     0.341
+    ],
+    "omega_i_fin": 0.0155
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -989.4118002571561,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.006811724150180078,
+     0.012118361639196001,
+     0.012118361639196001
+    ],
+    "omega_i_end": 0.01079170226694202
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.722222222222222e-05,
+    "Aw_int_hors_occ": 0.00010277777777777778,
+    "A_int": 0.0002,
+    "vapeur": 0.0006656,
+    "m_air": 703.01,
+    "part_totale": 1,
+    "Q_batt": [
+     0.321,
+     0,
+     0
+    ],
+    "Q_temps": [
+     0.321,
+     0,
+     0
+    ],
+    "active": [
+     1,
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.012118361639196001,
+    "omega_fin_sans_deshu": [
+     0.012118361639196001,
+     0.012118361639196001,
+     0.012118361639196001
+    ],
+    "omega_fin_deshu_perm": [
+     0.006811724150180078,
+     0.0155,
+     0.0155
+    ],
+    "cas": [
+     "whole-hour",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     3600,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.00803291190063197,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.12,
+    "sum_omega_Qma": 0.00048,
+    "w_int_occ": 0.07,
+    "w_int": 0,
+    "V": 227,
+    "rho_int": 1.27,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.375,
+     0.194,
+     0.274
+    ],
+    "omega_sat": [
+     0.0136,
+     0.0125,
+     0.01
+    ],
+    "Q_m_recirc": [
+     0.478,
+     0.39,
+     0.256
+    ],
+    "omega_i_fin": 0.0042
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.004170520510079556,
+     0.004170520510079556,
+     0.004170520510079556
+    ],
+    "omega_i_end": 0.004170520510079556
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.9444444444444445e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 1.9444444444444445e-05,
+    "vapeur": 0.0004994444444444444,
+    "m_air": 288.29,
+    "part_totale": 1,
+    "Q_batt": [
+     0.375,
+     0.194,
+     0
+    ],
+    "Q_temps": [
+     0.375,
+     0.194,
+     0
+    ],
+    "active": [
+     1,
+     1,
+     0
+    ],
+    "omega_sans_deshu": 0.004170520510079556,
+    "omega_fin_sans_deshu": [
+     0.004170520510079556,
+     0.004170520510079556,
+     0.004170520510079556
+    ],
+    "omega_fin_deshu_perm": [
+     0.0042,
+     0.0042,
+     0.0042
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.165,
+    "sum_omega_Qma": 0.000528,
+    "w_int_occ": 0.34,
+    "w_int": 0.62,
+    "V": 102,
+    "rho_int": 1.13,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0088
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.004839183268991644
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.444444444444444e-05,
+    "Aw_int_hors_occ": 0.0001722222222222222,
+    "A_int": 0.0002666666666666667,
+    "vapeur": 0.0007946666666666667,
+    "m_air": 115.26,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.004839183268991644,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.065,
+    "sum_omega_Qma": 0.0008125,
+    "w_int_occ": 0.3,
+    "w_int": 0,
+    "V": 212,
+    "rho_int": 1.24,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.112
+    ],
+    "omega_sat": [
+     0.0119
+    ],
+    "Q_m_recirc": [
+     0.493
+    ],
+    "omega_i_fin": 0.0113
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -68.54572283314448
+    ],
+    "omega_fin_em": [
+     0.012461091671086406
+    ],
+    "omega_i_end": 0.012461091671086406
+   },
+   "intermediate": {
+    "Aw_int_occ": 8.333333333333333e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 8.333333333333333e-05,
+    "vapeur": 0.0008958333333333333,
+    "m_air": 262.88,
+    "part_totale": 1,
+    "Q_batt": [
+     0.112
+    ],
+    "Q_temps": [
+     0.112
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012762925319665814,
+    "omega_fin_sans_deshu": [
+     0.012762925319665814
+    ],
+    "omega_fin_deshu_perm": [
+     0.0113
+    ],
+    "cas": [
+     "starts"
+    ],
+    "dt_avant": [
+     1119.1531947858878
+    ],
+    "dt_deshu": [
+     2480.846805214112
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.01225524247158655
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.185,
+    "sum_omega_Qma": 0.000481,
+    "w_int_occ": 0.4,
+    "w_int": 0,
+    "V": 53,
+    "rho_int": 1.29,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.058,
+     0.384
+    ],
+    "omega_sat": [
+     0.009,
+     0.0111
+    ],
+    "Q_m_recirc": [
+     0.055,
+     0.351
+    ],
+    "omega_i_fin": 0.0049
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.0032007005506872843,
+     0.0032007005506872843
+    ],
+    "omega_i_end": 0.0032007005506872843
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00011111111111111112,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00011111111111111112,
+    "vapeur": 0.0005921111111111111,
+    "m_air": 68.37,
+    "part_totale": 1,
+    "Q_batt": [
+     0.058,
+     0.384
+    ],
+    "Q_temps": [
+     0.058,
+     0.384
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.0032007005506872843,
+    "omega_fin_sans_deshu": [
+     0.0032007005506872843,
+     0.0032007005506872843
+    ],
+    "omega_fin_deshu_perm": [
+     0.0049,
+     0.0049
+    ],
+    "cas": [
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.029,
+    "sum_omega_Qma": 0.0002175,
+    "w_int_occ": 0.48,
+    "w_int": 0,
+    "V": 440,
+    "rho_int": 1.14,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0138
+    ],
+    "Q_m_recirc": [
+     0.004
+    ],
+    "omega_i_fin": 0.0118
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.011855938572439311
+    ],
+    "omega_i_end": 0.011855938572439311
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00013333333333333334,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00013333333333333334,
+    "vapeur": 0.0003508333333333333,
+    "m_air": 501.6,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.011855938572439311,
+    "omega_fin_sans_deshu": [
+     0.011855938572439311
+    ],
+    "omega_fin_deshu_perm": [
+     0.0118
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.164,
+    "sum_omega_Qma": 0.0004428,
+    "w_int_occ": 0.14,
+    "w_int": 0,
+    "V": 542,
+    "rho_int": 1.12,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.061,
+     0.389
+    ],
+    "omega_sat": [
+     0.0086,
+     0.0064
+    ],
+    "Q_m_recirc": [
+     0.124,
+     0.345
+    ],
+    "omega_i_fin": 0.0092
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -4.394196848538164,
+     -337.9520109098157
+    ],
+    "omega_fin_em": [
+     0.0052949667107924725,
+     0.004749507521146613
+    ],
+    "omega_i_end": 0.004967691197004956
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.888888888888889e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.888888888888889e-05,
+    "vapeur": 0.0004816888888888889,
+    "m_air": 607.04,
+    "part_totale": 1,
+    "Q_batt": [
+     0.061,
+     0.389
+    ],
+    "Q_temps": [
+     0.061,
+     0.389
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.005305139097403248,
+    "omega_fin_sans_deshu": [
+     0.005305139097403248,
+     0.005305139097403248
+    ],
+    "omega_fin_deshu_perm": [
+     0.00620661827316363,
+     0.005729187017598503
+    ],
+    "cas": [
+     "stops",
+     "stops"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     356.8309481122597,
+     1203.4597409465443
+    ],
+    "dt_apres": [
+     3243.1690518877404,
+     2396.5402590534554
+    ],
+    "omega_moy_deshu": [
+     0.008890703092262139,
+     0.007439528401047923
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.22,
+    "w_int": 0,
+    "V": 284,
+    "rho_int": 1.28,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0084
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.009005193661971831
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.111111111111111e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 6.111111111111111e-05,
+    "vapeur": 6.111111111111111e-05,
+    "m_air": 363.52,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.009005193661971831,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.255,
+    "sum_omega_Qma": 0.0032385,
+    "w_int_occ": 0.01,
+    "w_int": 0.25,
+    "V": 486,
+    "rho_int": 1.12,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.048
+    ],
+    "omega_sat": [
+     0.0136
+    ],
+    "Q_m_recirc": [
+     0.166
+    ],
+    "omega_i_fin": 0.012
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012801165650496158
+    ],
+    "omega_i_end": 0.012801165650496158
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.777777777777778e-06,
+    "Aw_int_hors_occ": 6.944444444444444e-05,
+    "A_int": 7.222222222222222e-05,
+    "vapeur": 0.0033107222222222223,
+    "m_air": 544.32,
+    "part_totale": 1,
+    "Q_batt": [
+     0.048
+    ],
+    "Q_temps": [
+     0.048
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012801165650496158,
+    "omega_fin_sans_deshu": [
+     0.012801165650496158
+    ],
+    "omega_fin_deshu_perm": [
+     0.012
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.269,
+    "sum_omega_Qma": 0.0036853,
+    "w_int_occ": 0.48,
+    "w_int": 0,
+    "V": 362,
+    "rho_int": 1.13,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0128
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.014064852941811621
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00013333333333333334,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00013333333333333334,
+    "vapeur": 0.0038186333333333333,
+    "m_air": 409.06,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.014064852941811621,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.263,
+    "sum_omega_Qma": 0.0017884,
+    "w_int_occ": 0.29,
+    "w_int": 0.25,
+    "V": 251,
+    "rho_int": 1.29,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.3
+    ],
+    "omega_sat": [
+     0.0093
+    ],
+    "Q_m_recirc": [
+     0.342
+    ],
+    "omega_i_fin": 0.0151
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0077855181474329035
+    ],
+    "omega_i_end": 0.0077855181474329035
+   },
+   "intermediate": {
+    "Aw_int_occ": 8.055555555555556e-05,
+    "Aw_int_hors_occ": 6.944444444444444e-05,
+    "A_int": 0.00015,
+    "vapeur": 0.0019384,
+    "m_air": 323.79,
+    "part_totale": 1,
+    "Q_batt": [
+     0.3
+    ],
+    "Q_temps": [
+     0.3
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.0077855181474329035,
+    "omega_fin_sans_deshu": [
+     0.0077855181474329035
+    ],
+    "omega_fin_deshu_perm": [
+     0.0151
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.162,
+    "sum_omega_Qma": 0.0017172,
+    "w_int_occ": 0.48,
+    "w_int": 0,
+    "V": 482,
+    "rho_int": 1.17,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.039,
+     0.35,
+     0.358
+    ],
+    "omega_sat": [
+     0.0114,
+     0.0111,
+     0.0128
+    ],
+    "Q_m_recirc": [
+     0.125,
+     0.483,
+     0.053
+    ],
+    "omega_i_fin": 0.008
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.010206058410360841,
+     0.010206058410360841,
+     0.010206058410360841
+    ],
+    "omega_i_end": 0.010206058410360841
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00013333333333333334,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00013333333333333334,
+    "vapeur": 0.0018505333333333333,
+    "m_air": 563.94,
+    "part_totale": 1,
+    "Q_batt": [
+     0.039,
+     0.35,
+     0
+    ],
+    "Q_temps": [
+     0.039,
+     0.35,
+     0
+    ],
+    "active": [
+     0,
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.010206058410360841,
+    "omega_fin_sans_deshu": [
+     0.010206058410360841,
+     0.010206058410360841,
+     0.010206058410360841
+    ],
+    "omega_fin_deshu_perm": [
+     0.008,
+     0.008,
+     0.008
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.2,
+    "sum_omega_Qma": 0.00042,
+    "w_int_occ": 0.44,
+    "w_int": 0.51,
+    "V": 351,
+    "rho_int": 1.18,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0071
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.00406650789995938
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00012222222222222221,
+    "Aw_int_hors_occ": 0.00014166666666666668,
+    "A_int": 0.00026388888888888886,
+    "vapeur": 0.0006838888888888889,
+    "m_air": 414.18,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.00406650789995938,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.146,
+    "sum_omega_Qma": 0.0004672,
+    "w_int_occ": 0.06,
+    "w_int": 0,
+    "V": 242,
+    "rho_int": 1.12,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.086
+    ],
+    "omega_sat": [
+     0.0104
+    ],
+    "Q_m_recirc": [
+     0.069
+    ],
+    "omega_i_fin": 0.0139
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -63.94763445033514
+    ],
+    "omega_fin_em": [
+     0.004781565188937293
+    ],
+    "omega_i_end": 0.004781565188937293
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.6666666666666667e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 1.6666666666666667e-05,
+    "vapeur": 0.00048386666666666665,
+    "m_air": 271.04,
+    "part_totale": 1,
+    "Q_batt": [
+     0.086
+    ],
+    "Q_temps": [
+     0.086
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.004836604736270824,
+    "omega_fin_sans_deshu": [
+     0.004836604736270824
+    ],
+    "omega_fin_deshu_perm": [
+     0.0063060681678784964
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     676.8517986932509
+    ],
+    "dt_apres": [
+     2923.1482013067493
+    ],
+    "omega_moy_deshu": [
+     0.011981957956731371
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.292,
+    "sum_omega_Qma": 0.0013724,
+    "w_int_occ": 0.02,
+    "w_int": 0.59,
+    "V": 307,
+    "rho_int": 1.21,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0125
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.00570641386765789
+   },
+   "intermediate": {
+    "Aw_int_occ": 5.555555555555556e-06,
+    "Aw_int_hors_occ": 0.0001638888888888889,
+    "A_int": 0.00016944444444444445,
+    "vapeur": 0.0015418444444444445,
+    "m_air": 371.47,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.00570641386765789,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.085,
+    "sum_omega_Qma": 0.001377,
+    "w_int_occ": 0.25,
+    "w_int": 0,
+    "V": 538,
+    "rho_int": 1.17,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0111
+    ],
+    "Q_m_recirc": [
+     0.116
+    ],
+    "omega_i_fin": 0.0099
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.012640033546909473
+    ],
+    "omega_i_end": 0.012640033546909473
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.944444444444444e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 6.944444444444444e-05,
+    "vapeur": 0.0014464444444444444,
+    "m_air": 629.46,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.012640033546909473,
+    "omega_fin_sans_deshu": [
+     0.012640033546909473
+    ],
+    "omega_fin_deshu_perm": [
+     0.0099
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.184,
+    "sum_omega_Qma": 0.0009568,
+    "w_int_occ": 0.09,
+    "w_int": 0,
+    "V": 119,
+    "rho_int": 1.26,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.233
+    ],
+    "omega_sat": [
+     0.0099
+    ],
+    "Q_m_recirc": [
+     0.287
+    ],
+    "omega_i_fin": 0.0117
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -29.902504320797892
+    ],
+    "omega_fin_em": [
+     0.0054088350413566124
+    ],
+    "omega_i_end": 0.0054088350413566124
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.5e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 2.5e-05,
+    "vapeur": 0.0009818,
+    "m_air": 149.94,
+    "part_totale": 1,
+    "Q_batt": [
+     0.233
+    ],
+    "Q_temps": [
+     0.233
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.005412628191762126,
+    "omega_fin_sans_deshu": [
+     0.005412628191762126
+    ],
+    "omega_fin_deshu_perm": [
+     0.00788626221207456
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     229.61209957739416
+    ],
+    "dt_apres": [
+     3370.387900422606
+    ],
+    "omega_moy_deshu": [
+     0.010704858181508613
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.205,
+    "sum_omega_Qma": 0.0023985,
+    "w_int_occ": 0.39,
+    "w_int": 0.91,
+    "V": 122,
+    "rho_int": 1.24,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.172
+    ],
+    "omega_sat": [
+     0.0061,
+     0.0138
+    ],
+    "Q_m_recirc": [
+     0.5,
+     0.497
+    ],
+    "omega_i_fin": 0.0119
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.013449635406342152,
+     0.013449635406342152
+    ],
+    "omega_i_end": 0.013449635406342152
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00010833333333333333,
+    "Aw_int_hors_occ": 0.00025277777777777777,
+    "A_int": 0.0003611111111111111,
+    "vapeur": 0.002759611111111111,
+    "m_air": 151.28,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0.172
+    ],
+    "Q_temps": [
+     0,
+     0.172
+    ],
+    "active": [
+     0,
+     1
+    ],
+    "omega_sans_deshu": 0.013449635406342152,
+    "omega_fin_sans_deshu": [
+     0.013449635406342152,
+     0.013449635406342152
+    ],
+    "omega_fin_deshu_perm": [
+     0.0119,
+     0.0119
+    ],
+    "cas": [
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.195,
+    "sum_omega_Qma": 0.0031395,
+    "w_int_occ": 0.36,
+    "w_int": 0.31,
+    "V": 409,
+    "rho_int": 1.22,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0091
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.015106310719900998
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.0001,
+    "Aw_int_hors_occ": 8.61111111111111e-05,
+    "A_int": 0.00018611111111111112,
+    "vapeur": 0.003325611111111111,
+    "m_air": 498.98,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.015106310719900998,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.229,
+    "sum_omega_Qma": 0.00229,
+    "w_int_occ": 0.14,
+    "w_int": 0,
+    "V": 368,
+    "rho_int": 1.24,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     0.4,
+     0.6
+    ],
+    "Q_m_recirc_eff": [
+     0.037,
+     0.082
+    ],
+    "omega_sat": [
+     0.0127,
+     0.01
+    ],
+    "Q_m_recirc": [
+     0.299,
+     0.004
+    ],
+    "omega_i_fin": 0.0136
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -6.19991013416215,
+     -256.1971919154293
+    ],
+    "omega_fin_em": [
+     0.010724247026151098,
+     0.01030152328450006
+    ],
+    "omega_i_end": 0.010470612781160476
+   },
+   "intermediate": {
+    "Aw_int_occ": 3.888888888888889e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 3.888888888888889e-05,
+    "vapeur": 0.002328888888888889,
+    "m_air": 456.32,
+    "part_totale": 1,
+    "Q_batt": [
+     0.037,
+     0.082
+    ],
+    "Q_temps": [
+     0.037,
+     0.082
+    ],
+    "active": [
+     1,
+     1
+    ],
+    "omega_sans_deshu": 0.010733080259523119,
+    "omega_fin_sans_deshu": [
+     0.010733080259523119,
+     0.010733080259523119
+    ],
+    "omega_fin_deshu_perm": [
+     0.011111675167944516,
+     0.01030152328450006
+    ],
+    "cas": [
+     "stops",
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0,
+     0
+    ],
+    "dt_deshu": [
+     574.9148350302581,
+     3600
+    ],
+    "dt_apres": [
+     3025.085164969742,
+     0
+    ],
+    "omega_moy_deshu": [
+     0.013119703554533152,
+     0.01124974239958746
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.152,
+    "sum_omega_Qma": 0.0005776,
+    "w_int_occ": 0.22,
+    "w_int": 0.85,
+    "V": 340,
+    "rho_int": 1.21,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0081
+    ],
+    "Q_m_recirc": [
+     0.001
+    ],
+    "omega_i_fin": 0.0142
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.007988605278548453
+    ],
+    "omega_i_end": 0.007988605278548453
+   },
+   "intermediate": {
+    "Aw_int_occ": 6.111111111111111e-05,
+    "Aw_int_hors_occ": 0.00023611111111111112,
+    "A_int": 0.0002972222222222222,
+    "vapeur": 0.0008748222222222222,
+    "m_air": 411.4,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.007988605278548453,
+    "omega_fin_sans_deshu": [
+     0.007988605278548453
+    ],
+    "omega_fin_deshu_perm": [
+     0.0142
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.221,
+    "sum_omega_Qma": 0.0017459,
+    "w_int_occ": 0.41,
+    "w_int": 0,
+    "V": 32,
+    "rho_int": 1.18,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0078
+    ],
+    "Q_m_recirc": [
+     0.027
+    ],
+    "omega_i_fin": 0.0146
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.008415334343236639
+    ],
+    "omega_i_end": 0.008415334343236639
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00011388888888888889,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.00011388888888888889,
+    "vapeur": 0.001859788888888889,
+    "m_air": 37.76,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.008415334343236639,
+    "omega_fin_sans_deshu": [
+     0.008415334343236639
+    ],
+    "omega_fin_deshu_perm": [
+     0.0146
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.27,
+    "sum_omega_Qma": 0.003375,
+    "w_int_occ": 0.26,
+    "w_int": 0,
+    "V": 346,
+    "rho_int": 1.15,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.373
+    ],
+    "omega_sat": [
+     0.0115
+    ],
+    "Q_m_recirc": [
+     0.103
+    ],
+    "omega_i_fin": 0.0139
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -794.7986591092368
+    ],
+    "omega_fin_em": [
+     0.012037783858269153
+    ],
+    "omega_i_end": 0.012037783858269153
+   },
+   "intermediate": {
+    "Aw_int_occ": 7.222222222222222e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 7.222222222222222e-05,
+    "vapeur": 0.003447222222222222,
+    "m_air": 397.9,
+    "part_totale": 1,
+    "Q_batt": [
+     0.373
+    ],
+    "Q_temps": [
+     0.373
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012865921825810032,
+    "omega_fin_sans_deshu": [
+     0.012865921825810032
+    ],
+    "omega_fin_deshu_perm": [
+     0.012037783858269153
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.012352331001725723
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.206,
+    "sum_omega_Qma": 0.0009888,
+    "w_int_occ": 0.15,
+    "w_int": 0,
+    "V": 282,
+    "rho_int": 1.12,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.073
+    ],
+    "omega_sat": [
+     0.0121
+    ],
+    "Q_m_recirc": [
+     0.201
+    ],
+    "omega_i_fin": 0.0061
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.005107162442823237
+    ],
+    "omega_i_end": 0.005107162442823237
+   },
+   "intermediate": {
+    "Aw_int_occ": 4.1666666666666665e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 4.1666666666666665e-05,
+    "vapeur": 0.0010304666666666666,
+    "m_air": 315.84,
+    "part_totale": 1,
+    "Q_batt": [
+     0.073
+    ],
+    "Q_temps": [
+     0.073
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.005107162442823237,
+    "omega_fin_sans_deshu": [
+     0.005107162442823237
+    ],
+    "omega_fin_deshu_perm": [
+     0.0061
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.265,
+    "sum_omega_Qma": 0.00106,
+    "w_int_occ": 0.47,
+    "w_int": 0.58,
+    "V": 203,
+    "rho_int": 1.21,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.254
+    ],
+    "omega_sat": [
+     0.0138
+    ],
+    "Q_m_recirc": [
+     0.422
+    ],
+    "omega_i_fin": 0.005
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.005098558929187572
+    ],
+    "omega_i_end": 0.005098558929187572
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00013055555555555555,
+    "Aw_int_hors_occ": 0.0001611111111111111,
+    "A_int": 0.0002916666666666667,
+    "vapeur": 0.0013516666666666666,
+    "m_air": 245.63,
+    "part_totale": 1,
+    "Q_batt": [
+     0.254
+    ],
+    "Q_temps": [
+     0.254
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.005098558929187572,
+    "omega_fin_sans_deshu": [
+     0.005098558929187572
+    ],
+    "omega_fin_deshu_perm": [
+     0.005
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.243,
+    "sum_omega_Qma": 0.0010206,
+    "w_int_occ": 0.07,
+    "w_int": 0,
+    "V": 402,
+    "rho_int": 1.1,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.275
+    ],
+    "omega_sat": [
+     0.0117
+    ],
+    "Q_m_recirc": [
+     0.112
+    ],
+    "omega_i_fin": 0.0042
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.004268951321340604
+    ],
+    "omega_i_end": 0.004268951321340604
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.9444444444444445e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 1.9444444444444445e-05,
+    "vapeur": 0.0010400444444444445,
+    "m_air": 442.2,
+    "part_totale": 1,
+    "Q_batt": [
+     0.275
+    ],
+    "Q_temps": [
+     0.275
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.004268951321340604,
+    "omega_fin_sans_deshu": [
+     0.004268951321340604
+    ],
+    "omega_fin_deshu_perm": [
+     0.0042
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.246,
+    "sum_omega_Qma": 0.0017958,
+    "w_int_occ": 0.07,
+    "w_int": 0.76,
+    "V": 149,
+    "rho_int": 1.15,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.327
+    ],
+    "omega_sat": [
+     0.0084
+    ],
+    "Q_m_recirc": [
+     0.37
+    ],
+    "omega_i_fin": 0.0104
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -119.73370683188115
+    ],
+    "omega_fin_em": [
+     0.00824118762548643
+    ],
+    "omega_i_end": 0.00824118762548643
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.9444444444444445e-05,
+    "Aw_int_hors_occ": 0.0002111111111111111,
+    "A_int": 0.00023055555555555554,
+    "vapeur": 0.0020263555555555556,
+    "m_air": 171.35,
+    "part_totale": 1,
+    "Q_batt": [
+     0.327
+    ],
+    "Q_temps": [
+     0.327
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.008249532260993732,
+    "omega_fin_sans_deshu": [
+     0.008249532260993732
+    ],
+    "omega_fin_deshu_perm": [
+     0.008330126644871655
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     1013.2643509412246
+    ],
+    "dt_apres": [
+     2586.7356490587754
+    ],
+    "omega_moy_deshu": [
+     0.008920365390650858
+    ]
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0,
+    "sum_omega_Qma": 0,
+    "w_int_occ": 0.1,
+    "w_int": 0.01,
+    "V": 94,
+    "rho_int": 1.1,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.277,
+     0
+    ],
+    "omega_sat": [
+     0.0116,
+     0.0132,
+     0.0126
+    ],
+    "Q_m_recirc": [
+     0.461,
+     0.042,
+     0.24
+    ],
+    "omega_i_fin": 0.0135
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.014563829787234042,
+     0.014563829787234042,
+     0.014563829787234042
+    ],
+    "omega_i_end": 0.014563829787234042
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.777777777777778e-05,
+    "Aw_int_hors_occ": 2.777777777777778e-06,
+    "A_int": 3.0555555555555554e-05,
+    "vapeur": 3.0555555555555554e-05,
+    "m_air": 103.4,
+    "part_totale": 1,
+    "Q_batt": [
+     0,
+     0.277,
+     0
+    ],
+    "Q_temps": [
+     0,
+     0.277,
+     0
+    ],
+    "active": [
+     0,
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.014563829787234042,
+    "omega_fin_sans_deshu": [
+     0.014563829787234042,
+     0.014563829787234042,
+     0.014563829787234042
+    ],
+    "omega_fin_deshu_perm": [
+     0.0135,
+     0.0135,
+     0.0135
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.035,
+    "sum_omega_Qma": 0.0003535,
+    "w_int_occ": 0.4,
+    "w_int": 0.22,
+    "V": 573,
+    "rho_int": 1.14,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.378
+    ],
+    "omega_sat": [
+     0.0074
+    ],
+    "Q_m_recirc": [
+     0.144
+    ],
+    "omega_i_fin": 0.0122
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -2157.937943928219
+    ],
+    "omega_fin_em": [
+     0.008472380364276869
+    ],
+    "omega_i_end": 0.008472380364276869
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.00011111111111111112,
+    "Aw_int_hors_occ": 6.111111111111111e-05,
+    "A_int": 0.0001722222222222222,
+    "vapeur": 0.0005257222222222222,
+    "m_air": 653.22,
+    "part_totale": 1,
+    "Q_batt": [
+     0.378
+    ],
+    "Q_temps": [
+     0.378
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.012694817850548693,
+    "omega_fin_sans_deshu": [
+     0.012694817850548693
+    ],
+    "omega_fin_deshu_perm": [
+     0.008472380364276869
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.009683532215797057
+    ]
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.196,
+    "sum_omega_Qma": 0.000588,
+    "w_int_occ": 0.34,
+    "w_int": 0.79,
+    "V": 288,
+    "rho_int": 1.29,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.276
+    ],
+    "omega_sat": [
+     0.0115
+    ],
+    "Q_m_recirc": [
+     0.237
+    ],
+    "omega_i_fin": 0.0135
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -72.87196675544645
+    ],
+    "omega_fin_em": [
+     0.005888045171579492
+    ],
+    "omega_i_end": 0.005888045171579492
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.444444444444444e-05,
+    "Aw_int_hors_occ": 0.00021944444444444444,
+    "A_int": 0.0003138888888888889,
+    "vapeur": 0.0009018888888888889,
+    "m_air": 371.52,
+    "part_totale": 1,
+    "Q_batt": [
+     0.276
+    ],
+    "Q_temps": [
+     0.276
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.005933446318006324,
+    "omega_fin_sans_deshu": [
+     0.005933446318006324
+    ],
+    "omega_fin_deshu_perm": [
+     0.008685562333919783
+    ],
+    "cas": [
+     "stops"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     416.8184525424318
+    ],
+    "dt_apres": [
+     3183.1815474575683
+    ],
+    "omega_moy_deshu": [
+     0.012412151473528841
+    ]
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.092,
+    "sum_omega_Qma": 0.0003864,
+    "w_int_occ": 0.33,
+    "w_int": 0,
+    "V": 566,
+    "rho_int": 1.16,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.091
+    ],
+    "omega_sat": [
+     0.0078
+    ],
+    "Q_m_recirc": [
+     0.136
+    ],
+    "omega_i_fin": 0.0138
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     -751.7997629692547
+    ],
+    "omega_fin_em": [
+     0.00917072022513517
+    ],
+    "omega_i_end": 0.00917072022513517
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.166666666666667e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 9.166666666666667e-05,
+    "vapeur": 0.00047806666666666667,
+    "m_air": 656.56,
+    "part_totale": 1,
+    "Q_batt": [
+     0.091
+    ],
+    "Q_temps": [
+     0.091
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.01039158133254469,
+    "omega_fin_sans_deshu": [
+     0.01039158133254469
+    ],
+    "omega_fin_deshu_perm": [
+     0.00917072022513517
+    ],
+    "cas": [
+     "whole-hour"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     3600
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0.011104614342721999
+    ]
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.188,
+    "sum_omega_Qma": 0.00235,
+    "w_int_occ": 0.03,
+    "w_int": 0,
+    "V": 534,
+    "rho_int": 1.29,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.039
+    ],
+    "omega_sat": [
+     0.0114
+    ],
+    "Q_m_recirc": [
+     0.147
+    ],
+    "omega_i_fin": 0.0053
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.00983221941128266
+    ],
+    "omega_i_end": 0.00983221941128266
+   },
+   "intermediate": {
+    "Aw_int_occ": 8.333333333333334e-06,
+    "Aw_int_hors_occ": 0,
+    "A_int": 8.333333333333334e-06,
+    "vapeur": 0.0023583333333333334,
+    "m_air": 688.86,
+    "part_totale": 1,
+    "Q_batt": [
+     0.039
+    ],
+    "Q_temps": [
+     0.039
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.00983221941128266,
+    "omega_fin_sans_deshu": [
+     0.00983221941128266
+    ],
+    "omega_fin_deshu_perm": [
+     0.0053
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.129,
+    "sum_omega_Qma": 0.0002967,
+    "w_int_occ": 0.08,
+    "w_int": 0,
+    "V": 166,
+    "rho_int": 1.14,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.399
+    ],
+    "omega_sat": [
+     0.0088
+    ],
+    "Q_m_recirc": [
+     0.229
+    ],
+    "omega_i_fin": 0.0047
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.002663731986186962
+    ],
+    "omega_i_end": 0.002663731986186962
+   },
+   "intermediate": {
+    "Aw_int_occ": 2.2222222222222223e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 2.2222222222222223e-05,
+    "vapeur": 0.0003189222222222222,
+    "m_air": 189.24,
+    "part_totale": 1,
+    "Q_batt": [
+     0.399
+    ],
+    "Q_temps": [
+     0.399
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.002663731986186962,
+    "omega_fin_sans_deshu": [
+     0.002663731986186962
+    ],
+    "omega_fin_deshu_perm": [
+     0.0047
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.052,
+    "sum_omega_Qma": 0.000234,
+    "w_int_occ": 0.04,
+    "w_int": 0.63,
+    "V": 534,
+    "rho_int": 1.16,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0.182
+    ],
+    "omega_sat": [
+     0.0119
+    ],
+    "Q_m_recirc": [
+     0.056
+    ],
+    "omega_i_fin": 0.0084
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.008316293658310697
+    ],
+    "omega_i_end": 0.008316293658310697
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.1111111111111112e-05,
+    "Aw_int_hors_occ": 0.000175,
+    "A_int": 0.00018611111111111112,
+    "vapeur": 0.0004201111111111111,
+    "m_air": 619.44,
+    "part_totale": 1,
+    "Q_batt": [
+     0.182
+    ],
+    "Q_temps": [
+     0.182
+    ],
+    "active": [
+     1
+    ],
+    "omega_sans_deshu": 0.008316293658310697,
+    "omega_fin_sans_deshu": [
+     0.008316293658310697
+    ],
+    "omega_fin_deshu_perm": [
+     0.0084
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.26,
+    "sum_omega_Qma": 0.000858,
+    "w_int_occ": 0.36,
+    "w_int": 0,
+    "V": 372,
+    "rho_int": 1.27,
+    "id_bfr": 1,
+    "Rat_eff_fr": [
+     1
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "omega_sat": [
+     0.0097
+    ],
+    "Q_m_recirc": [
+     0.496
+    ],
+    "omega_i_fin": 0.0139
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0
+    ],
+    "omega_fin_em": [
+     0.0050933486639805564
+    ],
+    "omega_i_end": 0.0050933486639805564
+   },
+   "intermediate": {
+    "Aw_int_occ": 0.0001,
+    "Aw_int_hors_occ": 0,
+    "A_int": 0.0001,
+    "vapeur": 0.000958,
+    "m_air": 472.44,
+    "part_totale": 1,
+    "Q_batt": [
+     0
+    ],
+    "Q_temps": [
+     0
+    ],
+    "active": [
+     0
+    ],
+    "omega_sans_deshu": 0.0050933486639805564,
+    "omega_fin_sans_deshu": [
+     0.0050933486639805564
+    ],
+    "omega_fin_deshu_perm": [
+     0.0139
+    ],
+    "cas": [
+     "none"
+    ],
+    "dt_avant": [
+     0
+    ],
+    "dt_deshu": [
+     0
+    ],
+    "dt_apres": [
+     0
+    ],
+    "omega_moy_deshu": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.184,
+    "sum_omega_Qma": 0.0028704,
+    "w_int_occ": 0.34,
+    "w_int": 0,
+    "V": 517,
+    "rho_int": 1.15,
+    "id_bfr": 0,
+    "Rat_eff_fr": [
+     0.25,
+     0.75,
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.211,
+     0.209,
+     0
+    ],
+    "omega_sat": [
+     0.009,
+     0.0115,
+     0.0131
+    ],
+    "Q_m_recirc": [
+     0.036,
+     0.42,
+     0.175
+    ],
+    "omega_i_fin": 0.0091
+   },
+   "expect": {
+    "Q_sys_lat_em": [
+     0,
+     0,
+     0
+    ],
+    "omega_fin_em": [
+     0.013811496848922026,
+     0.013811496848922026,
+     0.013811496848922026
+    ],
+    "omega_i_end": 0.013811496848922026
+   },
+   "intermediate": {
+    "Aw_int_occ": 9.444444444444444e-05,
+    "Aw_int_hors_occ": 0,
+    "A_int": 9.444444444444444e-05,
+    "vapeur": 0.0029648444444444443,
+    "m_air": 594.55,
+    "part_totale": 1,
+    "Q_batt": [
+     0.211,
+     0.209,
+     0
+    ],
+    "Q_temps": [
+     0.211,
+     0.209,
+     0
+    ],
+    "active": [
+     0,
+     0,
+     0
+    ],
+    "omega_sans_deshu": 0.013811496848922026,
+    "omega_fin_sans_deshu": [
+     0.013811496848922026,
+     0.013811496848922026,
+     0.013811496848922026
+    ],
+    "omega_fin_deshu_perm": [
+     0.0091,
+     0.0091,
+     0.0091
+    ],
+    "cas": [
+     "none",
+     "none",
+     "none"
+    ],
+    "dt_avant": [
+     0,
+     0,
+     0
+    ],
+    "dt_deshu": [
+     0,
+     0,
+     0
+    ],
+    "dt_apres": [
+     0,
+     0,
+     0
+    ],
+    "omega_moy_deshu": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "sum_Qma": 0.072,
+    "sum_omega_Qma": 0.0004032,
+    "w_int_occ": 0.04,
+    "w_int": 0.58,
+    "V": 506,
+    "rho_int": 1.28,
+    "id_bfr": 0,
+    "Rat_eff_fr": [],
+    "Q_m_recirc_eff": [],
+    "omega_sat": [],
+    "Q_m_recirc": [],
+    "omega_i_fin": 0.0137
+   },
+   "expect": {
+    "Q_sys_lat_em": [],
+    "omega_fin_em": [],
+    "omega_i_end": 0.011817422590566076
+   },
+   "intermediate": {
+    "Aw_int_occ": 1.1111111111111112e-05,
+    "Aw_int_hors_occ": 0.0001611111111111111,
+    "A_int": 0.0001722222222222222,
+    "vapeur": 0.0005754222222222222,
+    "m_air": 647.68,
+    "part_totale": 0,
+    "Q_batt": [],
+    "Q_temps": [],
+    "active": [],
+    "omega_sans_deshu": 0.011817422590566076,
+    "omega_fin_sans_deshu": [],
+    "omega_fin_deshu_perm": [],
+    "cas": [],
+    "dt_avant": [],
+    "dt_deshu": [],
+    "dt_apres": [],
+    "omega_moy_deshu": []
+   }
+  }
+ ]
+}

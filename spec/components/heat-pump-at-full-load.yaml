@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per machine, per use and per hour. It needs the two tables that heat-pump-performance-table makes once a year, the temperature of the source from heat-pump-air-source, heat-pump-water-source or heat-pump-soil-source and the temperature on the side of the heat.
   The results are for one machine and before any limit. They go to heat-pump-extract-air-limit, if the machine takes its heat from extracted air, and then to heat-pump-in-an-hour. For a tank with an exchanger run it twice in the hour, first at the temperature of the tank and then at theta_aval of exchanger-of-a-tank-heater. The two are separate results: only Pfou_pc_brut of the first goes to the exchanger, and only the second goes on to heat-pump-in-an-hour.
   Give the table with its temperatures. For the machines of heat-pump-performance-table these are its tables T_aval (rows) and T_amont (columns). Columns go from the coldest to the warmest, and rows in any order.
-  Cooling follows the same formulas with the EER in place of the COP (Eqs. 1288 and 1290, pp. 812 and 813). Its tables are not specified yet. They can be given here in the same way.
+  Cooling follows the same formulas with the EER in place of the COP (Eqs. 1288 and 1290, pp. 812 and 813). For a machine that gives its heat to the outdoor air the tables come from cooling-machine-performance-table, whatever tables it has for heating. Those of other machines that cool are not specified yet, and can be given here in the same way. For cooling, read EER for COP, and the side that is cooled for the side of the heat.
 
 indexes:
   row: 'rows of the table, one for each downstream temperature, printed i'
@@ -37,17 +37,17 @@ inputs:
   Val_theta_amont_5: { unit: degC, meaning: 'the same for column 5' }
   Val_theta_amont_6: { unit: degC, meaning: 'the same for column 6' }
   Val_theta_aval: { unit: degC, per: row, meaning: 'downstream temperature of the row, printed Valθaval(i). It is the input theta_aval of heat-pump-performance-table: give the rows in the same order as there' }
-  COP_util_1: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row and column 1' }
-  COP_util_2: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 2' }
-  COP_util_3: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 3' }
-  COP_util_4: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 4' }
-  COP_util_5: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 5' }
-  COP_util_6: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 6. No effect if there is no such column, for example 0' }
-  Pabs_util_1: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that one machine absorbs at full load in this row and column 1, printed {Pabs(i,j)}' }
-  Pabs_util_2: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'the same for column 2' }
-  Pabs_util_3: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'the same for column 3' }
-  Pabs_util_4: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'the same for column 4' }
-  Pabs_util_5: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'the same for column 5' }
+  COP_util_1: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_1], take: one, meaning: 'COP at full load in this row and column 1' }
+  COP_util_2: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_2], take: one, meaning: 'the same for column 2' }
+  COP_util_3: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_3], take: one, meaning: 'the same for column 3' }
+  COP_util_4: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_4], take: one, meaning: 'the same for column 4' }
+  COP_util_5: { unit: 1, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table.EER_util_5], take: one, meaning: 'the same for column 5' }
+  COP_util_6: { unit: 1, per: row, from: heat-pump-performance-table, meaning: 'the same for column 6. No effect if there is no such column, for example 0, as in the tables for cooling' }
+  Pabs_util_1: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, meaning: 'power that one machine absorbs at full load in this row and column 1, printed {Pabs(i,j)}' }
+  Pabs_util_2: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, meaning: 'the same for column 2' }
+  Pabs_util_3: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, meaning: 'the same for column 3' }
+  Pabs_util_4: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, meaning: 'the same for column 4' }
+  Pabs_util_5: { unit: kW, per: row, from: [heat-pump-performance-table, cooling-machine-performance-table], take: one, meaning: 'the same for column 5' }
   Pabs_util_6: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'the same for column 6. No effect if there is no such column, for example 0' }
 
 equations:
@@ -144,7 +144,7 @@ equations:
     meaning: 'electric power that one machine absorbs at full load in this hour. Each sum picks one row. It still contains the power that the machine uses at rest'
   COP_pc:
     unit: '1'
-    eq: '1287'
+    eq: '1287, 1288'
     page: 812
     is: >
       (1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, COP_j1 if Val_theta_aval == theta_i1 else 0)
@@ -152,7 +152,7 @@ equations:
       + C_theta_av * (1 - C_theta_am) * sum_over(row, COP_j1 if Val_theta_aval == theta_i2 else 0)
       + C_theta_am * C_theta_av * sum_over(row, COP_j2 if Val_theta_aval == theta_i2 else 0)
     meaning: 'COP at full load in this hour. The list on p. 753 gives it the unit Wh, a slip'
-  Pfou_pc_brut: { unit: W, eq: '1289', page: 813, is: Pabs_pc * COP_pc, meaning: 'heat that one machine can give at full load, before any limit. The COP and the power are averaged apart and then multiplied, so it is not the average of the heat in the four cells' }
+  Pfou_pc_brut: { unit: W, eq: '1289, 1290', page: 813, is: Pabs_pc * COP_pc, meaning: 'heat that one machine can give at full load, before any limit. The COP and the power are averaged apart and then multiplied, so it is not the average of the heat in the four cells' }
 
 outputs: [Pabs_pc, COP_pc, Pfou_pc_brut]
 

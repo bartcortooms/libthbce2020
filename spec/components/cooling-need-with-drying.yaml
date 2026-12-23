@@ -14,7 +14,7 @@ summary: >
   A cold coil that lowers the temperature of the air also lets water condense, and this takes cold too. This component adds the two, for each emitter and for the group.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per group and per hour in the calculation of energy use (Th-C), after the water balance of the group with drying (Eqs. 836 and 838, p. 550), which no component calculates yet. In Bbio and for summer comfort nothing is added (pp. 529 and 548).
+  Run it once per group and per hour in the calculation of energy use (Th-C), after the water balance of the group with drying (Eqs. 836 and 838, p. 550), which water-balance-with-drying calculates. In Bbio and for summer comfort nothing is added (pp. 529 and 548).
 
   The results replace Q_sys_fr_em and Q_sys_fr of heating-and-cooling-need in what comes after: the pipes and the generation of cold. The fans and the coils of the emitters keep the need without drying, because the drying follows from them.
   The temperatures of the group do not change: drying takes water from the air, not warmth.
@@ -24,7 +24,7 @@ indexes:
 
 inputs:
   Q_sys_fr_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, meaning: 'cold that the emitter needs to lower the temperature (Eq. 810, p. 524), zero or negative' }
-  Q_sys_lat_em: { unit: Wh, per: emitter, meaning: 'cold that it needs to dry the air, printed Qsys_lat with em above (Eq. 836, p. 550), zero or negative. No component gives it yet. 0 for an emitter that does not dry the air. It is not a guess for one that does. See the reading sign-of-the-drying' }
+  Q_sys_lat_em: { unit: Wh, per: emitter, from: water-balance-with-drying, meaning: 'cold that it needs to dry the air, printed Qsys_lat with em above (Eq. 836, p. 550), zero or negative. 0 for an emitter that does not dry the air. It is not a guess for one that does. See the reading sign-of-the-drying' }
 
 equations:
   Q_sys_fr: { unit: Wh, eq: '824', page: 528, is: 'sum_over(emitter, Q_sys_fr_em)', meaning: need of the group without drying }
