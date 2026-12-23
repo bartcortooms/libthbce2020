@@ -1,6 +1,6 @@
 """Connect the components: python3 spec/tools/chain.py [--tries N]
 
-First every `from`: the named component must exist, give that value, and give it in the same unit.
+First every `from`: the named component must exist, give that value in the same unit, and if it runs several times in a time step, the link must say which run.
 Then the components of a group run one after the other on random groups, each on the results of the ones before.
 What no single component can show is checked at the end: the heat of the whole group balances, and one temperature added everywhere is added to every result.
 """
@@ -10,7 +10,7 @@ from collections import Counter
 
 import samples
 from samples import pick
-from thspec import ROOT, Component, SpecError, parse_unit
+from thspec import ROOT, Component, SpecError
 
 GROUP = ['opaque-walls', 'thermal-bridges', 'group-windows', 'group-exchanges', 'group-gains', 'group-heat-balance']
 TEMPERATURES = ['theta_a', 'theta_e', 'theta_mq_previous']
@@ -24,20 +24,13 @@ def everything():
 
 def broken_links(components):
     """Links that lead nowhere. A component that does not exist yet is not an error, and is listed apart."""
-    broken, missing = [], set()
-    for name, component in components.items():
-        for key, item in component.data['inputs'].items():
-            source = item.get('from')
-            if not source:
-                continue
+    broken, missing = [], []
+    for component in components.values():
+        for name, item, source, output in component.links():
             if source not in components:
-                missing.add(f'{name}.{key} from {source}')
-                continue
-            other = components[source].data
-            if key not in other['outputs']:
-                broken.append(f'{name}.{key}: {source} has no such result')
-            elif parse_unit(item['unit']) != parse_unit({**other['equations'], **other['inputs']}[key]['unit']):
-                broken.append(f'{name}.{key}: another unit than in {source}')
+                missing.append(f'{component.id}.{name} from {source}')
+            elif fault := component.broken_link(name, item, output, components[source]):
+                broken.append(fault)
     return broken, sorted(missing)
 
 

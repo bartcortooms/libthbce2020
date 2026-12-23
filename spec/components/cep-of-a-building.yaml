@@ -1,0 +1,322 @@
+id: cep-of-a-building
+title: Cep and Cep,nr of a building
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.2.3.1, 13.2.3.2 and 13.2.3.5, Table 333, Eqs. 2414, 2415, 2462, 2463, 2473, 2474, 2477, 2478 and 2487 to 2489
+  sheet: 13.2, the outputs of the Th-C calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Cep says how much primary energy a building uses in a year, per square metre of floor. Cep,nr counts only the part that is not renewable or recovered. Both add up the energy
+  that the building takes in for heating, cooling, hot water, light, fans, pumps and lifts, and weigh each kind of energy. One kWh of electricity counts for 2.3, one of gas for 1. Wood counts for 1 in
+  Cep and for 0 in Cep,nr.
+how_to_use: >
+  Give one amount for each use, each kind of energy and each hour, or subtotals of them: the result is the same, because every formula is a sum. Use the energy that is
+  imported. Electricity that the building makes and uses itself is already taken off (Annexe II, §5.2.2, page numbered 95). For a zone, give its groups, its own energy and its own lump sum: Eqs. 2430, 2431, 2441, 2442, 2445, 2446 and 2456 to 2458 print the same.
+  For a month, give the hours of that month and no lump sum. SREF and O_Cef_imp go on to greenhouse-gas-of-energy. Give wood apart for each fuel and kind of stove or boiler if greenhouse-gas-of-energy
+  follows. The limits of the regulation, Cep max and Cep,nr max, are not part of this component. Nor are the needs (Eqs. 2470 to 2472 and 2490 to 2492), and the energy that the building makes
+  and its share in self-use (Eqs. 2465 to 2469 and 2479 to 2486). The readings cep-per-occupant and global-self-use-of-cogeneration are about two results that are not calculated here either.
+  The sheet does not say by which clock an hour belongs to a month. This has no effect on the year.
+
+indexes:
+  group: { meaning: 'one group of rooms of the building' }
+  amount: { meaning: 'an amount of energy that the building imports for one use, as one kind of energy, in any part of the year. Several may have the same use and energy: they add up' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '2462, 2463', page: 1375, meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
+  CoefEP_elec: { unit: '1', value: '2.3', table: '333', page: 1371, meaning: 'primary energy for 1 kWh of electricity' }
+  CoefEP_bois: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for wood' }
+  CoefEP_fossile: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for fossil energy: gas, fuel oil and coal. See the reading coal' }
+  CoefEP_reseau_ch: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for a district heating network' }
+  CoefEP_reseau_fr: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for a district cooling network' }
+  CoefEPnr_elec: { unit: '1', value: '2.3', table: '333', page: 1371, meaning: 'primary energy that is not renewable, for 1 kWh of electricity' }
+  CoefEPnr_bois: { unit: '1', value: '0', table: '333', page: 1371, meaning: 'the same for wood. See the reading wood-in-the-other-table' }
+  CoefEPnr_fossile: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for fossil energy' }
+  CoefEPnr_froid: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for a district cooling network, as the table prints it' }
+
+inputs:
+  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376: living area for houses and flats, useful area for other uses' }
+  poste:
+    unit: choice
+    per: amount
+    one_of: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier]
+    meaning: 'what the energy is for, with the words of p. 1366: heating, cooling, hot water, light, fans, pumps, lifts and plug loads. Lifts with escalators are deplacement here and depl in sheet 13.4 (Eq. 2513, p. 1391): the same use. The electricity that a generator uses beside its fuel belongs to the use that it serves (Annexe II, §5.2.2, page numbered 94). The light and fans of a car park are in ecl and auxvent on p. 1373, and in deplacement in Annexe II (page numbered 6). Cep is the same either way'
+  energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy, with the words of p. 1366: gas, fuel oil, wood, electricity and district network. Coal is added: see the reading coal' }
+  Q_imp: { unit: Wh, per: amount, meaning: 'energy imported. For electricity it is Welec-imp of the building for each use, for the rest Qcef (Table 332, p. 1366). Both come from the energy balance, sheet 13.4: W_elec_IMP of own-electricity-of-a-building, and the results Q_cef of energy-use-of-a-zone-or-building. Qcef has electricity too, before self-use: do not give that as well. Fuel is on the lower heating value (p. 721)' }
+  Cef_fr_elec_refroidissement_bat: { unit: kWh/m**2, from: cooling-lump-sum, meaning: 'lump sum for cooling of the year. 0 for a month' }
+  RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1. 0 if there is none. Page 1371 refers to article 9 of the arrêté for it. The sheet has one share for the building and does not say what to do with two networks' }
+  RatENR_rdfr: { unit: '1', meaning: 'the same for the district cooling network. Used only by one option of the reading renewable-share-of-a-cooling-network' }
+
+equations:
+  SREF: { unit: m**2, eq: '2414, 2415', page: 1371, is: 'sum_over(group, SREF_gr)', meaning: 'reference area of the building. Eq. 2415 adds the zones, which gives the same' }
+  Wh_par_unite: { unit: Wh/kWh, eq: '2462, 2463', page: 1375, is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  O_Cef_imp: { unit: kWh/m**2, per: amount, eq: '2462, 2463', page: 1375, is: Q_imp / SREF / Wh_par_unite, meaning: 'one amount per m² of the building. The equations add the hours of a month, and Eqs. 2473 and 2474 the months of the year. Added here for each use and each kind of energy' }
+  O_Cef_imp_ch_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'ch' else 0 * O_Cef_imp)", meaning: 'final energy of the year for heating' }
+  O_Cef_imp_fr_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'fr' else 0 * O_Cef_imp)", meaning: 'final energy of the year for cooling, by all kinds of energy' }
+  O_Cef_imp_ecs_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'ecs' else 0 * O_Cef_imp)", meaning: 'final energy of the year for hot water' }
+  O_Cef_imp_ecl_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'ecl' else 0 * O_Cef_imp)", meaning: 'final energy of the year for artificial light' }
+  O_Cef_imp_auxvent_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'auxvent' else 0 * O_Cef_imp)", meaning: 'final energy of the year for fans of the ventilation' }
+  O_Cef_imp_auxdist_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'auxdist' else 0 * O_Cef_imp)", meaning: 'final energy of the year for pumps of the distribution' }
+  O_Cef_imp_deplacement_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'deplacement' else 0 * O_Cef_imp)", meaning: 'final energy of the year for lifts and escalators' }
+  O_Cef_imp_mobilier_annuel: { unit: kWh/m**2, eq: '2477', page: 1377, is: "sum_over(amount, O_Cef_imp if poste == 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year for plug loads. Not part of any total below' }
+  O_Cef_gaz_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: "sum_over(amount, O_Cef_imp if energie == 'gaz' and poste != 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year as gas, without plug loads' }
+  O_Cef_fioul_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: "sum_over(amount, O_Cef_imp if energie == 'fioul' and poste != 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year as fuel oil, without plug loads' }
+  O_Cef_charbon_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: "sum_over(amount, O_Cef_imp if energie == 'charbon' and poste != 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year as coal, without plug loads. The name follows the pattern of the others. See the reading coal' }
+  O_Cef_bois_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: "sum_over(amount, O_Cef_imp if energie == 'bois' and poste != 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year as wood, without plug loads' }
+  O_Cef_elec_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: "sum_over(amount, O_Cef_imp if energie == 'elec' and poste != 'mobilier' else 0 * O_Cef_imp)", meaning: 'final energy of the year as electricity, without plug loads' }
+  O_Cef_reseau_ch_annuel: { unit: kWh/m**2, basis: 'Table 333, p. 1371, has two lines for networks, and Eq. 2478 one kind of energy. The name is ours', is: "sum_over(amount, O_Cef_imp if energie == 'reseau' and poste != 'fr' else 0 * O_Cef_imp)", meaning: 'final energy of the year from a district heating network. See the reading hot-water-from-a-network' }
+  O_Cef_reseau_fr_annuel: { unit: kWh/m**2, basis: 'Table 333, p. 1371, has two lines for networks, and Eq. 2478 one kind of energy. The name is ours', is: "sum_over(amount, O_Cef_imp if energie == 'reseau' and poste == 'fr' else 0 * O_Cef_imp)", meaning: 'final energy of the year from a district cooling network' }
+  O_Cef_reseau_annuel: { unit: kWh/m**2, eq: '2478', page: 1377, is: O_Cef_reseau_ch_annuel + O_Cef_reseau_fr_annuel, meaning: 'final energy of the year from district networks' }
+  O_Cef_annuel: { unit: kWh/m**2, eq: '2487', page: 1377, is: O_Cef_gaz_annuel + O_Cef_fioul_annuel + O_Cef_charbon_annuel + O_Cef_bois_annuel + O_Cef_elec_annuel + O_Cef_reseau_annuel, meaning: 'Cef, the final energy of the year' }
+  O_Cep_annuel:
+    unit: kWh/m**2
+    eq: '2488'
+    page: 1377
+    is: >
+      O_Cef_gaz_annuel * CoefEP_fossile + O_Cef_fioul_annuel * CoefEP_fossile + O_Cef_charbon_annuel * CoefEP_fossile + O_Cef_bois_annuel * CoefEP_bois + O_Cef_elec_annuel * CoefEP_elec
+      + O_Cef_reseau_ch_annuel * CoefEP_reseau_ch + O_Cef_reseau_fr_annuel * CoefEP_reseau_fr
+    meaning: 'Cep, the primary energy of the year'
+  CoefEPnr_reseau_ch: { unit: '1', basis: 'Table 333, p. 1371', is: 1 - RatENR_rdch, meaning: 'primary energy that is not renewable, for 1 kWh of a district heating network' }
+  CoefEPnr_reseau_fr: { unit: '1', basis: 'Table 333, p. 1371', is: CoefEPnr_froid, meaning: 'the same for a district cooling network. See the reading renewable-share-of-a-cooling-network' }
+  CoefEPnr_du_bois: { unit: '1', basis: 'Table 333, p. 1371', is: CoefEPnr_bois, meaning: 'the same for wood. The name is ours. See the reading wood-in-the-other-table' }
+  O_Cepnr_annuel:
+    unit: kWh/m**2
+    eq: '2489'
+    page: 1377
+    is: >
+      O_Cef_gaz_annuel * CoefEPnr_fossile + O_Cef_fioul_annuel * CoefEPnr_fossile + O_Cef_charbon_annuel * CoefEPnr_fossile + O_Cef_bois_annuel * CoefEPnr_du_bois + O_Cef_elec_annuel * CoefEPnr_elec
+      + O_Cef_reseau_ch_annuel * CoefEPnr_reseau_ch + O_Cef_reseau_fr_annuel * CoefEPnr_reseau_fr
+    meaning: 'Cep,nr, the primary energy of the year that is not renewable. Table 332 (p. 1367) writes O_Cep_nr_annuel'
+
+outputs: [SREF, O_Cef_imp, O_Cef_imp_ch_annuel, O_Cef_imp_fr_annuel, O_Cef_imp_ecs_annuel, O_Cef_imp_ecl_annuel, O_Cef_imp_auxvent_annuel, O_Cef_imp_auxdist_annuel, O_Cef_imp_deplacement_annuel, O_Cef_imp_mobilier_annuel, O_Cef_gaz_annuel, O_Cef_fioul_annuel, O_Cef_charbon_annuel, O_Cef_bois_annuel, O_Cef_elec_annuel, O_Cef_reseau_annuel, O_Cef_annuel, O_Cep_annuel, O_Cepnr_annuel]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit are the energies that are added?
+    where: Eqs. 2462 and 2463, p. 1375, against Table 332, pp. 1366–1368
+    options:
+      as-printed:
+        says: As the equations stand, without a factor. The numbers are then watt-hours.
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: >
+      Table 332 lists the hourly energies in Wh and the results in kWh/(m².an). The equations have no factor between them. Page 1365 and Annexe II, §5.2.2 (page numbered 94), give Cep in kWh/m². The lump sum for cooling, which joins these
+      results, is in kWh/m² (Table 335, p. 1384, gives its coefficient in kWh/m² per degree-hour).
+    in_2012: Eqs. 1766 and 1767, p. 1172, print the factor 1000 for other yearly energies per m². Page 1146 says that needs are in Wh/m² inside the calculation and are shown in kWh/m².
+    status: Settled by Table 332 and Annexe II.
+  lump-sum-for-cooling:
+    kind: wording
+    question: Does the lump sum of an uncooled building enter Cep, and how often?
+    where: Eqs. 2477 and 2478, p. 1377, against Eq. 2496 and the text below it, p. 1385
+    options:
+      as-printed:
+        says: Not at all. The equations of this sheet have no such term. Eq. 2478 adds months, and the months have no part of the lump sum (p. 1384).
+      added-once:
+        says: Add it to the energy for cooling and to the electricity. Cep adds up kinds of energy, so it counts it once.
+        sets:
+          O_Cef_imp_fr_annuel: "sum_over(amount, O_Cef_imp if poste == 'fr' else 0 * O_Cef_imp) + Cef_fr_elec_refroidissement_bat"
+          O_Cef_elec_annuel: "sum_over(amount, O_Cef_imp if energie == 'elec' and poste != 'mobilier' else 0 * O_Cef_imp) + Cef_fr_elec_refroidissement_bat"
+      added-twice:
+        says: Twice in the electricity. Page 1385 adds it to electricity for cooling and again to all electricity. For a group, Eq. 2424 has already carried the first into the second.
+        sets:
+          O_Cef_imp_fr_annuel: "sum_over(amount, O_Cef_imp if poste == 'fr' else 0 * O_Cef_imp) + Cef_fr_elec_refroidissement_bat"
+          O_Cef_elec_annuel: "sum_over(amount, O_Cef_imp if energie == 'elec' and poste != 'mobilier' else 0 * O_Cef_imp) + 2 * Cef_fr_elec_refroidissement_bat"
+    chosen: added-once
+    because: >
+      Page 1384 says that the formulas of this sheet were left unchanged for the sake of clarity, and that the lump sum joins them. Page 1385 adds it to cooling, to electricity and to electricity for cooling, and
+      says that Cep then includes it, which rules out the first option. The three are views of one energy, so a total must hold it once. Eq. 2487 adds kinds of energy, and electricity is the only one that has it.
+    in_2012: Nothing comparable was found.
+    status: Settled by pp. 1384 and 1385.
+  imported-or-used:
+    kind: wording
+    question: Does Cep count the energy that is used or the energy that is imported?
+    where: Eq. 2478, p. 1377, whose left side does not say, and p. 1365
+    options:
+      imported:
+        says: The energy imported. What the building makes and uses itself is left out. What it exports changes nothing.
+      used:
+        says: The energy used, whatever its origin. Give the energy used as Q_imp to calculate it.
+    chosen: imported
+    because: >
+      Eq. 2478 adds the quantities marked imp. Table 332 (p. 1367) and Annexe II, §5.2.2 (page numbered 95), say it in words. For a single group Eqs. 2421 to 2426 (p. 1372) use the energy used, so with solar panels the Cep of a group is not
+      comparable with that of its building. Without them the two still differ: a group has no lifts (p. 1371) and no share in the light and fans of a car park (p. 1373). It has no Cep,nr.
+      Plug loads take their share of the building's own electricity (Eq. 2535, p. 1394). That share does not lower Cep. The names do not warn of this: O_Cef_[énergie]_annuel, O_Cef_annuel and O_Cep_annuel are printed both for the energy used by a group and for the energy imported by a zone or a building.
+    in_2012: 'Eqs. 133 and 134, p. 115, start from all energy used and take off all electricity produced, exported or not.'
+    status: Settled by Annexe II.
+  one-factor-for-heat-and-cold:
+    kind: contradiction
+    question: Which factor for Cep,nr does the energy from district networks get when a building takes both heat and cold?
+    where: Eqs. 2478 and 2489, p. 1377, against Table 333, p. 1371. Eqs. 2446 and 2458 (pp. 1374 and 1375) are the same for a zone
+    options:
+      by-use:
+        says: Heat gets the factor of heat and cold that of cold. The energy from networks is kept apart by use until then.
+      one-factor:
+        says: All of it gets the factor of the heating network. Eq. 2478 has already added the uses, and Eq. 2489 has one factor for each kind of energy.
+        sets:
+          CoefEPnr_reseau_fr: 1 - RatENR_rdch
+    chosen: by-use
+    because: >
+      Table 333 has a line for heat and a line for cold with different factors. Eq. 2489 multiplies a sum in which heat and cold are no longer apart, so it can follow the table only if the building takes one of the two.
+      A heating network gives heating and hot water only, and a cooling network cooling only (p. 937). The share of the heating network says nothing about the cooling network. Cep does not depend on this, because both factors are 1 there.
+    in_2012: Cep,nr does not exist.
+    status: Follows from Table 333. No official answer known.
+  coal:
+    kind: contradiction
+    question: Does coal count, and with which factor?
+    where: The list of energies on p. 1366, against Table 333, p. 1371, and Table 338, p. 1389
+    options:
+      as-fossil-energy:
+        says: Yes, with the factor 1 of fossil energy in Cep and in Cep,nr.
+      not-in-the-list:
+        says: No. The list on p. 1366 has no coal, and Eq. 2478 then leaves it out of every total.
+        sets:
+          O_Cef_charbon_annuel: '0'
+    chosen: as-fossil-energy
+    because: >
+      Table 333 has one line for fossil energy and does not name the kinds. Coal is one. Table 338, which feeds this sheet, has a column for coal, and so has Table 252 (p. 948). Left out, a coal boiler would heat a building for nothing.
+      Against it, no table of factors names coal: Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) have only gas, fuel oil and wood as fuels.
+    in_2012: 'Table 198, p. 895, gives coal the factor 1. Eqs. 123 (p. 114) and 129 (p. 115) have a yearly result for it.'
+    status: No official answer known for 2020. The previous official text prints the factor 1.
+  renewable-share-of-a-cooling-network:
+    kind: contradiction
+    question: Does the renewable share of a district cooling network lower Cep,nr?
+    where: Table 333, p. 1371, against the sentence below it and Table 332, p. 1367
+    options:
+      as-printed:
+        says: No. The factor of Table 333 is 1.
+      with-the-share:
+        says: Yes. The factor is 1 less that share, as for heat.
+        sets:
+          CoefEPnr_reseau_fr: 1 - RatENR_rdfr
+    chosen: as-printed
+    because: >
+      Table 333, Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) all give 1. The sentence below Table 11 makes the factor depend on the share for heating and hot water only. Against it, the sentence below Table 333 lets the factor depend on the share and
+      mentions a separate one for cooling, and Table 332 lists that share for cooling. No formula of this sheet uses it.
+    in_2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
+    status: Three tables agree. No official answer known.
+  hot-water-from-a-network:
+    kind: wording
+    question: Which line of Table 333 holds for hot water from a district heating network?
+    where: Table 333, p. 1371, whose line names heating only
+    options:
+      as-heating:
+        says: That of heating. Only the use for cooling takes the line for cold.
+      full-factor:
+        says: Hot water has no line, and counts with the factor 1.
+        sets:
+          O_Cef_reseau_ch_annuel: "sum_over(amount, O_Cef_imp if energie == 'reseau' and poste == 'ch' else 0 * O_Cef_imp)"
+          O_Cef_reseau_fr_annuel: "sum_over(amount, O_Cef_imp if energie == 'reseau' and poste != 'ch' else 0 * O_Cef_imp)"
+    chosen: as-heating
+    because: The sentence below the table names heating and hot water together, and so does the one below Table 11 of Annexe II (page numbered 95). A heating network can give hot water, and a cooling network cannot (p. 937).
+    status: Settled by p. 1371.
+  wood-in-the-other-table:
+    kind: contradiction
+    question: Does wood count in Cep,nr?
+    where: Table 333, p. 1371, against Table 251, p. 948
+    options:
+      as-printed:
+        says: No, its factor is 0.
+      as-table-251:
+        says: Yes, with 1.
+        sets:
+          CoefEPnr_du_bois: CoefEP_bois
+    chosen: as-printed
+    because: >
+      Table 333 belongs to the sheet that calculates Cep,nr, and Table 11 of Annexe II (page numbered 95) gives 0 too. The second column of Table 251 gives 1. That column has the same heading as the first, for total primary energy, but its entry for
+      heating networks is the one of Cep,nr.
+    in_2012: Cep,nr does not exist. Table 249, p. 1173, gives wood a renewable share of 1.
+    status: Settled by Annexe II.
+  cep-per-occupant:
+    kind: gap
+    question: How is Cep per occupant calculated?
+    where: O_Cep_annuel_occ in Table 332, p. 1367, for which the sheet has no equation
+    options:
+      whole-building:
+        says: Cep times the reference area, divided by the number of occupants. Not calculated here.
+      as-the-unit:
+        says: Cep divided by the number of occupants, as the unit kWh per m² and per occupant suggests. Not calculated here.
+    chosen: whole-building
+    because: Eq. 130 of Annexe II (page numbered 95) prints it, and Eq. 131 starts the number of occupants. The unit in Table 332 does not fit it.
+    status: Settled by Annexe II.
+  global-self-use-of-cogeneration:
+    kind: error
+    question: What does the global rate of self-use of a cogeneration unit add up?
+    where: Eq. 2455, p. 1375, against Table 332, pp. 1366 and 1367, and Eqs. 2539 to 2541, p. 1395
+    options:
+      as-printed:
+        says: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
+      same-unit-and-area:
+        says: Both for the building, in kWh/m². Not calculated here.
+    chosen: same-unit-and-area
+    because: >
+      The two terms have different units, so their sum means nothing. The fuel in watt-hours is so much the larger number that the rate would always be close to 100 %. The equation stands among those of a zone, while Table 332
+      lists the result for the building, and the building's own equations lack it. Page 1395 has the same rate for one hour: at the level of the building, with the fuel per m² of the building. Its electricity is in Wh (Table 337, p. 1387) and needs the same
+      division. Page 1395 also says why fuel stands for heat: all of the heat counts as used in the building.
+    status: Shown from the units. The level and the area are settled by p. 1395.
+  wood-by-kind-of-stove:
+    kind: error
+    question: What is the energy of the wood burnt in one kind of stove or boiler?
+    where: Eq. 2444, p. 1374, and Eq. 2476, pp. 1376 and 1377
+    options:
+      as-printed:
+        says: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
+      as-the-other-energies:
+        says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
+    chosen: as-the-other-energies
+    because: >
+      The result has the name of a yearly energy, but the equations have no sum over hours and no area. They also leave the kind of energy open, which can only be wood, and those of the building still speak of the zone. A generator that serves two zones would also enter each of them whole.
+      The kinds then add up to more than the wood of the building. The sheet does not say how to share it. Cep does not depend on this.
+    status: Shown from the equations. The share of each zone has no official answer known.
+
+domain:
+  - { require: count(group) >= 1, because: a building has at least one group }
+  - { require: SREF_gr > 0, per: group, because: a group has a floor }
+  - { require: Q_imp >= 0, per: amount, because: 'an import is not negative. Export is counted elsewhere (Eq. 2469, p. 1376)' }
+  - { require: energie == 'elec' or poste == 'ch' or poste == 'fr' or poste == 'ecs', per: amount, because: 'Eq. 2462 gives other kinds of energy to heating, cooling and hot water only' }
+  - { require: Cef_fr_elec_refroidissement_bat >= 0, because: 'Eq. 2493 takes the larger of 0 and a difference' }
+  - { require: RatENR_rdch >= 0 and RatENR_rdch <= 1, because: 'it is a share, from 0 to 1 (Table 332, p. 1367)' }
+  - { require: RatENR_rdfr >= 0 and RatENR_rdfr <= 1, because: 'it is a share, from 0 to 1 (Table 332, p. 1367)' }
+
+properties:
+  - name: the uses, without plug loads, add up to the same total as the kinds of energy
+    zero: >
+      O_Cef_imp_ch_annuel + O_Cef_imp_fr_annuel + O_Cef_imp_ecs_annuel + O_Cef_imp_ecl_annuel + O_Cef_imp_auxvent_annuel + O_Cef_imp_auxdist_annuel + O_Cef_imp_deplacement_annuel
+      - O_Cef_annuel
+  - name: what is imported is what is found, in kWh
+    zero: "sum_over(amount, Q_imp) / Wh_per_kWh - (O_Cef_annuel + O_Cef_imp_mobilier_annuel - Cef_fr_elec_refroidissement_bat) * SREF"
+  - name: only electricity counts for more than itself, by 1.3 per kWh
+    zero: O_Cep_annuel - O_Cef_annuel - 1.3 * O_Cef_elec_annuel
+  - name: what Cep,nr leaves out is the wood and the renewable heat of the network
+    zero: O_Cep_annuel - O_Cepnr_annuel - O_Cef_bois_annuel - RatENR_rdch * O_Cef_reseau_ch_annuel
+  - name: a network gives heat or cold
+    zero: "sum_over(amount, O_Cef_imp if energie == 'reseau' else 0 * O_Cef_imp) - O_Cef_reseau_annuel"
+  - name: a building with only gas, fuel oil, coal and electricity has no renewable part
+    when: "sum_over(amount, 0 if energie == 'gaz' or energie == 'fioul' or energie == 'charbon' or energie == 'elec' else 1) == 0"
+    zero: O_Cep_annuel - O_Cepnr_annuel
+  - name: plug loads alone give no Cep
+    when: "sum_over(amount, 0 if poste == 'mobilier' else 1) == 0"
+    zero: O_Cep_annuel - 2.3 * Cef_fr_elec_refroidissement_bat
+  - name: an amount is energy per square metre of the whole building
+    per: amount
+    zero: O_Cef_imp * SREF * Wh_per_kWh - Q_imp
+  - name: twice the building with twice the energy has the same results per square metre
+    scale: { by: '2', of: [SREF_gr, Q_imp], grows: [SREF] }
+  - name: twice the energy gives twice every result
+    scale: { by: '2', of: [Q_imp, Cef_fr_elec_refroidissement_bat], grows: [O_Cef_imp, O_Cef_imp_ch_annuel, O_Cef_imp_fr_annuel, O_Cef_imp_ecs_annuel, O_Cef_imp_ecl_annuel, O_Cef_imp_auxvent_annuel, O_Cef_imp_auxdist_annuel, O_Cef_imp_deplacement_annuel, O_Cef_imp_mobilier_annuel, O_Cef_gaz_annuel, O_Cef_fioul_annuel, O_Cef_charbon_annuel, O_Cef_bois_annuel, O_Cef_elec_annuel, O_Cef_reseau_annuel, O_Cef_annuel, O_Cep_annuel, O_Cepnr_annuel] }
+  - name: more energy never lowers a result
+    rises: { by: '1000', of: [Q_imp] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding of sums of terms that are not negative. A year with one amount for each hour, use and kind of energy has up to some hundred thousand terms, so added one by one in double precision a sum can lose about 2e-11 of itself.

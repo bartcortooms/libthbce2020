@@ -1,6 +1,6 @@
 id: running-mean-outdoor-temperature
 title: Running mean of the outdoor temperature
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,7 +26,7 @@ constants:
   hours_per_day: { unit: '1', value: '24', eq: '1', page: 32, meaning: the printed number 24 }
 
 inputs:
-  j: { unit: '1', meaning: 'number of the day in the simulation: 1 for the first, 365 for the last. See the reading utc-or-legal-day' }
+  j: { unit: '1', from: legal-time, meaning: 'number of the day in the simulation: 1 for the first, 365 for the last. See the reading utc-or-legal-day' }
   T_e:
     unit: degC
     per: hour
@@ -36,6 +36,7 @@ inputs:
 state:
   theta_rm_previous:
     unit: degC
+    from: running-mean-outdoor-temperature.theta_rm
     meaning: θrm(j − 1), the result of the day before
     initial: Day 1 does not use it. Give any finite number
 

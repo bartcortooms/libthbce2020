@@ -1,0 +1,5302 @@
+{
+ "component": "temperatures-of-the-heating-pipes",
+ "version": "0.3.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-variable-const-departure",
+   "why": "Variable flow above the residual, constant departure, pump at constant pressure",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-02-variable-residual",
+   "why": "Required flow below q_resid: flow raised, drop smaller than nominal; constant return; pump type 3",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     210.0,
+     95.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.05,
+    "dtheta_em": 5.25556702398779,
+    "Mod_pertes": 1.0,
+    "theta_dep": 40.2555670239878,
+    "theta_ret": 35.0,
+    "Mod_circ": 0.156191234315139
+   },
+   "intermediate": {
+    "q_req": 0.0262778351199389
+   }
+  },
+  {
+   "id": "reader-03-required-equals-residual",
+   "why": "Q_req = q_resid exactly: MAX is continuous",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     400.0,
+     180.337
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.05,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.231120424783545
+   },
+   "intermediate": {
+    "q_req": 0.05
+   }
+  },
+  {
+   "id": "reader-04-intermittent-const-return",
+   "why": "Constant flow, intermittent, part load; pump type 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 0.436527971391335,
+    "theta_dep": 45.0,
+    "theta_ret": 35.0,
+    "Mod_circ": 0.436527971391335
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-05-continuous-const-return",
+   "why": "Constant flow, continuous; pump type 1; full losses although the load is partial",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 4.36527971391335,
+    "Mod_pertes": 1.0,
+    "theta_dep": 39.3652797139134,
+    "theta_ret": 35.0,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-06-continuous-const-departure",
+   "why": "Constant flow, continuous, constant departure; no circulator",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 4.36527971391335,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 50.6347202860866,
+    "Mod_circ": 0.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-07-weather-between",
+   "why": "Weather compensation between base and limit: the line wins; conventional 15 and 20",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 36.5454545454545,
+    "theta_ret": 26.5454545454545,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-08-weather-given-limits",
+   "why": "Same with given limit and minimum instead of the conventional ones",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 26.0,
+    "theta_ext_lim_ch": 17.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 40.9833333333333,
+    "theta_ret": 30.9833333333333,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-09-weather-floor-wins",
+   "why": "Between, mild: room + drop exceeds the line, so the return equals the room",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 13.2,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 29.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-10-weather-warm-min-wins",
+   "why": "Ext above limit, minimum wins over room + drop",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     310.0,
+     120.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 17.5,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 31.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 0.823276437273132,
+    "Mod_pertes": 1.0,
+    "theta_dep": 31.0,
+    "theta_ret": 30.1767235627269,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-11-weather-at-limit",
+   "why": "Ext exactly at the limit 15: first branch; room + drop wins over 20",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 15.0,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 0.436527971391335,
+    "theta_dep": 29.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.436527971391335
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-12-weather-at-base",
+   "why": "Ext exactly at base: departure at its design value",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     2900.0,
+     1700.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": -7.0,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.396321447710554,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.918805052252351
+   },
+   "intermediate": {
+    "q_req": 0.396321447710554
+   }
+  },
+  {
+   "id": "reader-13-weather-below-base",
+   "why": "Ext below base: held at design value",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     2900.0,
+     1700.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": -11.4,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.396321447710554,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.918805052252351
+   },
+   "intermediate": {
+    "q_req": 0.396321447710554
+   }
+  },
+  {
+   "id": "reader-14a-off-gest1",
+   "why": "Zero demand: off, all at room temperature, no loss, no pump, also in continuous mode",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     0.0,
+     0.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0.0,
+    "dtheta_em": 0.0,
+    "Mod_pertes": 0.0,
+    "theta_dep": 19.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.0
+   },
+   "intermediate": {
+    "q_req": 0.0
+   }
+  },
+  {
+   "id": "reader-14b-off-gest2",
+   "why": "Zero demand: off, all at room temperature, no loss, no pump, also in continuous mode",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     0.0,
+     0.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0.0,
+    "dtheta_em": 0.0,
+    "Mod_pertes": 0.0,
+    "theta_dep": 19.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.0
+   },
+   "intermediate": {
+    "q_req": 0.0
+   }
+  },
+  {
+   "id": "reader-14c-off-gest3",
+   "why": "Zero demand: off, all at room temperature, no loss, no pump, also in continuous mode",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     0.0,
+     0.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0.0,
+    "dtheta_em": 0.0,
+    "Mod_pertes": 0.0,
+    "theta_dep": 19.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.0
+   },
+   "intermediate": {
+    "q_req": 0.0
+   }
+  },
+  {
+   "id": "reader-19-loss-clipped",
+   "why": "Heated floor, warm unheated space: MAX(0;..) clips the loss outside, not inside",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 32.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 5.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.392875174252202,
+    "dtheta_em": 5.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 32.0,
+    "theta_ret": 27.0,
+    "Mod_circ": 0.913470896737452
+   },
+   "intermediate": {
+    "q_req": 0.392875174252202
+   }
+  },
+  {
+   "id": "reader-20-water-below-room",
+   "why": "Design return below the room, constant return: both losses inside clipped, outside not",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 12.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 4.36527971391335,
+    "Mod_pertes": 1.0,
+    "theta_dep": 16.3652797139134,
+    "theta_ret": 12.0,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-21-pump3-variable",
+   "why": "Pump type 3 above the residual flow",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.461527353446595
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-22-variable-speed-constant-flow",
+   "why": "Pump type 3 on a constant-flow network: ratio 1, so the same as type 1",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 0.436527971391335,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 0.436527971391335
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-23-pump1-variable-flow",
+   "why": "Pump type 1 on a variable-flow network: modulation 1 whatever the flow",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-25a-demand-emitters",
+   "why": "Which Q_sys_ch in 854-857",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 4.36527971391335,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 50.6347202860866,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-25b-demand-with-losses",
+   "why": "Which Q_sys_ch in 854-857",
+   "origin": "independent-reading",
+   "readings": {
+    "which-demand": "with-the-losses"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     2669.13937041544
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 5.11032453828156,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 49.8896754617184,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-26a-theta_i",
+   "why": "Undefined theta_i in 861 and 876",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 16.1,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 29.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-27a-cold-no-floor",
+   "why": "Low design departure and ext below base: return under the room",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     2900.0,
+     1700.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": -9.0,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 28.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 12.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.330267873092129,
+    "dtheta_em": 12.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 28.0,
+    "theta_ret": 16.0,
+    "Mod_circ": 0.813646718486864
+   },
+   "intermediate": {
+    "q_req": 0.330267873092129
+   }
+  },
+  {
+   "id": "reader-27b-cold-floor",
+   "why": "Low design departure and ext below base",
+   "origin": "independent-reading",
+   "readings": {
+    "coldest-hours": "limit-everywhere"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     2900.0,
+     1700.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": -9.0,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 28.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 12.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.330267873092129,
+    "dtheta_em": 12.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 31.3,
+    "theta_ret": 19.3,
+    "Mod_circ": 0.813646718486864
+   },
+   "intermediate": {
+    "q_req": 0.330267873092129
+   }
+  },
+  {
+   "id": "reader-28b-floor-figure",
+   "why": "Same data as 09",
+   "origin": "independent-reading",
+   "readings": {
+    "room-and-drop": "as-the-figure"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 13.2,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 22.8636363636364,
+    "theta_ret": 12.8636363636364,
+    "Mod_circ": 0.575450605632931
+   },
+   "intermediate": {
+    "q_req": 0.196437587126101
+   }
+  },
+  {
+   "id": "reader-30a-overload-intermittent",
+   "why": "Demand above the nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     4200.0,
+     2100.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 45.0,
+    "theta_ret": 35.0,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-30b-overload-intermittent",
+   "why": "Demand above the nominal power",
+   "origin": "independent-reading",
+   "readings": {
+    "more-than-the-design-power": "larger-drop"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     4200.0,
+     2100.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 12.0619571042343,
+    "Mod_pertes": 1.0,
+    "theta_dep": 47.0619571042343,
+    "theta_ret": 35.0,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "reader-31a-overload-variable",
+   "why": "Required flow above q_nom_ch",
+   "origin": "independent-reading",
+   "given": {
+    "Q_sys_ch_em": [
+     4200.0,
+     2100.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.542788069690542,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 45.0,
+    "Mod_circ": 1.13312682203994
+   },
+   "intermediate": {
+    "q_req": 0.542788069690542
+   }
+  },
+  {
+   "id": "reader-31b-overload-variable",
+   "why": "Required flow above q_nom_ch",
+   "origin": "independent-reading",
+   "readings": {
+    "more-than-the-design-flow": "design-flow-at-most"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     4200.0,
+     2100.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 12.0619571042343,
+    "Mod_pertes": 1.0,
+    "theta_dep": 55.0,
+    "theta_ret": 42.9380428957657,
+    "Mod_circ": 1.0
+   },
+   "intermediate": {
+    "q_req": 0.542788069690542
+   }
+  },
+  {
+   "id": "reader-32b-intermittent-flow",
+   "why": "Same data as 04",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-of-an-intermittent-network": "average-of-the-hour"
+   },
+   "given": {
+    "Q_sys_ch_em": [
+     1450.0,
+     830.0
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 4.6,
+    "theta_base_ext": -7.0,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.0,
+    "theta_ret_dim_ch": 35.0,
+    "theta_dep_ch_min": 20.0,
+    "theta_ext_lim_ch": 15.0,
+    "dtheta_em_dim_ch": 10.0,
+    "q_nom_ch": 0.45,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.196437587126101,
+    "dtheta_em": 10.0,
+    "Mod_pertes": 0.436527971391335,
+    "theta_dep": 45.0,
+    "theta_ret": 35.0,
+    "Mod_circ": 0.436527971391335
+   },
+   "intermediate": {
+    "q_req": 0.45
+   }
+  },
+  {
+   "id": "radiators-by-the-weather",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "heated-floor-by-the-weather",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.8,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "dtheta_em": 2.6924011393380054,
+    "Mod_pertes": 1,
+    "theta_dep": 29,
+    "theta_ret": 26.307598860661994,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.8,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "intermittent",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.5,
+    "dtheta_em": 10,
+    "Mod_pertes": 0.43078418229408083,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0.43078418229408083
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.5,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "intermittent-above-the-design-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     7000
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.5,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 7000,
+    "q_req": 0.5,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "constant-departure",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 55,
+    "theta_ret": 45,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "constant-return",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.8,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "dtheta_em": 2.6924011393380054,
+    "Mod_pertes": 1,
+    "theta_dep": 32.692401139338,
+    "theta_ret": 30,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.8,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "no-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 19,
+    "theta_ret": 19,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "no-demand-with-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.8,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 19,
+    "theta_ret": 19,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "lowest-flow-reached",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     200
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.05,
+    "dtheta_em": 3.4462734583526466,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 37.55372654164735,
+    "Mod_circ": 0.21544346900318836
+   },
+   "intermediate": {
+    "Q_ch": 200,
+    "q_req": 0.017231367291763233,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "without-a-lowest-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     200
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.017231367291763233,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0.10590094207845482
+   },
+   "intermediate": {
+    "Q_ch": 200,
+    "q_req": 0.017231367291763233,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "more-than-the-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     8000
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.6892546916705293,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 1.2386249325234209
+   },
+   "intermediate": {
+    "Q_ch": 8000,
+    "q_req": 0.6892546916705293,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "reduced-pressure",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0.45624969654394126
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "no-pump",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "variable-speed-with-constant-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.8,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.8,
+    "dtheta_em": 2.6924011393380054,
+    "Mod_pertes": 1,
+    "theta_dep": 29,
+    "theta_ret": 26.307598860661994,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.8,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "exactly-the-design-temperature-of-the-site",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 55,
+    "theta_ret": 45,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 55
+   }
+  },
+  {
+   "id": "colder-than-the-design-temperature-of-the-site",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": -12,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 55,
+    "theta_ret": 45,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 55
+   }
+  },
+  {
+   "id": "exactly-the-outdoor-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 29,
+    "theta_ret": 19,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "mild-weather-and-little-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     100
+    ],
+    "theta_i_mean": 16,
+    "theta_ext": 17,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.2
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "dtheta_em": 0.43078418229408083,
+    "Mod_pertes": 1,
+    "theta_dep": 20,
+    "theta_ret": 19.56921581770592,
+    "Mod_circ": 0.5428835233189813
+   },
+   "intermediate": {
+    "Q_ch": 100,
+    "q_req": 0.008615683645881616,
+    "theta_i": 16,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 20
+   }
+  },
+  {
+   "id": "on-the-line-but-the-room-needs-more",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 13,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 29,
+    "theta_ret": 19,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "coldest-hour-with-too-little-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     6000
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": -6,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.2,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "dtheta_em": 25.847050937644852,
+    "Mod_pertes": 1,
+    "theta_dep": 35,
+    "theta_ret": 9.152949062355148,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 6000,
+    "q_req": 0.2,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 35
+   }
+  },
+  {
+   "id": "exactly-the-design-temperature-with-too-little-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     6000
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 0.2,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.2,
+    "dtheta_em": 25.847050937644852,
+    "Mod_pertes": 1,
+    "theta_dep": 35,
+    "theta_ret": 9.152949062355148,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 6000,
+    "q_req": 0.2,
+    "theta_i": 19,
+    "theta_dim_ch": 35,
+    "theta_dep_ext": 35
+   }
+  },
+  {
+   "id": "three-emitters",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     900,
+     0,
+     1600
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21539209114704042,
+    "dtheta_em": 10,
+    "Mod_pertes": 1,
+    "theta_dep": 41,
+    "theta_ret": 31,
+    "Mod_circ": 0.5703916583022007
+   },
+   "intermediate": {
+    "Q_ch": 2500,
+    "q_req": 0.21539209114704042,
+    "theta_i": 19,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 41
+   }
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     -10
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-design-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-design-flow-even-where-nothing-uses-it",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-design-drop",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 0,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-design-drop-even-where-nothing-uses-it",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 35,
+    "theta_ret_dim_ch": 30,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 0,
+    "q_nom_ch": 0.8,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-lowest-flow",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": -0.1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-outdoor-limit-at-the-design-temperature",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2500
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": 3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 45,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": -5,
+    "dtheta_em_dim_ch": 10,
+    "q_nom_ch": 0.5,
+    "q_resid": 0.05
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     952,
+     575,
+     1659
+    ],
+    "theta_i_mean": 21.6,
+    "theta_ext": 3.2,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 42.7,
+    "theta_ret_dim_ch": 43.9,
+    "theta_dep_ch_min": 25.2,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 13.1,
+    "q_nom_ch": 1.02,
+    "q_resid": 0.43
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.02,
+    "dtheta_em": 13.1,
+    "Mod_pertes": 0.20543008603336949,
+    "theta_dep": 35.525,
+    "theta_ret": 22.425,
+    "Mod_circ": 0.20543008603336949
+   },
+   "intermediate": {
+    "Q_ch": 3186,
+    "q_req": 1.02,
+    "theta_i": 21.6,
+    "theta_dim_ch": 42.7,
+    "theta_dep_ext": 35.525
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4796
+    ],
+    "theta_i_mean": 15.9,
+    "theta_ext": 8.7,
+    "theta_base_ext": -10.4,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 44.1,
+    "theta_ret_dim_ch": 39,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 11.8,
+    "dtheta_em_dim_ch": 8.5,
+    "q_nom_ch": 0.98,
+    "q_resid": 0.36
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.98,
+    "dtheta_em": 8.5,
+    "Mod_pertes": 0.49604824448557305,
+    "theta_dep": 47.5,
+    "theta_ret": 39,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 4796,
+    "q_req": 0.98,
+    "theta_i": 15.9,
+    "theta_dim_ch": 44.1,
+    "theta_dep_ext": 24.4
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     3650
+    ],
+    "theta_i_mean": 22.6,
+    "theta_ext": 10.8,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 58.5,
+    "theta_ret_dim_ch": 32.7,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 10.8,
+    "dtheta_em_dim_ch": 5.3,
+    "q_nom_ch": 1.44,
+    "q_resid": 0.16
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.44,
+    "dtheta_em": 5.3,
+    "Mod_pertes": 0.4120446188085417,
+    "theta_dep": 38,
+    "theta_ret": 32.7,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 3650,
+    "q_req": 1.44,
+    "theta_i": 22.6,
+    "theta_dim_ch": 58.5,
+    "theta_dep_ext": 27.9
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1841,
+     1595,
+     812
+    ],
+    "theta_i_mean": 16,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 45.6,
+    "theta_ret_dim_ch": 41.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5.8,
+    "q_nom_ch": 0.53,
+    "q_resid": 0.02
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.53,
+    "dtheta_em": 5.8,
+    "Mod_pertes": 1,
+    "theta_dep": 45.6,
+    "theta_ret": 39.8,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4248,
+    "q_req": 0.53,
+    "theta_i": 16,
+    "theta_dim_ch": 45.6,
+    "theta_dep_ext": 21.8
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2636,
+     2512
+    ],
+    "theta_i_mean": 22.8,
+    "theta_ext": 11.3,
+    "theta_base_ext": -14.3,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 53,
+    "theta_ret_dim_ch": 35.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 11.3,
+    "dtheta_em_dim_ch": 8.4,
+    "q_nom_ch": 0.23,
+    "q_resid": 0.3
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.23,
+    "dtheta_em": 19.28414756912981,
+    "Mod_pertes": 1,
+    "theta_dep": 42.08414756912981,
+    "theta_ret": 22.8,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 5148,
+    "q_req": 0.23,
+    "theta_i": 22.8,
+    "theta_dim_ch": 53,
+    "theta_dep_ext": 42.08414756912981
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1852
+    ],
+    "theta_i_mean": 18.4,
+    "theta_ext": -7.5,
+    "theta_base_ext": -0.6,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 46.7,
+    "theta_ret_dim_ch": 47.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 14.4,
+    "dtheta_em_dim_ch": 3.7,
+    "q_nom_ch": 1.09,
+    "q_resid": 0.39
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.09,
+    "dtheta_em": 3.7,
+    "Mod_pertes": 0.39564210543448436,
+    "theta_dep": 46.7,
+    "theta_ret": 43,
+    "Mod_circ": 0.39564210543448436
+   },
+   "intermediate": {
+    "Q_ch": 1852,
+    "q_req": 1.09,
+    "theta_i": 18.4,
+    "theta_dim_ch": 46.7,
+    "theta_dep_ext": 46.7
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5191
+    ],
+    "theta_i_mean": 21.1,
+    "theta_ext": -6.4,
+    "theta_base_ext": -6.4,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 30.2,
+    "theta_ret_dim_ch": 34.4,
+    "theta_dep_ch_min": 18.1,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.6,
+    "q_nom_ch": 0.11,
+    "q_resid": 0.07
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.5884738658654142,
+    "dtheta_em": 7.6,
+    "Mod_pertes": 1,
+    "theta_dep": 30.2,
+    "theta_ret": 22.6,
+    "Mod_circ": 6.607563069437748
+   },
+   "intermediate": {
+    "Q_ch": 5191,
+    "q_req": 0.5884738658654142,
+    "theta_i": 21.1,
+    "theta_dim_ch": 30.2,
+    "theta_dep_ext": 30.2
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1890
+    ],
+    "theta_i_mean": 22.9,
+    "theta_ext": -1.6,
+    "theta_base_ext": -11.5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 62.2,
+    "theta_ret_dim_ch": 32.1,
+    "theta_dep_ch_min": 27,
+    "theta_ext_lim_ch": 10.9,
+    "dtheta_em_dim_ch": 5.4,
+    "q_nom_ch": 1.21,
+    "q_resid": 0.04
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.21,
+    "dtheta_em": 5.4,
+    "Mod_pertes": 0.24921398975690628,
+    "theta_dep": 46.642857142857146,
+    "theta_ret": 41.24285714285714,
+    "Mod_circ": 0.24921398975690628
+   },
+   "intermediate": {
+    "Q_ch": 1890,
+    "q_req": 1.21,
+    "theta_i": 22.9,
+    "theta_dim_ch": 62.2,
+    "theta_dep_ext": 46.642857142857146
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5421
+    ],
+    "theta_i_mean": 21.6,
+    "theta_ext": -0.5,
+    "theta_base_ext": -2.3,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 47.8,
+    "theta_ret_dim_ch": 44.8,
+    "theta_dep_ch_min": 21,
+    "theta_ext_lim_ch": 17.8,
+    "dtheta_em_dim_ch": 6.7,
+    "q_nom_ch": 1.41,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.6970988215570783,
+    "dtheta_em": 6.7,
+    "Mod_pertes": 1,
+    "theta_dep": 45.4,
+    "theta_ret": 38.7,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 5421,
+    "q_req": 0.6970988215570783,
+    "theta_i": 21.6,
+    "theta_dim_ch": 47.8,
+    "theta_dep_ext": 45.4
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     725,
+     633
+    ],
+    "theta_i_mean": 17.4,
+    "theta_ext": 14,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 63.8,
+    "theta_ret_dim_ch": 43.5,
+    "theta_dep_ch_min": 19.3,
+    "theta_ext_lim_ch": 14,
+    "dtheta_em_dim_ch": 5.2,
+    "q_nom_ch": 1.2,
+    "q_resid": 0.18
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.2,
+    "dtheta_em": 5.2,
+    "Mod_pertes": 0.18750157678056467,
+    "theta_dep": 22.6,
+    "theta_ret": 17.4,
+    "Mod_circ": 0.18750157678056467
+   },
+   "intermediate": {
+    "Q_ch": 1358,
+    "q_req": 1.2,
+    "theta_i": 17.4,
+    "theta_dim_ch": 63.8,
+    "theta_dep_ext": 22.6
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     271,
+     683
+    ],
+    "theta_i_mean": 16.9,
+    "theta_ext": 0.1,
+    "theta_base_ext": -11,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 34.7,
+    "theta_ret_dim_ch": 31.9,
+    "theta_dep_ch_min": 21.8,
+    "theta_ext_lim_ch": 17.2,
+    "dtheta_em_dim_ch": 6.1,
+    "q_nom_ch": 1.38,
+    "q_resid": 0.14
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.38,
+    "dtheta_em": 6.1,
+    "Mod_pertes": 0.0976403207195422,
+    "theta_dep": 29.622340425531913,
+    "theta_ret": 23.522340425531915,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 954,
+    "q_req": 1.38,
+    "theta_i": 16.9,
+    "theta_dim_ch": 34.7,
+    "theta_dep_ext": 29.622340425531913
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1321,
+     1587
+    ],
+    "theta_i_mean": 18.2,
+    "theta_ext": 17.5,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 48.6,
+    "theta_ret_dim_ch": 46.1,
+    "theta_dep_ch_min": 22.3,
+    "theta_ext_lim_ch": 17.5,
+    "dtheta_em_dim_ch": 9.9,
+    "q_nom_ch": 1.39,
+    "q_resid": 0.29
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.39,
+    "dtheta_em": 1.8024753987211326,
+    "Mod_pertes": 1,
+    "theta_dep": 47.90247539872113,
+    "theta_ret": 46.1,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2908,
+    "q_req": 1.39,
+    "theta_i": 18.2,
+    "theta_dim_ch": 48.6,
+    "theta_dep_ext": 22.3
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2783,
+     2825
+    ],
+    "theta_i_mean": 16.7,
+    "theta_ext": 17.5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 31.7,
+    "theta_ret_dim_ch": 34.2,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 17.5,
+    "dtheta_em_dim_ch": 9.4,
+    "q_nom_ch": 0.54,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.54,
+    "dtheta_em": 8.947547015945204,
+    "Mod_pertes": 1,
+    "theta_dep": 31.7,
+    "theta_ret": 22.752452984054795,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 5608,
+    "q_req": 0.54,
+    "theta_i": 16.7,
+    "theta_dim_ch": 31.7,
+    "theta_dep_ext": 25.647547015945204
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     683
+    ],
+    "theta_i_mean": 22.4,
+    "theta_ext": 16.3,
+    "theta_base_ext": -9.2,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 43.7,
+    "theta_ret_dim_ch": 36.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 4.1,
+    "q_nom_ch": 0.73,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.1435246812228572,
+    "dtheta_em": 4.1,
+    "Mod_pertes": 1,
+    "theta_dep": 26.5,
+    "theta_ret": 22.4,
+    "Mod_circ": 0.3381186714692494
+   },
+   "intermediate": {
+    "Q_ch": 683,
+    "q_req": 0.1435246812228572,
+    "theta_i": 22.4,
+    "theta_dim_ch": 43.7,
+    "theta_dep_ext": 26.5
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     3081
+    ],
+    "theta_i_mean": 21.8,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 64.9,
+    "theta_ret_dim_ch": 29.7,
+    "theta_dep_ch_min": 25.5,
+    "theta_ext_lim_ch": 13.5,
+    "dtheta_em_dim_ch": 9.2,
+    "q_nom_ch": 1.45,
+    "q_resid": 0.08
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.28853175340175286,
+    "dtheta_em": 9.2,
+    "Mod_pertes": 1,
+    "theta_dep": 64.9,
+    "theta_ret": 55.7,
+    "Mod_circ": 0.24232980233134283
+   },
+   "intermediate": {
+    "Q_ch": 3081,
+    "q_req": 0.28853175340175286,
+    "theta_i": 21.8,
+    "theta_dim_ch": 64.9,
+    "theta_dep_ext": 64.9
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5193
+    ],
+    "theta_i_mean": 22.7,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 39,
+    "theta_ret_dim_ch": 29.1,
+    "theta_dep_ch_min": 24.4,
+    "theta_ext_lim_ch": 11.2,
+    "dtheta_em_dim_ch": 6.8,
+    "q_nom_ch": 1.32,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.32,
+    "dtheta_em": 6.8,
+    "Mod_pertes": 0.4984541574539131,
+    "theta_dep": 39,
+    "theta_ret": 32.2,
+    "Mod_circ": 0.4984541574539131
+   },
+   "intermediate": {
+    "Q_ch": 5193,
+    "q_req": 1.32,
+    "theta_i": 22.7,
+    "theta_dim_ch": 39,
+    "theta_dep_ext": 39
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5437
+    ],
+    "theta_i_mean": 21.6,
+    "theta_ext": 15.4,
+    "theta_base_ext": -10.6,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 35.1,
+    "theta_ret_dim_ch": 43.6,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 13.9,
+    "dtheta_em_dim_ch": 8.6,
+    "q_nom_ch": 0.52,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.52,
+    "dtheta_em": 9.008359996665067,
+    "Mod_pertes": 1,
+    "theta_dep": 30.60835999666507,
+    "theta_ret": 21.6,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 5437,
+    "q_req": 0.52,
+    "theta_i": 21.6,
+    "theta_dim_ch": 35.1,
+    "theta_dep_ext": 30.60835999666507
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2189,
+     412
+    ],
+    "theta_i_mean": 18.2,
+    "theta_ext": 12.2,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 37.2,
+    "theta_ret_dim_ch": 31.5,
+    "theta_dep_ch_min": 24.9,
+    "theta_ext_lim_ch": 12.2,
+    "dtheta_em_dim_ch": 7.6,
+    "q_nom_ch": 0.77,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.77,
+    "dtheta_em": 7.6,
+    "Mod_pertes": 0.3829356316291539,
+    "theta_dep": 25.8,
+    "theta_ret": 18.2,
+    "Mod_circ": 0.3829356316291539
+   },
+   "intermediate": {
+    "Q_ch": 2601,
+    "q_req": 0.77,
+    "theta_i": 18.2,
+    "theta_dim_ch": 37.2,
+    "theta_dep_ext": 25.8
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1433,
+     296
+    ],
+    "theta_i_mean": 17.5,
+    "theta_ext": 15.8,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 63.2,
+    "theta_ret_dim_ch": 43,
+    "theta_dep_ch_min": 26.9,
+    "theta_ext_lim_ch": 15.8,
+    "dtheta_em_dim_ch": 8.9,
+    "q_nom_ch": 0.84,
+    "q_resid": 0.32
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.32,
+    "dtheta_em": 4.655161569915411,
+    "Mod_pertes": 1,
+    "theta_dep": 63.2,
+    "theta_ret": 58.54483843008459,
+    "Mod_circ": 0.5255093669297373
+   },
+   "intermediate": {
+    "Q_ch": 1729,
+    "q_req": 0.1673765957722395,
+    "theta_i": 17.5,
+    "theta_dim_ch": 63.2,
+    "theta_dep_ext": 26.9
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     818,
+     540
+    ],
+    "theta_i_mean": 17.9,
+    "theta_ext": -14.6,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 53.4,
+    "theta_ret_dim_ch": 36.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 8.3,
+    "q_nom_ch": 0.47,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.47,
+    "dtheta_em": 8.3,
+    "Mod_pertes": 0.29992561884407165,
+    "theta_dep": 53.4,
+    "theta_ret": 45.1,
+    "Mod_circ": 0.29992561884407165
+   },
+   "intermediate": {
+    "Q_ch": 1358,
+    "q_req": 0.47,
+    "theta_i": 17.9,
+    "theta_dim_ch": 53.4,
+    "theta_dep_ext": 53.4
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5127
+    ],
+    "theta_i_mean": 22.7,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 37.5,
+    "theta_ret_dim_ch": 28.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 14.8,
+    "q_nom_ch": 0.71,
+    "q_resid": 0.14
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.71,
+    "dtheta_em": 14.8,
+    "Mod_pertes": 0.4203712414582704,
+    "theta_dep": 37.5,
+    "theta_ret": 22.7,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 5127,
+    "q_req": 0.71,
+    "theta_i": 22.7,
+    "theta_dim_ch": 37.5,
+    "theta_dep_ext": 37.5
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1957,
+     1886,
+     549
+    ],
+    "theta_i_mean": 15.7,
+    "theta_ext": -10.3,
+    "theta_base_ext": -12.9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 34.9,
+    "theta_ret_dim_ch": 33.9,
+    "theta_dep_ch_min": 20.3,
+    "theta_ext_lim_ch": 14,
+    "dtheta_em_dim_ch": 4.4,
+    "q_nom_ch": 0.19,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.19,
+    "dtheta_em": 19.91583293300635,
+    "Mod_pertes": 1,
+    "theta_dep": 35.615832933006345,
+    "theta_ret": 15.7,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4392,
+    "q_req": 0.19,
+    "theta_i": 15.7,
+    "theta_dim_ch": 34.9,
+    "theta_dep_ext": 35.615832933006345
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2765,
+     2360
+    ],
+    "theta_i_mean": 19.8,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 30.5,
+    "theta_ret_dim_ch": 29.1,
+    "theta_dep_ch_min": 25,
+    "theta_ext_lim_ch": 14.1,
+    "dtheta_em_dim_ch": 14.4,
+    "q_nom_ch": 1.41,
+    "q_resid": 0.08
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.30663457420238394,
+    "dtheta_em": 14.4,
+    "Mod_pertes": 1,
+    "theta_dep": 30.5,
+    "theta_ret": 16.1,
+    "Mod_circ": 0.259748971900134
+   },
+   "intermediate": {
+    "Q_ch": 5125,
+    "q_req": 0.30663457420238394,
+    "theta_i": 19.8,
+    "theta_dim_ch": 30.5,
+    "theta_dep_ext": 30.5
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1277
+    ],
+    "theta_i_mean": 17.4,
+    "theta_ext": -14.5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 43.9,
+    "theta_ret_dim_ch": 25.6,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5.8,
+    "q_nom_ch": 1.3,
+    "q_resid": 0.25
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.25,
+    "dtheta_em": 4.40089120631633,
+    "Mod_pertes": 1,
+    "theta_dep": 43.9,
+    "theta_ret": 39.49910879368367,
+    "Mod_circ": 0.333168886669578
+   },
+   "intermediate": {
+    "Q_ch": 1277,
+    "q_req": 0.18969358647915216,
+    "theta_i": 17.4,
+    "theta_dim_ch": 43.9,
+    "theta_dep_ext": 43.9
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1513
+    ],
+    "theta_i_mean": 21.3,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 28.2,
+    "theta_ret_dim_ch": 39.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 9.9,
+    "q_nom_ch": 0.34,
+    "q_resid": 0.32
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.34,
+    "dtheta_em": 3.8339792224173195,
+    "Mod_pertes": 1,
+    "theta_dep": 28.2,
+    "theta_ret": 24.36602077758268,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 1513,
+    "q_req": 0.34,
+    "theta_i": 21.3,
+    "theta_dim_ch": 28.2,
+    "theta_dep_ext": 28.2
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     752
+    ],
+    "theta_i_mean": 21.5,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 55.8,
+    "theta_ret_dim_ch": 38.9,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 13.1,
+    "dtheta_em_dim_ch": 9.7,
+    "q_nom_ch": 0.54,
+    "q_resid": 0.19
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.19,
+    "dtheta_em": 3.4099968956331455,
+    "Mod_pertes": 1,
+    "theta_dep": 55.8,
+    "theta_ret": 52.390003104366855,
+    "Mod_circ": 0.49839448435916583
+   },
+   "intermediate": {
+    "Q_ch": 752,
+    "q_req": 0.06679375362580388,
+    "theta_i": 21.5,
+    "theta_dim_ch": 55.8,
+    "theta_dep_ext": 55.8
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     3154
+    ],
+    "theta_i_mean": 21.5,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 38.1,
+    "theta_ret_dim_ch": 29,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.8,
+    "q_nom_ch": 1.46,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.46,
+    "dtheta_em": 1.8612237136377137,
+    "Mod_pertes": 1,
+    "theta_dep": 38.1,
+    "theta_ret": 36.23877628636229,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 3154,
+    "q_req": 1.46,
+    "theta_i": 21.5,
+    "theta_dim_ch": 38.1,
+    "theta_dep_ext": 23.361223713637713
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0
+    ],
+    "theta_i_mean": 16.5,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 51.7,
+    "theta_ret_dim_ch": 35.1,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 10.6,
+    "dtheta_em_dim_ch": 10.3,
+    "q_nom_ch": 0.69,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 16.5,
+    "theta_ret": 16.5,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 16.5,
+    "theta_dim_ch": 51.7,
+    "theta_dep_ext": 51.7
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     963,
+     866,
+     233
+    ],
+    "theta_i_mean": 19.1,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 49.1,
+    "theta_ret_dim_ch": 35,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 11.8,
+    "q_nom_ch": 0.95,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.150555420998372,
+    "dtheta_em": 11.8,
+    "Mod_pertes": 1,
+    "theta_dep": 49.1,
+    "theta_ret": 37.3,
+    "Mod_circ": 0.2928522251441279
+   },
+   "intermediate": {
+    "Q_ch": 2062,
+    "q_req": 0.150555420998372,
+    "theta_i": 19.1,
+    "theta_dim_ch": 49.1,
+    "theta_dep_ext": 49.1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     3741
+    ],
+    "theta_i_mean": 16.9,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 64.5,
+    "theta_ret_dim_ch": 41.8,
+    "theta_dep_ch_min": 19.4,
+    "theta_ext_lim_ch": 16.8,
+    "dtheta_em_dim_ch": 9.8,
+    "q_nom_ch": 0.15,
+    "q_resid": 0.06
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.15,
+    "dtheta_em": 21.48751501282875,
+    "Mod_pertes": 1,
+    "theta_dep": 64.5,
+    "theta_ret": 43.01248498717125,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 3741,
+    "q_req": 0.15,
+    "theta_i": 16.9,
+    "theta_dim_ch": 64.5,
+    "theta_dep_ext": 64.5
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2782
+    ],
+    "theta_i_mean": 22.5,
+    "theta_ext": 3.7,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55.9,
+    "theta_ret_dim_ch": 39.9,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 12.5,
+    "q_nom_ch": 0.59,
+    "q_resid": 0.18
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.59,
+    "dtheta_em": 4.062513881837739,
+    "Mod_pertes": 1,
+    "theta_dep": 36.90291666666667,
+    "theta_ret": 32.840402784828925,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2782,
+    "q_req": 0.59,
+    "theta_i": 22.5,
+    "theta_dim_ch": 55.9,
+    "theta_dep_ext": 36.90291666666667
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     244,
+     1360
+    ],
+    "theta_i_mean": 16.5,
+    "theta_ext": -7.4,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 31.8,
+    "theta_ret_dim_ch": 44.7,
+    "theta_dep_ch_min": 22,
+    "theta_ext_lim_ch": 11.2,
+    "dtheta_em_dim_ch": 12.4,
+    "q_nom_ch": 1.41,
+    "q_resid": 0.1
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.41,
+    "dtheta_em": 0.9801103948931995,
+    "Mod_pertes": 1,
+    "theta_dep": 45.6801103948932,
+    "theta_ret": 44.7,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 1604,
+    "q_req": 1.41,
+    "theta_i": 16.5,
+    "theta_dim_ch": 31.8,
+    "theta_dep_ext": 31.8
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4536
+    ],
+    "theta_i_mean": 22.8,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 32.2,
+    "theta_ret_dim_ch": 33.8,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 6.2,
+    "q_nom_ch": 0.98,
+    "q_resid": 0.03
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.98,
+    "dtheta_em": 3.987830716093777,
+    "Mod_pertes": 1,
+    "theta_dep": 37.78783071609378,
+    "theta_ret": 33.8,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4536,
+    "q_req": 0.98,
+    "theta_i": 22.8,
+    "theta_dim_ch": 32.2,
+    "theta_dep_ext": 32.2
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1299
+    ],
+    "theta_i_mean": 19.6,
+    "theta_ext": -11.1,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 42.7,
+    "theta_ret_dim_ch": 40.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 17.2,
+    "dtheta_em_dim_ch": 13.1,
+    "q_nom_ch": 0.69,
+    "q_resid": 0.03
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.08543338210687192,
+    "dtheta_em": 13.1,
+    "Mod_pertes": 1,
+    "theta_dep": 42.7,
+    "theta_ret": 29.6,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 1299,
+    "q_req": 0.08543338210687192,
+    "theta_i": 19.6,
+    "theta_dim_ch": 42.7,
+    "theta_dep_ext": 42.7
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1113
+    ],
+    "theta_i_mean": 15.6,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 55.2,
+    "theta_ret_dim_ch": 45.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 10.4,
+    "dtheta_em_dim_ch": 13,
+    "q_nom_ch": 0.88,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.88,
+    "dtheta_em": 1.0896881702120726,
+    "Mod_pertes": 1,
+    "theta_dep": 55.2,
+    "theta_ret": 54.110311829787925,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 1113,
+    "q_req": 0.88,
+    "theta_i": 15.6,
+    "theta_dim_ch": 55.2,
+    "theta_dep_ext": 55.2
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1969,
+     2247
+    ],
+    "theta_i_mean": 18,
+    "theta_ext": -16.2,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 55,
+    "theta_ret_dim_ch": 25.8,
+    "theta_dep_ch_min": 21.6,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5.7,
+    "q_nom_ch": 0.58,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.58,
+    "dtheta_em": 5.7,
+    "Mod_pertes": 1,
+    "theta_dep": 55,
+    "theta_ret": 49.3,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4216,
+    "q_req": 0.58,
+    "theta_i": 18,
+    "theta_dim_ch": 55,
+    "theta_dep_ext": 55
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     460
+    ],
+    "theta_i_mean": 19.2,
+    "theta_ext": -2.3,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 63.7,
+    "theta_ret_dim_ch": 25.3,
+    "theta_dep_ch_min": 18.6,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 9,
+    "q_nom_ch": 0.37,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.37,
+    "dtheta_em": 9,
+    "Mod_pertes": 0.11901544976292924,
+    "theta_dep": 63.7,
+    "theta_ret": 54.7,
+    "Mod_circ": 0.11901544976292924
+   },
+   "intermediate": {
+    "Q_ch": 460,
+    "q_req": 0.37,
+    "theta_i": 19.2,
+    "theta_dim_ch": 63.7,
+    "theta_dep_ext": 51.10958333333333
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4034
+    ],
+    "theta_i_mean": 17.8,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 36.2,
+    "theta_ret_dim_ch": 26,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10.3,
+    "q_nom_ch": 1.02,
+    "q_resid": 0.39
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.39,
+    "dtheta_em": 8.911709699355498,
+    "Mod_pertes": 1,
+    "theta_dep": 34.9117096993555,
+    "theta_ret": 26,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 4034,
+    "q_req": 0.33743366822802373,
+    "theta_i": 17.8,
+    "theta_dim_ch": 36.2,
+    "theta_dep_ext": 36.2
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1075,
+     1519,
+     19
+    ],
+    "theta_i_mean": 20.4,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 59.9,
+    "theta_ret_dim_ch": 45.8,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 13,
+    "q_nom_ch": 0.76,
+    "q_resid": 0.08
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.76,
+    "dtheta_em": 2.9622080745642982,
+    "Mod_pertes": 1,
+    "theta_dep": 59.9,
+    "theta_ret": 56.937791925435704,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2613,
+    "q_req": 0.76,
+    "theta_i": 20.4,
+    "theta_dim_ch": 59.9,
+    "theta_dep_ext": 59.9
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     232
+    ],
+    "theta_i_mean": 17.9,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 39.3,
+    "theta_ret_dim_ch": 40.5,
+    "theta_dep_ch_min": 27.5,
+    "theta_ext_lim_ch": 12.3,
+    "dtheta_em_dim_ch": 14.2,
+    "q_nom_ch": 0.93,
+    "q_resid": 0.19
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.19,
+    "dtheta_em": 1.0520203188655448,
+    "Mod_pertes": 1,
+    "theta_dep": 39.3,
+    "theta_ret": 38.24797968113445,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 232,
+    "q_req": 0.014076328210172783,
+    "theta_i": 17.9,
+    "theta_dim_ch": 39.3,
+    "theta_dep_ext": 39.3
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     22,
+     2118
+    ],
+    "theta_i_mean": 17.8,
+    "theta_ext": 9.8,
+    "theta_base_ext": -11.6,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 56.7,
+    "theta_ret_dim_ch": 33.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 11.4,
+    "dtheta_em_dim_ch": 8.5,
+    "q_nom_ch": 1.37,
+    "q_resid": 0.19
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.21691250590807837,
+    "dtheta_em": 8.5,
+    "Mod_pertes": 1,
+    "theta_dep": 26.3,
+    "theta_ret": 17.8,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2140,
+    "q_req": 0.21691250590807837,
+    "theta_i": 17.8,
+    "theta_dim_ch": 56.7,
+    "theta_dep_ext": 26.3
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     551
+    ],
+    "theta_i_mean": 20,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 28.7,
+    "theta_ret_dim_ch": 36.1,
+    "theta_dep_ch_min": 23.2,
+    "theta_ext_lim_ch": 15.6,
+    "dtheta_em_dim_ch": 12.4,
+    "q_nom_ch": 0.28,
+    "q_resid": 0.45
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.45,
+    "dtheta_em": 1.0549425975290603,
+    "Mod_pertes": 1,
+    "theta_dep": 28.7,
+    "theta_ret": 27.64505740247094,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 551,
+    "q_req": 0.038284207168393314,
+    "theta_i": 20,
+    "theta_dim_ch": 28.7,
+    "theta_dep_ext": 28.7
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_mean": 16.3,
+    "theta_ext": -4.3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 48.5,
+    "theta_ret_dim_ch": 41.7,
+    "theta_dep_ch_min": 24.6,
+    "theta_ext_lim_ch": 13,
+    "dtheta_em_dim_ch": 4.1,
+    "q_nom_ch": 0.54,
+    "q_resid": 0.15
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 16.3,
+    "theta_ret": 16.3,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 16.3,
+    "theta_dim_ch": 48.5,
+    "theta_dep_ext": 47.57055555555556
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1128,
+     1637,
+     889
+    ],
+    "theta_i_mean": 21.6,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 42.3,
+    "theta_ret_dim_ch": 46.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15.2,
+    "dtheta_em_dim_ch": 4.8,
+    "q_nom_ch": 1.33,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.6558689175427381,
+    "dtheta_em": 4.8,
+    "Mod_pertes": 1,
+    "theta_dep": 42.3,
+    "theta_ret": 37.5,
+    "Mod_circ": 0.6241806087627888
+   },
+   "intermediate": {
+    "Q_ch": 3654,
+    "q_req": 0.6558689175427381,
+    "theta_i": 21.6,
+    "theta_dim_ch": 42.3,
+    "theta_dep_ext": 42.3
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     2819
+    ],
+    "theta_i_mean": 16.6,
+    "theta_ext": -7.5,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 56.1,
+    "theta_ret_dim_ch": 42.7,
+    "theta_dep_ch_min": 19.9,
+    "theta_ext_lim_ch": 16.2,
+    "dtheta_em_dim_ch": 6,
+    "q_nom_ch": 1.42,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.40479353662900464,
+    "dtheta_em": 6,
+    "Mod_pertes": 1,
+    "theta_dep": 53.945238095238096,
+    "theta_ret": 47.945238095238096,
+    "Mod_circ": 0.32252279346967094
+   },
+   "intermediate": {
+    "Q_ch": 2819,
+    "q_req": 0.40479353662900464,
+    "theta_i": 16.6,
+    "theta_dim_ch": 56.1,
+    "theta_dep_ext": 53.945238095238096
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1819
+    ],
+    "theta_i_mean": 19.8,
+    "theta_ext": 5.2,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 29.4,
+    "theta_ret_dim_ch": 27.2,
+    "theta_dep_ch_min": 27.3,
+    "theta_ext_lim_ch": 13.9,
+    "dtheta_em_dim_ch": 7.6,
+    "q_nom_ch": 1.02,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.02,
+    "dtheta_em": 7.6,
+    "Mod_pertes": 0.20216626098888882,
+    "theta_dep": 28.097816593886463,
+    "theta_ret": 20.497816593886462,
+    "Mod_circ": 0.20216626098888882
+   },
+   "intermediate": {
+    "Q_ch": 1819,
+    "q_req": 1.02,
+    "theta_i": 19.8,
+    "theta_dim_ch": 29.4,
+    "theta_dep_ext": 28.097816593886463
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1722,
+     1341,
+     958
+    ],
+    "theta_i_mean": 19,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 63.6,
+    "theta_ret_dim_ch": 35.4,
+    "theta_dep_ch_min": 19.5,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5.3,
+    "q_nom_ch": 0.44,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.44,
+    "dtheta_em": 7.873559986384087,
+    "Mod_pertes": 1,
+    "theta_dep": 63.6,
+    "theta_ret": 55.726440013615914,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4021,
+    "q_req": 0.44,
+    "theta_i": 19,
+    "theta_dim_ch": 63.6,
+    "theta_dep_ext": 63.6
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     256,
+     1946
+    ],
+    "theta_i_mean": 15.3,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 41.9,
+    "theta_ret_dim_ch": 30.4,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.2,
+    "q_nom_ch": 0.89,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.2634963248365461,
+    "dtheta_em": 7.2,
+    "Mod_pertes": 1,
+    "theta_dep": 22.5,
+    "theta_ret": 15.3,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 2202,
+    "q_req": 0.2634963248365461,
+    "theta_i": 15.3,
+    "theta_dim_ch": 41.9,
+    "theta_dep_ext": 22.5
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4231
+    ],
+    "theta_i_mean": 20.3,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 34.1,
+    "theta_ret_dim_ch": 38.9,
+    "theta_dep_ch_min": 21,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 11.5,
+    "q_nom_ch": 0.13,
+    "q_resid": 0.31
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.31698223918021845,
+    "dtheta_em": 11.5,
+    "Mod_pertes": 1,
+    "theta_dep": 31.8,
+    "theta_ret": 20.3,
+    "Mod_circ": 1.811594740304263
+   },
+   "intermediate": {
+    "Q_ch": 4231,
+    "q_req": 0.31698223918021845,
+    "theta_i": 20.3,
+    "theta_dim_ch": 34.1,
+    "theta_dep_ext": 31.8
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     150
+    ],
+    "theta_i_mean": 22.5,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 56.1,
+    "theta_ret_dim_ch": 36.8,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 12.1,
+    "dtheta_em_dim_ch": 11.2,
+    "q_nom_ch": 1.11,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.11,
+    "dtheta_em": 0.11642815737677861,
+    "Mod_pertes": 1,
+    "theta_dep": 56.1,
+    "theta_ret": 55.98357184262322,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 150,
+    "q_req": 1.11,
+    "theta_i": 22.5,
+    "theta_dim_ch": 56.1,
+    "theta_dep_ext": 56.1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5993
+    ],
+    "theta_i_mean": 20.9,
+    "theta_ext": -6.8,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 46.8,
+    "theta_ret_dim_ch": 34.9,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 8.2,
+    "q_nom_ch": 0.24,
+    "q_resid": 0.32
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.24,
+    "dtheta_em": 8.2,
+    "Mod_pertes": 1,
+    "theta_dep": 46.8,
+    "theta_ret": 38.6,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 5993,
+    "q_req": 0.24,
+    "theta_i": 20.9,
+    "theta_dim_ch": 46.8,
+    "theta_dep_ext": 46.8
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1807
+    ],
+    "theta_i_mean": 17.9,
+    "theta_ext": 15.2,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 59.4,
+    "theta_ret_dim_ch": 40,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15.2,
+    "dtheta_em_dim_ch": 11.8,
+    "q_nom_ch": 1.3,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.13193678261108543,
+    "dtheta_em": 11.8,
+    "Mod_pertes": 1,
+    "theta_dep": 29.7,
+    "theta_ret": 17.9,
+    "Mod_circ": 0.14618922239877316
+   },
+   "intermediate": {
+    "Q_ch": 1807,
+    "q_req": 0.13193678261108543,
+    "theta_i": 17.9,
+    "theta_dim_ch": 59.4,
+    "theta_dep_ext": 29.7
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5898
+    ],
+    "theta_i_mean": 22.6,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 61,
+    "theta_ret_dim_ch": 38.1,
+    "theta_dep_ch_min": 24.5,
+    "theta_ext_lim_ch": 10.4,
+    "dtheta_em_dim_ch": 11,
+    "q_nom_ch": 0.99,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.4619572922128162,
+    "dtheta_em": 11,
+    "Mod_pertes": 1,
+    "theta_dep": 61,
+    "theta_ret": 50,
+    "Mod_circ": 0.601604516870714
+   },
+   "intermediate": {
+    "Q_ch": 5898,
+    "q_req": 0.4619572922128162,
+    "theta_i": 22.6,
+    "theta_dim_ch": 61,
+    "theta_dep_ext": 61
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4722
+    ],
+    "theta_i_mean": 21.8,
+    "theta_ext": 15,
+    "theta_base_ext": -8.5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 63,
+    "theta_ret_dim_ch": 39.6,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10.4,
+    "q_nom_ch": 0.66,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.66,
+    "dtheta_em": 6.1641300266443935,
+    "Mod_pertes": 1,
+    "theta_dep": 27.964130026644394,
+    "theta_ret": 21.8,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4722,
+    "q_req": 0.66,
+    "theta_i": 21.8,
+    "theta_dim_ch": 63,
+    "theta_dep_ext": 27.964130026644394
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1621,
+     1817,
+     1543
+    ],
+    "theta_i_mean": 15.1,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 29,
+    "theta_ret_dim_ch": 25.4,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 17.7,
+    "dtheta_em_dim_ch": 5.9,
+    "q_nom_ch": 0.87,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.87,
+    "dtheta_em": 5.9,
+    "Mod_pertes": 0.8360553329463537,
+    "theta_dep": 29,
+    "theta_ret": 23.1,
+    "Mod_circ": 0.8360553329463537
+   },
+   "intermediate": {
+    "Q_ch": 4981,
+    "q_req": 0.87,
+    "theta_i": 15.1,
+    "theta_dim_ch": 29,
+    "theta_dep_ext": 29
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4041
+    ],
+    "theta_i_mean": 15.4,
+    "theta_ext": -2,
+    "theta_base_ext": -2,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 38.3,
+    "theta_ret_dim_ch": 45.6,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 16.5,
+    "dtheta_em_dim_ch": 12,
+    "q_nom_ch": 0.28,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.29013314677506347,
+    "dtheta_em": 12,
+    "Mod_pertes": 1,
+    "theta_dep": 38.3,
+    "theta_ret": 26.3,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4041,
+    "q_req": 0.29013314677506347,
+    "theta_i": 15.4,
+    "theta_dim_ch": 38.3,
+    "theta_dep_ext": 38.3
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     3333
+    ],
+    "theta_i_mean": 16.1,
+    "theta_ext": 16.3,
+    "theta_base_ext": -8.8,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 44.4,
+    "theta_ret_dim_ch": 34.9,
+    "theta_dep_ch_min": 19.7,
+    "theta_ext_lim_ch": 13.2,
+    "dtheta_em_dim_ch": 10.8,
+    "q_nom_ch": 1.36,
+    "q_resid": 0.37
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.36,
+    "dtheta_em": 10.8,
+    "Mod_pertes": 0.19550703698068783,
+    "theta_dep": 44.4,
+    "theta_ret": 33.6,
+    "Mod_circ": 0.19550703698068783
+   },
+   "intermediate": {
+    "Q_ch": 3333,
+    "q_req": 1.36,
+    "theta_i": 16.1,
+    "theta_dim_ch": 44.4,
+    "theta_dep_ext": 26.9
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     356,
+     1334,
+     973
+    ],
+    "theta_i_mean": 15.3,
+    "theta_ext": -1.5,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 53,
+    "theta_ret_dim_ch": 36.2,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 6.5,
+    "q_nom_ch": 1.15,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.3529779315228115,
+    "dtheta_em": 6.5,
+    "Mod_pertes": 1,
+    "theta_dep": 53,
+    "theta_ret": 46.5,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 2663,
+    "q_req": 0.3529779315228115,
+    "theta_i": 15.3,
+    "theta_dim_ch": 53,
+    "theta_dep_ext": 42.6875
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5854
+    ],
+    "theta_i_mean": 21.3,
+    "theta_ext": -0.4,
+    "theta_base_ext": -7,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 46.2,
+    "theta_ret_dim_ch": 49.9,
+    "theta_dep_ch_min": 22.6,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 9.9,
+    "q_nom_ch": 1.19,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.19,
+    "dtheta_em": 4.238337148150503,
+    "Mod_pertes": 1,
+    "theta_dep": 54.138337148150505,
+    "theta_ret": 49.9,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 5854,
+    "q_req": 1.19,
+    "theta_i": 21.3,
+    "theta_dim_ch": 46.2,
+    "theta_dep_ext": 39.12
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1666,
+     1289
+    ],
+    "theta_i_mean": 21.2,
+    "theta_ext": 14.2,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 44.8,
+    "theta_ret_dim_ch": 32.9,
+    "theta_dep_ch_min": 18.5,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.6,
+    "q_nom_ch": 0.84,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.84,
+    "dtheta_em": 7.6,
+    "Mod_pertes": 0.39879926650344893,
+    "theta_dep": 28.8,
+    "theta_ret": 21.2,
+    "Mod_circ": 0.39879926650344893
+   },
+   "intermediate": {
+    "Q_ch": 2955,
+    "q_req": 0.84,
+    "theta_i": 21.2,
+    "theta_dim_ch": 44.8,
+    "theta_dep_ext": 28.8
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     214
+    ],
+    "theta_i_mean": 20.5,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 49.8,
+    "theta_ret_dim_ch": 34.9,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 8.1,
+    "q_nom_ch": 0.9,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.9,
+    "dtheta_em": 8.1,
+    "Mod_pertes": 0.025291581621655228,
+    "theta_dep": 49.8,
+    "theta_ret": 41.7,
+    "Mod_circ": 0.025291581621655228
+   },
+   "intermediate": {
+    "Q_ch": 214,
+    "q_req": 0.9,
+    "theta_i": 20.5,
+    "theta_dim_ch": 49.8,
+    "theta_dep_ext": 49.8
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4124
+    ],
+    "theta_i_mean": 18.2,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 33.5,
+    "theta_ret_dim_ch": 35.6,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15.7,
+    "dtheta_em_dim_ch": 6.3,
+    "q_nom_ch": 1.34,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.34,
+    "dtheta_em": 2.6515730862399844,
+    "Mod_pertes": 1,
+    "theta_dep": 33.5,
+    "theta_ret": 30.848426913760015,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 4124,
+    "q_req": 1.34,
+    "theta_i": 18.2,
+    "theta_dim_ch": 33.5,
+    "theta_dep_ext": 33.5
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5423
+    ],
+    "theta_i_mean": 18.6,
+    "theta_ext": -12.9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 42.2,
+    "theta_ret_dim_ch": 37.8,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 12.9,
+    "dtheta_em_dim_ch": 4.3,
+    "q_nom_ch": 0.43,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.43,
+    "dtheta_em": 10.865779630608374,
+    "Mod_pertes": 1,
+    "theta_dep": 42.2,
+    "theta_ret": 31.334220369391627,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 5423,
+    "q_req": 0.43,
+    "theta_i": 18.6,
+    "theta_dim_ch": 42.2,
+    "theta_dep_ext": 42.2
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0
+    ],
+    "theta_i_mean": 22.9,
+    "theta_ext": 15,
+    "theta_base_ext": -5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 58.8,
+    "theta_ret_dim_ch": 26.9,
+    "theta_dep_ch_min": 18.4,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.9,
+    "q_nom_ch": 1.21,
+    "q_resid": 0.17
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 22.9,
+    "theta_ret": 22.9,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 22.9,
+    "theta_dim_ch": 58.8,
+    "theta_dep_ext": 22.9
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4008
+    ],
+    "theta_i_mean": 22.6,
+    "theta_ext": 13.7,
+    "theta_base_ext": -6.3,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 34.2,
+    "theta_ret_dim_ch": 35.3,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 13.7,
+    "dtheta_em_dim_ch": 7.9,
+    "q_nom_ch": 0.32,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.43710962092017114,
+    "dtheta_em": 7.9,
+    "Mod_pertes": 1,
+    "theta_dep": 43.2,
+    "theta_ret": 35.3,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 4008,
+    "q_req": 0.43710962092017114,
+    "theta_i": 22.6,
+    "theta_dim_ch": 34.2,
+    "theta_dep_ext": 30.5
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1200,
+     1910,
+     1544
+    ],
+    "theta_i_mean": 22.3,
+    "theta_ext": 11.4,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 46.2,
+    "theta_ret_dim_ch": 26.9,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 11.4,
+    "dtheta_em_dim_ch": 5.4,
+    "q_nom_ch": 1.31,
+    "q_resid": 0.4
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.31,
+    "dtheta_em": 5.4,
+    "Mod_pertes": 0.5668277026849455,
+    "theta_dep": 32.3,
+    "theta_ret": 26.9,
+    "Mod_circ": 0.5668277026849455
+   },
+   "intermediate": {
+    "Q_ch": 4654,
+    "q_req": 1.31,
+    "theta_i": 22.3,
+    "theta_dim_ch": 46.2,
+    "theta_dep_ext": 27.7
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     840,
+     1780,
+     1553
+    ],
+    "theta_i_mean": 17.9,
+    "theta_ext": -0.3,
+    "theta_base_ext": -7.3,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 30.2,
+    "theta_ret_dim_ch": 31.6,
+    "theta_dep_ch_min": 24.2,
+    "theta_ext_lim_ch": 10,
+    "dtheta_em_dim_ch": 7.6,
+    "q_nom_ch": 1.35,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.35,
+    "dtheta_em": 7.6,
+    "Mod_pertes": 0.3504215190474073,
+    "theta_dep": 27.772254335260115,
+    "theta_ret": 20.172254335260117,
+    "Mod_circ": 0.3504215190474073
+   },
+   "intermediate": {
+    "Q_ch": 4173,
+    "q_req": 1.35,
+    "theta_i": 17.9,
+    "theta_dim_ch": 30.2,
+    "theta_dep_ext": 27.772254335260115
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1424,
+     406
+    ],
+    "theta_i_mean": 18.6,
+    "theta_ext": 4.6,
+    "theta_base_ext": -5.2,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 61.7,
+    "theta_ret_dim_ch": 43.2,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 10.2,
+    "q_nom_ch": 0.27,
+    "q_resid": 0.1
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.15457550070552312,
+    "dtheta_em": 10.2,
+    "Mod_pertes": 1,
+    "theta_dep": 53.4,
+    "theta_ret": 43.2,
+    "Mod_circ": 0.5873433360003943
+   },
+   "intermediate": {
+    "Q_ch": 1830,
+    "q_req": 0.15457550070552312,
+    "theta_i": 18.6,
+    "theta_dim_ch": 61.7,
+    "theta_dep_ext": 41.46930693069307
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1909,
+     1629
+    ],
+    "theta_i_mean": 15.7,
+    "theta_ext": -5,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 41.9,
+    "theta_ret_dim_ch": 36.7,
+    "theta_dep_ch_min": 25.9,
+    "theta_ext_lim_ch": 17.1,
+    "dtheta_em_dim_ch": 5,
+    "q_nom_ch": 1.22,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.22,
+    "dtheta_em": 5,
+    "Mod_pertes": 0.4997096514611338,
+    "theta_dep": 41.9,
+    "theta_ret": 36.9,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 3538,
+    "q_req": 1.22,
+    "theta_i": 15.7,
+    "theta_dim_ch": 41.9,
+    "theta_dep_ext": 41.9
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0
+    ],
+    "theta_i_mean": 22.1,
+    "theta_ext": 18.1,
+    "theta_base_ext": -5.5,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 31.7,
+    "theta_ret_dim_ch": 29.8,
+    "theta_dep_ch_min": 24.5,
+    "theta_ext_lim_ch": 14.6,
+    "dtheta_em_dim_ch": 6.9,
+    "q_nom_ch": 0.33,
+    "q_resid": 0.16
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 22.1,
+    "theta_ret": 22.1,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 22.1,
+    "theta_dim_ch": 31.7,
+    "theta_dep_ext": 24.5
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     503
+    ],
+    "theta_i_mean": 16.9,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 34.2,
+    "theta_ret_dim_ch": 32.7,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 9.7,
+    "q_nom_ch": 0.24,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.24,
+    "dtheta_em": 1.8057036974493557,
+    "Mod_pertes": 1,
+    "theta_dep": 34.2,
+    "theta_ret": 32.39429630255064,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 503,
+    "q_req": 0.24,
+    "theta_i": 16.9,
+    "theta_dim_ch": 34.2,
+    "theta_dep_ext": 34.2
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     474,
+     1368
+    ],
+    "theta_i_mean": 20.3,
+    "theta_ext": -6.3,
+    "theta_base_ext": -6.3,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "none",
+    "theta_dep_dim_ch": 39,
+    "theta_ret_dim_ch": 33.1,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 7.3,
+    "q_nom_ch": 0.2,
+    "q_resid": 0.36
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.36,
+    "dtheta_em": 4.4083581321427605,
+    "Mod_pertes": 1,
+    "theta_dep": 37.50835813214276,
+    "theta_ret": 33.1,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 1842,
+    "q_req": 0.21739848322895805,
+    "theta_i": 20.3,
+    "theta_dim_ch": 39,
+    "theta_dep_ext": 39
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0,
+     0
+    ],
+    "theta_i_mean": 16.5,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 56.2,
+    "theta_ret_dim_ch": 35.2,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 10.8,
+    "dtheta_em_dim_ch": 4.7,
+    "q_nom_ch": 0.98,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 16.5,
+    "theta_ret": 16.5,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 16.5,
+    "theta_dim_ch": 56.2,
+    "theta_dep_ext": 56.2
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     5877
+    ],
+    "theta_i_mean": 19.3,
+    "theta_ext": 0.3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 63.4,
+    "theta_ret_dim_ch": 48.9,
+    "theta_dep_ch_min": 27.2,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 14.8,
+    "q_nom_ch": 0.39,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.39,
+    "dtheta_em": 14.8,
+    "Mod_pertes": 0.8772413857734973,
+    "theta_dep": 53.807,
+    "theta_ret": 39.007,
+    "Mod_circ": 0.8772413857734973
+   },
+   "intermediate": {
+    "Q_ch": 5877,
+    "q_req": 0.39,
+    "theta_i": 19.3,
+    "theta_dim_ch": 63.4,
+    "theta_dep_ext": 53.807
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1464
+    ],
+    "theta_i_mean": 16.2,
+    "theta_ext": 15,
+    "theta_base_ext": -6,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "constant-departure",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 46.3,
+    "theta_ret_dim_ch": 48.4,
+    "theta_dep_ch_min": 26.8,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 5.6,
+    "q_nom_ch": 1.09,
+    "q_resid": 0.4
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.09,
+    "dtheta_em": 5.6,
+    "Mod_pertes": 0.20664090526819606,
+    "theta_dep": 46.3,
+    "theta_ret": 40.7,
+    "Mod_circ": 0.20664090526819606
+   },
+   "intermediate": {
+    "Q_ch": 1464,
+    "q_req": 1.09,
+    "theta_i": 16.2,
+    "theta_dim_ch": 46.3,
+    "theta_dep_ext": 26.8
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4618
+    ],
+    "theta_i_mean": 22.5,
+    "theta_ext": -8.1,
+    "theta_base_ext": -5.6,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "constant-return",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 33.7,
+    "theta_ret_dim_ch": 36.7,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 6.3,
+    "q_nom_ch": 1.14,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.6315432869314493,
+    "dtheta_em": 6.3,
+    "Mod_pertes": 1,
+    "theta_dep": 43,
+    "theta_ret": 36.7,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 4618,
+    "q_req": 0.6315432869314493,
+    "theta_i": 22.5,
+    "theta_dim_ch": 33.7,
+    "theta_dep_ext": 33.7
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     0,
+     0
+    ],
+    "theta_i_mean": 21.9,
+    "theta_ext": 8.3,
+    "theta_base_ext": -5,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 49.5,
+    "theta_ret_dim_ch": 26,
+    "theta_dep_ch_min": 18.7,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 4.1,
+    "q_nom_ch": 0.52,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 0,
+    "q_eff": 0,
+    "dtheta_em": 0,
+    "Mod_pertes": 0,
+    "theta_dep": 21.9,
+    "theta_ret": 21.9,
+    "Mod_circ": 0
+   },
+   "intermediate": {
+    "Q_ch": 0,
+    "q_req": 0,
+    "theta_i": 21.9,
+    "theta_dim_ch": 49.5,
+    "theta_dep_ext": 29.018
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1825,
+     802
+    ],
+    "theta_i_mean": 22,
+    "theta_ext": 14.3,
+    "theta_base_ext": -9,
+    "id_debit_ch": "variable",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 39.2,
+    "theta_ret_dim_ch": 26.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 14.3,
+    "dtheta_em_dim_ch": 4.7,
+    "q_nom_ch": 0.12,
+    "q_resid": 0.48
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 0.48156172207938314,
+    "dtheta_em": 4.7,
+    "Mod_pertes": 1,
+    "theta_dep": 26.7,
+    "theta_ret": 22,
+    "Mod_circ": 2.525304825003093
+   },
+   "intermediate": {
+    "Q_ch": 2627,
+    "q_req": 0.48156172207938314,
+    "theta_i": 22,
+    "theta_dim_ch": 39.2,
+    "theta_dep_ext": 26.7
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     874,
+     367,
+     688
+    ],
+    "theta_i_mean": 16.2,
+    "theta_ext": -9,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-speed",
+    "theta_dep_dim_ch": 40.4,
+    "theta_ret_dim_ch": 26,
+    "theta_dep_ch_min": 24,
+    "theta_ext_lim_ch": 17.5,
+    "dtheta_em_dim_ch": 11.5,
+    "q_nom_ch": 1.19,
+    "q_resid": 0.33
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.19,
+    "dtheta_em": 11.5,
+    "Mod_pertes": 0.12144430948414789,
+    "theta_dep": 40.4,
+    "theta_ret": 28.9,
+    "Mod_circ": 0.12144430948414789
+   },
+   "intermediate": {
+    "Q_ch": 1929,
+    "q_req": 1.19,
+    "theta_i": 16.2,
+    "theta_dim_ch": 40.4,
+    "theta_dep_ext": 40.4
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     4677
+    ],
+    "theta_i_mean": 21.2,
+    "theta_ext": 8.6,
+    "theta_base_ext": -9,
+    "id_debit_ch": "intermittent",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "reduced-pressure",
+    "theta_dep_dim_ch": 37.6,
+    "theta_ret_dim_ch": 31.7,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 11.1,
+    "q_nom_ch": 1.22,
+    "q_resid": 0.1
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.22,
+    "dtheta_em": 11.1,
+    "Mod_pertes": 0.2975598317219637,
+    "theta_dep": 32.3,
+    "theta_ret": 21.2,
+    "Mod_circ": 0.2975598317219637
+   },
+   "intermediate": {
+    "Q_ch": 4677,
+    "q_req": 1.22,
+    "theta_i": 21.2,
+    "theta_dim_ch": 37.6,
+    "theta_dep_ext": 32.3
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "Q_sys_ch_em": [
+     1700,
+     719,
+     1195
+    ],
+    "theta_i_mean": 21.6,
+    "theta_ext": 1.1,
+    "theta_base_ext": -9,
+    "id_debit_ch": "continuous",
+    "id_gest_ch": "outdoor-temperature",
+    "id_circ_ch": "constant-pressure",
+    "theta_dep_dim_ch": 32.9,
+    "theta_ret_dim_ch": 34.5,
+    "theta_dep_ch_min": 20,
+    "theta_ext_lim_ch": 15,
+    "dtheta_em_dim_ch": 4.5,
+    "q_nom_ch": 1.13,
+    "q_resid": 0
+   },
+   "expect": {
+    "delta_fonct": 1,
+    "q_eff": 1.13,
+    "dtheta_em": 2.7554938669217846,
+    "Mod_pertes": 1,
+    "theta_dep": 27.47125,
+    "theta_ret": 24.715756133078216,
+    "Mod_circ": 1
+   },
+   "intermediate": {
+    "Q_ch": 3614,
+    "q_req": 1.13,
+    "theta_i": 21.6,
+    "theta_dim_ch": 32.9,
+    "theta_dep_ext": 27.47125
+   }
+  }
+ ]
+}

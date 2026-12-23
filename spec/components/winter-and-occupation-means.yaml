@@ -1,6 +1,6 @@
 id: winter-and-occupation-means
 title: Losses of a group in winter and its air flows in use
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -22,7 +22,7 @@ indexes:
   hour: { meaning: one hour of the year }
 
 inputs:
-  IMOIS: { unit: '1', per: hour, meaning: 'number of the month of the calendar in which the hour lies, 1 to 12 (Table 1, p. 28). The text does not say in which clock. It matters only in the first and last hours of the two months. It is not the output m of legal-time' }
+  IMOIS: { unit: '1', per: hour, from: legal-time, meaning: 'number of the month of the calendar in which the hour lies, 1 to 12 (Table 1, p. 28). The text does not say in which clock, see the reading clock-of-the-month of legal-time. It matters only in the first and last hours of the two months. It is not the output m of that component' }
   i_occ_zone: { unit: '1', per: hour, from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
   H_TH_b: { unit: W/K, per: hour, from: group-windows, meaning: 'conductance of all windows of the group in this hour (Eq. 257, p. 276), printed Hges_hiver here' }
   H_v_def: { unit: W/K, per: hour, from: zone-air-balance, meaning: 'heat carried by the air through the leaks of the zone, per kelvin (p. 156). See its reading flow-in-H_v_def there: it can be negative' }

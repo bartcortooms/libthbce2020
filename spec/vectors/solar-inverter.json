@@ -1,0 +1,6023 @@
+{
+ "component": "solar-inverter",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-night",
+   "why": "Night: no sun, G = 0, the floor of the logarithm acts, everything ends at zero",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 0.0,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.0,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 0.0
+   }
+  },
+  {
+   "id": "reader-02-weak-light",
+   "why": "Weak light, overcast: G below 240 W/m2, inverter on its first segment (ratio < 0.2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 340.826026052238,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.355644548924075,
+    "P_ond": 121.212918296933
+   },
+   "intermediate": {
+    "X": 0.0740926143591822
+   }
+  },
+  {
+   "id": "reader-02-weak-light-R1b",
+   "why": "Weak light, overcast: G below 240 W/m2, inverter on its first segment (ratio < 0.2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 399.899489176592,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.417286423488617,
+    "P_ond": 166.872627593425
+   },
+   "intermediate": {
+    "X": 0.0869346715601286
+   }
+  },
+  {
+   "id": "reader-02-weak-light-R12b",
+   "why": "Weak light, overcast: G below 240 W/m2, inverter on its first segment (ratio < 0.2)",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 341.079856466408,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.355909415443208,
+    "P_ond": 121.393532334413
+   },
+   "intermediate": {
+    "X": 0.0741477948840017
+   }
+  },
+  {
+   "id": "reader-03-weak-light-gamma-zero",
+   "why": "Same weak light, CdTe: Gamma = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 406.296246998034,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.423961301215339,
+    "P_ond": 172.253885556195
+   },
+   "intermediate": {
+    "X": 0.0883252710865291
+   }
+  },
+  {
+   "id": "reader-03-weak-light-gamma-zero-R2b",
+   "why": "Same weak light, CdTe: Gamma = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 40.6296246998034,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.0423961301215339,
+    "P_ond": 1.72253885556195
+   },
+   "intermediate": {
+    "X": 0.00883252710865291
+   }
+  },
+  {
+   "id": "reader-04-clear-mild",
+   "why": "Clear sun, certified values, confined back, flat part of the efficiency curve",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3248.17861041108,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3118.25146599464
+   },
+   "intermediate": {
+    "X": 0.706125784871975
+   }
+  },
+  {
+   "id": "reader-04-clear-mild-R1b",
+   "why": "Clear sun, certified values, confined back, flat part of the efficiency curve",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 4650.59504140472,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 4464.57123974853
+   },
+   "intermediate": {
+    "X": 1.0109989220445
+   }
+  },
+  {
+   "id": "reader-04-clear-mild-R2b",
+   "why": "Clear sun, certified values, confined back, flat part of the efficiency curve",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 276.915886632446,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.288955707790379,
+    "P_ond": 80.0164260202787
+   },
+   "intermediate": {
+    "X": 0.0601991057896622
+   }
+  },
+  {
+   "id": "reader-04-clear-mild-R12b",
+   "why": "Clear sun, certified values, confined back, flat part of the efficiency curve",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3302.67350244486,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3170.56656234706
+   },
+   "intermediate": {
+    "X": 0.717972500531491
+   }
+  },
+  {
+   "id": "reader-04-clear-mild-R13b",
+   "why": "Clear sun, certified values, confined back, flat part of the efficiency curve",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3125.62310776657,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3000.59818345591
+   },
+   "intermediate": {
+    "X": 0.67948328429708
+   }
+  },
+  {
+   "id": "reader-05-very-hot",
+   "why": "Hot weather, strong sun, confined back, default values: highest module temperature; G above 1000 so the low light factor passes 1",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1644.77973158896,
+    "N": 12,
+    "Pc": 200.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1920.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 1480.30175843007
+   },
+   "intermediate": {
+    "X": 0.856656110202584
+   }
+  },
+  {
+   "id": "reader-05-very-hot-R2b",
+   "why": "Hot weather, strong sun, confined back, default values: highest module temperature; G above 1000 so the low light factor passes 1",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 174.003494639204,
+    "N": 12,
+    "Pc": 200.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1920.0,
+    "LIM": 1.0,
+    "eta_OND": 0.407820690560633,
+    "P_ond": 70.9622253437234
+   },
+   "intermediate": {
+    "X": 0.0906268201245852
+   }
+  },
+  {
+   "id": "reader-05-very-hot-R4b",
+   "why": "Hot weather, strong sun, confined back, default values: highest module temperature; G above 1000 so the low light factor passes 1",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1677.23187366756,
+    "N": 12,
+    "Pc": 200.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1920.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 1509.5086863008
+   },
+   "intermediate": {
+    "X": 0.873558267535188
+   }
+  },
+  {
+   "id": "reader-05-very-hot-R5b",
+   "why": "Hot weather, strong sun, confined back, default values: highest module temperature; G above 1000 so the low light factor passes 1",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1644.77973158896,
+    "N": 12,
+    "Pc": 250,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2400.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 1480.30175843007
+   },
+   "intermediate": {
+    "X": 0.685324888162067
+   }
+  },
+  {
+   "id": "reader-06-cold-clear",
+   "why": "Cold clear noon, certified values, default PACNOM = 0.8 N Pc: P_PV passes 1.15 PACNOM and production falls to zero",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 5072.86634144009,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 0.0,
+    "eta_OND": 0.9,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 1.32105894308336
+   }
+  },
+  {
+   "id": "reader-06-cold-clear-R2b",
+   "why": "Cold clear noon, certified values, default PACNOM = 0.8 N Pc: P_PV passes 1.15 PACNOM and production falls to zero",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 524.573172463538,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 1.0,
+    "eta_OND": 0.614734186480708,
+    "P_ond": 322.473062423977
+   },
+   "intermediate": {
+    "X": 0.136607596995713
+   }
+  },
+  {
+   "id": "reader-06-cold-clear-R6b",
+   "why": "Cold clear noon, certified values, default PACNOM = 0.8 N Pc: P_PV passes 1.15 PACNOM and production falls to zero",
+   "origin": "independent-reading",
+   "readings": {
+    "off-or-limited": "limited"
+   },
+   "given": {
+    "P_PV": 5072.86634144009,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 3974.4
+   },
+   "intermediate": {
+    "X": 1.15
+   }
+  },
+  {
+   "id": "reader-07-back-free",
+   "why": "Back face free, C_T = 1",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3414.09234726597,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3277.52865337533
+   },
+   "intermediate": {
+    "X": 0.742193988536081
+   }
+  },
+  {
+   "id": "reader-08-back-other",
+   "why": "Other installation, C_T = 1.5",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3324.39490822464,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3191.41911189565
+   },
+   "intermediate": {
+    "X": 0.722694545266225
+   }
+  },
+  {
+   "id": "reader-10-justified",
+   "why": "Justified by a laboratory: 0.9 Pc, 1.10 mu, 1.10 NOCT; CIS",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2770.72674232507,
+    "N": 12,
+    "Pc": 360.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3456.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2659.89767263207
+   },
+   "intermediate": {
+    "X": 0.801714913867208
+   }
+  },
+  {
+   "id": "reader-10-justified-R4b",
+   "why": "Justified by a laboratory: 0.9 Pc, 1.10 mu, 1.10 NOCT; CIS",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2787.32109606923,
+    "N": 12,
+    "Pc": 360.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3456.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2675.82825222646
+   },
+   "intermediate": {
+    "X": 0.806516520853365
+   }
+  },
+  {
+   "id": "reader-10-justified-R5b",
+   "why": "Justified by a laboratory: 0.9 Pc, 1.10 mu, 1.10 NOCT; CIS",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2770.72674232507,
+    "N": 12,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2659.89767263207
+   },
+   "intermediate": {
+    "X": 0.721543422480487
+   }
+  },
+  {
+   "id": "reader-11-declared-floor-acts",
+   "why": "Declared, mu so low that mu_util_min acts; the NOCT floor of 40 cannot act since NOCT >= 40 is entered",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2455.40188388807,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2357.18580853255
+   },
+   "intermediate": {
+    "X": 0.799284467411481
+   }
+  },
+  {
+   "id": "reader-11-declared-floor-acts-R4b",
+   "why": "Declared, mu so low that mu_util_min acts; the NOCT floor of 40 cannot act since NOCT >= 40 is entered",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2484.51685187456,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2385.13617779958
+   },
+   "intermediate": {
+    "X": 0.808761996052916
+   }
+  },
+  {
+   "id": "reader-11-declared-floor-acts-R5b",
+   "why": "Declared, mu so low that mu_util_min acts; the NOCT floor of 40 cannot act since NOCT >= 40 is entered",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2455.40188388807,
+    "N": 12,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2357.18580853255
+   },
+   "intermediate": {
+    "X": 0.639427573929185
+   }
+  },
+  {
+   "id": "reader-12-declared-no-floor",
+   "why": "Declared, 1.20 mu above the floor and above the Max 0.006 of the table; 1.20 NOCT above the Max 90",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1421.25834203818,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 1364.40800835665
+   },
+   "intermediate": {
+    "X": 0.462649199882221
+   }
+  },
+  {
+   "id": "reader-12-declared-no-floor-R10b",
+   "why": "Declared, 1.20 mu above the floor and above the Max 0.006 of the table; 1.20 NOCT above the Max 90",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1629.09761721126,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 1563.93371252281
+   },
+   "intermediate": {
+    "X": 0.530305213935956
+   }
+  },
+  {
+   "id": "reader-13-default-amorphous",
+   "why": "Default values, amorphous silicon, Gamma = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1577.1352716553,
+    "N": 20,
+    "Pc": 112.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1792.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 1419.42174448977
+   },
+   "intermediate": {
+    "X": 0.880097807843362
+   }
+  },
+  {
+   "id": "reader-13-default-amorphous-R4b",
+   "why": "Default values, amorphous silicon, Gamma = 0",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1581.07583039485,
+    "N": 20,
+    "Pc": 112.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1792.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 1422.96824735537
+   },
+   "intermediate": {
+    "X": 0.882296780354269
+   }
+  },
+  {
+   "id": "reader-14-kinds-mixed",
+   "why": "Pc certified, mu declared, NOCT not known",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3115.49237092391,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2990.87267608696
+   },
+   "intermediate": {
+    "X": 0.677280950200851
+   }
+  },
+  {
+   "id": "reader-14-kinds-mixed-R11b",
+   "why": "Pc certified, mu declared, NOCT not known",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2374.40783853316,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2279.43152499183
+   },
+   "intermediate": {
+    "X": 0.516175617072426
+   }
+  },
+  {
+   "id": "reader-15-normal-incidence",
+   "why": "Sun exactly on the normal, theta = 0: Fopt = 1, and the printed formula divides by zero",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3261.95704794093,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3131.47876602329
+   },
+   "intermediate": {
+    "X": 0.709121097378463
+   }
+  },
+  {
+   "id": "reader-16-grazing-vertical",
+   "why": "Vertical panel (beta = 90), theta = 88.5: MIN(87, x) acts",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 407.59813150091,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.489117757801092,
+    "P_ond": 199.36348416364
+   },
+   "intermediate": {
+    "X": 0.101899532875228
+   }
+  },
+  {
+   "id": "reader-16-grazing-vertical-R1b",
+   "why": "Vertical panel (beta = 90), theta = 88.5: MIN(87, x) acts",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 557.375776091862,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.668850931310235,
+    "P_ond": 372.801306928807
+   },
+   "intermediate": {
+    "X": 0.139343944022966
+   }
+  },
+  {
+   "id": "reader-17-horizontal",
+   "why": "Flat panel (beta = 0): F = 1, theta_2 = 90 is cut to 87, no reflected radiation",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2600.15304476568,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2496.14692297505
+   },
+   "intermediate": {
+    "X": 0.565250661905582
+   }
+  },
+  {
+   "id": "reader-18-two-fields-one-inverter",
+   "why": "Two different fields (east and west) on one inverter. The sum of the powers",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3312.43585577359,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 6000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 6000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3179.93842154264
+   },
+   "intermediate": {
+    "X": 0.552072642628931
+   }
+  },
+  {
+   "id": "reader-18-two-fields-one-inverter-R8b-1",
+   "why": "Two different fields (east and west) on one inverter. One of the two, with an inverter of its own",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2917.67860833587,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 6000.0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 6000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2800.97146400244
+   },
+   "intermediate": {
+    "X": 0.486279768055978
+   }
+  },
+  {
+   "id": "reader-18-two-fields-one-inverter-R8b-2",
+   "why": "Two different fields (east and west) on one inverter. One of the two, with an inverter of its own",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 394.757247437715,
+    "N": 30,
+    "Pc": 108.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 6000.0,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 6000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.315805797950172,
+    "P_ond": 124.666627523681
+   },
+   "intermediate": {
+    "X": 0.0657928745729525
+   }
+  },
+  {
+   "id": "reader-18-two-fields-one-inverter-R8c-1",
+   "why": "Two different fields (east and west) on one inverter. One of the two, with an inverter of its own",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2917.67860833587,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3582.08955223881,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3582.08955223881,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2800.97146400244
+   },
+   "intermediate": {
+    "X": 0.814518611493764
+   }
+  },
+  {
+   "id": "reader-18-two-fields-one-inverter-R8c-2",
+   "why": "Two different fields (east and west) on one inverter. One of the two, with an inverter of its own",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 394.757247437715,
+    "N": 30,
+    "Pc": 108.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2417.91044776119,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2417.91044776119,
+    "LIM": 1.0,
+    "eta_OND": 0.783666239357834,
+    "P_ond": 309.357927558764
+   },
+   "intermediate": {
+    "X": 0.163263799866215
+   }
+  },
+  {
+   "id": "reader-19-two-fields-two-inverters-1",
+   "why": "Two fields, each with its inverter; the sum is eq. (2524) of sheet 13.4",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 2917.67860833587,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2800.97146400244
+   },
+   "intermediate": {
+    "X": 0.729419652083968
+   }
+  },
+  {
+   "id": "reader-19-two-fields-two-inverters-2",
+   "why": "Two fields, each with its inverter; the sum is eq. (2524) of sheet 13.4",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 394.757247437715,
+    "N": 30,
+    "Pc": 108.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2500,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "eta_i": [
+     0.86,
+     0.92,
+     0.955,
+     0.965,
+     0.96,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2500.0,
+    "LIM": 1.0,
+    "eta_OND": 0.93351067642752,
+    "P_ond": 368.510105080247
+   },
+   "intermediate": {
+    "X": 0.157902898975086
+   }
+  },
+  {
+   "id": "reader-20-inverter-too-small",
+   "why": "Inverter far too small: P_PV above 1.15 PACNOM",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3248.17861041108,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2000.0,
+    "LIM": 0.0,
+    "eta_OND": 0.96,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 1.62408930520554
+   }
+  },
+  {
+   "id": "reader-20-inverter-too-small-R6b",
+   "why": "Inverter far too small: P_PV above 1.15 PACNOM",
+   "origin": "independent-reading",
+   "readings": {
+    "off-or-limited": "limited"
+   },
+   "given": {
+    "P_PV": 3248.17861041108,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 2208.0
+   },
+   "intermediate": {
+    "X": 1.15
+   }
+  },
+  {
+   "id": "reader-21-between-1-and-1.15",
+   "why": "Inverter loaded between 1 and 1.15: curve of case 3 beyond its last point",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3248.17861041108,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "eta_i": [
+     0.86,
+     0.92,
+     0.955,
+     0.965,
+     0.96,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.946690951861186,
+    "P_ond": 3075.02130050521
+   },
+   "intermediate": {
+    "X": 1.08272620347036
+   }
+  },
+  {
+   "id": "reader-21-between-1-and-1.15-R7b",
+   "why": "Inverter loaded between 1 and 1.15: curve of case 3 beyond its last point",
+   "origin": "independent-reading",
+   "readings": {
+    "beyond-the-last-point": "last-value"
+   },
+   "given": {
+    "P_PV": 3248.17861041108,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "eta_i": [
+     0.86,
+     0.92,
+     0.955,
+     0.965,
+     0.96,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.95,
+    "P_ond": 3085.76967989053
+   },
+   "intermediate": {
+    "X": 1.08272620347036
+   }
+  },
+  {
+   "id": "reader-22-curve-middle",
+   "why": "Measured curve between two of its points",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 1499.82310248619,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "eta_i": [
+     0.86,
+     0.92,
+     0.955,
+     0.965,
+     0.96,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.958041940021619,
+    "P_ond": 1436.89343479511
+   },
+   "intermediate": {
+    "X": 0.326048500540475
+   }
+  },
+  {
+   "id": "reader-23-curve-first-segment",
+   "why": "Measured curve below 0.05: line from the origin",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 110.365792955961,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "eta_i": [
+     0.86,
+     0.92,
+     0.955,
+     0.965,
+     0.96,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.41267209540055,
+    "P_ond": 45.5448830396798
+   },
+   "intermediate": {
+    "X": 0.0239925636860785
+   }
+  },
+  {
+   "id": "reader-24-limit-exactly",
+   "why": "P_PV exactly 1.15 PACNOM: not above, so LIM = 1. The number and the power of the panels are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 4600.0,
+    "N": 1,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 4416.0
+   },
+   "intermediate": {
+    "X": 1.15
+   }
+  },
+  {
+   "id": "reader-25-limit-just-above",
+   "why": "One watt above the limit. The number and the power of the panels are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 4601.0,
+    "N": 1,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 0.0,
+    "eta_OND": 0.96,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 1.15025
+   }
+  },
+  {
+   "id": "reader-25-limit-just-above-R6b",
+   "why": "One watt above the limit. The number and the power of the panels are ours and have no effect",
+   "origin": "independent-reading",
+   "readings": {
+    "off-or-limited": "limited"
+   },
+   "given": {
+    "P_PV": 4601.0,
+    "N": 1,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 4416.0
+   },
+   "intermediate": {
+    "X": 1.15
+   }
+  },
+  {
+   "id": "reader-26-knot-0.2",
+   "why": "Ratio exactly 0.2, where the two segments meet. The number and the power of the panels are ours and have no effect",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 800.0,
+    "N": 1,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4000.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 720.0
+   },
+   "intermediate": {
+    "X": 0.2
+   }
+  },
+  {
+   "id": "reader-27-from-the-weather",
+   "why": "From direct normal and horizontal diffuse radiation, eqs (7) to (11) of sheet 3.2 without masks",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3257.64602986771,
+    "N": 12,
+    "Pc": 400.0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4600,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4600.0,
+    "LIM": 1.0,
+    "eta_OND": 0.96,
+    "P_ond": 3127.34018867301
+   },
+   "intermediate": {
+    "X": 0.70818391953646
+   }
+  },
+  {
+   "id": "reader-28-default-inverter-declared-Pc",
+   "why": "Declared Pc, cold clear day, PACNOM not known: the meaning of Pc decides between off and on",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3893.63119984352,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 0.0,
+    "eta_OND": 0.9,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 1.26745807286573
+   }
+  },
+  {
+   "id": "reader-28-default-inverter-declared-Pc-R4b",
+   "why": "Declared Pc, cold clear day, PACNOM not known: the meaning of Pc decides between off and on",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3931.10391167462,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 0.0,
+    "eta_OND": 0.9,
+    "P_ond": 0.0
+   },
+   "intermediate": {
+    "X": 1.27965622124825
+   }
+  },
+  {
+   "id": "reader-28-default-inverter-declared-Pc-R5b",
+   "why": "Declared Pc, cold clear day, PACNOM not known: the meaning of Pc decides between off and on",
+   "origin": "independent-reading",
+   "given": {
+    "P_PV": 3893.63119984352,
+    "N": 12,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3840.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 3504.26807985917
+   },
+   "intermediate": {
+    "X": 1.01396645829258
+   }
+  },
+  {
+   "id": "reader-28-default-inverter-declared-Pc-R6b",
+   "why": "Declared Pc, cold clear day, PACNOM not known: the meaning of Pc decides between off and on",
+   "origin": "independent-reading",
+   "readings": {
+    "off-or-limited": "limited"
+   },
+   "given": {
+    "P_PV": 3893.63119984352,
+    "N": 12,
+    "Pc": 320.0,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3072.0,
+    "LIM": 1.0,
+    "eta_OND": 0.9,
+    "P_ond": 3179.52
+   },
+   "intermediate": {
+    "X": 1.15
+   }
+  },
+  {
+   "id": "nothing-known-about-the-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 1350
+   },
+   "intermediate": {
+    "X": 0.5,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "night",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "small-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 300,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.45,
+    "P_ond": 135
+   },
+   "intermediate": {
+    "X": 0.1,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "load-of-one-fifth",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 600,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 540
+   },
+   "intermediate": {
+    "X": 0.2,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "european-efficiency",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.96,
+    "P_ond": 1440
+   },
+   "intermediate": {
+    "X": 0.5,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.96,
+    "eta_bas": 0.96
+   }
+  },
+  {
+   "id": "european-efficiency-with-a-small-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 150,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.24,
+    "P_ond": 36
+   },
+   "intermediate": {
+    "X": 0.05,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.96,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "european-efficiency-above-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3300,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.96,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.96,
+    "P_ond": 3168
+   },
+   "intermediate": {
+    "X": 1.1,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.96,
+    "eta_bas": 0.96
+   }
+  },
+  {
+   "id": "unknown-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2560,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 1350
+   },
+   "intermediate": {
+    "X": 0.5859375,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "unknown-nominal-power-in-full-sun",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2950,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2560,
+    "LIM": 0,
+    "eta_OND": 0.9,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.15234375,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "exactly-fifteen-percent-too-much",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2875,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2500,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2500,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 2587.5
+   },
+   "intermediate": {
+    "X": 1.15,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "just-below-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3449,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 3104.1
+   },
+   "intermediate": {
+    "X": 1.1496666666666666,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "switched-off",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3451,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 0,
+    "eta_OND": 0.9,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1503333333333334,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "far-too-much-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 9000,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 0,
+    "eta_OND": 0.886,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 3,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.95,
+    "eta_bas": 0.958
+   }
+  },
+  {
+   "id": "whole-curve",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1200,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.954,
+    "P_ond": 1144.8
+   },
+   "intermediate": {
+    "X": 0.4,
+    "X_dernier": 1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.96,
+    "eta_bas": 0.945
+   }
+  },
+  {
+   "id": "whole-curve-at-one-of-its-points",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.96,
+    "P_ond": 1440
+   },
+   "intermediate": {
+    "X": 0.5,
+    "X_dernier": 1,
+    "X_haut": 0.75,
+    "X_bas": 0.5,
+    "eta_haut": 0.958,
+    "eta_bas": 0.96
+   }
+  },
+  {
+   "id": "whole-curve-before-its-first-point",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 90,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.48,
+    "P_ond": 43.2
+   },
+   "intermediate": {
+    "X": 0.03,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.8,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "whole-curve-between-the-first-two-points",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 210,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.836,
+    "P_ond": 175.56
+   },
+   "intermediate": {
+    "X": 0.07,
+    "X_dernier": 1,
+    "X_haut": 0.1,
+    "X_bas": 0.05,
+    "eta_haut": 0.89,
+    "eta_bas": 0.8
+   }
+  },
+  {
+   "id": "whole-curve-at-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3000,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.95,
+    "P_ond": 2850
+   },
+   "intermediate": {
+    "X": 1,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.95,
+    "eta_bas": 0.958
+   }
+  },
+  {
+   "id": "whole-curve-above-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3300,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9468,
+    "P_ond": 3124.44
+   },
+   "intermediate": {
+    "X": 1.1,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.95,
+    "eta_bas": 0.958
+   }
+  },
+  {
+   "id": "whole-curve-without-light",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.8,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "curve-in-another-order",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1200,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     1,
+     0.75,
+     0.5,
+     0.25,
+     0.1,
+     0.05
+    ],
+    "eta_i": [
+     0.95,
+     0.958,
+     0.96,
+     0.945,
+     0.89,
+     0.8
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.954,
+    "P_ond": 1144.8
+   },
+   "intermediate": {
+    "X": 0.4,
+    "X_dernier": 1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.96,
+    "eta_bas": 0.945
+   }
+  },
+  {
+   "id": "curve-with-more-points",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1000,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3,
+     1.1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95,
+     0.97,
+     0.94
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9683333333333334,
+    "P_ond": 968.3333333333334
+   },
+   "intermediate": {
+    "X": 0.3333333333333333,
+    "X_dernier": 1.1,
+    "X_haut": 0.5,
+    "X_bas": 0.3,
+    "eta_haut": 0.96,
+    "eta_bas": 0.97
+   }
+  },
+  {
+   "id": "curve-with-a-point-above-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3150,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95,
+     0.94
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.945,
+    "P_ond": 2976.75
+   },
+   "intermediate": {
+    "X": 1.05,
+    "X_dernier": 1.1,
+    "X_haut": 1.1,
+    "X_bas": 1,
+    "eta_haut": 0.94,
+    "eta_bas": 0.95
+   }
+  },
+  {
+   "id": "curve-close-to-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2850,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.9516,
+    "P_ond": 2712.06
+   },
+   "intermediate": {
+    "X": 0.95,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.95,
+    "eta_bas": 0.958
+   }
+  },
+  {
+   "id": "curve-that-reaches-nothing-and-everything",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1200,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0,
+     0.89,
+     0.945,
+     1,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0.978,
+    "P_ond": 1173.6
+   },
+   "intermediate": {
+    "X": 0.4,
+    "X_dernier": 1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 1,
+    "eta_bas": 0.945
+   }
+  },
+  {
+   "id": "inverter-without-loss",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": 1,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 1,
+    "P_ond": 1500
+   },
+   "intermediate": {
+    "X": 0.5,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 1,
+    "eta_bas": 1
+   }
+  },
+  {
+   "id": "panels-without-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 0,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "curve-that-passes-one-when-switched-off",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 9000,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.9,
+     0.9,
+     0.9,
+     0.99
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3000,
+    "LIM": 0,
+    "eta_OND": 1.71,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 3,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.99,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "refused-curve-that-passes-one",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3400,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.9,
+     0.9,
+     0.9,
+     0.99
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-that-falls-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3400,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.9,
+     0.9,
+     0.9,
+     0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-0.05",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-0.1",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-0.25",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-0.5",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-0.75",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     1
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-curve-without-the-load-1",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75
+    ],
+    "eta_i": [
+     0.9,
+     0.9,
+     0.9,
+     0.9,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-two-points-at-one-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.5
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95,
+     0.9
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-two-extra-points-above-the-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 800,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3,
+     0.3
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95,
+     0.9,
+     0.95
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-two-extra-points-below-the-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1000,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3,
+     0.3
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95,
+     0.9,
+     0.95
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-point-without-load",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0,
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0,
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-point-above-one",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.8,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     1.01
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-point-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "courbe",
+    "eta_EU": 0,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     -0.1,
+     0.89,
+     0.945,
+     0.96,
+     0.958,
+     0.95
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-european-efficiency-above-one",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": 1.01,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-european-efficiency-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "europeen",
+    "eta_EU": -0.1,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-inverter-without-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 0,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": -1,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": -10,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-peak-power",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 8,
+    "Pc": -1,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-panels",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 0,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-panel",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1500,
+    "N": 7.5,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3000,
+    "cas_rendement": "aucun",
+    "eta_EU": 0,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 632.1,
+    "N": 14,
+    "Pc": 263,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1571,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.922,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1571,
+    "LIM": 1,
+    "eta_OND": 0.922,
+    "P_ond": 582.7962
+   },
+   "intermediate": {
+    "X": 0.40235518777848506,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.922,
+    "eta_bas": 0.922
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 813.7,
+    "N": 14,
+    "Pc": 301,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4715,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.928,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.729,
+     0.811,
+     0.937,
+     0.938,
+     0.926,
+     0.944,
+     0.932
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4715,
+    "LIM": 1,
+    "eta_OND": 0.8719645811240722,
+    "P_ond": 709.5175796606575
+   },
+   "intermediate": {
+    "X": 0.17257688229056203,
+    "X_dernier": 1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.937,
+    "eta_bas": 0.811
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 509.2,
+    "N": 8,
+    "Pc": 254,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4022,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.91,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.845,
+     0.801,
+     0.97,
+     0.969,
+     0.942,
+     0.958
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1625.6,
+    "LIM": 1,
+    "eta_OND": 0.9697470472440944,
+    "P_ond": 493.7951964566929
+   },
+   "intermediate": {
+    "X": 0.31323818897637795,
+    "X_dernier": 1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.969,
+    "eta_bas": 0.97
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 314,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4994,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.876,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4994,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.876,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3463.2,
+    "N": 14,
+    "Pc": 368,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4603,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.912,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4603,
+    "LIM": 1,
+    "eta_OND": 0.912,
+    "P_ond": 3158.4384
+   },
+   "intermediate": {
+    "X": 0.7523788833369541,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.912,
+    "eta_bas": 0.912
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 399.4,
+    "N": 8,
+    "Pc": 419,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5509,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.955,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.855,
+     0.921,
+     0.972,
+     0.961,
+     0.971,
+     0.928,
+     0.931
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5509,
+    "LIM": 1,
+    "eta_OND": 0.8846994009802142,
+    "P_ond": 353.34894075149754
+   },
+   "intermediate": {
+    "X": 0.07249954619713196,
+    "X_dernier": 1,
+    "X_haut": 0.1,
+    "X_bas": 0.05,
+    "eta_haut": 0.921,
+    "eta_bas": 0.855
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 758.3,
+    "N": 6,
+    "Pc": 410,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5229,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.858,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 5229,
+    "LIM": 1,
+    "eta_OND": 0.6221279403327596,
+    "P_ond": 471.75961715433164
+   },
+   "intermediate": {
+    "X": 0.14501816790973418,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.858,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 268,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2760,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.859,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2760,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.859,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 276,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 3414,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.897,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.795,
+     0.84,
+     0.968,
+     0.948,
+     0.962,
+     0.929,
+     0.961
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1324.8,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.795,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 444.5,
+    "N": 8,
+    "Pc": 411,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4090,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.915,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.616,
+     0.82,
+     0.934,
+     0.96,
+     0.951,
+     0.954
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4090,
+    "LIM": 1,
+    "eta_OND": 0.8265965770171149,
+    "P_ond": 367.4221784841076
+   },
+   "intermediate": {
+    "X": 0.10867970660146699,
+    "X_dernier": 1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.934,
+    "eta_bas": 0.82
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 987.2,
+    "N": 8,
+    "Pc": 400,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3210,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.975,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3210,
+    "LIM": 1,
+    "eta_OND": 0.975,
+    "P_ond": 962.52
+   },
+   "intermediate": {
+    "X": 0.30753894080996885,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.975,
+    "eta_bas": 0.975
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 952,
+    "N": 8,
+    "Pc": 347,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5902,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.876,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.675,
+     0.809,
+     0.966,
+     0.946,
+     0.923,
+     0.969,
+     0.927
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5902,
+    "LIM": 1,
+    "eta_OND": 0.8731619789901728,
+    "P_ond": 831.2502039986446
+   },
+   "intermediate": {
+    "X": 0.16130125381226704,
+    "X_dernier": 1.1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.966,
+    "eta_bas": 0.809
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2320.8,
+    "N": 14,
+    "Pc": 408,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2098,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.899,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2098,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 2088.72
+   },
+   "intermediate": {
+    "X": 1.1061963775023833,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2424.9,
+    "N": 8,
+    "Pc": 213,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2570,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.957,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.88,
+     0.895,
+     0.932,
+     0.929,
+     0.929,
+     0.953,
+     0.937
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2570,
+    "LIM": 1,
+    "eta_OND": 0.9475799221789883,
+    "P_ond": 2297.7865532918286
+   },
+   "intermediate": {
+    "X": 0.9435408560311284,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.953,
+    "eta_bas": 0.929
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 486,
+    "N": 6,
+    "Pc": 311,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4639,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.869,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.75,
+     0.911,
+     0.937,
+     0.94,
+     0.958,
+     0.924
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1492.8,
+    "LIM": 1,
+    "eta_OND": 0.9379067524115756,
+    "P_ond": 455.82268167202574
+   },
+   "intermediate": {
+    "X": 0.32556270096463025,
+    "X_dernier": 1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.94,
+    "eta_bas": 0.937
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1732.3,
+    "N": 8,
+    "Pc": 353,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2579,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.87,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2579,
+    "LIM": 1,
+    "eta_OND": 0.87,
+    "P_ond": 1507.101
+   },
+   "intermediate": {
+    "X": 0.6716944552151997,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.87,
+    "eta_bas": 0.87
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1117.1,
+    "N": 14,
+    "Pc": 312,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1027,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.898,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.863,
+     0.856,
+     0.925,
+     0.948,
+     0.969,
+     0.957
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1027,
+    "LIM": 1,
+    "eta_OND": 0.952788899707887,
+    "P_ond": 1064.3604798636807
+   },
+   "intermediate": {
+    "X": 1.0877312560856864,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.957,
+    "eta_bas": 0.969
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 370.8,
+    "N": 14,
+    "Pc": 282,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2926,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.972,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2926,
+    "LIM": 1,
+    "eta_OND": 0.5702665755297335,
+    "P_ond": 211.45484620642515
+   },
+   "intermediate": {
+    "X": 0.1267259056732741,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 612,
+    "N": 14,
+    "Pc": 260,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2644,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.91,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2644,
+    "LIM": 1,
+    "eta_OND": 0.91,
+    "P_ond": 556.92
+   },
+   "intermediate": {
+    "X": 0.2314674735249622,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.91,
+    "eta_bas": 0.91
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 107.1,
+    "N": 14,
+    "Pc": 374,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 851,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.967,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.736,
+     0.915,
+     0.946,
+     0.971,
+     0.929,
+     0.931,
+     0.932
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 851,
+    "LIM": 1,
+    "eta_OND": 0.9203427340383862,
+    "P_ond": 98.56870681551116
+   },
+   "intermediate": {
+    "X": 0.12585193889541715,
+    "X_dernier": 1.1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.946,
+    "eta_bas": 0.915
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2930.5,
+    "N": 6,
+    "Pc": 304,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2357,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.863,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.615,
+     0.854,
+     0.934,
+     0.972,
+     0.941,
+     0.959
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2357,
+    "LIM": 0,
+    "eta_OND": 0.9765188799321171,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2433177768349597,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.959,
+    "eta_bas": 0.941
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1255.4,
+    "N": 14,
+    "Pc": 338,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1016,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.936,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1016,
+    "LIM": 0,
+    "eta_OND": 0.936,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2356299212598425,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.936,
+    "eta_bas": 0.936
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5933.7,
+    "N": 14,
+    "Pc": 314,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5273,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.851,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.698,
+     0.846,
+     0.969,
+     0.966,
+     0.937,
+     0.93
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5273,
+    "LIM": 1,
+    "eta_OND": 0.9264916366394842,
+    "P_ond": 5497.523424327707
+   },
+   "intermediate": {
+    "X": 1.125298691446994,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.93,
+    "eta_bas": 0.937
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 157.2,
+    "N": 6,
+    "Pc": 291,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5340,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.853,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.633,
+     0.895,
+     0.962,
+     0.937,
+     0.957,
+     0.96
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1396.8,
+    "LIM": 1,
+    "eta_OND": 0.900602520045819,
+    "P_ond": 141.57471615120275
+   },
+   "intermediate": {
+    "X": 0.11254295532646048,
+    "X_dernier": 1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.962,
+    "eta_bas": 0.895
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 215,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1360,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.89,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1360,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.89,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3695.5,
+    "N": 14,
+    "Pc": 273,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1678,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.9,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.769,
+     0.901,
+     0.933,
+     0.937,
+     0.963,
+     0.938
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3057.6,
+    "LIM": 0,
+    "eta_OND": 0.9171372318158032,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2086276818419674,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.938,
+    "eta_bas": 0.963
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1666.7,
+    "N": 6,
+    "Pc": 233,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1361,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.978,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.625,
+     0.801,
+     0.964,
+     0.942,
+     0.94,
+     0.935
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1361,
+    "LIM": 0,
+    "eta_OND": 0.9305077149155033,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2246142542248346,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.935,
+    "eta_bas": 0.94
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3248.9,
+    "N": 8,
+    "Pc": 418,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 3516,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.855,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.866,
+     0.887,
+     0.952,
+     0.937,
+     0.963,
+     0.972
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2675.2,
+    "LIM": 0,
+    "eta_OND": 0.979720245215311,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2144512559808613,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.972,
+    "eta_bas": 0.963
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 225,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1536,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.962,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1080,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.962,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2827.9,
+    "N": 14,
+    "Pc": 210,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2356,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.918,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2356,
+    "LIM": 0,
+    "eta_OND": 0.918,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2002971137521223,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.918,
+    "eta_bas": 0.918
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 385,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5678,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.855,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4312,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.855,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1642.4,
+    "N": 8,
+    "Pc": 294,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3295,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.865,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.651,
+     0.924,
+     0.949,
+     0.961,
+     0.926,
+     0.973,
+     0.948
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3295,
+    "LIM": 1,
+    "eta_OND": 0.9609257056145675,
+    "P_ond": 1578.2243789013658
+   },
+   "intermediate": {
+    "X": 0.49845220030349013,
+    "X_dernier": 1.1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.961,
+    "eta_bas": 0.949
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 402,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5311,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.907,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2572.8,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1337.6,
+    "N": 8,
+    "Pc": 353,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 3514,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.966,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.742,
+     0.871,
+     0.929,
+     0.945,
+     0.964,
+     0.966
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2259.2,
+    "LIM": 1,
+    "eta_OND": 0.9519971671388102,
+    "P_ond": 1273.3914107648725
+   },
+   "intermediate": {
+    "X": 0.5920679886685553,
+    "X_dernier": 1,
+    "X_haut": 0.75,
+    "X_bas": 0.5,
+    "eta_haut": 0.964,
+    "eta_bas": 0.945
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1084.9,
+    "N": 14,
+    "Pc": 371,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5410,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.943,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4155.2,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 976.41
+   },
+   "intermediate": {
+    "X": 0.2610945321524836,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2386.8,
+    "N": 8,
+    "Pc": 403,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4986,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.93,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4986,
+    "LIM": 1,
+    "eta_OND": 0.93,
+    "P_ond": 2219.724
+   },
+   "intermediate": {
+    "X": 0.4787003610108303,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.93,
+    "eta_bas": 0.93
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3097.5,
+    "N": 6,
+    "Pc": 241,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3114,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.887,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.743,
+     0.885,
+     0.921,
+     0.93,
+     0.935,
+     0.959,
+     0.955
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3114,
+    "LIM": 1,
+    "eta_OND": 0.9584913294797688,
+    "P_ond": 2968.926893063584
+   },
+   "intermediate": {
+    "X": 0.9947013487475915,
+    "X_dernier": 1.1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.959,
+    "eta_bas": 0.935
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2996.6,
+    "N": 14,
+    "Pc": 222,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3144,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.949,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3144,
+    "LIM": 1,
+    "eta_OND": 0.949,
+    "P_ond": 2843.7734
+   },
+   "intermediate": {
+    "X": 0.9531170483460559,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.949,
+    "eta_bas": 0.949
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3912.1,
+    "N": 14,
+    "Pc": 265,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3504,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.951,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3504,
+    "LIM": 1,
+    "eta_OND": 0.951,
+    "P_ond": 3720.4071
+   },
+   "intermediate": {
+    "X": 1.116466894977169,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.951,
+    "eta_bas": 0.951
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4777.6,
+    "N": 14,
+    "Pc": 379,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1255,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.882,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.813,
+     0.841,
+     0.939,
+     0.931,
+     0.961,
+     0.961
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4244.8,
+    "LIM": 1,
+    "eta_OND": 0.961,
+    "P_ond": 4591.2736
+   },
+   "intermediate": {
+    "X": 1.1255182811911044,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.961,
+    "eta_bas": 0.961
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 320,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5381,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.888,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.837,
+     0.914,
+     0.941,
+     0.942,
+     0.932,
+     0.92
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5381,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.837,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4598.2,
+    "N": 14,
+    "Pc": 418,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 3138,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.909,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4681.6,
+    "LIM": 1,
+    "eta_OND": 0.909,
+    "P_ond": 4179.7638
+   },
+   "intermediate": {
+    "X": 0.9821855775803144,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.909,
+    "eta_bas": 0.909
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 250,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1682,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.884,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.617,
+     0.832,
+     0.946,
+     0.959,
+     0.935,
+     0.954,
+     0.941
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1682,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1.1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.617,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1369.7,
+    "N": 6,
+    "Pc": 332,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5304,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.932,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.627,
+     0.838,
+     0.936,
+     0.931,
+     0.947,
+     0.934,
+     0.944
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5304,
+    "LIM": 1,
+    "eta_OND": 0.9358352187028658,
+    "P_ond": 1281.8134990573153
+   },
+   "intermediate": {
+    "X": 0.25823906485671194,
+    "X_dernier": 1.1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.931,
+    "eta_bas": 0.936
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1348.7,
+    "N": 8,
+    "Pc": 229,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3867,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.886,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.66,
+     0.87,
+     0.927,
+     0.963,
+     0.957,
+     0.938,
+     0.943
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3867,
+    "LIM": 1,
+    "eta_OND": 0.9412231186966641,
+    "P_ond": 1269.4276201861908
+   },
+   "intermediate": {
+    "X": 0.34877165761572276,
+    "X_dernier": 1.1,
+    "X_haut": 0.5,
+    "X_bas": 0.25,
+    "eta_haut": 0.963,
+    "eta_bas": 0.927
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 314,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5449,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.921,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 5449,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4080.3,
+    "N": 14,
+    "Pc": 408,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3621,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.911,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.606,
+     0.879,
+     0.93,
+     0.97,
+     0.933,
+     0.952
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3621,
+    "LIM": 1,
+    "eta_OND": 0.9616400994200497,
+    "P_ond": 3923.780097663629
+   },
+   "intermediate": {
+    "X": 1.1268434134217067,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.952,
+    "eta_bas": 0.933
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2401.3,
+    "N": 14,
+    "Pc": 365,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4753,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.915,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4753,
+    "LIM": 1,
+    "eta_OND": 0.915,
+    "P_ond": 2197.1895
+   },
+   "intermediate": {
+    "X": 0.5052177572059752,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.915,
+    "eta_bas": 0.915
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3558.1,
+    "N": 14,
+    "Pc": 297,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1442,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.931,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3326.4,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 3202.29
+   },
+   "intermediate": {
+    "X": 1.0696548821548821,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 17.1,
+    "N": 6,
+    "Pc": 242,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1332,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.952,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1161.6,
+    "LIM": 1,
+    "eta_OND": 0.07007231404958678,
+    "P_ond": 1.1982365702479338
+   },
+   "intermediate": {
+    "X": 0.014721074380165289,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.952,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 6634.4,
+    "N": 8,
+    "Pc": 342,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5591,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.93,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.72,
+     0.889,
+     0.939,
+     0.962,
+     0.92,
+     0.962,
+     0.921
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5591,
+    "LIM": 0,
+    "eta_OND": 0.8854852441423716,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.186621355750313,
+    "X_dernier": 1.1,
+    "X_haut": 1.1,
+    "X_bas": 1,
+    "eta_haut": 0.921,
+    "eta_bas": 0.962
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1719.9,
+    "N": 14,
+    "Pc": 349,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1382,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.922,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1382,
+    "LIM": 0,
+    "eta_OND": 0.9,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2445007235890015,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 290.4,
+    "N": 8,
+    "Pc": 219,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1935,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.863,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1935,
+    "LIM": 1,
+    "eta_OND": 0.647584496124031,
+    "P_ond": 188.0585376744186
+   },
+   "intermediate": {
+    "X": 0.15007751937984495,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.863,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1954.7,
+    "N": 6,
+    "Pc": 391,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1184,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.946,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1876.8,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 1759.23
+   },
+   "intermediate": {
+    "X": 1.041506820119352,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3537.7,
+    "N": 8,
+    "Pc": 363,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3057,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.884,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.615,
+     0.871,
+     0.93,
+     0.955,
+     0.959,
+     0.945
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3057,
+    "LIM": 0,
+    "eta_OND": 0.9361942427216225,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1572456656853125,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.945,
+    "eta_bas": 0.959
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3320.9,
+    "N": 14,
+    "Pc": 259,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4458,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.884,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.815,
+     0.898,
+     0.924,
+     0.956,
+     0.958,
+     0.941,
+     0.944
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2900.8,
+    "LIM": 1,
+    "eta_OND": 0.9311520959735246,
+    "P_ond": 3092.2629955184775
+   },
+   "intermediate": {
+    "X": 1.1448221180364038,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.941,
+    "eta_bas": 0.958
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1973.9,
+    "N": 8,
+    "Pc": 257,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5127,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.876,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.709,
+     0.822,
+     0.961,
+     0.925,
+     0.963,
+     0.933
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1644.8,
+    "LIM": 0,
+    "eta_OND": 0.9089897859922179,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2000851167315174,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.933,
+    "eta_bas": 0.963
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 375,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2847,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.864,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2847,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.864,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 402,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 854,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.9,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.611,
+     0.907,
+     0.967,
+     0.975,
+     0.965,
+     0.938
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4502.4,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.611,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 13,
+    "N": 14,
+    "Pc": 329,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2226,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.886,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.685,
+     0.878,
+     0.946,
+     0.957,
+     0.971,
+     0.949,
+     0.943
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2226,
+    "LIM": 1,
+    "eta_OND": 0.08000898472596586,
+    "P_ond": 1.0401168014375561
+   },
+   "intermediate": {
+    "X": 0.005840071877807727,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.685,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-111",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 237,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2430,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.867,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2430,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-112",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 313,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1124,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.875,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.845,
+     0.84,
+     0.93,
+     0.95,
+     0.954,
+     0.926
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1124,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.845,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-113",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1917.1,
+    "N": 8,
+    "Pc": 249,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 1601,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.903,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.741,
+     0.879,
+     0.933,
+     0.951,
+     0.955,
+     0.951,
+     0.934
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1601,
+    "LIM": 0,
+    "eta_OND": 0.9478409743910057,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1974391005621488,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.951,
+    "eta_bas": 0.955
+   }
+  },
+  {
+   "id": "random-114",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1801.1,
+    "N": 14,
+    "Pc": 309,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1884,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.975,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 3460.8,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 1620.99
+   },
+   "intermediate": {
+    "X": 0.5204288025889967,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-115",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1948.7,
+    "N": 6,
+    "Pc": 330,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4350,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.85,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.703,
+     0.867,
+     0.936,
+     0.942,
+     0.954,
+     0.966,
+     0.956
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1584,
+    "LIM": 0,
+    "eta_OND": 0.9770515151515151,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.230239898989899,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.966,
+    "eta_bas": 0.954
+   }
+  },
+  {
+   "id": "random-116",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 1459,
+    "N": 6,
+    "Pc": 256,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4333,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.966,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.863,
+     0.903,
+     0.948,
+     0.956,
+     0.931,
+     0.933,
+     0.929
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 1228.8,
+    "LIM": 0,
+    "eta_OND": 0.9344986979166666,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1873372395833333,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.933,
+    "eta_bas": 0.931
+   }
+  },
+  {
+   "id": "random-117",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 101.3,
+    "N": 8,
+    "Pc": 379,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5041,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.937,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 5041,
+    "LIM": 1,
+    "eta_OND": 0.0904284864114263,
+    "P_ond": 9.160405673477484
+   },
+   "intermediate": {
+    "X": 0.020095219202539177,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.9,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-118",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 6,
+    "Pc": 296,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5874,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.915,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.848,
+     0.893,
+     0.953,
+     0.93,
+     0.965,
+     0.949
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5874,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.05,
+    "X_bas": 0,
+    "eta_haut": 0.848,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-119",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2360.7,
+    "N": 14,
+    "Pc": 354,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 2002,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.865,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.829,
+     0.886,
+     0.961,
+     0.953,
+     0.925,
+     0.932
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 2002,
+    "LIM": 0,
+    "eta_OND": 0.9370167832167832,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1791708291708292,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.75,
+    "eta_haut": 0.932,
+    "eta_bas": 0.925
+   }
+  },
+  {
+   "id": "random-120",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 600.5,
+    "N": 8,
+    "Pc": 325,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4418,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.955,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "eta_i": [
+     0.681,
+     0.847,
+     0.954,
+     0.958,
+     0.942,
+     0.939
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 4418,
+    "LIM": 1,
+    "eta_OND": 0.872623811679493,
+    "P_ond": 524.0105989135355
+   },
+   "intermediate": {
+    "X": 0.13592123132639203,
+    "X_dernier": 1,
+    "X_haut": 0.25,
+    "X_bas": 0.1,
+    "eta_haut": 0.954,
+    "eta_bas": 0.847
+   }
+  },
+  {
+   "id": "random-121",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3814.3,
+    "N": 8,
+    "Pc": 309,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 5770,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.927,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     0.3
+    ],
+    "eta_i": [
+     0.766,
+     0.821,
+     0.929,
+     0.973,
+     0.975,
+     0.954,
+     0.972
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 5770,
+    "LIM": 1,
+    "eta_OND": 0.9742884575389948,
+    "P_ond": 3716.2284635909878
+   },
+   "intermediate": {
+    "X": 0.6610571923743501,
+    "X_dernier": 1,
+    "X_haut": 0.75,
+    "X_bas": 0.5,
+    "eta_haut": 0.975,
+    "eta_bas": 0.973
+   }
+  },
+  {
+   "id": "random-122",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 287,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 864,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.98,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 864,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.98,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-123",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 8,
+    "Pc": 295,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 5694,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.896,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 1888,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.896,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-124",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4349.7,
+    "N": 6,
+    "Pc": 350,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4580,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.85,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4580,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 3914.73
+   },
+   "intermediate": {
+    "X": 0.9497161572052402,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-125",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 3082,
+    "N": 14,
+    "Pc": 224,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1246,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.863,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2508.8,
+    "LIM": 0,
+    "eta_OND": 0.9,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.2284757653061225,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-126",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 2374,
+    "N": 8,
+    "Pc": 334,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 1488,
+    "cas_rendement": "aucun",
+    "eta_EU": 0.88,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2137.6,
+    "LIM": 1,
+    "eta_OND": 0.9,
+    "P_ond": 2136.6
+   },
+   "intermediate": {
+    "X": 1.1105913173652695,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.9,
+    "eta_bas": 0.9
+   }
+  },
+  {
+   "id": "random-127",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 5308.5,
+    "N": 8,
+    "Pc": 280,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 4961,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.935,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 4961,
+    "LIM": 1,
+    "eta_OND": 0.935,
+    "P_ond": 4963.4475
+   },
+   "intermediate": {
+    "X": 1.070046361620641,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.935,
+    "eta_bas": 0.935
+   }
+  },
+  {
+   "id": "random-128",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 945.2,
+    "N": 6,
+    "Pc": 309,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 940,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.882,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 940,
+    "LIM": 1,
+    "eta_OND": 0.882,
+    "P_ond": 833.6664
+   },
+   "intermediate": {
+    "X": 1.005531914893617,
+    "X_dernier": 1,
+    "X_haut": 1,
+    "X_bas": 0.2,
+    "eta_haut": 0.882,
+    "eta_bas": 0.882
+   }
+  },
+  {
+   "id": "random-129",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 0,
+    "N": 14,
+    "Pc": 266,
+    "P_ACNOM_connue": "no",
+    "P_ACNOM_saisie": 4970,
+    "cas_rendement": "europeen",
+    "eta_EU": 0.962,
+    "X_i": [],
+    "eta_i": []
+   },
+   "expect": {
+    "P_ACNOM": 2979.2,
+    "LIM": 1,
+    "eta_OND": 0,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 0,
+    "X_dernier": 1,
+    "X_haut": 0.2,
+    "X_bas": 0,
+    "eta_haut": 0.962,
+    "eta_bas": 0
+   }
+  },
+  {
+   "id": "random-130",
+   "origin": "evaluator",
+   "given": {
+    "P_PV": 4709.1,
+    "N": 8,
+    "Pc": 230,
+    "P_ACNOM_connue": "yes",
+    "P_ACNOM_saisie": 3995,
+    "cas_rendement": "courbe",
+    "eta_EU": 0.875,
+    "X_i": [
+     0.05,
+     0.1,
+     0.25,
+     0.5,
+     0.75,
+     1,
+     1.1
+    ],
+    "eta_i": [
+     0.775,
+     0.882,
+     0.941,
+     0.963,
+     0.933,
+     0.945,
+     0.947
+    ]
+   },
+   "expect": {
+    "P_ACNOM": 3995,
+    "LIM": 0,
+    "eta_OND": 0.9485749687108886,
+    "P_ond": 0
+   },
+   "intermediate": {
+    "X": 1.1787484355444304,
+    "X_dernier": 1.1,
+    "X_haut": 1.1,
+    "X_bas": 1,
+    "eta_haut": 0.947,
+    "eta_bas": 0.945
+   }
+  }
+ ]
+}

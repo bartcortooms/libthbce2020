@@ -1,0 +1,13096 @@
+{
+ "component": "equivalent-emitter-of-a-group",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-three-emitters",
+   "why": "Three emitters in 60 and 40 % of the group. Their −0.2 K for presence cannot be entered, so that result is left out. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     0.6,
+     0.4,
+     0.4
+    ],
+    "Rat_t_ch": [
+     1,
+     0.7,
+     0.3
+    ],
+    "appliance": [
+     "other",
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.1,
+     0.6,
+     1.2
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     1.8,
+     0.4
+    ],
+    "Id_detection_presence": [
+     0,
+     1,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.3,
+     0.5
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.6,
+     0.28,
+     0.12
+    ],
+    "P_per": [
+     0.08,
+     0.03,
+     0.05
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_em_eq_ch": 0.65,
+    "delta_vt_eq_ch": 1.272,
+    "delta_vs_eq_ch": 0.372
+   }
+  },
+  {
+   "id": "reader-sum-of-three-quarters",
+   "why": "A quarter of the group has no emitter. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     0.5,
+     0.25
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.1,
+     0.6
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.666666666666667,
+     0.333333333333333
+    ],
+    "P_per": [
+     0.08,
+     0.03
+    ],
+    "Rat_em_eq_ch": 0.75,
+    "P_em_eq_ch": 0.65,
+    "delta_vt_eq_ch": 1.4,
+    "delta_vs_eq_ch": 0.266666666666667,
+    "delta_presence_eq_ch": -0.05
+   }
+  },
+  {
+   "id": "reader-floor-and-fan-coil",
+   "why": "The heating half of their case without cooling. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     0.6,
+     0.4
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.1,
+     0.6
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.6,
+     0.4
+    ],
+    "P_per": [
+     0.08,
+     0.03
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_em_eq_ch": 0.68,
+    "delta_vt_eq_ch": 1.44,
+    "delta_vs_eq_ch": 0.3,
+    "delta_presence_eq_ch": -0.06
+   }
+  },
+  {
+   "id": "reader-floor-and-radiator",
+   "why": "The heating half of their case with an emitter that does not cool. Their −0.2 K for presence is left out. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     0.6,
+     0.4
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.1,
+     1.2
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     0.4
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.5
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.6,
+     0.4
+    ],
+    "P_per": [
+     0.08,
+     0.05
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_em_eq_ch": 0.58,
+    "delta_vt_eq_ch": 0.88,
+    "delta_vs_eq_ch": 0.54
+   }
+  },
+  {
+   "id": "reader-eight-metres-third-column",
+   "why": "A heated floor and a fan coil of class B2 under a ceiling of exactly 8 m. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "readings": {
+    "ceiling-of-eight-metres": "third-column"
+   },
+   "given": {
+    "Rat_s_ch": [
+     0.35,
+     0.65
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B2"
+    ],
+    "h_sp": [
+     8,
+     8
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.35,
+     0.65
+    ],
+    "P_per": [
+     0.08,
+     0.03
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_em_eq_ch": 0.7925,
+    "delta_vt_eq_ch": 1.59,
+    "delta_vs_eq_ch": 1.105,
+    "delta_presence_eq_ch": -0.0975
+   }
+  },
+  {
+   "id": "reader-eight-metres-last-column",
+   "why": "A heated floor and a fan coil of class B2 under a ceiling of exactly 8 m. Their case also gives each thermostat its own share of air, so P_sd_eq_ch is left out.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     0.35,
+     0.65
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B2"
+    ],
+    "h_sp": [
+     8,
+     8
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.2,
+     1.8
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.25,
+     0.1
+    ],
+    "U_e": [
+     0.32,
+     0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.35,
+     0.65
+    ],
+    "P_per": [
+     0.08,
+     0.03
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_em_eq_ch": 0.7925,
+    "delta_vt_eq_ch": 1.59,
+    "delta_vs_eq_ch": 1.82,
+    "delta_presence_eq_ch": -0.0975
+   }
+  },
+  {
+   "id": "reader-table-82-class-a-3-9-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-a-4-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-a-6-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-a-8-1-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-b1-3-9-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-b1-4-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-b1-6-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.5
+   }
+  },
+  {
+   "id": "reader-table-82-class-b1-8-1-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1
+   }
+  },
+  {
+   "id": "reader-table-82-class-b2-3-9-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0
+   }
+  },
+  {
+   "id": "reader-table-82-class-b2-4-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.6
+   }
+  },
+  {
+   "id": "reader-table-82-class-b2-6-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.7
+   }
+  },
+  {
+   "id": "reader-table-82-class-b2-8-1-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 2.8
+   }
+  },
+  {
+   "id": "reader-table-82-class-b3-3-9-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.2
+   }
+  },
+  {
+   "id": "reader-table-82-class-b3-4-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.8
+   }
+  },
+  {
+   "id": "reader-table-82-class-b3-6-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.2
+   }
+  },
+  {
+   "id": "reader-table-82-class-b3-8-1-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.6
+   }
+  },
+  {
+   "id": "reader-table-82-class-c-3-9-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4
+   }
+  },
+  {
+   "id": "reader-table-82-class-c-4-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.2
+   }
+  },
+  {
+   "id": "reader-table-82-class-c-6-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 2
+   }
+  },
+  {
+   "id": "reader-table-82-class-c-8-1-m",
+   "why": "Cells of Tables 82, 85 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 2.8
+   }
+  },
+  {
+   "id": "reader-tables-83-and-88-1",
+   "why": "Cells of Tables 83, 85 and 88 as the reader copied them, for a stove that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9
+   }
+  },
+  {
+   "id": "reader-tables-83-and-88-2",
+   "why": "Cells of Tables 83, 85 and 88 as the reader copied them, for a stove that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2.5,
+    "delta_vs_eq_ch": 1.4
+   }
+  },
+  {
+   "id": "reader-lowest-certified-value-electric",
+   "why": "The limit of 0.2 K for electric heating, which the reader gives as allowed.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.5
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.2
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 0.2,
+    "delta_vs_eq_ch": 0.4
+   }
+  },
+  {
+   "id": "reader-tested-value",
+   "why": "The 0.5 K added to a tested value, as the reader copied it, on a tested value of 0.3 K.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.3
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 0.8,
+    "delta_vs_eq_ch": 0.4
+   }
+  },
+  {
+   "id": "reader-presence-of-one-emitter",
+   "why": "The −0.15 K of Table 81 as the reader copied it, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "delta_presence_eq_ch": -0.15
+   }
+  },
+  {
+   "id": "electric-convector",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "heated-floor-on-the-ground",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.05
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "heated-floor-between-heated-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "hot-water-radiators",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "hot-water-radiators-with-a-certified-valve",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.6
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.6,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.6
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "electric-heater-with-a-certified-thermostat",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.25
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 0.25,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.25
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "tested-value",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.3
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.8,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "justified-variation-in-space",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.15
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.15,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0.15
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convectors-and-a-towel-rail",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.95,
+     0.05
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0.3
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0,
+     0
+    ],
+    "U_e": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.95,
+     0.05
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.9375,
+    "delta_vt_eq_ch": 1.725,
+    "delta_vs_eq_ch": 0.39,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8,
+     0.3
+    ],
+    "Rat_ch": [
+     0.95,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "floor-downstairs-and-radiators-upstairs",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.55,
+     0.45
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.25,
+     0
+    ],
+    "U_e": [
+     0.2,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.55,
+     0.45
+    ],
+    "P_per": [
+     0.05,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.59,
+    "delta_vt_eq_ch": 1.91,
+    "delta_vs_eq_ch": 0.09,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     1.8
+    ],
+    "Rat_ch": [
+     0.55,
+     0.45
+    ]
+   }
+  },
+  {
+   "id": "air-unit-with-convectors",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.4,
+     0.5,
+     0.5,
+     0.1
+    ],
+    "Rat_t_ch": [
+     1,
+     0.4,
+     0.6,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "warm-air",
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B2",
+     "B2",
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0,
+     0,
+     0.3
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "U_e": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.4,
+     0.2,
+     0.3,
+     0.1
+    ],
+    "P_per": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.925,
+    "delta_vt_eq_ch": 1.65,
+    "delta_vs_eq_ch": 0.14,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0.4,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0,
+     0,
+     0.4,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.95,
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8,
+     1.8,
+     1.8,
+     0.3
+    ],
+    "Rat_ch": [
+     0.4,
+     0.2,
+     0.3,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "stove-with-a-thermostat",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.4,
+     0.5,
+     0.5,
+     0.1
+    ],
+    "Rat_t_ch": [
+     1,
+     0.5,
+     0.5,
+     1
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "stove-or-insert",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "floor-or-stove",
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0,
+     0,
+     0.3
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "U_e": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.4,
+     0.25,
+     0.25,
+     0.1
+    ],
+    "P_per": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6325,
+    "delta_vt_eq_ch": 1.78,
+    "delta_vs_eq_ch": 0.705,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.4,
+     0.4,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.9,
+     0.9,
+     0.4,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.5,
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     2,
+     2,
+     1.8,
+     0.3
+    ],
+    "Rat_ch": [
+     0.4,
+     0.25,
+     0.25,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "stove-controlled-by-hand",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.4,
+     0.5,
+     0.4,
+     0.5,
+     0.1
+    ],
+    "Rat_t_ch": [
+     0.5,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "stove-or-insert",
+     "joule",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "floor-or-stove",
+     "warm-air",
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5,
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default",
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "manual",
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0,
+     0,
+     0,
+     0.3
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "U_e": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.2,
+     0.125,
+     0.2,
+     0.375,
+     0.1
+    ],
+    "P_per": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.77875,
+    "delta_vt_eq_ch": 1.8775,
+    "delta_vs_eq_ch": 0.5425,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.4,
+     0.4,
+     0.4,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.9,
+     0.9,
+     0.4,
+     0.4,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.5,
+     0.95,
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     2.5,
+     2.5,
+     1.8,
+     1.8,
+     0.3
+    ],
+    "Rat_ch": [
+     0.2,
+     0.125,
+     0.2,
+     0.375,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "stove-that-heats-two-storeys",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     1.4
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "stove-with-values-of-its-own",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.3
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.8
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "stove-with-an-unused-certified-value-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "stove-with-an-unused-negative-tested-value",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     -0.5
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "presence-detection-everywhere",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "presence-detection-in-part-of-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.8,
+     0.2
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0.3
+    ],
+    "Id_detection_presence": [
+     1,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0,
+     0
+    ],
+    "U_e": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.8,
+     0.2
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.9,
+    "delta_vt_eq_ch": 1.5,
+    "delta_vs_eq_ch": 0.36,
+    "delta_presence_eq_ch": -0.12
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8,
+     0.3
+    ],
+    "Rat_ch": [
+     0.8,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "rooms-without-heating",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.6,
+     0.2
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0,
+     0.25
+    ],
+    "U_e": [
+     0,
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.75,
+     0.25
+    ],
+    "P_per": [
+     0,
+     0.05
+    ],
+    "Rat_em_eq_ch": 0.8,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.8375,
+    "delta_vt_eq_ch": 1.85,
+    "delta_vs_eq_ch": 0.3,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.5
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     2
+    ],
+    "Rat_ch": [
+     0.6,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "one-emitter-with-a-share-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1,
+     0
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0,
+     0.25
+    ],
+    "U_e": [
+     0,
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1,
+     0
+    ],
+    "P_per": [
+     0,
+     0.05
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.5
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     2
+    ],
+    "Rat_ch": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "only-emitters-with-a-share-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     0
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0
+    ],
+    "P_per": [
+     0.05
+    ],
+    "Rat_em_eq_ch": 0,
+    "P_sd_eq_ch": 0,
+    "P_em_eq_ch": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "only-emitters-without-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0
+    ],
+    "P_per": [
+     0.05
+    ],
+    "Rat_em_eq_ch": 0,
+    "P_sd_eq_ch": 0,
+    "P_em_eq_ch": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "group-without-emitters",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [],
+    "Rat_t_ch": [],
+    "appliance": [],
+    "convection": [],
+    "spatial_source": [],
+    "class_em": [],
+    "h_sp": [],
+    "levels": [],
+    "delta_vs_own": [],
+    "temporal_source": [],
+    "full_stop": [],
+    "stove_control": [],
+    "delta_vt_own": [],
+    "Id_detection_presence": [],
+    "loses_behind": [],
+    "R_i": [],
+    "U_e": []
+   },
+   "expect": {
+    "Rat_eff_ch": [],
+    "P_per": [],
+    "Rat_em_eq_ch": 0,
+    "P_sd_eq_ch": 0,
+    "P_em_eq_ch": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [],
+    "delta_vs_ch": [],
+    "P_emconv_ch": [],
+    "vt_min": [],
+    "delta_vt_ch": [],
+    "Rat_ch": []
+   }
+  },
+  {
+   "id": "certified-value-on-the-limit-electric",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.2
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 0.2,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "certified-value-on-the-limit-other",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.4
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.4,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.4
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "tested-value-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.5,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.5
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "shares-on-the-margin-for-rounding",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1,
+     1e-09
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0,
+     0.25
+    ],
+    "U_e": [
+     0,
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.999999999,
+     9.99999999e-10
+    ],
+    "P_per": [
+     0,
+     0.05
+    ],
+    "Rat_em_eq_ch": 1.000000001,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.94999999955,
+    "delta_vt_eq_ch": 1.8000000002,
+    "delta_vs_eq_ch": 0.3999999996,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.5
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     2
+    ],
+    "Rat_ch": [
+     1,
+     1e-09
+    ]
+   }
+  },
+  {
+   "id": "ceiling-of-exactly-8-metres",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     8
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.6,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.6
+    ],
+    "delta_vs_ch": [
+     1.6
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "floor-with-zero-resistance-to-the-room",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b1-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b1-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b1-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.5,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.5
+    ],
+    "delta_vs_ch": [
+     0.5
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b1-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1
+    ],
+    "delta_vs_ch": [
+     1
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b2-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b2-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.6,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_ch": [
+     0.6
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b2-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.7,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.7
+    ],
+    "delta_vs_ch": [
+     1.7
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b2-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 2.8,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2.8
+    ],
+    "delta_vs_ch": [
+     2.8
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b3-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b3-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.8,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8
+    ],
+    "delta_vs_ch": [
+     0.8
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b3-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_ch": [
+     1.2
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b3-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.6,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.6
+    ],
+    "delta_vs_ch": [
+     1.6
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_ch": [
+     1.2
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2
+    ],
+    "delta_vs_ch": [
+     2
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 2.8,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2.8
+    ],
+    "delta_vs_ch": [
+     2.8
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-radiant-on-wall",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-floor-or-stove",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-heated-wall-or-ceiling-panel",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.35
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-heated-ceiling-or-infrared",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "control-without-a-full-stop",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-shares-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.7,
+     0.5
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0,
+     0.25
+    ],
+    "U_e": [
+     0,
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-area-share-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1.2
+    ],
+    "Rat_t_ch": [
+     0.5
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area-share",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     -0.1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-energy-share-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.5
+    ],
+    "Rat_t_ch": [
+     1.2
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy-share",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     -0.1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ceiling-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     0
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-presence-detector",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0.5
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-certified-value-electric",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.19
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-certified-value-other",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.3
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-tested-value",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     -0.1
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0
+    ],
+    "U_e": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-resistance",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     -0.1
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     -0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-floor-that-loses-everything",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.5
+    ],
+    "U_e": [
+     2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.67
+    ],
+    "Rat_t_ch": [
+     0.25
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     1.3
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.65
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.39
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.1675,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 1.3,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     1.3
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0.1675
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.74
+    ],
+    "Rat_t_ch": [
+     0.91
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     5.6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     1.03
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.19
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.2
+    ],
+    "U_e": [
+     0.38
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.6734,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 1.03,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_ch": [
+     1.03
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     0.6734
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     0.25
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0.57
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.52
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.2
+    ],
+    "U_e": [
+     0.21
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.042
+    ],
+    "Rat_em_eq_ch": 0.25,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.52,
+    "delta_vs_eq_ch": 0.57,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0.57
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.52
+    ],
+    "Rat_ch": [
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.91
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     5.2
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0.8
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.46
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.34
+    ],
+    "U_e": [
+     0.14
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.91,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.46,
+    "delta_vs_eq_ch": 0.8,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_ch": [
+     0.8
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     1.46
+    ],
+    "Rat_ch": [
+     0.91
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.76,
+     0.14
+    ],
+    "Rat_t_ch": [
+     0.25,
+     0.25
+    ],
+    "appliance": [
+     "other",
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "B3",
+     "B1"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.73,
+     0.34
+    ],
+    "temporal_source": [
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.99,
+     0.13
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.37,
+     0.16
+    ],
+    "U_e": [
+     0.32,
+     0.16
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.8444444444444444,
+     0.15555555555555556
+    ],
+    "P_per": [
+     0,
+     0.0256
+    ],
+    "Rat_em_eq_ch": 0.225,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 1.786888888888889,
+    "delta_vs_eq_ch": 0.6693333333333333,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2,
+     0
+    ],
+    "delta_vs_ch": [
+     0.73,
+     0.34
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.2
+    ],
+    "vt_min": [
+     0.4,
+     0.2
+    ],
+    "delta_vt_ch": [
+     2,
+     0.63
+    ],
+    "Rat_ch": [
+     0.19,
+     0.035
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.06
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     7.2
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.12
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.83
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.31
+    ],
+    "U_e": [
+     0.17
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.0527
+    ],
+    "Rat_em_eq_ch": 0.06,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.12,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_ch": [
+     0.12
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0.06
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.87
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     3.8
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0.88
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.35
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.3
+    ],
+    "U_e": [
+     0.18
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.054
+    ],
+    "Rat_em_eq_ch": 0.87,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.35,
+    "delta_vs_eq_ch": 0.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.35
+    ],
+    "Rat_ch": [
+     0.87
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.76,
+     0.08,
+     0.16
+    ],
+    "Rat_t_ch": [
+     0.25,
+     0.42,
+     1
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "joule",
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "heated-ceiling-or-infrared",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "B3",
+     "B2",
+     "A"
+    ],
+    "h_sp": [
+     6.6,
+     5.7,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1",
+     "2"
+    ],
+    "delta_vs_own": [
+     -0.06,
+     0.14,
+     0.47
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.63,
+     1.08,
+     0.5
+    ],
+    "Id_detection_presence": [
+     1,
+     1,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.37,
+     0.13,
+     0.16
+    ],
+    "U_e": [
+     0.24,
+     0.38,
+     0.43
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.49530761209593327,
+     0.08759124087591241,
+     0.4171011470281543
+    ],
+    "P_per": [
+     0.0888,
+     0.0494,
+     0
+    ],
+    "Rat_em_eq_ch": 0.3836,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5128258602711158,
+    "delta_vt_eq_ch": 1.5414181438998957,
+    "delta_vs_eq_ch": 0.6540771637122003,
+    "delta_presence_eq_ch": -0.08743482794577685
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2,
+     0.6,
+     0
+    ],
+    "delta_vs_ch": [
+     0.9,
+     0.14,
+     0.47
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.2,
+     0.95
+    ],
+    "vt_min": [
+     0.4,
+     0.2,
+     0.2
+    ],
+    "delta_vt_ch": [
+     2.5,
+     1.08,
+     0.5
+    ],
+    "Rat_ch": [
+     0.19,
+     0.0336,
+     0.16
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     4.4
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     1.04
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.55
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.32
+    ],
+    "U_e": [
+     0.44
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2.5,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2.5
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.19,
+     0.81
+    ],
+    "Rat_t_ch": [
+     1,
+     0.5
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B2"
+    ],
+    "h_sp": [
+     4,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "1"
+    ],
+    "delta_vs_own": [
+     1.3,
+     0.74
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.52,
+     0.81
+    ],
+    "Id_detection_presence": [
+     1,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.14,
+     0.17
+    ],
+    "U_e": [
+     0.12,
+     0.4
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.31932773109243695,
+     0.680672268907563
+    ],
+    "P_per": [
+     0.0168,
+     0
+    ],
+    "Rat_em_eq_ch": 0.595,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.24789915966386555,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.4151260504201681,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0
+    ],
+    "delta_vs_ch": [
+     1.3,
+     0
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.2
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     2
+    ],
+    "Rat_ch": [
+     0.19,
+     0.405
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.42
+    ],
+    "Rat_t_ch": [
+     0.63
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B2"
+    ],
+    "h_sp": [
+     6.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     1.47
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.69
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.29
+    ],
+    "U_e": [
+     0.12
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.0348
+    ],
+    "Rat_em_eq_ch": 0.2646,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.69,
+    "delta_vs_eq_ch": 1.7,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     1.7
+    ],
+    "delta_vs_ch": [
+     1.7
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.69
+    ],
+    "Rat_ch": [
+     0.2646
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     6
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.48
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     1.14
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.25
+    ],
+    "U_e": [
+     0.24
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 1.14,
+    "delta_vs_eq_ch": 0.48,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2
+    ],
+    "delta_vs_ch": [
+     0.48
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.14
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.59,
+     0.41
+    ],
+    "Rat_t_ch": [
+     1,
+     0.25
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B2"
+    ],
+    "h_sp": [
+     10,
+     5.2
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.24,
+     0.07
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.38,
+     0.37
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.13,
+     0.15
+    ],
+    "U_e": [
+     0.46,
+     0.21
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.851985559566787,
+     0.148014440433213
+    ],
+    "P_per": [
+     0.0598,
+     0.0315
+    ],
+    "Rat_em_eq_ch": 0.6925,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.855595667870036,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     1.6,
+     0.6
+    ],
+    "delta_vs_ch": [
+     0.9,
+     0.6
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.2
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     2
+    ],
+    "Rat_ch": [
+     0.59,
+     0.1025
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.98
+    ],
+    "Rat_t_ch": [
+     0.5
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     1.23
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.06
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.24
+    ],
+    "U_e": [
+     0.14
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.49,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.56,
+    "delta_vs_eq_ch": 1.23,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     1.23
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.56
+    ],
+    "Rat_ch": [
+     0.49
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.8,
+     0.04,
+     0.16
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "joule",
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "heated-wall-or-ceiling-panel",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B2",
+     "A"
+    ],
+    "h_sp": [
+     5.1,
+     4,
+     5.3
+    ],
+    "levels": [
+     "1",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     -0.02,
+     0.3,
+     0.34
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.57,
+     0.51,
+     0.68
+    ],
+    "Id_detection_presence": [
+     1,
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.32,
+     0.13,
+     0.2
+    ],
+    "U_e": [
+     0.18,
+     0.17,
+     0.44
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.8,
+     0.04,
+     0.16
+    ],
+    "P_per": [
+     0,
+     0,
+     0.088
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.47,
+    "delta_vt_eq_ch": 1.912,
+    "delta_vs_eq_ch": 0.14,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0.6,
+     0
+    ],
+    "delta_vs_ch": [
+     -0.02,
+     0.3,
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.35,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     1.8,
+     2.5
+    ],
+    "Rat_ch": [
+     0.8,
+     0.04,
+     0.16
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     0.5
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B3"
+    ],
+    "h_sp": [
+     2.7
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     1.24
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.57
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.15
+    ],
+    "U_e": [
+     0.37
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.2,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.35
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8
+    ],
+    "Rat_ch": [
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.3,
+     0.44
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B2"
+    ],
+    "h_sp": [
+     5.7,
+     6.4
+    ],
+    "levels": [
+     "2",
+     "1"
+    ],
+    "delta_vs_own": [
+     1.43,
+     0.26
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.16,
+     0.76
+    ],
+    "Id_detection_presence": [
+     0,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0.19,
+     0.24
+    ],
+    "U_e": [
+     0.41,
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.40540540540540543,
+     0.5945945945945946
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 0.74,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.581081081081081,
+    "delta_vt_eq_ch": 1.8810810810810812,
+    "delta_vs_eq_ch": 1.335135135135135,
+    "delta_presence_eq_ch": -0.0891891891891892
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     1.7
+    ],
+    "delta_vs_ch": [
+     0.8,
+     1.7
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.5
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     1.8
+    ],
+    "Rat_ch": [
+     0.3,
+     0.44
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.17,
+     0.83
+    ],
+    "Rat_t_ch": [
+     0.5,
+     0.5
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B1",
+     "B2"
+    ],
+    "h_sp": [
+     2.5,
+     3.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.29,
+     0.24
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.91,
+     0.92
+    ],
+    "Id_detection_presence": [
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.32,
+     0.14
+    ],
+    "U_e": [
+     0.39,
+     0.46
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.17,
+     0.83
+    ],
+    "P_per": [
+     0,
+     0.0644
+    ],
+    "Rat_em_eq_ch": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6405,
+    "delta_vt_eq_ch": 0.9183,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_ch": [
+     0,
+     0
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.91,
+     0.92
+    ],
+    "Rat_ch": [
+     0.085,
+     0.415
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.17,
+     0.29,
+     0.54
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     0.5
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "other",
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "B2",
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     4.7,
+     7.1,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "1",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.41,
+     0.77,
+     0.77
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.75,
+     0.92,
+     0.71
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.16,
+     0.23,
+     0.31
+    ],
+    "U_e": [
+     0.23,
+     0.45,
+     0.31
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.2328767123287671,
+     0.3972602739726027,
+     0.3698630136986301
+    ],
+    "P_per": [
+     0.0368,
+     0.1035,
+     0
+    ],
+    "Rat_em_eq_ch": 0.73,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6315068493150685,
+    "delta_vt_eq_ch": 1.0938356164383563,
+    "delta_vs_eq_ch": 0.7798630136986301,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6,
+     2,
+     0.4
+    ],
+    "delta_vs_ch": [
+     1.4,
+     0.77,
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.5,
+     0.95
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     0.92,
+     0.71
+    ],
+    "Rat_ch": [
+     0.17,
+     0.29,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.84,
+     0.04
+    ],
+    "Rat_t_ch": [
+     0.5,
+     0.5
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B1"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.2,
+     0.38
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.31,
+     0.81
+    ],
+    "Id_detection_presence": [
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0.28,
+     0.22
+    ],
+    "U_e": [
+     0.47,
+     0.37
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.9545454545454546,
+     0.045454545454545456
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 0.44,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6840909090909091,
+    "delta_vt_eq_ch": 0.8327272727272728,
+    "delta_vs_eq_ch": 0.38181818181818183,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0
+    ],
+    "delta_vs_ch": [
+     0.4,
+     0
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.35
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.81,
+     1.31
+    ],
+    "Rat_ch": [
+     0.42,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6.8
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.27
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.86
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.15
+    ],
+    "U_e": [
+     0.13
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.0195
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.99,
+     0.01
+    ],
+    "Rat_t_ch": [
+     0.25,
+     0.25
+    ],
+    "appliance": [
+     "other",
+     "joule"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B1",
+     "B1"
+    ],
+    "h_sp": [
+     3.8,
+     2.5
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.88,
+     1.06
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.12,
+     0.21
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.37,
+     0.2
+    ],
+    "U_e": [
+     0.22,
+     0.41
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.99,
+     0.01
+    ],
+    "P_per": [
+     0.0814,
+     0
+    ],
+    "Rat_em_eq_ch": 0.25,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2075,
+    "delta_vt_eq_ch": 0.6209,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_ch": [
+     0,
+     0
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.95
+    ],
+    "vt_min": [
+     0.4,
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.62,
+     0.71
+    ],
+    "Rat_ch": [
+     0.2475,
+     0.0025
+    ]
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.2,
+     0.2,
+     0.6
+    ],
+    "Rat_t_ch": [
+     0.5,
+     0.25,
+     0.25
+    ],
+    "appliance": [
+     "joule",
+     "other",
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "B1",
+     "B1",
+     "A"
+    ],
+    "h_sp": [
+     4.7,
+     5.2,
+     6
+    ],
+    "levels": [
+     "2",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.8,
+     0.71,
+     0.52
+    ],
+    "temporal_source": [
+     "certified",
+     "tested",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.48,
+     0.27,
+     1.28
+    ],
+    "Id_detection_presence": [
+     1,
+     1,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.23,
+     0.21,
+     0.37
+    ],
+    "U_e": [
+     0.12,
+     0.3,
+     0.31
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.3333333333333333,
+     0.16666666666666666,
+     0.5
+    ],
+    "P_per": [
+     0.0276,
+     0.063,
+     0.1147
+    ],
+    "Rat_em_eq_ch": 0.3,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.575,
+    "delta_vt_eq_ch": 0.9283333333333333,
+    "delta_vs_eq_ch": 0.385,
+    "delta_presence_eq_ch": -0.075
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0
+    ],
+    "delta_vs_ch": [
+     0.8,
+     0.71,
+     0
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.2,
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.48,
+     0.77,
+     1.28
+    ],
+    "Rat_ch": [
+     0.1,
+     0.05,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.86,
+     0.08
+    ],
+    "Rat_t_ch": [
+     1,
+     0.59
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B1"
+    ],
+    "h_sp": [
+     3.5,
+     5.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     1.34,
+     1.25
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.12,
+     1.27
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.39,
+     0.2
+    ],
+    "U_e": [
+     0.33,
+     0.14
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.9479717813051146,
+     0.05202821869488536
+    ],
+    "P_per": [
+     0.1287,
+     0
+    ],
+    "Rat_em_eq_ch": 0.9072,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.910978835978836,
+    "delta_vt_eq_ch": 1.1278042328042328,
+    "delta_vs_eq_ch": 0.0650352733686067,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_ch": [
+     0,
+     1.25
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.2
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.12,
+     1.27
+    ],
+    "Rat_ch": [
+     0.86,
+     0.0472
+    ]
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.97,
+     0
+    ],
+    "Rat_t_ch": [
+     0.5,
+     1
+    ],
+    "appliance": [
+     "other",
+     "joule"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     4.3
+    ],
+    "levels": [
+     "1",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.37,
+     0.89
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.4,
+     0.81
+    ],
+    "Id_detection_presence": [
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.33,
+     0.31
+    ],
+    "U_e": [
+     0.18,
+     0.32
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1,
+     0
+    ],
+    "P_per": [
+     0,
+     0.0992
+    ],
+    "Rat_em_eq_ch": 0.485,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 0.9,
+    "delta_vs_eq_ch": 0.37,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.8
+    ],
+    "delta_vs_ch": [
+     0.37,
+     0.89
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.9,
+     1.31
+    ],
+    "Rat_ch": [
+     0.485,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.45,
+     0.42
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B3"
+    ],
+    "h_sp": [
+     5,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.06,
+     0.2
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.04,
+     0.22
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.29,
+     0.28
+    ],
+    "U_e": [
+     0.43,
+     0.4
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.5172413793103449,
+     0.4827586206896552
+    ],
+    "P_per": [
+     0.1247,
+     0.112
+    ],
+    "Rat_em_eq_ch": 0.87,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2775862068965517,
+    "delta_vt_eq_ch": 1.8,
+    "delta_vs_eq_ch": 0.5103448275862069,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.8,
+     0.2
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.2
+    ],
+    "vt_min": [
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     1.8
+    ],
+    "Rat_ch": [
+     0.45,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.89,
+     0,
+     0.11
+    ],
+    "Rat_t_ch": [
+     1,
+     0.4,
+     1
+    ],
+    "appliance": [
+     "other",
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "radiant-on-wall",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B2",
+     "B3",
+     "B1"
+    ],
+    "h_sp": [
+     8.3,
+     4.6,
+     6
+    ],
+    "levels": [
+     "2",
+     "1",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.23,
+     0.33,
+     0.24
+    ],
+    "temporal_source": [
+     "tested",
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.29,
+     0.27,
+     0.97
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.14,
+     0.14,
+     0.38
+    ],
+    "U_e": [
+     0.12,
+     0.26,
+     0.18
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.89,
+     0,
+     0.11
+    ],
+    "P_per": [
+     0.0168,
+     0.0364,
+     0.0684
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6615,
+    "delta_vt_eq_ch": 0.8648,
+    "delta_vs_eq_ch": 2.547,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2.8,
+     0.8,
+     0.5
+    ],
+    "delta_vs_ch": [
+     2.8,
+     0.8,
+     0.5
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.7,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.79,
+     1.8,
+     1.47
+    ],
+    "Rat_ch": [
+     0.89,
+     0,
+     0.11
+    ]
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     0.42
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     5.3
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     1.21
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     1.35
+    ],
+    "Id_detection_presence": [
+     0
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.19
+    ],
+    "U_e": [
+     0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.42,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 1.35,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.35
+    ],
+    "Rat_ch": [
+     0.42
+    ]
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     7.1
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     1.42
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.35
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.11
+    ],
+    "U_e": [
+     0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 0.35,
+    "delta_vs_eq_ch": 1.42,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     1.42
+    ],
+    "P_emconv_ch": [
+     0.35
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.35
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     1
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.53
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.77
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.21
+    ],
+    "U_e": [
+     0.48
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.1008
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7,
+    "delta_vt_eq_ch": 2.5,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.7
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2.5
+    ],
+    "Rat_ch": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.74,
+     0.05
+    ],
+    "Rat_t_ch": [
+     0.5,
+     0.25
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B3"
+    ],
+    "h_sp": [
+     8.9,
+     6.8
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.95,
+     0.16
+    ],
+    "temporal_source": [
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.81,
+     1.03
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0.23,
+     0.37
+    ],
+    "U_e": [
+     0.23,
+     0.13
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.9673202614379085,
+     0.032679738562091505
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 0.3825,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.361437908496732,
+    "delta_vt_eq_ch": 1.984640522875817,
+    "delta_vs_eq_ch": 2.7477124183006536,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2.8,
+     1.2
+    ],
+    "delta_vs_ch": [
+     2.8,
+     1.2
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     1.53
+    ],
+    "Rat_ch": [
+     0.37,
+     0.0125
+    ]
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.31,
+     0.42,
+     0.27
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     1
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "stove-or-insert",
+     "stove-or-insert"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "heated-ceiling-or-infrared",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B3",
+     "B1",
+     "B2"
+    ],
+    "h_sp": [
+     2.5,
+     6.3,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.97,
+     -0.07,
+     1.08
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     1.12,
+     0.61,
+     0.53
+    ],
+    "Id_detection_presence": [
+     1,
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.28,
+     0.32,
+     0.27
+    ],
+    "U_e": [
+     0.23,
+     0.43,
+     0.31
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.31,
+     0.42,
+     0.27
+    ],
+    "P_per": [
+     0,
+     0.1376,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.293,
+    "delta_vt_eq_ch": 2.135,
+    "delta_vs_eq_ch": 1.055,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2,
+     0.5,
+     0
+    ],
+    "delta_vs_ch": [
+     1.4,
+     0.9,
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.2,
+     0.2
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     2,
+     2.5
+    ],
+    "Rat_ch": [
+     0.31,
+     0.42,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     1
+    ],
+    "Rat_t_ch": [
+     0.25
+    ],
+    "appliance": [
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     7.8
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     0.12
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.63
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.34
+    ],
+    "U_e": [
+     0.28
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.0952
+    ],
+    "Rat_em_eq_ch": 0.25,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_ch": [
+     0
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "random-102",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.73,
+     0.27
+    ],
+    "Rat_t_ch": [
+     0.25,
+     1
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "other"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "C"
+    ],
+    "h_sp": [
+     4.1,
+     4
+    ],
+    "levels": [
+     "1",
+     "2"
+    ],
+    "delta_vs_own": [
+     1.21,
+     0.81
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     1.03,
+     0.65
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.26,
+     0.37
+    ],
+    "U_e": [
+     0.45,
+     0.13
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.40331491712707185,
+     0.5966850828729282
+    ],
+    "P_per": [
+     0,
+     0.0481
+    ],
+    "Rat_em_eq_ch": 0.4525,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7685082872928177,
+    "delta_vt_eq_ch": 1.194475138121547,
+    "delta_vs_eq_ch": 1.0790055248618784,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     1.2
+    ],
+    "delta_vs_ch": [
+     0.9,
+     1.2
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.95
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     0.65
+    ],
+    "Rat_ch": [
+     0.1825,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.09,
+     0.91
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "warm-air",
+     "radiant-on-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     7.6
+    ],
+    "levels": [
+     "2",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.15,
+     0.59
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.15,
+     0.4
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.19,
+     0.3
+    ],
+    "U_e": [
+     0.42,
+     0.4
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.09,
+     0.91
+    ],
+    "P_per": [
+     0.0798,
+     0.12
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7225,
+    "delta_vt_eq_ch": 1.982,
+    "delta_vs_eq_ch": 1.092,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     1.2
+    ],
+    "delta_vs_ch": [
+     0,
+     1.2
+    ],
+    "P_emconv_ch": [
+     0.95,
+     0.7
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     2
+    ],
+    "Rat_ch": [
+     0.09,
+     0.91
+    ]
+   }
+  },
+  {
+   "id": "random-104",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.95,
+     0.05
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B1"
+    ],
+    "h_sp": [
+     6.5,
+     6.9
+    ],
+    "levels": [
+     "1",
+     "1"
+    ],
+    "delta_vs_own": [
+     0.24,
+     1.33
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.85,
+     0.34
+    ],
+    "Id_detection_presence": [
+     1,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.15,
+     0.23
+    ],
+    "U_e": [
+     0.44,
+     0.18
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.95,
+     0.05
+    ],
+    "P_per": [
+     0.066,
+     0.0414
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2075,
+    "delta_vt_eq_ch": 1.3245,
+    "delta_vs_eq_ch": 0.2945,
+    "delta_presence_eq_ch": -0.1425
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.5
+    ],
+    "delta_vs_ch": [
+     0.24,
+     1.33
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.35,
+     0.84
+    ],
+    "Rat_ch": [
+     0.95,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": "random-105",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.31
+    ],
+    "Rat_t_ch": [
+     0.67
+    ],
+    "appliance": [
+     "stove-or-insert"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.51
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.08
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.21
+    ],
+    "U_e": [
+     0.27
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.0567
+    ],
+    "Rat_em_eq_ch": 0.2077,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2,
+    "delta_vt_eq_ch": 2,
+    "delta_vs_eq_ch": 0.9,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_ch": [
+     0.9
+    ],
+    "P_emconv_ch": [
+     0.2
+    ],
+    "vt_min": [
+     0.4
+    ],
+    "delta_vt_ch": [
+     2
+    ],
+    "Rat_ch": [
+     0.2077
+    ]
+   }
+  },
+  {
+   "id": "random-106",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.37
+    ],
+    "Rat_t_ch": [
+     0.25
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B1"
+    ],
+    "h_sp": [
+     8.9
+    ],
+    "levels": [
+     "1"
+    ],
+    "delta_vs_own": [
+     0.69
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "stove_control": [
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.31
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "yes"
+    ],
+    "R_i": [
+     0.32
+    ],
+    "U_e": [
+     0.25
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0.08
+    ],
+    "Rat_em_eq_ch": 0.0925,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 0.81,
+    "delta_vs_eq_ch": 0.69,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     1
+    ],
+    "delta_vs_ch": [
+     0.69
+    ],
+    "P_emconv_ch": [
+     0.35
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.81
+    ],
+    "Rat_ch": [
+     0.0925
+    ]
+   }
+  },
+  {
+   "id": "random-107",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.64,
+     0.36
+    ],
+    "Rat_t_ch": [
+     0.04,
+     0.25
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "stove-or-insert"
+    ],
+    "convection": [
+     "heated-wall-or-ceiling-panel",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     6.8,
+     9.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0,
+     0.18
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     1.15,
+     1.12
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0.32,
+     0.16
+    ],
+    "U_e": [
+     0.15,
+     0.33
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.22145328719723184,
+     0.7785467128027682
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 0.1156,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.35,
+    "delta_vt_eq_ch": 2.110726643598616,
+    "delta_vs_eq_ch": 1.4,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     2,
+     0
+    ],
+    "delta_vs_ch": [
+     1.4,
+     1.4
+    ],
+    "P_emconv_ch": [
+     0.35,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2.5,
+     2
+    ],
+    "Rat_ch": [
+     0.0256,
+     0.09
+    ]
+   }
+  },
+  {
+   "id": "random-108",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.76,
+     0.06,
+     0.18
+    ],
+    "Rat_t_ch": [
+     0.83,
+     1,
+     0.25
+    ],
+    "appliance": [
+     "other",
+     "stove-or-insert",
+     "joule"
+    ],
+    "convection": [
+     "floor-or-stove",
+     "warm-air",
+     "heated-ceiling-or-infrared"
+    ],
+    "spatial_source": [
+     "justified",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B1",
+     "B3",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     8.6
+    ],
+    "levels": [
+     "2",
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.31,
+     0.5,
+     1.42
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "yes",
+     "no"
+    ],
+    "stove_control": [
+     "manual",
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.6,
+     0.84,
+     0.28
+    ],
+    "Id_detection_presence": [
+     0,
+     0,
+     0
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "R_i": [
+     0.3,
+     0.39,
+     0.17
+    ],
+    "U_e": [
+     0.34,
+     0.25,
+     0.15
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.8572981788529491,
+     0.08154389779831477,
+     0.06115792334873607
+    ],
+    "P_per": [
+     0.102,
+     0.0975,
+     0.0255
+    ],
+    "Rat_em_eq_ch": 0.7358,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.5183473770046209,
+    "delta_vt_eq_ch": 0.7353628703452025,
+    "delta_vs_eq_ch": 0.47777656972003263,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.2,
+     1.6
+    ],
+    "delta_vs_ch": [
+     0.31,
+     1.4,
+     1.6
+    ],
+    "P_emconv_ch": [
+     0.5,
+     0.95,
+     0.2
+    ],
+    "vt_min": [
+     0.4,
+     0.4,
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.6,
+     2.5,
+     0.28
+    ],
+    "Rat_ch": [
+     0.6308,
+     0.06,
+     0.045
+    ]
+   }
+  },
+  {
+   "id": "random-109",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.74,
+     0.2,
+     0
+    ],
+    "Rat_t_ch": [
+     1,
+     1,
+     0.5
+    ],
+    "appliance": [
+     "stove-or-insert",
+     "joule",
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "warm-air",
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B2",
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     3.7,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.97,
+     1.21,
+     -0.16
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.14,
+     0.76,
+     0.88
+    ],
+    "Id_detection_presence": [
+     1,
+     1,
+     1
+    ],
+    "loses_behind": [
+     "yes",
+     "yes",
+     "no"
+    ],
+    "R_i": [
+     0.15,
+     0.28,
+     0.18
+    ],
+    "U_e": [
+     0.33,
+     0.26,
+     0.13
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.7872340425531915,
+     0.2127659574468085,
+     0
+    ],
+    "P_per": [
+     0.0495,
+     0.0728,
+     0
+    ],
+    "Rat_em_eq_ch": 0.94,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.7531914893617021,
+    "delta_vt_eq_ch": 1.9574468085106382,
+    "delta_vs_eq_ch": 1.1872340425531915,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.4,
+     0.4
+    ],
+    "delta_vs_ch": [
+     1.4,
+     0.4,
+     0.4
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.95,
+     0.95
+    ],
+    "vt_min": [
+     0.4,
+     0.2,
+     0.4
+    ],
+    "delta_vt_ch": [
+     2,
+     1.8,
+     1.8
+    ],
+    "Rat_ch": [
+     0.74,
+     0.2,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-110",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.67,
+     0.33
+    ],
+    "Rat_t_ch": [
+     1,
+     1
+    ],
+    "appliance": [
+     "other",
+     "stove-or-insert"
+    ],
+    "convection": [
+     "heated-ceiling-or-infrared",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B3"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.98,
+     0.33
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "stove_control": [
+     "manual",
+     "room-thermostat"
+    ],
+    "delta_vt_own": [
+     0.09,
+     1.09
+    ],
+    "Id_detection_presence": [
+     0,
+     0
+    ],
+    "loses_behind": [
+     "no",
+     "no"
+    ],
+    "R_i": [
+     0.35,
+     0.13
+    ],
+    "U_e": [
+     0.13,
+     0.41
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.67,
+     0.33
+    ],
+    "P_per": [
+     0,
+     0
+    ],
+    "Rat_em_eq_ch": 1,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.2495,
+    "delta_vt_eq_ch": 1.0553,
+    "delta_vs_eq_ch": 1.1186,
+    "delta_presence_eq_ch": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.2
+    ],
+    "delta_vs_ch": [
+     0.98,
+     1.4
+    ],
+    "P_emconv_ch": [
+     0.2,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     0.59,
+     2
+    ],
+    "Rat_ch": [
+     0.67,
+     0.33
+    ]
+   }
+  },
+  {
+   "id": "random-111",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.9,
+     0.01
+    ],
+    "Rat_t_ch": [
+     0.5,
+     1
+    ],
+    "appliance": [
+     "other",
+     "other"
+    ],
+    "convection": [
+     "radiant-on-wall",
+     "heated-wall-or-ceiling-panel"
+    ],
+    "spatial_source": [
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "C"
+    ],
+    "h_sp": [
+     4.1,
+     5
+    ],
+    "levels": [
+     "2",
+     "2"
+    ],
+    "delta_vs_own": [
+     0.41,
+     0.14
+    ],
+    "temporal_source": [
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "stove_control": [
+     "room-thermostat",
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.08,
+     0.32
+    ],
+    "Id_detection_presence": [
+     1,
+     1
+    ],
+    "loses_behind": [
+     "no",
+     "yes"
+    ],
+    "R_i": [
+     0.24,
+     0.24
+    ],
+    "U_e": [
+     0.21,
+     0.12
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     0.9782608695652174,
+     0.021739130434782608
+    ],
+    "P_per": [
+     0,
+     0.0288
+    ],
+    "Rat_em_eq_ch": 0.46,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.6923913043478261,
+    "delta_vt_eq_ch": 1.778695652173913,
+    "delta_vs_eq_ch": 0.003043478260869565,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     1.2
+    ],
+    "delta_vs_ch": [
+     0,
+     0.14
+    ],
+    "P_emconv_ch": [
+     0.7,
+     0.35
+    ],
+    "vt_min": [
+     0.4,
+     0.4
+    ],
+    "delta_vt_ch": [
+     1.8,
+     0.82
+    ],
+    "Rat_ch": [
+     0.45,
+     0.01
+    ]
+   }
+  },
+  {
+   "id": "random-112",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_ch": [
+     0.91
+    ],
+    "Rat_t_ch": [
+     0.25
+    ],
+    "appliance": [
+     "joule"
+    ],
+    "convection": [
+     "warm-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     7.5
+    ],
+    "levels": [
+     "2"
+    ],
+    "delta_vs_own": [
+     1.27
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "stove_control": [
+     "manual"
+    ],
+    "delta_vt_own": [
+     0.45
+    ],
+    "Id_detection_presence": [
+     1
+    ],
+    "loses_behind": [
+     "no"
+    ],
+    "R_i": [
+     0.39
+    ],
+    "U_e": [
+     0.16
+    ]
+   },
+   "expect": {
+    "Rat_eff_ch": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "Rat_em_eq_ch": 0.2275,
+    "P_sd_eq_ch": 0.5,
+    "P_em_eq_ch": 0.95,
+    "delta_vt_eq_ch": 0.95,
+    "delta_vs_eq_ch": 1.27,
+    "delta_presence_eq_ch": -0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     2
+    ],
+    "delta_vs_ch": [
+     1.27
+    ],
+    "P_emconv_ch": [
+     0.95
+    ],
+    "vt_min": [
+     0.2
+    ],
+    "delta_vt_ch": [
+     0.95
+    ],
+    "Rat_ch": [
+     0.2275
+    ]
+   }
+  }
+ ]
+}

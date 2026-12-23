@@ -1,0 +1,117 @@
+id: season-of-a-network
+title: Days on which a network of pipes or an air handling unit runs
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '8.4.3.3 and 8.4.3.4, Eqs. 842 and 843'
+  sheet: 8.4 C_Ein_Détermination des saisons de fonctionnement des systèmes de chaud et de froid
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Pipes that serve several groups, and an air handling unit with its pipes, stay in season as long as one of the groups that they serve is heated or cooled. This component gives their heating season and their cooling season.
+how_to_use: >
+  Run it once per network between groups, or once per air handling unit, and per day, after running-season-of-a-group for each group that it serves and at the same moment, the first hour of the day (p. 554). See the reading hour-of-the-change of season-of-a-generation. The page prints the same formula twice, Eq. 842 for the network and Eq. 843 for the unit. An air handling unit has pipes of its own, apart from the other networks (p. 568). They take the season of the unit. With one group the results are those of the group.
+  For a unit, Aut_ch is its heating season (Eq. 409, p. 363) and goes to balanced-ventilation-of-a-dwelling. Aut_fr is its cooling season if at least one of its groups is cooled (Eq. 410). If none is, see the reading unit-without-a-cooled-group.
+  A network inside a group has no season in this sheet. Figure 95 (p. 566) gives it that of the group.
+  Page 554 limits the sheet to the energy calculation (Th-C). In Th-B there are no such networks and units. For Th-D the reading summer-comfort of running-season-of-a-group decides which seasons the groups have: pass those.
+
+indexes:
+  gr: groups that the network or the unit serves
+
+inputs:
+  Aut_ch_eff: { unit: '1', per: gr, from: running-season-of-a-group, meaning: '1 if the heating of the group can run today, otherwise 0. See the reading own-or-running-seasons' }
+  Aut_fr_eff: { unit: '1', per: gr, from: running-season-of-a-group, meaning: the same for cooling }
+
+equations:
+  Aut_ch: { unit: '1', eq: '842, 843', page: 555, is: 'max_over(gr, Aut_ch_eff)', meaning: '1 if the network or the unit is in its heating season, otherwise 0. Table 90 (p. 553) calls it Autch, the equations Autch,eff, with dp or CTA above it' }
+  Aut_fr: { unit: '1', eq: '842, 843', page: 555, is: 'max_over(gr, Aut_fr_eff)', meaning: the same for cooling }
+
+outputs: [Aut_ch, Aut_fr]
+
+readings:
+  own-or-running-seasons:
+    kind: contradiction
+    question: Which seasons of the groups count, their own or those in which they are really heated and cooled?
+    where: Eqs. 842 and 843, p. 555, against p. 551
+    options:
+      running:
+        says: Those in which they are really heated and cooled, Aut_ch_eff and Aut_fr_eff, as printed.
+      own:
+        says: Their own. Pass Aut_ch_pro and Aut_fr_pro instead.
+    chosen: running
+    because: >
+      Both equations print them. Page 551 says that the principle is the same as for the generation, whose rule takes the own seasons. But then a group that is kept in season by others could be heated while its pipes are off. The input decides, so no formula changes.
+      The options differ only if a group is on a permanently connected generation with other groups.
+    in_2012: The same formulas (Eqs. 905 and 906, p. 539) and the same words (p. 535).
+    status: The equations.
+  function-of-the-network:
+    kind: gap
+    question: Is a network that can only cool in season when its groups are heated?
+    where: Eqs. 842 and 843, p. 555, with Table 90, p. 552, and Figure 95, p. 566
+    options:
+      as-printed:
+        says: Yes, by name. The value for the service that it does not have must then not be used.
+      only-its-function:
+        says: No. Multiply the results by idfonction_ch and idfonction_fr of the network, but not those of an air handling unit itself. This option is not calculated.
+    chosen: as-printed
+    because: >
+      The equations have no such factor, although the functions of networks are inputs of this sheet. Networks between groups and the pipes of a unit are described with one function each: heating only or cooling only (pp. 588, 590 and 617). Then only one of the two values has a meaning.
+      Whether the other one can do harm is not clear. Figures 95 and 96 (pp. 566 and 568) send both seasons to the control of networks and units. But the sheet on networks between groups does not list them among the inputs that we read (p. 589), and starts a heating network on demand (Eq. 904, p. 597).
+      For the unit itself the factor would be wrong: its heating season also steers the bypass of the exchanger (Eq. 409, p. 363, and p. 377), whether or not it has a heating coil.
+    in_2012: The same formulas (Eqs. 905 and 906, p. 539) and table (p. 536).
+    status: No official answer known.
+  group-on-two-generations:
+    kind: gap
+    question: A group is kept in season by one generation. Are its pipes from another generation in season too?
+    where: Eqs. 840 and 842, pp. 554 and 555, against p. 551
+    options:
+      as-printed:
+        says: Yes. A group has one season for all its networks, whichever generation gave it.
+      by-its-own-generation:
+        says: No. A network follows its own generation. If that generation can shut it off, only the own seasons of its groups count. This option is not calculated.
+    chosen: as-printed
+    because: >
+      Eq. 842 takes the season of the group and does not look at the generation behind the network. Against it, p. 551 says that networks which can be shut off have their own dates. Take a group on boiler A, always connected and kept on by other groups, and on boiler B, which can be shut off.
+      The pipes of B are then in season, while B itself is not (Eq. 839). See the reading chain-of-generations of season-of-a-generation. With one generation for each service there is no difference.
+    in_2012: The same formulas (pp. 538 and 539) and words (p. 535).
+    status: The equation. No official answer known.
+  unit-without-a-cooled-group:
+    kind: contradiction
+    question: Does an air handling unit have a cooling season if none of its groups has a cooling system?
+    where: Eq. 411, p. 363, against p. 90
+    options:
+      never:
+        says: No. Both Eq. 843 and Eq. 411 give 0 all year.
+      equivalent-season:
+        says: >
+          Yes, for passive cooling only. Run season-of-the-day once more for its groups with i_clim = 1, and give the largest Aut_fr_pro of these runs to the ventilation in the place of Aut_fr.
+    chosen: never
+    because: >
+      Eq. 411 takes the largest Aut_fr_pro of the groups, and p. 90 makes Aut_fr_pro 0 all year in a group without a cooling system. Following both gives 0. Against it, p. 363 says that this equation is there to give such a unit an equivalent season for passive cooling, and it can never do so if p. 90 holds.
+      The season decides whether adiabatic cooling may run (p. 363). A unit without it is not affected. The caller decides, so no formula changes.
+    in_2012: Page 88 makes the same exception for a group without cooling. The sheet on ventilation was not looked up.
+    status: No official answer known. Uncertain.
+
+domain:
+  - { require: count(gr) >= 1, because: 'the equations take the largest value of the groups that are served, and a network or unit serves at least one' }
+  - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, per: gr, because: it is an indicator }
+  - { require: Aut_fr_eff == 0 or Aut_fr_eff == 1, per: gr, because: it is an indicator }
+
+properties:
+  - name: it is in its heating season exactly when one of its groups is heated
+    true: '(Aut_ch == 1) == (sum_over(gr, Aut_ch_eff) >= 1)'
+  - name: it is in its cooling season exactly when one of its groups is cooled
+    true: '(Aut_fr == 1) == (sum_over(gr, Aut_fr_eff) >= 1)'
+  - name: each season is on or off
+    true: (Aut_ch == 0 or Aut_ch == 1) and (Aut_fr == 0 or Aut_fr == 1)
+  - name: with one group it follows that group
+    per: gr
+    when: count(gr) == 1
+    true: Aut_ch == Aut_ch_eff and Aut_fr == Aut_fr_eff
+
+accuracy:
+  absolute: '0'
+  basis: Every result is 0 or 1.

@@ -1,6 +1,6 @@
 id: legal-time
 title: Legal time and the calendar of the scenarios
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,6 +20,7 @@ how_to_use: >
   sheet compares hleg with a number, look whether it means the start of the hour, Hleg_deb, or its end, Hleg. See the
   reading start-or-end-of-the-hour.
   j and IHJ are the day and the hour in UTC, for running-mean-outdoor-temperature. The legal day starts one or two hours earlier.
+  IMOIS is the month of the calendar, for monthly-needs-of-a-group and winter-and-occupation-means. m is the month of the scenarios and ends on other days.
   On the first day of summer time the scenarios skip hour 2. On the first day of winter time they use hour 2 twice.
 
 constants:
@@ -91,8 +92,13 @@ equations:
     meaning: number of the week in that month
   m: { unit: '1', basis: See the reading days-after-week-52, is: m_52, meaning: 'month in the scenarios, 1 to 12. 0 if the hour has none. It is not the month of the calendar (IMOIS in Table 1): 31 January is in month 2' }
   s: { unit: '1', basis: See the reading days-after-week-52, is: s_52, meaning: 'week of the month, 1 to 4 or 5. 0 if the hour has none' }
+  IMOIS:
+    unit: '1'
+    basis: 'Table 1, pp. 28 and 29, lists the number of the month without a formula. The formula is ours, for months of 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30 and 31 days'
+    is: 1 + (1 if j > 31 else 0) + (1 if j > 59 else 0) + (1 if j > 90 else 0) + (1 if j > 120 else 0) + (1 if j > 151 else 0) + (1 if j > 181 else 0) + (1 if j > 212 else 0) + (1 if j > 243 else 0) + (1 if j > 273 else 0) + (1 if j > 304 else 0) + (1 if j > 334 else 0)
+    meaning: 'month of the calendar, 1 to 12. It is not m, the month of the scenarios. See the reading clock-of-the-month'
 
-outputs: [j, IHJ, EHLO, Hleg, Hleg_deb, m, s, jsem, h_jour, j_leg]
+outputs: [j, IHJ, EHLO, Hleg, Hleg_deb, m, s, jsem, h_jour, j_leg, IMOIS]
 
 readings:
   below-24-hours:
@@ -209,13 +215,30 @@ readings:
       loosely. Htsm, the hour for the yearly calculation in UTC + 1 (Table 1), is in neither formula.
     in_2012: Page 41 has the same words, pp. 39–40 the same table and p. 62 the same comparison.
     status: The text itself, read as a whole.
+  clock-of-the-month:
+    kind: gap
+    question: Does the month of the calendar change at midnight in UTC or in legal time?
+    where: Table 1, pp. 28–29
+    options:
+      utc:
+        says: In UTC, with the day j.
+      legal:
+        says: In legal time, with the day j_leg. The month then starts one or two hours earlier. The last hour of the year stays in month 12.
+        sets:
+          IMOIS: 1 + (1 if j_leg > 31 else 0) + (1 if j_leg > 59 else 0) + (1 if j_leg > 90 else 0) + (1 if j_leg > 120 else 0) + (1 if j_leg > 151 else 0) + (1 if j_leg > 181 else 0) + (1 if j_leg > 212 else 0) + (1 if j_leg > 243 else 0) + (1 if j_leg > 273 else 0) + (1 if j_leg > 304 else 0) + (1 if j_leg > 334 else 0)
+    chosen: utc
+    because: >
+      Table 1 lists the number of the month between quantities of the simulation, which counts its steps in UTC, and its day of the year ends at 365. In UTC the twelve months fill the 8760 hours exactly. In legal time the last hour falls
+      on a day 366. Against it, only IHJ and the two ends of the step are said to be in UTC there, and the scenarios follow legal time. The choice moves one or two hours at the end of each month and changes no total of the year.
+    in_2012: Table 1, pp. 39–40, lists the same number without a formula.
+    status: Ours. No official answer known.
   days-after-week-52:
     kind: gap
     question: To which month and week does the last day of the year belong?
     where: Table of weeks per month, p. 56
     options:
       none:
-        says: To none. m and s are 0, and each scenario must say what holds then.
+        says: To none. m and s are 0. The reading last-day-of-the-year of zone-schedules says which factors to take.
         sets:
           m: 0 if semaine > fin_12 else m_52
           s: 0 if semaine > fin_12 else s_52
@@ -268,6 +291,11 @@ properties:
   - name: the last day has no month and no week
     when: j_leg > 364
     true: m == 0 and s == 0
+  - name: the month of the calendar holds its day, with 28 days in February
+    true: >
+      IMOIS >= 1 and IMOIS <= 12 and
+      j > floor((367 * IMOIS - 362) / 12) - (2 if IMOIS > 2 else 0) and
+      j <= (365 if IMOIS == 12 else floor((367 * (IMOIS + 1) - 362) / 12) - (2 if IMOIS + 1 > 2 else 0))
 
 accuracy:
   absolute: '1e-9'

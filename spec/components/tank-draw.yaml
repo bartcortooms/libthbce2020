@@ -1,0 +1,174 @@
+id: tank-draw
+title: Hot water drawn from an electric tank
+version: 0.3.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.10.3.1.1, and step 1 of 9.14.3.2.2
+  sheet: 9.10 C_STO_Gestion/régulation du ballon, and 9.14 S2_GEN_Assemblage de ballons et de générateurs
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Hot water is drawn at the top of a tank, and cold water takes its place at the bottom. While the tank empties, the water at the top gets cooler, so the method takes the water of one hour in up to four passes.
+  This component does one pass. It says how much water is drawn, at most a quarter of the tank, and how much energy is still missing after it.
+how_to_use: >
+  The order of one hour, for a tank for hot water only with one electric heater inside:
+  (1) generation-control, run for hot water, gives Q_req, what is asked of the tank.
+  (2) tank-losses gives the heat lost in the hour, from the temperatures at its start.
+  (3) Four times: this component gives V_p, then tank-zones in the run of the same name gives the temperatures after it. No heat and no losses count yet (p. 1159).
+  (4) tank-thermostat decides whether the heater works and what is asked of it.
+  (5) joule-generator gives the heat supplied and the electricity used.
+  (6) tank-zones, run heating, gives the temperatures at the end of the hour, also if the heater was off.
+  (7) tank-totals gives the results of the hour. generation-control needs Q_fou_ECS of it in the next hour, as Q_fou_1.
+  Do (2) to (7) in every hour, also without demand.
+
+  The page stops the passes as soon as nothing is missing (p. 1105). Here all four can always be done: a pass with nothing to draw has V_p = 0 and leaves the tank as it is. The results of draw-4 are then those of the hour.
+  Its condition for going on can only mean what the pass before left, since nothing is known yet of the pass to come.
+  Left out: draws for heating (Eq. 1792, p. 1105), a separate backup heater (pp. 1106–1108), a tank with an exchanger for the hot water (p. 1108), shared networks with a loop (Eq. 1951, p. 1159), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '284', page: 1103, meaning: specific heat of water }
+  theta_c_base: { unit: degC, value: '55', eq: '1948', page: 1156, meaning: 'temperature that the heater of the tank aims at. Used only to refuse a warmer delivery' }
+
+inputs:
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, meaning: 'energy asked of all the tanks in this hour, with what was left over from earlier hours. Take the run for hot water. No effect in a later pass. See the reading energy-left-over' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008). 1 in a house with one water heater. Printed Nb_assemblage in Eq. 1952' }
+  theta_entrant: { unit: degC, from: outdoor-climate.theta_cw, meaning: temperature of the water that enters the tank. Without a loop it is the cold water (p. 1159) }
+  theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval,ECS. Without shared pipes pass 53. See the reading temperature-to-deliver' }
+  V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
+  Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+  V_p_before: { unit: L, from: tank-draw.V_p_h, run: draw-1, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
+
+runs:
+  draw-1: { page: 1105, meaning: 'the first pass. passage is first, and the top of the tank is as it was at the end of the previous hour' }
+  draw-2: { page: 1106, meaning: 'the second. passage is later, and the top of the tank is as draw-1 of tank-zones left it' }
+  draw-3: { page: 1106, meaning: the third in the same way }
+  draw-4: { page: '1106, 1157', meaning: 'the fourth and last, because Nb_iter_vp is 4 for a tank with one heater (Eq. 1950). The names of the runs are ours, and those of tank-zones' }
+
+state:
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'temperature of the top zone before this pass. Water is drawn there (z_p,ecs = 4, p. 1102). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: 50 °C (note on p. 1092) }
+  Q_report_hour_1: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-4, meaning: 'energy still missing at the end of the previous hour, for one tank. Used only by the other option of energy-left-over', initial: '0. Nothing was asked before the calculation starts' }
+
+equations:
+  Q_w_sto_unit_h: { unit: Wh, eq: '1952', page: 1159, is: Q_req_ECS / Nb_assembl, meaning: 'energy asked of one tank in this hour, printed Q_w_sto_unit(h)' }
+  Q_w_sto_unit: { unit: Wh, eq: '1793, 1796', page: '1105, 1106', is: Q_w_sto_unit_h if passage == 'first' else Q_report_before, meaning: 'energy to draw in this pass, printed Q_w_sto_unit(i)' }
+  V_p:
+    unit: L
+    eq: '1794, 1795, 1797, 1798'
+    page: '1105, 1106'
+    is: >
+      min(Q_w_sto_unit / (rho_w * c_w * (theta_b4_before - theta_entrant)), V_z) if theta_b4_before > theta_depart_aval_ECS else 0 * V_z
+    meaning: 'water drawn in this pass. Nothing is drawn, not even lukewarm water, unless the top zone is warmer than the temperature to deliver. See the reading exactly-warm-enough'
+  Q_w_sto_unit_report:
+    unit: Wh
+    eq: '1794, 1795, 1797, 1798'
+    page: '1105, 1106'
+    is: Q_w_sto_unit - rho_w * c_w * V_p * (theta_b4_before - theta_entrant)
+    meaning: 'energy still missing after this pass. Eqs. 1795 and 1798 print it for a draw of nothing: all of Q_w_sto_unit'
+  V_p_h: { unit: L, eq: '1799', page: 1106, is: V_p if passage == 'first' else V_p_before + V_p, meaning: 'water drawn in this hour so far. After draw-4 it is Vp(h) of the page, the sum over the passes' }
+
+outputs: [V_p, Q_w_sto_unit_report, V_p_h]
+
+readings:
+  energy-left-over:
+    kind: contradiction
+    question: Who adds the energy that the tank could not give in the previous hour, the generation or the tank?
+    where: Table 284, p. 1101, and p. 1106, against Eqs. 1793, p. 1105, and 1952, p. 1159
+    options:
+      the-generation:
+        says: The generation. It is in Q_req_ECS already.
+      the-tank:
+        says: The tank adds it in its first pass. Q_req_ECS must then be the demand of this hour alone, Q_req_tot_sr of generation-control. The rest can then exceed that demand, which tank-totals refuses.
+        sets:
+          Q_w_sto_unit_h: Q_req_ECS / Nb_assembl + Q_report_hour_1
+      nobody:
+        says: It is lost, if the equations are taken literally and the generation does not add it. Pass Q_req_tot_sr as Q_req_ECS.
+    chosen: the-generation
+    because: >
+      The pages for this tank fit the generation. Neither Eq. 1793 nor Eq. 1952 adds the rest, and Eqs. 1953 and 1954 give back what was left and what was supplied, which the generation needs to carry it over (reading hot-water-that-a-tank-could-not-give of generation-control). Page 1108 says that Q_w_sto_unit(h) can be above 0 only because of energy carried over, so the rest is in it before the first pass.
+      Much speaks for the tank. Table 284 lists the rest among its inputs, p. 1106 says that it is carried over, and Table 110 (p. 657) gives the generation a rest of hot water only from heaters without a tank. For shared solar tanks, p. 1212 says that with a tank the rest is handled in the draw and not by the heaters. But Eq. 2111 (p. 1213) then sets the rest of the heaters to 0, and the sheet of this tank has neither that sentence nor that equation.
+      The water drawn is the same, as long as only one of the two adds the rest. But if the tank does, Eq. 1954 takes a rest that includes earlier hours from the demand of this hour alone, and gives less than the tank supplied. If neither adds it, water that was asked for is forgotten. If both do, it counts twice.
+    in_2012: 'The tank adds it. Eq. 1480 (p. 981) prints the sum, and p. 1009 says for this same tank that the rest is handled in the draw and not by the heaters, whose rest is 0 (Eq. 1517). The 2020 text changed both: Eq. 1793 has no sum, and Eq. 1953 returns the rest.'
+    status: No official answer known for 2020. The previous official text gives it to the tank. The energy is the same.
+  temperature-to-deliver:
+    kind: contradiction
+    question: Which temperature must the water of the tank have, 53 or 48 °C?
+    where: Eq. 1762, p. 1085, with Table 278, p. 1069, against Table 271, p. 1044
+    options:
+      fifty-three:
+        says: 53 °C, the value of the sheet on the pipes.
+      forty-eight:
+        says: 48 °C, the value of the sheet on the taps. Pass 48.
+    chosen: fifty-three
+    because: >
+      Without a shared network, Eq. 1762 takes the highest temperature of the pipes of the groups. Two tables give that quantity a conventional value, and they differ. The sheet on the pipes defines it, so its value goes first, as in the reading temperature-of-the-pipes of hot-water-pipes-of-a-group.
+      Use one value in both components. With 48, a tank delivers water for longer before it counts as too cold. The first hour of the year, with a tank at 50 °C, delivers nothing with 53 and something with 48. The input decides, so no formula changes.
+    in_2012: 'Neither table gives a value (pp. 934 and 950).'
+    status: No official answer known.
+  exactly-warm-enough:
+    kind: wording
+    question: Is water drawn if the top zone is exactly as warm as the water to deliver?
+    where: Eqs. 1794 and 1797, pp. 1105 and 1106, against Eqs. 1801 and 1805, pp. 1106 and 1107
+    options:
+      warmer:
+        says: No. It must be warmer.
+      at-least-as-warm:
+        says: Yes, as printed for a tank with a separate backup heater.
+        sets:
+          V_p: >
+            min(Q_w_sto_unit / (rho_w * c_w * (theta_b4_before - theta_entrant)), V_z) if theta_b4_before >= theta_depart_aval_ECS else 0 * V_z
+    chosen: warmer
+    because: >
+      The equations for this tank print “more than”, twice. With 53 °C to deliver the two hardly ever differ. With 55 °C they do, because a tank heated completely stands at exactly 55 °C: “more than” then never draws anything, and “at least” draws only in the hour after a complete heating.
+      Neither suits a delivery at 55 °C.
+    in_2012: Eq. 1481 (p. 981) prints “more than”.
+    status: The text itself settles it for this tank.
+
+domain:
+  - { require: V_z > 0, because: a zone holds water }
+  - { require: Q_req_ECS >= 0, because: a tank is asked for heat and not for cold }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: 'it is a number of tanks. Table 290 (p. 1153) starts at 1' }
+  - { require: theta_entrant < theta_depart_aval_ECS, because: 'the water is heated. The volume is found by dividing by the difference between the top zone and the water that enters, and this keeps it above 0' }
+  - { require: theta_depart_aval_ECS <= theta_c_base, because: 'the setpoint of the tank may not be below the temperature at which the water leaves for the pipes (p. 1156), and it is fixed at 55 °C. A warmer delivery would never get any water' }
+  - { require: Q_report_before >= 0 and Q_report_hour_1 >= 0, because: a pass never gives more than what is asked }
+  - { require: V_p_before >= 0, because: water leaves the tank and does not come back }
+
+properties:
+  - name: energy is either given with the water or still missing
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - rho_w * c_w * V_p * (theta_b4_before - theta_entrant)
+  - name: a pass draws at most one zone and never gives too much
+    true: V_p >= 0 and V_p <= V_z and Q_w_sto_unit_report >= 0 and Q_w_sto_unit_report <= Q_w_sto_unit
+  - name: with warm water, a pass stops only when nothing is missing or the zone is empty
+    when: theta_b4_before > theta_depart_aval_ECS
+    true: Q_w_sto_unit_report == 0 or V_p == V_z
+  - name: water that is not warm enough is not drawn
+    when: theta_b4_before <= theta_depart_aval_ECS
+    true: V_p == 0 and Q_w_sto_unit_report == Q_w_sto_unit
+  - name: a later pass with nothing left draws nothing
+    when: passage == 'later' and Q_report_before == 0
+    true: V_p == 0 and V_p_h == V_p_before and Q_w_sto_unit_report == 0
+  - name: the first pass forgets the passes of the previous hour
+    when: passage == 'first'
+    true: V_p_h == V_p and Q_w_sto_unit * Nb_assembl == Q_req_ECS
+  - name: twice the tank and twice the energy is twice the water
+    scale: { by: '2', of: [V_z, Q_req_ECS, Q_report_before, Q_report_hour_1, V_p_before], grows: [V_p, V_p_h, Q_w_sto_unit_report] }
+  - name: twice the tanks for twice the energy change nothing for one tank
+    scale: { by: '2', of: [Nb_assembl, Q_req_ECS] }
+  - name: only differences of temperature matter
+    shift: { by: '-5', of: [theta_b4_before, theta_entrant, theta_depart_aval_ECS], outputs: [] }
+  - name: a larger demand never means less water or less missing
+    rises: { by: '500', of: [Q_req_ECS, Q_report_before] }
+  - name: a later pass adds its water to that of the passes before
+    when: passage == 'later'
+    zero: V_p_h - V_p - V_p_before
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. A program that subtracts in double precision may leave 1e-12 Wh where the exact rest is 0, or draw nothing where the top zone is within 1e-12 °C of the temperature to deliver.
+    It may also leave -1e-12 Wh. Return it as it is. The next pass and tank-totals refuse a negative rest, so pass them 0 then. The first changes no energy that matters, but tank-totals counts the hour. See the accuracy of tank-thermostat for a whole year.

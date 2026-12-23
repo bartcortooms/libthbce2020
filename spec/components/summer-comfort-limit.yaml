@@ -1,6 +1,6 @@
 id: summer-comfort-limit
 title: Summer comfort limit of one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -61,7 +61,7 @@ inputs:
   theta_rm: { unit: degC, from: running-mean-outdoor-temperature, meaning: 'running mean of the outdoor temperature on this day (Eq. 1, p. 32)' }
   is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, meaning: '1 on a day in the adaptive comfort period, otherwise 0. Only one option of the reading outside-the-period uses it' }
   theta_iifr_plus: { unit: degC, meaning: 'cooling setpoint in normal occupation, from the scenarios of use. It holds in every hour, also when the zone is empty and the setpoint of the hour is another (Eq. 30, p. 59). Printed θiifr+' }
-  dtheta_corr_syst: { unit: K, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
+  dtheta_corr_syst: { unit: K, from: ceiling-fans.dtheta_op_BA, meaning: 'how much warmer people accept it in this hour because of fans or other systems that change what they feel, 0 without them. A negative number says that they accept less, which damper air could cause. See the reading sign-of-the-correction. For fans it is the Δθop^BA of their sheet (Eq. 1661, p. 1001). See the reading what-the-correction-contains' }
 
 equations:
   theta_op_inc_max_C1: { unit: degC, eq: '2543', page: 1401, is: 'max(theta_iifr_plus, a_rm * theta_rm + theta_0 + Dtheta_op_inc_C1)', meaning: 'adaptive limit of category 1, never below the setpoint' }

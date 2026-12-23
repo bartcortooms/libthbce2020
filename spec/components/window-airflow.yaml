@@ -1,6 +1,6 @@
 id: window-airflow
 title: Outdoor air through open windows
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -77,7 +77,7 @@ inputs:
   q_m_aeration: { unit: kg/s, per: system, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
 
 state:
-  theta_i_fin: { unit: degC, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value }
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value }
 
 functions:
   in_group:

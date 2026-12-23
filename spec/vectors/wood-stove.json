@@ -1,0 +1,3364 @@
+{
+ "component": "wood-stove",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-part-load-printed",
+   "why": "One pellet stove below nominal power. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 2750,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 2750.39285714286,
+    "Q_cef_1_50": 17.6785714285714,
+    "Q_fou": 2750,
+    "Q_cons": 2750.39285714286,
+    "Q_rest": 0,
+    "tau_charge": 0.392857142857143,
+    "W_aux_pro": 17.6785714285714,
+    "phi_vc": 0,
+    "eta_eff": 0.999857163262391
+   },
+   "intermediate": {
+    "Q_reqact": 2750,
+    "Q_fouact": 2750,
+    "Q_H_sys_ls_100": 1,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.392857142857143,
+    "Q_consact": 2750.39285714286
+   }
+  },
+  {
+   "id": "reader-part-load-thousand",
+   "why": "One pellet stove below nominal power. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 2750,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 3142.85714285714,
+    "Q_cef_1_50": 17.6785714285714,
+    "Q_fou": 2750,
+    "Q_cons": 3142.85714285714,
+    "Q_rest": 0,
+    "tau_charge": 0.392857142857143,
+    "W_aux_pro": 17.6785714285714,
+    "phi_vc": 0,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 2750,
+    "Q_fouact": 2750,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 392.857142857143,
+    "Q_consact": 3142.85714285714
+   }
+  },
+  {
+   "id": "reader-full-load-printed",
+   "why": "Demand exactly 1000.P_ngen: both sides of MIN equal. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 6500,
+    "P_ngen": 6.5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 6501.625,
+    "Q_cef_1_50": 30,
+    "Q_fou": 6500,
+    "Q_cons": 6501.625,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 0.999750062484379
+   },
+   "intermediate": {
+    "Q_reqact": 6500,
+    "Q_fouact": 6500,
+    "Q_H_sys_ls_100": 1.625,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1.625,
+    "Q_consact": 6501.625
+   }
+  },
+  {
+   "id": "reader-full-load-thousand",
+   "why": "Demand exactly 1000.P_ngen: both sides of MIN equal. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 6500,
+    "P_ngen": 6.5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 8125,
+    "Q_cef_1_50": 30,
+    "Q_fou": 6500,
+    "Q_cons": 8125,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 0.8
+   },
+   "intermediate": {
+    "Q_reqact": 6500,
+    "Q_fouact": 6500,
+    "Q_H_sys_ls_100": 1625,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1625,
+    "Q_consact": 8125
+   }
+  },
+  {
+   "id": "reader-overload-printed",
+   "why": "Demand above nominal power, Q_rest > 0. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 11300,
+    "P_ngen": 8,
+    "eta_H_sys_n": 75,
+    "P_aux_vent": 60,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 8002.66666666667,
+    "Q_cef_1_50": 60,
+    "Q_fou": 8000,
+    "Q_cons": 8002.66666666667,
+    "Q_rest": 3300,
+    "tau_charge": 1,
+    "W_aux_pro": 60,
+    "phi_vc": 0,
+    "eta_eff": 0.999666777740753
+   },
+   "intermediate": {
+    "Q_reqact": 11300,
+    "Q_fouact": 8000,
+    "Q_H_sys_ls_100": 2.66666666666667,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2.66666666666667,
+    "Q_consact": 8002.66666666667
+   }
+  },
+  {
+   "id": "reader-overload-thousand",
+   "why": "Demand above nominal power, Q_rest > 0. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 11300,
+    "P_ngen": 8,
+    "eta_H_sys_n": 75,
+    "P_aux_vent": 60,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 10666.6666666667,
+    "Q_cef_1_50": 60,
+    "Q_fou": 8000,
+    "Q_cons": 10666.6666666667,
+    "Q_rest": 3300,
+    "tau_charge": 1,
+    "W_aux_pro": 60,
+    "phi_vc": 0,
+    "eta_eff": 0.75
+   },
+   "intermediate": {
+    "Q_reqact": 11300,
+    "Q_fouact": 8000,
+    "Q_H_sys_ls_100": 2666.66666666667,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2666.66666666667,
+    "Q_consact": 10666.6666666667
+   }
+  },
+  {
+   "id": "reader-three-stoves-part-printed",
+   "why": "Three equal stoves, part load. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 7200,
+    "P_ngen": 5.5,
+    "eta_H_sys_n": 82,
+    "P_aux_vent": 25,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_cef_1_40": 7201.58048780488,
+    "Q_cef_1_50": 32.7272727272727,
+    "Q_fou": 7200,
+    "Q_cons": 7201.58048780488,
+    "Q_rest": 0,
+    "tau_charge": 0.436363636363636,
+    "W_aux_pro": 32.7272727272727,
+    "phi_vc": 0,
+    "eta_eff": 0.999780535979907
+   },
+   "intermediate": {
+    "Q_reqact": 2400,
+    "Q_fouact": 2400,
+    "Q_H_sys_ls_100": 1.20731707317073,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.526829268292683,
+    "Q_consact": 2400.52682926829
+   }
+  },
+  {
+   "id": "reader-three-stoves-part-thousand",
+   "why": "Three equal stoves, part load. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 7200,
+    "P_ngen": 5.5,
+    "eta_H_sys_n": 82,
+    "P_aux_vent": 25,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_cef_1_40": 8780.48780487805,
+    "Q_cef_1_50": 32.7272727272727,
+    "Q_fou": 7200,
+    "Q_cons": 8780.48780487805,
+    "Q_rest": 0,
+    "tau_charge": 0.436363636363636,
+    "W_aux_pro": 32.7272727272727,
+    "phi_vc": 0,
+    "eta_eff": 0.82
+   },
+   "intermediate": {
+    "Q_reqact": 2400,
+    "Q_fouact": 2400,
+    "Q_H_sys_ls_100": 1207.31707317073,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 526.829268292683,
+    "Q_consact": 2926.82926829268
+   }
+  },
+  {
+   "id": "reader-three-stoves-over-printed",
+   "why": "Three equal stoves, overload. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 20000,
+    "P_ngen": 5.5,
+    "eta_H_sys_n": 82,
+    "P_aux_vent": 25,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_cef_1_40": 16503.6219512195,
+    "Q_cef_1_50": 75,
+    "Q_fou": 16500,
+    "Q_cons": 16503.6219512195,
+    "Q_rest": 3500,
+    "tau_charge": 1,
+    "W_aux_pro": 75,
+    "phi_vc": 0,
+    "eta_eff": 0.999780535979907
+   },
+   "intermediate": {
+    "Q_reqact": 6666.66666666667,
+    "Q_fouact": 5500,
+    "Q_H_sys_ls_100": 1.20731707317073,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1.20731707317073,
+    "Q_consact": 5501.20731707317
+   }
+  },
+  {
+   "id": "reader-three-stoves-over-thousand",
+   "why": "Three equal stoves, overload. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 20000,
+    "P_ngen": 5.5,
+    "eta_H_sys_n": 82,
+    "P_aux_vent": 25,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_cef_1_40": 20121.9512195122,
+    "Q_cef_1_50": 75,
+    "Q_fou": 16500,
+    "Q_cons": 20121.9512195122,
+    "Q_rest": 3500,
+    "tau_charge": 1,
+    "W_aux_pro": 75,
+    "phi_vc": 0,
+    "eta_eff": 0.82
+   },
+   "intermediate": {
+    "Q_reqact": 6666.66666666667,
+    "Q_fouact": 5500,
+    "Q_H_sys_ls_100": 1207.31707317073,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1207.31707317073,
+    "Q_consact": 6707.31707317073
+   }
+  },
+  {
+   "id": "reader-tiny-load-printed",
+   "why": "Very small demand: linear, no standby loss. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 0.5,
+    "P_ngen": 9,
+    "eta_H_sys_n": 71,
+    "P_aux_vent": 50,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 0.500204225352113,
+    "Q_cef_1_50": 0.00277777777777778,
+    "Q_fou": 0.5,
+    "Q_cons": 0.500204225352113,
+    "Q_rest": 0,
+    "tau_charge": 5.55555555555556e-05,
+    "W_aux_pro": 0.00277777777777778,
+    "phi_vc": 0,
+    "eta_eff": 0.999591716059638
+   },
+   "intermediate": {
+    "Q_reqact": 0.5,
+    "Q_fouact": 0.5,
+    "Q_H_sys_ls_100": 3.67605633802817,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.000204225352112676,
+    "Q_consact": 0.500204225352113
+   }
+  },
+  {
+   "id": "reader-tiny-load-thousand",
+   "why": "Very small demand: linear, no standby loss. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 0.5,
+    "P_ngen": 9,
+    "eta_H_sys_n": 71,
+    "P_aux_vent": 50,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 0.704225352112676,
+    "Q_cef_1_50": 0.00277777777777778,
+    "Q_fou": 0.5,
+    "Q_cons": 0.704225352112676,
+    "Q_rest": 0,
+    "tau_charge": 5.55555555555556e-05,
+    "W_aux_pro": 0.00277777777777778,
+    "phi_vc": 0,
+    "eta_eff": 0.71
+   },
+   "intermediate": {
+    "Q_reqact": 0.5,
+    "Q_fouact": 0.5,
+    "Q_H_sys_ls_100": 3676.05633802817,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.204225352112676,
+    "Q_consact": 0.704225352112676
+   }
+  },
+  {
+   "id": "reader-eta-100-printed",
+   "why": "Efficiency 100 % (upper limit; used on p. 1420 for the flue exchanger, type 403): no loss, readings agree. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 900,
+    "P_ngen": 0.6,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 12,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 600,
+    "Q_cef_1_50": 12,
+    "Q_fou": 600,
+    "Q_cons": 600,
+    "Q_rest": 300,
+    "tau_charge": 1,
+    "W_aux_pro": 12,
+    "phi_vc": 0,
+    "eta_eff": 1
+   },
+   "intermediate": {
+    "Q_reqact": 900,
+    "Q_fouact": 600,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 600
+   }
+  },
+  {
+   "id": "reader-eta-100-thousand",
+   "why": "Efficiency 100 % (upper limit; used on p. 1420 for the flue exchanger, type 403): no loss, readings agree. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 900,
+    "P_ngen": 0.6,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 12,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 600,
+    "Q_cef_1_50": 12,
+    "Q_fou": 600,
+    "Q_cons": 600,
+    "Q_rest": 300,
+    "tau_charge": 1,
+    "W_aux_pro": 12,
+    "phi_vc": 0,
+    "eta_eff": 1
+   },
+   "intermediate": {
+    "Q_reqact": 900,
+    "Q_fouact": 600,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 600
+   }
+  },
+  {
+   "id": "reader-zero-demand-zero",
+   "why": "No demand: everything 0, efficiency 0/0. P2-B: eta_eff = 0, as sheet 8.20 (1152), (1155) does at a stop",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0,
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "reader-zero-demand-limit",
+   "why": "No demand: everything 0, efficiency 0/0. P2-C: limit of (1236) when the load goes to 0, with P1-B: eta_H_sys_n/100",
+   "origin": "independent-reading",
+   "readings": {
+    "efficiency-without-demand": "measured-value"
+   },
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0,
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "reader-part-load-fan-heat",
+   "why": "Table 141 says phi_vc holds the auxiliaries too; (1235) sets 0. P1-B with P3-B: phi_vc = R_dim.tau_charge.P_aux_vent, flue losses lost",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-of-the-fan": "fan-only"
+   },
+   "given": {
+    "Q_req": 2750,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 3142.85714285714,
+    "Q_cef_1_50": 17.6785714285714,
+    "Q_fou": 2750,
+    "Q_cons": 3142.85714285714,
+    "Q_rest": 0,
+    "tau_charge": 0.392857142857143,
+    "W_aux_pro": 17.6785714285714,
+    "phi_vc": 17.6785714285714,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 2750,
+    "Q_fouact": 2750,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 392.857142857143,
+    "Q_consact": 3142.85714285714
+   }
+  },
+  {
+   "id": "reader-part-load-all-heat",
+   "why": "Table 141 says phi_vc holds thermal losses and auxiliaries; (1235) sets 0. P1-B with P3-C: phi_vc = R_dim.phi_threact + W_aux_pro (the words of the table, against the text above 1235)",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-of-the-fan": "losses-and-fan"
+   },
+   "given": {
+    "Q_req": 2750,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 3142.85714285714,
+    "Q_cef_1_50": 17.6785714285714,
+    "Q_fou": 2750,
+    "Q_cons": 3142.85714285714,
+    "Q_rest": 0,
+    "tau_charge": 0.392857142857143,
+    "W_aux_pro": 17.6785714285714,
+    "phi_vc": 410.535714285714,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 2750,
+    "Q_fouact": 2750,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 392.857142857143,
+    "Q_consact": 3142.85714285714
+   }
+  },
+  {
+   "id": "reader-house-wood-regulated-printed",
+   "why": "Shares of 8.2 joined to 8.22. Added assumption, from neither sheet: no distribution or back losses, no carried demand, so Q_req = Rat_em.Q_group. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 3200,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 3200.45714285714,
+    "Q_cef_1_50": 20.5714285714286,
+    "Q_fou": 3200,
+    "Q_cons": 3200.45714285714,
+    "Q_rest": 0,
+    "tau_charge": 0.457142857142857,
+    "W_aux_pro": 20.5714285714286,
+    "phi_vc": 0,
+    "eta_eff": 0.999857163262391
+   },
+   "intermediate": {
+    "Q_reqact": 3200,
+    "Q_fouact": 3200,
+    "Q_H_sys_ls_100": 1,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.457142857142857,
+    "Q_consact": 3200.45714285714
+   }
+  },
+  {
+   "id": "reader-house-wood-regulated-thousand",
+   "why": "Shares of 8.2 joined to 8.22. Added assumption, from neither sheet: no distribution or back losses, no carried demand, so Q_req = Rat_em.Q_group. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 3200,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 3657.14285714286,
+    "Q_cef_1_50": 20.5714285714286,
+    "Q_fou": 3200,
+    "Q_cons": 3657.14285714286,
+    "Q_rest": 0,
+    "tau_charge": 0.457142857142857,
+    "W_aux_pro": 20.5714285714286,
+    "phi_vc": 0,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 3200,
+    "Q_fouact": 3200,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 457.142857142857,
+    "Q_consact": 3657.14285714286
+   }
+  },
+  {
+   "id": "reader-house-wood-unregulated-printed",
+   "why": "Shares of 8.2 joined to 8.22. Added assumption, from neither sheet: no distribution or back losses, no carried demand, so Q_req = Rat_em.Q_group. P1-A: (1228) as printed, P_ngen in kW gives the figure labelled Wh",
+   "origin": "independent-reading",
+   "readings": {
+    "kilowatts-in-the-loss": "as-printed"
+   },
+   "given": {
+    "Q_req": 1600,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 1600.22857142857,
+    "Q_cef_1_50": 10.2857142857143,
+    "Q_fou": 1600,
+    "Q_cons": 1600.22857142857,
+    "Q_rest": 0,
+    "tau_charge": 0.228571428571429,
+    "W_aux_pro": 10.2857142857143,
+    "phi_vc": 0,
+    "eta_eff": 0.999857163262391
+   },
+   "intermediate": {
+    "Q_reqact": 1600,
+    "Q_fouact": 1600,
+    "Q_H_sys_ls_100": 1,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0.228571428571429,
+    "Q_consact": 1600.22857142857
+   }
+  },
+  {
+   "id": "reader-house-wood-unregulated-thousand",
+   "why": "Shares of 8.2 joined to 8.22. Added assumption, from neither sheet: no distribution or back losses, no carried demand, so Q_req = Rat_em.Q_group. P1-B: (1228) with the factor 1000 of (1226) and (1227), so that kW gives Wh",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req": 1600,
+    "P_ngen": 7,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 45,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_cef_1_40": 1828.57142857143,
+    "Q_cef_1_50": 10.2857142857143,
+    "Q_fou": 1600,
+    "Q_cons": 1828.57142857143,
+    "Q_rest": 0,
+    "tau_charge": 0.228571428571429,
+    "W_aux_pro": 10.2857142857143,
+    "phi_vc": 0,
+    "eta_eff": 0.875
+   },
+   "intermediate": {
+    "Q_reqact": 1600,
+    "Q_fouact": 1600,
+    "Q_H_sys_ls_100": 1000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 228.571428571429,
+    "Q_consact": 1828.57142857143
+   }
+  },
+  {
+   "id": "pellet-stove-on-a-winter-day",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1800,
+    "Q_cons": 2000,
+    "Q_rest": 0,
+    "tau_charge": 0.3,
+    "W_aux_pro": 9.6,
+    "phi_vc": 0,
+    "eta_eff": 0.9,
+    "Q_cef_1_40": 2000,
+    "Q_cef_1_50": 9.6
+   },
+   "intermediate": {
+    "Q_reqact": 1800,
+    "Q_fouact": 1800,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 666.6666666666666,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 200,
+    "Q_consact": 2000
+   }
+  },
+  {
+   "id": "pellet-stove-that-is-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 7500,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6666.666666666667,
+    "Q_rest": 1500,
+    "tau_charge": 1,
+    "W_aux_pro": 32,
+    "phi_vc": 0,
+    "eta_eff": 0.9,
+    "Q_cef_1_40": 6666.666666666667,
+    "Q_cef_1_50": 32
+   },
+   "intermediate": {
+    "Q_reqact": 7500,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 666.6666666666666,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 666.6666666666666,
+    "Q_consact": 6666.666666666667
+   }
+  },
+  {
+   "id": "pellet-stove-exactly-strong-enough",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 6000,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6666.666666666667,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 32,
+    "phi_vc": 0,
+    "eta_eff": 0.9,
+    "Q_cef_1_40": 6666.666666666667,
+    "Q_cef_1_50": 32
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 666.6666666666666,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 666.6666666666666,
+    "Q_consact": 6666.666666666667
+   }
+  },
+  {
+   "id": "pellet-stove-just-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 6000.5,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 6666.666666666667,
+    "Q_rest": 0.5,
+    "tau_charge": 1,
+    "W_aux_pro": 32,
+    "phi_vc": 0,
+    "eta_eff": 0.9,
+    "Q_cef_1_40": 6666.666666666667,
+    "Q_cef_1_50": 32
+   },
+   "intermediate": {
+    "Q_reqact": 6000.5,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 666.6666666666666,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 666.6666666666666,
+    "Q_consact": 6666.666666666667
+   }
+  },
+  {
+   "id": "stove-without-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 666.6666666666666,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "log-stove-without-electricity",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 3000,
+    "P_ngen": 7.5,
+    "eta_H_sys_n": 75,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 3000,
+    "Q_cons": 4000,
+    "Q_rest": 0,
+    "tau_charge": 0.4,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.75,
+    "Q_cef_1_40": 4000,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3000,
+    "Q_fouact": 3000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1000,
+    "Q_consact": 4000
+   }
+  },
+  {
+   "id": "stove-of-six-kilowatts-and-80-percent-at-full-load",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 6000,
+    "P_ngen": 6,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_cons": 7500,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 32,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 7500,
+    "Q_cef_1_50": 32
+   },
+   "intermediate": {
+    "Q_reqact": 6000,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1500,
+    "Q_consact": 7500
+   }
+  },
+  {
+   "id": "stove-without-losses",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1800,
+    "Q_cons": 1800,
+    "Q_rest": 0,
+    "tau_charge": 0.3,
+    "W_aux_pro": 9.6,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 1800,
+    "Q_cef_1_50": 9.6
+   },
+   "intermediate": {
+    "Q_reqact": 1800,
+    "Q_fouact": 1800,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 1800
+   }
+  },
+  {
+   "id": "inefficient-insert",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 3000,
+    "P_ngen": 7.5,
+    "eta_H_sys_n": 40,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 3000,
+    "Q_cons": 7500,
+    "Q_rest": 0,
+    "tau_charge": 0.4,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.4,
+    "Q_cef_1_40": 7500,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3000,
+    "Q_fouact": 3000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 11250,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 4500,
+    "Q_consact": 7500
+   }
+  },
+  {
+   "id": "largest-power-of-the-table",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 120000,
+    "P_ngen": 100,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 100000,
+    "Q_cons": 111111.11111111111,
+    "Q_rest": 20000,
+    "tau_charge": 1,
+    "W_aux_pro": 32,
+    "phi_vc": 0,
+    "eta_eff": 0.9,
+    "Q_cef_1_40": 111111.11111111111,
+    "Q_cef_1_50": 32
+   },
+   "intermediate": {
+    "Q_reqact": 120000,
+    "Q_fouact": 100000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 11111.111111111111,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 11111.111111111111,
+    "Q_consact": 111111.11111111111
+   }
+  },
+  {
+   "id": "two-equal-stoves",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 10000,
+    "P_ngen": 6,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 20,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 12500,
+    "Q_rest": 0,
+    "tau_charge": 0.8333333333333334,
+    "W_aux_pro": 33.333333333333336,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 12500,
+    "Q_cef_1_50": 33.333333333333336
+   },
+   "intermediate": {
+    "Q_reqact": 5000,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1250,
+    "Q_consact": 6250
+   }
+  },
+  {
+   "id": "two-equal-stoves-that-are-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 15000,
+    "P_ngen": 6,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 20,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 12000,
+    "Q_cons": 15000,
+    "Q_rest": 3000,
+    "tau_charge": 1,
+    "W_aux_pro": 40,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 15000,
+    "Q_cef_1_50": 40
+   },
+   "intermediate": {
+    "Q_reqact": 7500,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1500,
+    "Q_consact": 7500
+   }
+  },
+  {
+   "id": "three-equal-stoves",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 9000,
+    "P_ngen": 6,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 20,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 9000,
+    "Q_cons": 11250,
+    "Q_rest": 0,
+    "tau_charge": 0.5,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 11250,
+    "Q_cef_1_50": 30
+   },
+   "intermediate": {
+    "Q_reqact": 3000,
+    "Q_fouact": 3000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 750,
+    "Q_consact": 3750
+   }
+  },
+  {
+   "id": "refused-stove-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 0,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-power-above-the-table",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 100.5,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 0,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-above-100-percent",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 100.5,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": -1,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-auxiliaries",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": -1,
+    "R_dim": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-stove",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-stove",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1800,
+    "P_ngen": 6,
+    "eta_H_sys_n": 90,
+    "P_aux_vent": 32,
+    "R_dim": 1.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8000,
+    "P_ngen": 8,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 43.6,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 10000,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 43.6,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 10000,
+    "Q_cef_1_50": 43.6
+   },
+   "intermediate": {
+    "Q_reqact": 8000,
+    "Q_fouact": 8000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2000,
+    "Q_consact": 10000
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 49.4,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1125,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 13500,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 30,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 13500,
+    "Q_cons": 15428.57142857143,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 90,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 15428.57142857143,
+    "Q_cef_1_50": 90
+   },
+   "intermediate": {
+    "Q_reqact": 4500,
+    "Q_fouact": 4500,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 642.8571428571429,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 642.8571428571429,
+    "Q_consact": 5142.857142857143
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 2299.1,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 79.8,
+    "P_aux_vent": 0,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 2299.1,
+    "Q_cons": 2881.0776942355888,
+    "Q_rest": 0,
+    "tau_charge": 0.25545555555555555,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.798,
+    "Q_cef_1_40": 2881.0776942355888,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 1149.55,
+    "Q_fouact": 1149.55,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1139.0977443609022,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 290.9888471177945,
+    "Q_consact": 1440.5388471177944
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 15000,
+    "P_ngen": 5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 15000,
+    "Q_cons": 18750,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 90,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 18750,
+    "Q_cef_1_50": 90
+   },
+   "intermediate": {
+    "Q_reqact": 5000,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1250,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1250,
+    "Q_consact": 6250
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 11968.9,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 4500,
+    "Q_cons": 4500,
+    "Q_rest": 7468.9,
+    "tau_charge": 1,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 4500,
+    "Q_cef_1_50": 30
+   },
+   "intermediate": {
+    "Q_reqact": 11968.9,
+    "Q_fouact": 4500,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 4500
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 35549.4,
+    "P_ngen": 6,
+    "eta_H_sys_n": 56.1,
+    "P_aux_vent": 142.2,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 24000,
+    "Q_cons": 42780.74866310161,
+    "Q_rest": 11549.4,
+    "tau_charge": 1,
+    "W_aux_pro": 568.8,
+    "phi_vc": 0,
+    "eta_eff": 0.561,
+    "Q_cef_1_40": 42780.74866310161,
+    "Q_cef_1_50": 568.8
+   },
+   "intermediate": {
+    "Q_reqact": 8887.35,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 4695.187165775401,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 4695.187165775401,
+    "Q_consact": 10695.187165775402
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 9705.3,
+    "P_ngen": 8,
+    "eta_H_sys_n": 57.9,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 9705.3,
+    "Q_cons": 16762.17616580311,
+    "Q_rest": 0,
+    "tau_charge": 0.4043875,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.579,
+    "Q_cef_1_40": 16762.17616580311,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3235.1,
+    "Q_fouact": 3235.1,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 5816.925734024179,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2352.292055267703,
+    "Q_consact": 5587.392055267703
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 5840.6,
+    "P_ngen": 6,
+    "eta_H_sys_n": 88.7,
+    "P_aux_vent": 45.9,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 5840.6,
+    "Q_cons": 6584.667418263811,
+    "Q_rest": 0,
+    "tau_charge": 0.9734333333333334,
+    "W_aux_pro": 44.68059,
+    "phi_vc": 0,
+    "eta_eff": 0.887,
+    "Q_cef_1_40": 6584.667418263811,
+    "Q_cef_1_50": 44.68059
+   },
+   "intermediate": {
+    "Q_reqact": 5840.6,
+    "Q_fouact": 5840.6,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 764.3742953776775,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 744.0674182638106,
+    "Q_consact": 6584.667418263811
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 4500,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 4500,
+    "Q_cons": 5625,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 5625,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 4500,
+    "Q_fouact": 4500,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1125,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1125,
+    "Q_consact": 5625
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 389.8,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 389.8,
+    "Q_cons": 487.25,
+    "Q_rest": 0,
+    "tau_charge": 0.08662222222222223,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 487.25,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 389.8,
+    "Q_fouact": 389.8,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1125,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 97.45,
+    "Q_consact": 487.25
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8131.7,
+    "P_ngen": 10,
+    "eta_H_sys_n": 90.4,
+    "P_aux_vent": 88.7,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8131.7,
+    "Q_cons": 8995.243362831858,
+    "Q_rest": 0,
+    "tau_charge": 0.81317,
+    "W_aux_pro": 72.128179,
+    "phi_vc": 0,
+    "eta_eff": 0.904,
+    "Q_cef_1_40": 8995.243362831858,
+    "Q_cef_1_50": 72.128179
+   },
+   "intermediate": {
+    "Q_reqact": 8131.7,
+    "Q_fouact": 8131.7,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1061.9469026548672,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 863.5433628318584,
+    "Q_consact": 8995.243362831858
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 4500,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 65.3,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 4500,
+    "Q_cons": 5142.857142857143,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 65.3,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 5142.857142857143,
+    "Q_cef_1_50": 65.3
+   },
+   "intermediate": {
+    "Q_reqact": 4500,
+    "Q_fouact": 4500,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 642.8571428571429,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 642.8571428571429,
+    "Q_consact": 5142.857142857143
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 10000,
+    "P_ngen": 10,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 12820.51282051282,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 12820.51282051282,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2820.5128205128203,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2820.5128205128203,
+    "Q_consact": 12820.51282051282
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 2496.9,
+    "P_ngen": 5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 2496.9,
+    "Q_cons": 3201.153846153846,
+    "Q_rest": 0,
+    "tau_charge": 0.49938,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 3201.153846153846,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2496.9,
+    "Q_fouact": 2496.9,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1410.2564102564102,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 704.2538461538461,
+    "Q_consact": 3201.153846153846
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 5000,
+    "P_ngen": 5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 5000,
+    "Q_cons": 6250,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 6250,
+    "Q_cef_1_50": 30
+   },
+   "intermediate": {
+    "Q_reqact": 5000,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1250,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1250,
+    "Q_consact": 6250
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 16063.6,
+    "P_ngen": 8,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 16063.6,
+    "Q_cons": 18358.4,
+    "Q_rest": 0,
+    "tau_charge": 0.5019875,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 18358.4,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 4015.9,
+    "Q_fouact": 4015.9,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1142.857142857143,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 573.7,
+    "Q_consact": 4589.6
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 5,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 714.2857142857143,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 32000,
+    "P_ngen": 8,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 32000,
+    "Q_cons": 32000,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 32000,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 8000,
+    "Q_fouact": 8000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 8000
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 7852.4,
+    "P_ngen": 10,
+    "eta_H_sys_n": 92.6,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 7852.4,
+    "Q_cons": 8479.913606911447,
+    "Q_rest": 0,
+    "tau_charge": 0.2617466666666667,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.926,
+    "Q_cef_1_40": 8479.913606911447,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2617.4666666666667,
+    "Q_fouact": 2617.4666666666667,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 799.1360691144708,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 209.1712023038157,
+    "Q_consact": 2826.6378689704825
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 10,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2820.5128205128203,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 6153.7,
+    "P_ngen": 10,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 6153.7,
+    "Q_cons": 6153.7,
+    "Q_rest": 0,
+    "tau_charge": 0.61537,
+    "W_aux_pro": 18.4611,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 6153.7,
+    "Q_cef_1_50": 18.4611
+   },
+   "intermediate": {
+    "Q_reqact": 6153.7,
+    "Q_fouact": 6153.7,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 6153.7
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8000,
+    "P_ngen": 8,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8000,
+    "Q_cons": 10000,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 10000,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 8000,
+    "Q_fouact": 8000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2000,
+    "Q_consact": 10000
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 24521.5,
+    "P_ngen": 31,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 24521.5,
+    "Q_cons": 31437.82051282051,
+    "Q_rest": 0,
+    "tau_charge": 0.791016129032258,
+    "W_aux_pro": 23.730483870967742,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 31437.82051282051,
+    "Q_cef_1_50": 23.730483870967742
+   },
+   "intermediate": {
+    "Q_reqact": 24521.5,
+    "Q_fouact": 24521.5,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 8743.589743589744,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 6916.320512820513,
+    "Q_consact": 31437.82051282051
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1372.7,
+    "P_ngen": 5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 34.9,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 1372.7,
+    "Q_cons": 1372.7,
+    "Q_rest": 0,
+    "tau_charge": 0.13727,
+    "W_aux_pro": 9.581446,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 1372.7,
+    "Q_cef_1_50": 9.581446
+   },
+   "intermediate": {
+    "Q_reqact": 686.35,
+    "Q_fouact": 686.35,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 686.35
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 3443.3,
+    "P_ngen": 10,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 3443.3,
+    "Q_cons": 3935.2,
+    "Q_rest": 0,
+    "tau_charge": 0.34433,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 3935.2,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3443.3,
+    "Q_fouact": 3443.3,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1428.5714285714287,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 491.9,
+    "Q_consact": 3935.2
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 30000,
+    "P_ngen": 10,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 71.1,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 30000,
+    "Q_cons": 30000,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 213.3,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 30000,
+    "Q_cef_1_50": 213.3
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 10000
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 51800,
+    "P_ngen": 25.9,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 110,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 51800,
+    "Q_cons": 64750,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 220,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 64750,
+    "Q_cef_1_50": 220
+   },
+   "intermediate": {
+    "Q_reqact": 25900,
+    "Q_fouact": 25900,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 6475,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 6475,
+    "Q_consact": 32375
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 32.3,
+    "eta_H_sys_n": 88.1,
+    "P_aux_vent": 101.6,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 4362.883087400681,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 45389.6,
+    "P_ngen": 6,
+    "eta_H_sys_n": 87,
+    "P_aux_vent": 30,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 24000,
+    "Q_cons": 27586.206896551725,
+    "Q_rest": 21389.6,
+    "tau_charge": 1,
+    "W_aux_pro": 120,
+    "phi_vc": 0,
+    "eta_eff": 0.87,
+    "Q_cef_1_40": 27586.206896551725,
+    "Q_cef_1_50": 120
+   },
+   "intermediate": {
+    "Q_reqact": 11347.4,
+    "Q_fouact": 6000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 896.551724137931,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 896.551724137931,
+    "Q_consact": 6896.551724137931
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 10865.6,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 10865.6,
+    "Q_cons": 10865.6,
+    "Q_rest": 0,
+    "tau_charge": 0.8048592592592593,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 10865.6,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3621.866666666667,
+    "Q_fouact": 3621.866666666667,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 3621.866666666667
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8416.3,
+    "P_ngen": 5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 5000,
+    "Q_cons": 6250,
+    "Q_rest": 3416.3,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 6250,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 8416.3,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1250,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1250,
+    "Q_consact": 6250
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 4268.1,
+    "P_ngen": 2.6,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 4268.1,
+    "Q_cons": 5471.923076923077,
+    "Q_rest": 0,
+    "tau_charge": 0.41039423076923076,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 5471.923076923077,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 1067.025,
+    "Q_fouact": 1067.025,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 733.3333333333334,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 300.95576923076925,
+    "Q_consact": 1367.9807692307693
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 657.4,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 60.2,
+    "P_aux_vent": 45.6,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 657.4,
+    "Q_cons": 1092.0265780730897,
+    "Q_rest": 0,
+    "tau_charge": 0.14608888888888888,
+    "W_aux_pro": 6.661653333333334,
+    "phi_vc": 0,
+    "eta_eff": 0.602,
+    "Q_cef_1_40": 1092.0265780730897,
+    "Q_cef_1_50": 6.661653333333334
+   },
+   "intermediate": {
+    "Q_reqact": 657.4,
+    "Q_fouact": 657.4,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2975.0830564784055,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 434.6265780730897,
+    "Q_consact": 1092.0265780730897
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 346068.3,
+    "P_ngen": 35.2,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 140800,
+    "Q_cons": 140800,
+    "Q_rest": 205268.3,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 140800,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 86517.075,
+    "Q_fouact": 35200,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 35200
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 1525.4,
+    "P_ngen": 8,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 136.9,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 1525.4,
+    "Q_cons": 1955.6410256410256,
+    "Q_rest": 0,
+    "tau_charge": 0.190675,
+    "W_aux_pro": 26.1034075,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 1955.6410256410256,
+    "Q_cef_1_50": 26.1034075
+   },
+   "intermediate": {
+    "Q_reqact": 1525.4,
+    "Q_fouact": 1525.4,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2256.4102564102564,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 430.24102564102566,
+    "Q_consact": 1955.6410256410256
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 8,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 130.1,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2256.4102564102564,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 4613.3,
+    "P_ngen": 5,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 95.7,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 4613.3,
+    "Q_cons": 5272.342857142857,
+    "Q_rest": 0,
+    "tau_charge": 0.92266,
+    "W_aux_pro": 88.298562,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 5272.342857142857,
+    "Q_cef_1_50": 88.298562
+   },
+   "intermediate": {
+    "Q_reqact": 4613.3,
+    "Q_fouact": 4613.3,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 714.2857142857143,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 659.0428571428571,
+    "Q_consact": 5272.342857142857
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 2276.4,
+    "P_ngen": 10,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 2276.4,
+    "Q_cons": 2845.5,
+    "Q_rest": 0,
+    "tau_charge": 0.22764,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 2845.5,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2276.4,
+    "Q_fouact": 2276.4,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 569.1,
+    "Q_consact": 2845.5
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 11594.3,
+    "P_ngen": 10,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 10000,
+    "Q_rest": 1594.3,
+    "tau_charge": 1,
+    "W_aux_pro": 30,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 10000,
+    "Q_cef_1_50": 30
+   },
+   "intermediate": {
+    "Q_reqact": 11594.3,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 10000
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 31514.4,
+    "P_ngen": 10,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "Q_cons": 25000,
+    "Q_rest": 11514.4,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 25000,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 15757.2,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2500,
+    "Q_consact": 12500
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 24300,
+    "P_ngen": 24.3,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 104.4,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 24300,
+    "Q_cons": 24300,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 104.4,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 24300,
+    "Q_cef_1_50": 104.4
+   },
+   "intermediate": {
+    "Q_reqact": 24300,
+    "Q_fouact": 24300,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 24300
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 21765.4,
+    "P_ngen": 10,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 21765.4,
+    "Q_cons": 27206.75,
+    "Q_rest": 0,
+    "tau_charge": 0.7255133333333333,
+    "W_aux_pro": 65.2962,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 27206.75,
+    "Q_cef_1_50": 65.2962
+   },
+   "intermediate": {
+    "Q_reqact": 7255.133333333333,
+    "Q_fouact": 7255.133333333333,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1813.7833333333333,
+    "Q_consact": 9068.916666666666
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1269.2307692307693,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 28490.5,
+    "P_ngen": 5,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "Q_cons": 25000,
+    "Q_rest": 8490.5,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 25000,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 7122.625,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1250,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1250,
+    "Q_consact": 6250
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1410.2564102564102,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 28500,
+    "P_ngen": 28.5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 7.7,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 28500,
+    "Q_cons": 36538.46153846154,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 7.7,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 36538.46153846154,
+    "Q_cef_1_50": 7.7
+   },
+   "intermediate": {
+    "Q_reqact": 28500,
+    "Q_fouact": 28500,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 8038.461538461538,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 8038.461538461538,
+    "Q_consact": 36538.46153846154
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 10,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2500,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 37011,
+    "P_ngen": 10,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 37011,
+    "Q_cons": 42298.28571428572,
+    "Q_rest": 0,
+    "tau_charge": 0.925275,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 42298.28571428572,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 9252.75,
+    "Q_fouact": 9252.75,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1428.5714285714287,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1321.8214285714287,
+    "Q_consact": 10574.57142857143
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 67051.4,
+    "P_ngen": 8,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 38.1,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 24000,
+    "Q_cons": 24000,
+    "Q_rest": 43051.4,
+    "tau_charge": 1,
+    "W_aux_pro": 114.3,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 24000,
+    "Q_cef_1_50": 114.3
+   },
+   "intermediate": {
+    "Q_reqact": 22350.466666666667,
+    "Q_fouact": 8000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 8000
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 5323.6,
+    "P_ngen": 3.8,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 5323.6,
+    "Q_cons": 6084.114285714286,
+    "Q_rest": 0,
+    "tau_charge": 0.4669824561403509,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 6084.114285714286,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 1774.5333333333333,
+    "Q_fouact": 1774.5333333333333,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 542.8571428571429,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 253.5047619047619,
+    "Q_consact": 2028.0380952380951
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8499.3,
+    "P_ngen": 33.7,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 41.3,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8499.3,
+    "Q_cons": 10624.125,
+    "Q_rest": 0,
+    "tau_charge": 0.2522047477744807,
+    "W_aux_pro": 10.416056083086053,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 10624.125,
+    "Q_cef_1_50": 10.416056083086053
+   },
+   "intermediate": {
+    "Q_reqact": 8499.3,
+    "Q_fouact": 8499.3,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 8425,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2124.825,
+    "Q_consact": 10624.125
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 9597.3,
+    "P_ngen": 6,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 30,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 9597.3,
+    "Q_cons": 9597.3,
+    "Q_rest": 0,
+    "tau_charge": 0.5331833333333333,
+    "W_aux_pro": 47.9865,
+    "phi_vc": 0,
+    "eta_eff": 1,
+    "Q_cef_1_40": 9597.3,
+    "Q_cef_1_50": 47.9865
+   },
+   "intermediate": {
+    "Q_reqact": 3199.1,
+    "Q_fouact": 3199.1,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 3199.1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 8,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2256.4102564102564,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 22264.4,
+    "P_ngen": 5,
+    "eta_H_sys_n": 65.9,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 15000,
+    "Q_cons": 22761.76024279211,
+    "Q_rest": 7264.4,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.659,
+    "Q_cef_1_40": 22761.76024279211,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 7421.466666666666,
+    "Q_fouact": 5000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2587.2534142640366,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2587.2534142640366,
+    "Q_consact": 7587.253414264036
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 15.1,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 0,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 3775,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 8,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2000,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1410.2564102564102,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 7816.3,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 61.6,
+    "P_aux_vent": 0,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 7816.3,
+    "Q_cons": 12688.798701298701,
+    "Q_rest": 0,
+    "tau_charge": 0.8684777777777778,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.616,
+    "Q_cef_1_40": 12688.798701298701,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 3908.15,
+    "Q_fouact": 3908.15,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2805.194805194805,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2436.2493506493506,
+    "Q_consact": 6344.399350649351
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 12048.3,
+    "P_ngen": 10,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 10000,
+    "Q_cons": 11428.57142857143,
+    "Q_rest": 2048.3,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 11428.57142857143,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 12048.3,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1428.5714285714287,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1428.5714285714287,
+    "Q_consact": 11428.57142857143
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 4.5,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 65.7,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 642.8571428571429,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 8608.2,
+    "P_ngen": 30.1,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 8608.2,
+    "Q_cons": 11036.153846153846,
+    "Q_rest": 0,
+    "tau_charge": 0.2859867109634551,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 11036.153846153846,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 8608.2,
+    "Q_fouact": 8608.2,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 8489.74358974359,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2427.9538461538464,
+    "Q_consact": 11036.153846153846
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 4417.4,
+    "P_ngen": 5,
+    "eta_H_sys_n": 78,
+    "P_aux_vent": 0,
+    "R_dim": 2
+   },
+   "expect": {
+    "Q_fou": 4417.4,
+    "Q_cons": 5663.333333333333,
+    "Q_rest": 0,
+    "tau_charge": 0.44174,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.78,
+    "Q_cef_1_40": 5663.333333333333,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 2208.7,
+    "Q_fouact": 2208.7,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1410.2564102564102,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 622.9666666666667,
+    "Q_consact": 2831.6666666666665
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 30000,
+    "P_ngen": 10,
+    "eta_H_sys_n": 80.8,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 30000,
+    "Q_cons": 37128.71287128713,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0.808,
+    "Q_cef_1_40": 37128.71287128713,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 10000,
+    "Q_fouact": 10000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 2376.237623762376,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 2376.237623762376,
+    "Q_consact": 12376.237623762376
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 32000,
+    "P_ngen": 8,
+    "eta_H_sys_n": 87.5,
+    "P_aux_vent": 30,
+    "R_dim": 4
+   },
+   "expect": {
+    "Q_fou": 32000,
+    "Q_cons": 36571.42857142857,
+    "Q_rest": 0,
+    "tau_charge": 1,
+    "W_aux_pro": 120,
+    "phi_vc": 0,
+    "eta_eff": 0.875,
+    "Q_cef_1_40": 36571.42857142857,
+    "Q_cef_1_50": 120
+   },
+   "intermediate": {
+    "Q_reqact": 8000,
+    "Q_fouact": 8000,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 1142.857142857143,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 1142.857142857143,
+    "Q_consact": 9142.857142857143
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 0,
+    "P_ngen": 5,
+    "eta_H_sys_n": 100,
+    "P_aux_vent": 0,
+    "R_dim": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 0,
+    "tau_charge": 0,
+    "W_aux_pro": 0,
+    "phi_vc": 0,
+    "eta_eff": 0,
+    "Q_cef_1_40": 0,
+    "Q_cef_1_50": 0
+   },
+   "intermediate": {
+    "Q_reqact": 0,
+    "Q_fouact": 0,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 0,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 0,
+    "Q_consact": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_req": 779,
+    "P_ngen": 3.1,
+    "eta_H_sys_n": 80,
+    "P_aux_vent": 30,
+    "R_dim": 1
+   },
+   "expect": {
+    "Q_fou": 779,
+    "Q_cons": 973.75,
+    "Q_rest": 0,
+    "tau_charge": 0.25129032258064515,
+    "W_aux_pro": 7.538709677419355,
+    "phi_vc": 0,
+    "eta_eff": 0.8,
+    "Q_cef_1_40": 973.75,
+    "Q_cef_1_50": 7.538709677419355
+   },
+   "intermediate": {
+    "Q_reqact": 779,
+    "Q_fouact": 779,
+    "W_par_unite": 1000,
+    "Q_H_sys_ls_100": 775,
+    "Q_H_sys_ls_0": 0,
+    "phi_threact": 194.75,
+    "Q_consact": 973.75
+   }
+  }
+ ]
+}
