@@ -21,3 +21,4 @@ jobs:
       - run: .venv/bin/python -m unittest discover -s spec/tools
       - run: .venv/bin/python spec/tools/check.py
       - run: .venv/bin/python spec/tools/vectors.py --check
+      - run: .venv/bin/python spec/tools/issues.py --check

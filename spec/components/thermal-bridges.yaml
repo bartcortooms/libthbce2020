@@ -86,6 +86,7 @@ outputs: [phi_sh_s_l, phi_sh_vc_l, H_Th_l, H_Th_set_l, H_Th_pt, phi_sh_s_pt, phi
 
 readings:
   unit-of-the-solar-factor:
+    kind: contradiction
     question: Is the solar factor of a bridge in metres or per metre?
     where: Table 50, pp. 299–300, against Eq. 300, p. 301
     options:
@@ -102,6 +103,7 @@ readings:
       Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 286
       (SHA-256 d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915).
   direction-of-the-interpolation:
+    kind: contradiction
     question: Does f_ce = 1 mean conditions c or conditions e?
     where: Eq. 303, p. 301, against Table 50, p. 300
     options:
@@ -119,6 +121,7 @@ readings:
     in_2012: Eq. 460, p. 346, has no f_ce. It gives the factor of conditions c to Cep, as Eq. 303 does in Th-C.
     status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
   what-selects-the-solar-factor:
+    kind: contradiction
     question: In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
     where: Eq. 302, p. 301, against Table 50, p. 299
     options:
@@ -139,6 +142,7 @@ readings:
       replaced this equation by Eqs. 301 to 303 and kept the parameter in its table.
     status: No official answer known for 2020. The previous official text prints the other option, in an equation that 2020 replaced.
   sky-without-a-buffer:
+    kind: gap
     question: What are the reduction coefficients of a bridge that leads outdoors?
     where: §5.19.3.2, p. 301
     options:
@@ -163,6 +167,7 @@ readings:
       For windows, Eq. 399, p. 306, writes both cases as in 2020.
     status: No official answer known.
   name-of-the-second-conductance:
+    kind: contradiction
     question: What does Eq. 305 define?
     where: Eqs. 304 and 305, p. 301, against Table 50, p. 299
     options:
@@ -185,6 +190,7 @@ readings:
       Eq. 462, p. 346, prints the same HTh,l under the same sentence. The sheet on walls prints HTH_set,k there (Eq. 455, p. 338).
     status: No official answer known. Only replaces-eq-304 changes HTh,l and its total, for a bridge behind a buffer space.
   sign-of-the-sky-exchange:
+    kind: contradiction
     question: Is Q_er positive when the bridge loses heat to the sky?
     where: Table 50, p. 299, against Eq. 17, p. 41
     options:
@@ -201,6 +207,7 @@ readings:
       with plus signs in Eq. 481, p. 359.
     status: No official answer known.
   star-before-the-index:
+    kind: wording
     question: Does "*l" after a name multiply by the length?
     where: Eq. 299, p. 301, and Eq. 306, p. 302, against Table 50, p. 299
     options:
@@ -215,6 +222,7 @@ readings:
     in_2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
     status: No official answer known.
   which-bridges-count-in-the-length:
+    kind: contradiction
     question: Does the total length cover every bridge or only the vertical ones?
     where: Eq. 310, p. 305, and Table 51, p. 304, against Table 49, p. 295, and Table 50, p. 299
     options:

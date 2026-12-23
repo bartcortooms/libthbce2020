@@ -13,7 +13,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `from`, on an input | The component that calculates this input, under the same name and unit |
 | `outputs` | The names whose values a test case checks |
-| `readings` | Places where the text is unclear, incomplete or contradictory |
+| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one |

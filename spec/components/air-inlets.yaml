@@ -81,6 +81,7 @@ outputs: [q_v_EA]
 
 readings:
   fixed-inlet:
+    kind: gap
     question: How is a fixed inlet described?
     where: Under Eq. 141, p. 147, and Eq. 144, p. 148
     options:
@@ -99,6 +100,7 @@ readings:
     in_2012: Page 182 prints the same infinite dP_1, and Eq. 253, p. 183, the same formulas.
     status: Algebra. No interpretation needed.
   unit-of-the-module:
+    kind: contradiction
     question: In which unit does the module enter, and in which does the flow come out?
     where: Above Eq. 141, p. 147, and Table 21, p. 137, against the remark on p. 136
     options:
@@ -119,6 +121,7 @@ readings:
     in_2012: Eq. 250, p. 182, the m³/h of Table 22, p. 173, and the remark on p. 172 are the same.
     status: No official answer known for 2020. The previous official text prints the same.
   unit-of-the-coefficients:
+    kind: gap
     question: What is the unit of C and C_prime?
     where: Table 21, p. 139
     options:
@@ -131,6 +134,7 @@ readings:
     in_2012: Table 22, p. 175, prints the same dash.
     status: Dimensional analysis. No interpretation needed.
   negative-parameters:
+    kind: contradiction
     question: May the module and the two pressure thresholds be negative?
     where: Table 21, p. 137, against §5.6.3.2.1, pp. 147–148
     options:
@@ -145,6 +149,7 @@ readings:
     in_2012: Table 22, p. 173, has the same bounds.
     status: No official answer known for 2020. The previous official text prints the same.
   order-of-the-thresholds:
+    kind: gap
     question: What if regulation does not end at a higher pressure difference than it starts?
     where: §5.6.3.2.1, p. 148, and Table 21, p. 137, which sets no order
     options:
@@ -162,6 +167,7 @@ readings:
     in_2012: Page 183 prints the same intervals and conditions, and Table 22, p. 173, sets no order.
     status: No official answer known for 2020. The previous official text prints the same.
   falling-flow:
+    kind: gap
     question: What if the flow falls between the thresholds (a < 0)?
     where: Under Eq. 145, p. 148
     options:
@@ -174,6 +180,7 @@ readings:
     in_2012: Page 183 prints the same condition, also without a consequence.
     status: No official answer known for 2020. The previous official text prints the same.
   hyphen-before-the-upper-piece:
+    kind: wording
     question: Is the hyphen in front of the unnumbered formula a minus sign?
     where: Above Eq. 143, p. 148
     options:

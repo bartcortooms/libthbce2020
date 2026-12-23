@@ -101,6 +101,7 @@ outputs: [phi_i, phi_l, phi_la, phi_mq, f_rs, f_rm, phi_sys_rad_s, phi_sys_rad_m
 
 readings:
   sunlight-on-the-light-walls:
+    kind: error
     question: How much sunlight reaches the light walls?
     where: Eq. 351, p. 316, against Eqs. 347 and 348, p. 316
     options:
@@ -126,6 +127,7 @@ readings:
       prints for f_rld.
     status: No official answer known for 2020. The previous official text prints the chosen formula.
   other-radiant-heat-on-the-light-walls:
+    kind: error
     question: How much of the radiant heat from people, appliances, lighting and systems reaches the light walls?
     where: Eqs. 347 to 350, p. 316
     options:
@@ -145,6 +147,7 @@ readings:
       the windows. The light walls' share is included.
     status: No official answer known for 2020. The previous official text gives this heat to the surface point.
   window-loss-of-the-light-walls:
+    kind: contradiction
     question: Does heat on the light walls lose a part through the windows, as heat on the windows does?
     where: Eq. 361, p. 318, with Table 52, p. 310
     options:
@@ -175,6 +178,7 @@ readings:
       the light walls. Sunlight loses nothing.
     status: No official answer known for 2020. The previous official text gives the results of the chosen option.
   emitter-share-of-the-surface-point:
+    kind: gap
     question: Which share f_rs of the radiant power of the emitters goes to the surface point?
     where: Eq. 372, p. 320, and Table 52, p. 309. No formula is printed.
     options:
@@ -220,6 +224,7 @@ readings:
       lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
     status: No official answer known for 2020. The previous official text prints the chosen formula.
   heavy-area-above-the-room:
+    kind: gap
     question: What if the heavy walls and the windows together exceed the total interior area?
     where: Eqs. 350 to 352, pp. 316–317, with Eqs. 313 and 317, pp. 312–313
     options:
@@ -247,6 +252,7 @@ readings:
       highest value allowed for A_m_surf is also infinite (p. 353).
     status: No official answer known for 2020. The previous official text prints no limit.
   unit-of-the-lighting-heat:
+    kind: contradiction
     question: Is the heat from the lighting a power or an energy?
     where: Table 52, p. 307, against Eqs. 346 to 348, p. 316
     options:

@@ -123,6 +123,7 @@ outputs: [theta_i_mean, theta_s_mean, theta_mq_mean, theta_rm_mean, theta_op_mea
 
 readings:
   glazing-term-in-the-mass-forcing:
+    kind: error
     question: Does the outdoor temperature seen by the windows drive the mass?
     where: Eq. 366, p. 319, against Eq. 367, p. 319
     options:
@@ -140,6 +141,7 @@ readings:
     in_2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
     status: No official answer known for 2020. The previous official text prints the term.
   no-entering-air:
+    kind: gap
     question: What happens in an hour without entering air (H_gei = 0)?
     where: Eqs. 362, 364, 366 and 367, pp. 318–319
     options:
@@ -156,6 +158,7 @@ readings:
     because: It changes no defined result.
     status: Algebra. No interpretation needed when H_gei > 0.
   no-windows:
+    kind: gap
     question: What does Eq. 361 give in a group without windows?
     where: Eq. 361, p. 318
     options:
@@ -169,6 +172,7 @@ readings:
     because: Eq. 349 makes phi_l proportional to A_baies.
     status: Algebra, given Eq. 349.
   heat-on-the-light-walls:
+    kind: error
     question: Does radiant heat that lands on light interior walls stay in the group?
     where: Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
     options:
@@ -189,6 +193,7 @@ readings:
       loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
     status: No official answer known for 2020. The previous official text gives this heat to the surface point.
   operative-temperature-weight:
+    kind: contradiction
     question: Which temperature does p_top weight?
     where: Table 52, p. 309, against Eq. 371, p. 319
     options:
@@ -206,6 +211,7 @@ readings:
       temperature as Eq. 371 with 0.5. The table kept the old description.
     status: No official answer known.
   mean-mass-temperature:
+    kind: gap
     question: Which average of the mass temperature enters case 1?
     where: §5.21.3.14, p. 320
     options:

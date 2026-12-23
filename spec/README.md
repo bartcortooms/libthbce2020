@@ -6,6 +6,7 @@ A specification of the French energy method for new buildings, one calculation a
 
 - **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
 - **To check or add one,** read [PROCESS.md](PROCESS.md).
+- **To see where the official text is wrong or unclear,** read the [list of problems](ISSUES.md).
 - **To know why it is made this way,** and what failed, read the [journal](JOURNAL.md).
 
 Where the official text is unclear or contradicts itself, a component says so in a named *reading*, with the options, our choice and its reason. If you know an official answer, open an issue with the name of the reading.
