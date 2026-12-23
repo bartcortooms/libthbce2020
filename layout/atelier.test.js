@@ -917,7 +917,12 @@ describe('One choice changes one thing', () => {
         expect(await settings(setting), setting).toEqual(before)
       }
       // The effect of each type of house stands beside it before one is chosen.
-      const kept = (await settings('example')).filter(([key]) => !/width|open/.test(key))
+      // Its roof and its large window have other names: the values are what stays.
+      const values = async () =>
+        (await settings('example'))
+          .filter(([key]) => !/width|open/.test(key))
+          .map(([key, text]) => [key, text.split('\n')[1]])
+      const kept = await values()
       if (phone) await page.locator('#foot button').nth(1).click()
       await page.locator('[data-key="set-example"]').click()
       expect(await page.locator('.house.choose > p').first().innerText()).toContain('Le reste ne change pas')
@@ -925,7 +930,7 @@ describe('One choice changes one thing', () => {
       await calculated(page)
       await page.locator('.back').click()
       if (phone) await page.locator('#aside > .close').click()
-      expect((await settings('example')).filter(([key]) => !/width|open/.test(key))).toEqual(kept)
+      expect(await values()).toEqual(kept)
       await sound(page, 'an attic house')
       expect(errors).toEqual([])
       await close()
