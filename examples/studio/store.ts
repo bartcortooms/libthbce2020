@@ -8,8 +8,11 @@ import { figuresFor, yieldRanking } from './results.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
 import type {
+  Aside,
   AskedQuestion,
+  Base,
   Guess,
+  House,
   Inputs,
   Kept,
   Pair,
@@ -49,7 +52,10 @@ export const state: State = {
   warning: '',
   asked: undefined,
   moved: undefined,
-  /** The visitor's own house while another one is on screen, so that nothing replaces it silently. */
+  houses: [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }],
+  house: 0,
+  told: undefined,
+  /** The visitor's own house while a question is asked on another one. */
   aside: undefined
 }
 
@@ -81,21 +87,26 @@ export function ahead() {
 export const changes = () => (state.before ? changesBetween(state.before.inputs, state.inputs) : [])
 
 // ---- The year of the house on screen
-/** Something was changed while the very first year was being calculated. */
-let waiting = false
+/**
+ * The house to compare with, while the house on screen has no year of its own yet. A house from outside is calculated
+ * after it, and a change made meanwhile is still measured from it.
+ */
+let base: (Base & { run?: Run }) | undefined,
+  /** The year being calculated is that of `base`. */
+  underway = false
 listen({
   progress(share, phase) {
     Object.assign(state, { progress: share, phase })
     emit('progress')
   },
   failed(message) {
-    state.busy = false
+    state.busy = underway = false
     state.error = plain(message, state.inputs.climate === 'csv')
     if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'ask' }
     draw()
   },
   missing(words) {
-    state.busy = false
+    state.busy = underway = false
     state.notice = words
     draw()
   },
@@ -105,7 +116,13 @@ listen({
     emit('day')
   }
 })
-function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
+/** Stops the calculation, for a house whose year is there. */
+function stop() {
+  halt()
+  base = undefined
+  underway = false
+}
+function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Part) {
   state.error = state.notice = ''
   yieldRanking()
   const known = recall(inputs)
@@ -116,18 +133,14 @@ function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
   }
   Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, phase: '' })
   draw()
-  return compute(inputs, state.files, then, part)
+  return compute(inputs, files, then, part)
 }
 
 function land(run: Run) {
+  base = undefined
   state.busy = false
   state.run = run
   if (state.asked?.stage === 'run') state.asked = { ...state.asked, stage: 'done' }
-  if (waiting) {
-    waiting = false
-    state.before = run
-    return launch()
-  }
   if (
     state.before &&
     !state.asked &&
@@ -147,7 +160,28 @@ function settle() {
   needDay()
   draw()
 }
-const launch = () => calculate(state.inputs, land)
+const launch = () => calculate(state, land)
+const same = (a: Base, b: Base) => a.files === b.files && !changesBetween(a.inputs, b.inputs).length
+/** The year of `base`, then that of the house on screen when it is another one. */
+function begin() {
+  const start = base!,
+    then = (run: Run) => {
+      underway = false
+      start.run = run
+      if (same(start, state)) return land(run)
+      return calculate(
+        state,
+        after => {
+          state.before = run
+          land(after)
+        },
+        [1, 2]
+      )
+    }
+  if (start.run) return then(start.run)
+  underway = true
+  return calculate(start, then, same(start, state) ? undefined : [0, 2])
+}
 // ---- A question: one change to the house on screen, a guess, then the year
 const snapshot = (): Kept => {
   const { inputs, files, run, before, aside } = state
@@ -183,7 +217,7 @@ export function giveBack() {
     ((['inputs', 'run', 'before'] as const).every(key => state[key] === asked.origin[key]) && !state.busy)
   )
     return draw()
-  halt()
+  stop()
   Object.assign(state, asked.origin, { side: 'after', delta: false, busy: false, error: '', notice: '' })
   if (!state.run) return launch()
   settle()
@@ -198,43 +232,42 @@ export function keepAnswer() {
 function release() {
   const { asked } = state
   if (!asked?.guest) return keepAnswer()
-  halt()
+  stop()
   Object.assign(state, asked.origin, { asked: undefined, busy: false, error: '', notice: '' })
 }
-export const runNow = launch
+/** The first year of the page. */
+export const runNow = () => replace(state.inputs)
 
-function byHand() {
+/** Another year for the house on screen. The house as it was stays as the one to compare with. */
+function byHand(next: Partial<Base>) {
   keepAnswer()
   state.side = 'after'
-  if (state.run) state.before ??= state.run
-  else waiting = state.busy
+  if (!base) state.before ??= state.run
+  // The house itself could not be calculated: there is nothing to compare with.
+  else if (!base.run && (state.error || state.notice)) base = { inputs: state.inputs, files: state.files, ...next }
+  Object.assign(state, next)
+  if (state.told?.what === 'restored') state.told = undefined
+  draw()
+  if (underway) return
+  if (base) begin()
+  else launch()
 }
-/** A change made by the visitor. The house as it was stays as the one to compare with. */
+/** A change made by the visitor. */
 export function change(patch: Patch) {
   const next = { ...state.inputs, ...patch }
   if (patch.glass !== undefined && patch.protectedU === undefined)
     Object.assign(next, withGlass(state.inputs, patch.glass))
   if ((Object.keys(next) as Setting[]).every(key => next[key] === state.inputs[key])) return
-  byHand()
-  state.inputs = next
-  if (waiting) return draw()
-  draw()
-  launch()
+  byHand({ inputs: next })
 }
 /** The visitor's own weather files, for the house on screen. */
-export function useFiles(files: WeatherFiles) {
-  byHand()
-  state.files = files
-  state.inputs = { ...state.inputs, climate: 'csv' }
-  draw()
-  if (!waiting) launch()
-}
+export const useFiles = (files: WeatherFiles) => byHand({ inputs: { ...state.inputs, climate: 'csv' }, files })
 /** Back to the house of the start: every change undone together. */
 export function undoAll() {
   if (!state.before) return
   if ((state.asked?.origin && state.asked.stage !== 'ask') || state.asked?.guest) return giveBack()
   keepAnswer()
-  halt()
+  stop()
   const { before } = state
   Object.assign(state, {
     inputs: { ...before.inputs },
@@ -255,60 +288,145 @@ export function fromHere() {
   Object.assign(state, { before: undefined, side: 'after', delta: false })
   draw()
 }
-
-/** Keeps the visitor's house so that it can come back from an opened file. */
-function keepAside(name: string) {
-  const { inputs, files, run, before, aside } = state
-  const own = before || (Object.keys(defaults) as Setting[]).some(key => inputs[key] !== defaults[key])
-  if (own) state.aside = { name, inputs, files, run: stale() ? undefined : run, before, aside }
+function leaveGuest({ inputs, files, run, before, aside }: Aside) {
+  stop()
+  Object.assign(state, { inputs, files, run, before, aside, busy: false, error: '', notice: '' })
 }
-/** A house that comes from outside takes the screen: the visitor's own one waits beside it. */
-export function open(name: string, inputs: Inputs, from?: Inputs, files?: OpenedFiles) {
-  release()
-  keepAside(name)
-  if (state.aside) state.aside.name = name
-  return replace(inputs, from, files)
-}
+/** The house of a question gives way to the visitor's own, after a setting was changed on it. */
 export function takeBack() {
   const { aside } = state
-  Object.assign(state, { asked: undefined, aside: aside?.aside, side: 'after', delta: false, error: '', notice: '' })
-  if (!aside) {
-    state.before = undefined
-    state.files = {}
-    return replace({ ...defaults })
-  }
-  Object.assign(state, { inputs: aside.inputs, files: aside.files, before: aside.before })
-  if (!aside.run) return launch()
-  halt()
-  Object.assign(state, { run: aside.run, busy: false })
+  if (!aside) return
+  leaveGuest(aside)
+  Object.assign(state, { asked: undefined, side: 'after', delta: false })
+  if (!state.run) return launch()
   settle()
 }
-/** The weather files of a house that is opened, and those of the house it is compared with. */
+
+// ---- The open houses. A file or a link adds one, and nothing it brings replaces another.
+export const onScreen = () => state.houses.find(house => house.id === state.house)!
+/** The house on screen as it stands, without the year of another one. */
+function present(): House {
+  const { inputs, files, before } = state,
+    from = base && !same(base, state) ? { inputs: base.inputs, files: base.files } : undefined
+  return { ...onScreen(), inputs, files, before, from, run: base || stale() ? undefined : state.run }
+}
+/** The open houses as they stand now. A question that is not answered yet leaves no trace. */
+export function openHouses(): House[] {
+  const { asked, aside } = state
+  let held: Kept | undefined = asked?.origin && (asked.guest || asked.stage !== 'done') ? asked.origin : aside
+  while (held?.aside) held = held.aside
+  const now = held
+    ? { ...onScreen(), inputs: held.inputs, files: held.files, before: held.before, run: held.run, from: undefined }
+    : asked?.origin
+      ? { ...present(), before: asked.origin.before ?? asked.origin.run }
+      : present()
+  return state.houses.map(house => (house.id === state.house ? now : house))
+}
+/** The house shown before this one, for when this one cannot be calculated. */
+let earlier: number | undefined
+export const houseBefore = () =>
+  base && !state.aside ? state.houses.find(house => house.id === earlier && house.id !== state.house) : undefined
+/** Puts one of the open houses on screen as it was left. */
+export function show(id: number) {
+  const house = state.houses.find(item => item.id === id)
+  if (!house) return
+  if (id === state.house) return state.aside ? (state.asked?.guest ? giveBack() : takeBack()) : draw()
+  release()
+  while (state.aside) leaveGuest(state.aside)
+  if (!houseBefore()) earlier = state.house
+  state.houses = state.houses.map(item => (item.id === state.house ? present() : item))
+  put(house)
+}
+function put(house: House) {
+  const { id, inputs, files, run, before, from } = house
+  stop()
+  Object.assign(state, {
+    house: id,
+    inputs,
+    files,
+    before: run && before,
+    aside: undefined,
+    asked: undefined,
+    side: 'after',
+    delta: false,
+    panel: '',
+    busy: false,
+    error: '',
+    notice: '',
+    told: undefined
+  })
+  // An envelope has no other picture.
+  if (house.study && ['dh', 'cep'].includes(state.fig)) Object.assign(state, { fig: 'bbio', layer: '', period: 'year' })
+  if (run) {
+    state.run = run
+    return settle()
+  }
+  base = before ? { inputs: before.inputs, files: before.files, run: before } : (from ?? { inputs, files })
+  begin()
+}
+/** Adds a house that comes from outside, and gives its number. The same content is not opened twice. */
+export function add(made: Omit<House, 'id'>) {
+  const known = state.houses.find(house => house.origin !== 'own' && house.content === made.content)
+  if (known) return known.id
+  const id = Math.max(...state.houses.map(house => house.id)) + 1,
+    taken = new Set(state.houses.map(house => house.name))
+  let { name } = made
+  for (let copy = 2; taken.has(name); copy++) name = made.name + ' (' + copy + ')'
+  state.houses = [...state.houses, { ...made, id, name }]
+  return id
+}
+/** Takes an opened house off the list. The page says so and can put it back. */
+export function remove(id: number) {
+  const at = state.houses.findIndex(house => house.id === id),
+    shown = id === state.house
+  if (at < 1) return
+  if (shown) show(0)
+  const house = state.houses[at]
+  state.houses = state.houses.filter(item => item !== house)
+  state.told = { what: 'removed', house, at, shown }
+  draw()
+}
+export function putBack() {
+  const { told } = state
+  if (told?.what !== 'removed') return
+  state.houses = state.houses.toSpliced(told.at, 0, told.house)
+  state.told = undefined
+  if (told.shown) show(told.house.id)
+  else draw()
+}
+/** Every house of an earlier visit to this tab, with the one that was on screen. */
+export function bringBack(houses: House[], id: number) {
+  state.houses = houses
+  put(houses.find(house => house.id === id) ?? houses[0])
+}
+/** The example again, as on a first visit. */
+export function startAgain() {
+  Object.assign(state, opening)
+  bringBack([{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }], 0)
+}
+
+/** The weather files of the house put on screen, and those of the house it is compared with. */
 interface OpenedFiles {
   files?: WeatherFiles
   fromFiles?: WeatherFiles
 }
-/** A house put on screen by the page: that of a question, a reopened study, a reset. `from` is compared with it. */
+/** The house on screen gives way to another state of itself, or to that of a question. `from` is compared with it. */
 export function replace(inputs: Inputs, from?: Inputs, { files = {}, fromFiles = files }: OpenedFiles = {}) {
-  waiting = false
   if (state.asked?.stage !== 'run') state.asked = undefined
   Object.assign(state, {
     inputs: { ...defaults, ...inputs },
     before: undefined,
     side: 'after',
     delta: false,
-    files: from ? fromFiles : files
+    files
   })
-  if (!from) return launch()
-  return calculate(
-    { ...defaults, ...from },
-    run => {
-      state.before = run
-      state.files = files
-      calculate(state.inputs, land, [1, 2])
-    },
-    [0, 2]
-  )
+  base = from ? { inputs: { ...defaults, ...from }, files: fromFiles } : { inputs: state.inputs, files }
+  begin()
+}
+/** The house on screen and the one it is compared with, when their weather has to be chosen again. */
+export const pairOnScreen = () => {
+  const { inputs, before, from } = present()
+  return { inputs, from: before?.inputs ?? from?.inputs }
 }
 
 /** Moves to another picture. Keep the same time and zoom across the three calculations, even through the ranking. */
@@ -335,7 +453,10 @@ export function wantRecord(value: boolean) {
 }
 /** After a failed change: back to the house that is still on screen. */
 export function backToShown() {
-  const { run } = state
+  const { run } = state,
+    earlierHouse = houseBefore()
+  if (state.aside) return state.asked ? giveBack() : takeBack()
+  if (earlierHouse) return show(earlierHouse.id)
   if (!run) return
   Object.assign(state, { inputs: { ...run.inputs }, files: run.files, error: '', notice: '', busy: false })
   land(run)

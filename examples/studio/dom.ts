@@ -97,10 +97,16 @@ export function s(spec: string, attrs?: First, ...children: Child[]): SVGElement
 export const el = (id: string) => document.getElementById(id) as HTMLElement
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
+/** A sentence around the name of a file, which takes the place of {}. */
+export function named(text: string, name: string) {
+  const [before, after] = text.split('{}')
+  return [before, h('b.fileName', name), after]
+}
+
 /** Hands a file to the reader: an object as JSON, or text of the given type. */
 export function download(name: string, value: unknown, type = 'application/json') {
   const link = document.createElement('a')
-  link.download = type === 'application/json' ? name + '.json' : name
+  link.download = name
   link.href = URL.createObjectURL(
     new Blob([typeof value === 'string' ? value : JSON.stringify(value, null, 2)], { type })
   )

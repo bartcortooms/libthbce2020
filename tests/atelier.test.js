@@ -18,6 +18,10 @@ import { legal, rowOf, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.ts'
 import { statement, writeStudy } from '../examples/studio/rsee.ts'
+import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
+import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
+import { fileNameOf } from '../examples/studio/houses.ts'
+import { syntheticRsee } from './rsee-fixture.js'
 import { heaviest, byFamily, rows } from '../examples/studio/rank.ts'
 import { cancelSeries, figuresFor, remember, runSeries, series, yieldRanking } from '../examples/studio/results.ts'
 import { annual } from '../examples/studio/energy.ts'
@@ -568,9 +572,71 @@ describe('What an opened study can be compared for', () => {
       expect(fr).toContain('votre fichier mine.csv. Si c’est bien l’année conventionnelle de la zone H1c')
       expect(en).toContain('your file mine.csv. If it is the conventional year of zone H1c')
       const [sans, without] = words(complete)
-      expect(sans).toContain('ne sont pas comparables')
-      expect(without).toContain('are not comparable')
+      expect(sans).toContain('sans les comparer')
+      expect(without).toContain('Not to be compared yet')
     }
+  })
+})
+
+describe('What a file holds', () => {
+  const why = act => { try { act() } catch (error) { return error.message } return 'opened' }
+  const saved = JSON.stringify(snapshot(false, session))
+  it('is found from its content, whatever its name', () => {
+    expect(recognise('a.txt', syntheticRsee()).kind).toBe('rsee')
+    expect(recognise('a.json', '\uFEFF ' + saved).kind).toBe('saved')
+    expect(recognise('a.json', JSON.stringify(old(JSON.parse(saved)))).kind).toBe('saved')
+    expect(recognise('a.txt', 'h;Te0;Teciel\n0;1;2').kind).toBe('weather')
+    expect(recognise('a.json', JSON.stringify(declare(defaults))).kind).toBe('declaration')
+  })
+  it('gives the house of an annual report, under the climate it was calculated with', () => {
+    const report = (id, source = '') => recognise('r.json', JSON.stringify({ house: declare(defaults), report: { climate: { sources: { thBC: { id, source } } } } })).inputs
+    expect(JSON.parse(report('open-H2b.4c-x').json)).toEqual(JSON.parse(JSON.stringify(declare(defaults))))
+    expect(report('open-H2b.4c-x').future).toBe('4c')
+    expect(report('open-H2b-x')).toMatchObject({ future: 'now', climate: 'open' })
+    expect(report('mine.csv', 'Local CSV · mine.csv').climate).toBe('csv')
+  })
+  it('is refused with what to do, and never with the words of a parser', () => {
+    for (const [name, start, words] of [
+      ['a.xml', '%PDF-1.7', /PDF/], ['a.pdf', 'x', /PDF/], ['a.bin', '\x89PNG', /image/], ['a.xlsx', 'PK\x03\x04', /classeur/],
+      ['a.docx', 'PK\x03\x04', /document de texte/], ['a.bin', 'PK\x03\x04', /archive/]
+    ]) expect(why(() => refuseBinary(name, start)), name).toMatch(words)
+    expect(why(() => refuseBinary('a.xml', '<?xml'))).toBe('opened')
+    for (const [name, text, words] of [
+      ['a.json', '', /vide ou abîmé/], ['a.json', '{"a":', /vide ou abîmé/], ['a.json', '{"a":1}', /ne vient pas de l’Atelier/],
+      ['a.json', '{"climate":{},"hour":3}', /une seule heure/], ['a.txt', 'Bonjour', /ni une étude RE2020/],
+      ['a.json', '{"format":"atelier-thbce/9"}', /ne connaît pas/], ['a.xml', syntheticRsee().slice(0, 4000), /incomplet/],
+      ['a.json', '{"site":{}}', /Détail du calcul/], ['a.json', '{"a":"' + 'x'.repeat(2 ** 21) + '"}', /2 Mio/]
+    ]) expect(why(() => recognise(name, text)), text.slice(0, 40)).toMatch(words)
+  })
+})
+
+describe('The visitor’s own weather years', () => {
+  const columns = ['h', 'Te0', 'Teciel', 'Teau', 'IDn', 'Idi', 'Gamma', 'Psi', 'we0', 'Vent']
+  const year = (rows = 8760, change = row => row) =>
+    [columns, ...Array.from({ length: rows }, (_, h) => [h, h === 5 ? -7.5 : 10, 2, 11, 0, 0, 0, 0, 6, 3])].map((row, i) => change(row, i).join(',')).join('\n')
+  it('are read as a French spreadsheet writes them', async () => {
+    const french = '\uFEFF' + year().replaceAll(',', ';').replaceAll('.', ',').replaceAll('\n', '\r\n') + '\r\n;;;;;;;;;\r\n'
+    expect(plainCsv(year())).toBe(year())
+    expect(plainCsv(french).replace('\uFEFF', '').replaceAll('\r\n', '\n')).toBe(year())
+    expect(await checkYear(french, 'bc', true)).toEqual({ min: -7.5, max: 10 })
+  })
+  it('are refused with the row or the column, before anything is calculated', async () => {
+    const bad = async text => (await checkYear(text, 'bc', true)).bad
+    expect(await bad(year(902))).toMatch(/^902 lignes au lieu de 8 760/)
+    expect(await bad(year(8760, row => row.filter((_, i) => i !== 6)))).toMatch(/colonne .*Gamma/)
+    expect(await bad(year(8760, row => row.filter((_, i) => i !== 3)))).toMatch(/colonne .*Teau/)
+    expect(await bad(year(8760, (row, i) => i === 11 ? row.with(1, 'x') : row))).toMatch(/ligne 12\s: .*Te0/)
+    expect(await bad('Bonjour')).toMatch(/\S/)
+  })
+  it('take the place that their name announces, and no other', () => {
+    expect(['Th-BC-H1c.csv', 'H2b_Th-D.csv', 'thbc.csv', 'RT_BC_H1a.csv', 'annee.csv', 'dossier-bc-th-d.csv'].map(modeOf)).toEqual(['bc', 'd', 'bc', 'bc', undefined, undefined])
+  })
+})
+
+describe('Names of the files that are saved', () => {
+  it('say which house, and never repeat the name of a file that was opened', () => {
+    expect(fileNameOf({ name: 'x', inputs: defaults })).toBe('atelier-plain-pied-rectangulaire-tours')
+    expect(fileNameOf({ name: 'client.json', inputs: { ...defaults, example: 'custom', json: JSON.stringify(declare(defaults)) } })).toBe('atelier-declaration-H2b')
   })
 })
 

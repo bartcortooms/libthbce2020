@@ -1,13 +1,14 @@
 // Beside the picture: the house and its settings. On a phone they open as a sheet from the bottom bar, as the questions do.
 import { h, el, fill } from './dom.ts'
 import { L, n, fixed } from './i18n.ts'
-import { state, go, change, reference } from './store.ts'
+import { state, go, change, onScreen, reference } from './store.ts'
 import { groups, titles, shorts, choices, exacts, wordsFor } from './options.ts'
 import { mains, names, digits, tightest } from './figures.ts'
 import { figuresFor, series } from './results.ts'
 import { calculate, seriesProgress } from './rank.ts'
 import { questionList } from './asking.ts'
-import { importedBox } from './rsee.ts'
+import { comparedBox } from './rsee.ts'
+import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
 import type { Figure, Figures, Inputs } from './types.ts'
@@ -29,35 +30,58 @@ function house() {
   const { inputs } = state,
     names = titles(inputs),
     custom = inputs.example === 'custom',
-    guest = Boolean(state.asked?.guest || state.aside?.guest)
+    guest = Boolean(state.asked?.guest || state.aside?.guest),
+    open = onScreen(),
+    study = guest ? null : comparedBox(open),
+    // Another type of house would take the place of the study: it is chosen on the visitor's own.
+    settings = groups(inputs).filter(([, list]) => !(study && list.includes('example')))
   return h(
     'section.house',
-    h('h2', guest ? L('La maison tout électrique', 'The all-electric house') : L('La maison', 'The house')),
+    h(
+      'h2',
+      guest
+        ? L('La maison tout électrique', 'The all-electric house')
+        : study
+          ? L('La maison de l’étude', 'The house of the study')
+          : L('La maison', 'The house')
+    ),
     guest
-      ? h('p', L('Celle de la question. La vôtre est gardée de côté.', 'The one of the question. Yours is kept aside.'))
-      : h(
+      ? h(
           'p',
-          custom
-            ? L(
-                'Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.',
-                'This house comes from a declaration: its values are changed in the text.'
-              )
-            : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')
-        ),
-    custom
-      ? [
-          importedBox(),
+          open.origin === 'own'
+            ? L('Celle de la question. La vôtre est gardée de côté.', 'The one of the question. Yours is kept aside.')
+            : [
+                L('Celle de la question. ', 'The one of the question. '),
+                nameOf(open),
+                L(' est gardée de côté.', ' is kept aside.')
+              ]
+        )
+      : (study ??
           h(
-            'button.second',
-            { type: 'button', onclick: () => go({ sheet: 'json' }) },
-            L('Voir et modifier la déclaration', 'See and edit the declaration')
-          )
-        ]
+            'p',
+            custom
+              ? L(
+                  'Cette maison vient d’une déclaration : ses valeurs se changent dans le texte.',
+                  'This house comes from a declaration: its values are changed in the text.'
+                )
+              : L('Changez un réglage : l’année est recalculée.', 'Change a setting: the year is calculated again.')
+          )),
+    custom && !study
+      ? h(
+          'button.second',
+          { type: 'button', onclick: () => go({ sheet: 'json' }) },
+          L('Voir et modifier la déclaration', 'See and edit the declaration')
+        )
       : null,
     inputs.climate === 'csv'
       ? h(
           'p.fileNote',
-          L('Météo : vos fichiers. ', 'Weather: your files. '),
+          L('Météo : ', 'Weather: '),
+          state.files.bc
+            ? [L('votre fichier ', 'your file '), h('span.fileName', state.files.bc.name), '. ']
+            : L('vos fichiers. ', 'your files. '),
+          h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Changer…', 'Change…')),
+          ' · ',
           h(
             'button.link',
             { type: 'button', onclick: () => change({ climate: 'open' }) },
@@ -65,13 +89,23 @@ function house() {
           )
         )
       : null,
-    groups(inputs).map(([title, list]) =>
+    settings.map(([title, list]) =>
       h(
         'div',
         h('h3', title),
         list.map(key => row(key, names, inputs))
       )
-    )
+    ),
+    study
+      ? [
+          h('h3', L('Aller plus loin', 'Going further')),
+          h(
+            'button.link.block',
+            { type: 'button', onclick: () => go({ sheet: 'json' }) },
+            L('Voir et modifier sa déclaration', 'See and edit its declaration')
+          )
+        ]
+      : null
   )
 }
 function panel(key: Offered) {
@@ -189,6 +223,13 @@ function panel(key: Offered) {
               known ? shown.map(k => cell(data, k)) : null
             )
           })
+        )
+      : null,
+    key === 'future'
+      ? h(
+          'button.second.wide',
+          { type: 'button', onclick: () => go({ sheet: 'weather' }) },
+          L('Vos années météo…', 'Your weather years…')
         )
       : null,
     known && figures.some(item => item && shown.some(k => tightest(item, k).over))

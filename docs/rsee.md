@@ -151,9 +151,9 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 ## In the Atelier
 
-Open **Fichiers · Files** in the header and choose the XML file, or drop it there. The file is read in the browser and is not uploaded. The page imports the first importable house, lets you choose another building of the file, and shows the report. Once the run ends it shows the file's Bbio and needs next to the computed ones. The same figures stay beside the picture, with a link back to the report.
+Choose the XML file under **Ouvrir · Open**, or drop it anywhere on the page. The file is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open. The headline gives the Bbio and the ceiling written in the study. Beside the picture, or under the headline on a phone, the file's Bbio and needs stand next to the computed ones, with a button to the report: **Ce qui a été lu dans l’étude · What was read from the study**.
 
-Under that table the page gives the verdict as one statement. With the Atelier's built-in weather it says that the two columns are not comparable and which Th-BC file to load. With the conventional year loaded it says either that a difference is a difference between the two calculations, or how many things are computed differently, and lists them with their direction. Each line of the report carries its effect, and unrecognised content is listed first.
+Under that table the page gives the verdict as one statement. With the Atelier's built-in weather it says that the two columns are not to be compared yet, and why. With a file of the visitor it says, on the condition that this is the conventional year of the zone, either that a difference is a difference between the two calculations, or how many things are computed differently, and lists them with their direction. Each line of the report carries its effect, and unrecognised content is listed first.
 
 When the house has automatic shutters and the file holds no controller settings, the page asks for the illuminance threshold and the two temperature limits and imports again with them. The fields start empty and nothing is applied until the visitor asks. The page offers 20 000 lux, 26 °C and 25 °C as a suggestion to accept: values found by matching a daylight figure printed in real files, which come from neither the method nor the files and are not a regulatory value. The verdict then lists the supplied settings in place of the manual approximation. An exterior roller blind stays approximated until its wind limit is given too.
 
@@ -187,7 +187,7 @@ const { xml, report } = exportRsee(bioclimaticDeclaration(compile(house, teachin
 
 Tests open the exported file again and compare. With the same coordinates and starting state, at 100 m, Bbio is the same for the rectangular house, the heated gable, the unheated attic and the house with shutters. The L-shaped house shades its own walls: the file holds those masks, the importer does not read masks on walls and says so, and Bbio differs by about 0.01 point.
 
-In the Atelier, open **Fichiers · Files** and save **L’enveloppe en RSEE · The envelope as an RSEE**. The page then lists what the file holds in another form and what it leaves out.
+In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **L’enveloppe au format RSEE · The envelope in RSEE format**. The page then lists what the file holds in another form and what it leaves out.
 
 ## Comparing with the results in a file
 
