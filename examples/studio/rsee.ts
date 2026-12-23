@@ -724,7 +724,8 @@ export function studySheet() {
 export const buildingName = ({ position, shabM2 }: RseeBuilding) =>
   L('Bâtiment ', 'Building ') + (position + 1) + ' · ' + n(shabM2, 0) + ' m²'
 /** What tells one opened study from another: the building, and what was read of it. */
-export const contentOf = ({ position, json }: OpenedStudy) => position + json
+export const contentOf = ({ position, json, last }: OpenedStudy) =>
+  position + json + JSON.stringify(last.report.fileResults ?? null)
 
 // French wording of the export report, by code. The English comes from the library.
 const exported: Record<string, string | undefined> = {

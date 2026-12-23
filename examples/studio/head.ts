@@ -106,7 +106,9 @@ function title(item: Figures | undefined) {
   if (!item)
     return state.error
       ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
-      : L('Calcul de la première année…', 'Calculating the first year…')
+      : state.notice
+        ? L('Il manque un fichier météo', 'A weather file is missing')
+        : L('Calcul de la première année…', 'Calculating the first year…')
   const meta = names(),
     { judged, over: above } = verdict(item),
     over = above.map(key => meta[key].short)

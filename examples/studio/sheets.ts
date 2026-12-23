@@ -5,7 +5,10 @@ import { state, go } from './store.ts'
 import { stationOf, figuresOf } from './weather.ts'
 import { climateNames } from './climates.ts'
 import { define, termKeys } from './glossary.ts'
-import { filesSheet, jsonSheet } from './files.ts'
+import { openSheet, whichSheet } from './open.ts'
+import { saveSheet } from './save.ts'
+import { jsonSheet, pasteSheet } from './declaration.ts'
+import { weatherSheet } from './weather-sheet.ts'
 import { readTitle, studySheet } from './rsee.ts'
 import type { Child } from './dom.ts'
 import type { Computed, Run, Sheet } from './types.ts'
@@ -15,6 +18,8 @@ import type { PreparedClimateSource } from '../../dist/index.js'
 export interface Opened {
   body: Child[]
   update?: () => void
+  /** The sheet closes, or another one takes its place. */
+  leave?: () => void
 }
 const glossary = (): Opened => ({
   body: [
@@ -149,14 +154,17 @@ function origin(): Opened {
 const sheets: Partial<Record<Sheet, [title: () => string, build: () => Opened]>> = {
   glossary: [() => L('Glossaire', 'Glossary'), glossary],
   origin: [() => L('Origine et limites', 'Origin and limits'), origin],
-  open: [() => L('Ouvrir', 'Open'), filesSheet],
-  save: [() => L('Enregistrer', 'Save'), filesSheet],
-  weather: [() => L('Vos années météo', 'Your weather years'), filesSheet],
+  open: [() => L('Ouvrir', 'Open'), openSheet],
+  which: [() => L('Quelle maison ouvrir ?', 'Which house to open?'), whichSheet],
+  paste: [() => L('Coller une déclaration', 'Paste a declaration'), pasteSheet],
+  save: [() => L('Enregistrer', 'Save'), saveSheet],
+  weather: [() => L('Vos années météo', 'Your weather years'), weatherSheet],
   json: [() => L('La déclaration, en texte', 'The declaration, as text'), jsonSheet],
   study: [readTitle, studySheet]
 }
 let current = '',
-  update: (() => void) | undefined
+  update: (() => void) | undefined,
+  leave: (() => void) | undefined
 /** Opens the sheet the state names, once: what the reader typed in it stays while the page is drawn again. */
 export function renderSheet() {
   const dialog = el('sheet') as HTMLDialogElement,
@@ -164,7 +172,9 @@ export function renderSheet() {
     key = entry ? state.sheet + language() : ''
   if (key === current) return update?.()
   current = key
-  update = undefined
+  const left = leave
+  update = leave = undefined
+  left?.()
   if (!entry) {
     if (dialog.open) dialog.close()
     return
@@ -176,16 +186,18 @@ export function renderSheet() {
     made = { body: [h('p.bad', (error as Error).message)] }
   }
   update = made.update
+  leave = made.leave
   fill(
     dialog,
     h(
       'div.sheetHead',
-      h('h2#sheet-title', entry[0]()),
+      h('h2#sheet-title', { tabindex: -1 }, entry[0]()),
       h('button.close', { type: 'button', onclick: () => go({ sheet: '' }) }, L('Fermer', 'Close'))
     ),
     ...made.body
   )
   if (!dialog.open) dialog.showModal()
+  el('sheet-title').focus({ preventScroll: true })
   dialog.scrollTop = 0
 }
 export function bindSheet() {

@@ -1,6 +1,7 @@
 // What the unit tests cannot see: that the built page draws, in both languages and at four widths, and keeps still.
 // Run with `npm run check:page` after `npm run lab`. No picture is compared, so a new colour or wording breaks nothing.
 import { readFile } from 'node:fs/promises'
+import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
@@ -236,8 +237,12 @@ describe('The files', () => {
     const { page, close } = await visit(widths[3])
     expect(page.url()).toMatch(/^file:/)
     await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
-    await page.getByRole('button', { name: /lien/i }).first().click()
-    const link = await page.locator('textarea[aria-label="Lien de partage"]').inputValue()
+    // Without the right to copy, the link is given to be copied by hand.
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } })
+    )
+    await page.getByRole('button', { name: 'Copier le lien', exact: true }).click()
+    const link = await page.locator('.answer textarea').inputValue()
     expect(link).toMatch(/^https:\/\/[^#]+\/#.{20,}$/)
     expect(link).not.toContain('file:')
     await close()
@@ -250,14 +255,17 @@ describe('The files', () => {
         const { page, errors, close } = await visit(size)
         const bbio = await page.locator('#value-bbio').innerText()
         await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+        await page.getByText('Données et formats techniques').click()
         const [file] = await Promise.all([
           page.waitForEvent('download'),
           page.getByRole('button', { name: /RSEE/ }).click()
         ])
-        expect(file.suggestedFilename()).toBe('atelier-rsee.xml')
+        expect(file.suggestedFilename()).toBe('atelier-plain-pied-rectangulaire-tours-enveloppe.xml')
         // Opened again, the file gives the same house: the page reads what it writes.
         expect(await page.locator('.exportNotes li').count()).toBeGreaterThan(6)
         await sound(page, 'files')
+        await page.locator('dialog .close').click()
+        await page.getByRole('button', { name: 'Ouvrir', exact: true }).click()
         await page
           .locator('#open-file')
           .setInputFiles(
@@ -278,6 +286,251 @@ describe('The files', () => {
         await close()
       }
     )
+})
+
+const study = (name, options) => ({ name, mimeType: 'text/xml', buffer: Buffer.from(syntheticRsee(options)) })
+const command = (page, name) => page.getByRole('button', { name, exact: true }).click()
+/** Opens files through the sheet and waits for the year of the last one. */
+async function open(page, files) {
+  await command(page, 'Ouvrir')
+  await page.locator('#open-file').setInputFiles(files)
+  await page.waitForFunction(() => !document.querySelector('#sheet').open)
+  await calculated(page)
+}
+const housesOf = async page => {
+  await page.locator('.houses summary').click()
+  const names = await page.locator('.houses li b').allInnerTexts()
+  await page.keyboard.press('Escape')
+  return names
+}
+const headline = page => page.locator('#headline').innerText()
+const value = page => page.locator('#value-bbio').innerText()
+const focused = page => page.evaluate(() => document.activeElement.id)
+/** A year with the columns of the method, one cold hour apart. */
+const year = (name, rows = 8760, warm = 10) => ({
+  name,
+  mimeType: 'text/csv',
+  buffer: Buffer.from(
+    ['h,Te0,Teciel,Teau,IDn,Idi,Gamma,Psi,we0,Vent']
+      .concat(Array.from({ length: rows }, (_, h) => `${h},${h === 5 ? 1 : warm},2,11,0,0,0,0,6,3`))
+      .join('\n')
+  )
+})
+
+describe('Several open houses', () => {
+  it('each keeps its changes, its comparison and its year', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await choose(page, 'wall', 0)
+    const mine = await value(page)
+    await open(page, [study('une.xml'), study('deux.xml', { results: false })])
+    expect(await focused(page)).toBe('headline')
+    expect(await headline(page)).toBe('Cette étude ne contient pas de Bbio')
+    expect(await housesOf(page)).toEqual(['Ma maison', 'une.xml', 'deux.xml'])
+    await page.locator('.houses summary').click()
+    await page.locator('[data-key="house-1"]').click()
+    await calculated(page)
+    expect(await headline(page)).toMatch(/^Dans l’étude, le Bbio est de 72/)
+    expect(await page.locator('#aside .imported').innerText()).toMatch(/une\.xml[\s\S]*72,0/)
+    // One step, the changes are still there and nothing is calculated again.
+    await page.getByRole('button', { name: 'Revenir à ma maison', exact: true }).click()
+    expect(await value(page)).toBe(mine)
+    expect(await page.locator('#verdict .changes li').count()).toBe(1)
+    expect(await focused(page)).toBe('headline')
+    // The same study is not opened twice.
+    await open(page, study('une.xml'))
+    expect(await housesOf(page)).toHaveLength(3)
+    await page.locator('.houses summary').click()
+    await page.getByRole('button', { name: 'Retirer une.xml' }).click()
+    expect(await value(page)).toBe(mine)
+    await page.getByRole('button', { name: 'Annuler', exact: true }).click()
+    expect(await headline(page)).toMatch(/^Dans l’étude, le Bbio est de 72/)
+    expect(errors).toEqual([])
+    await close()
+  })
+
+  it('the menu opens over the picture and moves nothing', { timeout: 120000 }, async () => {
+    for (const size of [[360, 740], ...widths])
+      for (const language of ['fr', 'en']) {
+        const { page, errors, close } = await visit(size, language)
+        await command(page, { fr: 'Ouvrir', en: 'Open' }[language])
+        await sound(page, 'open')
+        await page.locator('#open-file').setInputFiles(study('une-etude-au-nom-vraiment-tres-long-pour-un-menu.xml'))
+        await page.waitForFunction(() => !document.querySelector('#sheet').open)
+        await calculated(page)
+        const before = await top(page, '#image')
+        await page.locator('.houses summary').click()
+        expect(await top(page, '#image'), size + language).toBe(before)
+        await sound(page, 'menu ' + size)
+        await page.keyboard.press('Escape')
+        expect(await page.evaluate(() => document.activeElement.dataset.key)).toBe('houses')
+        await command(page, { fr: 'Enregistrer', en: 'Save' }[language])
+        await sound(page, 'save ' + size)
+        expect(errors).toEqual([])
+        await close()
+      }
+  })
+
+  for (const size of desktop)
+    it(
+      `${size[0]} px: a change to a study leaves no word of the headline over another`,
+      { timeout: 60000 },
+      async () => {
+        const { page, close } = await visit(size)
+        const before = await top(page, '#image')
+        await open(page, study('une-etude-au-nom-long.xml'))
+        expect(await top(page, '#image')).toBe(before)
+        await choose(page, 'future', 2)
+        expect(await top(page, '#image')).toBe(before)
+        const over = await page.evaluate(() => {
+          const boxes = [...document.querySelectorAll('.verdictLine :is(h1, summary, button)')]
+            .filter(node => node.checkVisibility() && !node.closest('.readings'))
+            .map(node => [node.innerText, node.getBoundingClientRect()])
+            .filter(([, box]) => box.width)
+          return boxes.flatMap(([a, x], i) =>
+            boxes
+              .slice(i + 1)
+              .flatMap(([b, y]) => (x.right > y.left + 1 && y.right > x.left + 1 ? [a + ' / ' + b] : []))
+          )
+        })
+        expect(over).toEqual([])
+        await close()
+      }
+    )
+
+  it(
+    'a question on another house leaves a study in its place, and a file ends the question',
+    { timeout: 180000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await open(page, study('une.xml'))
+      const read = await value(page)
+      const askElsewhere = async () => {
+        await page
+          .getByRole('button', { name: 'Autres questions' })
+          .or(page.locator('.moreAsks summary'))
+          .first()
+          .click()
+        await page.locator('.moreAsks button').last().click()
+        await page.locator('.replies .second').first().waitFor()
+      }
+      await askElsewhere()
+        await page.locator('.replies .second').first().click()
+      // Opened while the year of the question is calculated.
+      await open(page, study('deux.xml', { results: false }))
+      expect(await headline(page)).toBe('Cette étude ne contient pas de Bbio')
+      expect(await page.locator('.asked').count()).toBe(0)
+      await page.locator('.houses summary').click()
+      await page.locator('[data-key="house-1"]').click()
+      await calculated(page)
+      expect(await value(page)).toBe(read)
+      expect(await page.locator('#verdict .changes li').count()).toBe(0)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+})
+
+describe('Opening', () => {
+  it('a refusal names the file, changes nothing and leads to another choice', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    const before = await value(page)
+    await command(page, 'Ouvrir')
+    expect(await focused(page)).toBe('sheet-title')
+    await page.locator('#open-file').setInputFiles([
+      { name: 'devis.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') },
+      { name: 'coupe.xml', mimeType: 'text/xml', buffer: Buffer.from(syntheticRsee().slice(0, 5000)) }
+    ])
+    await page.locator('.failed p').nth(1).waitFor()
+    expect(await page.locator('.failed').innerText()).toMatch(/devis\.pdf[\s\S]*RSEE[\s\S]*coupe\.xml[\s\S]*incomplet/)
+    await page.waitForFunction(() => document.activeElement.id === 'open-file')
+    await sound(page, 'refused')
+    await page.keyboard.press('Escape')
+    expect(await value(page)).toBe(before)
+    expect(await page.locator('.houses').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('a file dropped on a sheet or on the margin opens', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await command(page, 'Glossaire')
+    for (const [spot, name] of [
+      ['#sheet', 'une.xml'],
+      ['body', 'deux.xml']
+    ]) {
+      const over = await page.evaluate(
+        ([spot, name, text]) => {
+          const data = new DataTransfer()
+          data.items.add(new File([text], name))
+          const fire = type =>
+            document
+              .querySelector(spot)
+              .dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+          fire('dragover')
+          const shown = document.querySelector('#over').matches(':popover-open')
+          return [shown, fire('drop'), document.querySelector('#over').matches(':popover-open')]
+        },
+        [spot, name, syntheticRsee({ results: name === 'une.xml' })]
+      )
+      expect(over).toEqual([true, false, false])
+      await page.locator('.houses summary b', { hasText: name }).waitFor()
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('asks which house of several, and opens nothing before the answer', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await command(page, 'Ouvrir')
+    await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
+    await page.getByRole('heading', { name: 'Quelle maison ouvrir ?' }).waitFor()
+    await page.keyboard.press('Escape')
+    expect(await page.locator('.houses').count()).toBe(0)
+    await command(page, 'Ouvrir')
+    await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
+    await page.locator('.choices button').nth(1).click()
+    await calculated(page)
+    expect(await housesOf(page)).toEqual(['La maison d’exemple', 'lot.xml'])
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe('The visitor’s own weather', () => {
+  it('is checked in the sheet, used, saved without its files and asked for again', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await command(page, 'Ouvrir')
+    await page.locator('#open-file').setInputFiles([year('Th-BC-x.csv', 902), year('Th-D-x.csv', 8760, 20)])
+    await page.locator('.slot.wrong').waitFor()
+    const use = page.getByRole('button', { name: 'Calculer avec ces années' })
+    expect(await page.locator('.slot.wrong').innerText()).toMatch(/902 lignes/)
+    expect(await use.isDisabled()).toBe(true)
+    await page.locator('#year-bc').setInputFiles(year('Th-BC-x.csv'))
+    await page.locator('.slot.wrong').waitFor({ state: 'detached' })
+    await use.click()
+    await page.waitForFunction(() => document.querySelector('#aside').innerText.includes('Th-BC-x.csv'))
+    await calculated(page)
+    const mine = await value(page)
+    await command(page, 'Enregistrer')
+    expect(await page.locator('.way').first().innerText()).toMatch(/Pas de lien/)
+    const [file] = await Promise.all([page.waitForEvent('download'), command(page, 'Enregistrer le fichier')])
+    const saved = { name: 'gardee.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
+    await page.locator('dialog .close').click()
+    for (const own of [true, false]) {
+      await command(page, 'Ouvrir')
+      await page.locator('#open-file').setInputFiles({ ...saved, name: own ? 'a.json' : 'b.json' })
+      await page.getByRole('heading', { name: 'Vos années météo' }).waitFor()
+      if (own) {
+        await page.getByRole('button', { name: 'Reprendre Th-BC-x.csv' }).click()
+        await page.getByRole('button', { name: 'Reprendre Th-D-x.csv' }).click()
+        await use.click()
+      } else await command(page, 'Ouvrir avec la météo fournie')
+      await page.waitForFunction(() => !document.querySelector('#sheet').open)
+      await calculated(page)
+      if (own) expect(await value(page)).toBe(mine)
+      else expect(await value(page)).not.toBe(mine)
+    }
+    expect(errors).toEqual([])
+    await close()
+  })
 })
 
 describe('Nothing changes or misleads unannounced', () => {

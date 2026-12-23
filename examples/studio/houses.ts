@@ -48,6 +48,33 @@ export function natureOf({ inputs, before, from, study }: House) {
   )
 }
 
+const plainName = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+/** The start of a file name. It says which house, and never repeats the name of a client's file. */
+export function fileNameOf({ inputs, study }: House) {
+  const zone = placeOf(inputs).replace('zone ', '')
+  if (study)
+    return (
+      L('atelier-etude-', 'atelier-study-') +
+      studySize(study)
+        .replace(/\D*m².*/, 'm2')
+        .replace(/[^\dm]/g, '') +
+      '-' +
+      zone
+    )
+  if (inputs.example === 'custom') return L('atelier-declaration-', 'atelier-declaration-') + zone
+  return [
+    'atelier',
+    plainName(houses().find(([id]) => id === inputs.example)![1]),
+    plainName(cityOf(inputs.zone))
+  ].join('-')
+}
+
 const reach = (id: number) => {
   show(id)
   toHeadline()
@@ -164,7 +191,11 @@ export function renderToast() {
               ? L('Page rechargée : vos maisons ont été retrouvées.', 'Page reloaded: your houses were found again.')
               : L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
           ),
-          action(L('Repartir de l’exemple', 'Start again from the example'), startAgain)
+          action(L('Repartir de l’exemple', 'Start again from the example'), () => {
+            // The link would open again on the next reload.
+            history.replaceState(null, '', location.pathname + location.search)
+            startAgain()
+          })
         ],
     h(
       'button.x',

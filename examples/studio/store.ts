@@ -319,12 +319,11 @@ export const houseBefore = () =>
 export function show(id: number) {
   const house = state.houses.find(item => item.id === id)
   if (!house) return
-  if (id !== state.house) {
-    release()
-    while (state.aside) leaveGuest(state.aside)
-    if (!houseBefore()) earlier = state.house
-    state.houses = state.houses.map(item => (item.id === state.house ? present() : item))
-  }
+  if (id === state.house) return state.aside ? (state.asked?.guest ? giveBack() : takeBack()) : draw()
+  release()
+  while (state.aside) leaveGuest(state.aside)
+  if (!houseBefore()) earlier = state.house
+  state.houses = state.houses.map(item => (item.id === state.house ? present() : item))
   put(house)
 }
 function put(house: House) {

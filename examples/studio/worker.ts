@@ -7,6 +7,7 @@ import { figuresOf } from './figures.ts'
 import { remember } from './results.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
+import { plainCsv, sourceOf } from './weather-file.ts'
 import type { Answer, HourRecord, Inputs, Request, Run, Site, WeatherFiles } from './types.ts'
 import type { DesignInput, Progress } from '../../dist/index.js'
 
@@ -119,11 +120,10 @@ export function halt() {
   }
 }
 
-const climateFile = async (file: File) => ({
-  csv: await file.text(),
-  id: file.name,
-  source: 'Local CSV · ' + file.name
-})
+const climateFile = async (file: File) => {
+  const text = await file.text()
+  return { csv: plainCsv(text), id: file.name, source: sourceOf(file.name, text) }
+}
 /** The request for one annual run, or a sentence that says which file is missing. */
 export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
   const house = declare(inputs),
