@@ -207,10 +207,30 @@ export const families = (): [id: string, name: string, packages: System[]][] => 
     L('Pompe à chaleur', 'Heat pump'),
     ['typical', 'air-air', 'air-water', 'variable-flow', 'floor-cooling', 'floor-cet', 'floor-pv']
   ],
-  ['electric', L('Tout électrique', 'All electric'), ['hygro', 'electric', 'electric-pv', 'double-flow', 'shutters']],
+  ['electric', L('Tout électrique', 'All electric'), ['electric', 'electric-pv', 'hygro', 'double-flow', 'shutters']],
   ['gas', L('Gaz', 'Gas'), ['gas', 'combi', 'gas-water']],
   ['wood', L('Bois', 'Wood'), ['logs', 'pellet']]
 ]
+/** What sets a package apart from the others of its family: short enough for one line beside its figures. */
+export const inFamily = (): Partial<Record<System, string>> => ({
+  typical: L('Avec volets', 'With shutters'),
+  'air-air': L('Air/air, clim', 'Air-to-air, AC'),
+  'air-water': L('Radiateurs', 'Radiators'),
+  'variable-flow': L('Loi d’eau', 'Outdoor reset'),
+  'floor-cooling': L('Plancher, clim', 'Floor, AC'),
+  'floor-cet': L('Plancher, ballon', 'Floor, own tank'),
+  'floor-pv': L('Plancher, solaire', 'Floor, solar'),
+  hygro: L('Hygroréglable', 'Humidity vents'),
+  electric: L('Panneaux seuls', 'Panels only'),
+  'electric-pv': L('Avec solaire', 'With solar'),
+  'double-flow': L('Double flux', 'Heat recovery'),
+  shutters: L('Volets roulants', 'Roller shutters'),
+  gas: L('Chaudière', 'Boiler'),
+  combi: L('Chaudière mixte', 'Combi boiler'),
+  'gas-water': L('Eau chaude seule', 'Hot water only'),
+  logs: L('Poêle à bûches', 'Log stove'),
+  pellet: L('Poêle à granulés', 'Pellet stove')
+})
 const shutterSystems: System[] = ['shutters', 'typical']
 export const systemKeys = (Object.keys(systems()) as System[]).filter(
   key => exampleSystems.includes(key as ExampleSystem) || key in extra

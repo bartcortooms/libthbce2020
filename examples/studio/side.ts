@@ -10,8 +10,9 @@ import { questionList } from './asking.ts'
 import { comparedBox } from './rsee.ts'
 import { nameOf } from './houses.ts'
 import { phone } from './screen.ts'
-import type { Offered } from './options.ts'
-import type { Figure, Figures, Inputs } from './types.ts'
+import { families, inFamily } from './model.ts'
+import type { Choice, Offered } from './options.ts'
+import type { Figure, Figures, Inputs, System } from './types.ts'
 
 // ---- The house: every setting with its value, then one setting with its choices
 function row(key: Offered, names: Record<Offered, string>, inputs: Inputs) {
@@ -108,6 +109,18 @@ function house() {
       : null
   )
 }
+/** Every package says what it is made of, and not only the one in use. */
+let described = false
+/** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
+function walk(event: KeyboardEvent) {
+  const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key as 'ArrowUp']
+  if (!by) return
+  event.preventDefault()
+  const all = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')],
+    next = all[(all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length]
+  for (const item of all) item.tabIndex = item === next ? 0 : -1
+  next.focus()
+}
 function panel(key: Offered) {
   const { inputs, files } = state,
     name = titles(inputs)[key],
@@ -134,7 +147,59 @@ function panel(key: Offered) {
       value === undefined ? '–' : fixed(value, digits[k])
     )
   }
-  const exact = exacts(key, inputs)
+  const exact = exacts(key, inputs),
+    first = Math.max(
+      0,
+      list.findIndex(item => item.now)
+    )
+  const option = (item: Choice, i: number, short?: string, family?: string) => {
+    const [words, value] = item.words,
+      data = figures[i]
+    return h(
+      'button.option',
+      {
+        type: 'button',
+        role: 'radio',
+        'data-key': key + item.id,
+        class: known ? '' : 'bare',
+        tabindex: i === first ? 0 : -1,
+        'aria-checked': String(item.now),
+        title: short ? words + '. ' + value : undefined,
+        'aria-label': [
+          ...(short ? [family, short] : []),
+          words,
+          value,
+          ...(known && data
+            ? shown
+                .filter(k => data.values[k] !== undefined)
+                .map(k => names()[k].short + ' ' + n(data.values[k], digits[k]))
+            : [])
+        ].join(', '),
+        onclick: () => {
+          if (!item.now) change(item.patch)
+        }
+      },
+      h(
+        'span.optionWords',
+        h('b', short ?? words),
+        !short ? h('small', value) : item.now || described ? h('small', words + '. ' + value) : null
+      ),
+      known ? shown.map(k => cell(data, k)) : null
+    )
+  }
+  // The packages are many: they stand under the energy they use, one line each.
+  const grouped = () =>
+    families().map(([id, family, packages]) =>
+      h(
+        'div.family',
+        { role: 'group', 'aria-label': family, 'data-family': id },
+        h('h3', { 'aria-hidden': 'true' }, family),
+        packages.map(name => {
+          const i = list.findIndex(item => item.id === name)
+          return i < 0 ? null : option(list[i], i, inFamily()[name as System], family)
+        })
+      )
+    )
   return h(
     'section.house.choose',
     h('button.back', { type: 'button', onclick: () => go({ panel: '' }) }, '‹ ' + L('La maison', 'The house')),
@@ -175,6 +240,23 @@ function panel(key: Offered) {
           )
         )
       : null,
+    key === 'system'
+      ? h(
+          'button.link.describe',
+          {
+            type: 'button',
+            'data-key': 'describe',
+            'aria-pressed': String(described),
+            onclick: () => {
+              described = !described
+              renderSide()
+            }
+          },
+          described
+            ? L('Ne décrire que le choix fait', 'Describe the chosen one only')
+            : L('Décrire chaque équipement', 'Describe every package')
+        )
+      : null,
     known
       ? [
           h(
@@ -194,35 +276,8 @@ function panel(key: Offered) {
     list.length
       ? h(
           'div',
-          { role: 'radiogroup', 'aria-label': name },
-          list.map((item, i) => {
-            const [words, value] = item.words,
-              data = figures[i]
-            return h(
-              'button.option',
-              {
-                type: 'button',
-                role: 'radio',
-                'data-key': key + item.id,
-                class: known ? '' : 'bare',
-                'aria-checked': String(item.now),
-                'aria-label': [
-                  words,
-                  value,
-                  ...(known && data
-                    ? shown
-                        .filter(k => data.values[k] !== undefined)
-                        .map(k => names()[k].short + ' ' + n(data.values[k], digits[k]))
-                    : [])
-                ].join(', '),
-                onclick: () => {
-                  if (!item.now) change(item.patch)
-                }
-              },
-              h('span.optionWords', h('b', words), h('small', value)),
-              known ? shown.map(k => cell(data, k)) : null
-            )
-          })
+          { role: 'radiogroup', 'aria-label': name, onkeydown: walk },
+          key === 'system' ? grouped() : list.map((item, i) => option(item, i))
         )
       : null,
     key === 'future'

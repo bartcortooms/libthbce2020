@@ -32,6 +32,11 @@ type Job = AskedJob | { silent: true; target: Run }
 interface AskedJob extends Omit<Run, 'report' | 'curves'> {
   silent?: undefined
   target?: undefined
+  order: Wanted
+}
+/** The year asked for last, and what becomes of it. */
+interface Wanted {
+  name: string | undefined
   part: Part | undefined
   then: (run: Run) => void
 }
@@ -40,7 +45,8 @@ export type Part = [done: number, total: number]
 let worker: Worker | undefined,
   number = 0,
   held: Run | undefined,
-  job: Job | undefined
+  job: Job | undefined,
+  wanted: Wanted | undefined
 const days = new Map<number, HourRecord[]>(),
   pending = new Set<number>()
 // The last few houses stay in memory, so going back to one of them is immediate.
@@ -60,6 +66,7 @@ function stop() {
 }
 function fail(message: string) {
   stop()
+  wanted = undefined
   job = undefined
   tell.failed(message)
 }
@@ -77,7 +84,7 @@ function engine(): Worker {
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
       const [phase, rank] = stages[data.mode],
-        [done, total] = (job as AskedJob).part ?? [0, 1]
+        [done, total] = (job as AskedJob).order.part ?? [0, 1]
       tell.progress(
         (done + Math.min(1, (rank + data.completed / data.total) / ((job as AskedJob).shell ? 1 : 3))) / total,
         phase
@@ -85,7 +92,7 @@ function engine(): Worker {
     }
     if (data.type === 'result') {
       // Only a run that was asked for brings a result.
-      const { silent, then, target, ...made } = job as AskedJob
+      const { silent, order, target, ...made } = job as AskedJob
       job = undefined
       if (silent) held = target
       else {
@@ -100,7 +107,8 @@ function engine(): Worker {
       days.clear()
       pending.clear()
       if (silent) return tell.ready()
-      then(held!)
+      wanted = undefined
+      order.then(held!)
     }
     if (data.type === 'day') {
       pending.delete(data.day)
@@ -114,6 +122,7 @@ function engine(): Worker {
 /** Stops the year being calculated. */
 export function halt() {
   number++
+  wanted = undefined
   if (job) {
     job = undefined
     stop()
@@ -157,15 +166,25 @@ export async function request(inputs: Inputs, files: WeatherFiles): Promise<Requ
   }
 }
 
-/** Calculates a year. `then` gets it, unless another calculation was asked for in the meantime. */
+/**
+ * Calculates a year. `then` gets it, unless another calculation was asked for in the meantime. The same year, asked for
+ * again while it is on its way, is not started again: it goes to the one who asked last.
+ */
 export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: Run) => void, part?: Part) {
+  const name = nameOf(inputs)
+  if (wanted && name && wanted.name === name) return void Object.assign(wanted, { then, part })
   halt()
-  const mine = number
+  const mine = number,
+    order: Wanted = { name, part, then }
+  wanted = order
   try {
     const { house, shell, weather, missing } = await request(inputs, files)
     if (mine !== number) return
-    if (missing) return tell.missing(missing)
-    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, part, then }
+    if (missing) {
+      wanted = undefined
+      return tell.missing(missing)
+    }
+    job = { inputs: { ...inputs }, files, house: house!, shell: shell!, order }
     held = undefined
     days.clear()
     pending.clear()

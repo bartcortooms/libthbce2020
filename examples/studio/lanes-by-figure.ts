@@ -1,7 +1,7 @@
 // What is drawn over time for each figure: the curves of three days, and those of the day beside one hour.
 import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
-import { uses } from './curves.ts'
+import { tooHot, uses } from './curves.ts'
 import { useNames } from './energy.ts'
 import type { Lane } from './lanes.ts'
 import type { Carrier, EnergyCurves, EnergyRun, NeedCurves, Series, SummerCurves, Use } from './types.ts'
@@ -11,7 +11,14 @@ const read =
     (r: number) =>
       record[key]![r],
   old = <Key extends string>(record: Partial<Record<Key, Series>> | undefined, key: Key) => record && read(record, key)
-export function needLanes(s: NeedCurves, b: NeedCurves | undefined, narrow: boolean, full: boolean): Lane[] {
+/** `hot`: some of these hours are too hot and count no need, so the limit they pass is drawn too. */
+export function needLanes(
+  s: NeedCurves,
+  b: NeedCurves | undefined,
+  narrow: boolean,
+  full: boolean,
+  hot = false
+): Lane[] {
   return [
     {
       title: full ? L('Dans la maison', 'In the house') : L('Ce jour-là', 'That day'),
@@ -20,14 +27,17 @@ export function needLanes(s: NeedCurves, b: NeedCurves | undefined, narrow: bool
       lines: [
         ...(full ? [] : [{ name: L('dehors', 'outside'), v: read(s, 'out'), colour: palette.cooling }]),
         { name: L('seule', 'on its own'), v: read(s, 'alone'), colour: palette.mark, dash: true },
+        ...(hot
+          ? [{ name: L('limite', 'limit'), v: read(s, 'coolTo'), colour: palette.ink, dash: true, width: 1.4 }]
+          : []),
         { name: L('tenue', 'held'), v: read(s, 'held'), was: old(b, 'held'), colour: palette.felt, width: 2.6 }
       ],
       fill: full
         ? {
             a: read(s, 'alone'),
-            b: read(s, 'held'),
-            when: r => s.heating[r] > 0 || s.cooling[r] > 0,
-            colour: r => palette[s.heating[r] > 0 ? 'heating-pale' : 'cooling-pale']
+            b: r => (tooHot(s, r) ? s.coolTo[r] : s.held[r]),
+            when: r => s.heating[r] > 0 || s.cooling[r] > 0 || tooHot(s, r),
+            colour: r => palette[s.heating[r] > 0 ? 'heating-pale' : s.cooling[r] > 0 ? 'cooling-pale' : 'excess-pale']
           }
         : undefined
     },
@@ -157,7 +167,9 @@ export function energyLanes(run: EnergyRun, before: EnergyRun | undefined, narro
     ...(ofPump
       ? [
           {
-            title: L('Chaleur donnée par kWh consommé pour chauffer', 'Heat given per kWh used for heating'),
+            title: narrow
+              ? L('Chaleur donnée par kWh consommé', 'Heat given per kWh used')
+              : L('Chaleur donnée par kWh consommé pour chauffer', 'Heat given per kWh used for heating'),
             unit: '',
             height: 48,
             zero: true,

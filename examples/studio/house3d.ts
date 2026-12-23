@@ -12,6 +12,8 @@ interface Style {
 }
 interface HouseView {
   azimuth: number
+  /** Its room on the screen, in pixels. */
+  size: [width: number, height: number]
   paint: (id: string) => Style
   onHover: (id: string | undefined, event: PointerEvent) => void
   onSelect: (id: string) => void
@@ -23,7 +25,7 @@ let instances = 0
 
 /** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
  * groups, so the timeline also works while a keyboard user is on a window. */
-export function drawHouse(massing: Massing, { azimuth, paint, onHover, onSelect, onTurn, label }: HouseView) {
+export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onSelect, onTurn, label }: HouseView) {
   const uid = 'h3d' + ++instances
   const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
   let drag:
@@ -43,7 +45,7 @@ export function drawHouse(massing: Massing, { azimuth, paint, onHover, onSelect,
     const focused = svg.contains(active) && active.dataset.id
     azimuth = next
     onTurn(next)
-    const { viewBox, nodes, groups } = scene(massing, next, uid)
+    const { viewBox, nodes, groups } = scene(massing, next, uid, size)
     svg.setAttribute('viewBox', viewBox)
     for (const node of groups) {
       const id = node.dataset.id!

@@ -1,7 +1,7 @@
 // What the pictures read from a run: one number per hour and per quantity. The full records of the 8,760 hours take
 // some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
-import { L } from './i18n.ts'
-import type { Curves, EnergyCurves, Series, Use } from './types.ts'
+import { L, n } from './i18n.ts'
+import type { Curves, EnergyCurves, NeedCurves, Series, SummerCurves, Use } from './types.ts'
 import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
 const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
@@ -68,7 +68,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       heatTo: b(r => r.heatingSetpointC),
       coolTo: b(r => r.coolingSetpointC),
       heatOn: b(r => (r.heatingAuthorized ? 1 : 0)),
-      coolOn: b(r => (r.coolingAuthorized ? 1 : 0))
+      coolOn: b(r => (r.coolingAuthorized ? 1 : 0)),
+      opening: b(r => r.bays.reduce((area, bay) => area + (bay.opening?.actualM2 ?? 0), 0))
     }
   }
   if (comfort.length)
@@ -85,7 +86,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       air: curve(comfort, r => r.end.airC),
       walls: curve(comfort, r => r.end.radiantC),
       mass: curve(comfort, r => r.end.massC),
-      rolling: curve(comfort, r => r.rollingOutdoorC)
+      rolling: curve(comfort, r => r.rollingOutdoorC),
+      drift: curve(comfort, r => r.operativeDriftK)
     }
   if (energy.length) {
     const [first] = energy as [EnergyHour],
@@ -100,6 +102,11 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       drawn: e(r => r.ecsWaterWh),
       waterGiven: e(r => (r.storage ? r.storage.suppliedChargeWh : r.services.ecs.suppliedWh))
     }
+    if (first.services.cooling)
+      Object.assign(flows, {
+        coldCarried: e(r => r.services.cooling!.requestedWh - r.services.cooling!.freshWh),
+        coldOwed: e(r => r.services.cooling!.remainingWh)
+      })
     for (const use of uses) {
       flows[('grid.' + use) as `grid.${Use}`] = e(r => byUse(r.importedWh, use))
       flows[('sun.' + use) as `sun.${Use}`] = e(r => byUse(r.electricityWh, use) - byUse(r.importedWh, use))
@@ -119,6 +126,19 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
     out.energy = flows as EnergyCurves
   }
   return out
+}
+
+/** The house is above the cooling setpoint and the method, outside its cooling season, counts no need for it. */
+export const tooHot = (need: NeedCurves, r: number) => !need.coolOn[r] && need.alone[r] > need.coolTo[r]
+/** What the method takes off the felt temperature while the heating runs, as a sentence. */
+export function correctedFelt({ drift }: SummerCurves) {
+  const most = drift.reduce((max, value) => Math.max(max, value), 0)
+  return most > 0.05
+    ? L(
+        ` Quand le chauffage marche, la méthode en retire jusqu’à ${n(most, 1)} °C.`,
+        ` While the heating runs, the method takes up to ${n(most, 1)} °C off it.`
+      )
+    : ''
 }
 
 /** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */

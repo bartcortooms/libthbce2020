@@ -3,7 +3,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
-import { declare, defaults, families, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
+import { declare, defaults, families, inFamily, siteOfDeclaration, systemKeys } from '../examples/studio/model.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, electric, explain, offered, pairOf, question, questions, reasonFor } from '../examples/studio/questions.ts'
@@ -12,7 +12,10 @@ import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studie
 import { answer, ask, askWhy, change, giveBack, go, keepAnswer, state } from '../examples/studio/store.ts'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
-import { curvesOf } from '../examples/studio/curves.ts'
+import { compute, halt, listen } from '../examples/studio/worker.ts'
+import { hottest } from '../examples/studio/lanes.ts'
+import { legal, rowOf, startOf, sum } from '../examples/studio/tools.ts'
+import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.ts'
 import { statement, writeStudy } from '../examples/studio/rsee.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
@@ -20,7 +23,7 @@ import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
 import { syntheticRsee } from './rsee-fixture.js'
 import { heaviest, byFamily, rows } from '../examples/studio/rank.ts'
-import { remember } from '../examples/studio/results.ts'
+import { cancelSeries, figuresFor, remember, runSeries, series, yieldRanking } from '../examples/studio/results.ts'
 import { annual } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
@@ -200,6 +203,16 @@ describe('The questions under the picture', () => {
     for (const step of [{ wall: 0.13 }, { q4: 0.4 }]) for (const item of questions().filter(({ key }) => key in step)) expect(pairOf(item, { ...defaults, ...step }).to[item.key]).toBeLessThan(step[item.key])
   })
 
+  it('offer nothing that the house has already', () => {
+    for (const [system, id] of [['floor-pv', 'pv'], ['electric-pv', 'pv'], ['air-air', 'active'], ['double-flow', 'recovery'], ['pellet', 'wood']]) {
+      expect(ids({ ...defaults, system }), system).not.toContain(id)
+      expect(ids(defaults)).toContain(id)
+    }
+    const own = system => ({ ...defaults, example: 'custom', system: 'floor-pv', json: JSON.stringify(declare({ ...defaults, system })) })
+    expect(ids(own('floor-pv'))).not.toContain('pv')
+    expect(ids(own('gas'))).toContain('pv')
+  })
+
   it('count a move of two per cent at most as about the same', () => {
     expect([direction(100, 102), direction(100, 97), direction(100, 103), direction(0, 0), direction(0, 5)]).toEqual([0, -1, 1, 0, 1])
   })
@@ -275,6 +288,13 @@ describe('Atelier houses and weather', () => {
     expect(changesBetween(defaults, { ...dragged, protectedU: 0.7 }).map(item => item.key)).toEqual(['glass', 'protectedU'])
   })
 
+  it('has a family and a short name of its own for every equipment package', () => {
+    const listed = families().flatMap(([, , packages]) => packages)
+    expect([...listed].sort()).toEqual([...systemKeys].sort())
+    for (const [, , packages] of families()) expect(new Set(packages.map(key => inFamily()[key])).size).toBe(packages.length)
+    for (const key of listed) expect(inFamily()[key]?.length).toBeLessThanOrEqual(17)
+  })
+
   it('offers only houses the calculation accepts, and names each of them apart', () => {
     for (const example of ['rectangle', 'drawing', 'pitched', 'attic', 'shell']) for (const system of ['drawing', 'pitched', 'attic'].includes(example) ? ['electric'] : systemKeys) {
       const inputs = { ...defaults, example, system }
@@ -297,7 +317,7 @@ async function yearOf(patch) {
   vi.unstubAllGlobals()
   const climate = await loadClimate({ location: siteOf(house), ...shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD } })
   const { hours, ...report } = await simulate(compile(house, climate), { hours: 'all', heatBudget: true })
-  return { inputs, house, report, curves: curvesOf(hours), shell }
+  return { inputs, house, report, curves: curvesOf(hours), shell, hours }
 }
 const total = list => list.reduce((acc, value) => acc + value, 0), everyMonth = Array.from({ length: 12 }, (_, i) => i)
 
@@ -398,6 +418,141 @@ describe('Atelier pictures add up to the figure beside them', () => {
       said.push([direction(a.report.bbio.value, b.report.bbio.value), item.why(a, b).includes('le froid en plus l’emporte')])
     }
     expect(said).toEqual([[1, true], [-1, false]])
+  })
+})
+
+describe('What the pictures say of an hour', () => {
+  it('names the hours too hot in which the method counts no cooling, from what it recorded', { timeout: 60000 }, async () => {
+    const { hours, curves: { need, summer } } = await yearOf({})
+    let found = 0
+    for (const { hour, groups: [group] } of hours.bbio) {
+      const asked = group.coolingBeforeSeasonW > 0 && !group.coolingAuthorized
+      expect(tooHot(need, hour), 'hour ' + hour).toBe(asked)
+      if (!asked) continue
+      found++
+      expect([need.cooling[hour], need.opening[hour]]).toEqual([0, 0])
+      expect(need.held[hour]).toBeCloseTo(need.alone[hour], 3)
+    }
+    expect(found).toBeGreaterThan(100)
+    // The windows do open in the season, so a closed one says something.
+    expect(Math.max(...need.opening)).toBeGreaterThan(1)
+    // What is taken off the felt temperature is its distance to the mean of air and walls.
+    const heated = summer.drift.findIndex(value => value > 1)
+    expect((summer.air[heated] + summer.walls[heated]) / 2 - summer.felt[heated]).toBeCloseTo(summer.drift[heated], 3)
+  })
+
+  it('fills a day of DH with the largest excess that counts, not with the hottest hour', { timeout: 60000 }, async () => {
+    const run = await yearOf({ zone: 'H3', bay: 12, inertia: 1 }), { excess, felt, limit } = run.curves.summer
+    let apart = 0
+    for (let day = 0; day < 365; day++) {
+      const rows = Array.from({ length: 24 }, (_, clock) => rowOf(day, clock)), most = Math.max(...rows.map(r => excess[r])), hour = hottest(run, day)
+      if (!most) continue
+      expect(felt[hour] - limit[hour]).toBeCloseTo(most, 3)
+      if (Math.max(...rows.map(r => felt[r])) - felt[hour] > 0.5) apart++
+    }
+    expect(apart).toBeGreaterThan(5)
+  })
+
+  it('keeps what the cooling could not supply apart from the heating', { timeout: 60000 }, async () => {
+    const { hours, curves: { energy } } = await yearOf({ system: 'air-air', zone: 'H3', future: '27c' })
+    const late = hours.energy.filter(row => row.services.cooling.remainingWh > 50)
+    expect(late.length).toBeGreaterThan(10)
+    for (const { hour, services } of late) expect([energy.coldOwed[hour], energy.owed[hour]]).toEqual([expect.closeTo(services.cooling.remainingWh, 2), expect.closeTo(services.heating.remainingWh, 2)])
+  })
+
+  it('gives every hour of the year one cell, the last one included', () => {
+    const rows = Array.from({ length: 365 }, (_, day) => Array.from({ length: 24 }, (_, clock) => rowOf(day, clock))).flat()
+    expect(rows[0]).toBe(8759)
+    // The clock change of spring leaves out an hour that nobody lives, and shows the one beside it twice.
+    expect(new Set(rows).size).toBeGreaterThanOrEqual(8759)
+    for (const day of [0, 1, 200, 364]) expect(legal((startOf(day) + 8760) % 8760)).toEqual([day, 0])
+    const ones = new Float32Array(8760); ones[8759] = 5
+    expect(sum(ones, startOf(0), startOf(0) + 72)).toBe(5)
+  })
+})
+
+describe('Waiting for a year', () => {
+  /** Workers that answer when they are told to. */
+  function engine() {
+    const made = [], text = file => readFileSync(new URL('../examples/weather/' + file + '.csv.gz', import.meta.url)).toString('base64')
+    const weather = JSON.stringify({ 'H2b.now': { year: text('H2b'), summer: text('H2b.summer') } })
+    vi.stubGlobal('document', { documentElement: {}, getElementById: id => ({ textContent: id === 'open-weather' ? weather : '""' }) })
+    vi.stubGlobal('Worker', class { orders = []; stopped = false; constructor() { made.push(this) } postMessage(order) { this.orders.push(order) } terminate() { this.stopped = true } })
+    return made
+  }
+  const device = (patch = {}, small = false) => { vi.stubGlobal('matchMedia', query => ({ matches: small && /width/.test(query) })); vi.stubGlobal('navigator', { hardwareConcurrency: 8, ...patch }) }
+  const houses = [0.31, 0.32, 0.33, 0.34, 0.35].map(wall => ({ ...defaults, wall })), request = async ({ wall }) => ({ house: wall, weather: {} })
+  const figures = bbio => ({ values: { bbio }, limits: {}, over: {} }), told = worker => worker.onmessage({ data: { type: 'probe', figures: figures(worker.orders.at(-1).house) } })
+
+  it('ranks with two workers, and each figure goes to its own house whatever comes first', async () => {
+    const made = engine(); device()
+    try {
+      const done = runSeries('all', houses, {}, request, () => {})
+      await pause(5)
+      expect(made.map(worker => worker.orders.map(order => order.house))).toEqual([[0.31], [0.32]])
+      told(made[1]); await pause(5)
+      expect(made[1].orders.at(-1).house).toBe(0.33)
+      // One house fails: it leaves a gap and the others go on.
+      made[1].onmessage({ data: { type: 'error', message: 'no' } }); await pause(5)
+      told(made[0]); await pause(5)
+      expect(series).toMatchObject({ busy: true, done: 3, total: 5, error: 'no' })
+      told(made[1]); told(made[0]); await done
+      expect(series).toMatchObject({ busy: false, done: 5 })
+      expect(houses.map(house => figuresFor(house).values.bbio)).toEqual([0.31, 0.32, undefined, 0.34, 0.35])
+      expect(made.every(worker => worker.stopped)).toBe(true)
+    } finally { cancelSeries(); vi.unstubAllGlobals() }
+  })
+
+  it('stops both workers, takes nothing from them afterwards, and leaves the choices of one setting alone', async () => {
+    const made = engine(); device()
+    const others = houses.map(house => ({ ...house, wall: house.wall + 0.1 }))
+    try {
+      runSeries('wall', others, {}, request, () => {})
+      await pause(5)
+      yieldRanking()
+      expect(series.busy).toBe(true)
+      runSeries('all', others, {}, request, () => {})
+      await pause(5)
+      yieldRanking()
+      expect(series.busy).toBe(false)
+      expect(made).toHaveLength(4)
+      expect(made.every(worker => worker.stopped)).toBe(true)
+      told(made[2]); await pause(5)
+      expect(figuresFor(others[0])).toBeUndefined()
+      expect(series.done).toBe(0)
+    } finally { cancelSeries(); vi.unstubAllGlobals() }
+  })
+
+  it('keeps to one worker on a phone, and where memory or processors are few', async () => {
+    try {
+      for (const [patch, small] of [[{}, true], [{ deviceMemory: 4 }], [{ hardwareConcurrency: 2 }]]) {
+        const made = engine(); device(patch, small)
+        runSeries('all', houses.map(house => ({ ...house, roof: 0.3 })), {}, request, () => {})
+        await pause(5)
+        expect(made).toHaveLength(1)
+        cancelSeries()
+      }
+    } finally { cancelSeries(); vi.unstubAllGlobals() }
+  })
+
+  it('does not start a year again when it is asked for while on its way', async () => {
+    const made = engine(), got = []
+    listen({ progress() {}, failed: message => got.push(message), missing() {}, day() {}, ready() {} })
+    try {
+      const first = compute(electric, {}, () => got.push('first'))
+      compute(electric, {}, () => got.push('early'))
+      await first
+      compute(electric, {}, () => got.push('last'), [0, 2])
+      expect(made).toHaveLength(1)
+      expect(made[0].orders).toHaveLength(1)
+      made[0].onmessage({ data: { type: 'result', run: made[0].orders[0].run, shell: false, report: { limits: { maxima: {} } }, curves: {} } })
+      expect(got).toEqual(['last'])
+      // Another house takes its place at once.
+      await compute({ ...electric, wall: 0.3 }, {}, () => {})
+      await compute({ ...electric, wall: 0.31 }, {}, () => {})
+      expect(made).toHaveLength(2)
+      expect(made[0].stopped).toBe(true)
+    } finally { halt(); vi.unstubAllGlobals() }
   })
 })
 
