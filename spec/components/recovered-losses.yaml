@@ -128,6 +128,11 @@ readings:
       see the reading recovered-losses-in-bbio of group-gains. The input of group-gains decides, so no formula changes.
     in_2012: The sheet names no calculation either (p. 1121), and its first equation has no term for ceiling fans (Eq. 1752, p. 1125).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: fans-only-in-th-d
+      against: 'Figure 14 (p. 101) places the recovery of losses in a scheme for energy use only. For the summer calculation, p. 993 names the ceiling fans, and no page says that other losses count.'
   auxiliaries-of-the-heaters:
     kind: contradiction
     question: Does the electricity used by a boiler or another heater itself, for its fan or controls, count as heat for the group?
@@ -146,6 +151,11 @@ readings:
       a separate quantity for it (aux_gen_recup, p. 1337), which no equation uses. The input decides, so no formula changes.
     in_2012: The same sentence (p. 1121), the same descriptions (p. 1122) and the same unused quantity (p. 1124).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: left-out
+      against: 'The last sentence of §11.1.1 (p. 1334) says that the electricity used by the heater itself is not recoverable. Table 324 also lists a separate quantity for it, which no equation uses.'
   networks-of-air-handling-units:
     kind: gap
     question: Do the pipes and pumps that supply air handling units warm the group?
@@ -238,6 +248,11 @@ readings:
       areas of the groups, and Table 324 defines only one ratio for shared networks, with the area of the group. If the network
       supplies all of every group, both are the same. The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-groups
+      against: 'Page 1338 shares the losses by the floor areas of the groups. Table 324 (p. 1335) defines only one ratio for shared networks, with the area of the group.'
   solar-pipes:
     kind: gap
     question: Where does the heat lost by the pipes of a solar installation enter?
@@ -271,6 +286,11 @@ readings:
       lists collective tanks. Against it, Eq. 2112 has the pipes only, and Eq. 2113 gives the tank a symbol that no equation of this sheet uses. The input decides, so no formula changes.
     in_2012: The same words and equations (Eqs. 1710 and 1711, p. 1097).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: left-out
+      against: 'Eq. 2112 (p. 1213) counts only the solar pipes in the heat passed on to the groups. The next equation gives the loss of the central tank a symbol that the sheet on recovery never uses.'
   area-share-of-heating-networks:
     kind: contradiction
     question: Which areas give the share of a group in a shared heating or cooling network?
@@ -289,6 +309,11 @@ readings:
       network serves all of every group, both are the same. The input decides, so no formula changes.
     in_2012: Both kinds of ratio, with the same words (pp. 574 and 575), and the group in the table of this sheet (p. 1122).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: served-area
+      against: 'Page 591 defines ratios with the area that the network serves, separately for heating and cooling. Page 1039 also has a ratio with the areas of the heating emitters.'
   area-share-of-a-generation:
     kind: gap
     question: How does a group count that a generation supplies for one service only, such as hot water?
@@ -338,6 +363,11 @@ readings:
       Page 986 gives no split. Page 1339 sends half of the heat of all equipment to the air, except that of local fans, and p. 986 calls this a local
       fan. Against it, Eq. 1632 gives one total. Without a fan both are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: half-of-everything
+      against: 'Eq. 1632 (p. 986) gives the heat of pipes and fan as one total, without a split. Page 1339 sends half of the heat of equipment in general to the air.'
   sign-of-cooling-pipes:
     kind: gap
     question: Do cooling pipes and cold equipment cool the group or warm it?

@@ -348,6 +348,11 @@ readings:
       so the omission looks deliberate: nobody is there to raise the blind. Against it, Eq. 192 also raises the blinds of the empty rooms of an occupied zone, and no page gives this reason.
     in_2012: Page 282 prints Eqs. 370 and 371 with the same difference, and pp. 279 and 281 the same sentences.
     status: No official answer known. The previous official text has the same contradiction.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: always
+      against: 'The sentences on pp. 209 and 211 say that the blinds are raised above the wind limit, without an exception for an empty zone. Only the equation leaves the wind out.'
   the-wind-and-in-all-cases:
     kind: wording
     question: In an occupied zone, does strong wind raise the manual blinds of the empty rooms as well?
@@ -380,6 +385,11 @@ readings:
     because: The equations name two limits, and Table 33 lists both. It gives a conventional value for the manual one only.
     in_2012: Page 279 has the same paragraph, and Table 39, p. 251, the same two limits.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one
+      against: 'The paragraph below Figure 51 (p. 209) gives one conventional wind limit and sets both closing ratios to 0 above it. The equations use two limits.'
   shutters-in-the-wind:
     kind: contradiction
     question: Does strong wind also open shutters?
@@ -397,6 +407,11 @@ readings:
       shutter withstands wind, which may be the reason, but no page says so.
     in_2012: The paragraph on p. 279 and Table 39, p. 251, are the same, and Eqs. 364 and 365 (p. 276) have no wind either.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: like-blinds
+      against: 'Table 33 (p. 181) gives one wind limit, above which an automatic control raises the protection, for shutters and roller blinds together. Page 206 lists the wind among what an automatic control depends on. Only the shutter formulas leave it out.'
   which-wind-speed:
     kind: contradiction
     question: Is the limit compared with the corrected wind speed?
@@ -458,6 +473,11 @@ readings:
     because: Eq. 175 calculates a maximum, all conditions print the index max, and p. 183 calls it the maximum. Only the description of the limit speaks of a mean.
     in_2012: Table 39, p. 251, describes the limit with the same words, and Eq. 353, p. 257, calculates the maximum.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: mean
+      against: 'Table 33 (p. 181) describes the limit of 26.5 °C as one for the mean temperature of the day before.'
   season-two-and-four:
     kind: wording
     question: Can the season be 2 and 4 at the same time?
@@ -577,6 +597,11 @@ readings:
       But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM.
     in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: with-the-hot-summer-row
+      against: 'Page 216 speaks of a new row in the tables after a hot day, and such rows stand under summer only. It also calls the comfort period itself a season.'
   motor-in-table-34:
     kind: wording
     question: Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?
@@ -625,6 +650,11 @@ readings:
     because: The section says that much the same principle holds as in the other calculations, and names what differs. The wind is not among it. Neither Eq. 204 nor Table 34 mentions it.
     in_2012: Page 287 does not mention the wind for summer comfort either.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: not-raised
+      against: 'Neither Eq. 204 (p. 217) nor Table 34 (p. 218) mentions the wind when they give the closing ratio after a hot day.'
   only-the-ratio-in-the-dark:
     kind: contradiction
     question: After a hot day in the summer comfort calculation, do the ratios at night and in empty rooms change too?

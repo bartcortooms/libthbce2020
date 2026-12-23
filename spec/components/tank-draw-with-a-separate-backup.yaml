@@ -110,6 +110,11 @@ readings:
       When the zone is too small, stopping has a price, and the figures speak rather for until-the-water-has-passed. With zones of 50 L, water at 40 °C, cold water at 10 °C and a demand of 80 L at 53 °C, the tank supplies 50 L and the heater warms the other 30 L from cold, although the tank still holds warm water.
     in_2012: 'Eqs. 1598 and 1602 (pp. 1062 and 1063) are the same, but the words are missing. There the loop went on. The 2020 text added them.'
     status: No official answer known. Two sheets print the words.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: goes-on
+      against: 'Page 1184 says that the draws stop when all the energy has been drawn. The condition for another pass names only the number of passes and the energy left, not lukewarm water.'
   exactly-at-a-limit:
     kind: contradiction
     question: What happens if the top zone is exactly as warm as the water to deliver, or as the cold water?
@@ -154,6 +159,11 @@ readings:
     in_2012: >
       The sheet for one tank with a separate heater says that carrying the energy over into the tank makes no sense, and sets what the tank leaves to 0 (Eq. 1607, p. 1065). It then gives the heater the rest, on the principles of the control of the generation. So it excludes carrying over what the tank leaves. It has no formula for what the heater still lacks, and does not decide between the options. The 2020 sheet for one tank does not repeat Eq. 1607.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: tank-first
+      against: 'Page 1195 says that the energy still missing is handled in the draw from the tank, also with a separate backup heater. For shared collectors our choice leaves it to the heater.'
   temperature-to-deliver:
     kind: contradiction
     question: Which temperature must the water have, 53 or 48 °C?
@@ -169,6 +179,11 @@ readings:
     because: >
       Eq. 1976 takes the temperature of the pipes in the home, and the sheet on these pipes gives it as 53 °C. It is the same choice as in tank-draw and in hot-water-pipes-of-a-group. Use one value in all of them. Table 294 (p. 1173) also names an operating temperature for hot water with a separate heater, θwm_ECS, but the equations of the draw print θmax^gen. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». So it speaks for a fixed value, and for 48 rather than 53. It names no table. The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: forty-eight
+      against: 'Table 271 (p. 1044), in the sheet on taps, gives the same temperature a conventional value of 48 °C. The expert report GE7 of 2019 (p. 37) also wants a fixed value around 48 or 50 °C.'
   two-names-for-the-number:
     kind: wording
     question: Which number multiplies the energy that is left?
@@ -199,6 +214,11 @@ readings:
     because: >
       The first item of the list is for a tank into which only one power goes, and the heater behind the tank puts nothing into it. Eq. 1950 agrees: for this tank it gives four passes, as for a tank with one heater. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same. The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: two-sizes
+      against: 'The second item of the list on p. 1091, for zones of two sizes, says only a backup heating system. It does not say that the backup must stand inside the tank.'
 
 domain:
   - { require: V_z > 0, because: a zone holds water }

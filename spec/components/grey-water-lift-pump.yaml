@@ -77,6 +77,11 @@ readings:
       The limit is printed clearly, and Eq. 2174 counts the showers taken in an hour, not the appliances. Against it, the flow falls at the limit: a pump for four showers moves 1920 L/h, one for five only 960. It takes 24 showers to
       pass 1920 again. With the other limit the flow never falls. A smaller flow means a longer time and more energy.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: from-two
+      against: 'With the printed limit, a pump for four showers moves 1920 L/h and one for five only 960. A related formula (Eq. 2174, p. 1251) starts its reduction at two showers, and then the flow never falls.'
   longer-than-an-hour:
     kind: gap
     question: What if the pump needs more than an hour for the water of one hour?
@@ -111,6 +116,11 @@ readings:
       The equations on p. 1390 have no term for it. Eq. 2503 has generators and Eq. 2505 networks of pipes to the rooms. The pump serves only the recovery for hot water, and Annexe II, §5.2.2 (page numbered 94), counts the auxiliaries of generators in
       the use that they serve. The exchanger is not a generator, so this is by analogy. Leaving it out would hide a part of what the recovery costs. The caller passes it on, so no formula changes.
     status: No official answer known. The choice is ours.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: none
+      against: 'The equations that add up the electricity by use (p. 1390) have no term for this pump. We place it under hot water only by analogy with the auxiliaries of heaters.'
   primary-energy:
     kind: contradiction
     question: Is the result electricity or primary energy?
@@ -126,6 +136,11 @@ readings:
     because: >
       Eq. 2220 multiplies the nominal power of the pump by a time, without a factor for primary energy. The sheet does not say whether that power is the electrical one. Against it, the text says primary energy three times.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: primary-energy
+      against: 'The text calls this result primary energy three times: above Eqs. 2220 and 2224 (pp. 1267 and 1268) and in Table 299 (p. 1245).'
 
 domain:
   - { require: P_relevage >= 0 and Nb_echangeurs >= 0 and Nb_relies >= 0 and V_eg_recup >= 0, per: unit, because: 'powers, numbers and volumes are not negative' }

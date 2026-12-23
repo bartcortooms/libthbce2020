@@ -150,6 +150,11 @@ readings:
       The input decides, so no formula changes.
     in_2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: entered
+      against: 'Page 1070 says that the user defines this temperature. Page 1023 calls it a parameter of the pipes, and the figure on p. 1035 shows it among the entered data. A warning below 40 °C has no use if it is always 53 °C.'
   default-length-of-several-networks:
     kind: contradiction
     question: If a group has several identical networks, is the default length that of each one or of all together?
@@ -169,6 +174,11 @@ readings:
       it, Eq. 1732 multiplies by the number in every case, and Eq. 1729 divides by nothing. With one network both options are the same.
     in_2012: The same sentence and the same equations (Eq. 1427, p. 953, and Eq. 1430, p. 955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: each-one
+      against: 'The printed equation for the losses (p. 1073) multiplies the length by the number of networks in every case, and the equation for the default length (p. 1071) divides by nothing.'
   uses-that-are-homes:
     kind: contradiction
     question: Which uses take the default length of homes, 6 m per 80 m²?
@@ -189,6 +199,11 @@ readings:
       FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) lists the « bâtiments à usage d’habitation »: houses, collective housing, lodging without a use of its own in RE2020 if the private rooms have a kitchen, and holiday residences with a kitchen. Health establishments with beds have a use of their own, so they are not on that list. That speaks for the other option. Page 1401 still names them as homes, and both stand.
     in_2012: The table of plugs calls five uses homes (pp. 954–955), health establishments with beds among them. The equation has the same two cases (Eq. 1427, p. 953).
     status: No official answer known on this equation. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence against the choice for use 19.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dwellings-only
+      against: 'The ministry''s FAQ RE2020 008 lists the buildings used as homes, and health establishments with beds are not on it. Pages 335 and 360 name only houses and collective housing after the same word.'
 
   number-of-plugs:
     kind: contradiction
@@ -206,6 +221,11 @@ readings:
       conventional value, and the figure shows it among the entered data. An entered 0 would have no result in Eq. 1731.
     in_2012: The same words and a table of the same kind (pp. 954–955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: entered
+      against: 'The table of names (p. 1068) lists the number of plugs as a parameter from 0 up without a conventional value, and the figure on p. 1035 shows it among the entered data.'
   negative-need:
     kind: gap
     question: Does a negative need for hot water count as a draw?
@@ -240,6 +260,11 @@ readings:
       item has no such condition, and the water left in the pipes after the last draw does cool down.
     in_2012: The same list and the same equation (pp. 954–955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-plug-fewer
+      against: 'The second item of the list on pp. 1071 and 1072 speaks of every hour that follows a draw, and does not ask for a new draw in that hour.'
   room-warmer-than-the-water:
     kind: contradiction
     question: Can the pipes inside the heated volume take heat from a room that is warmer than their water?

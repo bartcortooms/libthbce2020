@@ -129,6 +129,11 @@ readings:
       Against it, b_therm describes the space around a generation outside the heated volume (Table 110, p. 656), so the formula may simply stand on the wrong line. But no passage says so for the line outside.
     in_2012: Eq. 1621, p. 1074, prints the outdoor temperature outside the heated volume and 20 °C inside it, under the same sentence. The formula with b_therm is new in 2020.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed-in-9-16
+      against: 'For tanks and pipes inside the heated volume, page 1178 prints a mixture of the outdoor temperature and 20 °C. We use a constant 20 °C there, because of the sentence above that equation.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }

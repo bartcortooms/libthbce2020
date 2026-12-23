@@ -54,6 +54,11 @@ readings:
       extract fan, for both kinds of ventilation. That is complete for extraction alone, which has no exchanger. The input decides, so no formula changes.
     in_2012: Table 65 (p. 434) describes T_air_extrait as the temperature used for the machines too. Equation 1253 (p. 871) is the same as Eq. 1407.
     status: No official answer known. It does not matter for extraction alone.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: before-the-exchanger
+      against: 'The table of names for the heat pump source (p. 914) describes this air as the air after the effect of the extract fan, for both kinds of ventilation. It does not mention the heat exchanger.'
   which-machines-use-an-unheated-space:
     kind: wording
     question: Can any heat pump take its heat from any unheated space?
@@ -86,6 +91,11 @@ readings:
       Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
       rooms at the end of the hour before. The input decides, so no formula changes.
     status: No official answer known. It does not matter for the ventilation of a dwelling in this specification.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: first-result
+      against: 'Page 388 gives the values of the second calculation a name of their own. The sheet that gives the heat pump its air (p. 919) does not use that name.'
   air-of-a-heated-room:
     kind: gap
     question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?

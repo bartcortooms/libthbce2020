@@ -184,6 +184,11 @@ readings:
       Against it, a ceiling of exactly 4 or 6 m belongs to the higher column in Table 82.
     in_2012: Table 78, p. 513, has the same headings and values.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: last-column
+      against: 'In Table 82 (p. 514) the third column ends below 8 m. Ceilings of exactly 4 or 6 m belong to the higher column there, which suggests the same at 8 m.'
   rooms-of-different-heights:
     kind: gap
     question: Which height counts if an emitter heats rooms with different ceilings?
@@ -216,6 +221,11 @@ readings:
       name them. Page 1012 puts convectors in class C. Whoever fills in class_em decides, so no formula changes.
     in_2012: The same list, p. 512, and the same table, p. 514.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: 'C'
+      against: 'Our choice is marked uncertain. The list of radiant emitters (p. 513) does not name water radiators, and Table 85 (p. 515) says that they give 70 % of their heat to the air.'
   convection-of-a-gas-stove:
     kind: gap
     question: Which share of convection has a gas stove?
@@ -249,6 +259,11 @@ readings:
       Whoever fills in convection decides, so no formula changes.
     in_2012: The table has the same rows, p. 514.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-a-cold-beam
+      against: 'For cooling, Table 86 (p. 517) gives beams a row of their own, apart from fan coils, with 80 % of the exchange through the air instead of 95 %.'
   stove-on-three-storeys:
     kind: gap
     question: Which variation in space has a stove or insert that heats more than two storeys?
@@ -279,6 +294,11 @@ readings:
       Page 514 gives Table 83 for the particular case of stoves and inserts, after Table 82, and it has no heights. The result is odd: above 8 m a stove has 0.9 K, and a convector 2.8 K.
     in_2012: Tables 78 and 79, p. 513, have the same form.
     status: Follows the text, which does not mention high ceilings. No effect below 4 m.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: higher-value
+      against: 'The reading calls the printed result odd. Under a ceiling above 8 m a stove gets a variation of 0.9 K and a convector 2.8 K, by the two tables on p. 514.'
   other-control-of-a-stove:
     kind: gap
     question: Which variation in time has a stove whose control is neither a room thermostat nor manual?
@@ -314,6 +334,11 @@ readings:
       alternatives.
     in_2012: Page 513 says that the values for the variation in space are proposed, where 2020 says fixed. Page 516 has the same sentence about time.
     status: No official answer known. The change of one word since 2012 supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: own-value-first
+      against: 'Page 513 allows a justified value without an exception, p. 514 also calls the stove values defaults, and p. 517 lists the certified value and the table for stoves as alternatives.'
   limit-of-a-certified-value:
     kind: contradiction
     question: What is the lowest certified variation in time of an emitter that is not direct electric heating?
@@ -363,6 +388,11 @@ readings:
       holds after the addition changes nothing.
     in_2012: Page 515 adds the same 0.5 K and has no limit.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: before-the-addition
+      against: 'The sentence with the limits (p. 517) speaks of the value that is entered, and a tested value is entered too.'
   share-of-which-heat:
     kind: wording
     question: Is the back loss a share of the heat that the emitter receives or of the heat that the room receives?
@@ -380,6 +410,11 @@ readings:
       a floor also splits in this way: the share R_i × U_e goes out, if U_e is the transmittance from room to outdoors.
     in_2012: Page 515 has the same words and no formula for the loss.
     status: Settled by Eq. 810.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-the-heat-given-to-the-room
+      against: 'Page 517 describes the loss behind the emitter as a share of the energy supplied to the group, not of the heat that the emitter receives.'
   percentage:
     kind: wording
     question: Is the back loss a fraction or a percentage?

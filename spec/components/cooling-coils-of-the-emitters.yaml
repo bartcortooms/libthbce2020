@@ -147,6 +147,11 @@ readings:
       With 0.2 the coil would have to be four times as far below the room for the same need.
     in_2012: Eq. 882, p. 525, prints the same.
     status: No official answer known. The formula as printed, in both official texts.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: part-that-passes-by
+      against: 'Pages 508 and 527 call 0.8 a by-pass factor, which is normally the air that misses the coil. The ventilation sheet (p. 383) uses such a factor that way and multiplies by 1 less the factor.'
   emitters-that-dry-the-air:
     kind: gap
     question: Which emitters can dry the air?
@@ -165,6 +170,11 @@ readings:
       The choice only matters for an air conditioner without declared fans. Eq. 822 needs no flow of the fans, so it can be calculated for a coil of constant temperature.
     in_2012: Page 525 has the same words.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: every-coil-in-room-air
+      against: 'Our choice is marked uncertain. Page 546 speaks of cooling emitters that recirculate room air and names no fans, and an equation on p. 527 has a case for an air conditioner.'
   coil-that-is-not-colder-than-the-room:
     kind: gap
     question: How much air does a coil of constant temperature cool if the room is not warmer than the coil?
@@ -231,6 +241,11 @@ readings:
       The equation has no other case, and names no source for another value. Against it, the text gives 9 °C for lack of information, and Table 81 lists the design temperature of the coil among the properties of the control, from 0 to 25 °C and without a conventional value.
     in_2012: Eq. 880, p. 524, and Table 77, p. 506, print the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: own-value
+      against: 'Page 527 gives 9 °C for lack of information, which suggests that a known value may replace it. Table 81 (p. 508) lists the design temperature of the coil as a property from 0 to 25 °C.'
   third-control:
     kind: gap
     question: Which design temperature has the coil if idgest_fr is 3?
@@ -246,6 +261,11 @@ readings:
     because: The sheet on the pipes describes only the cases 1 and 2 for cooling (Eqs. 868 and 869, p. 579), although its table allows 3 as well (p. 571). Its introduction gives 3, a departure that follows the outdoor temperature, to heating only (p. 569). Against it, p. 571 describes the design departure temperature, for heating and for cooling, as that of a constant departure or of one that follows the outdoor temperature.
     in_2012: Table 77, p. 508, and Eq. 881, p. 524, are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-constant-departure
+      against: 'Table 81 (p. 509) allows the value 3, and p. 571 describes the design departure temperature, for cooling too, as that of a constant departure or of one that follows the outdoor temperature.'
   need-without-drying:
     kind: wording
     question: Does Qsys_fr in Eqs. 820 and 822 include the cold that dries the air?

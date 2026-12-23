@@ -94,6 +94,11 @@ readings:
       emitter each, it counts for its own flat. The caption of Figure 182 says one generation and then two, but the left drawing has two and the right one has one.
     in_2012: Pages 914 and 936 differ in the same way. The caption of the figure on p. 936 has the numbers in the right order.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: one-per-type-of-heater
+      against: 'Page 1023 groups the taps by one and the same type of generator. The first example on p. 1045 counts as many emitters as there are different generations, which can mean different types.'
   gain-of-each-group:
     kind: wording
     question: Does each group of taps have its own saving in Eq. 1676?
@@ -197,6 +202,11 @@ readings:
       system seems to serve a single tap, without a word on this.
     in_2012: Pages 939 and 940 print the same sentences and the same table.
     status: No official answer known. Our confidence is low.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: no-saving
+      against: 'The reading states low confidence. Page 1047 says that only showers and baths are concerned, and the row for standard baths, without a saving, also holds for other appliances.'
   several-baths:
     kind: wording
     question: Which bath counts if a hot water system serves several kinds?
@@ -214,6 +224,11 @@ readings:
       FAQ RE2020 229 of the ministry (last changed on 20 October 2026) says « en cas de présence de plusieurs appareils sanitaires différents dans un logement, le plus défavorable est retenu ». A home with a standard bath and a shower counts as one with a standard bath, as here. But it says so of one dwelling, not of all that share a system. That speaks for the other option in collective housing. It does not say how to combine the dwellings.
     in_2012: The note under Table 208, p. 940, is the same.
     status: For one dwelling, answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026). For several dwellings on one system no official answer is known, and the words of that FAQ are evidence against the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: worst-of-each-dwelling
+      against: 'The ministry''s FAQ RE2020 229 keeps the least favourable appliance within one dwelling. It does not say that one large bath counts for all dwellings on the same system.'
   small-baths:
     kind: contradiction
     question: Is there a value of its own for a small bath?
@@ -233,6 +248,11 @@ readings:
     because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place.
     in_2012: 'The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.'
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: three-kinds
+      against: 'The table of inputs on p. 1044 allows only three values: showers, a standard bath and a large bath. It has none for a small bath.'
   sinks-and-washbasins:
     kind: gap
     question: Do a sink and a washbasin count when the least favourable appliance is chosen?
@@ -286,6 +306,11 @@ readings:
       for heat pumps on waste water. So the rows may have been lost. The part is called conventional, which speaks against entering it. Homes and offices have the same value in the first two options.
     in_2012: Table 207, p. 939, has the rows of the second option.
     status: No official answer known. It has no effect in homes.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: as-in-part-16
+      against: 'Rows may have been lost from the table on p. 1047. The table on p. 1043 allows up to 0.9, which it never reaches, and p. 1610 prints 90 % and 50 % for these buildings.'
   value-entered-directly:
     kind: contradiction
     question: May the user enter the factor instead of calculating it?
@@ -304,6 +329,11 @@ readings:
       of 0 would take away the need itself. These places may have kept the wording of 2012, or this sheet may have lost its second case. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, asks to remove Corr_util, because nobody can check it, and to keep only the calculation from the taps. This sheet does so, which speaks for the first explanation.
     in_2012: Eq. 1410, p. 940, has both cases, and Table 204, p. 934, lists Idcorr and Corr_util, with a value between 0 and 1.
     status: No official answer known. Our confidence is moderate.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: may-be-entered
+      against: 'The figure on p. 1022 shows the factor and its switch among the entered data, p. 1279 uses both, and part 16 prints the case of an entered value (p. 1611).'
   period-of-hot-water:
     kind: gap
     question: What does the indicator of the days with hot water do in this sheet?

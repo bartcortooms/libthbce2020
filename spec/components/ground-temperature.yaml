@@ -125,6 +125,11 @@ readings:
       The brackets are clear. It has no physical basis, since the result depends on where the scale has its zero: dry sand at a mean of 12 °C comes out 1.2 K colder all year, and wet clay 0.6 K warmer. In kelvins the same formula would be absurd, so °C is meant.
     in_2012: Eq. 835, p. 464, has the same brackets.
     status: Settled by Eq. 721.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: swing-only
+      against: 'The reading finds no physical basis for the printed result, which depends on where the temperature scale has its zero. With the formula on p. 437, dry sand is 1.2 K colder all year when the yearly mean is 12 °C.'
   number-of-the-hour:
     kind: gap
     question: Is the first hour of the year number 1 or number 0 in Eq. 721?
@@ -142,6 +147,11 @@ readings:
       The choice moves the ground by at most 0.0008 of its swing, about 0.01 K.
     in_2012: The table of p. 461 gives no range either.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: zero
+      against: 'The table on p. 56 numbers the time steps of the year from 0. The sheet on ground temperature does not say where its own count starts.'
   default-values-of-gm:
     kind: wording
     question: Can a project give its own gm?

@@ -106,6 +106,11 @@ readings:
       It counts in demand-and-temperature-for-cooling: as the temperature of the coolers in a restart, and as the limit for a constant temperature. There a value colder than all water would make a cooler use more electricity than any water asks for.
     in_2012: Eq. 970 (p. 582) prints the departure, and the return plus the whole difference, under the same words and the same note.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: departure
+      against: 'The words above the equation (p. 600) name the departure temperature as the reference. The same words for the networks of air handling units (p. 618) lead to an equation that gives the departure.'
   lowest-or-highest-departure:
     kind: contradiction
     question: Does the shared network leave at the lowest or at the highest temperature that the groups need?
@@ -154,6 +159,11 @@ readings:
       The sentence speaks of the useful areas. Eq. 898 prints Ratsurf, and Eq. 892 makes that the share in the area served. The two differ only with several groups, of which one also has other coolers. The same choice as for heating in pipes-between-groups.
     in_2012: The same equations (Eqs. 953 and 955, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: useful-area
+      against: 'The sentence above the equation (p. 595) speaks of the useful areas of the groups, not of the part of them that is cooled.'
   design-temperature-that-is-not-kept:
     kind: contradiction
     question: Do both design temperatures count, or only the one that the control of the network keeps to?
@@ -171,6 +181,11 @@ readings:
       temperatures-of-the-cooling-pipes ignores the temperature that is not kept. Do not leave a value there that was never thought about. The inputs decide, so no formula changes.
     in_2012: The same words and the same MIN of two (Eq. 970, p. 582).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: the-one-that-is-kept
+      against: 'The words above the equation (p. 600) name one temperature for each kind of control. For the networks of air handling units the equation on p. 618 takes only that one.'
   lowest-flow-of-the-others:
     kind: gap
     question: Does the lowest flow of a network also count while that network is at rest?

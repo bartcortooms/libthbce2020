@@ -132,6 +132,11 @@ readings:
       FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) also gives a building with two uses « une zone à usage de bureaux et une zone pour l’usage principal ». It does not speak of the areas.
     in_2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
     status: Settled by p. 57 and the equations. FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) is evidence for it, not an answer.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: building
+      against: 'Page 16, on the choice between living area and useful area, speaks of the use of buildings, not of zones or groups.'
   group-without-area:
     kind: gap
     question: What does a group with a reference area of 0 add to Bbio?

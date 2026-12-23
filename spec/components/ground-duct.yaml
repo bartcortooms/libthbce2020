@@ -254,6 +254,11 @@ readings:
     because: Page 438 describes this control twice in words and once as an equation, always with the air behind the duct. The table seems to keep the words of sheet 6.10.
     in_2012: The table of p. 468 has the rooms, for a control that does use them (Eqs. 845 and 846).
     status: No official correction known. The text of p. 438 is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: in-the-rooms
+      against: 'Table 69 (p. 434) says that the second kind of control compares the outdoor air with the air in the rooms. Sheet 6.10 has a formula for such a control.'
   which-control:
     kind: contradiction
     question: Two sheets control the bypass in different ways. Which one counts?
@@ -276,6 +281,11 @@ readings:
       without its bypass a duct also works in mild weather, when it can cool a building that needs heat.
     in_2012: Eq. 836, p. 465, takes the result of sheet 8.10, which is sheet 6.10 of 2020. In 2012 the sheet on the duct had no control of its own.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: sheet-6-10
+      against: 'Sheet 6.11 (pp. 454 to 459) names sheet 6.10 as the control of the duct, puts it before the duct, and sends its result there in Figure 79 (p. 459).'
   duct-without-a-bypass:
     kind: gap
     question: How is a duct without a bypass calculated?
@@ -308,6 +318,11 @@ readings:
       Pages 364, 376 and 409 say it in words. The flow of a unit can depend on the temperature of its fresh air, so one of the two has to come first. In the first hour of the year there is no hour before, and no page seen gives a value. Take the
       flow of the first hour itself then. It matters for one hour only.
     status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: this-hour
+      against: 'The equation for the air flow in the duct (Eq. 722, p. 437) prints the flow of the current hour.'
   several-units:
     kind: gap
     question: What do several units on one duct do, if each needs the air flow of the others?
@@ -326,6 +341,11 @@ readings:
       exists only for both kinds on one duct, in hours when the flow changes.
     in_2012: Page 476 also says that the temperature is the same for all.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: one-temperature
+      against: 'Pages 458 and 460 say that the air temperature behind the duct is the same for all ventilation units connected to it. Our order can give the two kinds of unit different temperatures.'
   fan-of-the-duct:
     kind: contradiction
     question: Does the duct use electricity of its own?
@@ -357,6 +377,11 @@ readings:
       We take Th-D as the second one, as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation.
     in_2012: Eqs. 850 and 851, p. 476, are the same, with the numbers 0 to 3 in the table of p. 473.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: without-the-duct
+      against: 'The equations on p. 458 have two summer comfort calculations, one of them without the ground duct. No page says which of the two became the present summer indicator.'
 
 domain:
   - { require: count(unit) >= 1, because: a duct serves at least one unit }

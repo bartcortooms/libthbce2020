@@ -102,6 +102,11 @@ readings:
       Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means.
     in_2012: 'Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.'
     status: The official workbook settles that there are fractions, not what they do in the other sheets.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: logical-and
+      against: 'Table 3 (pp. 52 and 53) defines these factors as yes or no values. Page 58 describes ventilation and lighting as on or off, and combines the factors with a table for the logical AND.'
   half-a-week:
     kind: contradiction
     question: What holds in a week whose factor for occupation, heating or cooling is one half?

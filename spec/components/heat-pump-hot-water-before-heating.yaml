@@ -183,6 +183,11 @@ readings:
     chosen: mean
     because: The equation names temperatures that the sheet has as inputs (p. 749). It has no flow temperature, and the outside air is not the source of a machine on water or soil. Against it, a maker states his limit for the water that leaves the machine. heat-pump-in-an-hour has the same reading.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: flow
+      against: 'The words on p. 814 compare the limits with the water that leaves the machine and with the outside air. A maker also states his limit for the water that leaves the machine.'
 
 domain:
   - { require: Q_req >= 0, because: a machine that heats is asked for heat }

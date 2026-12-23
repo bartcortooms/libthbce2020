@@ -237,6 +237,11 @@ readings:
       showers. In homes the water of an emitter follows its floor area (Eq. 1682, p. 1055), for other uses a number that is entered. An emitter without recovery is not asked for its showers (p. 1243), so its water would run through the exchangers of the others. Against it, the
       equations print the group clearly, here and on p. 1060. In a group with one emitter, such as most houses, both options agree.
     status: No official answer known. Open for a group with several hot water systems.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'The equations on p. 1248 clearly share the water of the whole group among all its showers and baths, and p. 1060 prints the same.'
   water-of-the-other-taps:
     kind: contradiction
     question: What happens to the hot water that is used neither for a shower nor for a bath?
@@ -269,6 +274,11 @@ readings:
       water is then taken to be as warm as while someone showers. If every shower is connected, this counts 25 % more heat than the waste water gives off. Heat does not balance over the hour in other cases either: the flows of the showers with and without
       exchanger have their own factors (Eqs. 2174 and 2177), so they are not in proportion to the volumes.
     status: No official answer known. The choice for the position taps-and-heater is the least certain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: preheated-showers-only
+      against: 'When the exchanger feeds both taps and tank, our choice preheats the water of sinks too and counts 25 % more heat than the waste water gives off. The formulas on p. 1248 cover showers and baths only. We call this choice the least certain.'
   previous-temperature:
     kind: error
     question: Which temperature stands in the denominator of Eq. 2180?
@@ -305,6 +315,11 @@ readings:
       without a tank. That we take the top zone of the tank is ours, since water is drawn there. The first temperature matters little. With the position taps it changes only debit_ef and theta_eg_evac, unless the tank is below 40 °C.
       With the position heater it changes the flow, and theta_ep if more cold than waste water flows.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: always-55-in-the-flow
+      against: 'Table 299 (p. 1244) says that the hot water temperature used for the flow is fixed at 55 °C by default, and does not say when that default applies.'
   end-of-the-loop:
     kind: contradiction
     question: When does the loop for the position taps end?
@@ -322,6 +337,11 @@ readings:
       page asks for removes what was left. The options differ only for a tank that has cooled below 40 °C. The formula for that case solves (θep − θcw)(θuw − θep) = Δθ(θec − θep), which is Eq. 2218 with the flow of the loop. Its other
       solution lies above θec. For a very cool tank see the reading very-cool-tank. The first test also compares with a flow n−1 that does not exist yet.
     status: No official answer known. It has no effect while the hot water is at 40 °C or more.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: within-5-percent
+      against: 'The sentence after the loop on p. 1252 speaks of a margin of 5 %. This suggests that the loop may stop once two flows in a row are that close.'
   very-cool-tank:
     kind: error
     question: What does the loop give if the tank is colder than the preheated water would be?
@@ -363,6 +383,11 @@ readings:
       cold, so the formula gives the wrong one. It looks copied from the position heater, where the hot water is meant. We still follow it, because both sheets print it and it changes no need: while the hot water is above 40 °C both shares are
       below 1, less cold than waste water flows, and θep is the same. Only debit_ef and theta_eg_evac differ. At 40 °C and below the options do differ in θep.
     status: No official answer known. The mistake follows from the algebra.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: cold-share
+      against: 'Page 1252 says that only the cold water on its way to the connected taps runs through the exchanger. The printed formula gives the share of hot water instead, and looks copied from another position of the exchanger.'
   need-from-the-cold-water:
     kind: contradiction
     question: Is the need counted from the cold water or from the preheated water, if the water for the heater is preheated?
@@ -399,6 +424,11 @@ readings:
       Eq. 2191 is clear, and p. 1242 says that all the cold water runs through the exchanger. Against it, the flows in Eqs. 2178 and 2180 are those of showers and baths only. In homes they are 80 % of the water, so the tank
       gets 25 % more heat than the exchanger gives to its supply. The other taps also draw when nobody showers.
     status: No official answer known. As printed, the saving is on the high side.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: showers-only
+      against: 'The exchanger is calculated with the flows of showers and baths only (pp. 1251 and 1252), 80 % of the water in homes. As printed, the tank gets 25 % more heat than the exchanger gives.'
   one-tank-for-several-emitters:
     kind: gap
     question: Which temperature enters a tank that serves several emitters or groups?
@@ -430,6 +460,11 @@ readings:
       Page 1243 says both: the appliances in the emitter, and a parameter defined within the exchanger for those nearby. Eq. 2157 multiplies the whole unit by the number of exchangers, so only the first adds up. A shower that belongs to no
       exchanger can be a unit of its own with Nb_relies = 0. Its water then runs past every exchanger, also with the positions heater and taps-and-heater.
     status: Algebra, given Eq. 2157. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: for-the-emitter
+      against: 'Page 1243 describes this number as the showers and baths without an exchanger in the whole hot water emitter, although the same page also defines it within the exchanger.'
   no-draw:
     kind: gap
     question: What happens in an hour, or in a unit, in which no water is drawn?
@@ -481,6 +516,11 @@ readings:
       The column of fixed values prints 0.083. The description of the same row writes 5 min = 0.083 h, so it is a rounded number. The length cancels out of
       every temperature and need, unless it changes the number of showers. It does where a volume lies between a multiple of 39.84 litres and the same multiple of 40.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: five-minutes
+      against: 'The description in the same row of Table 299 (p. 1247) says 5 minutes, so 0.083 h is a rounded number. Five minutes give 40 litres for a shower instead of 39.84.'
   several-kinds-of-units:
     kind: gap
     question: What is the temperature of the preheated water if one emitter has different kinds of units?

@@ -121,6 +121,11 @@ readings:
     because: >
       The method on p. 531 says all other rooms without the bathrooms. The definition above it says that part B is what the unit helps to heat, and that this is at most 100 m² in total and one storey up. The text does not say which rooms count if more are in reach. If the unit is too small to help in part B, the limit holds for part A only.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: every-other-room
+      against: 'The description of the method on p. 531 says that this part is all other rooms except the bathrooms, without naming a limit there.'
   bathrooms-in-the-limit:
     kind: gap
     question: Do the bathrooms count in the 100 m² that a unit can heat?

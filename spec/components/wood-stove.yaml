@@ -134,6 +134,11 @@ readings:
       The page does not mention the electricity there. A fan of 30 W would add 30 Wh to a full hour of 6000 Wh.
     in_2012: Eq. 1208, p. 712, and Table 127, p. 710, are the same.
     status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: losses-and-fan
+      against: 'Table 141 (p. 745) describes this result as the losses and the power of auxiliaries that reach the heated rooms, which would not be zero.'
   type-of-the-generator:
     kind: contradiction
     question: Which types of generator does this sheet calculate?
@@ -256,6 +261,11 @@ readings:
       FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, says that stoves have no certified, justified or declared values, unlike the other generators, and wants to introduce them. Table 141 has none.
     in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
     status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: lowered
+      against: 'The ministry says in FAQ RE2020 046 that values without a certificate are lowered. For gas stoves, pp. 719 and 720 lower them by 10 % or more.'
   limits-of-the-table:
     kind: gap
     question: What happens with a power or an efficiency of 0, or above 100?

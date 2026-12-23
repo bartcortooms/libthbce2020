@@ -165,6 +165,11 @@ readings:
       The third option fits this as well. It would be right if hleg were the start of the hour, but legal-time gives its end (its reading start-or-end-of-the-hour). Against both, the equations print closed intervals, and page 427 repeats them.
     in_2012: Eqs. 820 and 822 and Table 68, pp. 453 to 455, are the same. Page 453 also allowed other durations from a technical assessment. The 2020 text dropped that.
     status: Shown from the two tables. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Equations 706 and 708 (pp. 426 and 427) print intervals that include both end times, and p. 427 repeats them. A period from 11 h to 12 h then holds two hours.'
   no-high-flow:
     kind: contradiction
     question: Does the fan also run at the hours of Table 67 in a home without a high flow?
@@ -212,6 +217,11 @@ readings:
       With a mean in place of the high flow, the flow and the power of the fan do not belong together.
     in_2012: Eq. 820, p. 454, and the words on p. 453 are the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: in-turn
+      against: 'Page 425 gives fixed hours for the high flow and says that the fan imposes the normal flow outside them. Page 427 gives the fan a power of its own in the hours of high flow, which does not fit one mean flow.'
   flow-of-identical-ducts:
     kind: gap
     question: Do the flows that the fan must reach count for one duct or for all identical ones?
@@ -250,6 +260,11 @@ readings:
       Against it, the note says that the flow drawn out can be positive. But Eq. 705 makes its two terms 0 when the air comes down, so it never is.
     in_2012: Eqs. 818, 819 and 821, pp. 452 and 454, the note, and Eqs. 827 and 828, p. 456, are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-extraction-above-0
+      against: 'The note below Eq. 707 (p. 426) says that the flow drawn out of the rooms can be positive. That would describe air coming down the duct as a reversed extraction, not as supplied air.'
   steps-of-the-fan:
     kind: contradiction
     question: Between which thresholds does each power of the fan count?
@@ -274,6 +289,11 @@ readings:
     in_2012: >
       Eq. 822, p. 455, compares with threshold k and not k + 1, beside the same figure. So the 2020 text changed the loops.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: between-the-rows
+      against: 'Figure 78 (p. 427) puts each threshold on the line between two powers, one row away from what the equation does. Page 426 also places threshold 1 beyond the limit of the fan, which is pointless if it has no effect.'
   flow-that-cools:
     kind: gap
     question: Which flow cools in the duct when the fan runs?

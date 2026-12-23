@@ -90,6 +90,11 @@ readings:
       The index names the group. Equation 166 (p. 156) turns the flow of this system into a mass with ρint, the density of the group, and Eq. 132 gives it. Against it, sheet 6.5 has the same equations and prints Eq. 656 for its indoor air. The difference is below 1 %. The sheet has no density among its data, so the text leaves it open.
     in_2012: Eqs. 749 and 754, p. 430, print the same symbol.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dry
+      against: 'The next ventilation sheet (6.5) has the same equations and calculates the density of its indoor air from the temperature alone (Eq. 656, p. 408).'
   fan-for-several-groups:
     kind: gap
     question: What does each group get of the electricity of a fan that serves several groups?

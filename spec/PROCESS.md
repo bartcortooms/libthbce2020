@@ -20,6 +20,10 @@ The formula is followed as the current edition prints it. A departure needs one 
 
 Go no further from the print than the reason reaches: where it does not hold, the print stands. A result that is strange but possible is no reason. Neither are: it looks like a copying slip, the purpose can hardly be this, another line has it differently, the edition of 2012 alone, agreement with a program, or a small effect. They can be named beside a reason, not in place of it. Where the print is not clear, choosing one way to read it is no departure. Say then that it is a choice.
 
+## When a choice could change
+
+Give a reading a `doubt` when evidence for another option is found, and only then. [FORMAT.md](FORMAT.md#doubt) says which level it gets. If the same question decides other readings, add them to [questions.yaml](questions.yaml). To change an answer, change all its members together, or say under `otherwise` why one stays. Then run `tools/doubts.py`. The effects come from `tools/option_effects.py`. Measure again after the version of a component has changed.
+
 ## Rules for the text of a component
 
 - Quote only what is needed to make a point. Refer to the page instead. The official documents are not copied here.

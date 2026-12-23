@@ -134,6 +134,11 @@ readings:
       The pages describe two cases only, certified and justified, and p. 1270 speaks of certified results alone. Page 1455 allows a declared pivot from IdCET, but for one named product. An absorbed power has no default (p. 758), so without any data the calculation cannot be made.
       FAQ RE2020 036 of the ministry (last changed on 9 September 2025) is wider than p. 1270. It says that « tous les résultats issus des essais conformes NF EN 16147 peuvent être utilisés », not only certified ones. Both stand. That fits the justified tests of p. 1288, but it does not say what to do with results that are only declared.
     status: No official answer known on declared results. FAQ RE2020 036 of the ministry (last changed on 9 September 2025) differs from p. 1270 on certified tests, and both stand.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: declared-pivot
+      against: 'For one named product, p. 1455 allows a declared efficiency that comes from the same tool. No page says what to do with results that are only declared for other products.'
   pivot-of-indoor-air:
     kind: contradiction
     question: Does the pivot of a machine on indoor air stand at 15 or at 20 °C?
@@ -270,6 +275,11 @@ readings:
       The table on p. 1280 is a list for the tool, and the list for the year does not repeat these two. Table 281 has no conventional value for them. Against it, the three numbers of the tool only repeat the test with a height of 0. With another height the heat pump meets warmer water than in the tool. The highest temperature has no effect with a setpoint of 55 °C, as long as it is above that.
       The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-in-the-tool
+      against: 'The table on p. 1280 sets 90 °C and a height of 0 in the tool. Its three results repeat the test only with that height, because with another height the heat pump meets warmer water.'
   electric-element-in-the-tank:
     kind: gap
     question: What of an electric element inside the water heater, which the test keeps off?
@@ -285,6 +295,11 @@ readings:
     because: >
       The test must run without the backup (p. 1270), so its results say nothing about the element. The type 0 is also imposed inside the tool (p. 1278), but the list for the year (pp. 1287 to 1289) does not contain it. Against it, Table 304 places it among the data for the year. The caller decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: left-out
+      against: 'Table 304 (p. 1271) gives a tank without backup as the conventional type, and places this among the data for the calculation of the year.'
 
 domain:
   - { require: count(row) == 7, because: 'the table has seven rows (p. 1281)' }

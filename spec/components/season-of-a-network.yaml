@@ -101,6 +101,11 @@ readings:
       The season decides whether adiabatic cooling may run (p. 363). A unit without it is not affected. The caller decides, so no formula changes.
     in_2012: Page 88 makes the same exception for a group without cooling. The sheet on ventilation was not looked up.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: equivalent-season
+      against: 'Page 363 says that Eq. 411 is there to give a ventilation unit without cooled groups an equivalent season for passive cooling. With our choice it never does. The reading calls our choice uncertain.'
 
 domain:
   - { require: count(gr) >= 1, because: 'the equations take the largest value of the groups that are served, and a network or unit serves at least one' }

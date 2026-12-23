@@ -174,6 +174,11 @@ readings:
     because: >
       Page 1315 says that at rest means no transport for at least an hour, and that the timetables of movement put this in the closed hours. Against it, step 4 speaks of periods of occupation, and the sheet lists the indicators of occupation among its inputs.
     status: Settled by p. 1315, if the two timetables agree.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nobody-in-the-zones
+      against: 'Step 4 of the method (pp. 1316 and 1317) speaks of periods of occupation, and the sheet lists the indicators of occupation among its inputs.'
   power-when-closed:
     kind: contradiction
     question: Which power is left in the closed hours?
@@ -189,6 +194,11 @@ readings:
     because: >
       Eqs. 2322 and 2323 name it. Step 2 asks for the two Poff for just these hours, and no formula uses them. Page 1316 also names Pstartup, which is defined nowhere. Table 318 gives them the powers of running empty as a default, so a machine that runs empty all night would count as such with the other option and not with this one.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: 'Poff'
+      against: 'Our choice is marked uncertain. Step 2 (pp. 1315 and 1316) asks for two separate powers for just the closed hours, one for each direction, and otherwise nothing would use them.'
   default-standby:
     kind: contradiction
     question: Is the default of 88 W for one machine or for the building?
@@ -204,6 +214,11 @@ readings:
     because: >
       The equation gives the demand of the escalators of the building and prints 88 W. Table 318 describes Pstandby as the power of a machine, with the same 88. Page 1313 says that Pstandby has no default at all.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: machine
+      against: 'Table 318 (p. 1310) describes the standby power as that of one machine, with the same 88 W. A building with several escalators would then use several times as much.'
   slow-speed-by-direction:
     kind: gap
     question: What is Pslowspeed for the two directions?
@@ -278,6 +293,11 @@ readings:
     chosen: same-model
     because: The page says that walkways follow the same assumptions and that the model reduces to this with H = 0. That is true of Eq. 2321, and not of Eq. 2322.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: every-hour
+      against: 'The equation for moving walkways (p. 1317) gives the power of running empty. The printed rule for closed hours does not reduce to it, although the page says that the model does.'
   which-table-of-trips:
     kind: wording
     question: Which table holds the trips per person?

@@ -260,6 +260,11 @@ readings:
       give their heat at once. The table of the tank control has the same rest among its inputs (p. 1101), but Eqs. 1793 (p. 1105) and 1952 (p. 1159) do not add it. So add it here and not in the tank too, or it counts twice. The state decides, so no formula changes.
     in_2012: The table of names has the same limit (p. 637).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: dropped
+      against: 'Table 110 (pp. 657 and 660) names hot water carried over to the next hour only for heaters that give their heat at once, not for tanks. The tank equations on pp. 1105 and 1159 do not add it either.'
 
 domain:
   - { require: Q_sys >= 0, per: dp, because: 'a heater is asked for heat, not for cold. Pipes in a room warmer than their water could give a negative demand, which joule-generator refuses too' }

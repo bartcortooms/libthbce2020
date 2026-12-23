@@ -72,6 +72,11 @@ readings:
       an absence, and only the loops never split one. Against it, nothing explains why an early start or a late end turns the whole absence into night.
     in_2012: 'Table 3 (p. 61), the loops of Eq. 44 (p. 68) and the sentence on weekends (p. 262) are the same.'
     status: The program, supported by the sheet that uses it. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: words
+      against: 'Table 3 (p. 54) describes the value 0 as an absence by day and -1 as one at night or in holidays. It says nothing of an early start or late end that turns a whole absence into night.'
   last-hour-of-a-loop:
     kind: wording
     question: Do the loops include their last hour?

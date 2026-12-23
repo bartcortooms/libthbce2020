@@ -144,6 +144,11 @@ readings:
       count the air of the open walls, and no equation on pp. 118 to 127 or on p. 232 has the exception. We take the case to be that air flows through the open walls. So a space of which no wall can open keeps the factor of Eq. 126.
     in_2012: Page 234 has the same sentence, and Eq. 165 (p. 140) no exception.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-calculated
+      against: 'Page 118 applies the same reduction factors to windows, walls and thermal bridges. Equation 126 (p. 127) prints no exception for open walls, and the equations before it already count the air that flows through them.'
   heat-capacity:
     kind: gap
     question: May a project give its own heat capacity instead of 200 kJ/(m²K)?
@@ -175,6 +180,11 @@ readings:
     because: Eq. 122 adds a flow, Table 19 lists it, and Figure 15 (p. 107) names it among the inputs. Table 14 lists air changes but no volume to go with them.
     in_2012: The same. Table 14 (p. 117) lists air changes, Table 19 (p. 133) and p. 139 a flow with the same default.
     status: No official answer known. No formula changes.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: air-changes
+      against: 'Table 14 (p. 105) lists the air that leaks into the space as a number of air changes, not as a flow in m³/h.'
 
 domain:
   - { per: face, require: A_ue >= 0 and U_ue >= 0, because: 'Tables 14 and 19 give 0 as the minimum' }

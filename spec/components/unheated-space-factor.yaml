@@ -67,6 +67,11 @@ readings:
     because: >
       Each formula can be followed as it stands, so nothing forces a choice. Yet Formula 7 calls both the same quantity, so one of the numbers must be off. Annexe III has 0.34 (Eq. 123, p. 127). So a known flow given here counts with 0.33, and one that goes through U_V_ue of unheated-space-factor-default with 0.34. The two differ by 3 %, and b by less than 0.01.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: 'always-0.34'
+      against: 'Page 21 uses 0.33 in one formula and 0.34 just below for what it calls the same quantity, so one number must be off. Annexe III has 0.34 (p. 127).'
   air-from-the-house:
     kind: gap
     question: When does air from the house count?
@@ -132,6 +137,11 @@ readings:
       Aue counts the walls to the outside "ou d'un autre local non chauffé" and multiplies the air loss that goes into Due. Against it, Due itself is called the loss "vers l'extérieur", Que is air from the outside, and the tables on p. 22 speak of walls to the outside only.
       The choice makes the space a little colder than it is. No formula changes.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: left-out
+      against: 'Page 21 describes the heat loss of the space as the loss to the outside, and its air flow as air from outside. A wall to another unheated space is neither.'
   default-air-in-formula-4:
     kind: gap
     question: May the default air loss of Table 6 be used in the calculation?
@@ -260,6 +270,11 @@ readings:
       Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that
       Ru does not enter the intrinsic properties of the floor below an attic.
     status: Both ways are official. The choice is the project's.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: resistance
+      against: 'Pages 239 and 240 of the Th-Bat rules offer an added resistance of the wall as a simplified official way for uninsulated attics and small spaces such as a garage.'
   outside-0-and-1:
     kind: wording
     question: Can the factor be below 0 or above 1?

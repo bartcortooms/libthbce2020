@@ -153,6 +153,11 @@ readings:
       Page 1149 lists the average temperature at the exchanger among the data that the heater of a tank receives, and the rules on p. 1096 name the base first. The sentence on p. 1161 seems to describe the usual case in short. Against it, that sentence is clear, and stands in the order of calculation. Both agree for an exchanger in one zone. It does not concern the solar loop, whose equations name the mean (p. 1168).
       The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-zone
+      against: 'Step 3 of the order of calculation (p. 1161) says clearly that the main heater meets the temperature of the one zone in which it stands.'
   which-pass:
     kind: wording
     question: Which temperatures after the draws does i − 1 mean?

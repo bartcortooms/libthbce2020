@@ -90,6 +90,11 @@ readings:
       Eq. 840 has no i_clim. It may assume that id_desservi_fr is 0 for such a group. Then both options are the same. But the i_clim in Eq. 839 would have no use in that case.
     in_2012: Eqs. 902 and 903, p. 538, have the same difference. The sheet on ventilation was not looked up there.
     status: No official answer known. It follows from p. 363.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: from-the-generation
+      against: 'Eq. 840 (p. 554) makes no exception for a group without cooling. Page 551 says that with a permanent connection the seasons are common to all groups of the generation.'
   group-without-a-generation:
     kind: gap
     question: What holds for a group that no generation serves?

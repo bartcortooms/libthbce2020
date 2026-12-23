@@ -108,6 +108,11 @@ readings:
       A tank of 200 litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K.
     in_2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
     status: No official answer known for 2020. The previous official text prints the formula.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: must-be-entered
+      against: 'Figure 197 (p. 1150) shows the coefficient of the exchanger on the side of what the user enters, and the text of 2020 prints no default value.'
   volume-outside-the-two-tanks:
     kind: gap
     question: Does the straight line also hold for a tank below 200 or above 2000 litres?

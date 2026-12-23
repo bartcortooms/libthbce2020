@@ -77,6 +77,11 @@ readings:
       The equation is complete without them, and the text above it says that the profile of use is copied from that of the lifts, whose equation (Eq. 31, p. 60) has the same two values and no others. Annexe II, §3.3 (page numbered 48), names only the power and the movement of the lifts. Against it, the table calls the factors corrections
       for exactly this light, and no equation of the sheet uses them. If they are 1 or less, as Table 3 (p. 53) has it for the factors of the same name, the other option never gives more light.
     status: The equation, supported by Annexe II. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-further-factors
+      against: 'Table 80 (p. 502) lists two factors and calls them corrections for exactly this light. No equation of the sheet uses them, so they serve no purpose if they do not reduce the light.'
   watt-hours-or-kilowatt-hours:
     kind: error
     question: In which unit is the energy of the year?

@@ -155,6 +155,11 @@ readings:
     because: >
       The table says that the flag is a setting by default and that 1 is yes. The name of the flag says the same. The sentence above the defaults prints 0.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: zero-is-default
+      against: 'The sentence above the default values on page 1323 says that they apply when the flag is 0.'
   eighth-hour:
     kind: contradiction
     question: Do cars move in the hour that ends at 8?
@@ -171,6 +176,11 @@ readings:
       The sentence above the table says that its hours are counted by their end, so column 8 is the hour from 7 to 8. With it the columns add up to 2 movements a day in homes, as in offices, and 7.5 in shops. Without it they give 1.8 and 7.2. Page 1318 says that
       the hours were scaled to a number of movements a day. The line may mean the hours before the first column. It also fits if the columns name the start of the hour: see start-or-end-of-the-hour.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: line
+      against: 'The line above the table on page 1324 says that no cars move from 0 to 8 h, whatever the use. The table has movements in the hour that ends at 8.'
   more-air-than-the-fans-give:
     kind: gap
     question: What if the car park needs more air than the fans give at their second speed?
@@ -217,6 +227,11 @@ readings:
       The text above Table 321 says whatever the day, and lists all seven. The equations take only NbjO from the sheet on light, which is 1 on every day.
       Against it, p. 1319 says that in all cases the closed days are taken over from that sheet, and p. 1331 says there that car parks of shops are closed on Sunday. It closes them by its opening hours, which this sheet does not mention.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: only-when-open
+      against: 'Page 1319 says that in all cases the closed days are taken over from the sheet on light, and page 1331 says that car parks of shops are closed on Sunday.'
   which-area:
     kind: contradiction
     question: By which area is the electricity shared over the zones?

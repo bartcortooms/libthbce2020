@@ -230,6 +230,11 @@ readings:
       For a group with a system, which p. 1399 sets to not cooled in Th-D, the three may nearly agree: on p. 90 the season in Th-D opens at the latest on the first day of the comfort period and does not close within
       it. But p. 1399 changes Isclimatisé and does not say whether iclim changes too. season-of-the-day takes it that it does, in cooling-season-in-summer-comfort, and then this season is 0 as well.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: cooling-season-only
+      against: 'Pages 989 and 999 both let fans run in the cooling season only, without an exception for the summer comfort calculation.'
   energy-use-without-a-cooling-season:
     kind: contradiction
     question: Do fans ever use electricity in the energy calculation (Th-C)?
@@ -252,6 +257,11 @@ readings:
       have meant that. Page 999 says that the season resembles summer in the scenarios, which suggests a season for every group. But no page says how to find it,
       so the other two options are guesses.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: season-as-if-cooled
+      against: 'The reading calls its choice uncertain: fans would never use electricity, though page 1002 calculates it. Page 999 says that the season resembles summer in the scenarios, which suggests a season for every group.'
   cooled-groups:
     kind: wording
     question: Can a group with cooling have fans in the summer comfort calculation?
@@ -288,6 +298,11 @@ readings:
       ends at 23 h with one option and starts then with the other. Against it, p. 462 defines hlég at the start of the hour, and p. 1112, on a heat pump, says that hour 4
       runs from 4 to 5 h.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: start
+      against: 'Page 462, in another sheet, defines the same legal time as the start of the hour, and page 1112 says that hour 4 runs from 4 to 5 h.'
   night-that-never-comes:
     kind: error
     question: When does the night value of the effect count?
@@ -439,6 +454,11 @@ readings:
       Page 995 says that the values of the table are used, and that they follow from the conventional scenarios. Against it, the title calls them defaults, and Table 256
       lists the share among the parameters of a project. A smaller share would give the same fans a larger effect.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: own-value
+      against: 'The title of the table on page 996 calls the occupied shares default values, and the table on page 991 lists the share among the parameters of a project.'
   end-or-mean:
     kind: gap
     question: Are the air and radiant temperatures of Eq. 1659 those at the end of the previous hour, or its means?
@@ -455,6 +475,11 @@ readings:
       Table 52 marks the means of these temperatures with « moy » and leaves the values at the end without a mark, and Eq. 1659 has no mark. Against it, this sheet writes « fin » with the operative temperature
       and not with these two. The effect depends on their difference only, by about 4 % per kelvin.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: mean
+      against: 'This sheet marks the operative temperature as a value at the end of the hour, but not the air and radiant temperatures (page 1001), so these could be means.'
   felt-temperature:
     kind: wording
     question: Does the control see the room as warm as it is, or as cool as the fans make it feel?
@@ -471,6 +496,11 @@ readings:
       Table 256 calls the quantity the operative temperature of the group at the end of the hour, and no equation of the sheet takes the effect off it. The effect goes to the comfort limit instead (Eq. 2547, p. 1403).
       Against it, the introduction says that the control follows the temperature that people feel, or that a sensor perceives. A sensor would not notice the fan.
     status: The equations. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: with-the-fans
+      against: 'The introduction on page 989 says that the control follows the temperature that people feel, or that a sensor perceives. People feel cooler when the fan runs. The table and the equation use the operative temperature of the room.'
   homes-as-lodging:
     kind: gap
     question: Do homes count as lodging in the rules for the night?
@@ -517,6 +547,11 @@ readings:
     because: >
       The equation is explicit, twice. The table lists θi(h) and θrm(h), and also a θop,fin(h−2) that no formula uses, so it does not follow the formulas closely.
     status: The equation. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: this-hour
+      against: 'The table on page 990 lists the air and radiant temperatures at this hour, while the equation prints the previous one.'
   held-in-an-empty-zone:
     kind: wording
     question: Does a fan that is left alone at night run on in an empty zone or out of season?
@@ -538,6 +573,11 @@ readings:
       Read as the last word, they would keep a fan running through a holiday night. For the third option speaks the
       sentence above the lines, which holds the fan in its position of 23 h. But the formula prints h−1, and without a gap the two are the same.
     status: The words of p. 999 for the gap itself. No official answer known for the hours after it.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: back-to-23-h
+      against: 'The sentence on page 1000 holds the fan at night in the position it had at 23 h. After an absence in the night it would then return to that position, not stay off.'
   held-in-other-uses:
     kind: wording
     question: Is a fan set by hand also left alone at night where nobody sleeps, such as in a restaurant or a workshop with a night shift?

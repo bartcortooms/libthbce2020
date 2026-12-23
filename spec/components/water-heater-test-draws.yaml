@@ -172,6 +172,11 @@ readings:
     because: >
       The equation defines the share, and the table shows it. The shares of a day must add up to 1. Those of the table add up to 0.999 for L, 1.002 for XL and 1.001 for XXL. Against it, the page says that the key is that of the table. The heat of one hour differs by at most 0.1 % of that of the day, and the heat of the day by at most 0.2 %.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: printed-key
+      against: 'Page 1277 says that the hourly shares of the hot water are those of Table 307, which prints them with three decimals.'
   volume-of-the-day:
     kind: contradiction
     question: The printed volume of a day does not give the printed energy of a day. Which one counts?
@@ -187,6 +192,11 @@ readings:
     because: >
       Equation 2231 takes the volume of the table. The volumes fit a heat capacity of 1.166 Wh/(kg·K), and Table 304 prints 1.163. Against it, p. 1275 wants the draws to be strictly those of the standard, and that is the energy.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: printed-energy
+      against: 'Table 306 (p. 1277) prints an energy for the day that the printed volume does not reach. Page 1275 wants the draws to be strictly those of the test standard, which is the energy.'
   from-kelvins-to-heat:
     kind: gap
     question: Equation 2227 gives Wh/K. With which difference in temperature does it become heat?

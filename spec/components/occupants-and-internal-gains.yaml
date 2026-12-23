@@ -100,6 +100,11 @@ readings:
       sheet and this component follows this one. In a house both agree if one emitter serves the whole zone.
     in_2012: Eqs. 25 and 26, p. 66, are the same.
     status: The equations of this sheet. No official answer known on why the two differ.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-zone
+      against: 'The hot water sheet (Eqs. 1682 and 1687, pp. 1055 and 1056) takes the useful area with the halls for the same number of adults, and calls its calculation identical to this one.'
   formula-of-houses-and-of-flats:
     kind: contradiction
     question: Which of the two formulas is for houses and which for collective housing?
@@ -118,6 +123,11 @@ readings:
       its use, and Figure 5 (p. 21) shows the 171 W of 1.9 adults for a house of 90 m². The figure would give 2.17 adults. Its legend is probably swapped.
     in_2012: 'Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.'
     status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-in-the-figure
+      against: 'The legend of Figure 3 (p. 19) puts the names the other way round. Its points for houses follow the formula printed for flats, and its points for flats follow the formula printed for houses.'
   useful-or-habitable-area-of-a-house:
     kind: wording
     question: Which area of a house counts for the number of adults?
@@ -153,6 +163,11 @@ readings:
       or 2.125.
     in_2012: Eq. 24, p. 66, has no number of dwellings for houses.
     status: The purpose of the formula. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-if-not-attached
+      against: 'Table 3 (p. 53) defines the number of dwellings only for collective housing and attached houses. Figure 11 (p. 66) counts two dwellings one above the other as a detached house.'
   share-of-the-zone-or-of-the-group:
     kind: contradiction
     question: Is the share of a kind of room taken of the zone or of the group?
@@ -171,6 +186,11 @@ readings:
       Against it, p. 69 and the notes in the workbook speak of the useful area of the group, and the notes ask that the shares of a group add up to 1. If every group keeps the default shares, both agree. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 11), a proposal from before the text, wants to move the shares from the zone to the group. Page 69 can be a trace of that, but Table 3 and Eq. 29 still have the zone.
     in_2012: Eqs. 20 to 22, p. 64, and Eq. 34, p. 67, are the same.
     status: The equations. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: group
+      against: 'Page 69 speaks of the useful area of the group. The notes in the official workbook do too, and ask that the shares of the rooms in a group add up to 1.'
   people-of-a-group:
     kind: gap
     question: How many of the people of a zone are in a group?
@@ -236,6 +256,11 @@ readings:
       mentions holidays. The input decides, so no formula changes.
     in_2012: Page 25 has the same 5.7 and 1.1 W/m². Its timetables were not looked at.
     status: The official workbook. No official answer known on why it differs from the text.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-when-people-are-out
+      against: 'Page 21 gives 1.1 W/m² for appliances when people sleep or are out, and p. 22 says that refrigeration runs all the time. Neither page makes an exception for holidays.'
 
   last-day-of-the-year:
     kind: gap
@@ -254,6 +279,11 @@ readings:
       Against it, these hours are still in December. In the workbook the last week of December is one of absence in houses and flats and week 1 of January an ordinary one, so the choice decides whether anyone is there. The same reading is in zone-schedules: take the same answer in both.
     in_2012: Page 62 has the same table and is silent too.
     status: Ours. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: last-week-of-december
+      against: 'The calendar on p. 56 has only 52 weeks and leaves the last 25 hours without one. These hours are still in December, whose last week is one of absence in homes.'
 
 domain:
   - { require: A_z > 0 * A_z and A_gr >= 0 * A_z and A_gr <= A_z, because: a group is a part of its zone }

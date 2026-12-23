@@ -161,6 +161,11 @@ readings:
     status: >
       No official answer known. Uncertain. All options agree if people arrive in the first hour after the restart. In the weekly timetables of the workbook to which p. 1409 refers (dated 29 April 2026) that is so for homes, offices and schools.
       In shops, most restaurants, nurseries and airports heating is back to normal before people arrive, which is the first case. The other two do not occur in any of its 28 sheets, but can with other timetables.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: by-the-need
+      against: 'The reading calls the choice uncertain. The text on pp. 524 and 525 gives high speed to the restart only, and a choice between low and middle speed to the other hours.'
   manual-fan-at-the-start-of-a-season:
     kind: contradiction
     question: At which speed does a manual fan run when its season opens while people are already there?
@@ -182,6 +187,11 @@ readings:
       restart runs. The page gives no value for the first hour.
     in_2012: Eq. 876, p. 523, and the text on p. 522 print the same.
     status: No official answer known. Uncertain. In a zone that is empty for a part of every day it matters for less than a day.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: by-the-need
+      against: 'The reading calls the choice uncertain. The text on p. 525 says that a manually controlled fan always runs, with or without people. As calculated, it can stay off after the season opens.'
   at-the-threshold:
     kind: contradiction
     question: At which speed does a fan run if the need is exactly 20 Wh/m²?

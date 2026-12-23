@@ -249,6 +249,11 @@ readings:
       Page 336 selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text replaced
       these formulas by Eqs. 290 to 293 and kept the parameter in its table.
     status: No official answer known for 2020. The previous official text prints the other option, in formulas that 2020 replaced.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: kind-of-calculation
+      against: 'Table 48 (p. 289) lists a parameter for the kind of calculation and names one solar factor for energy use and one for summer discomfort. Summer conditions would then hold throughout the comfort calculation.'
   ends-of-the-growing-season:
     kind: contradiction
     question: Does the growing season include its first hour, 2161?
@@ -305,6 +310,11 @@ readings:
     because: The condition uses the parameter Type_vegetal alone, and Table 48 does not limit that parameter to roofs.
     in_2012: Page 336 speaks of planted walls, and Table 50, p. 334, of planted roofs, as in 2020.
     status: No official answer known for 2020. The previous official text has the same contradiction.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: roofs-only
+      against: 'Table 48 (p. 289) describes both plant factors, and both ends of the growing season, for planted roofs. The text on p. 291 speaks of any planted wall.'
   sky-without-a-buffer:
     kind: gap
     question: What is b_voute for a wall that leads outdoors?

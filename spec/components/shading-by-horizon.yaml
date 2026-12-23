@@ -138,6 +138,11 @@ readings:
       described. Against it, Table 2 has one γi, whose words include natural masks, and page 50 only refers to the calculation of §3.2.3.14.1.
     in_2012: Table 2, p. 45, and pp. 55 and 56 are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: the-same-list
+      against: 'Table 2 (p. 36) lists only one set of heights, described in words that include natural masks. Page 50 refers the trees to the calculation for the horizon.'
   ends-of-the-leafy-season:
     kind: contradiction
     question: Do the trees have leaves in the first hour of the season, 2161?

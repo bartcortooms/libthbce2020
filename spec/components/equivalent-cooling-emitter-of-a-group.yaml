@@ -160,6 +160,11 @@ readings:
     because: The third column ends at less than 8 m, and the last is for more than 8 m, so neither covers 8 m. A ceiling of 4 or 6 m belongs to the higher column. But Table 265 (p. 1017), which has the same four bands for heating, calls the third « de 6 à 8m » and the last « de plus de 8m ». So 8 m belongs to the third, for cooling too.
     in_2012: Table 80, p. 514, has the same headings and values.
     status: No official answer known. Table 265 is about heating only, so for cooling the choice rests on likeness.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: last-column
+      against: 'In Table 84 (p. 515) the third column ends below 8 m. Ceilings of exactly 4 or 6 m belong to the higher column there, which suggests the same at 8 m.'
   rooms-of-different-heights:
     kind: gap
     question: Which height counts if an emitter cools rooms with different ceilings?
@@ -224,6 +229,11 @@ readings:
       holds after the addition changes nothing.
     in_2012: Page 515 adds the same −0.5 K and has no limit.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: before-the-addition
+      against: 'The sentence with the limit (p. 517) speaks of the value that is entered, and a tested value is entered too.'
   one-back-loss-for-both:
     kind: gap
     question: Does an emitter that heats and cools lose the same share behind it in both uses?

@@ -169,6 +169,11 @@ readings:
       It describes an imaginary system for that product, not a rule for all homes. Equal flows are the natural value where the project gives nothing else. The rules on hygiene set flows for the air drawn out: see the reading flows-of-a-home of bbio-ventilation-flows.
     in_2012: The same on p. 374. Eqs. 526 to 529 have no link between the sides of a home. Eqs. 532 and 533 have it, but only for units with a variable air flow (CTA-DAV).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: equal
+      against: 'Page 333 sets the air drawn out equal to the air blown in, under a heading that names balanced ventilation, but for flows a home lacks. Page 1767 asks for the same flows on both sides for one product.'
   hours-of-the-inlets:
     kind: gap
     question: How many hours a week does an inlet have the high flow?

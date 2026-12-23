@@ -114,6 +114,11 @@ readings:
       The list of symbols of EN 15316-4-5:2007 has heat power in kW, but the exchange coefficient in kWh/K and not in W/K. We have not seen its formula, so we do not know for what length of time that holds.
     in_2012: Eq. 1310, p. 885, and Table 193, p. 883, are the same.
     status: No official answer known. The chosen option follows the print, and leaves the losses ten times smaller than the other. Judged by the physics alone, one of our readers found the larger ones more likely.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: power-in-watts
+      against: 'One of our readers found the larger losses more likely. The equation on p. 938 divides by 1000 a power that Table 246 (p. 936) already gives in kilowatts, which has no clear purpose.'
   power-over-one-hour:
     kind: wording
     question: How can an energy be compared with a power, and a loss in Wh follow from W/K?

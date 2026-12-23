@@ -199,6 +199,11 @@ readings:
       so the sum stays short by them until day 182, and can fall below 0. Nb_j_integration_fr then counts days that it no longer holds.
     in_2012: Eq. 70, p. 89, starts with the week before day 8 and the occupied hours of an ordinary week.
     status: No official answer known. The previous official text supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-day-until-four-weeks
+      against: 'Eq. 82 (p. 91) starts the sum with one day in both of its lines, as the matching sum for cold hours does. We start with a week.'
   start-of-the-restart-sum:
     kind: contradiction
     question: After heating stops in spring, from which day are the degree-hours too cold added up?
@@ -218,6 +223,11 @@ readings:
       The page does not say what happens if other groups make the heating run again and it then stops once more (Th-C). Here the sum then starts afresh.
     in_2012: The method has no restart.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-day-after
+      against: 'Page 86 also says that the sum is calculated when the need to restart is examined. Eq. 78 (p. 88) makes that test one day earlier than our sum starts.'
   cold-sum-in-the-comfort-period:
     kind: gap
     question: In Th-D, does the sum of degree-hours too cold go on through the days of the adaptive comfort period?

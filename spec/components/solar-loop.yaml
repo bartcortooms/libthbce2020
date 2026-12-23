@@ -201,6 +201,11 @@ readings:
       With the control on temperature it can happen too, with long pipes outdoors: Eq. 1969 adds their losses to the difference. We have not found a page that says whether the tank accepts a negative heat. tank-zones takes any number.
     in_2012: Eqs. 1506 and 1507, p. 1001, are the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: pump-stops
+      against: 'Page 1109 says that the solar loop works when it can warm the tank, and p. 1186 speaks of energy that the loop supplies. Neither fits a pump that keeps running while it cools the tank.'
   tank-at-its-highest-temperature:
     kind: gap
     question: Does the pump stop when the tank has reached its highest temperature?
@@ -216,6 +221,11 @@ readings:
       Sheet 9.15 gives two conditions for stopping the pump, and neither looks at this temperature. It has no symbol for it either. Against it, p. 1186 says that the loop supplies heat as long as the tanks do not pass it. That sentence gives no formula.
       The options differ mainly in the electricity of the pump and in phi_vc on hot days.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: pump-stops
+      against: 'Page 1186 says that the solar loop supplies heat as long as the tanks do not pass their highest temperature. So the loop would stop once that temperature is reached.'
   tank-temperature-without-an-exchanger:
     kind: wording
     question: Which temperature of the tank counts for a loop without an exchanger?
@@ -233,6 +243,11 @@ readings:
       If the loop brings its heat into zone 1 only (Eq. 1947, p. 1156), both mean zone 1 and only the moment differs. The input decides, so no formula changes.
     in_2012: Pages 1000 and 1001 have the same words and equations.
     status: The equations settle the name. No page says how to calculate it without an exchanger.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: lower-part
+      against: 'For a loop without an exchanger, the words on p. 1169 speak of the lower part of the tank. The printed symbol is defined as the temperature that an exchanger meets, and here there is none.'
   root-of-the-equation:
     kind: gap
     question: Which solution of Eq. 1966 is the temperature of the loop?
@@ -286,6 +301,11 @@ readings:
       Warmer air cannot cool the collectors, so the printed sign is wrong for a tank colder than the air. But four equations print it alike, and the effect is small. With a_2 = 0.015 and a loop 10 K colder than the air it is a loss of 1.5 W/m² in place of a gain of 1.5 W/m². The default collectors have no such loss.
     in_2012: Eqs. 1500, 1501, 1503 and 1504, p. 1000, are the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: with-its-sign
+      against: 'The formulas on p. 1168 square the temperature difference, so warmer outdoor air would cool the solar collectors. That is physically impossible, and the first-order loss in the same formulas does change sign.'
   which-temperature:
     kind: contradiction
     question: Which temperature does the first kind of control look at?
@@ -331,6 +351,11 @@ readings:
       The same page sets a_2, UA_te and UA_ti to 0 for a kit, because the test of the whole already contains the losses of its pipes in the other values. That reason is ours. With 1 K and the same zeros the pump would run somewhat more often.
     in_2012: Table 221, p. 997, has 3 K for every loop. We have not looked for a rule for kits there.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one
+      against: 'Page 1169 sets this control value at 1 K for a loop that serves only homes, without an exception for solar water heaters that were tested as a whole.'
   conventional-values:
     kind: gap
     question: May the user enter other values than those in the column for conventional values?
@@ -350,6 +375,11 @@ readings:
       The table has three of them among the parameters of the product, with limits, and the flow of heat among the constants. The sheet does not say what a conventional value means. Against it, the table gives limits of 0 and infinity to the flow of heat too.
     in_2012: Table 221, p. 997, lists the flow of heat among the parameters, with 84 times the area.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: all-fixed
+      against: 'Table 292 (p. 1165) prints these values in its column for conventional values. In the sheet on shutters, p. 185 calls a convention something that the user cannot change.'
   angle-factor:
     kind: gap
     question: What is the factor for the angle of the sunlight, and does it change during the day?
@@ -383,6 +413,11 @@ readings:
       the rooms then get heat that they do not receive. This component returns the loss, so no formula changes.
     in_2012: Eq. 1509, p. 1002, is the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: only-inside
+      against: 'Page 1164 speaks of losses to a heated volume, and p. 1228 of losses of the loop in the heated volume. Pipes that stand outside it would then give the rooms no heat.'
   power-over-one-hour:
     kind: wording
     question: How can a heat in Wh equal a sum of powers in W?

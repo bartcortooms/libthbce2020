@@ -60,6 +60,11 @@ readings:
       Against it, Table 21 gives this sheet only the temperature at h − 1, and Figure 18 lets the calculation of air flows give Tmaj from it. See the reading temperature-of-the-giving-group of imaginary-hall.
     in_2012: Pages 147 and 148 have the same steps. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: previous-hour
+      against: 'The table of inputs on page 137 gives this sheet only the temperature at the end of the previous hour, and the figure on page 131 takes the temperature of this air from there.'
   humidity-from-another-group:
     kind: wording
     question: Is the humidity of air from the hall or another group that of this hour or of the previous one?
@@ -112,6 +117,11 @@ readings:
       fresh air through the envelope as one flow at the outdoor temperature. The component group-exchanges makes the same choice.
     in_2012: Table 54, p. 352, the remark on p. 358 and the list on p. 194 have the same conflict.
     status: No official answer known. The previous official text has the same conflict.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: outdoor-temperature
+      against: 'Page 159 counts all fresh air that comes through the outer walls and windows as one flow at the outdoor temperature, with no exception for air that first passes an unheated space.'
   air-through-open-windows:
     kind: gap
     question: Does the air through open windows belong in the list?
@@ -132,6 +142,11 @@ readings:
       index j of this list, calls it air from outdoors, and gives it the name that Eq. 829 (p. 546) has for the flows in the balance of water. No page says that its water stays out. But pp. 255 and 271 speak only of the heat model, and Eq. 174 does not name this air.
     in_2012: Page 194 names the same three sources.
     status: Read in another sheet of the same text (5.13).
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: heat-only
+      against: 'The equation that adds up the water carried by entering air (Eq. 174) does not name the air through open windows. The pages that send this air to the group (pp. 255 and 271) speak only of heat.'
   airing-by-windows:
     kind: wording
     question: If a group gets its fresh air by opening windows, is that air both supplied air and air through windows?
@@ -180,6 +195,11 @@ readings:
     because: The list for a hall has this flow, the general line of Eq. 173 has it, and Eq. 174 counts its water for the hall. Only the line of Eq. 173 for the hall leaves it out.
     in_2012: Page 194 and Eqs. 285 and 286, p. 195, have the same difference.
     status: Settled by the rest of the page. No official correction known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: left-out
+      against: 'The equation on page 159 has a line of its own for a hall, and that line leaves out the air that a system blows in.'
   dry-or-moist-air:
     kind: contradiction
     question: Are the flows turned into dry air before they enter the balances?
@@ -197,6 +217,11 @@ readings:
       no step between the two. The difference is the humidity itself, 1 % of a flow at 0.01 kg/kg.
     in_2012: Page 172 calls the flows dry air, p. 178 has the same densities, and Eq. 285 on p. 195 no conversion.
     status: No official answer known. The previous official text prints the same.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: divided
+      against: 'Page 136 says that all mass flows are flows of dry air. The densities on page 142 give moist air, so the flows would have to be converted to match that sentence.'
 
 domain:
   - { require: "q_m >= 0 or origin == 'hall' or origin == 'group'", per: flow, because: 'these flows only enter. A negative number is air that leaves, which does not belong here' }

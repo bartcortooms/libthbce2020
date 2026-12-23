@@ -295,6 +295,11 @@ readings:
       the choice: where the window alone passes less than 0.1, lowering the protection lets more light in.
     in_2012: Table 40, p. 293, the text of pp. 309 and 310 and Eqs. 411 to 414, p. 310, say the same as 2020.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: the-protection-alone
+      against: 'Pages 243 and 244 speak of light passing through the protection itself. The value 0.1 would then not include the glass.'
   sign-of-the-sky-exchange:
     kind: contradiction
     question: Is Q_er positive when the window loses heat to the sky?

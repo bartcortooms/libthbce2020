@@ -182,6 +182,11 @@ readings:
       Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and
       differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
     status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: entering-air
+      against: 'Figure 65 (p. 306) writes this symbol at the place where the air enters the group. The symbol is not defined in the table of the sheet.'
   sign-of-the-cold-sky:
     kind: contradiction
     question: Is the heat due to the cold sky negative, or a positive loss?
@@ -238,6 +243,11 @@ readings:
     in_2012: >
       Table 54, p. 352, the remark on p. 358 and the list on p. 194 print the same, with the same conflict.
     status: No official answer known for 2020. The previous official text has the same conflict.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: outdoor-temperature
+      against: 'Page 159 counts all fresh air through the building envelope as one flow at the outdoor temperature, and does not mention air that first passed a buffer space.'
   dry-or-moist-air:
     kind: gap
     question: Is a mass flow that of dry air or of moist air?

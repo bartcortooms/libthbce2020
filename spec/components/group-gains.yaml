@@ -196,6 +196,11 @@ readings:
       Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with
       the light walls. Sunlight loses nothing.
     status: No official answer known for 2020. The previous official text gives the results of the chosen option.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: a-loss-spread-over-both
+      against: 'Page 306 and Table 52 (pp. 309 and 310) treat windows and light walls together, with one joint area and one heat flow. The formula on p. 318 takes the window loss off that heat flow.'
   emitter-share-of-the-surface-point:
     kind: gap
     question: Which share f_rs of the radiant power of the emitters goes to the surface point?
@@ -245,6 +250,11 @@ readings:
       h_is = h_ci + h_rs (Eq. 471, p. 358). Eq. 511, p. 363, applies it to the emitters as Eq. 372 does. The table of names
       lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
     status: No official answer known for 2020. The previous official text prints the chosen formula.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: all-but-the-mass
+      against: 'Table 52 (p. 309) lists this share among the constants, while our formula can change every hour. The sentence on p. 320 divides the radiant power between two points and mentions no loss.'
   heavy-area-above-the-room:
     kind: gap
     question: What if the heavy walls and the windows together exceed the total interior area?

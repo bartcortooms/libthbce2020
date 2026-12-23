@@ -307,6 +307,11 @@ readings:
       the slats stand then.
     in_2012: Eq. 389, p. 303, has the same six heights.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: down-to-zero
+      against: 'For a sunshade with fixed slats, the Th-Bat rules (p. 209) set the transmission to 0 when the sun stands at 90 degrees.'
   slats-of-an-overruled-window:
     kind: contradiction
     question: When an automatic control lets the slats follow the sun, how do they stand where someone has overruled it?
@@ -326,6 +331,11 @@ readings:
       whose slats stand at 45°.
     in_2012: The pages have the same difference (Figure 20, p. 248, and p. 301).
     status: No official answer known. No effect in Th-D, nor for fixed slats.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: fixed-at-45
+      against: 'Figure 25 (p. 179) names a fixed position of the slats at 45° where someone has overruled the automatic control.'
   slats-in-th-d:
     kind: contradiction
     question: Do the slats stand at 90° in the whole summer comfort calculation, or in the adaptive comfort period only?
@@ -344,6 +354,11 @@ readings:
       its sentence a reminder, so it adds no rule. Against it, that sentence names the period.
     in_2012: Page 301 says the same as p. 234, and the reminder on p. 287 has no condition.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: adaptive-period-only
+      against: 'The reminder on p. 217 names the adaptive comfort period when it says that the slats stand at 90°, not the whole summer comfort calculation.'
   dark-glazing:
     kind: contradiction
     question: What is the default solar factor of glazing that lets in less than 0.1?
@@ -393,6 +408,11 @@ readings:
       of Formulas 173 to 176 does not need the default.
     in_2012: Page 305 has the same sentence.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-th-s-rules
+      against: 'The sentence on p. 238 itself refers to the Th-S rules for dividing the default solar factor into its three parts.'
   protected-window-in-th-bc:
     kind: contradiction
     question: Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?
@@ -413,6 +433,11 @@ readings:
       (edition of 29 April 2026, Formulas 164 and 165, p. 189), gives the second part a value for each condition in a heated veranda.
     in_2012: Page 305, Eq. 393, has the same words, and Eq. 391, p. 304, the same two sets.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: always-those-of-th-d
+      against: 'The sentence above Eq. 216 (p. 238) says that the factor is equal by convention in the calculations, where the sentence for the bare window speaks of a default value.'
 
 domain:
   - { require: -90 <= gamma_p_b and gamma_p_b <= 90, because: 'it is an angle above or below the horizon, in degrees (Eq. 6, p. 40)' }

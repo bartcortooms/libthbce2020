@@ -152,6 +152,11 @@ readings:
       Pages 28 and 1397 list Th-D as a mode of its own next to Th-B, and p. 28 calls it a new indicator. That does not say which system it has. Pages 342, 456 and 458 still have two calculations of summer comfort, "Th-DB" for needs, without a ground duct, and "Th-DC" for consumption, with installed systems. No page seen says which of the two became Th-D.
       The three functions above point to the second.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-the-bbio
+      against: 'Page 331 describes the installed air flows for the Bbio and energy consumption only, and p. 400 presents extract systems as part of the consumption calculation. Pages 342, 456 and 458 still have a summer comfort calculation based on needs.'
   weekly-mean-or-hour-by-hour:
     kind: contradiction
     question: Does the high flow of an installed system run in hours of its own, or is it spread over the week?
@@ -223,6 +228,11 @@ readings:
       a flow below 0 has no meaning, and Table 56 excludes it. It arises if the high flow takes more air in its hours than the assessment gives for the week.
     in_2012: Page 374 says only that these flows follow from the assessment, and p. 377 has a note like note 4. Neither has the formula.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: at-least-0
+      against: 'The table of quantities (Table 56, p. 327) gives 0 as the lowest value of this flow, so a negative flow of air is outside its limits.'
   area-of-the-ducts:
     kind: contradiction
     question: How much duct does a house have by default, 0.05 or 0.1 m² per m² of living area?
@@ -240,6 +250,11 @@ readings:
       So it seems to quote the older text. That is an inference. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to replace 0.1 by 0.05 in houses, and Table 60 has 0.05.
     in_2012: Table 61, p. 381, has 0.1 for houses, and the same shares, pressures and Ratdebcond as used here. Table 59, p. 379, has a lower Cdep, 1.25 and 1.10.
     status: Read in the sheet and in the previous official text. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: page-1774
+      against: 'Page 1774 of the same method calls 0.1 m² of duct per m² of living area the conventional value of the Th-BCE method. It says so while describing a product that blows in solar heated air.'
   attached-houses:
     kind: gap
     question: Do attached houses get the default ducts of a house or those of collective housing?
@@ -275,6 +290,11 @@ readings:
       it has a sheet of its own, and p. 340 does not name it. This choice is weak. The system is meant for collective housing (p. 396), so an ordinary house does not meet the question. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 17), a proposal from before the text, asks to remove the special default of this system, and Table 60 no longer has the column of 40 Pa. So its removal seems meant. The report does not say which pressure then holds.
     in_2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. So 2012 speaks against the choice.
     status: No official answer known for 2020. The previous official text had a value of its own, which is gone.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: as-low-pressure
+      against: 'The reading calls our choice weak. Pages 156 and 396 name this system low pressure mechanical ventilation and give it a sheet of its own, while p. 340 has a low pressure class of 20 Pa.'
   several-networks-in-a-group:
     kind: gap
     question: If a house has two separate extract systems in one group, does each get the default ducts for the whole living area?
@@ -294,6 +314,11 @@ readings:
       FAQ RE2020 233 of the ministry (11 December 2026) has a case of its own: a house with two kitchens. It is divided into parts with a kitchen and a bathroom each, calculated like grouped houses, with « une ventilation par sous-logement, caractérisée par sa surface habitable ». There each system has only the living area of its own part, as with our choice. It does not speak of two systems in one undivided home.
     in_2012: Eq. 559, p. 381, has the same indexes and no note.
     status: No official answer known. For a house with two kitchens FAQ RE2020 233 of the ministry (11 December 2026) gives each system the living area of its part. That is evidence for the choice, not an answer.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: each-system
+      against: 'The formula for the default duct area (Eq. 421, p. 339) is written for one group and one system. Read as printed, each system gets ducts for the whole living area.'
   system-for-several-zones:
     kind: gap
     question: If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?
@@ -367,6 +392,11 @@ readings:
       Table 59 has no value for D. Table 56 may mean DEF by it, since it does not list DEF, and D would then leak most of all. But A, B and C are classes that become tighter in that order. From A to C each class leaks a third of the one before it. If D went on like that, the value of C would overstate its leaks, but no page says so.
     in_2012: Pages 370 and 380 have the same four classes and the same table.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-default
+      against: 'Table 56 (p. 328) allows a class D and does not list the default class DEF, while the table of leaks (Table 59, p. 339) has no D. So D may be another name for the default.'
 
 domain:
   - { require: SHAB_gr >= 0, because: an area is not negative }

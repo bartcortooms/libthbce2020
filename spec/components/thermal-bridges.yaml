@@ -143,6 +143,11 @@ readings:
       Eq. 460, p. 346, selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text
       replaced this equation by Eqs. 301 to 303 and kept the parameter in its table.
     status: No official answer known for 2020. The previous official text prints the other option, in an equation that 2020 replaced.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: kind-of-calculation
+      against: 'Table 50 (p. 299) has a parameter for the kind of calculation. It calls one solar factor that for consumption and the other that for summer comfort.'
   sky-without-a-buffer:
     kind: gap
     question: What are the reduction coefficients of a bridge that leads outdoors?

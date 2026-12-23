@@ -104,6 +104,11 @@ readings:
       Pages 533 and 534 say all other rooms without the bathrooms, but call A and B together a part of at most 100 m², and p. 532 limits it to rooms connected by a door. The word night stands in the head of the table and in the sentence above it, and Tables 350 (p. 1424) and 354 (p. 1428) use it for zone B too. But the same tables divide the area of the whole of part B, and Table 354 names it part B for the stove.
       For gas, p. 535 speaks of adjoining rooms and p. 536 of all rooms connected by a door, with the same limit.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: night-rooms
+      against: 'The head of the column on p. 533 and the sentence above it speak of night rooms. The tables for a stove with a chimney exchanger (pp. 1424 and 1428) use the word night too.'
   more-than-100-m2-in-reach:
     kind: gap
     question: If more than 100 m² are in reach, which rooms does the stove serve?
@@ -139,6 +144,11 @@ readings:
       One thermostat may serve rooms of up to 100 m² (p. 533), and p. 532 allows rooms without a control of their own, so a stove without other heaters seems to be allowed, except in bathrooms. The table is for a house where another system heats part B too. Ratt is the share among several emitters that serve the same rooms (p. 531),
       and of one emitter that is 1. Against it, part A leaves out rooms behind a door, and no table shows such a house, so it may not be covered at all.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: not-covered
+      against: 'Page 533 leaves rooms behind a door out of the part that the stove heats alone, and its table has only houses where another system also heats those rooms.'
   kind-of-area:
     kind: contradiction
     question: Which floor area is meant?
@@ -241,6 +251,11 @@ readings:
       Both pages divide stoves in two by whether the indoor temperature controls them. Page 518 says that such a control measures the temperature of the room and adapts the heat to a setpoint. No page links the two wordings.
       Table 88 gives 2 K with a thermostat and 2.5 K by hand, so the answer changes the setpoint for the part of the heating that the stove provides.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-apart
+      against: 'Page 532 counts a stove as automatic only if it can also be stopped by hand. Table 88 (p. 518) asks only for a room thermostat, and no page links the two descriptions.'
   limits-of-an-air-unit:
     kind: gap
     question: Do the limits for warm air units without ducts also hold for a stove?
@@ -257,6 +272,11 @@ readings:
       Page 531 gives these limits for the air units of its own section. The sections on stoves repeat the 100 m² and the doors, but neither the storey nor the factor 1.3. For wood, p. 532 only asks for a sensible size.
       Against it, Table 83 (p. 514) goes no further than a stove that heats two storeys.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: for-stoves-too
+      against: 'Page 531 limits air units without ducts to one storey above their own and asks for 1.3 times the need. For stoves, Table 83 (p. 514) goes no further than two storeys.'
   wood-stove-in-a-flat:
     kind: gap
     question: Which shares does a wood stove have in a flat?
@@ -284,6 +304,11 @@ readings:
     chosen: houses-and-flats
     because: The heading names houses only. The list of permitted uses on p. 535 and the table on p. 530 both name flats too.
     status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: houses-only
+      against: 'The heading and the first sentence of the section on gas stoves (p. 535) name houses only.'
 
 domain:
   - { require: S_A > 0, because: the stove stands in part A }

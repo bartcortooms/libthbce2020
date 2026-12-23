@@ -94,6 +94,11 @@ readings:
       No page of the sheet says how the shutters stand in a value calculated once. That they are open is our assumption. The options change what the caller gives and no formula.
     in_2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116) the previous hour, and Table 19 (p. 132) no hour.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: previous-hour
+      against: 'The table on page 104 lists the heat loss of the window with the previous hour, and the two equations on page 123 print an hour, so the value would follow the shutters.'
 
 domain:
   - { per: group, require: H_ges_set >= 0 and H_Th_set_op >= 0 and H_Th_set_pt >= 0, because: 'they add up what opaque-walls, thermal-bridges and window-heat-and-light give without the factor of a buffer space, which is never negative. Table 50 (p. 299) sets 0 as the minimum for a bridge' }

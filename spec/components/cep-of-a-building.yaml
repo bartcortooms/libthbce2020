@@ -191,6 +191,11 @@ readings:
       Against it, no table of factors names coal: Table 251 (p. 948) and Table 11 of Annexe II (page numbered 95) have only gas, fuel oil and wood as fuels.
     in_2012: 'Table 198, p. 895, gives coal the factor 1. Eqs. 123 (p. 114) and 129 (p. 115) have a yearly result for it.'
     status: No official answer known for 2020. The previous official text prints the factor 1.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-in-the-list
+      against: 'The list of energies on page 1366 has no coal, and no table of conversion factors names it (page 948, and page 95 of Annexe II).'
   renewable-share-of-a-cooling-network:
     kind: contradiction
     question: Does the renewable share of a district cooling network lower Cep,nr?
@@ -210,6 +215,11 @@ readings:
       renouvelable est égal à 1 » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56).
     in_2012: Cep,nr does not exist. Eq. 1768, p. 1173, uses such a share for cooling networks in another indicator, the renewable part of the energy.
     status: Three tables agree, and the Guide RE2020 of the ministries and Cerema, version of September 2026, p. 56, says the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: with-the-share
+      against: 'The sentence below the table on page 1371 lets the factor depend on the renewable share and mentions a separate share for cooling, which page 1367 also lists.'
   hot-water-from-a-network:
     kind: wording
     question: Which line of Table 333 holds for hot water from a district heating network?
@@ -242,6 +252,11 @@ readings:
       heating networks is the one of Cep,nr.
     in_2012: Cep,nr does not exist. Table 249, p. 1173, gives wood a renewable share of 1.
     status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-table-251
+      against: 'The second column of factors in the table on page 948 gives wood 1 and not 0. Its entry for heating networks shows that this column is about non-renewable energy.'
   cep-per-occupant:
     kind: gap
     question: How is Cep per occupant calculated?
@@ -255,6 +270,11 @@ readings:
     chosen: whole-building
     because: Eq. 130 of Annexe II (page numbered 95) prints it, and Eq. 131 starts the number of occupants. The unit in Table 332 does not fit it.
     status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-unit
+      against: 'The table on page 1367 gives the result in kWh per m² and per occupant, so the energy per m² would be divided by the number of people.'
   global-self-use-of-cogeneration:
     kind: error
     question: What does the global rate of self-use of a cogeneration unit add up?

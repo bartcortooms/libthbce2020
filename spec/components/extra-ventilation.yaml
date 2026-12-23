@@ -137,6 +137,11 @@ readings:
       and p. 363 speaks for season-as-if-cooled. No page says how to calculate such a season. The choice follows the printed equations, as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). All three should change together.
       The smallest value over the groups counts, so one uncooled group also stops the function in cooled ones.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: season-as-if-cooled
+      against: 'Our choice is marked uncertain. Page 461 says that the function can also serve rooms without air conditioning, and p. 363 speaks of an equivalent cooling season for systems whose groups are all uncooled.'
   memory-of-the-thermostat:
     kind: contradiction
     question: Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?
@@ -153,6 +158,11 @@ readings:
       Equation 774 prints irafnoc_comm(h−1) and describes its value 1 as a need for cooling, and Figure 81 (p. 467) has the same quantity on its axis. Against it, Table 75 calls that value of the previous hour the effective status, "désactivé" or "activé", which are its words for irafinocc_activé.
       The choice matters on an evening that starts between the two temperatures after a warm day: with the first option the function runs from the first hour of the period, with the second not at all.
     status: The equation and the figure agree. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: really-ran
+      against: 'Table 75 (p. 464) calls the value of the previous hour the effective status, activated or not. These are its words for whether the function really ran.'
   other-conditions:
     kind: gap
     question: Does the function depend on whether people are there, or on whether the heating or the cooling runs?
@@ -232,6 +242,11 @@ readings:
     because: >
       The equation prints θan, and Table 75 lists it among the inputs and has no outdoor temperature there. This air decides whether the rooms are cooled. Against it, the figure has θext on its axis, and the table speaks of an outdoor sensor. Without a ground duct the two are equal.
     status: The equation supports the choice. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: outdoor-air
+      against: 'The figure on p. 467 has the outdoor temperature on its axis, and Table 75 (p. 463) speaks of an outdoor sensor.'
   temperature-of-the-sensor:
     kind: gap
     question: Which temperature do the indoor settings refer to?
@@ -325,6 +340,11 @@ readings:
       Against it, Table 61 (p. 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. The choice credits a home with cooling that it does not get. That is strange, but possible as a convention.
     in_2012: Page 412 leaves out the rules for the bypass if there is none, and keeps the efficiency of the exchanger then. It has no such function to cool rooms.
     status: Page 469 as printed, with p. 356. No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: only-with-a-bypass
+      against: 'Page 377 prints the same rule in a section that applies only to heat exchangers that have a bypass or can stop. Table 61 (page 346) knows exchangers without a bypass, and in reality those go on warming the fresh air.'
   power-of-the-supply-fan:
     kind: contradiction
     question: Which power does the supply fan have?

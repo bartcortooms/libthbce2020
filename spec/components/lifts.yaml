@@ -388,6 +388,11 @@ readings:
     because: >
       The two places have the same three numbers in another order. A person of 75 kg is also what Table 309 gives as the smallest load of a lift. In the table each number stands one or two rows away from where the list has it.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: table
+      against: 'The table of symbols (Table 309, pp. 1298 and 1299) gives 120 kg for a person, 75 W for the door drive and 13 s for the light. The list on p. 1300 has the same numbers in another order.'
   timer-of-the-light:
     kind: gap
     question: Does the light of the cabin go out while the lift waits?
@@ -403,6 +408,11 @@ readings:
     because: >
       The page defines a time for the light and no formula uses it. The note below Eq. 2275 says that by default the power does not fall.
     status: Settled by the note on p. 1304. What the time is for is not known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: timer
+      against: 'Page 1300 defines how long the light of the cabin stays on, 120 seconds. That time has no use if the light never goes out while the lift waits.'
   default-of-the-kind:
     kind: contradiction
     question: May the kind of lift be left unknown?
@@ -418,6 +428,11 @@ readings:
       Page 1295 calls the kind Autre the one by default, and Tables 311, 313 and 314 have values for it. Against it, p. 1304 lists TechMax, which must be the same thing, among the parameters without a default.
       The component has no value for unknown: give other.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: must-be-given
+      against: 'Page 1304 lists the kind of lift among the parameters that have no default value, so it would have to be given.'
   default-of-the-balance:
     kind: contradiction
     question: May Cp be left unknown?
@@ -432,6 +447,11 @@ readings:
     because: >
       Page 1295 says that a default exists, and Table 314 can serve for nothing else: its note makes only the hydraulic value compulsory. Against it, p. 1304 lists Cp among the parameters without a default.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: must-be-given
+      against: 'Page 1304 lists the balance of the counterweight, Cp, among the parameters that have no default value, so it would have to be given.'
   two-levels:
     kind: gap
     question: What about a lift between two levels only?

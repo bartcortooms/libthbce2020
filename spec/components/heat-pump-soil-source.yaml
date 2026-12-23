@@ -96,6 +96,11 @@ readings:
       Eq. 1463 starts from the soil and gives a soil temperature that is lowered by the heat taken, by the sentence above it. The difference between the soil and the machine is already in Table 245 and in the tests. Against it, Table 244 describes something else, and p. 933 calls θb the temperature near the probes. Table 243 describes the same symbol for probes with water as the resistance between the fluid and the natural ground.
       The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: fluid-to-evaporator
+      against: 'The table of names of this sheet (p. 931) defines the resistance as lying between the upstream fluid and the evaporator or condenser of the machine, not between the undisturbed soil and the soil at the pipes.'
   machine-that-cools:
     kind: contradiction
     question: May the machine also cool rooms and give their heat to the soil?
@@ -109,6 +114,11 @@ readings:
     chosen: heating-only
     because: Page 930 says that the sheet is only for machines that heat rooms or water. Against it, Table 244 lists cooling among the kinds of machine and gives the heat a positive sign for it. It shares both descriptions with the sheet on water.
     status: The introduction on p. 930 settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: cooling-too
+      against: 'The table of names of this sheet (p. 931) lists cooling among the kinds of machine and gives the heat a positive sign for it. That row speaks of systems on water, so it may be copied from the sheet on water.'
 
 domain:
   - { require: phi_rejet_gnr_previous <= 0, per: generator, because: 'the sheet is for machines that heat rooms or water, which take heat from the soil. See the reading machine-that-cools' }

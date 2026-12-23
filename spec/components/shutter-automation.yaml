@@ -131,6 +131,11 @@ readings:
       the clock by one hour.
     in_2012: Page 262 prints the same condition, and Table 39, p. 250, the same range of 1 to 24. Page 41 has the same formula for the hour.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: start
+      against: 'Other sheets take the legal time at the start of the hour (p. 462), and p. 31 wants the hour to be below 24. This sheet says only legal time.'
   midnight:
     kind: contradiction
     question: Is the hour that ends at midnight hour 24 or hour 0?
@@ -180,6 +185,11 @@ readings:
       p. 194 says that the user defines them. Table 33 (p. 181) gives them no conventional value.
     in_2012: Pages 265 and 276 leave the table to the user, and no conventional one follows the manual ones (pp. 267 to 274). Figures 44 and 45 are new in 2020.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: own
+      against: 'Page 194 says that the user defines the tables of the automatic control. Page 185 calls them input data, at least initially, and p. 186 defines this one window by window.'
   which-light:
     kind: contradiction
     question: Is the light compared with Eclim_auto taken before or after the buffer space?
@@ -195,6 +205,11 @@ readings:
     because: The figures with the values and all four equations agree, and §5.9.3.2.8 (p. 193) names Etp** too.
     in_2012: The empty figures print Etp* (pp. 265, 276 and 279), Eqs. 364 and 365 (p. 276) Etp**.
     status: No official answer known. No effect without a buffer space.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: before
+      against: 'The three empty figures (Figures 32, 48 and 51, pp. 194, 206 and 209) print the light before it passes through the buffer space.'
   which-temperature:
     kind: contradiction
     question: Which operative temperature decides?
@@ -213,6 +228,11 @@ readings:
     because: Page 193 says it in words, the figures with the values print θop_fin(h−1), and Table 33 (p. 180) lists it as the input.
     in_2012: Page 264 says the same as p. 193, and p. 275 the same as p. 206.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: mean-of-the-previous-hour
+      against: 'Table 33 (p. 181) describes the two temperature limits as limits for the mean over the previous hour, not for the value at its end.'
   exactly-at-a-limit:
     kind: gap
     question: What happens when the temperature is exactly at one of the two limits?
@@ -248,6 +268,11 @@ readings:
       shows ratios and not columns. No page says what happens when the situation changes.
     in_2012: Page 264 is the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: the-ratio
+      against: 'Figure 31 (p. 193) shows the closing ratios themselves between the two temperatures, not the warm and cool columns of a table. No page says what happens when the situation changes.'
   while-the-wind-blows:
     kind: gap
     question: Does the control go on watching the temperature while the wind holds the blind up?

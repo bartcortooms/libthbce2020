@@ -90,6 +90,11 @@ readings:
       Page 1012 gives class C in words, with a reason (a convector), and prints its values in Table 260, which agrees with Table 82. The list of names (p. 1007) refers to Table 260 for this quantity. Table 265 itself says class C, in the row above the other numbers.
       Against it, Table 265 is the list of what to enter, and it calls the emitter blown air, which is class B2 on p. 513. The imaginary electric heating with blown air on p. 1766, in the procedure for one product, has class B2 too.
     status: No official answer known. It matters in every home with ceilings up to 8 m. Below 4 m the setpoint is 0.4 K higher with class C.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: numbers-of-table-265
+      against: 'Table 265 (p. 1017), the list of values to enter, prints 0, 0.6, 1.7 and 2.8 K. It calls the heater blown air, which is the class that has these numbers.'
   complete-stop:
     kind: contradiction
     question: Can the default convectors stop the heat completely?
@@ -150,6 +155,11 @@ readings:
       Page 1003 asks for a building without any heater, and Table 265 lets the convectors heat the whole group. Against it, article 45 also speaks of a part of a building, and does not say how small a part can be.
       Anything that heats rooms counts, also a machine that can heat and cool. A heater for hot water alone does not. Neither text says so.
     status: No official answer known. Uncertain for a home where only the bathroom is heated.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: default-in-the-other-rooms
+      against: 'Our choice is marked uncertain for a home where only the bathroom is heated. Article 45 of the decree of 4 August 2021, cited beside p. 1003, also covers a part of a building without heating.'
   works-of-the-buyer:
     kind: contradiction
     question: Does the default heating hold only for homes sold before completion, whose buyer installs the heating?
@@ -218,6 +228,11 @@ readings:
       The calculation is that of the ordinary sheet (p. 1018). A ceiling of exactly 4 m is in the second column in both. For 6 m Table 265 has two rows, « de 4 à 6m » and « de 6 à 8m », and Table 82 decides for the second. For 8 m Table 82 has no column. Table 265 speaks for the lower one there: its last row begins above 8 m.
       We keep one rule for all emitters.
     status: No official answer known. For 8 m the wording of Table 265 is against the choice. It matters at exactly these heights only.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: eight-with-the-lower
+      against: 'Table 265 (p. 1017) calls its third row from 6 to 8 m and begins its last row above 8 m. A ceiling of exactly 8 m then belongs to the lower row.'
   one-heater-or-several:
     kind: gap
     question: Is there one default heater for the whole building, or one for each home?
@@ -297,6 +312,11 @@ readings:
     because: >
       The chapter describes the heating that is added to a project (p. 1013), and not the rest of the home. Its list of names gives a value to many quantities that belong to the ordinary sheets, for the emitter that it adds. A machine that can also heat is a heating system, and then the chapter does not hold.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: no-cooling
+      against: 'The list of values for the default heating (p. 1008) gives 0 to the mark that says whether a group is cooled, so the group would not be cooled.'
   outside-the-heated-volume:
     kind: wording
     question: Does it matter that the generation stands outside the heated volume, although convectors stand in the rooms?

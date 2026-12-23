@@ -111,6 +111,11 @@ readings:
       temperature of the space with the same b_therm and with θi_eq, which can differ if several groups touch the space. The choice has no effect on pipes outdoors, where b_therm is 1.
     in_2012: The same two symbols (Eqs. 945 and 946, p. 571) and the same single entry in the table (p. 566).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: seen-by-the-space
+      against: 'Equation 883 (p. 587) prints an indoor temperature without saying which. The equation for the unheated space itself (Eq. 114, p. 124) has the same reduction factor and uses the indoor temperature that this space sees.'
   each-pipe-or-the-average:
     kind: wording
     question: Is it the average temperature of the water that must be below that of the surroundings, or the temperature in each of the two pipes?

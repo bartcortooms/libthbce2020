@@ -138,6 +138,11 @@ readings:
     in_2012: >
       The backup had a sheet of its own. Eq. 1494 (p. 987) is the same formula without the losses, and the sentence under it says that they are left out so that they do not count twice. The 2020 text describes base and backup together, and that sentence is gone.
     status: No official answer known for 2020. The previous official text prints the formula without the losses.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'The formula on p. 1110 adds the losses of the hour to the heat asked for. Page 1109 says that the formulas for the main heater hold for the backup unless the text says otherwise.'
   sensor-before-or-after-the-base:
     kind: contradiction
     question: Does the thermostat of the backup look at the water before or after the base has warmed it?
@@ -169,6 +174,11 @@ readings:
       The options differ mainly in an hour in which the sun warms the upper zones past a limit, or in which they cool past it.
     in_2012: Eq. 1493 (p. 987) prints i − 1 in the second condition and h − 1 and h − 2 in the third, after the same words “at the start of the time step”. The third option follows that print.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: after-the-base
+      against: 'The introduction on p. 1109 ties the conditions to the tank after the draws. Page 1161 says that the backup acts only if the main heater could not warm its part of the tank.'
   forbidden-hour:
     kind: gap
     question: Is the backup switched on in an hour in which its programme forbids it to work?
@@ -221,6 +231,11 @@ readings:
     because: >
       The table gives the limits 1 and 4 and no conventional value, and Figure 198 (p. 1158) lists z_ap among the data entered. Page 1086 puts the backup in zone 3 “generally”, so not always, and Eq. 1815 adds up the zones from z_ap. Against it, Table 281 describes the volume of the backup as that of the two upper zones also if it is not in zone 3 (p. 1090), and p. 1091 gives the two upper zones together the share f_aux of the tank, which is the part that the backup heats, and Figure 183 draws the backup in zone 3. Only zone 3 fits both. If the data of the house say nothing, 3 is the best supported value. For zone 3 all options agree.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: always-the-upper-half
+      against: 'Table 281 (p. 1090) describes the volume heated by the backup as the two upper zones, even if the backup stands in another zone. Page 1091 gives these two zones together the backup share of the tank.'
 
 domain:
   - { require: V_1 > 0 and V_2 > 0 and V_3 > 0 and V_4 > 0, because: a zone holds water }

@@ -109,6 +109,11 @@ readings:
       Against it, Eq. 914 uses the two types of Table 99, and Eq. 917 (p. 602) uses them too. The same choice as for heating, see part-of-the-hour of losses-of-the-shared-heating-pipes. If one group network runs without pause, both options give the same.
     in_2012: Only the version with the highest value (Eq. 974, p. 582), with the same introduction (p. 572). So Eq. 914 is new in 2020, which speaks for it.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-hour
+      against: 'Equation 914 (p. 600), new in 2020, sets the running factor of shared pipes to 1. They then take up heat for the whole hour. It uses the two types of network that Table 99 (p. 590) lists.'
   individual-networks:
     kind: gap
     question: What do shared pipes of type 2, individual networks only, lose?
@@ -250,6 +255,11 @@ readings:
       Eq. 2505 needs a value for each group and we found no equation that gives it. Page 594 calculates shares of the consumption for each group, and names the floor area only for the hours without demand. Against it, the text shares the pump of hot water pipes by floor area in every hour (Eq. 1750, p. 1081).
       The total of the building is the same. The same choice as for heating.
     status: No official answer known. No effect on the electricity of a whole building.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-floor-area
+      against: 'For shared hot water pipes the text divides the electricity of the pump by floor area in every hour (Eq. 1750, p. 1081). No equation says how to divide it for these pipes.'
   supply-and-return:
     kind: wording
     question: Is the length of the pipes that of supply and return together, or the distance one way?

@@ -142,6 +142,11 @@ readings:
       change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9.
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: degrees
+      against: 'With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order.'
   sun-behind-a-window:
     kind: contradiction
     question: What is the corrected height of the sun when it is behind a window?
@@ -286,6 +291,11 @@ readings:
       exactly the share of the sky that a slope sees. The text gives no reason. The two options agree up to 90°.
     in_2012: Eqs. 4 and 9, p. 49, print the same absolute values.
     status: No official answer known. Two editions print it.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: share-of-the-view
+      against: 'As printed (pp. 40 and 41), a surface that faces straight down receives nothing from the ground, although it sees only ground. The matching formula for the sky (p. 40) follows the geometry exactly.'
   vertical-surfaces-and-the-sky:
     kind: contradiction
     question: Does a vertical surface exchange heat with the sky?

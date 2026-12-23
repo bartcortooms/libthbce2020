@@ -59,6 +59,11 @@ readings:
       The choice also reaches the seasons of the groups. Eq. 78 (p. 88) and p. 86 let a group start again in spring only after its equipment has really stopped (Autch,eff of the days before). With first-hour-of-the-day that comes one day later.
     in_2012: The same sentence and formula (p. 538). The sums behind the season of a group were made at the first hour of the day too (p. 84), so the question did not arise.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: with-the-decision
+      against: 'Eq. 839 (p. 554) uses the same day on both sides, while we take the decision of the day before. Page 554 also puts this step after the groups. The reading calls our choice uncertain.'
   who-is-served:
     kind: gap
     question: When does a generation serve a group for heating, or for cooling?
@@ -93,6 +98,11 @@ readings:
       do not follow. The network of the other generation is then in season (Eq. 842) without its generation. If every group has at most one generation for each service, both options are the same. The input decides, so no formula changes.
     in_2012: The same sentences (p. 535) and formulas (p. 538).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: repeated
+      against: 'Page 551 says that all groups on a permanent connection share one season. With two linked generations, the formula calculated once does not give that.'
   which-clock:
     kind: wording
     question: In which time is the first hour of the day counted?

@@ -178,6 +178,11 @@ readings:
       The introduction (p. 710) gives the energy absorbed on PCI. The sum in the sentence, taken literally, would mix the two.
     in_2012: Eq. 1158, p. 693, is the heat and the losses, as in the sentence, which 2020 kept. The formula is new. Eq. 1157 also multiplied the losses of the flame by Rfonctecs.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: heat-and-losses
+      against: 'The sentence above the formula on p. 722 says that the gas used is the heat given plus the losses. The 2012 method calculated it that way (Eq. 1158, p. 693).'
   percent-in-the-test:
     kind: error
     question: Is the efficiency divided by 100 before it is compared with 1?
@@ -228,6 +233,11 @@ readings:
       The equations are clear and use one number for both. But the sentence only speaks of bringing the loss to the real temperature. The division makes sense for the gas. As heat for the rooms the number is then too large, by 19 % at an efficiency of 84 %. Eq. 1144 also adds it, on the lower heating value, to losses of the flame on the higher one.
     in_2012: Eq. 1119, p. 683, is the same and is used in the same way.
     status: No official answer known. The equations are clear.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: each-its-own
+      against: 'The sentence on p. 718 speaks only of bringing the loss to the real temperature. Dividing by the efficiency makes sense for gas, but makes the heat given to the rooms too large, by 19 % at an efficiency of 84 %.'
   rest-of-a-working-hour:
     kind: wording
     question: Does a heater that can be shut off lose heat at rest in an hour in which it works?
@@ -355,6 +365,11 @@ readings:
     because: Table 123 describes Qpo30 as the loss at rest, measured or by default. Eqs. 1121 to 1124 replace what is not known about a product, and Qp0 changes with the hour.
     in_2012: Eq. 1188, p. 700, prints Qp0 too.
     status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-the-hour
+      against: 'The formula for the default loss (Eq. 1123, p. 716) prints the symbol for the loss of the current hour, not the one for a temperature difference of 30 K. The 2012 method prints the same.'
   columns-without-a-heading:
     kind: wording
     question: Which coefficients are in the two columns of Tables 127 and 128?
@@ -458,6 +473,11 @@ readings:
       Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count, as in combustion-boiler.
     in_2012: The same sentences and Eq. 1177, p. 697.
     status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nothing
+      against: 'A sentence on p. 725 says that only the losses through the walls of the heater reach the room. It does not name the electricity.'
   fan-and-damper:
     kind: gap
     question: Which part of the losses goes through the walls if the heater has both a fan and a damper in the flue?
@@ -506,6 +526,11 @@ readings:
       FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name these heaters.
     in_2012: Page 692 has the same two ways.
     status: No official answer known. The page is clear on the ways. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: lowered
+      against: 'The ministry answer FAQ RE2020 046 says that values without a certificate, justified or declared, are lowered by a larger or smaller amount. It gives no figure and does not name these heaters.'
   unknown-walls:
     kind: gap
     question: Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?

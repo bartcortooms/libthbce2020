@@ -166,6 +166,11 @@ readings:
       missing line stands. Against it, Table 15 (p. 109) does not list that occupation, and the figure has no half-open position. It draws the option unchanged. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
     in_2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
     status: No official answer known for 2020. The previous official text prints the condition for windows.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: unchanged
+      against: 'Figure 17 (p. 115) draws the opening as unchanged while the temperature falls towards the upper closing limit. It has no half-open position, and Table 15 (p. 109) does not list the earlier absence that our rule needs.'
   while-people-sleep:
     kind: contradiction
     question: Does the opening that people want go on changing while they sleep?
@@ -184,6 +189,11 @@ readings:
       value of the previous hour is not calculated anew in between. Against it, Eq. 104 prints no exception, and the sentence above it speaks of hours with and without people.
     in_2012: The same equations and sentences, on pp. 124, 129 and 130.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: goes-on
+      against: 'The equation for the wanted opening (Eq. 104, p. 117) prints no exception for the night, and the sentence above it speaks of hours with and without people.'
   which-opening-is-kept:
     kind: wording
     question: Is it the opening that people wanted in the evening that is kept, or the one that was real?
@@ -202,6 +212,11 @@ readings:
       weather open when people go to bed is strange, but possible. The two options differ only when the weather kept the walls shut in the last hour before sleep.
     in_2012: The same sentence and the same equation (144), on p. 130.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: real
+      against: 'The reading finds it strange that walls shut because of the weather open when people go to bed. Table 15 lists the real opening of the previous hour, which no equation uses, and the heading on p. 117 is about the real opening.'
   share-open-at-night:
     kind: contradiction
     question: Do all open walls stay open at night, or only a share of them?
@@ -220,6 +235,11 @@ readings:
       Against it, Eq. 105 leaves it out, and so do Table 15 of this sheet and Figure 15 (p. 107). With a share of 1 both options agree.
     in_2012: The same sentence and the same equation (144), on p. 130.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: all
+      against: 'The equation for the night (Eq. 105, p. 117) keeps all open walls open and has no share in it. Table 15 and Figure 15 (p. 107) leave the share out too.'
   start-or-end-of-the-hour:
     kind: contradiction
     question: From when to when do people sleep?
@@ -242,6 +262,11 @@ readings:
       explicit, and p. 31 gives the legal time at the end of the hour. The options differ in one or two hours of the day.
     in_2012: Eq. 142 and the sentence above it, p. 129, are the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: end
+      against: 'The equation for sleep (Eq. 103, p. 115) is explicit, and p. 31 gives the legal time at the end of the hour. Together they let people sleep from 22 to 6 h, not to 7 h.'
   sign-of-the-difference:
     kind: contradiction
     question: May the walls be open when it is warmer outdoors than inside?
@@ -276,6 +301,11 @@ readings:
       The equation and p. 112 agree, and Figure 16 (p. 113) has theta_et_regul on the same axis for the blinds. Against it, §5.3.1 (p. 108) bases the control on the air temperature of the space.
     in_2012: The same figure and equation, on pp. 128 and 129.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: theta_et
+      against: 'The axis of Figure 17 (p. 115) shows the temperature of the glazed space alone, and p. 108 bases the control on the air temperature of that space.'
   temperature-of-the-rooms:
     kind: contradiction
     question: Do people react to the operative temperature of the rooms or to that of the air?
@@ -291,6 +321,11 @@ readings:
     because: Eq. 98 and Table 15 of this sheet name it. Table 14 and the figure belong to the sheet that puts the parts together. No formula changes.
     in_2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: air
+      against: 'Table 14 (p. 104) and Figure 15 (p. 107) give the air temperature of the rooms as the input of this control, not the operative temperature, which also counts the warmth of the surfaces.'
   wind-limit:
     kind: gap
     question: Which wind limit holds for outside blinds if the project gives none?
@@ -306,6 +341,11 @@ readings:
     because: Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes.
     in_2012: Table 15, p. 122, prints 15 m/s as the conventional value.
     status: No official answer known for 2020. The previous official text prints 15 m/s.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: none
+      against: 'Table 15 (p. 110) leaves the column of conventional values empty for this wind limit. The 15 m/s that we use is printed only in the 2012 method.'
   blinds-at-dawn:
     kind: gap
     question: Do the blinds move while people sleep and it is already light?
@@ -325,6 +365,11 @@ readings:
       blinds. Against it, p. 112 says of the control as a whole that it is not active at night, and Figure 15 (p. 107) lists an Rprotet_inocc that no table or equation defines.
     in_2012: Eq. 139 (p. 126) and the sentence on p. 124 are the same.
     status: No official answer known. It matters on warm summer mornings and evenings, when it is light and people sleep.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-in-the-evening
+      against: 'Page 112 says of the control as a whole that it is not active at night in homes. Figure 15 (p. 107) also lists a blind position for times without activity, which no equation defines.'
   first-hour:
     kind: gap
     question: What do the state inputs hold in the first hour of the year?

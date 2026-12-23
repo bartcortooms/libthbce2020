@@ -218,6 +218,11 @@ readings:
       has support too: Table 41 lists the occupation of the previous hour, and Eq. 104 prints a 0.5 whose condition is missing.
     in_2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
     status: No official answer known for 2020. The previous official text prints the chosen rule, with the half-open window.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: half-open-after-an-absence
+      against: 'Table 41 lists whether people were there in the previous hour, which our rule does not use. The similar Eq. 104 for buffer spaces (p. 117) prints a 0.5 whose condition is missing.'
   start-of-opening:
     kind: contradiction
     question: Does a window start to open 2 °C below the temperature of full opening, where it also starts to close?
@@ -236,6 +241,11 @@ readings:
       of about the same width. Table 18 (p. 115) has 1 °C for buffer spaces, beside the same figure. A slip of 2 for 1 is therefore possible.
     in_2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
     status: No official answer known for 2020. The previous official text agrees with the figure.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: one-degree
+      against: 'Figure 62 (p. 262) draws the start of closing well below the start of opening, and Table 18 (p. 115) has 1 °C beside the same figure. A slip of 2 for 1 is possible.'
   nights-and-absences:
     kind: gap
     question: What does the opening by room temperature do at night and while nobody is there?
@@ -277,6 +287,11 @@ readings:
     status: >
       No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 November 2025) speaks of cooling at night through open windows, « surventilation nocturne par ouverture des fenêtres ».
       That speaks against shut and does not choose between the others.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: whole-opening-in-lodgings
+      against: 'For buffer spaces next to homes, p. 117 keeps the last opening while people sleep. Table 41 (p. 256) also lists an indicator for lodgings that no equation uses.'
   which-previous-opening:
     kind: gap
     question: Which opening of the previous hour does Figure 62 start from?
@@ -321,6 +336,11 @@ readings:
       a fan from hleg > 23 on in its position of 23 h, which fits the end only. So each choice follows the numbers of its own sheet.
     in_2012: Table 38, p. 246, and the sentence above Eq. 350, p. 247. Page 41 has the formula for the end of the hour.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: end
+      against: 'The general formula on p. 31 names an hour by its end, and p. 56 counts in the same way.'
   setpoint-in-th-b:
     kind: wording
     question: Which setpoint for cooling limits the opening in Th-B?
@@ -360,6 +380,11 @@ readings:
       exception. The equations leave that out. The page does not name the indicator of the season. We take Aut_fr_pro, which p. 263 uses for the same purpose in Th-B.
     in_2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
     status: The sentence on p. 255. No official answer known on the indicator.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-equations
+      against: 'Equations 240 and 246 (pp. 260 and 264) calculate the opening of the windows without any condition on cooling or on the cooling season.'
   automatic-at-night:
     kind: wording
     question: Does an automatic control stop at night and in absences, as people do?
@@ -377,6 +402,11 @@ readings:
       for the temperatures, which taken literally would include the hours.
     in_2012: Eq. 346, p. 245, has no condition on the hour or the occupation.
     status: The sentence on p. 260.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-people
+      against: 'Page 264 calls the automatic calculation identical to that for people except for the temperatures. Taken literally, it then has the same hours too.'
   automatic-without-override:
     kind: contradiction
     question: Which share of an automatic window do people operate if they cannot overrule the control?
@@ -395,6 +425,11 @@ readings:
       table gives 1 as the maximum of the code, and p. 260 describes the codes 0 and 1 only.
     in_2012: Page 241 has one kind of automatic control only.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-eq-247
+      against: 'Equation 247 (p. 264) gives the share that people operate without a difference for controls that cannot be overruled. Page 260 describes only two kinds of control.'
   share-counted-twice:
     kind: contradiction
     question: Does the share of windows within reach count twice in an automatic window that people overrule?
@@ -413,6 +448,11 @@ readings:
       small, at most Pocc × (1 − Pocc) / 2, which is never above 0.125.
     in_2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
     status: No official answer known. Two editions agree.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: once
+      against: 'The words on p. 264 say that the overruled share already counts the rooms where people are. The formula then multiplies by the share of windows within reach again, which looks superfluous.'
   cool-room:
     kind: gap
     question: Is the window shut above the limit when that limit lies below the end of the ramp?
@@ -437,6 +477,11 @@ readings:
       for another reason, because the room is too cool.
     in_2012: Eqs. 339 and 340, p. 242, test the ramp first.
     status: No official answer known for 2020. The previous official text prints the other option.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: ramp-ends-at-the-limit
+      against: 'For a low cooling setpoint in the calculation of energy needs, p. 263 shortens the ramp so that the window is fully open just at the limit.'
   exactly-at-the-limit:
     kind: gap
     question: Is the window open when the outdoor temperature is exactly the limit?

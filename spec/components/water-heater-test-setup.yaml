@@ -98,6 +98,11 @@ readings:
       Page 1275 keeps the assumptions of the method where the sheet says nothing, and the method prints both values. In the year we follow 53 °C (reading temperature-to-deliver of tank-draw), because the sheet on the pipes defines the quantity. That speaks for 53 °C here too.
       But in the test the tank is only as warm as its reference temperature, and it cools by 2 K before the heat pump starts. With 53 °C no water could be drawn at the start of a test at 53 °C or less, and often none at a little more. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C. With 48 °C such a test can be repeated.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: fifty-three
+      against: 'The sheet on pipes (Table 278, p. 1069) gives 53 °C and defines this quantity. Page 1275 keeps the assumptions of the method where the test says nothing.'
   status-of-the-numbers-that-are-tried:
     kind: wording
     question: Does the test reduce the COP that is being tried if the results of the laboratory are only justified and not certified?

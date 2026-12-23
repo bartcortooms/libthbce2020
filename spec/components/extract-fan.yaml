@@ -204,6 +204,11 @@ readings:
       Against it too, the words "au pas de temps h-1" in Table 64 can mean the third option. Moist and dry air at the same temperature differ by 0.6 % at 0.01 kg/kg. The two reference temperatures differ by 0.3 %.
     in_2012: Table 65, p. 432, has the same input, and pp. 435 and 436 give no formula for it.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dry
+      against: 'The only formula for the density of indoor air in this sheet (p. 408) leaves out the humidity. It stands under the heading for systems that blow air in.'
   sign-of-the-extracted-air:
     kind: error
     question: Is the flow of the extracted air for the heat pump negative?
@@ -374,6 +379,11 @@ readings:
       The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that. Equation 641 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all outlets at the high flow.
     in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-of-the-terminals
+      against: 'Table 64 (p. 402) asks for the fan power only at the base and the peak flow. Page 332 uses these words for the flow of an air outlet, without excess and leaks.'
 
 domain:
   - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }

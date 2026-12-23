@@ -82,6 +82,11 @@ readings:
       the mean is above 16 °C, which reads like the other option, but then announces this algorithm.
     in_2012: The method has no such period. Sheet 5.1 (pp. 41–42) ends with the illuminances.
     status: The equation. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: each-day
+      against: 'Page 32 introduces the period as the days on which the running mean temperature is above 16 °C, which would leave out a cool day in the middle.'
   exactly-sixteen-degrees:
     kind: contradiction
     question: Is a day of exactly 16 °C warm enough?

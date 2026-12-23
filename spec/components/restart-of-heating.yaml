@@ -149,6 +149,11 @@ readings:
       Against it, sheet 4.1 hands out pch_s and Pfr_s under the title of the restart and hands out no others.
     in_2012: Table 87, p. 541, prints the same symbols without the s.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: week-only
+      against: 'The sheet on schedules (Eq. 55, p. 63) hands out indicators for the restart that follow the weekly table alone. It hands out no others under that title.'
   late-restart:
     kind: error
     question: Does heating or cooling start when it is already later than it should have started?
@@ -171,6 +176,11 @@ readings:
       As printed the restart is then mostly missed, and sometimes only late. If instead it gets warmer and the duration shrinks as fast as the hours left, neither option starts the heating.
     in_2012: Eqs. 909 and 910, pp. 544 and 545, have the same conditions.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: at-once
+      against: 'Page 556 wants the set temperature reached when people arrive. As printed, heating may not start at all if it gets colder during the last hours. The reading calls our choice uncertain.'
   second-return:
     kind: wording
     question: Can a restart begin for a second return, behind a shorter presence?
@@ -295,6 +305,11 @@ readings:
       and does not restrict that to one type or to heating.
     in_2012: Table 87, p. 541, and Table 88, p. 543, print the same.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: for-every-restart
+      against: 'Table 91 (p. 557) calls 15 °C outdoors the limit beyond which a restart takes no time. It does not restrict this to one type of programmer.'
   signs-for-no-restart:
     kind: gap
     question: What if a normal setpoint is 0 °C or lower for heating, or 100 °C or higher for cooling?
@@ -329,6 +344,11 @@ readings:
       while people are there. Only i_relance differs: with the other option it would be 1 all season.
     in_2012: Page 545 has the same sentence and the same equation (910).
     status: No official answer known. The cooling setpoint does not depend on it.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: all-season
+      against: 'The sentence below Eq. 847 (p. 561) describes cooling without a clock as permanent, with the normal set temperature all season. The last line of the equation gives 100 °C while people are there.'
   fans-without-a-clock:
     kind: contradiction
     question: Is there a restart for the local fans when cooling has no clock?
@@ -346,6 +366,11 @@ readings:
       whenever the indicator is 1. In an empty building they would do so for hours on end, which can hardly be meant.
     in_2012: Eq. 911, p. 545, and Table 89, p. 543, are the same.
     status: No official answer known. Uncertain. It has no effect without local fans or an air handling unit.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-with-a-clock
+      against: 'Table 93 (p. 559) gives cooling without a clock a restart of 0 hours. As printed, fans would run at full speed for hours in an empty building. The reading calls our choice uncertain.'
   first-hour:
     kind: gap
     question: Are 0 °C and 100 °C the values before the first hour of the year or those of the first hour itself?

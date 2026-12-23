@@ -12,8 +12,9 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import broken_properties, cut_texts, circles, how_often, joins, options, serving, times
+from check import broken_properties, cut_texts, circles, how_often, joins, notation, options, serving, times
 from compare import at_a_limit
+from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
 from fast import root
 from thspec import Component, Scope, SpecError, SpecFault, unit_of, parse_unit, evaluate, find_root, serves
@@ -327,6 +328,79 @@ class Notation(unittest.TestCase):
         for item, fault, missing in (('is: called', '', 'not `by` which component'), ('is: called, by: zone-air-balance', '', ''), ('is: called, by: caller', '', ''), ('is: called, by: nowhere', 'no other component nowhere', ''),
                                      ('is: called, by: toy', 'no other component toy', ''), ('is: hour, by: zone-air-balance', '`by` belongs to called', '')):
             self.said(how_often(toy(a=('outputs: [H', f'how_often: {{ {item}, because: Ours. x }}\noutputs: [H'))), fault, missing)
+
+
+def reading(chosen='a', **doubt):
+    options = {'a': {'says': 'one'}, 'b': {'says': 'two', 'effect': 'as-printed'}, 'c': {'says': 'the same', 'effect': 'none'}}
+    given = {'level': 'high', 'sign': 'conflict', 'would_choose': 'b', 'against': 'Page 1 says two.', **doubt}
+    return {'question': 'One or two?', 'options': options, 'chosen': chosen, 'doubt': {k: v for k, v in given.items() if v is not None}}
+
+
+class Doubts(unittest.TestCase):
+    """Each rule about `doubt` and questions.yaml, with an error that it must see."""
+    QUESTION = {'question': 'One or two?', 'answers': {'one': 'One.', 'two': 'Two.'}, 'follows': 'one',
+                'members': {'x.r': {'one': 'a', 'two': 'b'}, 'y.r': {'one': 'a', 'two': 'b'}}}
+
+    def one_fault(self, faults, words):
+        self.assertEqual(len(faults), 1, faults)
+        self.assertIn(words, faults[0])
+
+    def test_a_doubt_names_a_level_a_sign_an_option_and_evidence(self):
+        self.assertEqual(doubt_faults('x', {'r': reading()}), [])
+        for change, words in (({'level': 'medium'}, 'has the level high'), ({'sign': 'feeling'}, 'the sign is one of'), ({'sign': 'outvoted'}, 'has the level medium'),
+                              ({'would_choose': 'z'}, 'there is no option z'), ({'would_choose': 'a'}, 'chosen already'), ({'would_choose': 'c'}, 'the same results'),
+                              ({'against': ' '}, 'names the evidence'), ({'against': None}, 'nothing else'), ({'percent': '60'}, 'nothing else')):
+            self.one_fault(doubt_faults('x', {'r': reading(**change)}), words)
+        self.one_fault(doubt_faults('x', {'r': {**reading(), 'doubt': 'high'}}), 'nothing else')
+
+    def test_check_looks_at_the_doubts_of_a_component(self):
+        component = toy()
+        component.readings = {'r': reading(level='medium')}
+        self.assertTrue(any('has the level high' in fault for fault in notation(component)[0]))
+
+    def questions(self, members=None, readings=None, **changes):
+        item = {**self.QUESTION, **changes, 'members': {**self.QUESTION['members'], **(members or {})}}
+        return question_faults({'q': item}, readings or {'x': {'r': reading()}, 'y': {'r': reading()}})
+
+    def test_a_question_refuses_a_member_that_does_not_exist(self):
+        self.assertEqual(self.questions(), [])
+        self.one_fault(self.questions({'z.r': {'one': 'a'}}), 'there is no reading z.r')
+        self.one_fault(self.questions({'x.s': {'one': 'a'}}), 'there is no reading x.s')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'two': 'z'}}), 'there is no option z')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'three': 'b'}}), 'there is no answer three')
+
+    def test_a_member_that_chooses_otherwise_needs_a_reason(self):
+        changed = {'x': {'r': reading()}, 'y': {'r': reading(chosen='b')}}
+        self.one_fault(self.questions(readings=changed), 'change them together')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'two': 'b', 'otherwise': ' '}}, changed), 'change them together')
+        self.assertEqual(self.questions({'y.r': {'one': 'a', 'two': 'b', 'otherwise': 'Page 2 is about y.'}}, changed), [])
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'otherwise': 'Page 2.'}}), 'leave out `otherwise`')
+
+    def test_a_question_has_answers_and_members_and_shares_none(self):
+        self.one_fault(self.questions(answers={'one': 'One.'}, members={'x.r': {'one': 'a'}, 'y.r': {'one': 'a'}}), 'needs two answers')
+        self.assertTrue(any('and a member' in fault for fault in question_faults({'q': {**self.QUESTION, 'members': {}}}, {})))
+        self.assertTrue(any('follows is one of its answers' in fault for fault in self.questions(follows='three')))
+        self.one_fault(question_faults({'q': {'question': 'x'}}, {}), 'has question, answers, follows and members')
+        two = {'q': self.QUESTION, 'p': self.QUESTION}
+        self.assertEqual(sum('already' in fault for fault in question_faults(two, {'x': {'r': reading()}, 'y': {'r': reading()}})), 2)
+
+    def test_the_page_tells_no_effect_from_not_measured_and_not_calculated(self):
+        component = {'title': 'A thing', 'version': '0.0.2', 'readings': {'r': reading()}}
+        component['readings']['r']['options']['d'] = {'says': 'four', 'effect': 'not-calculated'}
+        data = {'about': 'a house', 'versions': {'x': '0.0.1'}, 'results': {'DH': {'base': 100}}, 'answers': {},
+                'options': {'x.r=b': {'DH': {'base': 5}}}}
+        words = lambda option, found: Effects({**data, 'options': found}, {'x': component}).of_option('x', 'r', option)
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 5}}})[0], 0.05)
+        self.assertIn('Measured with x 0.0.1, which has changed since', words('b', {'x.r=b': {'DH': {'base': 5}}})[1])
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 'not-reached'}}})[0], 0)
+        self.assertIn('never come', words('b', {'x.r=b': {'DH': {'base': 'not-reached'}}})[1])
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 'no-result'}}})[0], None)
+        self.assertIn('No change', words('b', {'x.r=b': {'DH': {'base': 0.0}}})[1])
+        self.assertIn('Not measured', words('b', {})[1])
+        self.assertIn('Not calculated', words('d', {})[1])
+        page = render({'x': component}, {}, data)
+        self.assertIn('### 1. One or two?', page)
+        self.assertIn('DH +5.00 on 100', page)
 
 
 class Replay(unittest.TestCase):

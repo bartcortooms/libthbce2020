@@ -99,6 +99,11 @@ readings:
     because: >
       Both texts set this electricity equal to all internal heat that does not come from the occupants, and the equation takes it whole. Against it, the list in Annexe II ends by excluding process equipment, and p. 95 here has no such words.
     status: The equation. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: without-process
+      against: 'The list of appliances in Annexe II, section 3.5 (page numbered 49), ends by excluding process equipment such as the machines of a trade.'
   devices-that-take-heat:
     kind: contradiction
     question: Can the heat of the devices be negative, as for refrigerated cabinets that cool the shop?

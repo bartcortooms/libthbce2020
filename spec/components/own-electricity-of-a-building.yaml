@@ -162,6 +162,11 @@ readings:
       divide it so. For the building, the sums over the zones agree, if the zones together have all its production.
     in_2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-use
+      against: 'No equation gives the solar production of a zone. Between buildings, Eq. 2525 (p. 1393) divides solar electricity by use, and only such a division makes the balance of a zone close.'
   all-production-or-what-is-used:
     kind: wording
     question: Does all production lower the electricity imported, or only what is used in the same hour?

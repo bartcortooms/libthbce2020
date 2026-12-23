@@ -114,6 +114,11 @@ readings:
       appears or disappears between the tank and the room. The words of Table 281 can also mean that the result is available at the end of the hour. The input decides, so no formula changes.
     in_2012: The same description (p. 969), the same list and the same equation (Eq. 1465, p. 971).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: end-of-the-hour
+      against: 'Table 281 (p. 1089) describes the heat lost by the tank as a value at the end of the hour.'
   air-warmer-than-the-water:
     kind: gap
     question: Can the tank take heat from air that is warmer than its water?

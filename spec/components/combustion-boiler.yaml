@@ -277,6 +277,11 @@ readings:
       The boiler of 22 kW with all defaults, giving 1100 Wh for hot water at 55 °C and 1100 Wh to the rooms at 40 °C, loses 600 Wh as printed and 346 Wh with hot water at full load. That is 10 % more gas. A comparison with another program should look at hours with both services apart.
     in_2012: Boilers make hot water at full load during Rfonctecs, and heating has the rest. See Eqs. 1129 and 1131 (p. 686), 1148 and 1149 (p. 692), 1157 (p. 693), 1159 (p. 694) and 1166 to 1169 (p. 695).
     status: No official answer known for 2020. The previous official text shares the hour.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: hot-water-at-full-load
+      against: 'When hot water has run and heating is idle, page 707 counts heating losses only for the rest of the hour. Page 667 shares the hour too. As printed for both services at work, a boiler can rest almost two hours in one.'
   hour-taken-by-hot-water:
     kind: contradiction
     question: What does heating use in an hour that hot water takes completely?
@@ -299,6 +304,11 @@ readings:
       Pages 677 and 686 call the boiler for heating only if some power is left, and p. 668 sets all results to 0 at the start of the hour. The loss is 0 either way (Eq. 1104). A boiler that burns at full load all hour does not stand by.
     in_2012: Page 657 has the same condition as p. 677, and Eq. 1169, p. 695, gives 0 too.
     status: No official answer known. Sheet 8.17 answers it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: standby
+      against: 'Page 707 gives heating the electricity of an hour at rest whenever the boiler delivers no heat for it. The same passage expressly covers an hour in which the boiler works for hot water.'
   hour-without-a-call:
     kind: gap
     question: What does a boiler use for a service that it is not called for?
@@ -373,6 +383,11 @@ readings:
       Sheet 8.20 also takes the fuel at rest equal to the loss (Eqs. 1151 and 1154, p. 723). But its loss is already 100 × Qpo30 / Rpn (Eq. 1127, p. 718), so fuel. That step is missing here.
     in_2012: Eqs. 1164, 1167 and 1174, pp. 695–696, do not divide either. But there Eq. 1119, p. 683, divides the loss by the efficiency on PCI first.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: divided
+      against: 'Page 706 converts the same losses to the lower heating value as soon as the boiler gives a little heat. Without that step, an hour at rest costs 11 % more gas than it should.'
   rest-of-several-boilers:
     kind: error
     question: What is left over with several equal boilers, the demand less the heat of one or of all?
@@ -427,6 +442,11 @@ readings:
     because: Page 699 fixes the temperature for each kind of boiler. The table has one default for all of them, and it is that of a condensing boiler.
     in_2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
     status: The text itself settles it.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: thirty-for-all
+      against: 'The table on page 696 gives one default for the lowest water temperature, 30 °C, for all boilers.'
   efficiency-above-100:
     kind: gap
     question: What if the correction for cool water brings an efficiency above 100 % of the higher heating value?
@@ -449,6 +469,11 @@ readings:
       The only test, on p. 700, looks at the values as entered. A boiler cannot give more heat than its fuel holds, so the result is then wrong, but the text offers no limit. A condensing boiler passes the test and still exceeds 100 % if R_pn is above 92 %, or R_pint above 99.4 %, and the water is at 30 °C. The defaults stay below.
     in_2012: Eq. 1115, p. 682, refuses a boiler that would exceed 100 % at its lowest temperature.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: at-most-100
+      against: 'Page 700 refuses a boiler whose entered efficiency exceeds 100 % of the higher heating value. The later correction for cool water (page 703) can still bring it above 100 %, and the losses are then negative, which is physically impossible.'
   figure-of-the-correction:
     kind: contradiction
     question: Does warmer water make the boiler better or worse?
@@ -467,6 +492,11 @@ readings:
     because: The equations and the positive coefficients of Table 120 agree with each other. Water vapour in the flue gas condenses only on a cool surface, so a condensing boiler works best with cool water.
     in_2012: Eqs. 1122 and 1123, p. 685, have the same sign, without a figure.
     status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: better
+      against: 'The line in the figure on page 703 rises, so warmer water would make the boiler better.'
   water-above-the-highest-temperature:
     kind: gap
     question: What does the boiler do if the water should be hotter than 100 °C?
@@ -498,6 +528,11 @@ readings:
       The table speaks of heaters with an order of priority, so for a single boiler the question hardly arises.
     in_2012: Eqs. 1163 to 1175, pp. 695–696, have both cases for boilers too.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: always-losses
+      against: 'The table on page 695 asks how the boiler is connected, which no equation of the sheet uses. The sheet for other combustion heaters (pages 723 and 724) gives one that stays connected losses in later hours of rest.'
   first-hour-after-the-heating-season:
     kind: gap
     question: What does the boiler lose in the first hour after the season if it heated the rooms just before?
@@ -665,6 +700,11 @@ readings:
       Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count.
     in_2012: The same sentences and Eq. 1177, p. 697.
     status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nothing
+      against: 'A sentence on page 708 says that only the losses through the walls of the boiler reach the room, which would leave out its electricity.'
 
 domain:
   - { require: R_dim > 0, because: 'the demand is divided by it. Table 114 allows 0, which is no boiler' }

@@ -242,6 +242,11 @@ readings:
     because: The two sections that hold the formulas say so. Against it, page 34 is the more precise. Page 34 is an introduction and may use another word without intent.
     in_2012: The same difference, p. 43 against pp. 50 and 52.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: glazing-only
+      against: 'Page 34 names only the glazed walls of a buffer space as shaded by fins and overhangs. The later sections name its walls without this limit.'
   ray-through-the-centre:
     kind: gap
     question: Is the surface lit when the ray over the distant plane meets its centre exactly?

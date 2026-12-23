@@ -188,6 +188,11 @@ readings:
       no equation gives. The text names NF EN 16798-1. Nothing depends on this.
     in_2012: 'Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).'
     status: The more specific text. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: sheet-4-5
+      against: 'The note on p. 1400 says that these calculations are strictly identical to those of the sheet on comfort indicators. The limit there (p. 76) has neither a maximum nor a rule for the night.'
   gap-in-other-modes:
     kind: gap
     question: What is Δθconf_adapt outside the summer comfort calculation?
@@ -206,6 +211,11 @@ readings:
       nothing is added where the text defines nothing. It is our convention.
     in_2012: The method has no such gap.
     status: A convention. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: same-formula
+      against: 'The sheets on windows (p. 262) and fans (p. 998) add this gap without any condition on the kind of calculation. Page 993 has fans in the consumption calculation too, so a value is expected there.'
   outside-the-period:
     kind: contradiction
     question: Is the gap 0 outside the adaptive comfort period?
@@ -225,6 +235,11 @@ readings:
       and fans are.
     in_2012: The method has neither the gap nor the period.
     status: The equation. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: forced-to-zero
+      against: 'Page 1402 says that the gap is 0 outside the adaptive comfort period. Page 32 defines that period as the days with a discomfort limit above the cooling setpoint. The formula alone can give 1.75 K outside it.'
   sign-of-the-correction:
     kind: wording
     question: Do fans raise the limit or lower the temperature that people feel?

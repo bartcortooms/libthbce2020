@@ -201,6 +201,11 @@ readings:
       The choice weighs a lot in winter. With stale air at 20 °C, the default limit of 5 °C and an efficiency of 0.85, the exchanger stops below 2.4 °C outdoors. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 18), a proposal from before the text, wants the calculation to count what a unit does against frost, with the bypass of the exchanger as one of the measures. That speaks against the second option. It says nothing about the season.
     in_2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: only-in-the-heating-season
+      against: 'A sentence on page 379 says that this frost calculation is called only during the effective heating season. We let the exchanger stop in every season.'
   temperature-for-the-bypass:
     kind: gap
     question: Which indoor temperature opens the bypass of a unit that serves several groups?
@@ -239,6 +244,11 @@ readings:
       Equations 156 and 157 stand in the sheet of the air balance and name balanced ventilation. They print the same symbols as the balance itself. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows
       from sheet 6.3 to the thermal calculation. The two differ by the reference of 19 or 20 °C, 0.3 %, by the humidity, 0.6 % at 0.01 kg/kg, and by the change of the supplied air from one hour to the next.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: sheet-6-3
+      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
   reference-temperature:
     kind: contradiction
     question: At which temperature does air weigh 1.2 kg/m³?
@@ -319,6 +329,11 @@ readings:
       The choice changes the air for a heat pump behind the unit and the outdoor temperature at which the exchanger stops for frost. With more extraction than supply, the printed equations stop it too early.
     in_2012: Eq. 676, p. 416, is the same for an exchanger with a fixed efficiency. For the detailed method Eq. 675 does weigh the two flows. A remark on p. 415 refers the efficiency on temperatures to the flow of fresh air, which speaks for the second option.
     status: Shown from the equations. No official correction known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: same-heat
+      against: 'As printed on page 380, heat appears or disappears in the exchanger if the two flows differ. Page 379 refers the efficiency of the detailed method to the fresh air, so the stale air should lose as much heat as that gains.'
   efficiency-at-unequal-flows:
     kind: wording
     question: Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
@@ -351,6 +366,11 @@ readings:
       Table 61 has a single εsaisi, "en mode ventilation seule", and a single status. Equations 396 to 398 use only that εsaisi, and Eq. 498 calls the result constant. The names with CH and FR stand only in the words around the equations.
     in_2012: Page 412 has one efficiency, with the same three kinds of support.
     status: Settled by the table and the equations.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: two
+      against: 'The text on pages 360 and 361 names two entered efficiencies and two statuses, one for heating and one for cooling.'
   unit-for-several-zones:
     kind: contradiction
     question: How is the power of the fans shared if one unit serves several zones of collective housing?
@@ -368,6 +388,11 @@ readings:
       Page 321 also shares the flows of the fans. We keep the flows of the terminals and ducts of each zone, because Eqs. 420 and 443 start from those: see system-for-several-zones of extract-ventilation-of-a-dwelling. It does not name the power of a rotary exchanger. Share that in the same way.
       A house does not meet the question.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-supplied-air
+      against: 'The equation on page 386 shares the fan power over all groups that the unit serves, by the air blown in, and does not mention zones or floor area.'
   power-of-an-exchanger-in-frost:
     kind: gap
     question: Does a rotary exchanger use electricity in an hour in which it stops because of frost?
@@ -382,6 +407,11 @@ readings:
     chosen: as-printed
     because: Equation 509 changes the efficiency and Eq. 511 the heat of the coil, and neither line mentions Wech. Against it, the text says that the exchanger is bypassed, and Eq. 496 gives a bypassed exchanger no electricity. Plates use none anyway.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: nothing
+      against: 'Page 379 says that air bypasses the exchanger when it could freeze, and page 378 gives a bypassed exchanger no electricity.'
   sign-of-the-extracted-air:
     kind: error
     question: Is the flow of the extracted air for the heat pump negative?
@@ -446,6 +476,11 @@ readings:
       The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that. Equation 458 (p. 372) weighs the two powers with one number of hours for the whole system, so we take the power with all outlets and inlets at the high flow.
     in_2012: Page 382 has the same words on the flow of the fan.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-of-the-terminals
+      against: 'The table on page 344 asks for the fan power at the base and the peak flow. Page 332 uses those words for the flows of an outlet, without excess and leaks.'
   flow-of-the-efficiency:
     kind: gap
     question: At which flow is the efficiency of the exchanger of a home entered?
@@ -468,6 +503,11 @@ readings:
       The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, asks the method to say which flow holds. The sentence on p. 360 may be the answer, but it does not name homes.
     in_2012: We found no such sentence.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: weekly-mean
+      against: 'The reading calls its choice uncertain. Page 378 uses one efficiency in every hour, and every hour has the weekly mean flow, not the normal flow at which we enter the efficiency.'
 
 domain:
   - { require: q_spec_repris <= 0, per: group, because: 'what leaves is negative (p. 136)' }

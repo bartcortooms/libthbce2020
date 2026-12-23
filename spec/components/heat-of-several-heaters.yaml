@@ -116,6 +116,11 @@ readings:
       The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower.
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: not-for-a-single-heater
+      against: 'During a restart, the heat of the heater with the highest number does not count (p. 670). Highest compares heaters, so the rule was probably written for a backup. Page 672 also asks for the hottest water then, pointless if no heat counts.'
   highest-number-or-highest-priority:
     kind: contradiction
     question: Which heater does not count during a restart, the last one or the first?

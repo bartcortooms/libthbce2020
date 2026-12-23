@@ -6,6 +6,7 @@ import random
 import sys
 from fractions import Fraction
 
+from doubts import all_faults, doubt_faults
 from thspec import ROOT, Component, SpecError, SpecFault, run_of, serves, elements, evaluate, parse_unit, real, words_in
 import samples
 
@@ -276,9 +277,14 @@ def joins(component):
     return faults, missing
 
 
+def doubts(component):
+    """The same for `doubt`: where a choice could reasonably change."""
+    return doubt_faults(component.id, component.readings), []
+
+
 def notation(component):
     """What is wrong, and what is missing."""
-    found = [part(component) for part in (options, times, joins, how_often, serving, circles)]
+    found = [part(component) for part in (options, times, joins, how_often, serving, circles, doubts)]
     return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
 
 
@@ -322,4 +328,8 @@ if __name__ == '__main__':
         faults = check(Component.load(item))
         bad += bool(faults)
         print(f'{item}: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
+    # A changed choice can break a question, so these are checked with one component too
+    faults = all_faults()
+    bad += bool(faults)
+    print('questions.yaml: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
     sys.exit(bool(bad))

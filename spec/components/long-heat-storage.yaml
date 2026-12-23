@@ -240,6 +240,11 @@ readings:
       storage, but Eq. 315 is used in Eq. 357 only.
       P. 317 also speaks of a wave of about two weeks for this storage. A mean of 24 hours lets such a wave through.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: figure
+      against: 'Figure 66 (p. 317) draws the 14-day mean beside the two-week storage and the 24-hour mean beside the yearly one. The sentence above Eq. 315 (p. 312) also ties the 14 days to the two-week storage.'
   step-of-the-slow-masses:
     kind: contradiction
     question: Do the slow masses advance every hour, or once per day and once per 14 days?
@@ -260,6 +265,11 @@ readings:
       The equations are explicit in both the hour index and the factor. Eq. 365 prints the length of the step beside the
       same 3.6 and these two do not, so only a step of one hour gives the right unit. The means already do the averaging.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: once-per-period
+      against: 'The text above the equations speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days (pp. 317 and 318), not of a step every hour.'
   direction-of-the-heat:
     kind: contradiction
     question: Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?
@@ -322,6 +332,11 @@ readings:
       (Table 109, p. 367), and 13 or more of them for the daily storage make it heavy or very heavy (Table 102, p. 363).
       Every such group is refused. For heavy the only cause is the 250 of Table 54: see capacity-of-the-class-light.
     status: No official answer known. Regular classes of the official rules are refused here until there is one. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: no-extra-capacity
+      against: 'Page 314 says that the extra capacity is zero or positive by definition. Regular classes of the official tables (p. 313) still give a negative one, so refusing them leaves ordinary buildings without a result.'
   slow-mass-with-more-exchange-area:
     kind: error
     question: What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?
@@ -365,6 +380,11 @@ readings:
       The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces
       and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
     status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: own-exchange-area
+      against: 'The Th-Bat rules now calculate the exchange area of a slow storage from its extra capacity alone (p. 338). Their formula on p. 366 also puts that capacity behind a surface resistance without subtracting the area of the daily storage.'
   slow-mass-that-overshoots:
     kind: error
     question: What if a slow mass is so heavy beside the daily one that the temperatures swing wider and wider?
@@ -410,6 +430,11 @@ readings:
       (2.5) then stores nothing at all, while the class light (2) does, although medium has twice the capacity (areas from Table 110 of
       the Th-Bat rules, p. 367).
     status: The text gives the rule. Its physical fault has no official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: follow-the-limit
+      against: 'The notes on p. 314 stop all heat exchange when the resistance is 0. Physically it would then be greatest. With the official areas (Th-Bat rules, p. 367) a medium class can store nothing while a light one does.'
   capacity-of-the-class-light:
     kind: contradiction
     question: Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
@@ -427,6 +452,11 @@ readings:
       2022 (p. 294) too, and 260 is also the daily capacity of the class heavy (Table 53), so with 260
       a heavy group that is light over two weeks has no extra capacity, where 250 gives a negative one that must be refused. Beside very heavy both must be refused.
     status: No official answer known. The FAQ RE2020 of the ministry says nothing about it (answers up to 24 September 2026).
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: th-bat-rules
+      against: 'Two tables of the Th-Bat rules in force (Tables 89 and 110, pp. 318 and 367) give 260 for the two-week capacity of the class light. Table 54 of the method gives 250.'
   mass-without-any-link:
     kind: gap
     question: What is the temperature of a slow mass with neither extra capacity nor extra resistance?

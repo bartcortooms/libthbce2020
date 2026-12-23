@@ -175,6 +175,11 @@ readings:
       Page 569 gives every emitter exactly one network, and does not say that a network has only one emitter. Against it, no equation has a sum, and p. 586 speaks of the couple of emitter and network. With one emitter the options are the same.
     in_2012: The same rules (p. 553) and the same equations (pp. 559 and 570).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-each
+      against: 'Page 586 speaks of the couple of emitter and network, and no formula adds up the demand of several emitters. That suggests one network for each emitter.'
   energy-or-power:
     kind: wording
     question: How can an energy in Wh give a flow in m³/h?
@@ -247,6 +252,11 @@ readings:
       warmer than the line in many mild hours.
     in_2012: The same figure (p. 560) and the same equation (Eq. 924, p. 561).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-the-figure
+      against: 'Figure 97 (p. 576) shows a departure temperature that follows only the outdoor temperature. It shows no lower limit from the temperature of the room.'
   return-colder-than-the-room:
     kind: gap
     question: With a constant departure or a constant return, can the water come back colder than the room?

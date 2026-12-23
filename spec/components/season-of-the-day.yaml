@@ -126,6 +126,11 @@ readings:
       A second reader who saw only the pages, and not our choice, also chose never, with a confidence of about 60 %, against 25 % for every-group and 15 % for as-in-the-project. With another option than never, only the season exists: pass i_clim = 0 to heating-and-cooling-need, season-of-a-generation and running-season-of-a-group, so that no cooling is counted.
     in_2012: 'Its comfort calculation, Th-E, sets the cooling season of every group, cooled or not, to 1 all year and the permissions of the equipment to 0, to simulate summer conditions (Eqs. 82 and 83, p. 92). That speaks against the choice, and most for every-group.'
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: every-group
+      against: 'Eqs. 88 and 90 (p. 93) say how the cooling season starts and ends in the summer comfort calculation, which our choice makes useless. A second reader agreed with us with only about 60 % confidence.'
   effective-season-in-summer-comfort:
     kind: gap
     question: What is Aut_ch_eff in Th-D?
@@ -163,6 +168,11 @@ readings:
       never allowed in the adaptive period, which speaks for the third option. It concerns at most nine hours of the year.
     in_2012: Page 79 has the same introduction, and there the sums are made at the first step of the day (pp. 84 to 90).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: never-in-the-period
+      against: 'Page 85 says that heating is never allowed in the adaptive comfort period. With our choice it can still run before 9 h on the first day of that period.'
   occupied-hours-without-a-suffix:
     kind: wording
     question: Which occupied hours stand in Eq. 78?
@@ -230,6 +240,11 @@ readings:
       froid, même si aucun équipement de climatisation n’est installé pour les couvrir » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 61).
     in_2012: Page 88 has the same sentence as p. 90. The other texts of that edition were not looked at.
     status: Annexe II, for the needs. That it also settles i_clim here is our conclusion. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: only-with-a-system
+      against: 'Page 90 says that cooling is not permitted all year in a group without a cooling system. It makes no exception for the calculation of the building''s needs (Bbio).'
   summer-without-cooling:
     kind: wording
     question: Does Eq. 89 give a group without cooling a cooling season from day 183 to 245?

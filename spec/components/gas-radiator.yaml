@@ -357,6 +357,11 @@ readings:
       Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count, as in combustion-boiler.
     in_2012: The same sentences and Eq. 1177, p. 697.
     status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nothing
+      against: 'A sentence on p. 725 says that only the losses through the walls of the appliance reach the room. It does not name the electricity.'
 
 domain:
   - { require: P_ngen > 0, because: 'the load is divided by it. Table 123 allows 0, which is no appliance' }

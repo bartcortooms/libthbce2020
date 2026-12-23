@@ -166,6 +166,11 @@ readings:
       The caller decides, so no formula changes. With a pump of 100 W the difference is up to 100 Wh for each hour outside the seasons.
     in_2012: The same note (p. 879).
     status: No official answer known. No effect on a machine that only heats rooms.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: heating-and-cooling-seasons
+      against: 'A note on p. 927 says that the pumps are not calculated outside the heating and cooling seasons. Page 926 defines permanent running as running during the season of heating or cooling.'
   heat-in-both-directions:
     kind: error
     question: How is the electricity divided if one machine heated and another cooled in the hour before?
@@ -216,6 +221,11 @@ readings:
       Eq. 1465 gives 0, and p. 930 says that all power to move the fluid is in the electricity of the machine. Refrigerant pipes have no pump for water. Against it, p. 913 says of machines from soil to water that the pump is generally built in, and that it must be taken into account if it is not.
     in_2012: Page 865 has the same sentence. We found no sheet for soil in that edition.
     status: The equation settles it for refrigerant pipes. A machine with water in its pipes belongs to the source probes, where the pump counts.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: if-not-built-in
+      against: 'Page 913 says of machines from soil to water that the pump is generally built in, and that it must be taken into account if it is not.'
 
 domain:
   - { require: P_pompes_captage >= 0 and P_pompes_inter >= 0, because: 'a pump does not make electricity, and Table 243 (p. 915) starts at 0' }

@@ -164,6 +164,11 @@ readings:
       The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the
       habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
     status: No official answer known. Open for collective housing whose group contains circulation areas.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: dwellings-only
+      against: 'Page 1055 calls the calculation of the adults identical to that of the usage scenarios. There (p. 60) only the area of the dwellings counts, without halls and stairs.'
   dwelling-with-two-systems:
     kind: gap
     question: How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
@@ -187,6 +192,11 @@ readings:
       the lowest value.
     in_2012: Pages 942 and 937 give the same description and the same minimum, and no example.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: count-it-once
+      against: 'Counted for each system, a house of 100 m² with two equal systems needs 39 % more hot water, although the same people live there. The table on p. 1043 allows a number of dwellings below 1.'
   factors-or-indicators:
     kind: contradiction
     question: Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?

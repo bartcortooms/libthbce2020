@@ -129,6 +129,11 @@ readings:
       The sentence speaks of the useful areas. Eq. 898 prints Ratsurf, and Eq. 891 makes that the share in the area served. The two differ only with several groups, of which one also has other heaters, for example electric ones in the bathroom.
     in_2012: The same equations (Eqs. 953 and 954, p. 577, and Eq. 961, p. 579), without the words on the useful areas.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: useful-area
+      against: 'The sentence above Eq. 898 (p. 595) says that the air of the groups is weighted by their useful areas. The equation itself uses only the part of the area that these heaters serve.'
   mean-or-departure:
     kind: contradiction
     question: Is the highest temperature of the network that of the departure, or the average of departure and return?
@@ -146,6 +151,11 @@ readings:
       already when the equation gave the departure. The choice counts while heating restarts, and in the check of a constant temperature (Eq. 983, p. 665).
     in_2012: Eq. 962 (p. 580) prints the departure, under the same words.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: departure
+      against: 'The words above Eq. 900 (p. 597) speak of the temperature at which the water leaves. The equation gives the average of the water that leaves and the water that returns.'
   design-temperature-that-is-not-kept:
     kind: contradiction
     question: Do both design temperatures count, or only the one that the control of the network keeps to?
@@ -163,6 +173,11 @@ readings:
       temperatures-of-the-heating-pipes ignores the temperature that is not kept. Do not leave a value there that was never thought about. The inputs decide, so no formula changes.
     in_2012: The same words and the same MAX of two (Eq. 962, p. 580). For air handling units Eq. 1010 (p. 599) takes only one, by the control.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: the-one-that-is-kept
+      against: 'The words above Eq. 900 (p. 597) name one design temperature for each kind of control: the return if it is kept constant, otherwise the departure. The equation takes the higher result of both.'
   house-without-shared-pipes:
     kind: wording
     question: How is a house described that has water pipes but none between groups?

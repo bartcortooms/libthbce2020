@@ -58,6 +58,11 @@ readings:
       Eq. 2553 has the area, Table 341 (p. 1404) gives kWh for each occupant, and Eq. 130 of Annexe II (page numbered 95) is the same. Against it, p. 1405 says in words that Cep is divided by the number of occupants, and Table 332
       has a unit per m² and per occupant.
     status: Settled by Annexe II. The reading cep-per-occupant of cep-of-a-building gives the same answer.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: cep-itself
+      against: 'Page 1405 says in words that Cep, an energy per m², is divided by the number of occupants, and the unit on page 1367 is per m² and per occupant.'
   people-in-homes:
     kind: contradiction
     question: Is the number of people in homes fixed by the rooms, or may the user enter another?
@@ -74,6 +79,11 @@ readings:
       The page says that the number is equal to that of the main rooms, and Eq. 131 of Annexe II (page numbered 95) calculates it so and calls it a convention. Against it, p. 1405 has it as an entry for the user, because the number in homes is not known, and says below the table
       that its values may be used.
     status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: free-entry
+      against: 'Page 1405 makes the number of people an entry for the user, because it is not known in homes, and says that the values of its table may be used.'
   more-than-seven-rooms:
     kind: gap
     question: How many people count in a home with more than seven main rooms?

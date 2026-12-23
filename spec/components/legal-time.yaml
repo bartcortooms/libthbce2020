@@ -126,6 +126,11 @@ readings:
       0 at midnight, Hleg ≤ Hj_fin with an end of 24 (p. 191) takes the last hour of the day for one outside the interval.
     in_2012: Page 41 prints the same formula and the same "strictement".
     status: The sentence beside the formula. No official answer known for the sheets that count to 24.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-to-twenty-four
+      against: 'Pages 174 and 180 define the legal hour as a number from 1 to 24, and Table 323 (p. 1330) has a column for hour 24. Midnight would then be 24 and not 0.'
   start-or-end-of-the-hour:
     kind: contradiction
     question: Is hleg the legal time at the start or at the end of the hour?
@@ -148,6 +153,11 @@ readings:
       the start from 7 to 23 h.
     in_2012: Page 41 has the same formula and p. 62 the same table.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: start
+      against: 'Page 462 defines the legal hour at the start of the time step, from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5.'
   last-hour-of-the-year:
     kind: contradiction
     question: Is the last hour of the year in hour 1 or hour 2 of the scenarios?
@@ -202,6 +212,11 @@ readings:
       file has an EHLO, compare it. Where it differs, the text does not say which holds, and a program should report it.
     in_2012: Table 1, pp. 39–40, lists the same parameter, and p. 62 has the same table.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: weather-file
+      against: 'Table 1 (p. 28) lists the difference between legal time and UTC as a parameter beside the weather data. The formula on p. 31 adds this parameter to the hour of the day to get the legal time.'
   utc-or-solar-time:
     kind: wording
     question: To which time are the one or two hours added?
@@ -236,6 +251,11 @@ readings:
       on a day 366. Against it, only IHJ and the two ends of the step are said to be in UTC there, and the scenarios follow legal time. The choice moves one or two hours at the end of each month and changes no total of the year.
     in_2012: Table 1, pp. 39–40, lists the same number without a formula.
     status: Ours. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: legal
+      against: 'The timetables of use follow legal time (p. 56). Table 1 (p. 28) says of only three of its quantities that they are in UTC, and the number of the month is not among them.'
   days-after-week-52:
     kind: gap
     question: To which month and week does the last day of the year belong?

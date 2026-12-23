@@ -241,6 +241,11 @@ readings:
       It decides whether a backup boiler loses heat, and a heat pump uses its power at rest, in hours without demand. For an electric backup there is no difference: it uses nothing then. Table 110 (p. 658) also has a value for heaters that can be shut off from the others, idraccord_gnr. The equations of this sheet do not use it, but the losses at rest of heaters with a flame do (Eqs. 1150 and 1154, p. 723). They are printed for heaters with an order of priority and without demand, which speaks for a call. So does the use of a heat pump without load (Eq. 1324, p. 818).
     in_2012: The same condition and the same words in brackets (p. 661). Without priority the brackets do not say it (pp. 656 and 657).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-calculated
+      against: 'The words in brackets on p. 680 say that the heater is available and is asked for heat. Without a demand it would then not be calculated.'
   demand-outside-the-months:
     kind: gap
     question: Does a heater for hot water work outside its months if there is demand?
@@ -259,6 +264,11 @@ readings:
       Without a second heater the hot water of the other months would wait until autumn. For a heater that works all year both are the same.
     in_2012: Neither the table (p. 635) nor the condition (pp. 655 and 659) has months. A demand is enough.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: demand-is-enough
+      against: 'The printed condition (pp. 675 and 678) mixes and with or without brackets. Read in the usual order, any demand for hot water is enough to call the heater, whatever the month.'
   numbers-of-the-seasons:
     kind: contradiction
     question: In which months does a heater for hot water work that Table 110 calls all-year, winter or summer?
@@ -367,6 +377,11 @@ readings:
     because: >
       Table 110 has one idtype_priorite, for the generation, with the same three modes, and the titles on pp. 674 and 678 use it. The two names on p. 673 hold the place of a heater in the order, without an upper limit. The input decides, so no formula changes.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-for-each-service
+      against: 'Page 673 lets the way of sharing depend on two order numbers, one for heating and one for hot water. The two services could then differ.'
   part-of-a-heater-that-is-off:
     kind: gap
     question: Without priority, who gives the part of a heater that cannot work in this hour, or that is too weak for it?

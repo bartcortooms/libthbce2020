@@ -69,6 +69,11 @@ readings:
       With a setpoint of 26 °C the two agree up to a running mean of 15.76 °C.
     in_2012: Eqs. 70 to 72, p. 89, print Δθop_inc,fr, without "cons". Table 10, p. 89, has category 3 for homes and 1 for other uses.
     status: No official answer known. The previous official text supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: setpoint
+      against: 'Three equations (Eqs. 82 to 84, pp. 91 and 92) print the gap above the cooling set temperature. We use the comfort limit of category 1 instead.'
   sign-of-the-cooling-need:
     kind: error
     question: Is the cooling need a positive number here?
@@ -105,6 +110,11 @@ readings:
       season of the group was on. In Th-D it can: the first mean, on day 57, may cover days in the adaptive comfort period.
     in_2012: Table 8, p. 80, has the same words.
     status: The text of Table 8 for the emitters. Nothing is said for the generators.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: after
+      against: 'Eq. 809 (p. 524) sets heating and cooling to 0 outside the season. Eq. 810 gives the resulting need the very name that the sheet on seasons takes as its input.'
   unit-of-the-needs:
     kind: contradiction
     question: Are the needs of the emitters in Wh or kWh?
@@ -140,6 +150,11 @@ readings:
       the stronger one. The two needs differ by the losses of the pipes, so heating can stop some days later in spring with this choice.
     in_2012: Pages 85, 86 and 90 reserve each section for one of two calculations. Its comfort calculation, Th-E, needed neither, because its seasons were fixed (Eqs. 82 and 83, p. 92).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: at-the-emitters
+      against: 'Pages 87 and 92 reserve the needs at the generators for the calculation of energy use, which the summer comfort calculation is not. The needs at the emitters are reserved for another calculation too.'
   whose-generators:
     kind: contradiction
     question: Is the need at the generators that of the group or that of the whole project?

@@ -81,6 +81,11 @@ readings:
       the first hour after a rest, with the default of 5 K. That favours machines that start often.
     in_2012: Page 875 has the same two lines and says nothing about 0.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-in-heating
+      against: 'A machine that starts in this hour does cool the water, and the tables of performances are made for the mean of the water in and out. Page 923 has no line for an hour after rest.'
   sign-for-several-modes:
     kind: gap
     question: Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?

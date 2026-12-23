@@ -125,6 +125,11 @@ readings:
       Third, the heat that this water brings, counted from the cold water, is not taken from the central tank: Eq. 2080 has only the heat of Eq. 2078 and the losses. With cold-water, all heat of the loop comes through Eq. 2078, and Eq. 2080 takes it from the central tank.
     in_2012: The same sentence and equation (Eq. 1669, p. 1089).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: cold-water
+      against: 'As printed on page 1204, the draw from a flat''s tank divides by zero when the loop is as warm as the tank. The heat this water brings is also never taken from the central tank (page 1208).'
   zones-warmer-than-the-loop:
     kind: wording
     question: Does a zone that is warmer than the loop reduce what the colder zones get?
@@ -293,6 +298,11 @@ readings:
       The figure sends θb_moy_ech from the central tank to the solar loop, and lists the height of its exchanger among the data. The equations of the solar loop take that quantity too (p. 1168). Against it, the words of step 11 name the lowest zone, at hour h. Eq. 2066 (p. 1202) also puts the exchanger in the lowest zone. If it covers only that zone (hrel_ech 0), just the moment differs. The input of solar-loop decides, so no formula changes here.
     in_2012: The same words and figure (pp. 1092 and 1093).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: lowest-zone
+      against: 'The words of step 11 on page 1208 say that the solar loop sees the temperature of the lowest zone of the central tank.'
 
 domain:
   - { require: V_1_centr > 0 and V_2_centr > 0 and V_3_centr > 0 and V_4_centr > 0, because: a zone holds water }

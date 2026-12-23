@@ -367,6 +367,11 @@ readings:
       Pages 184 and 188 print the same altitudes, and p. 172 the same definition of P_ib. This is weak evidence: Table 22,
       p. 174, defines h_zone as the height of the floor above the ground and has no h_plancher, so formulas and table did not match there.
     status: No official answer known. The previous official text prints the same.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: from-the-floor
+      against: 'Page 136 and Table 21 place the inside pressure at the floor of the zone. As printed, small temperature differences drive air between groups without a physical cause, more so at high sites.'
   heights-of-leaks-and-inlets:
     kind: contradiction
     question: Without vertical air transfer, are the leaks and the inlets at the same heights?
@@ -391,6 +396,11 @@ readings:
       ΔP for a leak and an inlet at one place.
     in_2012: Pages 184 and 188 print the same formulas, and Eq. 279, p. 192, the same symbols.
     status: No official answer known. The previous official text prints the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: heights-of-the-leaks
+      against: 'Equation 167 (p. 157) writes the same pressure difference for a leak and an inlet at one place, and p. 152 calls their heights similar.'
   inlets-behind-a-buffer-space:
     kind: gap
     question: What is the air outside an inlet that takes its air from a buffer space?
@@ -554,6 +564,11 @@ readings:
       The component group-exchanges takes the flows as dry air, as p. 136 says.
     in_2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
     status: No official answer known. The previous official text prints the same.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: dry-air
+      against: 'Page 136 says that the mass flows are those of dry air, while the printed densities include the water vapour.'
   each-opening-or-their-sum:
     kind: wording
     question: Do Eqs. 171 and 172 look at each opening or at the total of the group?

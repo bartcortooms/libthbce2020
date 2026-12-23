@@ -178,6 +178,11 @@ readings:
       new values hold when the day before was above the limit.
     in_2012: Page 287 has another rule for summer comfort. It closes the first protection for 90 or 100 % and looks at no temperature.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: after-a-hot-day
+      against: 'Page 216 says twice, without an exception for these blinds, that the new values hold when the day before was above the temperature limit.'
   outside-the-cooling-season:
     kind: gap
     question: Does Table 34 also hold when the group is not in its cooling season?
@@ -255,6 +260,11 @@ readings:
       The blinds of an empty office then stay lowered for 40 % on a sunny summer Sunday, and would be for 70 % on a day that counts as day.
     in_2012: The method has no such table.
     status: No official answer known. No effect in empty homes and hospitals, where both values are 70 %.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: whenever-bright
+      against: 'The rows for venetian blinds in Table 34 (p. 218) name bright light as their only condition, while other rows of the table name the night. Page 216 also gives less sun in empty rooms as an aim.'
   empty-rooms-of-an-occupied-zone:
     kind: contradiction
     question: Without automatic control, do the blinds of the empty rooms go to their night position when it gets dark while the zone is occupied?
@@ -274,6 +284,11 @@ readings:
     status: >
       No official answer known. In a dark occupied hour, the blinds of an empty classroom go from 40 % (20 % between seasons) to 90 %, and those of homes and hospitals to 70 %.
       No effect in the other uses, where the two values are the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: day-position
+      against: 'Page 192 says that the blinds must stay in a fixed position during absence and not follow the change between day and night. Page 213 also calls the empty rooms unoccupied.'
   several-buffer-spaces:
     kind: gap
     question: Which reduction of the light holds for a window that several buffer spaces touch?
@@ -291,6 +306,11 @@ readings:
       and Table 20 counts the spaces linked to a window. No page says how to combine them. shutter-closing has the same reading.
     in_2012: The same. Eq. 354 (p. 257) has one value, and the table on p. 250 one for each space.
     status: No official answer known. No effect with one buffer space or none.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: product
+      against: 'Table 33 (p. 180) has a light reduction for each buffer space and window, and Table 20 (p. 129) counts the spaces linked to a window. So several spaces can count for one window.'
   light-in-an-empty-zone:
     kind: contradiction
     question: Does the automatic control look at the light when the zone is empty?
@@ -312,6 +332,11 @@ readings:
       have one cell for the day.
     in_2012: Figures 28 and 54 (pp. 265 and 283) and Eq. 373 are like Figures 33 and 54 and Eq. 195. The method prints no values, so it has no contradiction.
     status: No official answer known. An effect between seasons only, where the two values are 0 and 50 %.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: always-little-light
+      against: 'Equation 195 (p. 213) makes the position in an empty zone depend on day and season only, not on light. Figures 33 and 54 also have a single cell for the day.'
   own-table:
     kind: contradiction
     question: Is the table of the automatic control conventional, or does the project give it?
@@ -329,6 +354,11 @@ readings:
       says that the user defines them. shutter-automation has the same reading.
     in_2012: Page 265 leaves the table to the user, and Figure 54 (p. 283) is empty.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: own
+      against: 'Page 194 says that the user defines the table of the automatic control, p. 185 calls such tables input data, and the figure for it on p. 212 is empty.'
   automatic-control-in-th-d:
     kind: gap
     question: Does the automatic control follow another table in the summer comfort calculation?

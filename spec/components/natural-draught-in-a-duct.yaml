@@ -309,6 +309,11 @@ readings:
       The Bbio has an imaginary ventilation system that is the same for every project (sheet 6.1, see bbio-ventilation). Against it, p. 412 names the Bbio and no other calculation.
       The table of sheet 6.7 names the Cep in the same sentence (p. 430). That Th-D has the installed system is the reading system-in-th-d of extract-ventilation-of-a-dwelling.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: bbio-too
+      against: 'Page 412 says that the table of this sheet serves the calculation of the Bbio, the indicator of the needs of the building, and names no other calculation.'
   end-of-the-test:
     kind: error
     question: Up to which speed in the duct does the test of the cowl count?
@@ -351,6 +356,11 @@ readings:
     in_2012: >
       Eq. 812, p. 451, is the same as Eq. 698. Pages 184 and 188 have altitudes above sea level too.
     status: Shown from the equations of both sheets. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: height-from-altitude-0
+      against: 'Page 417 measures the height that drives the draught from the point for which the indoor pressure is calculated. The sheet that calculates this pressure uses altitudes above sea level (pp. 149 and 152).'
   pressure-of-the-first-hour:
     kind: gap
     question: Which pressure does the zone have before the first hour?
@@ -385,6 +395,11 @@ readings:
       By default the choice makes the flow of the vents 30 % larger.
     in_2012: Eqs. 816 and 818, p. 452, and the paragraph above them are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-applied
+      against: 'Page 424 demands that the air through vents and leaks adds up to the air in the duct. That holds only if the factor for excess flow is 1. By default it makes the flow of the vents 30 % larger.'
   leaks-beside-a-self-regulating-vent:
     kind: gap
     question: How is the flow divided over vents and leaks when the vents are self-regulating?
@@ -418,6 +433,11 @@ readings:
       Against it, Table 65 (p. 414) describes Aboucheeq as the opening of all vents of the system, and p. 424 makes no exception.
     in_2012: Eqs. 815 and 818, p. 452, and Eq. 788, p. 446, are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: own-law
+      against: 'The sheet has a law for the flow through the leaks at a given pressure (Eq. 678). It could be used for them here too, with the rest of the air going through the vents.'
   density-at-the-vent:
     kind: gap
     question: Which density is ρref in the law of the vent?
@@ -464,6 +484,11 @@ readings:
       The draught is a small difference between two densities, and Eq. 131 gives the outdoor one with humidity. The indoor one must then have it too. zone-air-balance also has Eq. 132, and P_ib comes from there. Against it, Eq. 656 has the exact symbol of Table 65.
       In winter the choice can change the flow by a few per cent.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dry
+      against: 'Sheet 6.5 defines the density of indoor air with exactly the symbol that Table 65 (p. 412) uses here, and calculates it from the temperature alone (Eq. 656, p. 408).'
   duct-of-several-groups:
     kind: gap
     question: Whose air is in a shared duct that serves several groups?
@@ -492,6 +517,11 @@ readings:
     because: >
       Sheet 6.6 replaces sheet 6.2 (p. 417) and gives no default, so this is our extension. For collective housing it needs a high flow, which p. 332 calls "sans objet" with purely natural ventilation. Then only an own value is possible.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: own-value-only
+      against: 'Page 417 says that this sheet replaces sheet 6.2, from which we take the default areas. This sheet itself gives no default, so the project would have to enter the area.'
   section-of-the-duct:
     kind: contradiction
     question: Is the section of a duct calculated from its perimeter, or the real one?
@@ -507,6 +537,11 @@ readings:
       The sentence above Eq. 683 applies it to natural and hybrid ventilation without exception, and Table 65 (p. 414) lists the section among the calculated values. Against it, a square duct has 21 % less section than a round one of the same perimeter, so the equation makes it wider than it is.
     in_2012: Page 447 has the same sentence and Eq. 797 is the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: real
+      against: 'Page 419 keeps the real perimeter and the real cross-section of a shared duct. The calculated round section is too large for a square duct, whose real one is 21 % smaller.'
   height-of-a-shared-duct:
     kind: contradiction
     question: Does the height of a shared duct include that of the vent above the floor?
@@ -606,6 +641,11 @@ readings:
       Page 420 says that the curve is measured with 8 m/s of wind and gives the eight speeds, and Table 65 gives 8 m/s as the conventional value. Against it, Table 65 lists the speeds as data with limits and without a conventional value, and the example in Figure 77 was measured at 7.9 m/s.
     in_2012: Page 448 has the same table and p. 449 the same legend.
     status: Read in the sheet. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-the-product
+      against: 'Table 65 (p. 414) lists the speeds of the test as data with limits and without a conventional value. The example in Figure 77 (p. 421) was measured at 7.9 m/s of wind, not 8.'
   table-of-the-cowl:
     kind: wording
     question: To which table do the columns j in Eq. 694 belong?
@@ -654,6 +694,11 @@ readings:
       The name has the c of the corrected wind Ventc. Against it, the description names the files. A pressure that grows with the square of the wind differs by 23 %.
     in_2012: Page 450 has the same symbol.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: of-the-file
+      against: 'The description in Table 65 (p. 412) says that this wind speed comes from the weather files. The correction for the surroundings lowers the pressure of the wind by about a fifth.'
   mean-opening:
     kind: wording
     question: Does a fixed vent have its large opening in the hours at the high flow only?

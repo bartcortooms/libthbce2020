@@ -212,6 +212,11 @@ readings:
     because: The section on dwellings prints its own points, and Figure 86 draws them with the title "en résidentiel". The other three points are the same in both.
     in_2012: Page 501 prints the same points for dwellings, with a figure, and also refers to the general table.
     status: No official answer known for 2020. The previous official text prints the chosen points.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: table-79
+      against: 'The heading above the points for dwellings on page 501 refers to the general table on page 496, which has another point for a manual switch: 700 lux and 0.3 in place of 200 lux and 0.05.'
   meaning-of-the-lighting-index:
     kind: contradiction
     question: Does I_ecl = 1 mean that lighting is allowed or that it is not?
@@ -289,6 +294,11 @@ readings:
       B, C and D.
     in_2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: declared-power
+      against: 'Pages 481 and 482 print the fixed 1 W/m² under the heading for the Bbio only. For the energy calculation, rooms that are not shops or offices have their lighting as input data.'
   values-missing-from-Th-B:
     kind: gap
     question: Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
@@ -342,6 +352,11 @@ readings:
       no access. Page 500 gives every room the share 1. Sheet 7.2 does not help: the only area among its inputs is the reference area of the zone.
     in_2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
     status: No official answer known. Open for collective housing whose group contains circulation areas.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: without-the-circulation
+      against: 'The reading calls this its least certain choice. Page 60 separates dwelling rooms from circulation rooms in collective housing, and sheet 7.2 (page 502) calculates halls and stairs apart, so their lighting may count twice.'
 
 domain:
   - { require: A_gr > 0, because: 'the daylight is divided by it. The table on p. 53 allows 0, a group without a floor, which has nothing to light' }

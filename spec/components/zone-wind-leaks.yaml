@@ -187,6 +187,11 @@ readings:
       the convention without an exception. The windward coefficient is 0.80 against 0.45, the leeward one −0.70 against −0.50 and that of the roof −0.70 against −0.60.
     in_2012: Table 23, p. 179, has the same rows, and the text on pp. 179–180 prints no convention for the shelter.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: row-below
+      against: 'The sentence above Table 23 (p. 145) says that normal shelter is always assumed, without an exception for height. The chosen row is for an open site.'
   direction-of-the-wind:
     kind: wording
     question: Does the direction of the wind decide which facades are windward?
@@ -282,6 +287,11 @@ readings:
       FAQ RE2020 153 of the ministry (27 June 2024) says that « seul le produit Q4Pa-surf* Atbat est exploité dans les calculs », with Atbat the area that loses heat « hors planchers bas ». It calls leaving out the lowest floors a convention. It does not speak of roofs.
     in_2012: Eqs. 291 and 292, p. 219, calculate the two areas as here, from walls and windows without the lowest floors.
     status: Read in Table 31. FAQ RE2020 153, of 27 June 2024, says that the calculation uses Q4Pa_surf times the area without the lowest floors. FAQ RE2020 141 of the ministry (27 June 2024) leaves them out of that area too.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-defined
+      against: 'Page 146 defines a roof as any opaque wall more than 30° from the vertical, which includes a floor above open air.'
   walls-beside-unheated-rooms:
     kind: contradiction
     question: Do walls to an unheated room count?
@@ -349,6 +359,11 @@ readings:
       p. 136 says in bold that the permeability is defined for the group. The total of the zone is the same.
     in_2012: Eq. 260, p. 186, and Table 29, p. 187, are the same, and so is the remark in Table 22, p. 174.
     status: No official answer known. No effect if all groups have one value, as Table 21 wants.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: own-value
+      against: 'Page 136 says in bold that the permeability is defined for the group, and Eq. 150 (p. 151) gives each group its own symbol.'
   remaining-work-and-default-values:
     kind: gap
     question: Is 0.3 m³/(h·m²) also added to a default value?

@@ -618,6 +618,11 @@ readings:
       The page prints no equation for the powers and says that the procedure is identical. Table 185 gives 1.15 for 30 °C.
     in_2012: The same line for the COP (p. 758). The powers had an equation of their own, and its last line takes the coefficient of 30 °C (p. 759).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-20-degrees
+      against: 'The last line of the printed equation for the efficiency on ambient air (p. 787) takes the coefficient of 20 °C, 1.1, also for air at 30 °C.'
   pivot-column-of-extract-air:
     kind: wording
     question: Which column is completed first for a water heater on extracted air, ground water or brine?
@@ -706,6 +711,11 @@ readings:
     because: >
       The figures and the lists of what is entered (Tables 171, 174 and 189) say 1.5 °C. So does Table 245 (p. 934), which gives the four temperatures of the test bath for these machines: −4, 1.5, 4 and 6.5 °C. The cells of the table are the same with both, but not the performance between them. At 1.5 °C the COP is 0.95 times that at 4 °C, and with the other option 0.977 times.
     status: No official answer known. Table 245 agrees with the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: 'at-minus-1.5'
+      against: 'The names of the coefficients for machines on soil print −1.5 °C in several tables and equations (pp. 779 to 781 and 791).'
   third-row-of-soil-to-water:
     kind: contradiction
     question: Which row comes third if a maker enters three rows for a machine from soil to water?
@@ -722,6 +732,11 @@ readings:
     because: >
       The text says that the parameter M_θ_Aval_Ch imposes the order, and Table 171 says what each value of it means. The other machines that heat water for rooms have this order in the figure and in the table (pp. 762, 770 and 772). Against it, the text calls it the order of the table above, which can also mean the figure. It matters only if exactly three rows are entered.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: 'water-at-23.5'
+      against: 'The figure on p. 778 puts water at 23.5 °C third and 51 °C fourth. The text refers to the order of the table above, which can also mean this figure.'
   power-with-a-warmer-source:
     kind: contradiction
     question: Does the power absorbed follow the coefficients of the tables where these differ from the rule of 1 % for each degree?
@@ -749,6 +764,11 @@ readings:
       Against it, the other tables of this component follow the rule, and heating from ground water has 1.10 in the same place (p. 771). With 0.90 the machine gives 1.08 times the heat of the pivot at 18.5 °C and 1.155 times at 13.5 °C, so less heat from warmer water. That is odd, but not impossible.
     in_2012: The table for hot water from ground water prints 0.90 too (p. 763).
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: rule-for-ground-water
+      against: 'For hot water from ground water at 18.5 °C, p. 789 multiplies the electric power by 0.90. The rule of 1 % for each degree (p. 758) gives 1.10, as for heating (p. 771). With 0.90, warmer water gives less heat, which is odd.'
   declared-pivot-beside-measured-cells:
     kind: contradiction
     question: Can the pivot be a declared COP while other cells are certified or justified?

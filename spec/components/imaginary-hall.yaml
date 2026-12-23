@@ -67,6 +67,11 @@ readings:
       End or mean is not said for the giving group. The hall gets a final temperature (Table 20, p. 130), so we take the end. A mean would fit the heat of a whole hour better.
     in_2012: Page 147 has the same steps, and p. 146 the same sentence and equation. Table 22, p. 173, and Figure 11, p. 144, give the same value at h − 1.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: end-of-the-previous-hour
+      against: 'Air from other rooms brings its temperature to the hall between them. The table of data for the air flows (Table 21, p. 137) lists only the temperature at the end of the previous hour, and Figure 18 (p. 131) also starts from it.'
   humidity-of-the-giving-group:
     kind: wording
     question: Is the humidity of a group that gives air that of this hour or of the previous one?
@@ -85,6 +90,11 @@ readings:
       and that order is about temperatures. The temperature then belongs to another hour than the humidity.
     in_2012: Table 22, p. 173, the list on p. 194, Eq. 286 on p. 195 and p. 532 say the same.
     status: Settled by Table 21, Eq. 174 and p. 548.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: this-hour
+      against: 'The equation for the mixed air (Eq. 1, p. 158) prints the humidity of the giving group with the present hour h. Page 134 also calculates the giving groups first.'
   mixed-now-or-an-hour-before:
     kind: contradiction
     question: Do the groups that take air get the mixture of this hour or that of the previous one?

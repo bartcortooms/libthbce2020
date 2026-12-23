@@ -245,6 +245,11 @@ readings:
       Settled in part by FAQ RE2020 006 (28 December 2021, updated 20 June 2024). The flow of a home in the Bbio is the hygiene flow of the rules on ventilation, which set minimum flows of extracted air: the order of 24 March 1982,
       amended on 28 October 1983, and for hostels that of 26 July 1982. It counts the high flow for 14 hours a week, and is not lowered for the system that will be installed.
       The answer names no article, gives no amount and does not mention the air blown in. So the normal flow and the supply stay open.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: supply-equals-extraction
+      against: 'Page 324 and page 94 of Annexe II speak of one constant flow, supplied and extracted. That suggests equal amounts for the building, though not for each group.'
   part-of-each-group:
     kind: gap
     question: How is the flow of a home shared between its groups, or that of a system between several homes?
@@ -262,6 +267,11 @@ readings:
       that one system serves, which the caller must do before. It says nothing about groups.
     in_2012: Page 373 also defines the flows for the group, and adds them up in the same way.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-area
+      against: 'Page 321 shares the flow of a system by floor area, though between zones of collective housing and not between the groups of a home.'
   both-directions:
     kind: gap
     question: Does a group that is not a home get the full flow both blown in and drawn out?

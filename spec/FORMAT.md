@@ -36,9 +36,43 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
+`doubt` marks a choice that could reasonably change. See [Doubt](#doubt). It changes nothing in the calculation.
+
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
+
+### Doubt
+
+A reading has a `doubt` only if there is evidence for another option. Most have none: that nobody has given an official answer is not a doubt.
+
+```yaml
+doubt:
+  level: high
+  sign: conflict
+  would_choose: cooling-season-only
+  against: 'Pages 989 and 999 let fans run in the cooling season only, without an exception for summer comfort.'
+```
+
+`against` gives the strongest evidence for the option `would_choose`, with its page. `sign` says what kind of evidence it is, and `level` follows from it. First leave out every option that cannot be calculated, breaks the units or the conservation of energy, gives the same results, follows a plain slip of the print (a sum that never empties, a condition that is never true), or is ruled out by an official answer. Then take the first line that fits:
+
+| `sign` | `level` | When |
+| --- | --- | --- |
+| `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
+| `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
+| `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
+| `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
+| `medium-confidence` | `medium` | The reading states medium confidence |
+| `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |
+| `other-document` | `medium` | Nothing in force points to either. The method of 2012 or the report of the expert group of 2019 points to the other |
+
+*In force* is Annexe III, the other annexes, the Th-Bat rules and the answers and guides of the ministry. *Direct* means about this very quantity in this very case. A direct passage for ours, with only an inference or an older document against it, is no doubt. The size of the effect plays no part in the level. What a program does is never evidence for a doubt.
+
+### Questions that several readings share
+
+[`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
+
+[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
 
 ## Notation
 

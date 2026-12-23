@@ -156,6 +156,11 @@ readings:
       heating season ends or starts again. We have not calculated how much.
     in_2012: Page 512 has the same two sentences and names only Bbio and Th-C.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: as-in-bbio
+      against: 'The reading calls the choice uncertain. Page 513 names only the energy use calculation for the real temperature variations of the emitters, and not the summer comfort calculation.'
   homes-without-cooling:
     kind: contradiction
     question: Does a building without a cooling system have a cooling need in Bbio?
@@ -175,6 +180,11 @@ readings:
       In Th-C i_clim is what the project has, so Eq. 807 stays as it is printed: a group without a system is never cooled, even if it shares a generator with a cooled one.
     in_2012: Eq. 871, p. 520, prints the same condition, and Eq. 874, p. 522, the same Rat_eff.
     status: Settled by Annexe II for the need. How the sheets of Annexe III get there is ours.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Annexe III hides the need of a group without a cooling system in three places: the power is cut off at 0 (p. 523), cooling is never permitted (p. 90), and there is no cooling emitter (p. 513).'
   trial-power:
     kind: contradiction
     question: Is the 10 of the equations a power in W, or in W per square metre?
@@ -265,6 +275,11 @@ readings:
       temperature when no power is given. The choice can decide whether there is a need: a room can be too cold on average and warm enough at the end.
     in_2012: Eq. 865, p. 518, prints the means, and Table 77, pp. 510–511, has the same words start and end.
     status: Settled by the equations and p. 522.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: end
+      against: 'The table of names (pp. 511 and 512) describes the temperatures of the trial runs, without power and with the trial power, as those at the end of the hour.'
   setpoint-to-reach:
     kind: wording
     question: Is the temperature to reach the setpoint with or without the corrections?
@@ -315,6 +330,11 @@ readings:
       equipment out of Bbio. No page says in words that this correction is 0.
     in_2012: Eq. 864, p. 518, has no such term.
     status: No official answer known. Pages 168 and 513 support the choice.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: if-the-project-has-it
+      against: 'The setpoint equations (pp. 520 and 521) contain the correction for presence, and the table on p. 508 gives it as −0.15. No page says in words that it is 0 in the calculation of the needs.'
   ceiling-fans:
     kind: contradiction
     question: Do ceiling fans change the cooling setpoint?

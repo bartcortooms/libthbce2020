@@ -137,6 +137,11 @@ readings:
       The same holds for a machine that cools: as printed, an air conditioner at rest in summer would use electricity for hot water. We count it under cooling, as the condition on p. 676 does with the machine itself. It matters only for a pump that runs all the time, because fans use nothing without load.
     in_2012: The same words and the same lines (p. 670).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: with-load
+      against: 'Page 687 says that this electricity is calculated only in the periods in which the machine works. In the usual sense of the words, a machine without any demand is not working.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }

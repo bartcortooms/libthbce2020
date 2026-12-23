@@ -280,6 +280,11 @@ readings:
       The equation has the electricity inside its brackets, and so has that of the sheet on the other modules (Eq. 2694, p. 1500). It is written for these modules, while p. 1334 is a general rule. Against it, p. 1334 says that the electricity of the auxiliaries of the generation is not recoverable, and p. 1537 uses that very name for the electronics.
       The sentence above Eq. 2873 also speaks of 50 % of the losses only. The difference is half of a few watts per flat.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: losses-only
+      against: 'The sentence above the equation on p. 1537 speaks of 50 % of the losses only. Page 1334 says that the electricity of the auxiliaries of the generation cannot be recovered as heat.'
   average-return:
     kind: error
     question: Does the average temperature of the water that goes back take into account how long each flow lasts?
@@ -425,6 +430,11 @@ readings:
       Of the two others the water heaters fit better. They stand in the homes too, and the table describes that input as losses and electricity together (p. 1335). But p. 1338 means the backup heaters of central systems by it.
       We searched the text of the Annexe and found no other sheet that takes phi_recup. Under each option the heat reaches the rooms in the next hour (p. 1339). The shares by floor area are those that p. 1338 has for equipment of several groups. It changes no result here.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-decentralised-water-heaters
+      against: 'Page 1537 calls this heat recoverable, not recovered, and the sum on p. 1339 has no term for modules. Water heaters in the homes have an input there for losses and electricity together (p. 1335).'
   electricity-of-the-modules:
     kind: gap
     question: To which use does the electricity of the modules belong?

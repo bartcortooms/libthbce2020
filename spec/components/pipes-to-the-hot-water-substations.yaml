@@ -116,6 +116,11 @@ readings:
       The table says that this average decides how the heater behaves, and p. 1541 sends the results of the sheet to the generation. Page 671 also defines the working temperature as the average of departure and return at the generation. Against it, Eq. 1009 on the same page gives hot water that is made while it is used one entered value, and says nothing of modules.
       With a heat pump or a condensing boiler the choice changes the energy used. No formula changes here.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: entered-value
+      against: 'Eq. 1009 (p. 671) gives the heater one constant temperature, entered by the user, when hot water is made while it is used. It makes no exception for substations in the flats.'
   main-pipes-without-a-flow:
     kind: gap
     question: Do the main pipes lose heat in an hour in which no water flows at all?
@@ -150,6 +155,11 @@ readings:
       The section sends the results to the heating mode if there are needs for heating to cover. It stands word for word in the sheet on modules that also heat (p. 1525), and there it makes sense. Here the network carries no heating, so the second sentence of the section applies in every hour.
       Against it, a generation can also heat the building through other pipes, and the section does not say whose needs it means. Then the choice would move energy between heating and hot water. No formula changes here.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: heating-when-rooms-are-heated
+      against: 'Page 1541 sends the results to the heating mode of the generation if there are needs for heating to cover. It does not say that needs met through other pipes are left out.'
   shares-of-the-groups:
     kind: gap
     question: How are the losses and the electricity of the shared pipes divided among the groups?

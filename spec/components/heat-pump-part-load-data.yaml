@@ -150,6 +150,11 @@ readings:
       Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
       same for the others, for which nothing is printed.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-a-continuous-default
+      against: 'The section on part load (pp. 809 and 810) never uses the entry that says nothing is known. Our meaning comes from a figure in the sheet on water heaters (p. 1690), and nothing is printed for other machines.'
   minimum-load-above-full-load:
     kind: gap
     question: What if the correction of a justified value lifts the minimum load above 1?

@@ -176,6 +176,11 @@ readings:
       Page 569 gives every emitter exactly one network for cooling, and does not say that a network has only one emitter. Against it, no equation has a sum, and p. 587 speaks of the couple of emitter and network. With one emitter the options are the same.
     in_2012: The same rules (p. 553) and the same equations (pp. 562 and 571).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-each
+      against: 'Page 587 speaks of the couple of emitter and network, and no formula adds up the demand of several emitters. That suggests one network for each emitter.'
   energy-or-power:
     kind: wording
     question: How can an energy in Wh give a flow in m³/h?

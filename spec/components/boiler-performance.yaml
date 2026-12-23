@@ -160,6 +160,11 @@ readings:
       The table prints 4.0 and 0, and we cannot show that a large boiler does not lose 4 %. But a misprint is likelier. The coefficients of the efficiencies above 400 kW are the values at 400 kW (94 + log 400 = 96.6). For the loss that would be 0.36, and 0.4 rounded. It does not matter for a house.
     in_2012: Page 700 keeps the values of 400 kW for larger boilers. Eq. 1190, p. 702, limits only the power under the exponent.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: misplaced-point
+      against: 'The table on page 701 makes the idle loss jump from 0.36 % to 4 % of the power at 400 kW. The efficiencies there do not jump, so the reading finds a misprint likelier, 4.0 for 0.4.'
   base-of-the-logarithm:
     kind: wording
     question: Is log the decimal or the natural logarithm?
@@ -190,6 +195,11 @@ readings:
       The heading of the column says gas or oil boiler and names no kind, while other tables of the sheet keep the two apart. Against it, 103 % of the lower heating value at part load is more than an ordinary boiler can reach without condensing. A classic boiler with unknown data then does better than it should.
     in_2012: Table 121, p. 701, has three rows. 84 and 80 for a standard boiler, 87.5 and 87.5 for a low-temperature one, 91 and 97 for a condensing one.
     status: The text itself settles it.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: condensing-only
+      against: 'The table on page 701 gives every boiler 103 % of the lower heating value at part load. An ordinary boiler cannot reach that without condensing, so a classic boiler with unknown data does better than it should.'
   efficiency-of-exactly-100:
     kind: contradiction
     question: Is an entered efficiency of exactly 100 % refused?

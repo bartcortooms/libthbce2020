@@ -71,6 +71,11 @@ readings:
       a mean over the months of January and February, fits both. With 744 and 672 hours the results differ by 2.5 % of the difference between the two months.
     in_2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition IMOIS ≤ 2.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: two-monthly-means
+      against: 'Equation 2404 (p. 1362) prints the months 1 and 2 below its mean, as if the mean were taken over two monthly values.'
   months-of-the-calendar:
     kind: contradiction
     question: Are January and February those of the calendar or those of the scenarios?

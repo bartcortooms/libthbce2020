@@ -76,6 +76,11 @@ readings:
       no passage says so. The choice moves the start of the cooling season, which waits for a sum of these gaps (Eqs. 82 to 84, pp. 91–92).
     in_2012: Eq. 53, p. 76, prints the same factor in all four lines.
     status: No official answer known. Two editions print it.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: whole-gap
+      against: 'The equation for cold on page 77 multiplies by the indicator of cold. The one for heat has that same indicator, which halves every warm gap, and may be a copy with one index not changed.'
   which-temperature:
     kind: wording
     question: Which operative temperature is θop,moy(0;0)?
@@ -141,6 +146,11 @@ readings:
       (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73). It does not speak of this sheet.
     in_2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
     status: Read from Eq. 30 and p. 1402. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: twenty-eight-in-homes
+      against: 'Page 978 gives a cooling setpoint of 28 °C in homes and 26 °C elsewhere, in a passage about groups without a cooling system.'
   setpoint-of-the-limits:
     kind: contradiction
     question: Do the limits of the categories follow the setpoint of this hour or that of normal occupation?

@@ -347,6 +347,11 @@ readings:
       A third limit, 30° (p. 231), serves the thermal transmittance only.
     in_2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
     status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: below-60-degrees
+      against: 'Page 233 announces for the rest of the calculations that a window with a slope below 60° is called horizontal. The heading above Eq. 281 (p. 280) uses the word that way.'
   which-area:
     kind: gap
     question: Is A_baies the interior area that the heat balance uses?

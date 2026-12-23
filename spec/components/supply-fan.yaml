@@ -133,6 +133,11 @@ readings:
       Against it, p. 400 speaks of the C alone. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here.
     in_2012: Page 431 names only the calculation of the Cep.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: consumption-only
+      against: 'Page 400 introduces this sheet for the calculation of consumption only. No page says outright that it also serves the summer comfort calculation.'
   flow-of-the-fan-power:
     kind: gap
     question: At which flow is the power of the fan entered, that of the inlets or that of the fan with excess and leaks?
@@ -151,6 +156,11 @@ readings:
       Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the high flow. extract-fan has the same question.
     in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-of-the-terminals
+      against: 'Table 64 (p. 402) names the two fan powers after the base flow and the high flow. Page 332 uses these words for the flows of an air inlet, without excess and leaks.'
   hours-at-the-high-flow:
     kind: wording
     question: Is Dugd in Eq. 640 one number for the system or one for each inlet?
@@ -201,6 +211,11 @@ readings:
       Whoever knows the power of a separate fan must add it to the ventilation once.
     in_2012: 'Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.'
     status: No official answer known. No effect on a home without a ground duct.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: included
+      against: 'Table 64 (pp. 401 and 404) says that the electricity of ventilation includes the fan of the ground duct, and lists that fan as an input. Page 1390 also counts the auxiliaries of ground ducts in the ventilation.'
   air-from-a-buffer-space:
     kind: gap
     question: What does the fan get if it takes its air from a sunspace or another buffer space?
@@ -239,6 +254,11 @@ readings:
       The two differ by 0.6 % at 0.01 kg/kg. balanced-ventilation-of-a-dwelling makes the same choice. extract-fan takes the density with humidity, because there Table 64 has it as an input from another sheet.
     in_2012: Eq. 784, p. 437, is the same as Eq. 670.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: dry-everywhere
+      against: 'Table 64 (p. 405) lists the density without humidity as a result of this sheet, and the sheet on the air balance (p. 142) uses the same symbol. So one value could be meant for both.'
   density-in-the-fan-and-the-ducts:
     kind: gap
     question: Which density is ρair_souffle,prev?
@@ -279,6 +299,11 @@ readings:
       The difference is 0.3 % of the mass that passes the fan.
     in_2012: Table 65, pp. 432 to 434, has neither value.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: twenty
+      against: 'The sheet on balanced ventilation uses 20 °C (Table 61, p. 352). It is the nearer relative, with the same sentences on fresh air and the same formula for the density of the supplied air (p. 385).'
   group-without-air:
     kind: gap
     question: What does Eq. 664 give for a group into which the system blows no air?
@@ -349,6 +374,11 @@ readings:
       Page 321 also shares the flows of the fan. We keep the flows of the inlets of each zone: see system-for-several-zones of extract-ventilation-of-a-dwelling. balanced-ventilation-of-a-dwelling makes the same choice. A house does not meet the question.
     in_2012: The sums of Eq. 785, p. 438, have the word zone too.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-system
+      against: 'The sentence above Eq. 671 (p. 410) speaks of all groups connected to the system, and Eq. 640 (p. 407) of all its air inlets. Neither is limited to one zone.'
   first-hour:
     kind: gap
     question: What density does the supplied air have before the first hour?
@@ -398,6 +428,11 @@ readings:
       With fresh air at 0 °C and supplied air at 5 °C the other option gives 1.8 % more. No effect on a home without a ground duct.
     in_2012: Page 437 has no density of the fresh air.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: density-of-the-fresh-air
+      against: 'Page 409 gives a formula for the density of the fresh air beside the sentence on the air for the ground duct. No printed formula uses that density, so this may be its purpose.'
   seconds-in-H_vent:
     kind: error
     question: Is H_vent of Eq. 672 in W/K?

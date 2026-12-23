@@ -155,6 +155,11 @@ readings:
       and the sum is what a real inverter takes.
     in_2012: Page 1130 prints the sentence of p. 1343 in the same words.
     status: No official answer known. Without different panels on one inverter the two are the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-load
+      against: 'Page 1340 speaks of all the panels connected to one and the same inverter, so panels of different kinds on one inverter would be added up before the inverter is calculated.'
   peak-power-in-the-default:
     kind: gap
     question: Is Pc in the default 0.8 × N × Pc the peak power as entered, or the lower one for the calculation?
@@ -172,6 +177,11 @@ readings:
       peak power. Against it, p. 1354 takes N and Pc from the parameters of the panels, which can mean the values entered. That gives a larger inverter, which switches off less often.
     in_2012: Page 1140 prints the same sentence.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-entered
+      against: 'Page 1354 takes the number of panels and their peak power for this default from the parameters of the panels. That can mean the values entered, before the reduction of p. 1349.'
 
 domain:
   - { require: P_PV >= 0, because: 'the panels give power. At a small load a negative power would have a negative efficiency and come out positive. See the reading very-hot-panels of solar-panels' }

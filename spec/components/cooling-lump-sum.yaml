@@ -133,6 +133,11 @@ readings:
       the whole calculation. Against it, for 800 m only: Table 334 of this sheet, and the third column, which includes 800 m as well. A step changes the factor by 0.2.
     in_2012: Nothing comparable was found.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-table-334
+      against: 'Table 334 (p. 1381) says that the third altitude step holds at 800 m and above. The third column of the table with the factors (p. 1384) includes 800 m as well.'
   value-of-the-high-threshold:
     kind: gap
     question: How many degree-hours are the high threshold?
@@ -170,6 +175,11 @@ readings:
       buildings would show the lowest energy use. Against it, the introduction and the figure keep the lump sum to the case between the thresholds. Such a building does not comply either way (p. 1379).
     in_2012: Nothing comparable was found.
     status: The equation. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: none
+      against: 'The introduction (p. 1379) and the figure on p. 1380 describe the lump sum only between the low and the high threshold, not above the high one.'
   cooled-in-which-calculation:
     kind: wording
     question: A group with cooling counts as uncooled in the calculation of its degree-hours. Does it then get the lump sum?

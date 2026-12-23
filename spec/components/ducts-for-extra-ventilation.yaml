@@ -69,6 +69,11 @@ readings:
     because: >
       On the right of both equations the flow bears only the mark s of the system. Table 75 prints the same quantity with the marks g,s, and the sentence above the equations says that these flows are defined at the terminals and their ducts. Page 432 repeats that.
     status: Two other places on these pages support the choice. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: same-at-every-terminal
+      against: 'Both equations on p. 465 give the extra flow only the mark of the system, and not that of a single air terminal.'
   bracket-of-the-maximum:
     kind: wording
     question: What does the maximum in the area of the ducts contain?
@@ -105,6 +110,11 @@ readings:
       The equations need Ratdebcond, and Table 60 leaves its cell for a house blank. The area of a house does not depend on any flow (Eq. 421). Against it, p. 465 makes no exception for houses, and says that the area is calculated again if the extra flow is above the normal one.
       Its reason, that such ducts are larger, holds for a house too. In a house of 100 m² the default area is 5 m². An extra flow of 300 m³/h would give 15 m² with the first option.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Page 465 calculates the duct area again whenever the extra flow is above the normal one. It says that this function is treated in the same way whatever the use of the building, and makes no exception for houses.'
   area-for-each-terminal:
     kind: wording
     question: Is the larger flow taken for each terminal, or for all terminals of the group together?
@@ -153,6 +163,11 @@ readings:
       The sentence above the equations says when the area is calculated again: if the extra flows are above the ordinary ones. It has no condition on where the area comes from. Page 339 only says how the area is found without extra flow.
       For keep-the-area speaks that Ratdebcond belongs to the default, and that real ducts were made for all flows that they carry. So an area given by the project can even become smaller here. That is strange, but possible.
     status: The sentence on p. 465. No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: keep-the-area
+      against: 'The reading calls it strange that an area given by the project can become smaller. The factor in the equations on p. 465 belongs to default ducts, and real ducts were made for all their flows.'
   when-the-larger-ducts-count:
     kind: wording
     question: Do the larger ducts also leak and lose heat in the hours with the normal flow?

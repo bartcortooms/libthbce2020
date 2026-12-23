@@ -179,6 +179,11 @@ readings:
       The first paragraph names both kinds. The definitions of direct and partial view name only the very protective ones, and underline it. In the figure for a façade the angle α1 reaches over
       a slightly protective obstacle and stops at a very protective one.
     status: No official answer known. The definitions and the figure agree.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: both-kinds
+      against: 'The first paragraph of the section on the view of the road (p. 247) names both kinds of obstacle, slightly and very protective, as those to leave out of the angle.'
   hidden-over-a-wide-angle:
     kind: contradiction
     question: What is the view if slightly protective obstacles hide all of a road that fills more than 90°?
@@ -238,6 +243,11 @@ readings:
       The figure draws each slope with a road on its own side, so it does not show this case. A slope at the back is as well shielded as the wall below it. Against it, the definition speaks of the rear façade, and the
       sentence on roof windows names two views only, direct and hidden by a very protective obstacle. That would give the noisier class in some bands.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: hidden
+      against: 'The sentence on roof windows (p. 248) names only two views, direct and hidden by a very protective obstacle. The definition of a rear view (p. 247) speaks of the rear façade, not of a roof.'
   hidden-roof-window:
     kind: gap
     question: Can a roof window have a view hidden by slightly protective obstacles?
@@ -254,6 +264,11 @@ readings:
       The page names one hidden view, that of a road at the foot of the building, which the roof and façade below the window hide. It does not speak of a wall or bank farther away, so the general definitions hold for those. Against it, the
       page names only two views for a roof window, direct and hidden by a very protective obstacle.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: always-very-protective
+      against: 'The passage on roof windows (p. 248) names only two views, direct and hidden by a very protective obstacle. It mentions no view hidden by slightly protective obstacles.'
   which-side-is-the-rear:
     kind: gap
     question: Which walls are the rear façade? And what is the view of a wall that has no road in front of it, without any obstacle?
@@ -277,6 +292,11 @@ readings:
       The definition says no more than the rear façade of the building in relation to the road. Such a side wall sees no road and has no obstacle in front of it, so neither a partial nor a hidden view describes it, and it faces away from
       the road. Against it, on p. 248 the roof and façade of the building itself, below a roof window, count as a very protective obstacle. That would give a side wall the noisier class in some bands.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: only-the-opposite-wall
+      against: 'For a roof window the building itself counts as a very protective obstacle (p. 248). By the same idea a side wall would have a hidden view, and only the wall opposite the road a rear one.'
   obstacle-at-the-back:
     kind: gap
     question: Is the view from the back still a rear one if an obstacle hides the road too, or if the road bends and can be seen?
@@ -290,6 +310,11 @@ readings:
     chosen: rear-if-out-of-sight
     because: The definitions overlap and no order is given. A hidden view gives the noisier class in some bands, and an obstacle more cannot make a window noisier. A wall with a road in front of it is not the rear.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: hidden-if-any-obstacle
+      against: 'The definition of a hidden view (p. 247) also fits a window at the back when an obstacle hides the road. The page gives no order between a hidden and a rear view.'
   which-part-of-the-road:
     kind: contradiction
     question: Does the angle span all of the road, or only the part within the greatest distance of its category?
@@ -309,6 +334,11 @@ readings:
       below 0.71 R. In the last bands of categories 1 and 2 such a road never has a direct view, and only a direct view gives more than BR1 there. It then counts up to 550 and 370 m, not 700 and 500 m. That is strange but not impossible:
       a road that bends round the building can fill more. We follow what the page shows and names over what we infer. The other option gives the noisier class.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: all-of-it
+      against: 'If only the part within the greatest distance counts, a straight road in the last bands of categories 1 and 2 never has a direct view, so those rows of the tables (pp. 249 and 250) hardly serve.'
   centre-of-the-circle:
     kind: contradiction
     question: From where is the greatest distance measured that cuts the road?
@@ -324,6 +354,11 @@ readings:
     because: >
       The figures draw the circle around the building. The tables apply the same greatest distance to d. Measured from one point, a road that counts by d always has a part that counts for the angle. The two differ by the size of the building.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: building
+      against: 'The figures on p. 246 draw the circle that cuts the road around the building, not around the window.'
   obstacle-beyond-250-m:
     kind: contradiction
     question: For which rooms does an obstacle at more than 250 m need 10 m more height?
@@ -374,6 +409,11 @@ readings:
       The definition names the height only, while that of a slightly protective obstacle also asks that it hides the road. But the paragraph above both looks for obstacles to the spread of noise, the page calls a view hidden
       if the road cannot be seen, and the figure has a road that lies lower than the obstacle.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-its-height
+      against: 'The definition of a very protective obstacle (p. 247) names only its height. The definition of a slightly protective one does ask that it hides the road.'
   height-of-the-storey:
     kind: gap
     question: With which height is the top of an obstacle compared?
@@ -394,6 +434,11 @@ readings:
       Both definitions name the altitude of the storey, which we take as that of its floor, the usual level by which a storey is given. The page does not say so. Against it, the paragraph above them compares with the window, and
       an obstacle that reaches just above the floor is then very protective for a window that stands higher. The choice counts only for an obstacle whose top lies between the floor and the top of the window. The other two are the noisier ones.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: top-of-the-window
+      against: 'The paragraph above the two definitions (p. 247) compares the height of the obstacle with the window, not with the floor. The page does not say that the altitude of a storey is that of its floor.'
   higher-or-lower:
     kind: wording
     question: Is an obstacle very protective if it is lower than the window, or higher?
@@ -524,6 +569,11 @@ readings:
     chosen: the-noisiest-zone
     because: Page 245 speaks of the nearest airport. Page 248 has airports in the plural and keeps the worst class. Both options use the same formulas and differ in zone_PEB.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: the-nearest-airport
+      against: 'Page 245 speaks of the nearest airport, so only its noise zones would count.'
   building-in-two-zones:
     kind: gap
     question: Which zone counts if the limit between two noise zones crosses the building?
@@ -538,6 +588,11 @@ readings:
     chosen: noisiest-zone
     because: The class follows from the position of the building, for all views alike, so the building has one zone. Of several sources p. 248 keeps the worst class. Against it, the class is one of each window (p. 245).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: zone-of-the-window
+      against: 'The noise class belongs to each window, not to the building (p. 245). Each window could then take the zone in which it lies.'
   road-without-a-category:
     kind: gap
     question: Does a road or railway count that the prefect has not put in a category?
@@ -587,6 +642,11 @@ readings:
       such rooms. The table on p. 225 marks these windows, and this sheet does not mention the mark.
     in_2012: The table on p. 238 lists expo_BR as a number from 1 to 3 and does not say how it is found. A search of the text finds no sheet on it.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: always-BR1
+      against: 'The sentence that describes the quietest class BR1 (p. 245) names rooms where people only pass through as an exception, in brackets. It may mean that they get this class even where it is noisy.'
   order-of-1996:
     kind: gap
     question: Which holds if the tables and the order of 30 May 1996 on noise near roads and railways give different results?
@@ -617,6 +677,11 @@ readings:
     because: P. 245 describes what the class stands for. Table 42 gives the number that the calculation uses. The class does not depend on this.
     in_2012: Table 38, p. 246, has the same factor 0.3 at night for BR2 and BR3, times the share of occupied rooms.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: none
+      against: 'Page 245 describes class BR2 as one in which bedrooms get no air through the windows at night. Table 42 (p. 261) still lets them open to 0.3.'
 
 domain:
   - { per: infrastructure, require: d >= 0, because: a distance is not negative }

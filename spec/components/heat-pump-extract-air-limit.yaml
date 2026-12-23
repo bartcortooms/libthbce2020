@@ -68,6 +68,11 @@ readings:
       Against it, pp. 813 and 929 both name the kinds, and p. 1708 may give a value for the source without asking whether a formula uses it. The caller decides, so no formula changes.
     in_2012: Page 880 has the same heading and the same conditions.
     status: No official answer known. It matters only for ventilation units with a built-in heat pump whose maker gives a limit. For the water heater of a home the options are equal.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: named-kinds-only
+      against: 'Pages 813 and 929 both name the kinds of machine that have this limit: extract air to fresh air, and extract air to hot water. A machine of another kind is not among them.'
   cop-of-one-or-less:
     kind: gap
     question: What is the limit for a machine that gives no more heat than the electricity it uses?
