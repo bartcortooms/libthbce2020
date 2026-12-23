@@ -13,7 +13,8 @@ import {
   reference,
   changes,
   draw,
-  emit
+  emit,
+  onScreen
 } from './store.ts'
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
@@ -27,7 +28,9 @@ import { houses } from './model.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { describedAs, housesMenu } from './houses.ts'
+import { describedAs, nameOf, otherHouse } from './houses.ts'
+import { companions } from './side.ts'
+import { trialBrief } from './trial.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Change } from './changes.ts'
@@ -50,15 +53,13 @@ export function renderTop() {
           onclick: () => go({ sheet: 'origin' })
         },
         L('non officiel', 'unofficial')
-      ),
-      h('span', L('comprendre le calcul RE2020 sur une maison', 'understand the RE2020 calculation on one house')),
-      h('span.official', origin())
+      )
     ),
+    h('span.official', origin()),
     h(
       'nav',
       { 'aria-label': L('Aide et fichiers', 'Help and files') },
       link(L('Glossaire', 'Glossary'), () => go({ sheet: 'glossary' })),
-      link(L('Ouvrir', 'Open'), () => go({ sheet: 'open' })),
       link(L('Enregistrer', 'Save'), () => go({ sheet: 'save' })),
       h(
         'div.seg',
@@ -112,7 +113,10 @@ function title(item: Figures | undefined) {
   const meta = names(),
     { judged, over: above } = verdict(item),
     over = above.map(key => meta[key].short)
-  const who = L('cette maison', 'this house'),
+  // The house says its own name. That of a file is no subject for a sentence: it stands beside.
+  const who = ['own', 'described'].includes(onScreen().origin)
+      ? nameOf({ ...onScreen(), inputs: state.inputs, before: state.before })
+      : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
   const inputs = subject()
@@ -142,13 +146,17 @@ function title(item: Figures | undefined) {
           ? who + L(' reste sous son plafond de ', ' stays under its ceiling for ') + meta[judged[0]].short
           : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings')
   return future
-    ? L(`Avec le ${future}, ${words}`, `With the ${future}, ${words}`)
+    ? L(
+        `Avec le ${future}, ${words[0].toLowerCase() + words.slice(1)}`,
+        `With the ${future}, ${words[0].toLowerCase() + words.slice(1)}`
+      )
     : words[0].toUpperCase() + words.slice(1)
 }
 function about() {
   const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
   if (inputs.example === 'mine') return describedAs(inputs)
+  if (inputs.example === 'custom' && onScreen().name) return onScreen().name
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
     : // A long headline leaves room for the start of this line only: the place comes first.
@@ -263,7 +271,7 @@ function details(before: Run | undefined, run: Run | undefined) {
   )
 }
 const origin = () => [
-  L('Outil non officiel, sans valeur d’attestation. ', 'Unofficial tool, certifies nothing. '),
+  L('Outil non officiel. ', 'Unofficial tool. '),
   link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
 ]
 
@@ -302,7 +310,7 @@ function changed(list: Change[]) {
 }
 export function renderVerdict() {
   const { trial } = state,
-    list = changes(),
+    list = state.describing ? [] : changes(),
     before = state.before,
     comparing = before && state.run && before !== state.run
   const switcher = comparing
@@ -325,7 +333,6 @@ export function renderVerdict() {
         )
       )
     : null
-  const other = housesMenu()
   const mine = list.length
     ? h(
         'div.changes',
@@ -360,10 +367,12 @@ export function renderVerdict() {
     h(
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
-      other,
       mine,
-      other || mine ? null : h('p', about() + '.'),
-      details(state.busy ? undefined : reference(), shown())
+      mine ? null : h('p', { class: subject().example === 'custom' ? '' : 'place' }, about() + '.'),
+      otherHouse(),
+      details(state.busy ? undefined : reference(), shown()),
+      // Nothing stands beside the picture: the way to the two companions, and the answer to a trial.
+      phone() || state.beside ? null : h('div.openers', trial ? trialBrief() : null, companions('.second'))
     )
   )
 }
@@ -462,12 +471,11 @@ export function renderTabs() {
       const one = (figures: Figures | undefined) => !figures || figures.values.cep === undefined || asOne(figures),
         named =
           key === 'cep' && item && tightest(item, key).key === 'cepNr' && one(item) && one(before) ? 'cepNr' : key,
-        { ask } = meta[key],
-        { name, short, unit } = meta[named],
+        { short, unit } = meta[named],
         value = item?.values[named],
         was = before?.values[named],
         moved = value !== undefined && was !== undefined && visible(key, value - was)
-      const label = h('span.tabName', { title: name }, ask, ' ', h('small', short))
+      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
       if (value === undefined)
         return tab(
           key,

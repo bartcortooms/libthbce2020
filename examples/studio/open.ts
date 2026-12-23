@@ -2,10 +2,9 @@
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
 import { h, el, fill, named } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
-import { openMine } from './own-form.ts'
-import { state, add, draw, show, go, emit, onScreen } from './store.ts'
+import { state, adopt, draw, go, emit, onScreen } from './store.ts'
 import { declare, defaults, exampleStudy } from './model.ts'
-import { buildingName, contentOf, openStudy, readTitle, whyNot, withResults, writeStudy } from './rsee.ts'
+import { buildingName, contentOf, openStudy, whyNot, withResults, writeStudy } from './rsee.ts'
 import { recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
@@ -14,7 +13,7 @@ import { askWeather, offerYears } from './weather-sheet.ts'
 import { isWorkbook } from './workbook.ts'
 import type { Opened } from './sheets.ts'
 import type { Study } from './studies.ts'
-import type { Origin, View, WeatherFiles } from './types.ts'
+import type { House, Origin, View, WeatherFiles } from './types.ts'
 import type { RseeBuilding, RseeFileResults } from '../../dist/index.js'
 
 // ---- One file, or several at once
@@ -35,21 +34,25 @@ const viewOf = (study: Study): Partial<View> => ({
   period: study.period ?? 'year',
   layer: ''
 })
-/** Adds a saved house to the list. Its weather files come beside it: they are never in the file. */
-const addSaved = (
+type Made = Omit<House, 'id'>
+interface Entered {
+  made: Made
+  view: Partial<View>
+}
+/** A saved house. Its weather files come beside it: they are never in the file. */
+const savedHouse = (
   name: string,
   origin: Origin,
   { current, reference }: Pick<Study, 'current' | 'reference'>,
   files: { current?: WeatherFiles; reference?: WeatherFiles } = {}
-) =>
-  add({
-    name,
-    origin,
-    content: JSON.stringify([current, reference]),
-    inputs: current,
-    files: files.current ?? {},
-    from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
-  })
+) => ({
+  name,
+  origin,
+  content: JSON.stringify([current, reference]),
+  inputs: current,
+  files: files.current ?? {},
+  from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
+})
 
 /** Text that was chosen, dropped or pasted, as an open house. Nothing when the visitor gives up on the way. */
 async function take(
@@ -57,32 +60,32 @@ async function take(
   text: string,
   years: File[] = [],
   example?: boolean
-): Promise<{ id: number; view: Partial<View> } | 'weather' | undefined> {
+): Promise<Entered | 'weather' | undefined> {
   const found = recognise(name, text)
   if (found.kind === 'weather') return 'weather'
   if (found.kind === 'rsee') {
     const study = await openStudy(text, buildings => askBuilding(name, buildings))
     if (!study) return
     study.example = example
-    const id = add({
+    const made: Made = {
       name,
       origin: 'study',
       content: contentOf(study),
       study,
       inputs: { ...defaults, example: 'custom', json: study.json },
       files: {}
-    })
-    return { id, view: { fig: 'bbio', near: 0, period: 'year', layer: '' } }
+    }
+    return { made, view: { fig: 'bbio', near: 0, period: 'year', layer: '' } }
   }
   const saved =
       found.kind === 'saved' ? found.study : { current: found.inputs, reference: null, figure: undefined, near: 0 },
     origin = found.kind,
     view = found.kind === 'saved' ? viewOf(found.study) : { near: 0 as const }
   if (saved.current.climate !== 'csv' && saved.reference?.climate !== 'csv')
-    return { id: addSaved(name, origin, saved), view }
+    return { made: savedHouse(name, origin, saved), view }
   quiet()
   const answer = await askWeather(name, saved.current, saved.reference, years.splice(0))
-  return answer && { id: addSaved(name, origin, answer.pair, answer.files), view }
+  return answer && { made: savedHouse(name, origin, answer.pair, answer.files), view }
 }
 
 /** The first bytes as letters, one for one. */
@@ -92,7 +95,7 @@ const painted = () => new Promise(done => setTimeout(done, 40))
 export async function openFiles(files: File[]) {
   const mine = ++turn,
     years: File[] = []
-  let last: { id: number; view: Partial<View> } | undefined
+  let last: Entered | undefined
   // What was said of the files before no longer stands.
   if (refused.length) draw()
   refused = []
@@ -142,9 +145,9 @@ export async function openFiles(files: File[]) {
   go({ sheet: 'open', panel: '' })
   setTimeout(() => document.getElementById('open-file')?.focus())
 }
-function enter({ id, view }: { id: number; view: Partial<View> }) {
+function enter({ made, view }: Entered) {
   go({ ...view, panel: '', sheet: '' })
-  show(id)
+  adopt(made)
   toHeadline()
 }
 
@@ -174,8 +177,8 @@ export function whichSheet(): Opened {
         'p',
         named(
           L(
-            `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, dans « ${readTitle()} ».`,
-            `{} describes ${buildings.length} buildings. The others stay within reach, under “${readTitle()}”.`
+            `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, à côté de l’image.`,
+            `{} describes ${buildings.length} buildings. The others stay within reach, beside the picture.`
           ),
           name
         )
@@ -314,16 +317,6 @@ export function openSheet(): Opened {
             L('collez son texte', 'paste its text')
           )
         )
-      ),
-      h(
-        'p.noFile',
-        h('b', L('Pas d’étude ?', 'No study?')),
-        ' ',
-        L(
-          'Trois questions suffisent pour voir une première estimation, avant ou après les travaux. ',
-          'Three questions are enough for a first estimate, before or after it is built. '
-        ),
-        h('button.link', { type: 'button', onclick: openMine }, L('Décrire ma maison', 'Describe my house'))
       )
     ],
     update,
@@ -370,7 +363,7 @@ export function catchDrops() {
     if (covered === on) return
     covered = on
     if (!on) return over.hidePopover?.()
-    const own = onScreen().origin === 'own'
+    const own = state.houses.length === 1
     fill(
       over,
       h(
@@ -379,8 +372,11 @@ export function catchDrops() {
         h(
           'span',
           own
-            ? L('Votre maison reste ouverte à côté.', 'Your house stays open beside it.')
-            : L('Les maisons ouvertes le restent.', 'The open houses stay open.')
+            ? L('L’exemple reste à côté.', 'The example stays beside it.')
+            : L(
+                'Elle prend la place de votre maison. Vous pourrez annuler.',
+                'It takes the place of your house. You can undo it.'
+              )
         )
       )
     )
@@ -409,7 +405,7 @@ export function restoreFromLink() {
     if (!study) return false
     // The sender chose the language of a link.
     setLanguage(study.language)
-    enter({ id: addSaved(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
+    enter({ made: savedHouse(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
     emit('language')
     return true
   } catch {

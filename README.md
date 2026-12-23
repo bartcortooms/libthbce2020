@@ -14,21 +14,21 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 
 | You want to | In the Atelier |
 | --- | --- |
-| See where a house gains and loses its heat | **Bbio · Efficient building?** the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
-| Understand summer discomfort | **DH · Too hot in summer?** which hours count towards DH, by how much, and what that adds to Cep |
-| Compare heating systems | **Cep · Low energy use?** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
+| See where a house gains and loses its heat | **Bbio · Building need.** the year's heat flowing through the drawn house, with what heating and cooling must add or remove |
+| Understand summer discomfort | **DH · Summer discomfort.** which hours count towards DH, by how much, and what that adds to Cep |
+| Compare heating systems | **Cep · Energy used.** electric panels, heat pumps, gas, wood and PV on the same house, from what is bought to what becomes heat |
 | Look closer | The same figure over the year, over three days and during one hour, with all 8,760 hours always in sight |
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
 | Find what matters most | The settings stand in one list, ordered by how far each can still lower the figure on screen |
 | Test a design idea | Try a choice. The page shows the figure before and after, the steps between them and the cause, then you keep it or cancel it |
-| See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
+| See how a figure is calculated | Beside the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
 Not sure where to start? Open the first setting of the list and try its best choice: the answer explains what it changed.
 
 ## Who it is for
 
-Anyone who wants to understand the three figures of an RE2020 study: people building or buying a house, students, architects. The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records under each picture.
+Anyone who wants to understand the three figures of an RE2020 study: people building or buying a house, students, architects. The page starts from pictures and plain sentences. Each choice shows the value the calculation uses, such as the U-value behind “high insulation”. Thermal engineers find the equations, conductances, residuals and raw hourly records beside each picture.
 
 The [Atelier guide](docs/studio.md) describes the pictures, the settings, your own house as JSON and your own weather files.
 

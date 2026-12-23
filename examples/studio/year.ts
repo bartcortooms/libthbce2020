@@ -9,8 +9,23 @@ import { segment } from './picture-words.ts'
 import { replay } from './replay.ts'
 import { phone } from './screen.ts'
 import { yearStrip } from './strip.ts'
-import type { Near, Run, ShownRun, State } from './types.ts'
+import type { Near, Run, ShownRun, State, View } from './types.ts'
 
+/** The band of the whole year lies in the page. Closer than the year it holds to the foot, and the picture comes back in sight. */
+const toPicture = () =>
+  requestAnimationFrame(() => {
+    if (phone()) return el('tabs').scrollIntoView({ block: 'start' })
+    const band = document.querySelector('.strip')!.getBoundingClientRect().height,
+      { top } = el('tabs').getBoundingClientRect(),
+      hidden = el('image').getBoundingClientRect().bottom + band + 8 - innerHeight
+    // Down as far as the picture needs, and never past the figures. Up when the figures were left behind.
+    scrollBy(0, top < 0 ? top - 6 : Math.max(0, Math.min(hidden, top - 6)))
+  })
+const move = (patch: Partial<View>) => {
+  const closer = Boolean(patch.near) && !state.near
+  go(patch)
+  if (closer) toPicture()
+}
 /** A year is being calculated: the next one that is drawn is new. */
 let coming = false
 export function renderYear(run?: Run, before?: ShownRun) {
@@ -32,8 +47,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
           'aria-pressed': near ? String(hour === at) : undefined,
           onclick: () => {
             go({ near: (near || 1) as Near, hour: at })
-            if (phone()) el('tabs').scrollIntoView({ block: 'start' })
-            else el('image').scrollIntoView({ block: 'nearest' })
+            toPicture()
           }
         },
         label
@@ -84,7 +98,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
     before,
     delta: state.delta && Boolean(before),
     now: { near, period, hour },
-    onMove: go,
+    onMove: move,
     peaks,
     foot
   })

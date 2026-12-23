@@ -11,6 +11,8 @@ import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
+import { bindLight, letGo } from './studio/light.ts'
+import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
 /** One part that cannot be drawn says so and leaves the others standing. */
@@ -33,7 +35,6 @@ const parts: [id: string, act: () => void][] = [
   ['busy', renderBusy],
   ['image', renderStage],
   ['aside', renderSide],
-  ['numbers', renderNumbers],
   ['toast', renderToast],
   ['sheet', renderSheet]
 ]
@@ -42,7 +43,9 @@ function everything() {
   // The full records of the hours are only worth fetching for the numbers of one hour.
   wantRecord(state.near === 2)
   closeTerm()
+  letGo()
   for (const [id, act] of parts) safely(id, act)
+  keepStep()
   keepLater()
 }
 /** Several changes of one gesture are drawn together. */
@@ -63,7 +66,7 @@ on('language', () => {
 })
 on('progress', renderBusy)
 on('day', () => {
-  safely('numbers', renderNumbers)
+  safely('aside', renderNumbers)
   safely('sheet', renderSheet)
 })
 // New figures come several times a second. They are drawn together, and never while something is held down: a button
@@ -100,12 +103,18 @@ new ResizeObserver(() => {
   width = now
 }).observe(el('image'))
 onPhoneChange(draw)
+/** The companion is as high as what is seen of its column, so that its foot is on screen wherever the page stands. */
+const fitAside = () =>
+  document.body.style.setProperty('--above', Math.max(0, el('page').getBoundingClientRect().top) + 'px')
+addEventListener('scroll', fitAside, { passive: true })
+addEventListener('resize', fitAside)
+on('draw', fitAside)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
-/** What lies open over the page closes on a click elsewhere or with Escape. */
+/** What lies open over the page closes on a click elsewhere or with Escape. On a phone it opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll(phone() ? '.houses[open]' : '#verdict .pop[open]').forEach(node => {
-    if (node.contains(except as Node)) return
+  document.querySelectorAll('#verdict .pop[open]').forEach(node => {
+    if (phone() || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
     // Closed from the keyboard, it hands the focus back to its own button.
@@ -116,14 +125,16 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeDetails()
 })
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && state.sheet === 'house') go({ sheet: '', panel: '' })
+  if (event.key === 'Escape' && phone() && state.sheet === 'house') go({ sheet: '', panel: '' })
 })
 
 embed()
+bindLight()
 bindSheet()
 bindTerms()
 setLanguage(language())
 // A reload prefers what this tab held to the link it came from. Another link adds its house.
+readAddress()
 const link = restoreSession()
 if ((link === location.hash || !restoreFromLink()) && link === undefined) runNow()
 keepOnLeaving()

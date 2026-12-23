@@ -6,7 +6,7 @@ import type { Child } from './dom.ts'
 
 export const unit = (text: string) => h('span.unit', '\u00a0' + text)
 /** A colour of the picture, so that a row is found again there. */
-export const swatch = (colour: Colour) => h('i.sw', { style: { background: `var(--${colour})` } })
+export const swatch = (colour: Colour) => h('i.sw', { 'data-tone': colour, style: { background: `var(--${colour})` } })
 /** The name of a row. On a phone the operation leaves its column and stands under the name. */
 export const label = (
   text: Child,
@@ -19,10 +19,11 @@ const cell = (value: Cell): [content: Child, kind: string] =>
   Array.isArray(value) && typeof value[1] === 'string' && value.length === 2 && value[1].startsWith('.')
     ? [value[0] as Child, value[1].slice(1).replaceAll('.', ' ')]
     : [value as Child, '']
-export const row = (cells: readonly Cell[], cls = '') =>
+/** `part` is what the row stands for in the picture: see light.ts. */
+export const row = (cells: readonly Cell[], cls = '', part?: string) =>
   h(
     'tr',
-    { class: cls },
+    { class: cls, 'data-part': part },
     cells.map((item, i) => {
       const [content, kind] = cell(item)
       return h(i ? 'td' : 'th', i ? { class: kind } : { scope: 'row', class: kind }, content)
@@ -58,7 +59,7 @@ export function table(
   )
 }
 /** The closing line, and the quiet one that places a part of the year in the whole. */
-export const totalRow = (cells: readonly Cell[]) => row(cells, 'total')
+export const totalRow = (cells: readonly Cell[], part?: string) => row(cells, 'total', part)
 export const quietRow = (cells: readonly Cell[]) => row(cells, 'quiet')
 /** What is left under a ceiling, or by how much it is exceeded: the word and the colour follow the verdict. */
 export const roomRow = (left: number, over: boolean | undefined, digits: number, before: Cell[] = []) =>

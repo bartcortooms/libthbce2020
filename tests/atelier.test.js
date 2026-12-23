@@ -4,8 +4,25 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, importRsee, loadClimate, measureShape, rseeResults, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
-import { declare, defaults, describedInputs, exampleStudy, massing, siteOfDeclaration } from '../examples/studio/model.ts'
+import {
+  compile,
+  importRsee,
+  loadClimate,
+  measureShape,
+  rseeResults,
+  simulate,
+  siteOf,
+  teachingClimate,
+  tryCompile
+} from '../dist/index.js'
+import {
+  declare,
+  defaults,
+  describedInputs,
+  exampleStudy,
+  massing,
+  siteOfDeclaration
+} from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
 import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
@@ -20,12 +37,15 @@ import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import {
+  adopt,
   attempt,
   change,
   giveBack,
   go,
   keepTrial,
+  onTwoPlaces,
   openHouses,
+  putBack,
   startOf as houseOf,
   state
 } from '../examples/studio/store.ts'
@@ -669,6 +689,70 @@ describe('A change on trial', () => {
     } finally {
       Object.assign(state, saved)
       draw.unstubAllGlobals()
+    }
+  })
+})
+
+describe('Atelier: the example and one house of the visitor', () => {
+  const own = (width, id = 1) => ({
+    id,
+    origin: 'described',
+    name: '',
+    content: 'described',
+    inputs: describedInputs({ width }),
+    files: {}
+  })
+  const widthOfHouse = house => describedBy(house.inputs).answers.width
+  it('brings a list of any length to these two places and loses none of it', () => {
+    const example = { id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults, wall: 0.15 }, files: {} },
+      linked = { ...example, id: 3, origin: 'link', name: 'La maison du lien', inputs: { ...defaults, roof: 0.1 } }
+    const { houses, house, left } = onTwoPlaces([example, own(9), own(10, 2), linked, own(11, 4)], 2)
+    expect(house).toBe(1)
+    expect(houses.map(({ id }) => id)).toEqual([0, 1])
+    // The one on screen keeps the screen. A house of the page is the example, under its own name.
+    expect(widthOfHouse(houses[1])).toBe(10)
+    expect(houses[0]).toMatchObject({ origin: 'own', name: '', inputs: { roof: 0.1 } })
+    expect(left.map(item => (item.id ? widthOfHouse(item) : item.inputs.wall))).toEqual([11, 9, 0.15])
+    // What was never touched is no loss, and two houses stay as they are.
+    expect(onTwoPlaces([{ ...example, inputs: { ...defaults } }, linked], 3).left).toEqual([])
+    expect(onTwoPlaces([example, own(9)], 0)).toMatchObject({
+      house: 0,
+      houses: [{ inputs: example.inputs }, { id: 1 }],
+      left: []
+    })
+    // A declaration written over the example, as the page once allowed, is a house of the visitor.
+    const written = onTwoPlaces([{ ...example, inputs: { ...defaults, example: 'custom', json: '{}' } }], 0)
+    expect(written).toMatchObject({ house: 1, houses: [{ inputs: defaults }, { origin: 'declaration' }] })
+  })
+  it('keeps every house that gave way within reach, and goes through all of them', async () => {
+    const saved = { ...state },
+      stub = vi.stubGlobal(
+        'Worker',
+        class {
+          postMessage() {}
+          terminate() {}
+        }
+      )
+    try {
+      state.houses = [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }]
+      Object.assign(state, { house: 0, told: undefined })
+      for (const width of [8, 9, 10, 11]) {
+        adopt({ ...own(12), id: undefined })
+        Object.assign(state, { inputs: describedInputs({ width }), busy: false })
+      }
+      expect(state.told.houses.map(widthOfHouse)).toEqual([10, 9, 8])
+      const seen = []
+      for (let i = 0; i < 4; i++) {
+        putBack()
+        seen.push(widthOfHouse(state))
+        // The year of the house is not awaited here.
+        state.busy = false
+      }
+      expect(seen).toEqual([10, 9, 8, 11])
+      await pause(20)
+    } finally {
+      Object.assign(state, saved)
+      stub.unstubAllGlobals()
     }
   })
 })
@@ -1558,7 +1642,10 @@ describe('What a study says, in words', () => {
   it('never sounds like a certificate', () => {
     for (const figures of [file, { ...file, bbio: 90, dh: 1300, cep: 90, cepNr: 70 }, {}])
       for (const text of inBoth(() =>
-        [headlineOf(figures), ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])].join()
+        [
+          headlineOf(figures),
+          ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])
+        ].join()
       ))
         expect(text).not.toMatch(/admis|refus|conforme|valid|réussi|échou|complian|pass(es|ed)?\b|fail/i)
   })

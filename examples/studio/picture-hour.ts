@@ -41,7 +41,11 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     upright = Math.min(560, W),
     [first, second] = narrow ? [upright, upright] : twoColumns(W)
   const pair = (...pictures: Element[]) =>
-    h('div.frame.two', { style: narrow ? {} : { 'grid-template-columns': `${first}px ${second}px` } }, pictures)
+    h(
+      'div.frame.two',
+      { style: narrow ? {} : { 'grid-template-columns': `minmax(0, ${first}fr) minmax(0, ${second}fr)` } },
+      pictures
+    )
   const day = (lanes: Lane[]) =>
     lanesChart({
       W: second,

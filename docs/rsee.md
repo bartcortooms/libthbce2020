@@ -153,7 +153,7 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 ## In the Atelier
 
-**J’ai une étude · I have a study**, beside **Décrire ma maison · Describe my house**, leads to **Ouvrir · Open**. It says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open.
+**Votre maison : Ouvrir son étude · Your house: Open its study**, above the list of settings, says which file to ask for, and offers an example study to who does not have one. The file can also be dropped anywhere on the page. It is read in the browser and is not uploaded. When it holds several importable houses the page asks which one to open.
 
 The page keeps two sources apart and names each of them:
 

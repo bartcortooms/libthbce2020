@@ -6,18 +6,19 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
+One large picture leads, with its time under it and one companion beside it: the settings of the house, or the calculation. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
 
 Each figure is a calculation of its own, so the wait shows in the tabs: a thin line fills under each figure while it is calculated, one after the other. Then the new year is written once across the strip, from January to December. Who asks the browser for less motion sees the lines and the new year without the writing.
 
 | Area | What it holds |
 | --- | --- |
-| Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. When three or four ceilings are exceeded it names them. On a computer it has room for two lines at all times, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
-| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each asks the question the figure answers and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. |
+| Headline | Whether this house stays under its thermal ceilings, then its type and place or what you changed. A house of your own is called **Ma maison · My house** there. From the example the way to it stands beside the headline, and back. When three or four ceilings are exceeded it names them. On a computer it has room for two lines at all times, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
+| Figures | Bbio, DH and Cep are the tabs that open the pictures. Each names what the figure measures (**Besoin du bâti · Building need**, **Inconfort d’été · Summer discomfort**, **Énergie consommée · Energy used**) and shows its value, unit and ceiling. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. |
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
-| The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It stays in sight at the foot of the screen and is the one control for time: see below. The buttons under it lay other hourly series over the same year. |
-| Beside the picture | The settings of the house in one list, ordered by what each can still gain on the figure on screen, and the answer to the change you are trying. See [below](#change-the-house). On a phone or a tablet they open from **Changer la maison · Change the house** at the foot of the screen, and the year stays in sight above that bar. |
-| Under the picture | **Le calcul derrière l’image · The calculation behind the picture**: the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). |
+| The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. The whole year lies in the page, right under its picture. Closer than that it holds to the foot of the screen. The buttons under it lay other hourly series over the same year. |
+| Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with the answer to the change you are trying. See [below](#change-the-house). **Le calcul · The calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ gives the whole width to the picture, and the two buttons then stand beside the headline. On a phone both open from the foot of the screen, as a sheet. |
+
+**The way back.** The Back button of the browser goes through the steps you took: the figure, the house, the companion, the description of your house. The time and a choice in the list are not steps. The address names the step, such as `#/exemple/dh/calcul`. `?fermes` in the address opens the page without a companion, to compare the two arrivals.
 
 Open **Marge minimale · Least headroom** (**Écarts et marges · Changes and headroom** after a change) to see distances to the ceilings, ordered by percentage of each ceiling. The percentage stands beside the smallest one, because a smaller number of another unit can be a larger share. They use the calculation’s precision rules, so subtracting the rounded figures on screen can give a slightly different result. On a phone the three pictures of the year stand whole above the time band and the bar at the foot, and every picture comes before its explanation. The shortcuts to the peaks are under the year there. The line under the headline gives the smallest headroom as a share, and the amounts open from it. The word **non officiel · unofficial** under the name leads to the origin and limits of the tool. While you choose a setting there, the house stays in sight above the choices.
 
@@ -34,7 +35,7 @@ Every picture is drawn at the width of its column. Its words keep one size, one 
 
 Up to seven days are shown hour by hour, more as totals. While an edge is dragged the picture stays that of the totals, and the hours come when it is let go. The words, the picture and the calculation name the exact dates and count those days only, by legal time. A frame can be moved over the end of the year, as the winter goes over it. An edge stops there.
 
-A finger is wider than an hour, so a touch keeps the hour of the day or finds the peak of the day it lands on. Winter lies at both ends of the year, so its frame has two parts, and so has any frame over the end of the year. Going closer stays with the hour chosen before when it is within what is shown, and otherwise opens on the peak. Switching between Bbio, DH and Cep keeps the time. A winter day stays on screen in DH, which says that it does not count it. A saved file or link opens at the time it names. The same clock hour can have different weather in the DH heatwave year: Bbio and Cep say “typical year” where DH says “a year with a heatwave”. On desktop you can collapse the experiment and the page remembers this choice.
+A finger is wider than an hour, so a touch keeps the hour of the day or finds the peak of the day it lands on. Winter lies at both ends of the year, so its frame has two parts, and so has any frame over the end of the year. Going closer stays with the hour chosen before when it is within what is shown, and otherwise opens on the peak. Switching between Bbio, DH and Cep keeps the time. A winter day stays on screen in DH, which says that it does not count it. A saved file or link opens at the time it names. The same clock hour can have different weather in the DH heatwave year: Bbio and Cep say “typical year” where DH says “a year with a heatwave”.
 
 The three figures keep the same hour when you move between them. DH counts a part of the year only: from a day outside it, the page goes to the peak of discomfort, says so, and returns to your day with the other figures.
 
@@ -48,7 +49,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 | **DH** | The warm season day by day, with the limit and what each day adds. The lines are daily maxima, hours in an empty house included. The orange is the largest excess of the day that counts. A season or a month keeps the scale of what a day adds | The excess heat hour by hour. Hours that cannot count are grey. | A thermometer: the felt temperature against the limit |
 | **Cep** | What is bought or taken from the air, and what becomes heat, hot water, light or loss. A season keeps the scale of the year, a month has a wider one and says so | Purchases by use, the weather and the ratio of the heat pump | The same flows for that hour, with the heating or cooling that is late or carried over to the next |
 
-**Winter beside summer.** The same window helps in one season and hurts in the other, so the year of Bbio is two pictures: October to April, and June to September. Each part has the same place in both, and pointing at one lights it in the other. On a phone the two lie one above the other. May is in neither picture: the line above them says what it adds, and gives the need of the whole year. The month-by-month table under the picture holds the twelve months and their sum. DH and Cep are not split: DH counts nothing in winter, and Cep adds up purchases over the year.
+**Winter beside summer.** The same window helps in one season and hurts in the other, so the year of Bbio is two pictures: October to April, and June to September. Each part has the same place in both, and pointing at one lights it in the other. On a phone the two lie one above the other. May is in neither picture: the line above them says what it adds, and gives the need of the whole year. The month-by-month table of the calculation holds the twelve months and their sum. DH and Cep are not split: DH counts nothing in winter, and Cep adds up purchases over the year.
 
 **One scale.** The bands and the colour of the house keep one scale for the winter, the summer and one season alone, so their thickness can be compared. A single month would be a thread on it. The twelve months share a wider scale, and the picture says how many times wider. Days you choose have the scale of the months when they are at most 31 and hold no more than the fullest month, and otherwise that of a season. When they hold more than a season the bands are drawn thinner, and the picture says by how much. Heating is the same red in Bbio and Cep. Orange is heat that is too much.
 
@@ -62,9 +63,9 @@ Drag the drawing to turn it. Select a wall, window or roof to open its setting. 
 
 ## The calculation behind the picture
 
-**Voir le calcul · See the calculation** under each picture leads to it. Every view has one account that adds up to the figure, with the names and colours of the picture, and a second one beside it.
+**Le calcul · The calculation** beside the picture, or **Voir le calcul · See the calculation** under it. Every view has one account that adds up to the figure, with the names and colours of the picture, and a second one after it. Point at a row, or reach it with the keyboard, and its part of the picture lights up; a click holds it.
 
-| | The account | Beside it |
+| | The account | After it |
 | --- | --- | --- |
 | **Bbio** | Each need in kWh, per square metre, times its weight | Where the ceiling comes from and what is left under it. For one hour, the heat received and given by each of the three temperatures: every column comes to zero |
 | **DH** | The hours too hot times their mean excess, by month or by day, with a link to the worst hour | The ceiling, and what DH adds to Cep. For one hour, where the comfort limit comes from |
@@ -74,7 +75,7 @@ A part of the year (a season, any days, one hour) is followed by the figure of t
 
 ## Change the house
 
-One list beside the picture holds everything that can be changed. Each row gives the value now, a bar, and how far the setting can take the figure on screen: **jusqu’à 61,5 · down to 61.5**. The black mark is the house on screen, green is lower and plum is higher. The dashed line is the ceiling.
+One list beside the picture holds everything that can be changed. The example and your own house have the same list. Each row gives the value now, a bar, and how far the setting can take the figure on screen: **jusqu’à 61,5 · down to 61.5**. The black mark is the house on screen, green is lower and plum is higher. The dashed line is the ceiling.
 
 - **The order is that of the gain still possible.** The settings that can lower the figure come first. Those already at their best, or nearly, follow with the worst they can do. The ones that move the figure by less than a hundredth of its ceiling are folded at the end. Bbio, DH and Cep each have their own order.
 - **Each length is a calculated year**: the house on screen with that setting alone changed. For Cep it is measured against the tighter of its two ceilings. A bar with a torn end is longer than its place: it would leave no room for the others.
@@ -87,12 +88,12 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 ### Describe your own house
 
-**Décrire ma maison · Describe my house**, above the list and in the Open sheet, opens a house of the visitor's own beside the example. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
+**Décrire ma maison · Describe my house**, is **Votre maison : La décrire · Your house: Describe it** above the list. Its plan and its questions take the place of the picture, with the settings beside them. **Voir ses images · See its pictures** ends it, and **Modifier la description · Edit the description** opens it again. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
-- **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude; insulation and equipment.
+- **Three questions come first**: department, outside dimensions, storeys. Three folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; area, rooms and altitude. Insulation and equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
-- **An answer is not a trial.** It changes the house and the one it is compared with. The settings of the list are tried as in any house.
+- **An answer is not a trial.** It changes the house and the one it is compared with. While the house is described, a setting that is kept is an answer too. Beside the pictures it is tried as in any house.
 
 | Question | What it can be | What the calculation does with it |
 | --- | --- | --- |
@@ -181,7 +182,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 ## Opening and saving
 
-**Ouvrir · Open** takes a file, chosen or dropped anywhere on the page. It is recognised by its content:
+**Votre maison : Ouvrir son étude · Your house: Open its study**, above the list of settings, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
@@ -190,9 +191,11 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 A file that cannot be opened is named, with the reason and what to do. Nothing on screen changes.
 
-**Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same envelope beside them, and what the house is made of. **J’ai une étude · I have a study** on the first screen leads here.
+**Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](rsee.md#in-the-atelier): its three figures and ceilings, our calculation of the same envelope beside them, and what the house is made of.
 
-What opens is added to the open houses. The menu beside the headline goes from one to another, and each keeps its own changes and weather. A house taken off the list can be put back.
+**The example and one house of yours.** The page holds these two. Each keeps its own changes, trial and weather, and one link beside the headline goes from one to the other. Houses are not compared with each other: a comparison is one house before and after a change.
+
+Another description, study, declaration or file takes the place of your house. A file or link that holds a changed example takes the place of the example. When what stood there is in no file, the page says so and **Annuler · Undo** brings it back. Later it is still there, under the settings: **Reprendre celle d’avant · Take back the previous one**, which goes through all of them when there are several.
 
 **Enregistrer · Save** keeps the house on screen or sends it:
 
@@ -200,9 +203,11 @@ What opens is added to the open houses. The menu beside the headline goes from o
 - **A file**, for every house. Link and file hold the settings, the starting house, the picture and the language, never results. The year is recalculated when opened. Weather files are not in it: the page asks for them again.
 - **Data and technical formats**: the results of the year with the comparison, unrounded, the declaration as text to read, edit, copy or save, and the envelope in the [format of RE2020 tools](rsee.md#write-a-house-as-an-rsee), without equipment or results. A house with windows beside an inside corner cannot be written in that format, and the page says so.
 
-The record of one hour is saved where it is read, under the picture of that hour.
+The record of one hour is saved where it is read, in the calculation of that hour.
 
-**After a reload** the open houses are found again. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. **Repartir de l’exemple · Start again from the example** erases them.
+**After a reload** both houses are found again, with those that were replaced. The browser keeps them for this tab only, until it is closed. Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page, with a longer list of houses, keeps the one on screen and offers the others in the same way.
+
+When the browser refuses to keep anything, or has no room left, a note says that a reload would lose the house and leads to the file. It stays until the house is in a file or the note is closed, and the browser asks before the page is left. When only the replaced houses do not fit, the note says that.
 
 ## Weather and records
 

@@ -133,6 +133,12 @@ export const write = (own: Own) =>
   })
 /** The description without what is decided: that changes no figure. */
 export const facts = (text: string) => write({ ...read(text), decided: [] })
+/** The same description with a setting that the visitor knows, or no longer claims to know. */
+export function decide(text: string, key: Decision, yes = true) {
+  const own = read(text),
+    { decided = [] } = own
+  return write({ ...own, decided: yes ? [...new Set([...decided, key])] : decided.filter(item => item !== key) })
+}
 /** Reads a description. Throws when anything in it is not an answer. */
 export function read(text: string): Own {
   const own: unknown = JSON.parse(text)

@@ -2,7 +2,7 @@
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
 import { el, h } from './dom.ts'
 import { L, n, rich } from './i18n.ts'
-import { giveBack, go, keepTrial, stale, state } from './store.ts'
+import { fromHere, giveBack, go, keepTrial, stale, state } from './store.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
 import { available, digits, figuresOf, names, tightest } from './figures.ts'
@@ -69,12 +69,14 @@ function lookAt([words, target]: Look, before: Run) {
         'button.link',
         {
           type: 'button',
-          onclick: () =>
+          onclick: () => {
+            if (!phone()) el('tabs').scrollIntoView({ block: 'nearest' })
             go({
               side: 'after',
               ...view,
               ...(jump ? { hour: jumps(before, view.fig).at(jump === 'last' ? -1 : 0)![1] } : {})
             })
+          }
         },
         words
       )
@@ -113,6 +115,33 @@ const without = () =>
       'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
     )
   )
+/** The trial in two lines, under the accounts or beside the headline: what it is, what it did, keep or cancel. */
+export function trialBrief() {
+  const { trial } = state,
+    line = answerLine()
+  if (!trial) return null
+  return h(
+    'section.trial.brief',
+    changeOf(trial),
+    h(
+      'p.briefLine',
+      line
+        ? [
+            line.words + L(' : ', ': '),
+            line.from ? line.from + ' → ' : null,
+            h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
+          ]
+        : L('Calcul de l’année…', 'Calculating the year…'),
+      ' ',
+      h(
+        'button.link',
+        { type: 'button', 'data-key': 'why', onclick: () => go({ beside: 'change', panel: trial.setting }) },
+        L('Pourquoi ?', 'Why?')
+      )
+    ),
+    replies(null)
+  )
+}
 /** Keep it, cancel it, or go and see. */
 const replies = (look: Child) =>
   h(
@@ -123,7 +152,9 @@ const replies = (look: Child) =>
         type: 'button',
         'data-key': 'keep',
         onclick: () => {
-          keepTrial()
+          // While the house is being described a value is an answer, not a change to measure.
+          if (state.describing) fromHere()
+          else keepTrial()
           // The list comes back in the order of the new house.
           go({ panel: '' })
         }

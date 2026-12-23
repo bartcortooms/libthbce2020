@@ -10,6 +10,7 @@ import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
+import { ownForm } from './own-form.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, isNarrow } from './screen.ts'
@@ -53,10 +54,12 @@ let tallest = 0,
   tallestAt = 0
 function steady(root: HTMLElement) {
   const width = root.clientWidth,
-    narrow = isNarrow()
-  if (width !== tallestAt || narrow) {
+    narrow = isNarrow(),
+    // Its year lies right under the picture of the year: no room is kept there for the pictures of a day.
+    at = width + (state.near ? 0.5 : 0)
+  if (at !== tallestAt || narrow) {
     tallest = 0
-    tallestAt = width
+    tallestAt = at
   }
   root.style.minHeight = ''
   if (narrow) return
@@ -73,6 +76,15 @@ export function renderStage() {
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.narrow = isNarrow() as unknown as string
   root.dataset.near = String(state.near)
+  document.body.dataset.near = String(state.near)
+  document.body.dataset.describing = String(state.describing)
+  if (state.describing) {
+    leave()
+    const form = ownForm()
+    root.style.minHeight = ''
+    if (!form.isConnected) fill(root, form)
+    return renderYear()
+  }
   const study = studyOnScreen()
   if (study && state.fig !== 'bbio') {
     leave()

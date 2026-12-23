@@ -259,6 +259,10 @@ export interface View {
   layer: string
   /** The setting that is open beside the picture. */
   panel: Setting | ''
+  /** The companion of the picture: the settings, the accounts, or nothing. */
+  beside: '' | 'change' | 'calc'
+  /** The questions about the visitor's house stand in the place of the picture. */
+  describing: boolean
   sheet: Sheet
 }
 /** The house as it was before a trial, with what it was compared with. */
@@ -302,9 +306,14 @@ export interface House extends Base {
   before?: Run | undefined
   /** The house it is compared with, while the year of that one is not calculated. */
   from?: Base | undefined
+  /** The change on trial when the other house took the screen. */
+  trial?: Trial | undefined
+  /** Marks of what was opened and of what was last saved to a file: beyond them there is something to lose. */
+  start?: string | undefined
+  saved?: string | undefined
 }
 /** Said in a corner of the page, with a way back. */
-export type Told = { what: 'restored' } | { what: 'removed'; house: House; at: number; shown: boolean }
+export type Told = { what: 'restored' } | { what: 'replaced'; houses: House[]; quiet?: boolean }
 /**
  * A change that the visitor tries: `setting` goes from the house `from` to `to`. It is on screen while they decide, and
  * `origin` is what comes back when they cancel.
@@ -329,4 +338,6 @@ export interface State extends View, Kept {
   houses: House[]
   house: number
   told: Told | undefined
+  /** What the browser could not write down, and a reload would lose: everything here, or only what was replaced. */
+  unkept: '' | 'all' | 'replaced'
 }

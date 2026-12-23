@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { spread, text } from './tools.ts'
-import { within } from './screen.ts'
+import { roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
@@ -60,7 +60,7 @@ export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.so
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
   const tight = !narrow && W < 960,
-    H = Math.round(narrow ? 352 : within(326, W * 0.31, 440)),
+    H = Math.round(narrow ? 352 : Math.min(within(326, W * 0.31, 440), roomFor(440))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
@@ -88,6 +88,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     if (w < 0.2) return
     const m = (a0 + a1) / 2,
       node = s('path.thread', {
+        'data-part': colour,
         fill: palette[colour],
         d: `M${pt(a0, c0)}C${pt(m, c0)} ${pt(m, c1)} ${pt(a1, c1)}L${pt(a1, c1 + w)}C${pt(m, c1 + w)} ${pt(m, c0 + w)} ${pt(a0, c0 + w)}Z`
       })

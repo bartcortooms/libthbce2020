@@ -8,7 +8,7 @@ import type { HouseShape } from '../../dist/index.js'
 /** The room for the plan and for what stands around it, in the units of the drawing. */
 const W = 300,
   H = 176,
-  room = { w: 150, h: 92 }
+  room = { w: 196, h: 112 }
 export const sideWords = (): Record<SideName, string> => ({
   front: L('devant', 'front'),
   right: L('à droite', 'right'),

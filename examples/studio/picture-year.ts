@@ -14,7 +14,7 @@ import { season } from './lanes.ts'
 import { choices } from './options.ts'
 import { monthsBetween, seasonsPicture } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
-import { phone, within } from './screen.ts'
+import { phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
 import { during, rangeOf } from './time.ts'
 import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
@@ -24,7 +24,7 @@ import type { Offered } from './options.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
 
 const kwh = (value: number) => n(value, 0) + ' kWh'
-const choose = (key: Offered) => go({ panel: key, sheet: phone() ? 'house' : '' })
+const choose = (key: Offered) => go({ beside: 'change', panel: key, sheet: phone() ? 'house' : '' })
 const canPick = (key: Offered | undefined) =>
   Boolean(key) &&
   shown()?.inputs.example !== 'custom' &&
@@ -126,7 +126,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
     size = narrow ? Math.min(560, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
-    H = Math.round(within(340, W * 0.335, 480)),
+    H = Math.round(Math.min(within(340, W * 0.335, 480), roomFor(480))),
     key = [whole, narrow, W, L('fr', 'en')].join()
   if (kept?.key !== key)
     kept = {
@@ -227,7 +227,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
-    H: Math.round(narrow ? 300 : within(310, W * 0.31, 430)),
+    H: Math.round(narrow ? 300 : Math.min(within(310, W * 0.31, 430), roomFor(430))),
     run,
     before,
     hour: state.hour,

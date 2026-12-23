@@ -22,14 +22,14 @@ const gap = 14
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
 export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
   const caption = 26,
-    [w, tall] = narrow ? [W, 186] : [(W - gap) / 2, H - caption]
+    [w, tall] = narrow ? [W, 226] : [(W - gap) / 2, H - caption]
   const halves = seasons().map(({ id, name, when }, i) => {
     const flow = flowPicture({
       W: w,
       H: tall,
       form: narrow ? 'row' : 'upright',
       narrow,
-      full: narrow ? tall * 0.48 : thickness(H),
+      full: narrow ? 84 : thickness(H),
       name: name + ', ' + when,
       onPick,
       canPick,

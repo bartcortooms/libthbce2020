@@ -198,7 +198,7 @@ function columns(W: number, H: number, form: Form, narrow: boolean) {
     tight = !small && W < 960,
     // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
     stepped = narrow || W < 440,
-    from = upright ? 50 : form === 'row' ? 76 : tight ? 190 : 218,
+    from = upright ? 50 : form === 'row' ? 86 : tight ? 190 : 218,
     to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
     mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6)
   return { upright, small, tight, across: upright ? W : H, stepped, from, to, mid, tip: small ? 9 : 12 }

@@ -2,11 +2,11 @@
 // assumed says so, until it is answered or decided. Nothing is asked twice, and nothing has to be answered.
 import { h } from './dom.ts'
 import { L, language, n, upper } from './i18n.ts'
-import { add, describe, draw, go, show, state } from './store.ts'
+import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { departments } from './departments.ts'
 import { allowed, equipmentKeys, equipmentWords, refusal } from './equipment.ts'
 import { describedInputs } from './model.ts'
-import { choices, titles } from './options.ts'
+import { titles } from './options.ts'
 import {
   answerKeys,
   decisions,
@@ -20,19 +20,23 @@ import {
   zoneFor
 } from './own.ts'
 import { planOf, sideWords } from './own-plan.ts'
-import { rangeBox } from './own-range.ts'
+import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
-import type { Answer, Answers, Beside, Corner, Decision, Own, SideName } from './own.ts'
+import type { Answer, Answers, Beside, Corner, Own, SideName } from './own.ts'
 import type { Child } from './dom.ts'
 import type { Inputs } from './types.ts'
 
-/** Opens the described house, the one of before or a new one, with its questions beside the picture. */
+/** The questions of the house on screen again. */
 export function openMine() {
-  const known = state.houses.find(({ origin }) => origin === 'described'),
-    id =
-      known?.id ?? add({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
-  show(id)
-  go({ panel: 'own', sheet: phone() ? 'house' : '' })
+  go({ describing: true, beside: 'change', panel: '', sheet: '' })
+  scrollTo(0, 0)
+}
+
+/** Another house to describe, from the start. It takes the place of the visitor's house, which can be taken back. */
+export function describeNew() {
+  adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
+  go({ describing: true, beside: 'change', panel: '', sheet: '' })
+  scrollTo(0, 0)
 }
 
 // ---- What an answer does
@@ -48,6 +52,7 @@ function follow(before: Inputs, after: Inputs) {
   if (why) moved.push(why)
 }
 function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs> = {}) {
+  if (state.trial) fromHere()
   fault = undefined
   const next = (inputs: Inputs): Inputs => {
     const own = change({ ...describedBy(inputs).own }, inputs),
@@ -332,38 +337,6 @@ function insideQuestions(own: Own, answers: Answers) {
   ]
 }
 
-// ---- What is decided
-/** The same settings as those of the list. Here they say whether the visitor knows them. */
-function decision(key: Decision, own: Own, inputs: Inputs) {
-  const list = choices(key, inputs),
-    known = own.decided?.includes(key),
-    now = list.find(item => item.now)!
-  const decide = (at: number) =>
-    give(
-      ({ decided = [], ...rest }) => ({
-        ...rest,
-        decided: at < 0 ? decided.filter(item => item !== key) : [...new Set([...decided, key])]
-      }),
-      at < 0 ? {} : list[at].patch
-    )
-  return h(
-    'div.ask.wide',
-    h('label', { for: 'own-is-' + key }, titles(inputs)[key]),
-    h(
-      'select',
-      {
-        id: 'own-is-' + key,
-        class: known ? '' : 'open',
-        onchange: event => decide((event.target as unknown as HTMLSelectElement).selectedIndex - 1)
-      },
-      h('option', { value: '', selected: !known }, L('supposé : ', 'assumed: ') + now.words[0]),
-      list.map(item =>
-        h('option', { value: item.id, selected: known && item.now, disabled: Boolean(item.blocked) }, item.words[0])
-      )
-    )
-  )
-}
-
 // ---- The form
 /** How many values of this house are assumed: answers that nobody gave, and settings that are not decided. */
 export function assumed(inputs: Inputs) {
@@ -389,6 +362,12 @@ export const assumedWords = (inputs: Inputs) => {
         `${count} assumed value${count > 1 ? 's' : ''}`
       )
     : L('rien de supposé', 'nothing assumed')
+}
+const openSettings = (inputs: Inputs) => {
+  const count = undecided(inputs).length
+  return count
+    ? L(`${count} encore supposé${count > 1 ? 's' : ''}.`, `${count} still assumed.`)
+    : L('Tout est décidé.', 'All decided.')
 }
 const unfolded = new Set<string>()
 const more = (key: string, title: string, body: Child) =>
@@ -428,29 +407,61 @@ export function ownForm() {
     last.node.querySelector('.reach')!.replaceWith(range)
     return last.node
   }
+  const done = (words: string) =>
+    h(
+      'button.primary.toYear',
+      {
+        type: 'button',
+        'data-key': 'described',
+        onclick: () => {
+          go({ describing: false, sheet: '' })
+          scrollTo(0, 0)
+        }
+      },
+      words
+    )
   const node = h(
     'section.house.own',
     h(
-      'button.back',
-      { type: 'button', onclick: () => go({ panel: '' }) },
-      '‹ ' + L('Tous les réglages', 'All settings')
+      'div.ownHead',
+      h('h2', L('Décrire ma maison', 'Describe my house')),
+      h(
+        'p',
+        L(
+          'Tout a déjà une réponse. Corrigez ce que vous savez : les trois chiffres suivent.',
+          'Everything has an answer already. Correct what you know: the three figures follow.'
+        )
+      ),
+      done(L('Voir ses images', 'See its pictures'))
     ),
-    h('h2', L('Décrire ma maison', 'Describe my house')),
-    // The sheet of a phone is low: the questions come first there.
-    small ? null : planOf(answers, shape),
-    firstQuestions(own, answers),
-    small ? planOf(answers, shape) : null,
-    moved.length ? h('p.follows', { role: 'status' }, moved.join(' ')) : null,
-    range,
-    more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(own, answers)),
-    more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), sideQuestions(own, answers)),
-    more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
-    more(
-      'decided',
-      L('Isolation et équipements', 'Insulation and equipment'),
-      decisions.map(key => decision(key, own, inputs))
-    ),
-    honest()
+    h('div.ownPlan', planOf(answers, shape), range),
+    h(
+      'div.ownAsk',
+      moved.length ? h('p.follows', { role: 'status' }, moved.join(' ')) : null,
+      h('h3', L('Lieu et taille', 'Place and size')),
+      firstQuestions(own, answers),
+      more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(own, answers)),
+      more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), sideQuestions(own, answers)),
+      more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
+      small
+        ? h(
+            'button.second.wide.decide',
+            {
+              type: 'button',
+              'data-key': 'decide',
+              onclick: () => go({ beside: 'change', panel: '', sheet: 'house' })
+            },
+            L('Isolation et équipements', 'Insulation and equipment'),
+            h('small', openSettings(inputs))
+          )
+        : h(
+            'p.decide',
+            h('b', L('Isolation et équipements', 'Insulation and equipment')),
+            L(' : à droite, dans les réglages. ', ': on the right, in the settings. '),
+            openSettings(inputs)
+          ),
+      honest()
+    )
   )
   last = { name, node }
   return node
@@ -462,14 +473,8 @@ export const ownSummary = () =>
     rangeBox({ inputs: state.inputs, files: state.files }, state.fig),
     h(
       'button.second.wide',
-      { type: 'button', 'data-key': 'own', onclick: () => go({ panel: 'own' }) },
+      { type: 'button', 'data-key': 'own', onclick: openMine },
       L('Modifier la description', 'Edit the description'),
       h('small', assumedWords(state.inputs))
     )
-  )
-export const describeButton = () =>
-  h(
-    'button.second.wide',
-    { type: 'button', 'data-key': 'own', onclick: openMine },
-    L('Décrire ma maison', 'Describe my house')
   )

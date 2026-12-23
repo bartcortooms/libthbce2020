@@ -3,7 +3,7 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n, stamp, dayLabel, months, monthStart } from './i18n.ts'
 import { linear, ticks, linePath } from './charts.ts'
 import { palette } from './color.ts'
-import { around, legal, rowOf, text } from './tools.ts'
+import { around, legal, monthOfDay, rowOf, text } from './tools.ts'
 import type { HeatRun, Series, SummerCurves } from './types.ts'
 
 const clockOf = (clock: number) => clock + L(' h', ':00')
@@ -55,6 +55,7 @@ interface LanesView {
 }
 /** About how wide a title and its key are, in pixels. */
 const wordsWide = (words: string[]) => words.reduce((acc, word) => acc + word.length * 6.9 + 27, 0)
+const toneOf = (colour: string) => Object.entries(palette).find(([, value]) => value === colour)?.[0]
 export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }: LanesView) {
   const left = narrow ? 40 : 46,
     right = 8,
@@ -180,7 +181,8 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
                 y: y(base + value),
                 width: band * 0.8,
                 height: Math.max(0, y(base) - y(base + value)),
-                fill: item.colour
+                fill: item.colour,
+                'data-part': toneOf(item.colour)
               })
             )
           base += Math.max(0, value)
@@ -223,6 +225,21 @@ export function lanesChart({ W, from, count, lanes, hour, onPick, narrow, off }:
     )
       svg.append(text(x(i), foot + 8, clockOf(clock), 'axis', 'middle'))
   })
+  if (several)
+    rows.forEach((r, i) => {
+      const [day, clock] = legal(r)
+      if (clock !== 0 && i !== 0) return
+      const end = rows.findIndex((other, k) => k > i && legal(other)[0] !== day)
+      svg.append(
+        s('rect.spotlight', {
+          'data-part': 'day-' + day,
+          x: x(i) - band / 2,
+          y: titleRoom - 4,
+          width: ((end < 0 ? rows.length : end) - i) * band,
+          height: foot - titleRoom - 4
+        })
+      )
+    })
   const hover = s('rect.hover', { y: titleRoom - 4, width: band, height: foot - titleRoom - 4, visibility: 'hidden' }),
     i0 = rows.indexOf(hour)
   svg.append(hover)
@@ -463,6 +480,22 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
     'aria-label': seasonWords(shown, dh)
   })
   if (days) svg.append(...uncounted())
+  const light = (name: string, from: number, to: number) =>
+    from >= 0 &&
+    svg.append(
+      s('rect.spotlight', {
+        'data-part': name,
+        x: x(from) - band / 2,
+        y: top - 4,
+        width: (to - from + 1) * band,
+        height: low - top + 4
+      })
+    )
+  for (let m = 0; m < 12; m++) {
+    const of = shown.flatMap((day, i) => (monthOfDay(day) === m ? [i] : []))
+    if (of.length) light('month-' + m, of[0], of.at(-1)!)
+  }
+  if (days) shown.forEach((day, i) => light('day-' + day, i, i))
   for (const mark of ticks(lo, hi, 4))
     svg.append(
       s('line.grid', { x1: left, x2: W - right, y1: y(mark), y2: y(mark) }),

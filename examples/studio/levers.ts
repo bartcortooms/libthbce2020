@@ -8,6 +8,8 @@ import { context, effectOf, lacking, levers, orderOf, slight } from './effects.t
 import { asOne, digits, mains, names, tightest } from './figures.ts'
 import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
+import { decisions, describedBy } from './own.ts'
+import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
 import type { Figure, Inputs, Setting } from './types.ts'
@@ -15,6 +17,13 @@ import type { Figure, Inputs, Setting } from './types.ts'
 /** The settings that are set in the panel of another one. */
 const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters' }
 const open = (key: Offered) => () => go({ panel: key })
+/** On the visitor's own house a value that nobody confirmed says so. */
+const assumedMark = (key: Offered, inputs: Inputs) =>
+  inputs.example === 'mine' &&
+  decisions.includes(key as Decision) &&
+  !describedBy(inputs).own.decided?.includes(key as Decision)
+    ? h('i.guessed', L('supposé : ', 'assumed: '))
+    : null
 
 /** The order on screen for each figure, and the effects drawn last: a row keeps its bar until the new one is known. */
 const shown = new Map<Figure, Order>(),
@@ -156,7 +165,7 @@ export function leverList(root: HTMLElement) {
         onclick: open(key)
       },
       h('b', name[key]),
-      h('span.leverNow', wordsFor(key, inputs)[0]),
+      h('span.leverNow', assumedMark(key, inputs), wordsFor(key, inputs)[0]),
       track(known ?? drawn.get(fig + key)),
       h('small', far)
     )
@@ -173,6 +182,7 @@ export function leverList(root: HTMLElement) {
       h('b', name[key]),
       h(
         'span.leverNow',
+        assumedMark(key, inputs),
         wordsFor(key, inputs)[0],
         possible(key, inputs).length < 2 ? h('small', L(' · imposé', ' · no other')) : null
       )

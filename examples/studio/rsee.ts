@@ -596,6 +596,52 @@ export const readFrom = (name: string, study: OpenedStudy) => [
   L('Ses équipements ne sont pas repris.', 'Its equipment is not included.')
 ]
 
+/** Puts another building of the same file on screen, or the same one with other settings. Throws what the file refuses. */
+export function takeBuilding(position: number, settings?: RseeAutomaticProtection) {
+  const house = onScreen(),
+    { text, buildings, example } = house.study!
+  house.study = { ...take(text!, buildings, position, settings), example }
+  house.content = contentOf(house.study)
+  replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
+}
+/** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
+export function buildingChoice({ buildings, position, text }: OpenedStudy, pick: (position: number) => void) {
+  const usable = buildings.filter(item => item.importable).length,
+    status = h('small.bad', { role: 'status' })
+  return buildings.length < 2
+    ? null
+    : h(
+        'label.buildings',
+        L(
+          `Ce fichier décrit ${buildings.length} bâtiments, dont ${usable} qui ${usable > 1 ? 's’ouvrent' : 's’ouvre'} ici.`,
+          `This file describes ${buildings.length} buildings, ${usable} of which can be opened here.`
+        ),
+        h(
+          'select',
+          {
+            'data-key': 'building',
+            disabled: text === undefined,
+            onchange: event => {
+              try {
+                pick(Number(event.target.value))
+              } catch (error) {
+                status.textContent = reason(error as Error)
+              }
+            }
+          },
+          buildings.map(item =>
+            h(
+              'option',
+              { value: item.position, disabled: !item.importable, selected: item.position === position },
+              buildingName(item) + (item.importable ? '' : ' · ' + whyNot(item))
+            )
+          )
+        ),
+        text === undefined ? h('small', fileNeeded()) : null,
+        status
+      )
+}
+
 /** The sheet of an opened study: what was read, what was not, and what the comparison can and cannot show. */
 export function studySheet() {
   const house = onScreen()
@@ -605,50 +651,24 @@ export function studySheet() {
   const redraw = () => {
     const study = house.study!,
       {
-        last: { report, declaration },
-        buildings,
-        position,
-        text
+        last: { report, declaration }
       } = study,
-      { verdict } = report,
-      usable = buildings.filter(item => item.importable).length
+      { verdict } = report
     const status = h('p.bad', { role: 'status' })
     const reload = (next: number, settings?: RseeAutomaticProtection) => {
       try {
-        house.study = { ...take(text!, buildings, next, settings), example: house.study!.example }
+        takeBuilding(next, settings)
       } catch (error) {
         status.textContent = reason(error as Error)
         return
       }
-      house.content = contentOf(house.study)
-      replace({ ...state.inputs, example: 'custom', json: house.study.json }, undefined, { files: state.files })
       redraw()
     }
     root.replaceChildren(
       ...([
         h('p', readFrom(house.name, study)),
         // Another building of the same file starts without settings: they describe one house's controller.
-        buildings.length > 1
-          ? h(
-              'label',
-              L(
-                `Ce fichier décrit ${buildings.length} bâtiments, dont ${usable} qui ${usable > 1 ? 's’ouvrent' : 's’ouvre'} ici.`,
-                `This file describes ${buildings.length} buildings, ${usable} of which can be opened here.`
-              ),
-              h(
-                'select',
-                { disabled: text === undefined, onchange: event => reload(Number(event.target.value)) },
-                buildings.map(item =>
-                  h(
-                    'option',
-                    { value: item.position, disabled: !item.importable, selected: item.position === position },
-                    buildingName(item) + (item.importable ? '' : ' · ' + whyNot(item))
-                  )
-                )
-              ),
-              text === undefined ? h('small', fileNeeded()) : null
-            )
-          : null,
+        buildingChoice(study, next => reload(next)),
         status,
         h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
         figures,

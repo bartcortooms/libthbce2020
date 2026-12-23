@@ -8,7 +8,17 @@ import { prepare } from './compile.ts'
 import { allowanceFrom, computed } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { declare, defaults } from './model.ts'
-import { comparison, isStudy, ofStudy, ownWeather, readFrom, readTitle, reasonOfWeather } from './rsee.ts'
+import {
+  buildingChoice,
+  comparison,
+  isStudy,
+  ofStudy,
+  ownWeather,
+  readFrom,
+  readTitle,
+  reasonOfWeather,
+  takeBuilding
+} from './rsee.ts'
 import { isNarrow, phone, toHeadline } from './screen.ts'
 import { go, onScreen, show, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
@@ -385,6 +395,7 @@ export function studySide(context: Child, more: Child) {
   const { study, file } = now
   return [
     h('p', readFrom(onScreen().name, study)),
+    buildingChoice(study, position => takeBuilding(position)),
     madeOf(study),
     whyTwo(study, file),
     context,
