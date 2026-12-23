@@ -76,6 +76,7 @@ NAMED = {
     'refused-negative-transmittance': one(U_k='-0.1'),
     'last-hour-of-the-year': {**SUMMER, 'h': '8760'},
     'refused-hour-zero': {**SUMMER, 'h': '0'},
+    'refused-half-an-hour': {**SUMMER, 'h': '4000.5'},
     'refused-slope-above-180': one(beta_k='190'),
     'refused-solar-factor-above-one': one(S_f_c_k='1.2'),
     'refused-reduction-without-a-buffer': one(b_therm_k='0.8'),
