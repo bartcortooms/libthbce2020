@@ -59,7 +59,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. The headline and the line above the bar give the dates covered so far and the total they make, and the picture stays in view with the year. When a part of the year is shown, the bar is still that of the whole year and says so. It jumps to the end when the device asks for reduced motion.
 
-Drag the drawing to turn it. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan: it is drawn as its unfolded surfaces.
+Drag the drawing to turn it. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan. The heat picture then shows a plain symbol, the same for every study, and each flow meets it at its part. Point at a flow or a part for the study’s total area and its loss per m², which also gives the part its colour. The surfaces of the file are drawn unfolded beside it.
 
 ## The calculation behind the picture
 

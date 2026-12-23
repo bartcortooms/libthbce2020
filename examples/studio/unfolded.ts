@@ -7,11 +7,10 @@ import type { Declared } from './types.ts'
 
 type Envelope = BioclimaticDeclaration['building']['envelope']
 type Bearing = Envelope['windows'][number]['orientation']
-/** Some surfaces read as one: their area, their mean U-value, and the names of the elements they are made of. */
+/** Some surfaces read as one: their area and their mean U-value. */
 export interface Surface {
   area: number
   u: number
-  names: string[]
 }
 /** One side of the house. `bearing` is in degrees clockwise from north. */
 export interface Side {
@@ -44,8 +43,7 @@ function gather(pieces: Piece[]): Surface {
   const area = pieces.reduce((acc, piece) => acc + piece.area, 0)
   return {
     area,
-    u: area ? pieces.reduce((acc, piece) => acc + piece.area * piece.uValue, 0) / area : 0,
-    names: pieces.map(({ id }) => id ?? '')
+    u: area ? pieces.reduce((acc, piece) => acc + piece.area * piece.uValue, 0) / area : 0
   }
 }
 /** The four directions of a house: those that most of its walls face. */
@@ -141,12 +139,11 @@ function layout({ sides, roof, skylight, floor }: Unfolded) {
 interface Look {
   /** Its room on the screen, in pixels. */
   size: [width: number, height: number]
-  paint: (id: string) => { colour: string }
-  onHover?: (id: string | undefined, event: PointerEvent) => void
+  paint: (id: string) => string
   label: string
 }
-/** Draws the surfaces in the place of a house: what is pointed at and how it is coloured is that of the house. */
-export function drawUnfolded(net: Unfolded, { size: [W, H], paint, onHover, label }: Look) {
+/** Draws the surfaces beside the picture. */
+export function drawUnfolded(net: Unfolded, { size: [W, H], paint, label }: Look) {
   const { faces, boxes, edge, x, y, width, height, ground } = layout(net),
     // The letters of the directions stand outside the walls.
     margin = 15,
@@ -181,18 +178,13 @@ export function drawUnfolded(net: Unfolded, { size: [W, H], paint, onHover, labe
       width: k * w,
       height: k * h
     })
-    for (const type of ['pointerenter', 'pointermove'])
-      node.addEventListener(type, event => onHover?.(id, event as PointerEvent))
-    node.addEventListener('pointerleave', event => onHover?.(undefined, event as PointerEvent))
+    node.style.setProperty('--element-colour', paint(id))
     return node
   })
-  const repaint = () => {
-    for (const node of nodes) node.style.setProperty('--element-colour', paint(node.dataset.id!).colour)
-  }
   // A window in the roof takes the middle.
   const roofWord = word(X(x + edge / 2), Y(y + edge * (net.skylight.area ? 0.2 : 0.5)), L('toit', 'roof'), k * edge),
     floorWord = ground ? word(X(width - ground / 2) + gap, Y(y + edge / 2), L('sol', 'floor'), k * ground) : null
-  const svg = s(
+  return s(
     'svg.unfolded',
     { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label },
     ...nodes,
@@ -200,11 +192,4 @@ export function drawUnfolded(net: Unfolded, { size: [W, H], paint, onHover, labe
     roofWord,
     floorWord
   )
-  repaint()
-  return {
-    svg,
-    repaint,
-    /** It lies flat: there is nothing to turn. */
-    face: () => {}
-  }
 }

@@ -263,7 +263,7 @@ function ofExample() {
 }
 const together = (surfaces: Surface[]): Surface => {
   const area = surfaces.reduce((acc, item) => acc + item.area, 0)
-  return { area, u: area ? surfaces.reduce((acc, item) => acc + item.area * item.u, 0) / area : 0, names: [] }
+  return { area, u: area ? surfaces.reduce((acc, item) => acc + item.area * item.u, 0) / area : 0 }
 }
 const windowsOf = ({ sides, skylight }: Unfolded) => together([...sides.map(({ glass }) => glass), skylight])
 
@@ -295,9 +295,9 @@ function madeOf({ last }: OpenedStudy) {
       'figure.net',
       drawUnfolded(net, {
         size: [300, 190],
-        paint: id => ({ colour: id.startsWith('window') ? palette.opening : palette.raised }),
+        paint: id => (id.startsWith('window') ? palette.opening : palette.raised),
         label: L('Les surfaces de la maison, dépliées', 'The surfaces of the house, unfolded')
-      }).svg,
+      }),
       h(
         'figcaption',
         L(

@@ -690,6 +690,26 @@ describe('A study that the visitor received', () => {
     await close()
   })
   for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: a symbol without a shape stands in its heat picture`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await open(page, whole)
+      expect(await page.locator('#image .house3d, #image .unfolded').count()).toBe(0)
+      expect(await page.locator('#image .diagram').innerText()).toMatch(/^Schéma/)
+      const winter = page.locator('.half.winter')
+      // Every flow has its part, and pointing at one lights the other in both seasons.
+      for (const part of ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']) {
+        const drawn = winter.locator(`.symbolPart[data-part="${part}"]`)
+        expect(await winter.locator(`.stream[data-part="${part}"]`).count(), part).toBe(1)
+        await drawn.focus()
+        expect(await page.locator(`.stream.on[data-part="${part}"]`).count(), part).toBeGreaterThan(0)
+        expect(await page.locator('.symbolPart.on').count(), part).toBe(2)
+        const words = await drawn.getAttribute('aria-label')
+        expect(words, part).toMatch(['air', 'bridges'].includes(part) ? /kWh$/ : /m², .* kWh perdus par m²$/)
+      }
+      expect(errors).toEqual([])
+      await close()
+    })
+  for (const size of [widths[0], widths[2]])
     it(`${size[0]} px: can be tried from the first screen without a file`, { timeout: 60000 }, async () => {
       const { page, errors, close } = await visit(size)
       await toFiles(page)
@@ -1685,10 +1705,8 @@ describe('The year chooses the time', () => {
       page = await context.newPage()
     await page.goto(address)
     await calculated(page)
-    await page.touchscreen.tap(...(await spot(page, 220)))
+    await page.touchscreen.tap(...(await spot(page, 219.5)))
     await becomes(page, /^Du \d+ .*août/)
-    // The page goes to the picture of these days by itself, just after it is drawn.
-    await page.waitForTimeout(300)
     expect(await page.locator('.canvas').evaluate(node => getComputedStyle(node).touchAction)).toBe('pan-y')
     // Touch events of the browser itself: the finger keeps what it holds while the page is drawn again under it.
     const client = await context.newCDPSession(page),
@@ -1703,7 +1721,8 @@ describe('The year chooses the time', () => {
       }
       await touch('touchEnd')
     }
-    const middle = await spot(page, 220)
+    // By the middle of the three days: beside it an edge would be taken instead.
+    const middle = await spot(page, 219.4)
     await swipe(middle, (await spot(page, 20))[0])
     await becomes(page, /janvier/)
     // An edge, from the end of July to the 10th of September.

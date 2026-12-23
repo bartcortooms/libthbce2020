@@ -11,6 +11,7 @@ import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
 import { flowPicture, thickness } from './flow.ts'
 import { season } from './lanes.ts'
+import { massing } from './model.ts'
 import { choices } from './options.ts'
 import { monthsBetween, seasonsPicture } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
@@ -127,17 +128,19 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     size = narrow ? Math.min(560, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
     H = Math.round(Math.min(within(340, W * 0.335, 480), roomFor(480))),
-    key = [whole, narrow, W, L('fr', 'en')].join()
+    plain = !massing(run.house),
+    key = [whole, narrow, plain, W, L('fr', 'en')].join()
   if (kept?.key !== key)
     kept = {
       key,
       drawing: whole
-        ? seasonsPicture({ W: size, H, narrow, onPick: choose, canPick })
+        ? seasonsPicture({ W: size, H, narrow, plain, onPick: choose, canPick })
         : flowPicture({
             W: size,
             H: narrow ? Math.round(362 + within(0, (size - 400) * 0.3, 50)) : H,
             form: narrow ? 'upright' : 'wide',
             narrow,
+            plain,
             full: narrow ? Math.min(210, size * 0.42) : thickness(H),
             name: span,
             onPick: choose,
@@ -196,7 +199,13 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
                           )
                       : L('Faites pivoter la maison.', 'Drag to rotate the house.'))
             )
-          : null
+          : h(
+              'span.diagram',
+              L(
+                'Schéma : le fichier ne donne pas la forme de la maison.',
+                'Diagram: the file does not give the shape of the house.'
+              )
+            )
       )
     ),
     total(run, before)
