@@ -46,7 +46,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
   h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. Always count this way, also for the other option of the reading number-of-the-hour' }
   other_side:
     unit: choice

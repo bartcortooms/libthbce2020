@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
-| Contradictions | Two places in the text disagree | 57 |
-| Gaps | The text does not say what to do, or leaves something undefined | 56 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 15 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 16 |
+| Contradictions | Two places in the text disagree | 65 |
+| Gaps | The text does not say what to do, or leaves something undefined | 62 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 21 |
 
 ## Errors
 
@@ -161,6 +161,18 @@ In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 
 
 Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
 
+### When is the running mean set to 0?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `first-hour-or-first-day` · Eq. 1 and the sentences above it, p. 32, against Eq. 57, p. 76
+
+- `first-hour`: In the first hour of every day, as Eq. 1 prints. That is the one hour in which the mean is calculated for the whole day, so it would be 0 all year.
+- `first-day` **(chosen)**: On the first day of the simulation, as Eq. 57 prints for the same quantity.
+- `other-hours`: Set 0 in the first hour of every day and use the second formula in the 23 others. The text above Eq. 1 says that the value of the first hour holds all day, so this option contradicts it. It is not calculated here.
+
+In 2012: Eq. 49, p. 75, prints j = 1. Sheet 5.1 on the weather has no running mean (pp. 41–42).
+
+Status: Read in another sheet of the same text (4.5). No official answer known.
+
 ### Is the height of the sun in radians or in degrees in the formula for the direct illuminance?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` · §3.1.3, p. 32, against Table 1, pp. 28–29
@@ -184,6 +196,39 @@ In 2012: Sheet 5.2 goes from the preliminaries straight to the direct irradiance
 Status: Geometry. No official answer known.
 
 ## Contradictions
+
+### Does a cool day in the middle of the season belong to the period?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `days-between` · The sentence above the algorithm, p. 32, against Eq. 2, p. 33, and §13.5.3.4, p. 1402
+
+- `first-to-last` **(chosen)**: Yes. Every day from the first to the last counts.
+- `each-day`: No. Only the days on which the running mean is high enough count.
+
+In 2012: The method has no such period. Sheet 5.1 (pp. 41–42) ends with the illuminances.
+
+Status: The equation. No official answer known.
+
+### Is a day of exactly 16 °C warm enough?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `exactly-sixteen-degrees` · The algorithm, pp. 32–33, against the sentence above it, p. 32, and p. 1402
+
+- `included` **(chosen)**: Yes, as both searches print.
+- `excluded`: No. The two sentences say above 16 °C.
+
+In 2012: The method has no such period.
+
+Status: No official answer known.
+
+### Does the period follow the 16 °C or the comfort limit that it is said to stand for?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `threshold-or-setpoint` · §3.1.3, p. 32, and §13.5.3.4, p. 1402, with Eq. 58, p. 76, and Table 7, p. 72
+
+- `sixteen-degrees` **(chosen)**: The 16 °C, whatever the building.
+- `comfort-limit`: The days on which the comfort limit is above the cooling setpoint. The setpoint is not an input here, so this option is not calculated.
+
+In 2012: The method has the same comfort limits (Eq. 50, p. 75) and no such period.
+
+Status: The text prints the number. No official answer known.
 
 ### In which unit does the module enter, and in which does the flow come out?
 
@@ -404,6 +449,40 @@ Status: The official workbook settles it.
 In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
 
 Status: No official answer known.
+
+### What is the legal time when the sum passes 24?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `below-24-hours` · The formula on p. 31 and the sentences above it, against pp. 174, 180 and 1330
+
+- `reduced` **(chosen)**: Subtract 24. Midnight is 0.
+- `as-printed`: Leave 24, 25 and 26, as the formula gives them.
+- `one-to-twenty-four`: Subtract 24 only above 24. Midnight is 24.
+
+In 2012: Page 41 prints the same formula and the same "strictement".
+
+Status: The sentence beside the formula. No official answer known for the sheets that count to 24.
+
+### Is hleg the legal time at the start or at the end of the hour?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `start-or-end-of-the-hour` · p. 31 with Table 1, p. 28, and the table of p. 56, against pp. 462 and 1112
+
+- `end` **(chosen)**: At the end. The hour from 0 to 1 in the morning has hleg 1.
+- `start`: At the start. The same hour has hleg 0.
+
+In 2012: Page 41 has the same formula and p. 62 the same table.
+
+Status: No official answer known.
+
+### Is the last hour of the year in hour 1 or hour 2 of the scenarios?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `last-hour-of-the-year` · Table of p. 56, row 8759, against row 1895 and p. 31
+
+- `winter-time` **(chosen)**: In hour 1, from 0 to 1 h legal time, as every other hour that starts at 23 h UTC in winter.
+- `as-printed`: In hour 2, from 1 to 2 h, as the row prints. The offset is then 2 hours in this one hour.
+
+In 2012: Page 62 prints the same row, and row 1895 as well. Its line under the table differs and does not match the table either.
+
+Status: No official answer known. Two editions have the same row.
 
 ### Which mean drives the two-week mass, and which the yearly mass?
 
@@ -767,6 +846,28 @@ In 2012: The same prints: a sum without a condition on p. 350, "vertical" and m�
 
 Status: No official answer known. The choice changes L_gr_pt only.
 
+### What is the default solar factor of glazing that lets in less than 0.1?
+
+[Solar and light factors of one window](components/window-factors.yaml), `dark-glazing` · Eq. 215, p. 238, against Table 35, p. 225
+
+- `as-printed`: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+- `not-below-zero` **(chosen)**: The factor is never below 0.
+
+In 2012: Eq. 392, p. 305, is the same. Table 40 (p. 293) prints no minimum for this factor.
+
+Status: No official answer known.
+
+### Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?
+
+[Solar and light factors of one window](components/window-factors.yaml), `protected-window-in-th-bc` · Eq. 216, p. 238, against Table 35, p. 222, and Eq. 214, p. 238
+
+- `own-values` **(chosen)**: The values under conditions c count. Eq. 216 only supplies them when they are not known.
+- `always-those-of-th-d`: The factor is the same in every calculation, by convention, even where the product has another value. Eq. 216 says it of the sum. This option takes it for each part.
+
+In 2012: Page 305, Eq. 393, has the same words, and Eq. 391, p. 304, the same two sets.
+
+Status: No official answer known.
+
 ### Does an automatic protection that is partly closed insulate the window?
 
 [Heat and light through one window](components/window-heat-and-light.yaml), `half-closed-automatic-protection` · Eq. 211, p. 232, and Note 3, p. 233, against Eq. 222, p. 240
@@ -802,6 +903,18 @@ In 2012: Eq. 11, p. 49, and Eq. 399, p. 306, print the same formulas, and Table 
 Status: No official answer known for 2020. The same reading is made in the components opaque-walls and sun-and-sky-on-a-surface.
 
 ## Gaps
+
+### What are the two days when no day reaches 16 °C?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `no-warm-day` · The algorithm, pp. 32–33
+
+- `no-period` **(chosen)**: The first day is set to 0 like the last. No day of the year lies between them, so the period is empty.
+- `whole-year`: They keep the days on which the searches start, 0 and 365. The whole year is then in the period.
+- `refuse`: The two variables never receive a value, so there is no result. This option is not calculated here.
+
+In 2012: The method has no such period.
+
+Status: A convention for the two numbers. No official answer known.
 
 ### How is a fixed inlet described?
 
@@ -1080,6 +1193,29 @@ Status: No official answer known.
 - `applied`: Yes. Multiply ah by the indicator. To calculate it, pass 0 as p_s_ECS in an hour without occupants.
 
 In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
+
+Status: No official answer known.
+
+### Does the offset come from the calendar of p. 56 or from the weather file?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `source-of-the-offset` · Table 1, p. 28, and p. 31, against the table of p. 56
+
+- `calendar` **(chosen)**: From the calendar. It is 2 hours from iteration 1896 to 7031 and 1 hour otherwise.
+- `weather-file`: From the file, as the parameter EHLO of Table 1, which p. 31 passes on unchanged. The change could then fall on another hour. No formula gives it, so this option is not calculated here.
+
+In 2012: Table 1, pp. 39–40, lists the same parameter, and p. 62 has the same table.
+
+Status: No official answer known.
+
+### To which month and week does the last day of the year belong?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `days-after-week-52` · Table of weeks per month, p. 56
+
+- `none` **(chosen)**: To none. m and s are 0, and each scenario must say what holds then.
+- `fifth-week-of-december`: To a week 5 of month 12, which the table does not have.
+- `first-week-of-the-year`: To week 1 of month 1, as if the year started again.
+
+In 2012: Page 62 has the same table and is silent too.
 
 Status: No official answer known.
 
@@ -1377,6 +1513,45 @@ In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and 
 
 Status: No official answer known.
 
+### Which factors does a venetian blind have when the sun stands between two heights of the table?
+
+[Solar and light factors of one window](components/window-factors.yaml), `heights-between-the-values` · Eq. 212, p. 236, and the tables on pp. 235 and 236
+
+- `only-the-six-heights`: Eq. 212 allows the heights 0, 15, 30, 45, 60 and 75 degrees and no other. Any other height is refused.
+- `straight-line` **(chosen)**: The factors change along a straight line from one height to the next. For slats that follow the sun this holds for diffuse and reflected light too, because the angle of the slats changes along with the height.
+- `nearest-height`: The values of the nearest height count. Halfway, those of the upper one.
+- `height-below`: The values of the height just below count, until the sun reaches the next one.
+
+In 2012: Eq. 389, p. 303, allows the same six heights and says nothing of others.
+
+Status: No official answer known.
+
+### Which factors hold when the sun is above 75 degrees or below 0?
+
+[Solar and light factors of one window](components/window-factors.yaml), `heights-outside-the-table` · Eq. 212, p. 236, against Eq. 6, p. 40
+
+- `refused`: The table ends at 0 and 75 degrees, so the hour cannot be calculated.
+- `nearest-end` **(chosen)**: Above 75 degrees the values of 75 hold, and below 0 those of 0. Slats that follow the sun then stand at 15 and at 90 degrees.
+- `down-to-zero`: Above 75 degrees the factors for direct sunlight and direct light go along a straight line to 0 at 90 degrees. The others would need a rule of their own, so this option is not calculated here.
+- `line-extended`: The straight line between the last two heights goes on beyond them, up to 90 degrees and down to −90. Factors below 0 are possible. For fixed slats only the factors for direct sunlight and direct light change.
+
+In 2012: Eq. 389, p. 303, has the same six heights.
+
+Status: No official answer known.
+
+### How is the default solar factor divided into its three parts?
+
+[Solar and light factors of one window](components/window-factors.yaml), `parts-of-the-default` · Eq. 215 and the sentence below Eq. 216, p. 238
+
+- `from-the-heat-given-off` **(chosen)**: What is taken off comes from the second part first, then from the third and last from the first. The sunlight that enters directly stays the same as long as possible.
+- `in-proportion`: Each part shrinks by the same share.
+- `from-the-direct-sunlight`: The 0.1 comes off the first part and the others stay. Where the first part is smaller than what comes off, it falls below 0.
+- `by-the-th-s-rules`: The page refers to the Th-S rules for the division. They are not part of Annexe III, so this option cannot be calculated here. A caller who has the three parts gives them as known values.
+
+In 2012: Page 305 has the same sentence.
+
+Status: No official answer known.
+
 ### What do Eqs. 235 to 237 say beyond the right edge?
 
 [Heat and light through one window](components/window-heat-and-light.yaml), `cut-off-formulas` · Eqs. 235, 236 and 237, p. 244
@@ -1409,6 +1584,16 @@ In 2012: The same section, p. 297, ends with a sentence that leaves buffer space
 Status: No official answer known.
 
 ## Unclear wording
+
+### What happens on day 0, where the first search starts, and when does a search stop?
+
+[Adaptive comfort period](components/adaptive-comfort-period.yaml), `day-zero` · The two searches, pp. 32–33
+
+- `nothing` **(chosen)**: Nothing. The first search tries days 1 to 365 and the second 365 to 1. Each stops at the first day that is warm enough.
+
+In 2012: The method has no such period.
+
+Status: The text itself, read as a whole.
 
 ### Is the hyphen in front of the unnumbered formula a minus sign?
 
@@ -1461,6 +1646,28 @@ Status: No official answer known for 2020. The previous official text uses θei 
 - `as-in-the-file`: No. Pass Teau0, the value at sea level.
 
 In 2012: Page 41 prints the same correction, and p. 942 the same description.
+
+Status: The text itself, read as a whole.
+
+### Does the weekday change at midnight in legal time or in UTC?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `day-of-the-scenarios` · pp. 31 and 56
+
+- `legal` **(chosen)**: In legal time. The hour that starts at 23 h UTC on a Sunday is hour 1 of Monday.
+- `utc`: In UTC. That hour is then hour 1 of the Sunday that is ending.
+
+In 2012: Pages 41 and 62 say the same.
+
+Status: The text itself for the scenarios. It does not say how the weather file counts its weekday.
+
+### To which time are the one or two hours added?
+
+[Legal time and the calendar of the scenarios](components/legal-time.yaml), `utc-or-solar-time` · p. 31 against Table 1, pp. 28–29, and p. 56
+
+- `utc` **(chosen)**: To UTC.
+- `solar-time`: To the time that the sun gives at the site, as the word "solaire" says. It differs from UTC by the longitude and the season.
+
+In 2012: Page 41 has the same words, pp. 39–40 the same table and p. 62 the same comparison.
 
 Status: The text itself, read as a whole.
 
@@ -1533,6 +1740,38 @@ Status: The text itself.
 In 2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
 
 Status: No official answer known. No other reading was found.
+
+### Which 24 hours does the average for day j cover?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `which-day-is-averaged` · Eq. 1, p. 32, and Table 1, p. 29
+
+- `day-before` **(chosen)**: Those of day j − 1. The name θei,moy(j) carries the day for which the average serves.
+
+In 2012: Table 7, p. 73, has the same words, and Eq. 49, p. 75, the same sum.
+
+Status: The text itself.
+
+### Does the day start at midnight UTC or at midnight legal time?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `utc-or-legal-day` · §3.1.3, p. 32, with Table 1, pp. 28–29
+
+- `utc` **(chosen)**: At midnight UTC. Day 1 is hours 1 to 24 of the weather file.
+- `legal`: At midnight legal time, one or two hours earlier. No formula changes. The caller passes other hours. The first day and the day on which summer time starts then have 23, the day on which it ends 25, and 24 no longer divides them all.
+
+In 2012: Table 1, pp. 39–40, has the same descriptions of IHJ and Htsm.
+
+Status: The text itself, for the description that names a clock.
+
+### Is the temperature at the site averaged, or the one of the weather file?
+
+[Running mean of the outdoor temperature](components/running-mean-outdoor-temperature.yaml), `corrected-for-altitude` · Eq. 1, p. 32, and Table 1, pp. 28–29, against Eq. 57, p. 76
+
+- `at-the-site` **(chosen)**: At the site, after the altitude correction. It is the T_e of outdoor-climate.
+- `in-the-file`: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
+
+In 2012: Eq. 49, p. 75, writes θei.
+
+Status: The text itself.
 
 ### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
 
