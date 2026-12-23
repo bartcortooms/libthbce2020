@@ -11,7 +11,6 @@ import { jumps } from './jumps.ts'
 import { direction } from './lessons.ts'
 import { titles, wordsFor } from './options.ts'
 import { phone } from './screen.ts'
-import { skyOver } from './sky.ts'
 import type { Child } from './dom.ts'
 import type { Look } from './lessons.ts'
 import type { Offered } from './options.ts'
@@ -151,8 +150,7 @@ const coming = (known: boolean) =>
   h(
     'p.cause.coming',
     known ? L('La cause se calcule…', 'The cause is being calculated…') : null,
-    // On a phone this sheet lies over the year.
-    phone() ? skyOver() : null
+    h('progress', { max: 1, value: state.progress })
   )
 const without = () =>
   h(

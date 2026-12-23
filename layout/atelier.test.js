@@ -797,61 +797,6 @@ describe('Before the picture is ready', () => {
   )
 })
 
-describe('While a year is calculated', () => {
-  const places = page =>
-      page.evaluate(() =>
-        ['#image', '#year', '.canvas', '.months'].map(name =>
-          Math.round(document.querySelector(name).getBoundingClientRect().top)
-        )
-      ),
-    /** How much of the sky over the year is painted, from 0 to 1. */
-    painted = page =>
-      page.evaluate(() => {
-        const canvas = document.querySelector('.canvas .sky canvas'),
-          { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
-        let count = 0
-        for (let i = 3; i < data.length; i += 4) if (data[i]) count++
-        return (4 * count) / data.length
-      }),
-    begun = page => page.waitForFunction(() => document.body.dataset.sky === 'on'),
-    over = page => page.waitForFunction(() => !document.body.dataset.sky)
-
-  it('the sun goes through the year, nothing moves, and it leaves the year uncovered', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference')
-    await over(page)
-    await page.locator('[data-key="set-wall"]').click()
-    const before = await places(page)
-    await page.locator('.choose .option').first().click()
-    await begun(page)
-    await page.waitForFunction(() => document.querySelector('.canvas .sunDate').textContent)
-    const first = await page.locator('.canvas .sunDate').textContent()
-    await page.waitForFunction(was => document.querySelector('.canvas .sunDate').textContent !== was, first)
-    expect(first).toMatch(/^\d/)
-    expect(await painted(page)).toBeGreaterThan(0)
-    expect(await places(page)).toEqual(before)
-    await calculated(page)
-    await over(page)
-    expect(await places(page)).toEqual(before)
-    expect(await page.locator('.canvas .sky').evaluate(node => getComputedStyle(node).opacity)).toBe('0')
-    expect(errors).toEqual([])
-    await close()
-  })
-  it('there is no sun for who asked for less motion: the light alone follows', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit(widths[2])
-    expect(await page.evaluate(() => document.body.dataset.sky)).toBeUndefined()
-    await page.locator('[data-key="set-wall"]').click()
-    await page.locator('.choose .option').first().click()
-    await page.waitForFunction(() => document.querySelector('#busy progress')?.value > 0.1)
-    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
-    expect(await painted(page)).toBeGreaterThan(0)
-    expect(await page.locator('.canvas .sunDate').evaluate(node => node.style.opacity)).toBe('0')
-    await calculated(page)
-    expect(await page.evaluate(() => document.body.dataset.sky)).toBeUndefined()
-    expect(errors).toEqual([])
-    await close()
-  })
-})
-
 /** Every word of the pictures: its size on the screen, and those that stand on one another or are cut. */
 const words = page =>
   page.evaluate(() => {
