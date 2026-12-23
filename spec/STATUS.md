@@ -1,0 +1,17 @@
+# State of each component
+
+Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages.
+
+**It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) amends Annexe III too, and the ministry's PDF does not contain it yet. According to its title and the trade press it concerns digital radiators, in part 16. We have not read its text, so we cannot confirm that the components below are unaffected.
+
+| Component | Equations | Read blind | Reviewed | Planted errors missed | Implemented blind | Library |
+| --- | --- | --- | --- | --- | --- | --- |
+| [air-inlets](components/air-inlets.yaml) | 141–146 | One reader, 23 cases | Yes, then corrected | 0 of 216 | Python, agrees | Agrees, except that it refuses a fixed inlet of size 0 |
+| [artificial-lighting](components/artificial-lighting.yaml), dwellings only | 781, 784, 786, 789, 790 | One reader, 22 cases | Yes, then corrected | 0 of 1,460 | Python, agrees | Agrees |
+| [group-heat-balance](components/group-heat-balance.yaml) | 361–371 | Two readers | Yes, then corrected | 3 of 1,253 | Rust and Python, agree | Agrees |
+| [group-gains](components/group-gains.yaml) | 346–352, 372 | One reader, 74 cases | Yes, then corrected | 0 of 553 | Python, agrees | Agrees where both calculate; stricter in three places |
+| [group-exchanges](components/group-exchanges.yaml) | 311–314, 317, 320, 323–326, 333–345 | One reader, 24 cases | Yes, then corrected | 0 of 366 | Python, agrees, except on negative humidity, which the component accepts since a later comparison | Agrees where both calculate; differences in what each refuses |
+| [opaque-walls](components/opaque-walls.yaml) | 283–297 | One reader, 34 cases | Yes, then corrected | 1 of 1,294 | Python, agrees, except on hour 0, which the component refuses since the review | Agrees on the walls. It counts the hours of the year from 0, so its season of planted walls is one hour later |
+| [thermal-bridges](components/thermal-bridges.yaml) | 299–310 | One reader, 14 cases | Yes, then corrected | 0 of 127 | Python, agrees | Agrees on what it calculates; it has no `H_Th_set_l` or total length |
+
+*Planted errors* are single small changes to a formula or number that change a result. Errors of meaning are harder. See the [journal](JOURNAL.md).

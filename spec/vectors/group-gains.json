@@ -1,0 +1,3716 @@
+{
+ "component": "group-gains",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-house-medium-G2-F4",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 818.3528782214009,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-G0",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 0,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-G1",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 831.861322665846,
+    "phi_la": 0,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-G3",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 810.0504694646839,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-G7",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 683.591989332513,
+    "phi_la": 0,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-G8",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 670.083544888068,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.438937728937729,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 438.937728937729,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-F1",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 818.3528782214009,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.0371111111111111,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 37.1111111111111,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-F2",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 818.3528782214009,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 444.444444444444,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-F3",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 818.3528782214009,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.407333333333333,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 407.333333333333,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-house-medium-F5",
+   "why": "ordinary house, class 3, two bays, sunny winter hour",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 250.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 818.3528782214009,
+    "phi_mq": 1116.13867733415,
+    "f_rs": 0.0316043956043956,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 31.6043956043956,
+    "phi_sys_rad_mq": 555.555555555556
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G2-F4",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 684.8957264957261,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G0",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 0,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G1",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 729.162393162393,
+    "phi_la": 0,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G3",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 628.1797501643657,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G7",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 699.651282051282,
+    "phi_la": 0,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-G8",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 655.384615384615,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.202991452991453,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 162.393162393162,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-F1",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 684.8957264957261,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.133333333333333,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 106.666666666667,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-F2",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 684.8957264957261,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.222222222222222,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 177.777777777778,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-F3",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 684.8957264957261,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.0888888888888889,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 71.1111111111111,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-heavy-glazed-F5",
+   "why": "class 5, much glass, small light area",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 360.0,
+    "A_baies": 48.0,
+    "A_mq": 280.0,
+    "H_ges": 63.0,
+    "F_s1": 7100,
+    "F_s3": 315,
+    "phi_sys_rad": 800,
+    "phi_int_conv": 160,
+    "phi_int_occ_conv": 130,
+    "phi_recup_conv": 20,
+    "F_ecl_c": 9,
+    "phi_int_rad": 140,
+    "phi_int_occ_rad": 145,
+    "phi_recup_rad": 16,
+    "F_ecl_r": 31
+   },
+   "expect": {
+    "phi_i": 1344.0,
+    "phi_l": 44.2666666666667,
+    "phi_la": 684.8957264957261,
+    "phi_mq": 5992.83760683761,
+    "f_rs": 0.114102564102564,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 91.2820512820513,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-class4-night-G2-F4",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.655555555556,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-G0",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 0,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-G1",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 128.666666666667,
+    "phi_la": 0,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-G3",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.6555555555551,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-G7",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 0,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-G8",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 0.0,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.328205128205128,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 393.846153846154,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-F1",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.655555555556,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.0388888888888889,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 46.6666666666667,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-F2",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.655555555556,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.333333333333333,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 400.0,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-F3",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.655555555556,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.294444444444444,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 353.333333333333,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-class4-night-F5",
+   "why": "class 4, night: sun is zero, only internal gains are shared",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 540.0,
+    "A_baies": 21.0,
+    "A_mq": 360.0,
+    "H_ges": 25.2,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 1200,
+    "phi_int_conv": 90,
+    "phi_int_occ_conv": 140,
+    "phi_recup_conv": 45,
+    "F_ecl_c": 32,
+    "phi_int_rad": 75,
+    "phi_int_occ_rad": 155,
+    "phi_recup_rad": 28,
+    "F_ecl_r": 128
+   },
+   "expect": {
+    "phi_i": 307.0,
+    "phi_l": 15.0111111111111,
+    "phi_la": 113.655555555556,
+    "phi_mq": 257.333333333333,
+    "f_rs": 0.0337606837606838,
+    "f_rm": 0.666666666666667,
+    "phi_sys_rad_s": 40.5128205128205,
+    "phi_sys_rad_mq": 800.0
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G2-F4",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -96.22483660130719,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G0",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": 0,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G1",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": -56.8692810457516,
+    "phi_la": 0,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G3",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -83.1931623931624,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G7",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": -53.2915032679739,
+    "phi_la": 0,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G8",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -92.6470588235294,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-F1",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -96.22483660130719,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.244444444444444,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 97.7777777777778,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-F2",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -96.22483660130719,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.222222222222222,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-F3",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -96.22483660130719,
+    "phi_mq": 3367.86928104575,
+    "f_rs": -0.0222222222222222,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": -8.88888888888889,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-F5",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": -96.22483660130719,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.213186813186813,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 85.2747252747253,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G2-F4",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G0",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G1",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G3",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G7",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-G8",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-F1",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.222222222222222,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-F2",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.222222222222222,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-F3",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.0,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 0.0,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-full-exactly-F5",
+   "why": "A_mq + A_baies = A_tparois exactly: nothing is missing",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 40.0,
+    "A_mq": 140.0,
+    "H_ges": 46.8,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 35.7777777777778,
+    "phi_la": 0.0,
+    "phi_mq": 3275.22222222222,
+    "f_rs": 0.193650793650794,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 77.4603174603175,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G2-F4",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G0",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 0,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G1",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 55.1111111111111,
+    "phi_la": 0,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G3",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G7",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 0,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-G8",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 0.0,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-F1",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.0,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 0.0,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-F2",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-F3",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.444444444444444,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 88.8888888888889,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-no-bays-F5",
+   "why": "group without a bay (corridor): 361 divides by zero",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 90.0,
+    "A_baies": 0.0,
+    "A_mq": 50.0,
+    "H_ges": 0.0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_sys_rad": 200,
+    "phi_int_conv": 30,
+    "phi_int_occ_conv": 65,
+    "phi_recup_conv": 8,
+    "F_ecl_c": 6,
+    "phi_int_rad": 25,
+    "phi_int_occ_rad": 70,
+    "phi_recup_rad": 5,
+    "F_ecl_r": 24
+   },
+   "expect": {
+    "phi_i": 109.0,
+    "phi_l": 0.0,
+    "phi_la": 55.1111111111111,
+    "phi_mq": 68.8888888888889,
+    "f_rs": 0.0,
+    "f_rm": 0.555555555555556,
+    "phi_sys_rad_s": 0.0,
+    "phi_sys_rad_mq": 111.111111111111
+   }
+  },
+  {
+   "id": "reader-two-areas-G2-F4",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 684.416236941304,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-G0",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 0,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-G1",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 697.924681385748,
+    "phi_la": 0,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-G3",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "window-loss-of-the-light-walls": "a-loss-spread-over-both"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 676.24731256529,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-G7",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "window-loss-of-the-light-walls": "the-loss-of-the-windows"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 573.922014719081,
+    "phi_la": 0,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-G8",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "other-radiant-heat-on-the-light-walls": "as-printed"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 560.413570274637,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.372271062271062,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 372.271062271062,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-F1",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 684.416236941304,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.0371111111111111,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 37.1111111111111,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-F2",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "all-but-the-mass"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 684.416236941304,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.377777777777778,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 377.777777777778,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-F3",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "light-walls-only"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 684.416236941304,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.340666666666667,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 340.666666666667,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-two-areas-F5",
+   "why": "317 multiplies by A, 313 by A^gr, with A = 112 and A^gr = 100: only if the two differ",
+   "origin": "independent-reading",
+   "readings": {
+    "emitter-share-of-the-surface-point": "windows-only-net"
+   },
+   "given": {
+    "A_tparois": 450.0,
+    "A_baies": 16.7,
+    "A_mq": 280.0,
+    "H_ges": 22.55,
+    "F_s1": 1760,
+    "F_s3": 97,
+    "phi_sys_rad": 1000,
+    "phi_int_conv": 210,
+    "phi_int_occ_conv": 95,
+    "phi_recup_conv": 37,
+    "F_ecl_c": 14,
+    "phi_int_rad": 180,
+    "phi_int_occ_rad": 105,
+    "phi_recup_rad": 23,
+    "F_ecl_r": 56
+   },
+   "expect": {
+    "phi_i": 629.0,
+    "phi_l": 13.5084444444444,
+    "phi_la": 684.416236941304,
+    "phi_mq": 1250.07531861425,
+    "f_rs": 0.0316043956043956,
+    "f_rm": 0.622222222222222,
+    "phi_sys_rad_s": 31.6043956043956,
+    "phi_sys_rad_mq": 622.222222222222
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G0C1",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "heavy-area-above-the-room": "cut-the-light-walls"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": 0,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G0C2",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "sunlight-on-the-light-walls": "as-printed",
+    "other-radiant-heat-on-the-light-walls": "as-printed",
+    "heavy-area-above-the-room": "cut-at-the-room"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": 0,
+    "phi_mq": 3271.64444444444,
+    "f_rm": 0.755555555555556
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G2C1",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "heavy-area-above-the-room": "cut-the-light-walls"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": 0.0,
+    "phi_mq": 3367.86928104575,
+    "f_rs": 0.190964590964591,
+    "f_rm": 0.777777777777778,
+    "phi_sys_rad_s": 76.3858363858364,
+    "phi_sys_rad_mq": 311.111111111111
+   }
+  },
+  {
+   "id": "reader-negative-light-area-G2C2",
+   "why": "A_mq + A_baies > A_tparois: the light area is negative",
+   "origin": "independent-reading",
+   "readings": {
+    "heavy-area-above-the-room": "cut-at-the-room"
+   },
+   "given": {
+    "A_tparois": 180.0,
+    "A_baies": 44.0,
+    "A_mq": 140.0,
+    "H_ges": 51.2,
+    "F_s1": 3500,
+    "F_s3": 150,
+    "phi_sys_rad": 400,
+    "phi_int_conv": 80,
+    "phi_int_occ_conv": 60,
+    "phi_recup_conv": 11,
+    "F_ecl_c": 5,
+    "phi_int_rad": 70,
+    "phi_int_occ_rad": 65,
+    "phi_recup_rad": 9,
+    "F_ecl_r": 17
+   },
+   "expect": {
+    "phi_i": 656.0,
+    "phi_l": 39.3555555555556,
+    "phi_la": 0.0,
+    "phi_mq": 3271.64444444444,
+    "f_rm": 0.755555555555556
+   }
+  },
+  {
+   "id": "winter-day-with-heating",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 13.777777777777779,
+    "phi_la": 576.0930232558139,
+    "phi_mq": 800.1291989664082,
+    "f_rs": 0.4376068376068376,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 437.6068376068376,
+    "phi_sys_rad_mq": 555.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 310,
+    "phi_la_sun": 452.09302325581393,
+    "phi_la_other": 124
+   }
+  },
+  {
+   "id": "summer-day-with-cooling",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 2600,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": -1500
+   },
+   "expect": {
+    "phi_i": 600,
+    "phi_l": 13.777777777777779,
+    "phi_la": 1103.5348837209303,
+    "phi_mq": 1532.687338501292,
+    "f_rs": 0.4376068376068376,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": -656.4102564102565,
+    "phi_sys_rad_mq": -833.3333333333334
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 310,
+    "phi_la_sun": 979.5348837209302,
+    "phi_la_other": 124
+   }
+  },
+  {
+   "id": "night-without-sunlight",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 325,
+    "phi_l": 13.777777777777779,
+    "phi_la": 124,
+    "phi_mq": 172.22222222222223,
+    "f_rs": 0.4376068376068376,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 437.6068376068376,
+    "phi_sys_rad_mq": 555.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 310,
+    "phi_la_sun": 0,
+    "phi_la_other": 124
+   }
+  },
+  {
+   "id": "only-sunlight",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 1000,
+    "F_s3": 0,
+    "phi_int_conv": 0,
+    "phi_int_occ_conv": 0,
+    "phi_recup_conv": 0,
+    "F_ecl_c": 0,
+    "phi_int_rad": 0,
+    "phi_int_occ_rad": 0,
+    "phi_recup_rad": 0,
+    "F_ecl_r": 0,
+    "phi_sys_rad": 0
+   },
+   "expect": {
+    "phi_i": 100,
+    "phi_l": 0,
+    "phi_la": 376.74418604651163,
+    "phi_mq": 523.2558139534884,
+    "f_rs": 0.4376068376068376,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 0,
+    "phi_sys_rad_mq": 0
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 0,
+    "phi_la_sun": 376.74418604651163,
+    "phi_la_other": 0
+   }
+  },
+  {
+   "id": "only-lighting",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 0,
+    "phi_int_occ_conv": 0,
+    "phi_recup_conv": 0,
+    "F_ecl_c": 50,
+    "phi_int_rad": 0,
+    "phi_int_occ_rad": 0,
+    "phi_recup_rad": 0,
+    "F_ecl_r": 90,
+    "phi_sys_rad": 0
+   },
+   "expect": {
+    "phi_i": 50,
+    "phi_l": 4,
+    "phi_la": 36,
+    "phi_mq": 50,
+    "f_rs": 0.4376068376068376,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 0,
+    "phi_sys_rad_mq": 0
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 90,
+    "phi_la_sun": 0,
+    "phi_la_other": 36
+   }
+  },
+  {
+   "id": "no-windows",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 0,
+    "A_mq": 250,
+    "H_ges": 0,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 325,
+    "phi_l": 0,
+    "phi_la": 137.77777777777777,
+    "phi_mq": 172.22222222222223,
+    "f_rs": 0.4444444444444444,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 444.44444444444446,
+    "phi_sys_rad_mq": 555.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0,
+    "f_rld": 0.4444444444444444,
+    "f_rmd": 0.5555555555555556,
+    "f_rla": 0.4444444444444444,
+    "radiant_gains": 310,
+    "phi_la_sun": 0,
+    "phi_la_other": 137.77777777777777
+   }
+  },
+  {
+   "id": "no-heavy-walls",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 0,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 13.777777777777779,
+    "phi_la": 1376.2222222222222,
+    "phi_mq": 0,
+    "f_rs": 0.9931623931623932,
+    "f_rm": 0,
+    "phi_sys_rad_s": 993.1623931623932,
+    "phi_sys_rad_mq": 0
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 1,
+    "f_rmd": 0,
+    "f_rla": 0.9555555555555556,
+    "radiant_gains": 310,
+    "phi_la_sun": 1080,
+    "phi_la_other": 296.22222222222223
+   }
+  },
+  {
+   "id": "no-light-walls",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 430,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 13.777777777777779,
+    "phi_la": 0,
+    "phi_mq": 1376.2222222222222,
+    "f_rs": 0.037606837606837605,
+    "f_rm": 0.9555555555555556,
+    "phi_sys_rad_s": 37.60683760683761,
+    "phi_sys_rad_mq": 955.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0,
+    "f_rmd": 1,
+    "f_rla": 0,
+    "radiant_gains": 310,
+    "phi_la_sun": 0,
+    "phi_la_other": 0
+   }
+  },
+  {
+   "id": "heavy-area-above-the-room",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 500,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 13.777777777777779,
+    "phi_la": -224.0361757105943,
+    "phi_mq": 1600.2583979328165,
+    "f_rs": -0.11794871794871795,
+    "f_rm": 1.1111111111111112,
+    "phi_sys_rad_s": -117.94871794871794,
+    "phi_sys_rad_mq": 1111.111111111111
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": -0.16279069767441862,
+    "f_rmd": 1.1627906976744187,
+    "f_rla": -0.15555555555555556,
+    "radiant_gains": 310,
+    "phi_la_sun": -175.8139534883721,
+    "phi_la_other": -48.22222222222222
+   }
+  },
+  {
+   "id": "windows-that-lose-more-than-they-receive",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 3,
+    "A_mq": 250,
+    "H_ges": 40,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 2.066666666666667,
+    "phi_la": 611.6842654735273,
+    "phi_mq": 776.2490678598061,
+    "f_rs": 0.4346764346764347,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 434.67643467643467,
+    "phi_sys_rad_mq": 555.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0.006666666666666667,
+    "f_rld": 0.4407158836689038,
+    "f_rmd": 0.5592841163310962,
+    "f_rla": 0.43777777777777777,
+    "radiant_gains": 310,
+    "phi_la_sun": 475.9731543624161,
+    "phi_la_other": 135.7111111111111
+   }
+  },
+  {
+   "id": "negative-glazing-conductance",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": 250,
+    "H_ges": -4,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": {
+    "phi_i": 460,
+    "phi_l": 13.777777777777779,
+    "phi_la": 576.0930232558139,
+    "phi_mq": 800.1291989664082,
+    "f_rs": 0.44542124542124545,
+    "f_rm": 0.5555555555555556,
+    "phi_sys_rad_s": 445.42124542124543,
+    "phi_sys_rad_mq": 555.5555555555555
+   },
+   "intermediate": {
+    "f_rl_baies": 0.044444444444444446,
+    "f_rld": 0.4186046511627907,
+    "f_rmd": 0.5813953488372093,
+    "f_rla": 0.4,
+    "radiant_gains": 310,
+    "phi_la_sun": 452.09302325581393,
+    "phi_la_other": 124
+   }
+  },
+  {
+   "id": "refused-only-windows",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 450,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heavy-area",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 20,
+    "A_mq": -1,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-window-area",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": -1,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-loss-through-absent-windows",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 450,
+    "A_baies": 0,
+    "A_mq": 250,
+    "H_ges": 28,
+    "F_s1": 1200,
+    "F_s3": 15,
+    "phi_int_conv": 180,
+    "phi_int_occ_conv": 90,
+    "phi_recup_conv": 25,
+    "F_ecl_c": 30,
+    "phi_int_rad": 170,
+    "phi_int_occ_rad": 95,
+    "phi_recup_rad": 10,
+    "F_ecl_r": 35,
+    "phi_sys_rad": 1000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 344.5,
+    "A_baies": 17,
+    "A_mq": 225.1,
+    "H_ges": -1.9,
+    "F_s1": 2513,
+    "F_s3": 0,
+    "phi_int_conv": 51.3,
+    "phi_int_occ_conv": 135.7,
+    "phi_recup_conv": 113.1,
+    "F_ecl_c": 37.9,
+    "phi_int_rad": 848.4,
+    "phi_int_occ_rad": 398.8,
+    "phi_recup_rad": 230.8,
+    "F_ecl_r": 47.8,
+    "phi_sys_rad": -2224
+   },
+   "expect": {
+    "phi_i": 589.3,
+    "phi_l": 75.2934687953556,
+    "phi_la": 1160.7021337262765,
+    "phi_mq": 2551.504397478368,
+    "f_rs": 0.3471953300690601,
+    "f_rm": 0.653410740203193,
+    "phi_sys_rad_s": -772.1624140735897,
+    "phi_sys_rad_mq": -1453.1854862119012
+   },
+   "intermediate": {
+    "f_rl_baies": 0.04934687953555878,
+    "f_rld": 0.31267175572519085,
+    "f_rmd": 0.6873282442748092,
+    "f_rla": 0.29724238026124816,
+    "radiant_gains": 1525.8,
+    "phi_la_sun": 707.1697099236641,
+    "phi_la_other": 453.53242380261247
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 575.8,
+    "A_baies": 38.8,
+    "A_mq": 70.8,
+    "H_ges": 62.7,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 390.9,
+    "phi_int_occ_conv": 48.5,
+    "phi_recup_conv": 273.9,
+    "F_ecl_c": 142.8,
+    "phi_int_rad": 486.9,
+    "phi_int_occ_rad": 237.4,
+    "phi_recup_rad": 95,
+    "F_ecl_r": 152.8,
+    "phi_sys_rad": -2592.1
+   },
+   "expect": {
+    "phi_i": 856.1,
+    "phi_l": 65.50448072247308,
+    "phi_la": 787.066724557138,
+    "phi_mq": 119.52879472038903,
+    "f_rs": 0.8650744878601774,
+    "f_rm": 0.12295936088919764,
+    "phi_sys_rad_s": -2242.3595799823656,
+    "phi_sys_rad_mq": -318.7229593608892
+   },
+   "intermediate": {
+    "f_rl_baies": 0.06738450850989927,
+    "f_rld": 0.8681564245810056,
+    "f_rmd": 0.1318435754189944,
+    "f_rla": 0.8096561306009031,
+    "radiant_gains": 972.1,
+    "phi_la_sun": 0,
+    "phi_la_other": 787.066724557138
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 842.7,
+    "A_baies": 0,
+    "A_mq": 684.2,
+    "H_ges": 0,
+    "F_s1": 4817.4,
+    "F_s3": 0,
+    "phi_int_conv": 716.9,
+    "phi_int_occ_conv": 395.4,
+    "phi_recup_conv": -48.5,
+    "F_ecl_c": 92.6,
+    "phi_int_rad": 622.9,
+    "phi_int_occ_rad": 177.5,
+    "phi_recup_rad": 98.9,
+    "F_ecl_r": 2.3,
+    "phi_sys_rad": -1801.9
+   },
+   "expect": {
+    "phi_i": 1638.14,
+    "phi_l": 0,
+    "phi_la": 985.0548356473241,
+    "phi_mq": 4252.205164352676,
+    "f_rs": 0.18808591432300936,
+    "f_rm": 0.8119140856769906,
+    "phi_sys_rad_s": -338.9120090186306,
+    "phi_sys_rad_mq": -1462.9879909813694
+   },
+   "intermediate": {
+    "f_rl_baies": 0,
+    "f_rld": 0.18808591432300936,
+    "f_rmd": 0.8119140856769906,
+    "f_rla": 0.18808591432300936,
+    "radiant_gains": 901.6,
+    "phi_la_sun": 815.4765752936988,
+    "phi_la_other": 169.57826035362524
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 704.3,
+    "A_baies": 42.6,
+    "A_mq": 53.7,
+    "H_ges": -4.7,
+    "F_s1": 2281,
+    "F_s3": 186.7,
+    "phi_int_conv": 295.1,
+    "phi_int_occ_conv": 42.7,
+    "phi_recup_conv": -39.6,
+    "F_ecl_c": 58.8,
+    "phi_int_rad": 891.4,
+    "phi_int_occ_rad": 214.8,
+    "phi_recup_rad": 1.8,
+    "F_ecl_r": 39.3,
+    "phi_sys_rad": -840
+   },
+   "expect": {
+    "phi_i": 771.8,
+    "phi_l": 69.39511571773392,
+    "phi_la": 2876.7256606371734,
+    "phi_mq": 254.07922364509247,
+    "f_rs": 0.9244874109278483,
+    "f_rm": 0.07624591793269914,
+    "phi_sys_rad_s": -776.5694251793925,
+    "phi_sys_rad_mq": -64.04657106346727
+   },
+   "intermediate": {
+    "f_rl_baies": 0.060485588527616076,
+    "f_rld": 0.9188453982167145,
+    "f_rmd": 0.08115460178328547,
+    "f_rla": 0.8632684935396848,
+    "radiant_gains": 1147.3,
+    "phi_la_sun": 1886.2977179990933,
+    "phi_la_other": 990.4279426380804
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 413.4,
+    "A_baies": 56.6,
+    "A_mq": 94.5,
+    "H_ges": 55.7,
+    "F_s1": 85.4,
+    "F_s3": 158.5,
+    "phi_int_conv": 543.3,
+    "phi_int_occ_conv": 96.5,
+    "phi_recup_conv": 149,
+    "F_ecl_c": 84.4,
+    "phi_int_rad": 823.7,
+    "phi_int_occ_rad": 118,
+    "phi_recup_rad": -20.4,
+    "F_ecl_r": 199.4,
+    "phi_sys_rad": -1960.3
+   },
+   "expect": {
+    "phi_i": 1040.24,
+    "phi_l": 153.43884857281083,
+    "phi_la": 767.5812164219499,
+    "phi_mq": 276.5399350052393,
+    "f_rs": 0.7566016470225468,
+    "f_rm": 0.22859216255442671,
+    "phi_sys_rad_s": -1483.1662086582987,
+    "phi_sys_rad_mq": -448.1092162554427
+   },
+   "intermediate": {
+    "f_rl_baies": 0.13691340106434446,
+    "f_rld": 0.735145739910314,
+    "f_rmd": 0.2648542600896861,
+    "f_rla": 0.6344944363812288,
+    "radiant_gains": 1120.7,
+    "phi_la_sun": 56.503301569506725,
+    "phi_la_other": 711.0779148524432
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 512,
+    "A_baies": 47.4,
+    "A_mq": 66.8,
+    "H_ges": 86.8,
+    "F_s1": 2506.8,
+    "F_s3": 240.5,
+    "phi_int_conv": 80.6,
+    "phi_int_occ_conv": 228,
+    "phi_recup_conv": 26.5,
+    "F_ecl_c": 147.6,
+    "phi_int_rad": 75.4,
+    "phi_int_occ_rad": 233.2,
+    "phi_recup_rad": 6.4,
+    "F_ecl_r": 184.9,
+    "phi_sys_rad": 1740.2
+   },
+   "expect": {
+    "phi_i": 973.88,
+    "phi_l": 46.2798046875,
+    "phi_la": 2320.134846524564,
+    "phi_mq": 389.60534878793584,
+    "f_rs": 0.8509014423076923,
+    "f_rm": 0.13046875,
+    "phi_sys_rad_s": 1480.738689903846,
+    "phi_sys_rad_mq": 227.04171875
+   },
+   "intermediate": {
+    "f_rl_baies": 0.092578125,
+    "f_rld": 0.8562204046491606,
+    "f_rmd": 0.14377959535083942,
+    "f_rla": 0.776953125,
+    "radiant_gains": 499.9,
+    "phi_la_sun": 1931.7359793370642,
+    "phi_la_other": 388.3988671875
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 629.2,
+    "A_baies": 21,
+    "A_mq": 259,
+    "H_ges": 82.5,
+    "F_s1": 0,
+    "F_s3": 67,
+    "phi_int_conv": 299.2,
+    "phi_int_occ_conv": 73.1,
+    "phi_recup_conv": -20.7,
+    "F_ecl_c": 61.2,
+    "phi_int_rad": 896.4,
+    "phi_int_occ_rad": 68.1,
+    "phi_recup_rad": 235.7,
+    "F_ecl_r": 184.5,
+    "phi_sys_rad": 1153.2
+   },
+   "expect": {
+    "phi_i": 479.8,
+    "phi_l": 46.21535282898919,
+    "phi_la": 768.4952956134774,
+    "phi_mq": 569.9893515575334,
+    "f_rs": 0.5739575110204481,
+    "f_rm": 0.4116338207247298,
+    "phi_sys_rad_s": 661.8878017087808,
+    "phi_sys_rad_mq": 474.6961220597584
+   },
+   "intermediate": {
+    "f_rl_baies": 0.03337571519389701,
+    "f_rld": 0.5741532390660967,
+    "f_rmd": 0.42584676093390333,
+    "f_rla": 0.5549904640813732,
+    "radiant_gains": 1384.7,
+    "phi_la_sun": 0,
+    "phi_la_other": 768.4952956134774
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 756,
+    "A_baies": 46.8,
+    "A_mq": 502.4,
+    "H_ges": 85.3,
+    "F_s1": 1444.7,
+    "F_s3": 0,
+    "phi_int_conv": 733.8,
+    "phi_int_occ_conv": 218.3,
+    "phi_recup_conv": 47.9,
+    "F_ecl_c": 21.6,
+    "phi_int_rad": 625.6,
+    "phi_int_occ_rad": 150.2,
+    "phi_recup_rad": 150.2,
+    "F_ecl_r": 3.4,
+    "phi_sys_rad": -2498.2
+   },
+   "expect": {
+    "phi_i": 1166.07,
+    "phi_l": 57.534285714285716,
+    "phi_la": 633.3747796309725,
+    "phi_mq": 1538.7209346547418,
+    "f_rs": 0.32305075876504447,
+    "f_rm": 0.6645502645502646,
+    "phi_sys_rad_s": -807.0454055468341,
+    "phi_sys_rad_mq": -1660.179470899471
+   },
+   "intermediate": {
+    "f_rl_baies": 0.06190476190476191,
+    "f_rld": 0.2915961646926114,
+    "f_rmd": 0.7084038353073886,
+    "f_rla": 0.27354497354497354,
+    "radiant_gains": 929.4,
+    "phi_la_sun": 379.1420812182741,
+    "phi_la_other": 254.23269841269843
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 286.5,
+    "A_baies": 36.8,
+    "A_mq": 0.7,
+    "H_ges": 23.1,
+    "F_s1": 5563.1,
+    "F_s3": 0,
+    "phi_int_conv": 476.8,
+    "phi_int_occ_conv": 203.6,
+    "phi_recup_conv": 111.9,
+    "F_ecl_c": 25.4,
+    "phi_int_rad": 463.3,
+    "phi_int_occ_rad": 386.8,
+    "phi_recup_rad": 8,
+    "F_ecl_r": 174.2,
+    "phi_sys_rad": -2747.9
+   },
+   "expect": {
+    "phi_i": 1374.01,
+    "phi_l": 132.59560209424083,
+    "phi_la": 5889.936343926848,
+    "phi_mq": 16.55805397891082,
+    "f_rs": 0.9886964693247415,
+    "f_rm": 0.002443280977312391,
+    "phi_sys_rad_s": -2716.839028057457,
+    "phi_sys_rad_mq": -6.713891797556719
+   },
+   "intermediate": {
+    "f_rl_baies": 0.12844677137870855,
+    "f_rld": 0.9971966359631558,
+    "f_rmd": 0.002803364036844213,
+    "f_rla": 0.8691099476439791,
+    "radiant_gains": 1032.3,
+    "phi_la_sun": 4992.754144973968,
+    "phi_la_other": 897.1821989528796
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 859.2,
+    "A_baies": 37.4,
+    "A_mq": 661.5,
+    "H_ges": 7,
+    "F_s1": 2252.7,
+    "F_s3": 35.3,
+    "phi_int_conv": 817.3,
+    "phi_int_occ_conv": 175.1,
+    "phi_recup_conv": 276.7,
+    "F_ecl_c": 106.8,
+    "phi_int_rad": 511.4,
+    "phi_int_occ_rad": 112.9,
+    "phi_recup_rad": 210.7,
+    "F_ecl_r": 138.5,
+    "phi_sys_rad": 2865.8
+   },
+   "expect": {
+    "phi_i": 1636.47,
+    "phi_l": 42.375349162011176,
+    "phi_la": 577.0945613644799,
+    "phi_mq": 2381.460089473509,
+    "f_rs": 0.22920247815499212,
+    "f_rm": 0.7699022346368715,
+    "phi_sys_rad_s": 656.8484618965764,
+    "phi_sys_rad_mq": 2206.3858240223462
+   },
+   "intermediate": {
+    "f_rl_baies": 0.04352886405959032,
+    "f_rld": 0.1950596252129472,
+    "f_rmd": 0.8049403747870528,
+    "f_rla": 0.18656890130353818,
+    "radiant_gains": 973.5,
+    "phi_la_sun": 395.4697359454855,
+    "phi_la_other": 181.62482541899442
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 785.9,
+    "A_baies": 0,
+    "A_mq": 26.9,
+    "H_ges": 0,
+    "F_s1": 928.7,
+    "F_s3": 0,
+    "phi_int_conv": 545.2,
+    "phi_int_occ_conv": 361.3,
+    "phi_recup_conv": 291.1,
+    "F_ecl_c": 50.4,
+    "phi_int_rad": 432.3,
+    "phi_int_occ_rad": 336,
+    "phi_recup_rad": -4.7,
+    "F_ecl_r": 63.7,
+    "phi_sys_rad": 2037.2
+   },
+   "expect": {
+    "phi_i": 1340.87,
+    "phi_l": 0,
+    "phi_la": 1606.2039317979386,
+    "phi_mq": 56.92606820206133,
+    "f_rs": 0.9657717266827841,
+    "f_rm": 0.03422827331721593,
+    "phi_sys_rad_s": 1967.4701615981678,
+    "phi_sys_rad_mq": 69.7298384018323
+   },
+   "intermediate": {
+    "f_rl_baies": 0,
+    "f_rld": 0.9657717266827841,
+    "f_rmd": 0.03422827331721593,
+    "f_rla": 0.9657717266827841,
+    "radiant_gains": 827.3,
+    "phi_la_sun": 807.2209823132714,
+    "phi_la_other": 798.9829494846673
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 213.7,
+    "A_baies": 38.1,
+    "A_mq": 392.8,
+    "H_ges": 41.4,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 243.9,
+    "phi_int_occ_conv": 36.8,
+    "phi_recup_conv": 39.2,
+    "F_ecl_c": 77.7,
+    "phi_int_rad": 859.4,
+    "phi_int_occ_rad": 371,
+    "phi_recup_rad": 236.5,
+    "F_ecl_r": 90.6,
+    "phi_sys_rad": -2042.1
+   },
+   "expect": {
+    "phi_i": 397.6,
+    "phi_l": 277.6824988301357,
+    "phi_la": -1583.0088909686476,
+    "phi_mq": 2862.826392138512,
+    "f_rs": -0.8593797405215281,
+    "f_rm": 1.8380907814693495,
+    "phi_sys_rad_s": 1754.9393681190124,
+    "phi_sys_rad_mq": -3753.5651848385587
+   },
+   "intermediate": {
+    "f_rl_baies": 0.17828731867103417,
+    "f_rld": -1.2369020501138952,
+    "f_rmd": 2.2369020501138954,
+    "f_rla": -1.0163781001403838,
+    "radiant_gains": 1557.5,
+    "phi_la_sun": 0,
+    "phi_la_other": -1583.0088909686476
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 770.7,
+    "A_baies": 29.7,
+    "A_mq": 412.3,
+    "H_ges": -0.9,
+    "F_s1": 0,
+    "F_s3": 0,
+    "phi_int_conv": 828.4,
+    "phi_int_occ_conv": 286.5,
+    "phi_recup_conv": 222.4,
+    "F_ecl_c": 74.5,
+    "phi_int_rad": 725.9,
+    "phi_int_occ_rad": 306.2,
+    "phi_recup_rad": 2.7,
+    "F_ecl_r": 199.7,
+    "phi_sys_rad": 2353.8
+   },
+   "expect": {
+    "phi_i": 1411.8,
+    "phi_l": 47.57318022576878,
+    "phi_la": 526.508563643441,
+    "phi_mq": 660.4182561307902,
+    "f_rs": 0.4651601156077606,
+    "f_rm": 0.5349682107175295,
+    "phi_sys_rad_s": 1094.8938801175468,
+    "phi_sys_rad_mq": 1259.208174386921
+   },
+   "intermediate": {
+    "f_rl_baies": 0.03853639548462437,
+    "f_rld": 0.44358974358974357,
+    "f_rmd": 0.5564102564102564,
+    "f_rla": 0.4264953937978461,
+    "radiant_gains": 1234.5,
+    "phi_la_sun": 0,
+    "phi_la_other": 526.508563643441
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 185,
+    "A_baies": 22.4,
+    "A_mq": 339.8,
+    "H_ges": 77.7,
+    "F_s1": 205.6,
+    "F_s3": 0,
+    "phi_int_conv": 885.1,
+    "phi_int_occ_conv": 367.8,
+    "phi_recup_conv": 135.8,
+    "F_ecl_c": 60.5,
+    "phi_int_rad": 822.5,
+    "phi_int_occ_rad": 243.3,
+    "phi_recup_rad": 43.1,
+    "F_ecl_r": 49.4,
+    "phi_sys_rad": -2399.6
+   },
+   "expect": {
+    "phi_i": 1469.76,
+    "phi_l": 140.2482162162162,
+    "phi_la": -1311.1184753166451,
+    "phi_mq": 2514.2102591004286,
+    "f_rs": -0.8829106029106029,
+    "f_rm": 1.8367567567567566,
+    "phi_sys_rad_s": 2118.6322827442827,
+    "phi_sys_rad_mq": -4407.481513513513
+   },
+   "intermediate": {
+    "f_rl_baies": 0.12108108108108108,
+    "f_rld": -1.089790897908979,
+    "f_rmd": 2.089790897908979,
+    "f_rla": -0.9578378378378378,
+    "radiant_gains": 1158.3,
+    "phi_la_sun": -201.6549077490775,
+    "phi_la_other": -1109.4635675675677
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "A_tparois": 802.3,
+    "A_baies": 12.9,
+    "A_mq": 90.9,
+    "H_ges": 38.7,
+    "F_s1": 5466.6,
+    "F_s3": 0,
+    "phi_int_conv": 579.4,
+    "phi_int_occ_conv": 128.1,
+    "phi_recup_conv": 35.5,
+    "F_ecl_c": 125.7,
+    "phi_int_rad": 821.8,
+    "phi_int_occ_rad": 3.7,
+    "phi_recup_rad": 172.8,
+    "F_ecl_r": 87.4,
+    "phi_sys_rad": -2044.5
+   },
+   "expect": {
+    "phi_i": 1415.36,
+    "phi_l": 17.45672441730026,
+    "phi_la": 5298.639495812662,
+    "phi_mq": 689.5437797700373,
+    "f_rs": 0.8814000408167179,
+    "f_rm": 0.11329926461423408,
+    "phi_sys_rad_s": -1802.0223834497797,
+    "phi_sys_rad_mq": -231.64034650380157
+   },
+   "intermediate": {
+    "f_rl_baies": 0.016078773526112426,
+    "f_rld": 0.884849252596909,
+    "f_rmd": 0.11515074740309096,
+    "f_rla": 0.8706219618596535,
+    "radiant_gains": 1085.7,
+    "phi_la_sun": 4353.405231821636,
+    "phi_la_other": 945.2342639910258
+   }
+  }
+ ]
+}

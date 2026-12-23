@@ -1,0 +1,21 @@
+# Th-BCE 2020, written to be implemented
+
+A specification of the French energy method for new buildings, one calculation at a time, that belongs to no program. Each part can be read beside the official text, implemented in any language and tested alone.
+
+**It is unfinished and unofficial.** [The state of each component](STATUS.md) says what is written and how it was checked. Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté du 4 août 2021 and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
+
+- **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
+- **To check or add one,** read [PROCESS.md](PROCESS.md).
+- **To see where the official text is wrong or unclear,** read the [list of problems](ISSUES.md).
+- **To know why it is made this way,** and what failed, read the [journal](JOURNAL.md).
+
+Where the official text is unclear or contradicts itself, a component says so in a named *reading*, with the options, our choice and its reason. If you know an official answer, open an issue with the name of the reading.
+
+The tools need Python 3 with `pyyaml` and `mpmath`:
+
+```sh
+python3 spec/tools/check.py                          # units, order, citations and properties
+python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
+python3 spec/tools/mutate.py COMPONENT --list        # which planted errors would go unnoticed
+python3 -m unittest discover -s spec/tools
+```

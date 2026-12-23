@@ -1,0 +1,98 @@
+"""Write the test cases of a component: python3 spec/tools/vectors.py component [count]
+Check that all test cases still follow from the components: python3 spec/tools/vectors.py --check
+
+Cases from other origins are kept as they are.
+"""
+import json
+import random
+import sys
+from fractions import Fraction
+
+import samples
+from check import flat
+from thspec import ROOT, Component, SpecError, real
+
+
+def number(value):
+    """The nearest double, in lists too. A number in a case is always read back as the decimal that is written."""
+    if isinstance(value, list):
+        return [number(v) for v in value]
+    if isinstance(value, str):
+        return value
+    value = float(real(value))
+    return int(value) if value.is_integer() and abs(value) < 1e15 else value
+
+
+def plain(value):
+    if isinstance(value, list):
+        return [plain(v) for v in value]
+    try:
+        return number(Fraction(value))
+    except ValueError:
+        return value
+
+
+def write(component, count):
+    path = ROOT / 'vectors' / f'{component.id}.json'
+    old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
+    kept = [case for case in old if case['origin'] != 'evaluator']
+    rng, cases = random.Random(component.id), []
+    for name, given in samples.of(component.id).NAMED.items():
+        cases.append((name, given))
+    while len(cases) < count:
+        given = samples.of(component.id).draw(rng)
+        try:
+            component.run(given)
+            cases.append((f'random-{len(cases) + 1}', given))
+        except SpecError:
+            pass
+    made = []
+    for name, given in cases:
+        given = {k: plain(v) for k, v in given.items()}
+        try:
+            values = component.run(given)
+        except SpecError:
+            made.append({'id': name, 'origin': 'evaluator', 'given': given, 'expect': 'refused'})
+            continue
+        made.append({'id': name, 'origin': 'evaluator', 'given': given,
+                     'expect': {n: number(values[n]) for n in component.data['outputs']},
+                     'intermediate': {n: number(values[n]) for n in component.equations() if n not in component.data['outputs']}})
+    path.write_text(json.dumps({'component': component.id, 'version': component.data['version'],
+                                'absolute': float(component.data['accuracy']['absolute']),
+                                **({'relative': True} if component.data['accuracy'].get('relative') == 'yes' else {}),
+                                'cases': kept + made}, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
+    print(f'{path.relative_to(ROOT.parent)}: {len(kept)} kept, {len(made)} calculated')
+
+
+def stale(component):
+    """The cases on file that the component no longer reproduces, whatever their origin."""
+    path = ROOT / 'vectors' / f'{component.id}.json'
+    if not path.exists():
+        return ['no test cases']
+    data = json.loads(path.read_text(encoding='utf8'))
+    faults = [] if data['version'] == component.data['version'] else ['made for another version']
+    for case in data['cases']:
+        try:
+            values = component.run(case['given'], case.get('readings'))
+        except SpecError:
+            values = None
+        if values is None or case['expect'] == 'refused':
+            if values is not None or case['expect'] != 'refused':
+                faults.append(f'{case["id"]}: a refusal differs')
+            continue
+        for name, wanted in case['expect'].items():
+            for x, y in zip(flat(values[name]), flat(wanted), strict=True):
+                if (x != y) if isinstance(y, str) else abs(float(real(x)) - y) > data['absolute'] * max(1, abs(y)):
+                    faults.append(f'{case["id"]}: {name}')
+    return faults
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--check']:
+        bad = 0
+        for item in sorted((ROOT / 'components').glob('*.yaml')):
+            found = stale(Component.load(item))
+            bad += bool(found)
+            print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))
+        sys.exit(bool(bad))
+    write(Component.load(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 24)

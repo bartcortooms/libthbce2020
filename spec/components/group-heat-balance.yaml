@@ -1,0 +1,278 @@
+id: group-heat-balance
+title: Hourly heat balance of a group
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.21.3.11 to 5.21.3.14
+  sheet: 5.21 C_BAT_comportement thermique d'un groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  One group of rooms has three temperatures: its air, a fictitious surface point, and the mass of its heavy walls.
+  Only the mass remembers the previous hour. Given the heat that enters each point during one hour, this component
+  returns the temperatures at the end of the hour and their averages over it.
+how_to_use: >
+  Run it once per group and per hour. Pass theta_mq_end of this hour as theta_mq_previous of the next.
+  The averages give the heat exchanged during the hour. The end values never replace them, and an average is never
+  passed to the next hour. §5.21.3.14 asks for three runs in each hour, from the same previous state: without emitters,
+  with a convective trial power and with a radiant trial power. Only the run with the real power passes its state on.
+
+constants:
+  h_ci: { unit: W/(m**2*K), value: '2.5', eq: '311', page: 312, meaning: interior convective exchange coefficient }
+  h_rs: { unit: W/(m**2*K), value: '6.6', eq: '312, 325', page: '312, 314', meaning: corrected interior radiative exchange coefficient (1.2 × 5.5) }
+  p_top: { unit: '1', value: '0.5', eq: '314', page: 312, meaning: share of the radiant temperature in the operative temperature }
+  kJ_per_Wh: { unit: kJ/Wh, value: '3.6', eq: '365', page: 319, meaning: the printed factor 3.6 }
+  H_s_ig_eq:
+    unit: W/K
+    value: '0'
+    eq: '367'
+    page: 319
+    meaning: exchange between the surface point and other groups
+    basis: >
+      Eq. 367 prints this term, Eq. 363 does not, and the nomenclature never defines it. §5.21.1 (p. 306) says that
+      conduction between groups is not taken into account, so it is zero, although Figure 65 draws the link with a dashed line.
+  phi_mig:
+    unit: W
+    value: '0'
+    eq: '365'
+    page: 319
+    meaning: heat reaching the mass from other groups
+    basis: Printed in Eq. 365 and never defined. Zero for the same reason as H_s_ig_eq.
+
+inputs:
+  dt: { unit: h, meaning: 'length of the time step, 1 in this method' }
+  H_gei: { unit: W/K, from: group-exchanges, meaning: 'heat carried by entering air, per kelvin (Eq. 333)' }
+  H_ges: { unit: W/K, from: group-exchanges, meaning: glazing conductance between outdoors and the surface point (Eq. 341). The text sets no bound. A negative value is calculated like any other }
+  H_gemq: { unit: W/K, from: group-exchanges, meaning: 'conductance of opaque walls and thermal bridges between outdoors and the mass (Eq. 339). That formula is negative in two cases. If the walls conduct more than H_gmqs, the mass temperature drifts further every hour. If their own conductance is negative, it does so only when U3 + H_gemq is negative too' }
+  H_gis: { unit: W/K, from: group-exchanges, meaning: conductance between the air and the surface point (Eq. 323) }
+  H_gmqs: { unit: W/K, from: group-exchanges, meaning: 'conductance between the mass and the surface point (Eq. 326). Eqs. 364 and 367 print H_gms for it.' }
+  C_mq: { unit: kJ/K, from: group-exchanges, meaning: daily heat capacity of the group (Eq. 320) }
+  A_baies: { unit: m**2, meaning: interior area of the windows of the group }
+  theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
+  theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
+  theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
+  phi_i: { unit: W, from: group-gains, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
+  phi_l: { unit: W, from: group-gains, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
+  phi_la: { unit: W, from: group-gains, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
+  phi_mq: { unit: W, from: group-gains, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
+  phi_sys_conv: { unit: W, meaning: convective heat from the emitters. Negative when cooling. }
+  phi_sys_rad_s: { unit: W, from: group-gains, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
+  phi_sys_rad_mq: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
+  phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
+  phi_mq_ann: { unit: W, from: long-heat-storage, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
+
+state:
+  theta_mq_previous:
+    unit: degC
+    meaning: mass temperature at the end of the previous hour
+    initial: Not stated by the text for this temperature. See the reading first-hour.
+
+equations:
+  phi_s_windows:
+    { unit: W, eq: '361', page: 318, is: '(1 - H_ges / (A_baies * (h_ci + h_rs))) * phi_l',
+      meaning: radiant heat on the windows that stays inside. The rest is lost through them. }
+  phi_s: { unit: W, eq: '361', page: 318, is: phi_s_windows, meaning: 'radiant heat given to the surface point, without the emitters' }
+  U1: { unit: W/K, eq: '362', page: 318, is: '1 / (1 / H_gei + 1 / H_gis)', meaning: 'from outdoors to the surface point, through the air' }
+  U2: { unit: W/K, eq: '363', page: 318, is: U1 + H_ges, meaning: 'the same, plus the windows' }
+  U3: { unit: W/K, eq: '364', page: 319, is: '1 / (1 / U2 + 1 / H_gmqs)', meaning: 'from outdoors to the mass, through the surface point' }
+  share_to_mass:
+    { unit: '1', eq: '366', page: 319, is: U3 / U2, meaning: 'part of what reaches the surface point that goes on to the mass, named here once' }
+  air_source:
+    { unit: W, eq: '366, 367', page: 319, is: 'U1 * ((phi_i + phi_sys_conv) / H_gei + theta_ei_eq)',
+      meaning: 'the last term inside the brackets of both equations, named here once' }
+  phi_mq_tot:
+    unit: W
+    eq: '366'
+    page: 319
+    is: phi_mq + phi_sys_rad_mq + H_gemq * theta_em + share_to_mass * (phi_s + phi_sys_rad_s + air_source)
+    meaning: everything that drives the mass. Printed φmtot here and φmqtot in Eq. 365.
+  capacity_rate: { unit: W/K, eq: '365', page: 319, is: C_mq / (kJ_per_Wh * dt), meaning: heat capacity spread over the time step }
+  theta_mq_end:
+    unit: degC
+    eq: '365'
+    page: 319
+    is: >
+      (theta_mq_previous * (capacity_rate - 0.5 * (U3 + H_gemq)) + phi_mq_tot + phi_mig + phi_mq_seq + phi_mq_ann)
+      / (capacity_rate + 0.5 * (U3 + H_gemq))
+    meaning: mass temperature at the end of the hour
+  theta_mq_mean:
+    { unit: degC, basis: 'Needed by §5.21.3.14 case 1 (p. 320), which gives no formula. See the reading mean-mass-temperature.',
+      is: (theta_mq_previous + theta_mq_end) / 2, meaning: average mass temperature over the hour }
+  theta_s_mean:
+    { unit: degC, eq: '367', page: 319, meaning: average surface temperature,
+      is: (H_gmqs * theta_mq_mean + H_ges * theta_es + phi_s + phi_sys_rad_s + air_source) / (H_gmqs + H_ges + U1 + H_s_ig_eq) }
+  theta_i_mean:
+    { unit: degC, eq: '368', page: 319, meaning: average air temperature,
+      is: (H_gis * theta_s_mean + H_gei * theta_ei_eq + phi_i + phi_sys_conv) / (H_gis + H_gei) }
+  theta_s_end:
+    { unit: degC, eq: '367', page: 319, meaning: surface temperature at the end of the hour,
+      is: (H_gmqs * theta_mq_end + H_ges * theta_es + phi_s + phi_sys_rad_s + air_source) / (H_gmqs + H_ges + U1 + H_s_ig_eq) }
+  theta_i_end:
+    { unit: degC, eq: '368', page: 319, meaning: air temperature at the end of the hour,
+      is: (H_gis * theta_s_end + H_gei * theta_ei_eq + phi_i + phi_sys_conv) / (H_gis + H_gei) }
+  p_trm: { unit: '1', eq: '370', page: 319, is: 1 + h_ci / h_rs, meaning: 'above 1 on purpose: it undoes the air already mixed into the surface point' }
+  theta_rm_mean: { unit: degC, eq: '369', page: 319, is: p_trm * theta_s_mean + (1 - p_trm) * theta_i_mean, meaning: average radiant temperature }
+  theta_rm_end: { unit: degC, eq: '369', page: 319, is: p_trm * theta_s_end + (1 - p_trm) * theta_i_end, meaning: radiant temperature at the end of the hour }
+  theta_op_mean: { unit: degC, eq: '371', page: 319, is: p_top * theta_rm_mean + (1 - p_top) * theta_i_mean, meaning: average operative temperature (what people feel) }
+  theta_op_end: { unit: degC, eq: '371', page: 319, is: p_top * theta_rm_end + (1 - p_top) * theta_i_end, meaning: operative temperature at the end of the hour }
+
+outputs: [theta_i_mean, theta_s_mean, theta_mq_mean, theta_rm_mean, theta_op_mean, theta_i_end, theta_s_end, theta_mq_end, theta_rm_end, theta_op_end]
+
+readings:
+  first-hour:
+    kind: gap
+    question: What is the mass temperature before the first hour of the year?
+    where: Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+    options:
+      supplied-by-the-caller:
+        says: The component asks for it, because the text gives none.
+      eighteen-degrees:
+        says: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+    chosen: supplied-by-the-caller
+    because: >
+      The notes start other temperatures at 18 °C and do not name this one. 18 °C is the natural value to supply, since a mean
+      of 18 °C over the hours before the year supposes it. Whoever compares two programs should first check that they start alike.
+    status: No official answer known.
+  glazing-term-in-the-mass-forcing:
+    kind: error
+    question: Does the outdoor temperature seen by the windows drive the mass?
+    where: Eq. 366, p. 319, against Eq. 367, p. 319
+    options:
+      as-printed:
+        says: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
+      include-it:
+        says: Add H_ges × theta_es inside the brackets, as in Eq. 367.
+        sets:
+          phi_mq_tot: phi_mq + phi_sys_rad_mq + H_gemq * theta_em + share_to_mass * (phi_s + phi_sys_rad_s + H_ges * theta_es + air_source)
+    chosen: include-it
+    because: >
+      Eq. 366 is what remains when the air and the surface are eliminated from the three balances, and that elimination
+      gives the term. Without it heat is not conserved, and a group whose temperatures all equal a non-zero outdoor
+      temperature drifts away from it.
+    in_2012: Eq. 506, p. 362, is this formula with the term H_ges × theta_es. It was lost in 2020.
+    status: No official answer known for 2020. The previous official text prints the term.
+  no-entering-air:
+    kind: gap
+    question: What happens in an hour without entering air (H_gei = 0)?
+    where: Eqs. 362, 364, 366 and 367, pp. 318–319
+    options:
+      as-printed:
+        says: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
+      continuous-form:
+        says: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
+        sets:
+          U1: H_gis * H_gei / (H_gis + H_gei)
+          U3: H_gmqs * U2 / (H_gmqs + U2)
+          share_to_mass: H_gmqs / (H_gmqs + U2)
+          air_source: H_gis / (H_gis + H_gei) * (phi_i + phi_sys_conv + H_gei * theta_ei_eq)
+    chosen: continuous-form
+    because: It changes no defined result.
+    status: Algebra. No interpretation needed when H_gei > 0.
+  no-windows:
+    kind: gap
+    question: What does Eq. 361 give in a group without windows?
+    where: Eq. 361, p. 318
+    options:
+      as-printed:
+        says: The formula divides by A_baies and has no value.
+      zero:
+        says: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
+        sets:
+          phi_s_windows: 0 if A_baies == 0 else (1 - H_ges / (A_baies * (h_ci + h_rs))) * phi_l
+    chosen: zero
+    because: Eq. 349 makes phi_l proportional to A_baies.
+    status: Algebra, given Eq. 349.
+  heat-on-the-light-walls:
+    kind: error
+    question: Does radiant heat that lands on light interior walls stay in the group?
+    where: Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
+    options:
+      as-printed:
+        says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+      give-it-to-the-surface-point:
+        says: Add it to phi_s without any loss.
+        sets:
+          phi_s: phi_s_windows + phi_la
+    chosen: give-it-to-the-surface-point
+    because: >
+      §5.21.1 defines the point l as the windows and the light walls together. The sentence above Eq. 361 injects the heat
+      of l at the resolution point (it prints θl there, and only θs can be meant) and deducts a loss from the windows' part
+      only. Table 52 (pp. 309–310) lists a share of sunlight frsd given to θs, and describes φl as reaching the windows and
+      the other light walls. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
+    in_2012: >
+      Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a
+      loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
+    status: No official answer known for 2020. The previous official text gives this heat to the surface point.
+  operative-temperature-weight:
+    kind: contradiction
+    question: Which temperature does p_top weight?
+    where: Table 52, p. 309, against Eq. 371, p. 319
+    options:
+      radiant-temperature:
+        says: The radiant temperature, as Eq. 371 prints.
+      surface-temperature:
+        says: The surface temperature, as the table describes p_top.
+        sets:
+          theta_op_mean: p_top * theta_s_mean + (1 - p_top) * theta_i_mean
+          theta_op_end: p_top * theta_s_end + (1 - p_top) * theta_i_end
+    chosen: radiant-temperature
+    because: The equation is explicit. The table's description also calls the result θs, so it is garbled.
+    in_2012: >
+      Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same
+      temperature as Eq. 371 with 0.5. The table kept the old description.
+    status: No official answer known.
+  mean-mass-temperature:
+    kind: gap
+    question: Which average of the mass temperature enters case 1?
+    where: §5.21.3.14, p. 320
+    options:
+      half-sum:
+        says: The mean of the previous and the new end temperatures.
+    chosen: half-sum
+    because: >
+      Eq. 365 is a Crank-Nicolson step, whose balance is written at that mean. Eqs. 356 and 360 define the averages of
+      the two other masses the same way.
+    in_2012: Eq. 508, p. 362, prints this mean.
+    status: Not printed for this mass in 2020. No other reading conserves heat.
+
+domain:
+  - { require: dt > 0, because: a time step has a length }
+  - { require: C_mq >= 0, because: a heat capacity is not negative }
+  - { require: H_gei >= 0, because: a mass flow enters }
+  - { require: H_gis > 0, because: the air and the surface point exchange heat }
+  - { require: H_gmqs > 0, because: the mass and the surface point exchange heat }
+  - { require: A_baies >= 0, because: an area is not negative }
+  - { require: A_baies > 0 or (H_ges == 0 and phi_l == 0), because: without windows nothing passes through them }
+  - { require: U2 + H_gmqs > 0, because: the surface balance must have one solution }
+  - { require: capacity_rate + 0.5 * (U3 + H_gemq) > 0, because: the mass balance must have one solution. It does not make the mass forget its past. That also needs U3 + H_gemq >= 0 }
+
+properties:
+  - name: the air balance closes
+    zero: phi_i + phi_sys_conv + H_gei * (theta_ei_eq - theta_i_mean) + H_gis * (theta_s_mean - theta_i_mean)
+  - name: the surface balance closes
+    zero: phi_s + phi_sys_rad_s + H_ges * (theta_es - theta_s_mean) + H_gis * (theta_i_mean - theta_s_mean) + H_gmqs * (theta_mq_mean - theta_s_mean)
+  - name: the mass stores what it receives
+    zero: >
+      phi_mq + phi_sys_rad_mq + phi_mq_seq + phi_mq_ann + H_gemq * (theta_em - theta_mq_mean)
+      + H_gmqs * (theta_s_mean - theta_mq_mean) - capacity_rate * (theta_mq_end - theta_mq_previous)
+  - name: the air balance closes at the end of the hour
+    zero: phi_i + phi_sys_conv + H_gei * (theta_ei_eq - theta_i_end) + H_gis * (theta_s_end - theta_i_end)
+  - name: the surface balance closes at the end of the hour
+    zero: phi_s + phi_sys_rad_s + H_ges * (theta_es - theta_s_end) + H_gis * (theta_i_end - theta_s_end) + H_gmqs * (theta_mq_end - theta_s_end)
+  - name: the surface point is the air and the radiant temperature weighted by their exchange coefficients
+    zero: h_ci * theta_i_mean + h_rs * theta_rm_mean - (h_ci + h_rs) * theta_s_mean
+  - name: the same at the end of the hour
+    zero: h_ci * theta_i_end + h_rs * theta_rm_end - (h_ci + h_rs) * theta_s_end
+  - name: adding one temperature to every temperature adds it to every result
+    shift: { by: '7.3', of: [theta_ei_eq, theta_es, theta_em, theta_mq_previous] }
+  - name: a group twice as large with twice the heat has the same temperatures
+    scale:
+      by: '2'
+      of: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, A_baies, phi_i, phi_l, phi_la, phi_mq, phi_sys_conv, phi_sys_rad_s, phi_sys_rad_mq, phi_mq_seq, phi_mq_ann]
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only, for a group of the size of a building or a room. Every formula is closed, so there is no method error.

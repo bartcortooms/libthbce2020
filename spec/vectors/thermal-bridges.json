@@ -1,0 +1,4413 @@
+{
+ "component": "thermal-bridges",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-det-ThC",
+   "why": "detailed; one bridge free, one on a buffer space; f_ce=1 (comfort flag 1 must be ignored)",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-det-ThD-1",
+   "why": "detailed, Th-D in adaptive-comfort period, f_ce=0",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     100.13,
+     20.968958
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 121.098958,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-det-ThD-0",
+   "why": "detailed, Th-D outside adaptive-comfort period, f_ce=1",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P1d-ThD-0",
+   "why": "Type_calcul selects the factor: the reader states that the results are those of det-ThD-1",
+   "origin": "independent-reading",
+   "readings": {
+    "what-selects-the-solar-factor": "kind-of-calculation"
+   },
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     100.13,
+     20.968958
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 121.098958,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-sim-ThB",
+   "why": "simplified; four quarter-length bridges for each of two bridges",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     5.925,
+     5.925,
+     5.925,
+     5.925,
+     2.275,
+     2.275,
+     2.275,
+     2.275
+    ],
+    "Psi_l": [
+     0.29,
+     0.29,
+     0.29,
+     0.29,
+     0.63,
+     0.63,
+     0.63,
+     0.63
+    ],
+    "S_f_c_l": [
+     0.011,
+     0.011,
+     0.011,
+     0.011,
+     0.027,
+     0.027,
+     0.027,
+     0.027
+    ],
+    "S_f_e_l": [
+     0.017,
+     0.017,
+     0.017,
+     0.017,
+     0.035,
+     0.035,
+     0.035,
+     0.035
+    ],
+    "Drp_l": [
+     401.3,
+     156.2,
+     8.6,
+     97.5,
+     401.3,
+     156.2,
+     8.6,
+     97.5
+    ],
+    "Dfp_l": [
+     92.6,
+     78.4,
+     54.9,
+     69.8,
+     92.6,
+     78.4,
+     54.9,
+     69.8
+    ],
+    "Rrp_l": [
+     24.8,
+     19.3,
+     16.7,
+     20.1,
+     24.8,
+     19.3,
+     16.7,
+     20.1
+    ],
+    "Q_er_l": [
+     51.7,
+     47.1,
+     44.3,
+     49.9,
+     51.7,
+     47.1,
+     44.3,
+     49.9
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     33.8062725,
+     16.5479325,
+     5.227035,
+     12.213795,
+     31.8611475,
+     15.5958075,
+     4.926285,
+     11.511045
+    ],
+    "phi_sh_vc_l": [
+     3.553341,
+     3.237183,
+     3.044739,
+     3.429627,
+     2.963961,
+     2.700243,
+     2.539719,
+     2.860767
+    ],
+    "H_Th_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_set_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_pt": 12.606,
+    "phi_sh_s_pt": 131.68932,
+    "phi_sh_vc_pt": 24.32958,
+    "L_gr_pt": 32.8
+   }
+  },
+  {
+   "id": "reader-sim-ThD-1",
+   "why": "simplified, Th-D in adaptive-comfort period",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     5.925,
+     5.925,
+     5.925,
+     5.925,
+     2.275,
+     2.275,
+     2.275,
+     2.275
+    ],
+    "Psi_l": [
+     0.29,
+     0.29,
+     0.29,
+     0.29,
+     0.63,
+     0.63,
+     0.63,
+     0.63
+    ],
+    "S_f_c_l": [
+     0.011,
+     0.011,
+     0.011,
+     0.011,
+     0.027,
+     0.027,
+     0.027,
+     0.027
+    ],
+    "S_f_e_l": [
+     0.017,
+     0.017,
+     0.017,
+     0.017,
+     0.035,
+     0.035,
+     0.035,
+     0.035
+    ],
+    "Drp_l": [
+     401.3,
+     156.2,
+     8.6,
+     97.5,
+     401.3,
+     156.2,
+     8.6,
+     97.5
+    ],
+    "Dfp_l": [
+     92.6,
+     78.4,
+     54.9,
+     69.8,
+     92.6,
+     78.4,
+     54.9,
+     69.8
+    ],
+    "Rrp_l": [
+     24.8,
+     19.3,
+     16.7,
+     20.1,
+     24.8,
+     19.3,
+     16.7,
+     20.1
+    ],
+    "Q_er_l": [
+     51.7,
+     47.1,
+     44.3,
+     49.9,
+     51.7,
+     47.1,
+     44.3,
+     49.9
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     52.2460575,
+     25.5740775,
+     8.078145,
+     18.875865,
+     41.3014875,
+     20.2167875,
+     6.385925,
+     14.921725
+    ],
+    "phi_sh_vc_l": [
+     3.553341,
+     3.237183,
+     3.044739,
+     3.429627,
+     2.963961,
+     2.700243,
+     2.539719,
+     2.860767
+    ],
+    "H_Th_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_set_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_pt": 12.606,
+    "phi_sh_s_pt": 187.60007,
+    "phi_sh_vc_pt": 24.32958,
+    "L_gr_pt": 32.8
+   }
+  },
+  {
+   "id": "reader-mix-ThD-1",
+   "why": "detailed and simplified in one group (per-bridge Niveau_detail_calcul assumed)",
+   "origin": "independent-reading",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     12.5,
+     7.3,
+     5.925,
+     5.925,
+     5.925,
+     5.925
+    ],
+    "Psi_l": [
+     0.37,
+     0.58,
+     0.29,
+     0.29,
+     0.29,
+     0.29
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022,
+     0.011,
+     0.011,
+     0.011,
+     0.011
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031,
+     0.017,
+     0.017,
+     0.017,
+     0.017
+    ],
+    "Drp_l": [
+     312.4,
+     145.7,
+     401.3,
+     156.2,
+     8.6,
+     97.5
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1,
+     92.6,
+     78.4,
+     54.9,
+     69.8
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2,
+     24.8,
+     19.3,
+     16.7,
+     20.1
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4,
+     51.7,
+     47.1,
+     44.3,
+     49.9
+    ],
+    "b_therm_l": [
+     1,
+     0.72,
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     0.41,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     100.13,
+     20.968958,
+     52.2460575,
+     25.5740775,
+     8.078145,
+     18.875865
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0,
+     3.553341,
+     3.237183,
+     3.044739,
+     3.429627
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825
+    ],
+    "H_Th_pt": 14.54648,
+    "phi_sh_s_pt": 225.873103,
+    "phi_sh_vc_pt": 22.25589,
+    "L_gr_pt": 43.5
+   }
+  },
+  {
+   "id": "reader-P1b-ThC",
+   "why": "f_ce meaning of Table 50 (0=c, 1=e), Eqs 301/302 kept",
+   "origin": "independent-reading",
+   "readings": {
+    "direction-of-the-interpolation": "as-the-table"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     100.13,
+     20.968958
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 121.098958,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P1b-ThD-1",
+   "why": "f_ce meaning of Table 50, comfort period",
+   "origin": "independent-reading",
+   "readings": {
+    "direction-of-the-interpolation": "as-the-table"
+   },
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P2b-det",
+   "why": "b_voute=0 for every bridge, detailed",
+   "origin": "independent-reading",
+   "readings": {
+    "sky-without-a-buffer": "as-printed"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P2b-sim",
+   "why": "b_voute=0 for every bridge, simplified",
+   "origin": "independent-reading",
+   "readings": {
+    "sky-without-a-buffer": "as-printed"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     5.925,
+     5.925,
+     5.925,
+     5.925,
+     2.275,
+     2.275,
+     2.275,
+     2.275
+    ],
+    "Psi_l": [
+     0.29,
+     0.29,
+     0.29,
+     0.29,
+     0.63,
+     0.63,
+     0.63,
+     0.63
+    ],
+    "S_f_c_l": [
+     0.011,
+     0.011,
+     0.011,
+     0.011,
+     0.027,
+     0.027,
+     0.027,
+     0.027
+    ],
+    "S_f_e_l": [
+     0.017,
+     0.017,
+     0.017,
+     0.017,
+     0.035,
+     0.035,
+     0.035,
+     0.035
+    ],
+    "Drp_l": [
+     401.3,
+     156.2,
+     8.6,
+     97.5,
+     401.3,
+     156.2,
+     8.6,
+     97.5
+    ],
+    "Dfp_l": [
+     92.6,
+     78.4,
+     54.9,
+     69.8,
+     92.6,
+     78.4,
+     54.9,
+     69.8
+    ],
+    "Rrp_l": [
+     24.8,
+     19.3,
+     16.7,
+     20.1,
+     24.8,
+     19.3,
+     16.7,
+     20.1
+    ],
+    "Q_er_l": [
+     51.7,
+     47.1,
+     44.3,
+     49.9,
+     51.7,
+     47.1,
+     44.3,
+     49.9
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     33.8062725,
+     16.5479325,
+     5.227035,
+     12.213795,
+     31.8611475,
+     15.5958075,
+     4.926285,
+     11.511045
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_set_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_pt": 12.606,
+    "phi_sh_s_pt": 131.68932,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 32.8
+   }
+  },
+  {
+   "id": "reader-P3b-det",
+   "why": "Eq 305 overwrites Eq 304",
+   "origin": "independent-reading",
+   "readings": {
+    "name-of-the-second-conductance": "replaces-eq-304"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 8.859,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": 8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P4b-det",
+   "why": "phi_sh_vc negative (gain to the group positive, Q_er* positive towards the sky)",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-sky-exchange": "as-the-table"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     12.5,
+     7.3
+    ],
+    "Psi_l": [
+     0.37,
+     0.58
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.022
+    ],
+    "S_f_e_l": [
+     0.019,
+     0.031
+    ],
+    "Drp_l": [
+     312.4,
+     145.7
+    ],
+    "Dfp_l": [
+     87.3,
+     63.1
+    ],
+    "Rrp_l": [
+     21.9,
+     17.2
+    ],
+    "Q_er_l": [
+     48.6,
+     39.4
+    ],
+    "b_therm_l": [
+     1,
+     0.72
+    ],
+    "b_solaire_l": [
+     1,
+     0.41
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     68.51,
+     14.881196
+    ],
+    "phi_sh_vc_l": [
+     -8.991,
+     0
+    ],
+    "H_Th_l": [
+     4.625,
+     3.04848
+    ],
+    "H_Th_set_l": [
+     4.625,
+     4.234
+    ],
+    "H_Th_pt": 7.67348,
+    "phi_sh_s_pt": 83.391196,
+    "phi_sh_vc_pt": -8.991,
+    "L_gr_pt": 19.8
+   }
+  },
+  {
+   "id": "reader-P4b-sim",
+   "why": "the same, simplified",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-sky-exchange": "as-the-table"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     5.925,
+     5.925,
+     5.925,
+     5.925,
+     2.275,
+     2.275,
+     2.275,
+     2.275
+    ],
+    "Psi_l": [
+     0.29,
+     0.29,
+     0.29,
+     0.29,
+     0.63,
+     0.63,
+     0.63,
+     0.63
+    ],
+    "S_f_c_l": [
+     0.011,
+     0.011,
+     0.011,
+     0.011,
+     0.027,
+     0.027,
+     0.027,
+     0.027
+    ],
+    "S_f_e_l": [
+     0.017,
+     0.017,
+     0.017,
+     0.017,
+     0.035,
+     0.035,
+     0.035,
+     0.035
+    ],
+    "Drp_l": [
+     401.3,
+     156.2,
+     8.6,
+     97.5,
+     401.3,
+     156.2,
+     8.6,
+     97.5
+    ],
+    "Dfp_l": [
+     92.6,
+     78.4,
+     54.9,
+     69.8,
+     92.6,
+     78.4,
+     54.9,
+     69.8
+    ],
+    "Rrp_l": [
+     24.8,
+     19.3,
+     16.7,
+     20.1,
+     24.8,
+     19.3,
+     16.7,
+     20.1
+    ],
+    "Q_er_l": [
+     51.7,
+     47.1,
+     44.3,
+     49.9,
+     51.7,
+     47.1,
+     44.3,
+     49.9
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     33.8062725,
+     16.5479325,
+     5.227035,
+     12.213795,
+     31.8611475,
+     15.5958075,
+     4.926285,
+     11.511045
+    ],
+    "phi_sh_vc_l": [
+     -3.553341,
+     -3.237183,
+     -3.044739,
+     -3.429627,
+     -2.963961,
+     -2.700243,
+     -2.539719,
+     -2.860767
+    ],
+    "H_Th_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_set_l": [
+     1.71825,
+     1.71825,
+     1.71825,
+     1.71825,
+     1.43325,
+     1.43325,
+     1.43325,
+     1.43325
+    ],
+    "H_Th_pt": 12.606,
+    "phi_sh_s_pt": 131.68932,
+    "phi_sh_vc_pt": -24.32958,
+    "L_gr_pt": 32.8
+   }
+  },
+  {
+   "id": "three-bridges-in-th-b",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "th-b-ignores-the-adaptive-period",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "th-c",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "th-d-outside-the-adaptive-period",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "th-d-in-the-adaptive-period",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     44.4,
+     22,
+     7.77
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 74.17,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 0,
+    "S_f_l": [
+     0.005,
+     0.01,
+     0.007
+    ]
+   }
+  },
+  {
+   "id": "simplified-bridge-as-four-quarters",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "Psi_l": [
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "S_f_c_l": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ],
+    "S_f_e_l": [
+     0.006,
+     0.006,
+     0.006,
+     0.006
+    ],
+    "Drp_l": [
+     400,
+     160,
+     0,
+     0
+    ],
+    "Dfp_l": [
+     60,
+     60,
+     60,
+     60
+    ],
+    "Rrp_l": [
+     20,
+     20,
+     20,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     33.6,
+     16.8,
+     5.6,
+     5.6
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "H_Th_set_l": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "H_Th_pt": 12,
+    "phi_sh_s_pt": 61.6,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     480,
+     240,
+     80,
+     80
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.007,
+     0.007,
+     0.007,
+     0.007
+    ]
+   }
+  },
+  {
+   "id": "one-bridge-with-the-mean-sun-of-the-quarters",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors"
+    ],
+    "l_l": [
+     40
+    ],
+    "Psi_l": [
+     0.3
+    ],
+    "S_f_c_l": [
+     0.007
+    ],
+    "S_f_e_l": [
+     0.006
+    ],
+    "Drp_l": [
+     140
+    ],
+    "Dfp_l": [
+     60
+    ],
+    "Rrp_l": [
+     20
+    ],
+    "Q_er_l": [
+     0
+    ],
+    "b_therm_l": [
+     1
+    ],
+    "b_solaire_l": [
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     61.6
+    ],
+    "phi_sh_vc_l": [
+     0
+    ],
+    "H_Th_l": [
+     12
+    ],
+    "H_Th_set_l": [
+     12
+    ],
+    "H_Th_pt": 12,
+    "phi_sh_s_pt": 61.6,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     220
+    ],
+    "b_voute_l": [
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.007
+    ]
+   }
+  },
+  {
+   "id": "same-sky-for-every-bridge",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     250,
+     250,
+     250
+    ],
+    "Dfp_l": [
+     80,
+     80,
+     80
+    ],
+    "Rrp_l": [
+     0,
+     0,
+     0
+    ],
+    "Q_er_l": [
+     -55,
+     -55,
+     -55
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     47.52,
+     39.6,
+     7.92
+    ],
+    "phi_sh_vc_l": [
+     -13.2,
+     -11,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 95.04,
+    "phi_sh_vc_pt": -24.2,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     330,
+     330,
+     330
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "night-under-a-cold-sky",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     0,
+     0,
+     0
+    ],
+    "Dfp_l": [
+     0,
+     0,
+     0
+    ],
+    "Rrp_l": [
+     0,
+     0,
+     0
+    ],
+    "Q_er_l": [
+     -55,
+     -55,
+     -55
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     0,
+     0,
+     0
+    ],
+    "phi_sh_vc_l": [
+     -13.2,
+     -11,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 0,
+    "phi_sh_vc_pt": -24.2,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     0,
+     0,
+     0
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "sky-warmer-than-the-air",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     250,
+     250,
+     250
+    ],
+    "Dfp_l": [
+     80,
+     80,
+     80
+    ],
+    "Rrp_l": [
+     0,
+     0,
+     0
+    ],
+    "Q_er_l": [
+     5,
+     5,
+     5
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     47.52,
+     39.6,
+     7.92
+    ],
+    "phi_sh_vc_l": [
+     1.2,
+     1,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 95.04,
+    "phi_sh_vc_pt": 2.2,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     330,
+     330,
+     330
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "buffer-without-sun",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     0
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 79.68,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "buffer-warmer-than-the-group",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     -0.5
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     -1.2
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 9.8,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "buffer-under-a-cold-sky",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     -60
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     6,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     6,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 12.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "no-bridges",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [],
+    "l_l": [],
+    "Psi_l": [],
+    "S_f_c_l": [],
+    "S_f_e_l": [],
+    "Drp_l": [],
+    "Dfp_l": [],
+    "Rrp_l": [],
+    "Q_er_l": [],
+    "b_therm_l": [],
+    "b_solaire_l": []
+   },
+   "expect": {
+    "phi_sh_s_l": [],
+    "phi_sh_vc_l": [],
+    "H_Th_l": [],
+    "H_Th_set_l": [],
+    "H_Th_pt": 0,
+    "phi_sh_s_pt": 0,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 0
+   },
+   "intermediate": {
+    "I_sr_l": [],
+    "b_voute_l": [],
+    "f_ce": 1,
+    "S_f_l": []
+   }
+  },
+  {
+   "id": "bridge-without-length",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     0,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     0,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     0,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     0,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 6.44,
+    "phi_sh_s_pt": 35.28,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 16
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "bridge-without-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     53.28,
+     26.4,
+     8.88
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -12,
+     0
+    ],
+    "H_Th_l": [
+     0,
+     5,
+     1.44
+    ],
+    "H_Th_set_l": [
+     0,
+     5,
+     2.4
+    ],
+    "H_Th_pt": 6.44,
+    "phi_sh_s_pt": 88.56,
+    "phi_sh_vc_pt": -12,
+    "L_gr_pt": 40
+   },
+   "intermediate": {
+    "I_sr_l": [
+     370,
+     220,
+     370
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.006,
+     0.012,
+     0.008
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     -1,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-transmittance",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     -0.1,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-solar-factor-above-one",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     1.2,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-adaptive-day",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0.5,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-reduction-without-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     0.8,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-less-sun-without-a-buffer",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "l_l": [
+     24,
+     10,
+     6
+    ],
+    "Psi_l": [
+     0.25,
+     0.5,
+     0.4
+    ],
+    "S_f_c_l": [
+     0.006,
+     0.012,
+     0.008
+    ],
+    "S_f_e_l": [
+     0.005,
+     0.01,
+     0.007
+    ],
+    "Drp_l": [
+     300,
+     120,
+     300
+    ],
+    "Dfp_l": [
+     50,
+     100,
+     50
+    ],
+    "Rrp_l": [
+     20,
+     0,
+     20
+    ],
+    "Q_er_l": [
+     0,
+     -60,
+     0
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_l": [
+     0.5,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-C",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "buffer",
+     "outdoors"
+    ],
+    "l_l": [
+     18,
+     2.6
+    ],
+    "Psi_l": [
+     0.97,
+     0.8
+    ],
+    "S_f_c_l": [
+     0.043,
+     0.031
+    ],
+    "S_f_e_l": [
+     0.02,
+     0.041
+    ],
+    "Drp_l": [
+     28,
+     375
+    ],
+    "Dfp_l": [
+     261,
+     216
+    ],
+    "Rrp_l": [
+     36,
+     4
+    ],
+    "Q_er_l": [
+     -17.5,
+     -84.4
+    ],
+    "b_therm_l": [
+     -4.44,
+     1
+    ],
+    "b_solaire_l": [
+     0.96,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     241.488,
+     47.957
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -7.02208
+    ],
+    "H_Th_l": [
+     -77.5224,
+     2.08
+    ],
+    "H_Th_set_l": [
+     17.46,
+     2.08
+    ],
+    "H_Th_pt": -75.4424,
+    "phi_sh_s_pt": 289.445,
+    "phi_sh_vc_pt": -7.02208,
+    "L_gr_pt": 20.6
+   },
+   "intermediate": {
+    "I_sr_l": [
+     325,
+     595
+    ],
+    "b_voute_l": [
+     0,
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.043,
+     0.031
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "buffer",
+     "buffer"
+    ],
+    "l_l": [
+     19.2,
+     4.7,
+     1
+    ],
+    "Psi_l": [
+     0.9,
+     0.79,
+     0.66
+    ],
+    "S_f_c_l": [
+     0.013,
+     0.023,
+     0.001
+    ],
+    "S_f_e_l": [
+     0.041,
+     0.042,
+     0.044
+    ],
+    "Drp_l": [
+     289,
+     109,
+     115
+    ],
+    "Dfp_l": [
+     8,
+     171,
+     163
+    ],
+    "Rrp_l": [
+     55,
+     100,
+     81
+    ],
+    "Q_er_l": [
+     -19.5,
+     -92.4,
+     -41.8
+    ],
+    "b_therm_l": [
+     1,
+     -2.82,
+     -1.85
+    ],
+    "b_solaire_l": [
+     1,
+     0.81,
+     0.71
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     87.8592,
+     33.27318,
+     0.25489
+    ],
+    "phi_sh_vc_l": [
+     -13.4784,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     17.28,
+     -10.47066,
+     -1.221
+    ],
+    "H_Th_set_l": [
+     17.28,
+     3.713,
+     0.66
+    ],
+    "H_Th_pt": 5.58834,
+    "phi_sh_s_pt": 121.38727,
+    "phi_sh_vc_pt": -13.4784,
+    "L_gr_pt": 24.9
+   },
+   "intermediate": {
+    "I_sr_l": [
+     352,
+     380,
+     359
+    ],
+    "b_voute_l": [
+     1,
+     0,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.013,
+     0.023,
+     0.001
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "buffer",
+     "buffer",
+     "buffer",
+     "buffer"
+    ],
+    "l_l": [
+     22.7,
+     38.2,
+     29.8,
+     31.1
+    ],
+    "Psi_l": [
+     0.2,
+     0.27,
+     0.57,
+     0
+    ],
+    "S_f_c_l": [
+     0.032,
+     0.017,
+     0.023,
+     0.029
+    ],
+    "S_f_e_l": [
+     0.034,
+     0.047,
+     0.004,
+     0.034
+    ],
+    "Drp_l": [
+     40,
+     82,
+     625,
+     160
+    ],
+    "Dfp_l": [
+     24,
+     147,
+     53,
+     84
+    ],
+    "Rrp_l": [
+     17,
+     41,
+     98,
+     87
+    ],
+    "Q_er_l": [
+     5.6,
+     -90.7,
+     -10.4,
+     -5.4
+    ],
+    "b_therm_l": [
+     -3.04,
+     -1.83,
+     -0.15,
+     -4.75
+    ],
+    "b_solaire_l": [
+     0.09,
+     0.91,
+     0.51,
+     0.05
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     5.626422,
+     441.12978,
+     47.174592,
+     17.49997
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     -13.8016,
+     -18.87462,
+     -2.5479,
+     0
+    ],
+    "H_Th_set_l": [
+     4.54,
+     10.314,
+     16.986,
+     0
+    ],
+    "H_Th_pt": -35.22412,
+    "phi_sh_s_pt": 511.430764,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 121.8
+   },
+   "intermediate": {
+    "I_sr_l": [
+     81,
+     270,
+     776,
+     331
+    ],
+    "b_voute_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "f_ce": 0,
+    "S_f_l": [
+     0.034,
+     0.047,
+     0.004,
+     0.034
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "buffer",
+     "outdoors"
+    ],
+    "l_l": [
+     38.3,
+     7.2
+    ],
+    "Psi_l": [
+     0.5,
+     0.76
+    ],
+    "S_f_c_l": [
+     0.05,
+     0.011
+    ],
+    "S_f_e_l": [
+     0.027,
+     0.008
+    ],
+    "Drp_l": [
+     640,
+     434
+    ],
+    "Dfp_l": [
+     8,
+     53
+    ],
+    "Rrp_l": [
+     45,
+     89
+    ],
+    "Q_er_l": [
+     -105.2,
+     -92.3
+    ],
+    "b_therm_l": [
+     -3.55,
+     1
+    ],
+    "b_solaire_l": [
+     0.97,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     1287.28215,
+     45.6192
+    ],
+    "phi_sh_vc_l": [
+     0,
+     -20.202624
+    ],
+    "H_Th_l": [
+     -67.9825,
+     5.472
+    ],
+    "H_Th_set_l": [
+     19.15,
+     5.472
+    ],
+    "H_Th_pt": -62.5105,
+    "phi_sh_s_pt": 1332.90135,
+    "phi_sh_vc_pt": -20.202624,
+    "L_gr_pt": 45.5
+   },
+   "intermediate": {
+    "I_sr_l": [
+     693,
+     576
+    ],
+    "b_voute_l": [
+     0,
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.05,
+     0.011
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 1,
+    "other_side": [
+     "buffer",
+     "buffer",
+     "buffer",
+     "buffer"
+    ],
+    "l_l": [
+     7,
+     35.4,
+     10.8,
+     7.9
+    ],
+    "Psi_l": [
+     0.67,
+     0.17,
+     0.51,
+     0.1
+    ],
+    "S_f_c_l": [
+     0.028,
+     0.019,
+     0.041,
+     0.044
+    ],
+    "S_f_e_l": [
+     0.042,
+     0.049,
+     0.049,
+     0.001
+    ],
+    "Drp_l": [
+     66,
+     596,
+     208,
+     353
+    ],
+    "Dfp_l": [
+     201,
+     68,
+     142,
+     143
+    ],
+    "Rrp_l": [
+     68,
+     84,
+     22,
+     65
+    ],
+    "Q_er_l": [
+     -37.5,
+     -89.3,
+     -46,
+     -44.8
+    ],
+    "b_therm_l": [
+     -0.49,
+     -3.38,
+     0.69,
+     -1.25
+    ],
+    "b_solaire_l": [
+     0.38,
+     0.82,
+     0.95,
+     0.65
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     24.9508,
+     412.545936,
+     156.48552,
+     126.75234
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     -2.2981,
+     -20.34084,
+     3.80052,
+     -0.9875
+    ],
+    "H_Th_set_l": [
+     4.69,
+     6.018,
+     5.508,
+     0.79
+    ],
+    "H_Th_pt": -19.82592,
+    "phi_sh_s_pt": 720.734596,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 61.1
+   },
+   "intermediate": {
+    "I_sr_l": [
+     335,
+     748,
+     372,
+     561
+    ],
+    "b_voute_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.028,
+     0.019,
+     0.041,
+     0.044
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "buffer",
+     "outdoors"
+    ],
+    "l_l": [
+     28.5,
+     31.8,
+     35.2,
+     39.5
+    ],
+    "Psi_l": [
+     0.26,
+     0.92,
+     0.83,
+     0.82
+    ],
+    "S_f_c_l": [
+     0.016,
+     0.004,
+     0.027,
+     0.043
+    ],
+    "S_f_e_l": [
+     0.038,
+     0.018,
+     0.046,
+     0.027
+    ],
+    "Drp_l": [
+     299,
+     702,
+     309,
+     122
+    ],
+    "Dfp_l": [
+     141,
+     227,
+     226,
+     277
+    ],
+    "Rrp_l": [
+     5,
+     34,
+     68,
+     77
+    ],
+    "Q_er_l": [
+     -36.9,
+     -95.5,
+     -72.7,
+     -16.1
+    ],
+    "b_therm_l": [
+     1,
+     1,
+     -3.59,
+     1
+    ],
+    "b_solaire_l": [
+     1,
+     1,
+     0.64,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     202.92,
+     122.4936,
+     366.778368,
+     808.486
+    ],
+    "phi_sh_vc_l": [
+     -10.93716,
+     -111.75792,
+     0,
+     -20.85916
+    ],
+    "H_Th_l": [
+     7.41,
+     29.256,
+     -104.88544,
+     32.39
+    ],
+    "H_Th_set_l": [
+     7.41,
+     29.256,
+     29.216,
+     32.39
+    ],
+    "H_Th_pt": -35.82944,
+    "phi_sh_s_pt": 1500.677968,
+    "phi_sh_vc_pt": -143.55424,
+    "L_gr_pt": 135
+   },
+   "intermediate": {
+    "I_sr_l": [
+     445,
+     963,
+     603,
+     476
+    ],
+    "b_voute_l": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.016,
+     0.004,
+     0.027,
+     0.043
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "buffer",
+     "buffer",
+     "outdoors",
+     "outdoors"
+    ],
+    "l_l": [
+     11.4,
+     37.4,
+     27,
+     37.3
+    ],
+    "Psi_l": [
+     0.29,
+     0.46,
+     0.62,
+     0.83
+    ],
+    "S_f_c_l": [
+     0.039,
+     0.021,
+     0.03,
+     0.012
+    ],
+    "S_f_e_l": [
+     0.033,
+     0.035,
+     0,
+     0.04
+    ],
+    "Drp_l": [
+     494,
+     350,
+     131,
+     582
+    ],
+    "Dfp_l": [
+     260,
+     88,
+     289,
+     295
+    ],
+    "Rrp_l": [
+     2,
+     84,
+     93,
+     59
+    ],
+    "Q_er_l": [
+     9.4,
+     -0.3,
+     -93.6,
+     -74.4
+    ],
+    "b_therm_l": [
+     0.91,
+     -0.18,
+     1,
+     1
+    ],
+    "b_solaire_l": [
+     0.62,
+     0.12,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     208.392912,
+     49.197456,
+     415.53,
+     418.9536
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     -62.67456,
+     -92.133984
+    ],
+    "H_Th_l": [
+     3.00846,
+     -3.09672,
+     16.74,
+     30.959
+    ],
+    "H_Th_set_l": [
+     3.306,
+     17.204,
+     16.74,
+     30.959
+    ],
+    "H_Th_pt": 47.61074,
+    "phi_sh_s_pt": 1092.073968,
+    "phi_sh_vc_pt": -154.808544,
+    "L_gr_pt": 113.1
+   },
+   "intermediate": {
+    "I_sr_l": [
+     756,
+     522,
+     513,
+     936
+    ],
+    "b_voute_l": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.039,
+     0.021,
+     0.03,
+     0.012
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-D",
+    "is_confort_adaptatif": 0,
+    "other_side": [
+     "buffer",
+     "buffer",
+     "buffer",
+     "buffer"
+    ],
+    "l_l": [
+     18.2,
+     30.5,
+     15.1,
+     28
+    ],
+    "Psi_l": [
+     0.22,
+     0.23,
+     0.52,
+     0.62
+    ],
+    "S_f_c_l": [
+     0.016,
+     0.017,
+     0.032,
+     0.021
+    ],
+    "S_f_e_l": [
+     0.001,
+     0.048,
+     0.046,
+     0.041
+    ],
+    "Drp_l": [
+     583,
+     34,
+     240,
+     643
+    ],
+    "Dfp_l": [
+     151,
+     6,
+     229,
+     259
+    ],
+    "Rrp_l": [
+     94,
+     75,
+     15,
+     87
+    ],
+    "Q_er_l": [
+     -76.9,
+     -97.8,
+     -12.8,
+     -73.5
+    ],
+    "b_therm_l": [
+     -3.12,
+     -3.63,
+     -2.36,
+     -0.18
+    ],
+    "b_solaire_l": [
+     0.9,
+     0.95,
+     0.08,
+     0.84
+    ]
+   },
+   "expect": {
+    "phi_sh_s_l": [
+     217.00224,
+     56.646125,
+     18.709504,
+     488.48688
+    ],
+    "phi_sh_vc_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_Th_l": [
+     -12.49248,
+     -25.46445,
+     -18.53072,
+     -3.1248
+    ],
+    "H_Th_set_l": [
+     4.004,
+     7.015,
+     7.852,
+     17.36
+    ],
+    "H_Th_pt": -59.61245,
+    "phi_sh_s_pt": 780.844749,
+    "phi_sh_vc_pt": 0,
+    "L_gr_pt": 91.8
+   },
+   "intermediate": {
+    "I_sr_l": [
+     828,
+     115,
+     484,
+     989
+    ],
+    "b_voute_l": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "f_ce": 1,
+    "S_f_l": [
+     0.016,
+     0.017,
+     0.032,
+     0.021
+    ]
+   }
+  }
+ ]
+}
