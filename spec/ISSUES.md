@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 11 |
-| Contradictions | Two places in the text disagree | 35 |
-| Gaps | The text does not say what to do, or leaves something undefined | 32 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 6 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
+| Contradictions | Two places in the text disagree | 47 |
+| Gaps | The text does not say what to do, or leaves something undefined | 37 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 11 |
 
 ## Errors
 
@@ -105,6 +105,50 @@ Status: No official answer known.
 In 2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under the same headings. The formula is old, which speaks against this option.
 
 Status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
+
+### What does Eq. 1689 define for collective housing?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `adults-in-collective-housing` · Eq. 1689, p. 1056, against Eq. 1685 on the same page
+
+- `number-of-units` **(chosen)**: The number of units Nu, equal to the number of adult equivalents, as Eq. 1685 does for houses.
+- `as-printed`: Eq. 1689 begins with N_max where Eq. 1685 begins with Nu. N_max then equals a formula of itself, and nothing gives Nu, which Eq. 1691 needs. Solved as an equation in one unknown, it gives no usable number: any value up to 1.75 for one dwelling, 0 or 6.125 for two, and only 0 from four on. It is not calculated here.
+
+In 2012: Eq. 1421, p. 947, begins with Nu.
+
+Status: No official answer known for 2020. The previous official text prints the chosen formula.
+
+### Which hours do the two means contain?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `hours-in-the-means` · Eq. 353, p. 317, and Eq. 357, p. 318
+
+- `as-printed`: The sums run from h-1-24 to h-1 and from h-1-336 to h-1, both ends included. They add 25 and 337 temperatures and divide by 24 and 336. In hour 25 the sum needs the temperature before the first hour.
+- `last-24-and-336` **(chosen)**: Add the 24 temperatures of the hours h-24 to h-1, and the 336 of the hours h-336 to h-1. The divisors stay.
+- `divide-by-25-and-337`: Keep the printed bounds and divide by the number of terms.
+- `skip-the-last-hour`: Add the 24 temperatures of the hours h-25 to h-2, and the 336 of the hours h-337 to h-2.
+
+Status: No official answer known.
+
+### What if a slow mass has more exchange area than the daily mass?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` · Eqs. 329 and 330, p. 314
+
+- `refuse` **(chosen)**: The extra resistance is negative, which no body has. Such a group is outside the domain.
+- `as-printed`: Calculate with the negative resistance and conductance. Heat then flows from cold to warm. This component refuses a negative conductance, so the option is not calculated here.
+- `no-exchange`: Treat it like equal areas, with a conductance of 0.
+- `own-exchange-area`: Do not subtract R_mqs. The conductance of a slow mass is h_is × A_ms or h_is × A_ma directly, whichever area is larger.
+
+In 2012: The summer correction (p. 1163) uses the two-week capacity with one plain resistance Rms, between the inner surfaces and the room (p. 354), and subtracts nothing. It is another calculation, so this is weak support for own-exchange-area.
+
+Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+
+### Does a slow mass without extra resistance exchange everything or nothing?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `equal-exchange-areas` · Notes under Eqs. 329 and 330, p. 314
+
+- `as-printed` **(chosen)**: Nothing. The notes set the conductance to 0 when the resistance is 0.
+- `follow-the-limit`: As the resistance goes to 0 the conductance grows without limit, and the average of the mass over the hour becomes the mean that drives it. The heat flow becomes 2 × rate_ms × (theta_ms_previous - drive_ms). Not calculated here.
+
+Status: The text gives the rule. Its physical fault has no official answer known.
 
 ### Which way does the transmittance change between 120° and 150°?
 
@@ -316,6 +360,124 @@ Status: No official answer known. Geometry supports the chosen option.
 In 2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
 
 Status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
+
+### Is the limit 392 or 500 litres per adult equivalent and per week?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-limit-per-adult` · Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
+
+- `litres-392` **(chosen)**: 392 litres, as this sheet prints.
+- `litres-500`: 500 litres in collective housing, as part 16 prints for heat pumps on waste water. Almost every dwelling there then needs 28 % more hot water. Houses keep 392, because section 16.13 excludes them (p. 1606).
+
+In 2012: Eqs. 1418 and 1422, p. 947, print 500 for both uses.
+
+Status: No official answer known.
+
+### Do halls and stairs count in the area from which the adults in collective housing are calculated?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `area-of-collective-housing` · Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
+
+- `whole-group` **(chosen)**: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print.
+- `dwellings-only`: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and sheet 9.7 may need the whole area.
+
+In 2012: The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
+
+Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `factors-or-indicators` · The table of names of the scenarios, p. 53, and Table 6, p. 58, against Eq. 46, p. 62, and the workbook
+
+- `real-factors` **(chosen)**: Real numbers. The hourly one is a small share, and the seasonal one can be above 1.
+- `indicators`: 0 or 1, as p. 53 prints for both, and × is the logical AND of Table 6. The whole weekly volume would then be drawn in every hour in which hot water is used. Only the inputs change, not the formula.
+
+In 2012: The printed scenarios (p. 1176, houses) have the same kinds of values. Eq. 38, p. 68, is the same formula.
+
+Status: The official workbook settles it.
+
+### Must the hourly shares of a week be scaled so that they add up to 1?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `weekly-total-of-the-key` · Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, sheets MI and LC, rows 124 to 130
+
+- `as-given` **(chosen)**: Use the values of the workbook as they are.
+- `scaled`: Divide each value by the total of its week before passing it as p_s_ECS.
+
+In 2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
+
+Status: No official answer known.
+
+### Which mean drives the two-week mass, and which the yearly mass?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-mean-drives-which-mass` · Eqs. 354, 355, 358 and 359, p. 318, against Figure 66, p. 317
+
+- `equations` **(chosen)**: The mean of 24 hours drives the two-week mass and the mean of 14 days the yearly mass.
+- `figure`: The figure draws the 14-day mean beside the two-week mass and the 24-hour mean beside the yearly mass.
+
+Status: No official answer known.
+
+### Do the slow masses advance every hour, or once per day and once per 14 days?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `step-of-the-slow-masses` · Eqs. 354 and 358, p. 318, against the sentences above them, pp. 317–318
+
+- `every-hour` **(chosen)**: Eqs. 354 and 358 go from hour h-1 to hour h, and 3.6 converts a step of one hour.
+- `once-per-period`: The text speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days. Then one step lasts 24 or 336 hours, and the previous temperatures are 24 and 336 hours old. This component would then run once per period, and its heat flows would hold for the whole period.
+
+Status: No official answer known.
+
+### Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `direction-of-the-heat` · Eqs. 355 and 359, p. 318, against Table 52, pp. 310–311
+
+- `given-to-the-daily-mass` **(chosen)**: As the equations print it. It is positive when the slow mass is the warmer one.
+- `taken-by-the-slow-mass`: Table 52 calls both flows heat absorbed by the capacities C_ms and C_ma, which has the opposite sign. So does the sentence above Eq. 359.
+
+Status: No official answer known.
+
+### Is the extra capacity of the yearly mass counted from the two-week or from the daily capacity?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-yearly-mass` · Eqs. 332 and 358, pp. 314 and 318, and Figure 66, p. 317, against Table 52, p. 310
+
+- `from-the-two-week-capacity` **(chosen)**: C_ma - C_ms, as the equations and the figure print it.
+- `from-the-daily-capacity`: Table 52 lists the difference between the yearly and the daily capacity.
+
+Status: No official answer known.
+
+### What if the two-week capacity is below the daily one, or the yearly below the two-week one?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-that-decreases` · Eqs. 331 and 332, p. 314, against Tables 53 and 54, p. 313
+
+- `refuse` **(chosen)**: The text says that both differences are zero or positive by definition. The tables do not ensure it: a daily class very heavy (370) with a two-week class light (250) gives -120 kJ/(K·m²), and heavy (260) with light gives -10. Such a group is outside the domain.
+- `no-extra-capacity`: Replace a negative difference by 0.
+- `raise-the-capacity`: Raise C_ms to C_mq, and C_ma to C_ms. The yearly difference is then smaller too.
+
+Status: No official answer known. Regular classes of the official rules are refused here until there is one.
+
+### Is the two-week capacity of the class light 250 or 260 kJ/(K·m²)?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-class-light` · Table 54, p. 313, against Tables 89 and 110 of the Th-Bat rules, pp. 318 and 367
+
+- `annexe-iii` **(chosen)**: 250, as Table 54 prints it.
+- `th-bat-rules`: 260, as both tables of the rules for the inputs print it. The other classes are the same in both texts.
+
+Status: No official answer known.
+
+### Can A_ms_surf or A_ma_surf be 0, as the lower bound in Table 52 allows?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `no-exchange-area` · Table 52, p. 308, against Eqs. 327 and 328, p. 314
+
+- `refuse` **(chosen)**: No. Both equations divide by a conductance that would be 0.
+
+Status: No official answer known.
+
+### Is the capacity of Table 54 per m² or multiplied by m²?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `area-in-Table-54` · Table 54, p. 313, against Table 52, p. 308
+
+- `as-printed`: Tables 53 and 54 head this column with kJ.K-1.m², a product. Eq. 321 would not give kJ/K, so this is not calculated here.
+- `per-square-metre` **(chosen)**: Table 52 gives kJ per m² and per K.
+
+In 2012: Table 54, p. 353, gives the daily capacity in kJ/(K.m²).
+
+Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, pp. 309 and 367.
 
 ### Does f_ce = 1 mean conditions c or conditions e?
 
@@ -788,6 +950,54 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `dwelling-with-two-systems` · Table 276, p. 1050, and Table 271, p. 1043, with Figure 182, p. 1045
+
+- `count-it-for-each` **(chosen)**: Each emitter counts every dwelling that it serves, so the same house counts once for each system. Each part is then treated as a small house.
+- `count-it-once`: Divide the dwelling over its emitters in proportion to the area, for example 0.5 and 0.5. The adults and the water are then those of the whole house. Pass these numbers as Nb_lgt_e.
+
+In 2012: Pages 942 and 937 give the same description and the same minimum, and no example.
+
+Status: No official answer known.
+
+### Does the occupancy indicator of the zone stop the hot water in an hour without occupants?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `occupancy-indicator` · Table 276, p. 1050, against Eqs. 1680 to 1694, pp. 1053–1057
+
+- `not-applied` **(chosen)**: No. Table 276 lists I_occ_zone among the inputs, and no formula of the sheet uses it.
+- `applied`: Yes. Multiply ah by the indicator. To calculate it, pass 0 as p_s_ECS in an hour without occupants.
+
+In 2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
+
+Status: No official answer known.
+
+### What is the temperature of a slow mass with neither extra capacity nor extra resistance?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mass-without-any-link` · Eqs. 354 and 358, p. 318
+
+- `as-printed`: Both formulas are 0 / 0 and have no value.
+- `stays` **(chosen)**: A mass that exchanges no heat keeps its temperature. Its heat flow is 0.
+
+Status: Algebra. No effect on the heat flows.
+
+### Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-14-day-mean` · Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `as-printed` **(chosen)**: 19 °C.
+- `same-as-the-others`: 18 °C, taking 19 as a slip.
+
+Status: No official answer known.
+
+### In which mode does the long storage apply?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `mode-of-this-calculation` · Table 52, p. 308, and §5.21.3.2, p. 312
+
+- `summer-comfort-only` **(chosen)**: In Th-D only.
+
+Status: No official answer known.
+
 ### What happens with a declared transmittance of zero?
 
 [Opaque walls of a group](components/opaque-walls.yaml), `wall-without-transmission` · §5.17.3.4, p. 292, against Table 48, p. 289
@@ -923,6 +1133,55 @@ Status: No official answer known for 2020. The previous official text has one na
 In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
 
 Status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+
+### Is the temperature of the cold water corrected for the altitude of the site?
+
+[Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `altitude-of-the-cold-water` · Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
+
+- `corrected` **(chosen)**: Yes. Pass Teau, which is the value of the weather file less 0.5, 2.5 or 4.5 K depending on the altitude (pp. 31–32).
+- `as-in-the-file`: No. Pass Teau0, the value at sea level.
+
+In 2012: Page 41 prints the same correction, and p. 942 the same description.
+
+Status: The text itself, read as a whole.
+
+### Is 18 °C the temperature of a slow mass before the first hour, or at its end?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `first-hour` · Notes under Eqs. 354 and 358, p. 318
+
+- `before-the-first-hour` **(chosen)**: The first hour uses 18 °C as the previous temperature.
+- `at-the-end-of-the-first-hour`: The second hour uses 18 °C as the previous temperature. The first is not calculated here.
+
+Status: No official answer known.
+
+### Are the means fixed during the first 24 hours and 14 days, or only the temperatures from before the start?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `start-of-the-means` · Notes under Eqs. 353 and 357, pp. 317–318
+
+- `the-mean-is-fixed` **(chosen)**: The mean is 18 °C in each of the first 24 hours, and 19 °C in each of the first 336.
+- `the-missing-hours-are-fixed`: The hours before the start count as 18 °C or 19 °C, and the mean blends them with the hours already calculated.
+
+Status: No official answer known.
+
+### Do the means contain the temperature at the end of each hour or its average over the hour?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-daily-temperature` · Eqs. 353 and 357, pp. 317–318, against Table 52, p. 311
+
+- `end-of-the-hour` **(chosen)**: The end, theta_mq_end of group-heat-balance.
+- `average-of-the-hour`: The average, theta_mq_mean of group-heat-balance. The caller would then pass that instead.
+
+Status: No official answer known.
+
+### Which area do Eqs. 317 to 319 multiply?
+
+[Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `area-of-the-exchange-surfaces` · Eqs. 317 to 319, p. 313, against Eqs. 320 to 322, p. 313, and Table 52, p. 308
+
+- `useful-area` **(chosen)**: The useful area of the group, A_gr, as in Eqs. 320 to 322.
+- `another-area`: The equations print A, without the mark gr. Table 52 also lists a reference area SREFgr. This component has no such input, so the option is not calculated here.
+
+In 2012: Eq. 474, p. 358, prints Agr in this formula, for the one mass it has.
+
+Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
 
 ### Which walls does the last case of Eq. 287 cover?
 

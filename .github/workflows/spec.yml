@@ -22,3 +22,4 @@ jobs:
       - run: .venv/bin/python spec/tools/check.py
       - run: .venv/bin/python spec/tools/vectors.py --check
       - run: .venv/bin/python spec/tools/issues.py --check
+      - run: .venv/bin/python spec/tools/chain.py

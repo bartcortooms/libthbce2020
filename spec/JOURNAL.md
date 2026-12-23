@@ -49,7 +49,7 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Six trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Nine trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
@@ -59,8 +59,11 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 | artificial-lighting | 5 | 5 | – |
 | sun-and-sky-on-a-surface | 5 | 5 | – |
 | group-windows | 5 | 3 | The deleted reading on which area of a window counts, and a misprint of the page that the component had corrected without saying so. The reviewer's own list had both. They were not compared with the component one by one, so a review must now answer every item of its list |
+| long-heat-storage | 5 | 5 | – |
+| hot-water-needs | 5 | 5 | – |
+| shading-by-masks | 5 | 4 | The deleted reading on whether the total for a horizontal surface counts its masks. It was not on the reviewer's own list either |
 
-Of the eleven readings deleted in these trials, nine were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the seventeen readings deleted in these trials, fourteen were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
@@ -73,4 +76,4 @@ Of the eleven readings deleted in these trials, nine were noticed. In the pilot 
 
 **What that comparison found.** Over thirteen components, finished or in draft, about 63 points stood on both sides with the same choice, 49 only in the components, 8 on both sides with different choices, and 6 only in the earlier notes. "Only" means that a search found nothing on the other side. One of the 6 is a fault in a component that had passed every step: above 800 m the altitude correction of p. 31 takes 2.25 g/kg from the outdoor humidity and sets no lower limit, so the driest hours come out below zero. `group-exchanges` refused them, and a year could not be calculated there.
 
-No step had looked at what the component upstream can deliver. The domain said "a mass of water is not negative", which is sensible and wrong for this method. A limit in `domain` must therefore be compared with the formulas that supply the input, and components have to be run together over real ranges.
+No step had looked at what the component upstream can deliver. The domain said "a mass of water is not negative", which is sensible and wrong for this method. A limit in `domain` must therefore be compared with the formulas that supply the input, and components have to be run together over real ranges. `chain.py` now does that for the components of a group: 200 random groups are calculated from walls, bridges and windows to room temperatures, the heat of each group balances, and none is refused. Six errors planted in the chain showed what it can see. It caught five. The sixth, a wrong wall area, moves heat between the parts of a room and creates none, so only the component's own checks can see it.

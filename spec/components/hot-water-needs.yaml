@@ -1,0 +1,315 @@
+id: hot-water-needs
+title: Hot water that the dwellings of a group need in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.6.3.1 to 9.6.3.5.1, for houses and collective housing, with Eq. 46 of 4.1.3.6.8
+  sheet: 9.6 C_EIN_besoins_ECS
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The larger the dwellings, the more people are assumed to live in them, and each adult is given a fixed amount of
+  water at 40 °C per week. Economical taps and showers reduce it, and a timetable spreads it over the hours of the week.
+  From the floor area and the number of dwellings, this component returns the water drawn in one hour and the heat
+  needed to warm it from the temperature of the cold water to 40 °C. Losses of pipes, tanks and heaters are not included.
+how_to_use: >
+  Run it once per group and per hour. The weekly volumes do not change during the year, so they can be calculated once.
+  An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group that one
+  hot water system supplies. A house that is one group with one water heater has one. Leave out groups without hot water.
+  The component cannot check what you pass for the readings dwelling-with-two-systems, area-of-collective-housing, factors-or-indicators,
+  occupancy-indicator, weekly-total-of-the-key and altitude-of-the-cold-water. They say what the inputs must hold.
+  corr_e comes from sheet 9.5 (Eq. 1678). p_a_ECS and p_s_ECS come from the workbook of conventional scenarios to which
+  p. 1409 refers, sheet MI for houses and sheet LC for collective housing. The PDF does not print them. Section 4.1.3.1 (p. 56) says
+  which month, week, day and hour of that workbook, in legal time, belong to an hour of the simulation.
+  The last row of the table on p. 56 does not follow the others: by the row for iteration 1895 it would be hour 1 of the day, not 2. No hot water is drawn in either. theta_cw comes from the weather.
+  The other uses (Table 277, pp. 1053–1054) have a fixed volume per m² and are not covered here.
+  Nor is the recovery of heat from waste water (§9.6.3.5.2, from Eq. 1695 on), which starts from V_uw_em. A recovery device that
+  only preheats the cold water of the tank leaves the needs of this component unchanged (pp. 1064–1065). The two other positions replace them.
+
+indexes:
+  emitter: 'an equivalent hot water emitter: all the draw-off points of the group on one hot water system'
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '276', page: 1052, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '276', page: 1052, meaning: specific heat of water }
+  theta_uw: { unit: degC, value: '40', table: '276', page: 1052, meaning: temperature of the mixed water at the tap }
+  A_house_1: { unit: m**2, value: '30', eq: '1684', page: 1055, meaning: 'house area below which one person is counted. The names of the areas and rates below are ours' }
+  A_house_2: { unit: m**2, value: '70', eq: '1684', page: 1055, meaning: house area from which the number of people is proportional to the area }
+  n_house: { unit: 1/m**2, value: '0.025', eq: '1684', page: 1055, meaning: people per m² in a house of that area or more }
+  A_flat_1: { unit: m**2, value: '10', eq: '1688', page: 1056, meaning: as A_house_1 for a dwelling in collective housing }
+  A_flat_2: { unit: m**2, value: '50', eq: '1688', page: 1056, meaning: as A_house_2 for a dwelling in collective housing }
+  n_flat: { unit: 1/m**2, value: '0.035', eq: '1688', page: 1056, meaning: as n_house for a dwelling in collective housing }
+  n_slope: { unit: 1/m**2, value: '0.01875', eq: '1684, 1688', page: '1055, 1056', meaning: extra people per m² between the two areas }
+  a_max: { unit: L, value: '392', eq: '1686, 1690', page: 1056, meaning: most water at 40 °C per adult equivalent and per week }
+  a_area: { unit: L/m**2, value: '40', eq: '1686, 1690', page: 1056, meaning: most water at 40 °C per m² of floor and per week }
+  a_max_16: { unit: L, value: '500', eq: '2989', page: 1611, meaning: 'the same limit in part 16. It serves an option of the reading weekly-limit-per-adult only' }
+
+inputs:
+  Usage_zone: { unit: choice, one_of: [house, collective], meaning: 'use of the zone: houses, attached or not (use 1), or collective housing (use 2)' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group (Table 276, p. 1050). The sheet does not say which area that is for a dwelling. Page 16 names the habitable area as the reference area of residential buildings, and Table 271 (p. 1043) speaks of the total area. See also the reading area-of-collective-housing' }
+  Rat_eme: { unit: '1', per: emitter, meaning: 'share of that area which the emitter serves. The shares of a group add up to 1 (Eq. 1673, p. 1046)' }
+  Nb_lgt_e: { unit: '1', per: emitter, meaning: 'number of dwellings that the emitter serves. Printed Nb_maison for houses and Nb_lgt-e or Nb_logement for collective housing. See the reading dwelling-with-two-systems' }
+  corr_e: { unit: '1', per: emitter, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more. For dwellings the tables of sheet 9.5 give 0.8928 to 1.02' }
+  p_a_ECS: { unit: '1', meaning: 'seasonal factor of the week s of month m, from the scenarios. The workbook has 0.95, 1 and 1.05, and 0 in the last week of December. See the reading factors-or-indicators' }
+  p_s_ECS: { unit: '1', meaning: 'share of the weekly water that falls in hour h of day j of the week, from the scenarios. See the reading weekly-total-of-the-key' }
+  theta_cw: { unit: degC, meaning: 'temperature of the cold water in this hour, from the weather. See the reading altitude-of-the-cold-water. The text sets no bound. Above 40 °C the need would be negative' }
+
+equations:
+  A_gr_em: { unit: m**2, per: emitter, eq: '1682', page: 1055, is: Rat_eme * A_gr, meaning: 'floor area that the emitter serves. Eq. 1674 (p. 1046) prints the same' }
+  A_lgt: { unit: m**2, per: emitter, eq: '1683, 1687', page: '1055, 1056', is: A_gr_em / Nb_lgt_e, meaning: 'average area of the dwellings served. Printed A_maison for houses. Dwellings of different sizes are averaged first, which can give another number of adults than counting them one by one' }
+  N_max_house:
+    unit: '1'
+    per: emitter
+    eq: '1684'
+    page: 1055
+    is: 1 if A_lgt < A_house_1 else (1.75 - n_slope * (A_house_2 - A_lgt) if A_lgt < A_house_2 else n_house * A_lgt)
+    meaning: greatest number of people in a house of this area
+  N_max_flat:
+    unit: '1'
+    per: emitter
+    eq: '1688'
+    page: 1056
+    is: 1 if A_lgt < A_flat_1 else (1.75 - n_slope * (A_flat_2 - A_lgt) if A_lgt < A_flat_2 else n_flat * A_lgt)
+    meaning: greatest number of people in a dwelling of this area in collective housing
+  N_max: { unit: '1', per: emitter, basis: 'The text prints one name for both uses.', is: N_max_house if Usage_zone == 'house' else N_max_flat, meaning: 'the one that applies. Table 276 describes it for the whole part of the group served, but it is per dwelling' }
+  N_adeq_em:
+    unit: '1'
+    per: emitter
+    eq: '1685, 1689'
+    page: 1056
+    is: 'Nb_lgt_e * (N_max if N_max < 1.75 else 1.75 + 0.3 * (N_max - 1.75))'
+    meaning: >
+      number of adult equivalents in all the dwellings served. Printed Nadeq-e. Eq. 1689 puts another name in front, see the reading
+      adults-in-collective-housing. This number can differ from that of the scenarios (Eqs. 32 to 36, p. 60), which count per zone.
+      Table 276 lists that one too, and no formula of the sheet uses it
+  Nu_em: { unit: '1', per: emitter, eq: '1685', page: 1056, is: N_adeq_em, meaning: 'number of units by which the weekly volume is multiplied. See the reading adults-in-collective-housing' }
+  a_em: { unit: L, per: emitter, eq: '1686, 1690', page: 1056, is: 'min(a_max, a_area * A_gr_em / N_adeq_em)', meaning: 'water at 40 °C per adult equivalent and per week. The first limit applies as soon as the dwellings have 9.8 m²' }
+  V_uw_hebdo: { unit: L, per: emitter, eq: '1691', page: 1056, is: a_em * Nu_em, meaning: 'water at 40 °C per week, before the correction' }
+  V_uw_hebdo_corr: { unit: L, per: emitter, eq: '1692', page: 1057, is: V_uw_hebdo * corr_e, meaning: water at 40 °C per week }
+  ah: { unit: '1', eq: '46', page: 62, is: p_a_ECS * p_s_ECS, meaning: share of the weekly water that is drawn in this hour }
+  V_uw_em: { unit: L, per: emitter, basis: 'Printed without a number in §9.6.3.5.2.1, p. 1059, and as the bracket of Eq. 1693. Eq. 1681 is the same without the correction.', is: V_uw_hebdo_corr * ah, meaning: water at 40 °C drawn in this hour }
+  Q_w_em: { unit: Wh, per: emitter, eq: '1693', page: 1057, is: rho_w * c_w * (V_uw_hebdo_corr * ah) * (theta_uw - theta_cw), meaning: heat needed for that water }
+  Q_w_gr: { unit: Wh, eq: '1693', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo_corr) * ah) * (theta_uw - theta_cw)', meaning: 'the same for the whole group. The number 1693 covers both formulas' }
+  Q_w_bruts_gr: { unit: Wh, eq: '1694', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo) * ah) * (theta_uw - theta_cw)', meaning: 'the same without the correction. The sheet calls it an indicator for information only' }
+
+outputs: [A_gr_em, N_adeq_em, V_uw_hebdo, V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr]
+
+readings:
+  adults-in-collective-housing:
+    kind: error
+    question: What does Eq. 1689 define for collective housing?
+    where: Eq. 1689, p. 1056, against Eq. 1685 on the same page
+    options:
+      number-of-units:
+        says: The number of units Nu, equal to the number of adult equivalents, as Eq. 1685 does for houses.
+      as-printed:
+        says: >
+          Eq. 1689 begins with N_max where Eq. 1685 begins with Nu. N_max then equals a formula of itself, and nothing
+          gives Nu, which Eq. 1691 needs. Solved as an equation in one unknown, it gives no usable number: any
+          value up to 1.75 for one dwelling, 0 or 6.125 for two, and only 0 from four on. It is not calculated here.
+    chosen: number-of-units
+    because: >
+      Pages 1053 and 1055 say that in both uses the number of units is the number of adult equivalents. As printed the
+      equation is false for two dwellings of 40 m², where N_max is 1.5625 and the right-hand side twice that.
+      Eq. 2988 (p. 1611), its counterpart in part 16, begins with Nu. The rest of that equation is printed in disorder and proves nothing.
+    in_2012: Eq. 1421, p. 947, begins with Nu.
+    status: No official answer known for 2020. The previous official text prints the chosen formula.
+  weekly-limit-per-adult:
+    kind: contradiction
+    question: Is the limit 392 or 500 litres per adult equivalent and per week?
+    where: Eqs. 1686 and 1690, p. 1056, against Eq. 2989, p. 1611, for collective housing
+    options:
+      litres-392:
+        says: 392 litres, as this sheet prints.
+      litres-500:
+        says: >
+          500 litres in collective housing, as part 16 prints for heat pumps on waste water. Almost every dwelling there then
+          needs 28 % more hot water. Houses keep 392, because section 16.13 excludes them (p. 1606).
+        sets:
+          a_em: 'min(a_max_16 if Usage_zone == ''collective'' else a_max, a_area * A_gr_em / N_adeq_em)'
+    chosen: litres-392
+    because: >
+      This sheet is the general one and prints 392 for both uses. Section 16.13 is a special case that says it takes
+      over this sheet (p. 1611), so a different number there looks like an old value that was not updated. Whoever calculates
+      such a heat pump must still decide what to do with it.
+    in_2012: Eqs. 1418 and 1422, p. 947, print 500 for both uses.
+    status: No official answer known.
+  area-of-collective-housing:
+    kind: contradiction
+    question: Do halls and stairs count in the area from which the adults in collective housing are calculated?
+    where: Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
+    options:
+      whole-group:
+        says: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print.
+      dwellings-only:
+        says: >
+          No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the
+          dwelling room. To calculate it, pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and
+          sheet 9.7 may need the whole area.
+    chosen: whole-group
+    because: >
+      The equations and the table of names agree on the useful area of the group, and p. 1055 says that the areas of this
+      sheet are defined per emitter. Against it, p. 1055 also calls the calculation identical to that of the scenarios,
+      which leaves circulation out. Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no
+      equation uses. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way.
+      In a house both options agree.
+    in_2012: >
+      The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the
+      habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
+    status: No official answer known. Open for collective housing whose group contains circulation areas.
+  dwelling-with-two-systems:
+    kind: gap
+    question: How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?
+    where: Table 276, p. 1050, and Table 271, p. 1043, with Figure 182, p. 1045
+    options:
+      count-it-for-each:
+        says: >
+          Each emitter counts every dwelling that it serves, so the same house counts once for each system. Each part is
+          then treated as a small house.
+      count-it-once:
+        says: >
+          Divide the dwelling over its emitters in proportion to the area, for example 0.5 and 0.5. The adults and the
+          water are then those of the whole house. Pass these numbers as Nb_lgt_e.
+    chosen: count-it-for-each
+    because: >
+      Table 276 asks for the number of dwellings that the emitter serves, and gives 1 as its lowest value, so 0.5 is not allowed there.
+      An emitter belongs to one group and one system (p. 1045), and Figure 182 shows a house with two emitters without a word about the count. Against it, a house of 100 m² then has
+      2.75 adult equivalents with two equal systems and 1.975 with one, 39 % more hot water, although the same people live there. Table 271 also gives 0 as
+      the lowest value.
+    in_2012: Pages 942 and 937 give the same description and the same minimum, and no example.
+    status: No official answer known.
+  factors-or-indicators:
+    kind: contradiction
+    question: Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
+    where: The table of names of the scenarios, p. 53, and Table 6, p. 58, against Eq. 46, p. 62, and the workbook
+    options:
+      real-factors:
+        says: Real numbers. The hourly one is a small share, and the seasonal one can be above 1.
+      indicators:
+        says: >
+          0 or 1, as p. 53 prints for both, and × is the logical AND of Table 6. The whole weekly volume would then be drawn in every hour in which hot water is used.
+          Only the inputs change, not the formula.
+    chosen: real-factors
+    because: >
+      Page 62 says that their product gives each time step a percentage of the weekly needs. The workbook has
+      hourly values such as 0.028 and seasonal values up to 1.05. The list on p. 58 of what the logical product serves does
+      not name hot water.
+    in_2012: The printed scenarios (p. 1176, houses) have the same kinds of values. Eq. 38, p. 68, is the same formula.
+    status: The official workbook settles it.
+  occupancy-indicator:
+    kind: gap
+    question: Does the occupancy indicator of the zone stop the hot water in an hour without occupants?
+    where: Table 276, p. 1050, against Eqs. 1680 to 1694, pp. 1053–1057
+    options:
+      not-applied:
+        says: No. Table 276 lists I_occ_zone among the inputs, and no formula of the sheet uses it.
+      applied:
+        says: Yes. Multiply ah by the indicator. To calculate it, pass 0 as p_s_ECS in an hour without occupants.
+    chosen: not-applied
+    because: >
+      Every formula is printed without it. Page 1057 says that the timetable ah already agrees with the occupancy scenario.
+      In the workbook the seasonal factor is 0 in the week of absence, although a note on p. 1057 says that the seasonal variation is not due to absence.
+    in_2012: Table 209, p. 942, lists the same input, and Eqs. 1412 to 1426, pp. 944–948, do not use it.
+    status: No official answer known.
+  weekly-total-of-the-key:
+    kind: contradiction
+    question: Must the hourly shares of a week be scaled so that they add up to 1?
+    where: Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, sheets MI and LC, rows 124 to 130
+    options:
+      as-given:
+        says: Use the values of the workbook as they are.
+      scaled:
+        says: Divide each value by the total of its week before passing it as p_s_ECS.
+    chosen: as-given
+    because: >
+      The text calls them a percentage of the weekly needs that spreads the weekly volume, so one expects a total of 1.
+      The values add up to 0.99747 for houses and 1.001 for collective housing, before the seasonal factor.
+      Nothing in the text asks for a correction, and the difference is at most 0.26 %. The seasonal factor then makes the total of
+      a week lower or higher on purpose: p. 1057 says that the profiles depend on the month and speaks of a seasonal variation. The file
+      read has the SHA-256 d5a1444ac9ae5adf20c0e696418b5c5a9364ff4cc5233558284b56d162f79d7c.
+    in_2012: The printed values for houses (p. 1176) add up to 1.001, and no correction is asked for either. A
+      second note on p. 948, which 2020 left out, explains that the seasonal factors average 1 over the year without holidays.
+    status: No official answer known.
+  altitude-of-the-cold-water:
+    kind: wording
+    question: Is the temperature of the cold water corrected for the altitude of the site?
+    where: Table 276, p. 1050, with Table 1, p. 29, and §3.1.3, p. 31
+    options:
+      corrected:
+        says: Yes. Pass Teau, which is the value of the weather file less 0.5, 2.5 or 4.5 K depending on the altitude (pp. 31–32).
+      as-in-the-file:
+        says: No. Pass Teau0, the value at sea level.
+    chosen: corrected
+    because: >
+      The weather sheet delivers Teau and keeps Teau0 as its own input (pp. 28–29). It calls Teau the supply temperature
+      of the hot water, which can only mean the cold water that supplies the system. Page 1050 says only that the value depends on the climate zone, and p. 1049 that it
+      comes from the weather files.
+    in_2012: Page 41 prints the same correction, and p. 942 the same description.
+    status: The text itself, read as a whole.
+
+domain:
+  - { require: A_gr >= 0, because: an area is not negative. Table 276 allows 0 }
+  - { require: Rat_eme >= 0, per: emitter, because: 'a share is not negative. Table 276 allows 0' }
+  - { require: 'abs(sum_over(emitter, Rat_eme) - 1) <= 1 / 900', because: 'Page 1045 asks for an error message when the areas served do not add up to that of the group. The margin is ours. It admits three shares of 0.333 and refuses three of 0.33. No decimal number equals 1/900, so rounding cannot decide a case' }
+  - { require: Nb_lgt_e > 0, per: emitter, because: 'the area is divided by it. Table 276 asks for at least 1 and Table 271 for at least 0. Values between 0 and 1 are admitted for the second option of the reading dwelling-with-two-systems' }
+  - { require: corr_e >= 0, per: emitter, because: a volume of water is not negative }
+  - { require: p_a_ECS >= 0 and p_s_ECS >= 0, because: 'a share of the water is not negative. There is no upper limit, although p. 53 prints 1: the workbook has 1.05' }
+
+properties:
+  - name: a dwelling below the first area has one adult
+    per: emitter
+    when: A_lgt <= (A_house_1 if Usage_zone == 'house' else A_flat_1)
+    zero: N_adeq_em - Nb_lgt_e
+  - name: between the two areas the number of adults rises evenly from 1 to 1.75
+    per: emitter
+    when: A_lgt >= (A_house_1 if Usage_zone == 'house' else A_flat_1) and A_lgt <= (A_house_2 if Usage_zone == 'house' else A_flat_2)
+    zero: >
+      4 * (N_adeq_em / Nb_lgt_e - 1) - 3 * ((A_lgt / A_house_1 - 1) / (A_house_2 / A_house_1 - 1) if Usage_zone == 'house'
+      else (A_lgt / A_flat_1 - 1) / (A_flat_2 / A_flat_1 - 1))
+  - name: each time a larger dwelling grows by the second area it gains 0.525 adult
+    per: emitter
+    when: A_lgt >= (A_house_2 if Usage_zone == 'house' else A_flat_2)
+    zero: N_adeq_em / Nb_lgt_e - 1.75 - 0.525 * (A_lgt / (A_house_2 if Usage_zone == 'house' else A_flat_2) - 1)
+  - name: the areas are 30 and 70 m² for a house and 10 and 50 m² in collective housing
+    true: A_house_1 == 3 * A_flat_1 and A_house_2 == 7 * A_flat_1 and A_flat_2 == 5 * A_flat_1
+  - name: from the first area on, every adult has the full weekly amount
+    per: emitter
+    when: A_lgt >= A_flat_1
+    zero: V_uw_hebdo / a_max - N_adeq_em
+  - name: a very small dwelling has 40 litres per m²
+    per: emitter
+    when: a_area * A_lgt <= a_max
+    zero: V_uw_hebdo - a_area * A_gr_em
+  - name: the full amount of one adult belongs to 9.8 m²
+    zero: 9.8 * A_flat_1 - 10 * a_max / a_area
+  - name: the emitters share out the whole area
+    when: sum_over(emitter, Rat_eme) == 1
+    zero: sum_over(emitter, A_gr_em) - A_gr
+  - name: the need of the group is that of its emitters
+    zero: Q_w_gr - sum_over(emitter, Q_w_em)
+  - name: cooling the water drawn back to the cold water temperature returns the heat
+    per: emitter
+    zero: Q_w_em + V_uw_em * rho_w * c_w * theta_cw - V_uw_em * rho_w * c_w * theta_uw
+  - name: the savings of each emitter explain the difference between the two needs of the group
+    zero: Q_w_bruts_gr - Q_w_gr - sum_over(emitter, V_uw_hebdo - V_uw_hebdo_corr) * p_s_ECS * p_a_ECS * rho_w * c_w * (theta_uw - theta_cw)
+  - name: no heat is needed for cold water of 40 °C
+    when: theta_cw == theta_uw
+    true: Q_w_gr == 0 and Q_w_bruts_gr == 0
+  - name: larger dwellings never have fewer adults or less hot water
+    rises: { by: '7', of: [A_gr], outputs: [A_gr_em, N_adeq_em, V_uw_hebdo, V_uw_hebdo_corr, V_uw_em] }
+  - name: twice as many dwellings on twice the area need twice as much
+    scale: { by: '2', of: [A_gr, Nb_lgt_e], grows: [A_gr_em, N_adeq_em, V_uw_hebdo, V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr] }
+  - name: taps that let through twice as much double the corrected values only
+    scale: { by: '2', of: [corr_e], grows: [V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr] }
+  - name: a factor of the timetable changes the hour and not the week
+    scale: { by: '2', of: [p_s_ECS], grows: [V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr] }
+  - name: the same for the season
+    scale: { by: '2', of: [p_a_ECS], grows: [V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed, and the number of adults has no jump where its formula changes.
