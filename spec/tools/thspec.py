@@ -6,6 +6,7 @@ This evaluator follows the specification literally. It is an oracle, not an engi
 import ast
 import functools
 import json
+import operator
 from fractions import Fraction
 from pathlib import Path
 
@@ -100,6 +101,12 @@ def parse(text):
         raise SpecError(f'cannot parse {text!r}') from error
 
 
+@functools.lru_cache(maxsize=20000)
+def words_in(text):
+    """Every name in a formula, also those of functions and tables."""
+    return frozenset(n.id for n in ast.walk(parsed(text)) if isinstance(n, ast.Name))
+
+
 REDUCE = {'sum_over', 'max_over', 'min_over', 'count'}
 
 
@@ -120,8 +127,18 @@ def number(source, line, start, end):
     return Fraction(source.encode()[start:end].decode())
 
 
+DECIMALS = {}
+
+
 def real(x):
-    return mpmath.mpf(x.numerator) / x.denominator if isinstance(x, Fraction) else x
+    """A fraction as a decimal. The same fraction is asked for many times, so its decimal is kept beside it, by its place in memory."""
+    if not isinstance(x, Fraction):
+        return x
+    if id(x) not in DECIMALS:
+        if len(DECIMALS) > 100000:
+            DECIMALS.clear()
+        DECIMALS[id(x)] = x, mpmath.mpf(x.numerator) / x.denominator
+    return DECIMALS[id(x)][1]
 
 
 def both(a, b):
@@ -144,105 +161,135 @@ def evaluate(text, env, scope=Scope()):
 
 
 def calculate(text, env, scope):
+    return prepared(text)(env, scope)
+
+
+@functools.lru_cache(maxsize=20000)
+def prepared(text):
+    """A formula as a function of the values and the scope. Each part of it becomes one function, made once and called often."""
     source = ' '.join(str(text).split())
 
-    def walk(n, env=env):
-        def go(m):
-            return walk(m, env)
-        return step(n, env, go)
-    within = walk
-
-    def step(n, env, walk):
-        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
-            return literal(n, source)
+    def part(n):
         if isinstance(n, ast.Constant):
-            return n.value
+            value = literal(n, source) if isinstance(n.value, (int, float)) and not isinstance(n.value, bool) else n.value
+            return lambda env, scope: value
         if isinstance(n, ast.Name):
-            return env[n.id]
-        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
-            return -walk(n.operand)
-        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
-            return not walk(n.operand)
+            return lambda env, scope: env[n.id]
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.Not)):
+            inner, negative = part(n.operand), isinstance(n.op, ast.USub)
+            return lambda env, scope: -inner(env, scope) if negative else not inner(env, scope)
         if isinstance(n, ast.BinOp):
-            a, b = both(walk(n.left), walk(n.right))
-            if isinstance(n.op, ast.Pow):
-                if isinstance(b, Fraction) and b.denominator == 1:
-                    return a ** int(b)
-                value = mpmath.power(real(a), real(b))
-                if isinstance(value, mpmath.mpc):
-                    raise SpecError(f'no real value: {ast.unparse(n)}')
-                return value
-            return {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b,
-                    ast.Div: lambda: a / b}[type(n.op)]()
+            left, right, action = part(n.left), part(n.right), ARITHMETIC[type(n.op)]
+            return lambda env, scope: action(*both(left(env, scope), right(env, scope)))
         if isinstance(n, ast.IfExp):
-            return walk(n.body) if walk(n.test) else walk(n.orelse)
+            test, body, other = part(n.test), part(n.body), part(n.orelse)
+            return lambda env, scope: body(env, scope) if test(env, scope) else other(env, scope)
         if isinstance(n, ast.BoolOp):
-            return all(map(walk, n.values)) if isinstance(n.op, ast.And) else any(map(walk, n.values))
+            parts, reduce = [part(v) for v in n.values], all if isinstance(n.op, ast.And) else any
+            return lambda env, scope: reduce(p(env, scope) for p in parts)
         if isinstance(n, ast.Compare):
-            left = walk(n.left)
-            for op, item in zip(n.ops, n.comparators):
-                right = walk(item)
-                a, b = (left, right) if isinstance(left, (str, bool)) else both(left, right)
-                if not COMPARE[type(op)](a, b):
-                    return False
-                left = right
-            return True
+            first, others = part(n.left), [(COMPARE[type(op)], part(item)) for op, item in zip(n.ops, n.comparators)]
+
+            def compare(env, scope):
+                left = first(env, scope)
+                for action, item in others:
+                    right = item(env, scope)
+                    if not action(*((left, right) if isinstance(left, (str, bool)) else both(left, right))):
+                        return False
+                    left = right
+                return True
+            return compare
         if isinstance(n, ast.Subscript):
-            table = scope.tables[n.value.id]['values']
-            wanted = ast.unparse(n)
-            for key in n.slice.elts if isinstance(n.slice, ast.Tuple) else [n.slice]:
-                key = walk(key)
-                key = str(key) if isinstance(key, Fraction) else key
-                if key not in table:
-                    raise SpecError(f'{n.value.id} has no entry for {key}')
-                table = table[key]
-            if not table:
-                raise SpecError(f'{wanted}: an empty cell')
-            return Fraction(table)
+            keys = [part(key) for key in (n.slice.elts if isinstance(n.slice, ast.Tuple) else [n.slice])]
+
+            def entry(env, scope):
+                table = scope.tables[n.value.id]['values']
+                for key in keys:
+                    key = key(env, scope)
+                    key = str(key) if isinstance(key, Fraction) else key
+                    if key not in table:
+                        raise SpecError(f'{n.value.id} has no entry for {key}')
+                    table = table[key]
+                if not table:
+                    raise SpecError(f'{ast.unparse(n)}: an empty cell')
+                return cell(table)
+            return entry
         if isinstance(n, ast.Call) and n.func.id in REDUCE:
-            index = n.args[0].id
-            size = env['size of ' + index]
-            if n.func.id == 'count':
-                return Fraction(size)
-            values = [within(n.args[1], element(env, scope, index, i)) for i in range(size)]
-            if n.func.id == 'sum_over':
-                total = Fraction(0)
-                for value in values:
-                    a, b = both(total, value)
-                    total = a + b
-                return total
-            if not values:
-                raise SpecError(f'{ast.unparse(n)}: no element')
-            return (max if n.func.id == 'max_over' else min)(values, key=real)
-        if isinstance(n, ast.Call) and n.func.id in scope.functions:
-            function = scope.functions[n.func.id]
-            inner = {k: v for k, v in env.items() if k in scope.functions[n.func.id]['constants']}
-            inner.update(zip(function['of'], [walk(a) for a in n.args]))
-            return calculate(function['is'], inner, scope)
+            return over_an_index(n, part)
         if isinstance(n, ast.Call) and n.func.id == 'distinct':
-            values = env[n.args[0].id]
-            return len(set(values)) == len(values)
-        if isinstance(n, ast.Call) and n.func.id in FUNCTIONS:
-            args = [walk(a) for a in n.args]
-            if n.func.id in ('min', 'max'):
-                return (min if n.func.id == 'min' else max)(args, key=real)
-            if n.func.id == 'abs':
-                return abs(args[0])
-            if n.func.id == 'pi':
-                return +mpmath.pi
-            if n.func.id == 'floor':
-                return Fraction(int(mpmath.floor(real(args[0]))))
-            value = getattr(mpmath, n.func.id)(real(args[0]))
-            if isinstance(value, mpmath.mpc) or not mpmath.isfinite(value):
-                raise SpecError(f'no real value: {ast.unparse(n)}')
-            return value
+            return lambda env, scope: len(set(env[n.args[0].id])) == len(env[n.args[0].id])
+        if isinstance(n, ast.Call):
+            args = [part(a) for a in n.args]
+
+            def call(env, scope):
+                values = [a(env, scope) for a in args]
+                function = scope.functions.get(n.func.id)
+                if not function:
+                    return builtin(n, values)
+                inner = {k: env[k] for k in function['constants'] if k in env}
+                return calculate(function['is'], {**inner, **dict(zip(function['of'], values))}, scope)
+            return call
         raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
-    return walk(parsed(source).body)
+    return part(parsed(source).body)
 
 
-def element(env, scope, index, i):
-    """The environment seen by element i: every name held per element becomes its value there."""
-    return {name: (value[i] if scope.per.get(name) == index else value) for name, value in env.items()}
+def raised(a, b):
+    if isinstance(b, Fraction) and b.denominator == 1:
+        return a ** int(b)
+    value = mpmath.power(real(a), real(b))
+    if isinstance(value, mpmath.mpc):
+        raise SpecError(f'no real value: ({a}) ** ({b})')
+    return value
+
+
+ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: raised}
+
+
+@functools.lru_cache(maxsize=20000)
+def cell(text):
+    return Fraction(text)
+
+
+def over_an_index(n, part):
+    """sum_over(wall, ...), max_over, min_over and count."""
+    name, index = n.func.id, n.args[0].id
+    if name == 'count':
+        return lambda env, scope: Fraction(env['size of ' + index])
+    inner = part(n.args[1])
+
+    def reduce(env, scope):
+        values = [inner(row, scope) for row in elements(env, scope, index)]
+        if name == 'sum_over':
+            return functools.reduce(lambda total, value: operator.add(*both(total, value)), values, Fraction(0))
+        if not values:
+            raise SpecError(f'{ast.unparse(n)}: no element')
+        return (max if name == 'max_over' else min)(values, key=real)
+    return reduce
+
+
+def builtin(n, args):
+    name = n.func.id
+    if name not in FUNCTIONS:
+        raise SpecError(f'not allowed in a formula: {ast.unparse(n)}')
+    if name in ('min', 'max'):
+        return (min if name == 'min' else max)(args, key=real)
+    if name == 'abs':
+        return abs(args[0])
+    if name == 'pi':
+        return +mpmath.pi
+    if name == 'floor':
+        return Fraction(int(mpmath.floor(real(args[0]))))
+    value = getattr(mpmath, name)(real(args[0]))
+    if isinstance(value, mpmath.mpc) or not mpmath.isfinite(value):
+        raise SpecError(f'no real value: {ast.unparse(n)}')
+    return value
+
+
+def elements(env, scope, index):
+    """The environment seen by each element in turn: every name held per element becomes its value there."""
+    own = [name for name in env if scope.per.get(name) == index]
+    for i in range(env['size of ' + index]):
+        yield {**env, **{name: env[name][i] for name in own}}
 
 
 def find_root(formula, name, low, high, env, scope, direction=None):
@@ -378,8 +425,8 @@ def run_of(item, source):
 
 
 class Component:
-    # mutate.py sets this to a dictionary: then a formula that gets the same values again is not calculated again.
-    memory = None
+    # mutate.py sets this to a dictionary: the same formula between the same declarations then has its unit worked out once.
+    seen_units = None
 
     def __init__(self, data):
         self.data = data
@@ -390,23 +437,9 @@ class Component:
         functions = {name: {**item, 'constants': set(data.get('constants') or {})} for name, item in (data.get('functions') or {}).items()}
         self.scope = Scope(data.get('tables'), functions, per)
 
-    @functools.cached_property
-    def surroundings(self):
-        """Whatever a formula depends on beside the values of its names."""
-        return json.dumps([self.data.get('tables'), self.data.get('functions'), self.data.get('constants'), self.scope.per], sort_keys=True)
-
-    def remembered(self, texts, per, env, calculate):
-        """The result of calculate(), which may use nothing but these formulas and the values of their names."""
-        if self.memory is None:
-            return calculate()
-        used = sorted(set().union(*map(names_in, texts)) & env.keys())
-        sizes = [name for name in env if name.startswith('size of ')]
-        key = (self.surroundings, texts, per, *((n, tuple(env[n]) if isinstance(env[n], list) else env[n]) for n in [*used, *sorted(sizes)]))
-        if key not in self.memory:
-            if len(self.memory) > 200000:
-                self.memory.clear()
-            self.memory[key] = calculate()
-        return self.memory[key]
+    def remembered(self, label, texts, calculate):
+        """The value of an equation or rule, by its label and formulas. mutate.py takes it from an earlier run where it can."""
+        return calculate()
 
     @classmethod
     def load(cls, name):
@@ -473,8 +506,8 @@ class Component:
             except (SpecError, KeyError, ZeroDivisionError, ValueError) as error:
                 faults.append(f'{self.id}: {label}: {error}')
 
-        # Most formulas are the same under every option: each is looked at once.
-        seen = {}
+        # Most formulas are the same under every option, and all but one in a component with a planted error: each is looked at once.
+        seen = {} if self.seen_units is None else self.seen_units
 
         def unit_in(text, index=None):
             if (text, index) not in seen:
@@ -508,10 +541,15 @@ class Component:
         for name, item in self.scope.tables.items():
             if not item.get('page') or not item.get('table'):
                 faults.append(f'{self.id}: table {name} has no table number or page')
-        variants = [{}] + [{key: option} for key, r in self.readings.items() for option in r['options']]
+        # An equation that an option leaves as it is needs no second look.
+        variants, looked = [{}] + [{key: option} for key, r in self.readings.items() for option in r['options']], set()
         for options in variants:
             known = {n for s in GIVEN for n in (self.data.get(s) or {})}
             for name, item in (attempt(f'reading {options}', lambda o=options: self.equations(o)) or {}).items():
+                if (name, item.get('is') or item['zero']) in looked:
+                    known.add(name)
+                    continue
+                looked.add((name, item.get('is') or item['zero']))
                 if 'zero' in item:
                     # A value defined by a balance: its own name may appear, and its two ends must be known.
                     before = set().union(*map(names_in, [*item['between'], item.get('solvable', '0')])) - known
@@ -542,16 +580,16 @@ class Component:
             if name not in units:
                 faults.append(f'{self.id}: output {name} is not defined')
         for rule in self.data.get('domain') or []:
-            attempt('domain', lambda r=rule: unit_of(r['require'], units, self.scope, r.get('per')))
+            attempt('domain', lambda r=rule: unit_in(r['require'], r.get('per')))
         for prop in self.data.get('properties') or []:
             for part in ('zero', 'true', 'when'):
                 if part in prop:
-                    attempt(f'property {prop["name"]}', lambda p=prop, k=part: unit_of(p[k], units, self.scope, p.get('per')))
+                    attempt(f'property {prop["name"]}', lambda p=prop, k=part: unit_in(p[k], p.get('per')))
             for part in ('shift', 'scale', 'rises'):
                 for name in (prop.get(part) or {}).get('of', []):
                     if name not in units:
                         faults.append(f'{self.id}: property {prop["name"]} moves unknown {name}')
-        used = set().union(*(names_in(i.get('is') or i['zero']) for o in variants for i in self.equations(o).values()),
+        used = set().union(*(names_in(formula) for _, formula in looked),
                            *(names_in(i['is']) for i in self.scope.functions.values()),
                            *(names_in(r['require']) for r in self.data.get('domain') or []),
                            *(names_in(e) for i in self.data['equations'].values() for e in [*i.get('between', []), i.get('solvable', '0')]))
@@ -573,41 +611,56 @@ class Component:
             return value
         return value if isinstance(value, Fraction) else Fraction(str(value))
 
-    def run(self, given, options=None):
-        """All values for one set of inputs. Raises SpecError outside the domain."""
-        env = {name: Fraction(item['value']) for name, item in (self.data.get('constants') or {}).items()}
+    @functools.cached_property
+    def constants(self):
+        return {name: Fraction(item['value']) for name, item in (self.data.get('constants') or {}).items()}
+
+    def start(self, given):
+        """The constants and the given values, and the size of every index."""
+        env = dict(self.constants)
         for section in ('inputs', 'state'):
             for name, item in (self.data.get(section) or {}).items():
                 env[name] = value = self.read(name, item, given[name])
                 if item.get('per') and env.setdefault('size of ' + item['per'], len(value)) != len(value):
                     raise SpecError(f'{name} has another number of elements')
-        rules = list(self.data.get('domain') or [])
+        return env
 
-        def holds(rule):
-            if not rule.get('per'):
-                return self.remembered((rule['require'],), None, env, lambda: evaluate(rule['require'], env, self.scope))
-            return self.remembered((rule['require'],), rule['per'], env, lambda: all(
-                evaluate(rule['require'], element(env, self.scope, rule['per'], i), self.scope) for i in range(env['size of ' + rule['per']])))
+    def steps(self, options=None):
+        """The equations in order, as (name, item), and each rule of the domain, as (None, rule), as soon as its names are known."""
+        known = {name for section in GIVEN for name in self.data.get(section) or {}} | set(self.scope.tables)
+        rules, result = list(self.data.get('domain') or []), []
+        for name, item in [(None, None), *self.equations(options).items()]:
+            if name:
+                result.append((name, item))
+                known.add(name)
+            result += [(None, rule) for rule in rules if names_in(rule['require']) <= known]
+            rules = [rule for rule in rules if not names_in(rule['require']) <= known]
+        return result
 
-        def admit():
-            for rule in list(rules):
-                if names_in(rule['require']) - set(self.scope.tables) <= env.keys():
-                    rules.remove(rule)
-                    if not holds(rule):
-                        raise SpecError(f'outside the domain: {rule["require"]}')
-        admit()
-        for name, item in self.equations(options).items():
-            if 'zero' in item:
-                def balance(item=item, name=name):
-                    low, high = (evaluate(e, env, self.scope) for e in item['between'])
-                    return find_root(item['zero'], name, low, high, env, self.scope, item.get('direction'))
-                if 'solvable' in item and not holds({'require': item['solvable']}):
+    def run(self, given, options=None):
+        """All values for one set of inputs. Raises SpecError outside the domain."""
+        env = self.start(given)
+
+        def value(text, index=None):
+            if not index:
+                return evaluate(text, env, self.scope)
+            return [evaluate(text, row, self.scope) for row in elements(env, self.scope, index)]
+
+        def holds(text, index=None):
+            return self.remembered(text, (text,), lambda: all(value(text, index)) if index else value(text))
+
+        def balance(name, item):
+            low, high = map(value, item['between'])
+            return find_root(item['zero'], name, low, high, env, self.scope, item.get('direction'))
+
+        for name, item in self.steps(options):
+            if not name:
+                if not holds(item['require'], item.get('per')):
+                    raise SpecError(f'outside the domain: {item["require"]}')
+            elif 'zero' in item:
+                if 'solvable' in item and not holds(item['solvable']):
                     raise SpecError(f'{name} has no solution: {item["solvable"]}')
-                env[name] = self.remembered((name, item['zero'], *item['between'], item.get('direction', '0')), None, env, balance)
-            elif item.get('per'):
-                env[name] = self.remembered((item['is'],), item['per'], env, lambda item=item: [
-                    evaluate(item['is'], element(env, self.scope, item['per'], i), self.scope) for i in range(env['size of ' + item['per']])])
+                env[name] = self.remembered(name, (item['zero'], *item['between']), lambda n=name, i=item: balance(n, i))
             else:
-                env[name] = self.remembered((item['is'],), None, env, lambda item=item: evaluate(item['is'], env, self.scope))
-            admit()
+                env[name] = self.remembered(name, (item['is'],), lambda i=item: value(i['is'], i.get('per')))
         return env

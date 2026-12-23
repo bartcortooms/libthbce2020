@@ -6,7 +6,7 @@ import random
 import sys
 from fractions import Fraction
 
-from thspec import ROOT, Component, SpecError, SpecFault, element, evaluate, parse_unit, real
+from thspec import ROOT, Component, SpecError, SpecFault, elements, evaluate, parse_unit, real, words_in
 import samples
 
 
@@ -23,12 +23,21 @@ def close(a, b, size=1):
     if any(isinstance(x, str) for x in a + b):
         return a == b
     return len(a) == len(b) and all(
-        x == y if isinstance(x, Fraction) and isinstance(y, Fraction) else abs(real(x) - real(y)) < 1e-30 * (size + abs(real(x)))
+        x is y or (x == y if isinstance(x, Fraction) and isinstance(y, Fraction) else abs(real(x) - real(y)) < 1e-30 * (size + abs(real(x))))
         for x, y in zip(a, b))
 
 
-def broken_properties(component, given, options=None, env=None):
-    """Names of the properties that one set of inputs breaks. Pass env if these inputs were run already."""
+def no_less(y, x):
+    if y is x or isinstance(x, Fraction) and isinstance(y, Fraction) and y >= x:
+        return True
+    return real(y) >= real(x) - 1e-30
+
+
+def broken_properties(component, given, options=None, env=None, reached=None):
+    """Names of the properties that one set of inputs breaks. Pass env if these inputs were run already.
+
+    `reached` holds all names with another value than in a run where every property held: then the others need no look.
+    """
     env = env or component.run(given, options)
     outputs, broken = component.data['outputs'], []
     given = {n: env[n] for n in given}
@@ -39,7 +48,7 @@ def broken_properties(component, given, options=None, env=None):
     def rows(prop):
         """The values that a property looks at: once, or once for each element for which its condition holds."""
         index = prop.get('per')
-        found = [element(env, component.scope, index, i) for i in range(env['size of ' + index])] if index else [env]
+        found = list(elements(env, component.scope, index)) if index else [env]
         return [row for row in found if not prop.get('when') or value(prop, 'when', row)]
 
     def value(prop, part, row):
@@ -50,6 +59,9 @@ def broken_properties(component, given, options=None, env=None):
             raise SpecFault(f'property {prop["name"]}: {error}') from error
 
     for prop in component.data.get('properties') or []:
+        if reached is not None and ('zero' in prop or 'true' in prop):
+            if not reached & frozenset().union(*(words_in(prop[part]) for part in ('zero', 'true', 'when') if part in prop)):
+                continue
         chosen = rows(prop)
         if not chosen:
             continue
@@ -71,7 +83,7 @@ def broken_properties(component, given, options=None, env=None):
         elif 'rises' in prop:
             by = Fraction(prop['rises']['by'])
             other = moved(prop['rises'], lambda v: v + by)
-            good = all(real(y) >= real(x) - 1e-30 for n in prop['rises'].get('outputs', outputs)
+            good = all(no_less(y, x) for n in prop['rises'].get('outputs', outputs)
                        for x, y in zip(flat(env[n]), flat(other[n])))
         else:
             raise SpecError(f'unknown kind of property {prop["name"]}')

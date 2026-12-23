@@ -11,7 +11,7 @@ import vectors
 from chain import broken_links
 from check import broken_properties, cut_texts, joins, options, times
 from compare import at_a_limit
-from mutate import comparisons, notices
+from mutate import Replayed, comparisons, mutants, notices
 from fast import root
 from thspec import Component, Scope, SpecError, SpecFault, unit_of, parse_unit, evaluate, find_root
 
@@ -257,31 +257,33 @@ class Notation(unittest.TestCase):
             self.assertEqual([len(part) for part in joins(component)], [faults, missing], collect)
 
 
-class Memory(unittest.TestCase):
-    def test_results_that_are_remembered_are_those_that_are_calculated(self):
-        for name in ('tank-draw', 'solar-loop', 'group-windows'):
-            component = Component.load(name)
-            draw = samples.of(name).draw
-            for seed in range(5):
-                given = draw(random.Random(seed))
+class Replay(unittest.TestCase):
+    """mutate.py calculates only what a planted error can reach. A whole calculation must give the same."""
 
-                def result():
-                    try:
-                        return component.run(given)
-                    except SpecError as error:
-                        return str(error)
-                fresh = result()
-                component.memory = {}
-                self.assertEqual(result(), fresh)
-                filled = len(component.memory)
-                self.assertEqual(result(), fresh)
-                self.assertEqual(len(component.memory), filled)
-                del component.memory
+    @staticmethod
+    def result(component, given):
+        try:
+            return component.run(given)
+        except (SpecError, SpecFault) as error:
+            return type(error)
 
-    def test_a_changed_table_is_noticed(self):
-        component = Component.load('solar-loop')
-        other = Component({**component.data, 'constants': {}})
-        self.assertNotEqual(component.surroundings, other.surroundings)
+    def test_a_replayed_run_and_check_are_those_of_a_fresh_component(self):
+        for name in ('tank-draw', 'solar-loop', 'group-windows', 'cooling-lump-sum'):
+            original = Replayed(Component.load(name).data)
+            given = [samples.of(name).draw(random.Random(seed)) for seed in range(4)]
+            for _, label, changed in random.Random(name).sample(list(mutants(original)), 25):
+                fresh = Component(changed.data)
+                self.assertEqual(changed.check(), fresh.check(), label)
+                for values in given if not fresh.check() else []:
+                    self.assertEqual(self.result(changed, values), self.result(fresh, values), label)
+
+    def test_what_an_error_does_not_reach_is_not_calculated_again(self):
+        original = Replayed(Component.load('tank-draw').data)
+        given = samples.of('tank-draw').draw(random.Random(1))
+        original.run(given)
+        same = Replayed(original.data, original)
+        same.run(given)
+        self.assertEqual((same.now.keys(), same.reached), ({'end'}, set()))
 
 
 class AtALimit(unittest.TestCase):
