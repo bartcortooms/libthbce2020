@@ -7,8 +7,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
-| Contradictions | Two places in the text disagree | 52 |
-| Gaps | The text does not say what to do, or leaves something undefined | 43 |
+| Contradictions | Two places in the text disagree | 54 |
+| Gaps | The text does not say what to do, or leaves something undefined | 48 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 12 |
 
 ## Errors
@@ -544,6 +544,28 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
+
+### Do the trees have leaves in the first hour of the season, 2161?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `ends-of-the-leafy-season` · §3.2.3.15.1, p. 50, against Table 2, p. 36
+
+- `as-the-text` **(chosen)**: No. The condition is strict at both ends, so the season runs from 2162 to 6552.
+- `as-the-table`: Yes. Table 2 calls 2161 the hour from which the trees have leaves, and 6553 the hour from which they have none.
+
+In 2012: Pages 55 and 56 print the strict condition, and Table 2, p. 45, the same words.
+
+Status: No official answer known for 2020. The previous official text has the same contradiction.
+
+### Which azimuths does the calculation accept?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring their difference back into one turn.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
 
 ### Do fins and overhangs apply to every outer wall of a buffer space, or only to its glazing?
 
@@ -1094,6 +1116,61 @@ Status: No official answer known. The choice moves both ends of the growing seas
 - `one-without-a-buffer` **(chosen)**: 0 holds for a wall next to a buffer space. Any other wall has 1.
 
 In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for a wall without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### To which sector does a sun belong that stands exactly between two of them?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `edges-of-the-sectors` · §3.2.3.14.1 and Figure 10, p. 49
+
+- `to-the-next` **(chosen)**: Clockwise, a sector holds the edge at which it starts. A sun straight in front is in sector 19, and one straight behind in sector 1.
+- `to-the-previous`: A sector holds the edge at which it ends. The same suns are in sectors 18 and 36.
+
+In 2012: Page 55 is silent too. It has 18 sectors of 10°, and its Figure 4 is an example with 4 of them in front of the wall.
+
+Status: No official answer known.
+
+### From which direction are the sectors of a horizontal surface counted?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `horizontal-surface` · Figure 10, p. 49, with Table 2, p. 35
+
+- `from-alpha` **(chosen)**: From alpha, as for every slope. The caller chooses alpha and describes the sectors from it.
+- `from-the-south`: From the south, whatever alpha is. This is the same as giving alpha = 0 here.
+
+In 2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words on alpha.
+
+Status: No official answer known.
+
+### Do the trees have their own heights, or those of the horizon?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `heights-of-the-trees` · §3.2.3.15.1, p. 50, with Table 2, p. 36
+
+- `their-own` **(chosen)**: The trees have a list of 36 heights of their own.
+- `the-same-list`: Table 2 lists one set of heights γi. Use it for both masks.
+
+In 2012: Table 2, p. 45, and pp. 55 and 56 are the same.
+
+Status: No official answer known.
+
+### Is the first hour of the year number 0 or number 1?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `number-of-the-hour` · §3.2.3.15, p. 50, and Table 2, p. 36, against pp. 28, 56 and 1325
+
+- `from-1` **(chosen)**: The first hour is 1 and the last 8760. Page 1325, in the sheet on car parks, numbers the time steps of the year this way.
+- `from-0`: The first hour is 0 and the last 8759. The table on p. 56 numbers the iterations of the simulation this way. The text then compares the input h less 1 with the ends of the season.
+
+In 2012: Page 62 prints the same table of iterations from 0, and Table 2, p. 45, the same two hours.
+
+Status: No official answer known.
+
+### What is the angle Az of Table 2 for?
+
+[Shading by the horizon and by deciduous trees](components/shading-by-horizon.yaml), `unused-angle-of-the-sectors` · Table 2, p. 36, and Table 326, p. 1344, against §3.2.3.14.1, p. 49
+
+- `not-used` **(chosen)**: Nothing. The 36 sectors of 10° follow from the text and Figure 10.
+- `free-edges`: The user gives the angles of the sectors, which need not be 10° apart.
+
+In 2012: Page 55 also fixes the width at 10°, with 18 sectors, and Table 2, p. 45, has the same row Az.
 
 Status: No official answer known.
 
