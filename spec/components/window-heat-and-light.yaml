@@ -1,6 +1,6 @@
 id: window-heat-and-light
 title: Heat and light through one window
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -192,7 +192,7 @@ equations:
     is: A_b * b_ecl_b * (Rprot * Tlii_ap_ref + share_2 * Tlii2 + share_bare * Tlii_sp) * Errp_b
     meaning: 'light reflected by the ground that enters without being diffused, towards the ceiling. Page 220 describes this one differently too'
 
-outputs: [H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b, Flt3_b]
+outputs: [Rprot, H_ges_b, F_s1_b, F_s2_b, F_s3_b, F_tvc_b, Flt1_b, Flt2_b, Flt3_b]
 
 readings:
   half-closed-automatic-protection:

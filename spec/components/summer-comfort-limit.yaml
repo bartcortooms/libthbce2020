@@ -1,6 +1,6 @@
 id: summer-comfort-limit
 title: Summer comfort limit of one hour
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -121,7 +121,7 @@ readings:
   start-or-end-of-the-hour:
     kind: gap
     question: Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
-    where: Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000 and 1001
+    where: Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
     options:
       end:
         says: At the end. The limit of a home adapts from 6 to 22 h.
@@ -135,8 +135,8 @@ readings:
       fits it: the hours that end after 6 and not after 22 are those between the two times. The sheet on fans has the same condition
       (Eq. 1661, p. 1001). It holds a fan at night for hleg > 23 or ≤ 6, in the position that it had at 23 h (p. 1000). With the end the
       last free hour ends at 23 h. Eq. 52 (p. 62) looks for absences by day in the hours numbered 7 to 22, and p. 56 numbers an hour by its end:
-      the same 6 to 22 h. Against it, p. 462 defines hleg at the start of the hour, and p. 31 wants it below 24. Neither page is about
-      this sheet. The choice moves the limit in two hours of each day, 6 to 7 and 22 to 23 h, by up to 2 °C.
+      the same 6 to 22 h. Against it, p. 462 defines hleg at the start of the hour, p. 31 wants it below 24, and p. 1112, on a
+      heat pump, says that hour 4 runs from 4 to 5 h. None of them is about this sheet. The choice moves the limit in two hours of each day, 6 to 7 and 22 to 23 h, by up to 2 °C.
     in_2012: The limit does not depend on the hour of the day (Eq. 50, p. 75).
     status: No official answer known.
   uses-with-a-night:

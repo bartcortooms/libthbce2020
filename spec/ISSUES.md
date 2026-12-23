@@ -2132,7 +2132,7 @@ Status: No official answer known.
 
 ### Is hleg in Eq. 2544 the legal time at the start or at the end of the hour?
 
-[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000 and 1001
+[Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `start-or-end-of-the-hour` · Eq. 2544, p. 1401, and Table 339, p. 1397, with pp. 31, 56, 62, 462, 1000, 1001 and 1112
 
 - `end` **(chosen)**: At the end. The limit of a home adapts from 6 to 22 h.
 - `start`: At the start. It adapts from 7 to 23 h.
