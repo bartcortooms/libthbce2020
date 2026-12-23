@@ -7,7 +7,8 @@ import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageS
   type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
-import { type Kelvin, type WattHours, type Watts, watts } from '../utils/units.js';
+import { advanceElectricEmitter, electricEmitterStart, type ElectricEmitterPredecessor } from './electric-emitter-hour.js';
+import { type Kelvin, type WattHours, type Watts, watts, wattHours } from '../utils/units.js';
 
 type HeatingPredecessor = ResidentialUnderfloorHeatingDemandInput['previous'] & {
   readonly thermal: ResidentialUnderfloorHeatingDemandInput['thermal']['previous'];
@@ -16,6 +17,8 @@ export interface ResidentialSharedHpConnectedCheckpoint {
   readonly endHour: number;
   readonly storage: ResidentialSharedHpStorageCheckpoint;
   readonly heating: HeatingPredecessor;
+  /** AMB-089: present exactly when an electric emitter stands beside the radiators. */
+  readonly electric?: ElectricEmitterPredecessor;
 }
 type HeatingCurrent = Omit<ResidentialUnderfloorHeatingDemandInput, 'thermal' | 'previous'> & {
   readonly thermal: Omit<ResidentialUnderfloorHeatingDemandInput['thermal'], 'previous' | 'baseFluxes'> & {
@@ -63,6 +66,30 @@ function routeSignedStorageRadiation(power: Watts, input: HeatingCurrent) {
     bayLoss: watts(sign * routed.bayLossRadiativePower) };
 }
 
+/** AMB-089: the electric emitter's hour, for its own share and its own shortfall. */
+function electricMember(emitter: HeatingCurrent['emitter'], fresh: WattHours | undefined, authorized: boolean,
+  previous: ResidentialSharedHpConnectedCheckpoint) {
+  if (emitter.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') {
+    if (previous.electric !== undefined) throw new Error('A shared heat pump without an electric emitter carries no state for one.');
+    return undefined;
+  }
+  if (fresh === undefined) throw new Error('The electric emitter beside the radiators requires its share of the need.');
+  return advanceElectricEmitter(emitter, { endHour: previous.endHour + 1, freshRequest: fresh, authorized, previous: previous.electric });
+}
+
+/** The heating service and its electricity over both generations. Everything about hot water stays the heat pump's. */
+function withElectricEmitter(hour: ReturnType<ReturnType<typeof prepareResidentialSharedHpStorageHour>['evaluate']>,
+  electric: ReturnType<typeof advanceElectricEmitter> | undefined) {
+  if (electric === undefined) return {};
+  const { service, electricity } = hour;
+  return { electricEmitter: electric,
+    service: Object.freeze({ ...service, heatingFresh: wattHours(service.heatingFresh + electric.fresh),
+      heatingRequestedIncludingCarry: wattHours(service.heatingRequestedIncludingCarry + electric.requested),
+      heatingSupplied: wattHours(service.heatingSupplied + electric.supplied),
+      heatingCarry: wattHours(service.heatingCarry + electric.remaining) }),
+    electricity: Object.freeze({ ...electricity, heating: wattHours(electricity.heating + electric.consumed) }) };
+}
+
 /**
  * The caller supplies Th-C forcing, emitter and hydraulic declarations.
  * The annual calculation also verifies assessed ventilation for the full year.
@@ -70,7 +97,7 @@ function routeSignedStorageRadiation(power: Watts, input: HeatingCurrent) {
  */
 export function prepareResidentialSharedHpConnectedHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext) {
   const assembly = prepareResidentialSharedHpStorageHour(system, context, heatingContext);
-  const initialCheckpoint = (firstGenerationAmbient: Kelvin, heating: HeatingPredecessor):
+  const initialCheckpoint = (firstGenerationAmbient: Kelvin, heating: HeatingPredecessor, emitter: HeatingCurrent['emitter']):
     ResidentialSharedHpConnectedCheckpoint => {
     if (!heating || heating.endHour !== 0 || heating.thermal?.endHour !== 0 ||
         heating.groupId !== assembly.groupId || heating.generationId !== assembly.generationId ||
@@ -78,7 +105,8 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       throw new Error('Connected shared HP startup requires actual hour0 heating state and explicit empty heating carry.');
     }
     return Object.freeze({ endHour: 0, storage: assembly.initialCheckpoint(firstGenerationAmbient),
-      heating: Object.freeze({ ...heating }) });
+      heating: Object.freeze({ ...heating }),
+      ...(emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? { electric: electricEmitterStart(emitter) } : {}) });
   };
   const evaluate = (input: ResidentialSharedHpConnectedHourInput) => {
     const previous = input?.previous;
@@ -113,9 +141,11 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch });
     const successor: HeatingPredecessor = { ...demand.nextHeatingStateBeforeGeneration,
       generationCarry: hour.service.heatingCarry };
+    const electric = electricMember(heating.emitter, demand.electricFreshRequest, thermal.effectiveHeatingAuthorized, previous);
     const checkpoint: ResidentialSharedHpConnectedCheckpoint = Object.freeze({ endHour: input.endHour,
-      storage: hour.checkpoint, heating: Object.freeze(successor) });
-    return Object.freeze({ ...hour, heatingDemand: demand, checkpoint,
+      storage: hour.checkpoint, heating: Object.freeze(successor),
+      ...(electric === undefined ? {} : { electric: electric.next }) });
+    return Object.freeze({ ...hour, heatingDemand: demand, checkpoint, ...withElectricEmitter(hour, electric),
       injectedPreviousStorageRecovery: priorStorageRecovery,
       routedStorageRadiation: routed,
       // REQ-093 Eq1035: the carry is the last cascade generator's remainder (the heat pump's without a backup).

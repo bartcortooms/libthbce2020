@@ -36,25 +36,64 @@ const nearMasks = '<Masque_Horizontal><Index>1</Index><Dhm>0.5</Dhm><Dhp>0.2</Dh
 
 // `exact` gives a house in which nothing is approximated or left out with an effect on the Th-B
 // results: a horizon of one height, manual shutters, no Venetian blind and no bay to the garage.
-function building(index, { usage = 1, dwellings = 1, zones = 1, exact = false } = {}) {
+// `summer` adds the equipment which `importRseeSummer` reads: extract ventilation, inlets, a heat-pump tank and taps.
+const mouth = leaves({ Index: 1, Type_Bouche_Conduit: 0, Cdep: 2, valeur_surface_conduit_rep: 1, A_cond_rep: 5, A_cond_souf: 0, Cdep_Value: 1.1,
+  Classe_Etancheite: 3, Ratfuitevc: 0.25, Qv_rep_pointe: 144, Qv_rep_base: 60, Qv_souf_pointe: 0, Qv_souf_base: 0 })
+const fan = leaves({ Index: 1, Type_Ventilation_Mecanique: 0, Pvent_base_rep: 10, Pvent_pointe_rep: 20, Dugd: 0 })
+const summerParts = '<Entree_Air_Collection>' + [20, 30].map((module, i) => `<Entree_Air>${leaves({ Index: i + 1, Type_entree_air: 0, Module: module, R_f: 1 })}</Entree_Air>`).join('') +
+  `</Entree_Air_Collection><Bouche_Conduit_Collection><Bouche_Conduit>${mouth}</Bouche_Conduit></Bouche_Conduit_Collection>` +
+  `<Emetteur_ECS_Collection><Emetteur_ECS>${leaves({ Index: 1, app_ecs: 1, Rat_em_e: 1, part_em_e_melangeurs: 0, part_em_e_mitigeur_thermo: 1, part_em_e_temporisateur: 0 })}` +
+  `<Distribution_Groupe_ECS>${leaves({ Index: 1, delta_lvc: 1, l_vc_2nd_e: 8, l_hvc_2nd_e: 0, nb_dist_2nd_e: 1, d_int_2nd_e: 12 })}</Distribution_Groupe_ECS></Emetteur_ECS></Emetteur_ECS_Collection>`
+// `energy` adds to that what `importRseeEnergy` reads: radiators on the heat pump of the tank, an electric emitter with its own generation, and their circuits.
+const matrix = (rows, columns, cells) => Array.from({ length: rows }, (_, i) => Array.from({ length: columns }, (_, j) => cells[i + '/' + j] ?? 0).join(' ')).join(' ;')
+const emitterOf = (index, share, spatial, variation, circuit) => `<Emetteur>${leaves({ Index: index, Name: 'MARKER-emitter', Is_emetteur_chaud: 1, Is_emetteur_froid: 0, Per_dos: 0,
+  Carac_Haut_Plafond: 0, Typologie_Emetteur_Chaud: 2, Classe_Variation_Spatiale_Chaud: spatial, Statut_Variation_Temporelle_Chaud: 0, Delta_Temp_vt_ch: variation,
+  detection_presence: 0, Rat_s_ch: share, Rat_t_ch: 1 })}<Distribution_Groupe_Chaud>${leaves(circuit)}</Distribution_Groupe_Chaud></Emetteur>`
+const energyEmitters = emitterOf(1, 0.9, 5, 0.4, { Type_2nd: 1, Lvc: 40, Lhvc: 0, Q2nd_Resid: 0, Id_Et: 0, Id_Dist_1re: 1, Gest_2nd_Ch: 3, Mode_Reg_Debit_Ch: 3, Theta_Dep_Dim_Ch: 45,
+  Delta_Theta_Em_Dim_Ch: 5, Qnom_Ch: 0.5, Umoyen_Vc_Ch: 0.3, Umoyen_Hvc_Ch: 0, Gest_Circ_2nd_Ch: 3, Pcirculateur_Ch: 25 }) + emitterOf(2, 0.1, 4, 0.3, { Type_2nd: 0, Id_Dist_1re: 2 })
+const heater = (index, power, priority) => `<Generateur_Effet_Joule>${leaves({ Index: index, Rdim: 1, Pmax: power, Id_Fou_Gen: 1, Idpriorite_Ch: priority })}</Generateur_Effet_Joule>`
+const sharedPump = leaves({ Index: 1, Name: 'MARKER-pump', Rdim: 1, Id_Source_Amont: 1, Idpriorite_Ch: 1, Sys_Thermo_ds: 1,
+  Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 2, Theta_Amont_Air_Eau_Ch: 2, Performance_Ch: matrix(5, 5, { '1/1': 2.8, '1/3': 4, '2/1': 2.2, '2/3': 3.2 }),
+  Pabs_Ch: matrix(5, 5, { '1/1': 2, '1/3': 1.5, '2/1': 2.4, '2/3': 1.8 }), COR_Ch: matrix(5, 5, { '1/1': 1, '1/3': 1, '2/1': 1, '2/3': 2 }), Lim_Theta_Ch: 0,
+  Statut_Donnee_Ecs: 1, Theta_Aval_Air_Eau_Ecs: 1, Theta_Amont_Air_Eau_Ecs: 1, Performance_Ecs: matrix(7, 5, { '4/2': 2.7 }), Pabs_Ecs: matrix(7, 5, { '4/2': 1.2 }),
+  COR_Ecs: matrix(7, 5, { '4/2': 1 }), Lim_Theta_Ecs: 0, Statut_Fonct_Part_Ch: 1, Fonctionnement_Compresseur_Ch: 1, Statut_Fonctionnement_Continu_Ch: 2,
+  Statut_Taux_Ch: 0, Taux_Ch: 0.015, Typo_Emetteur_Ch: 2 })
+const energyGenerations = index => `<Generation>${leaves({ Index: 11, Id_Bat: index, Pos_Gen: 1, Type_Priorite: 2, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2 })}` +
+  `<Generateur_Collection>${heater(1, 3, 2)}</Generateur_Collection><Production_Stockage_ECS_Collection><Production_Stockage>` +
+  leaves({ Index: 1, Type_prod_stockage: 1, Id_Fou_Sto: 3, nb_assembl: 1, V_tot: 200, UA_S: 3, Valeur_Certifiee_Justifiee_Defaut: 2, Statut_faux: 1, f_aux: 0.5, Theta_Cons: 55,
+    Theta_Max: 90, type_gest_th_base: 0, Statut_Delta_Theta_Base: 1, Delta_Theta_base: 3, hech_base: 0, z_reg_base: 1, type_gest_th_appoint: 1, Statut_Delta_Theta_Appoint: 2,
+    Delta_Theta_appoint: 2, hech_appoint: 0.5, z_appoint: 3, z_reg_appoint: 4 }) +
+  `<Source_Ballon_Base_Collection><Source_Ballon_Base_Thermodynamique_Elec_DoubleService>${sharedPump}</Source_Ballon_Base_Thermodynamique_Elec_DoubleService></Source_Ballon_Base_Collection>` +
+  `<Source_Ballon_Appoint_Collection><Source_Ballon_Appoint_Effet_Joule>${leaves({ Index: 1, Rdim: 1, Pmax: 1.5, Id_Fou_Gen: 3 })}</Source_Ballon_Appoint_Effet_Joule></Source_Ballon_Appoint_Collection>` +
+  `</Production_Stockage></Production_Stockage_ECS_Collection><Source_Amont_Collection><Source_Amont>${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 1 })}</Source_Amont></Source_Amont_Collection></Generation>` +
+  `<Generation>${leaves({ Index: 12, Id_Bat: index, Pos_Gen: 1, Type_Priorite: 1 })}<Generateur_Collection>${heater(2, 1, 1)}</Generateur_Collection></Generation>`
+const energyBranches = '<Distribution_Intergroupe_Chaud_Collection>' + [11, 12].map((generation, i) => `<Distribution_Intergroupe_Chaud>${leaves({ Index: i + 1, Type_Prim: 0, Lvc_Prim: 0,
+  Lhvc_Prim: 0, Pcirc_Prim_Ch: 0, Id_Gen: generation })}</Distribution_Intergroupe_Chaud>`).join('') + '</Distribution_Intergroupe_Chaud_Collection>'
+const summerTank = index => `<Generation><Index>${index + 1}</Index><Id_Bat>${index}</Id_Bat><Pos_Gen>1</Pos_Gen><Production_Stockage_ECS_Collection><Production_Stockage>` +
+  leaves({ Index: 1, Type_prod_stockage: 1, Id_Fou_Sto: 3, nb_assembl: 1, V_tot: 200, UA_S: 3, Valeur_Certifiee_Justifiee_Defaut: 2 }) +
+  '<Source_Ballon_Base_Collection><Source_Ballon_Base_Thermodynamique_Elec><Index>1</Index></Source_Ballon_Base_Thermodynamique_Elec></Source_Ballon_Base_Collection>' +
+  '</Production_Stockage></Production_Stockage_ECS_Collection></Generation>'
+
+function building(index, { usage = 1, dwellings = 1, zones = 1, exact = false, energy = false, summer = energy } = {}) {
   const group = `<Groupe>${leaves({ Index: 1, Name: 'MARKER-group', SU: 0, SHAB: 100, V: 250, Def_Httf: 0, Httf: 1.5, Delta_trav_surv: 1,
-    Is_Hall: 0, Categorie_CE: 1, Is_Climatise: 0, Exp_BR_Groupe: 1, S_combles: 0, Qv_occ_BBIO: 120, Qv_inocc_BBIO: 0 })}` +
+    Is_Hall: 0, Categorie_CE: 1, Is_Climatise: 0, Exp_BR_Groupe: 1, S_combles: 0, Qv_occ_BBIO: 120, Qv_inocc_BBIO: 0, ...(energy ? { Type_Pgrm_Ch: 2 } : {}) })}` +
     '<Paroi_opaque_Collection>' +
       opaque(1, 0, 90, 20, 1, 0.2, 0.004, 0, farMask(exact ? Array(36).fill(10) : { 17: 10, 18: 20, 19: 10 })) + opaque(2, 90, 90, 22, 1, 0.2, 0.004) +
       opaque(3, 180, 90, 25, 1, 0.2, 0.004) + opaque(4, 325, 90, 15, 1, 0.2, 0.004) + opaque(5, 270, 90, 10, 1, 0.3, 0, 7) +
       opaque(6, 0, 0, 100, 2, 0.15, 0.003) + opaque(7, 0, 180, 100, 3, 0.18, 0) +
     '</Paroi_opaque_Collection><Lineaire_Collection>' +
       bridge(1, true, 180, 90, 40, 0.1) + bridge(2, false, 0, 90, 10, 0.2, 0, farMask({ 18: 15 })) + bridge(3, true, 270, 90, 5, 0.3, 7) +
-    '</Lineaire_Collection><Emetteur_Collection><Emetteur><Index>1</Index><Name>MARKER-emitter</Name></Emetteur></Emetteur_Collection>' +
-    `<Inertie>${leaves({ Index: 1, Type_Inertie_Quotidienne: 0, Amq_surf: 2.5, Cmq_surf: 165, Type_Inertie_Sequentielle: 3 })}</Inertie>` +
+    `</Lineaire_Collection><Emetteur_Collection>${energy ? energyEmitters : '<Emetteur><Index>1</Index><Name>MARKER-emitter</Name></Emetteur>'}</Emetteur_Collection>` +
+    `<Inertie>${leaves({ Index: 1, Type_Inertie_Quotidienne: 0, Amq_surf: 2.5, Cmq_surf: 165, Type_Inertie_Sequentielle: 3,
+      ...(summer ? { Ams_surf: 2, Cms_surf: 0, Type_Inertie_Annuelle: 0, Ama_surf: 1, Cma_surf: 300 } : {}) })}</Inertie>` +
     `<Permeabilite>${leaves({ Index: 1, Valeur_Saisie_Defaut_Q4PaSurf: 1, Q4PaSurf: 0.6, id_echantillonnage_permea: 1 })}</Permeabilite>` +
     '<Baie_Collection>' +
       bay(1, 0, 90, 6, 2, {}, nearMasks) + bay(2, 90, 90, 3, exact ? 3 : 1) + bay(3, 0, 45, 1, 0) + bay(4, 180, 90, 2, exact ? 0 : 8) +
-      bay(5, 270, 90, 2, 0, { Id_Et: exact ? 0 : 7 }) + bay(6, 270, 90, 1, 5, { Prot_Ext: 0, Baie_ouvrable: 0, Exp_BR: 2 }) +
-    '</Baie_Collection></Groupe>'
+      bay(5, 270, 90, 2, 0, { Id_Et: exact ? 0 : 7 }) + bay(6, 270, 90, 1, summer ? 3 : 5, { Prot_Ext: 0, Baie_ouvrable: 0, Exp_BR: 2 }) +
+    '</Baie_Collection>' + (summer ? summerParts : '') + '</Groupe>'
   const zone = `<Zone>${leaves({ Index: 1, Name: 'MARKER-zone', Usage: usage, Nocc: 4, NB_logement: dwellings, Hauteur: 0.3,
     Hauteur_Zone: 2.6, Is_Traversant: 1 })}<Groupe_Collection>${group}</Groupe_Collection>` +
-    '<Ventilation_Mecanique_Collection><Ventilation_Mecanique><Index>1</Index></Ventilation_Mecanique></Ventilation_Mecanique_Collection></Zone>'
+    `<Ventilation_Mecanique_Collection><Ventilation_Mecanique>${summer ? fan : '<Index>1</Index>'}</Ventilation_Mecanique></Ventilation_Mecanique_Collection></Zone>`
   return `<Batiment><Index>${index}</Index><Name>MARKER-building</Name><Description>MARKER 1 rue Inventée</Description>` +
     '<Espace_Tampon_Collection><Espace_Tampon_Non_Solarise><Index>7</Index><Name>MARKER-garage</Name><b_et_ns>0.8</b_et_ns></Espace_Tampon_Non_Solarise></Espace_Tampon_Collection>' +
     `<Zone_Collection>${zone.repeat(zones)}</Zone_Collection></Batiment>`
@@ -73,17 +112,31 @@ function output(index) {
     '</Sortie_Batiment_B>'
 }
 
+// The Th-C and Th-D parts of the results. `printed` replaces values, and undefined leaves a field out.
+const printed = values => leaves(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)))
+const energy = (index, values = {}) => `<Sortie_Batiment_C><Index>${index}</Index><Name>MARKER-building</Name>` +
+  printed({ O_Cep_annuel: 60, O_Cep_Max: 80, O_Cep_nr_annuel: 50, O_Cep_nr_Max: 55, ...values, groups: undefined }) + '</Sortie_Batiment_C>'
+const summer = (index, { groups = 1, ...values } = {}) => `<Sortie_Batiment_D><Index>${index}</Index><Sortie_Zone_D_Collection><Sortie_Zone_D><Index>1</Index>` +
+  `<Sortie_Groupe_D_Collection>${`<Sortie_Groupe_D><Index>1</Index>${printed({ O_NbDegresHeures: 600, O_NbDegresHeures_max: 1250, ...values })}</Sortie_Groupe_D>`.repeat(groups)}` +
+  '</Sortie_Groupe_D_Collection></Sortie_Zone_D></Sortie_Zone_D_Collection></Sortie_Batiment_D>'
+
 /**
  * A study file. `buildings` lists the option records of the buildings to include. The default is one
  * importable house; `{ usage: 2 }` gives collective housing and `{ exact: true }` a house which the
- * importer carries without any approximation that can change a result.
+ * importer carries without any approximation that can change a result. `full` adds the results of Th-C and Th-D,
+ * and an object in its place replaces values of theirs.
  */
-export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', department = 69, altitude = 0, results = true, dialect = false } = {}) {
+export function syntheticRsee({ buildings = [{}], version = '2025.E1.0.0', department = 69, altitude = 0, results = true, full = false, dialect = false } = {}) {
   const input = `<Entree_Projet>${leaves({ Index: 1, Name: 'MARKER-project', Description: 'MARKER description', Date: '01/01/2000', Version: version })}` +
-    '<Generation_Collection><Generation><Index>1</Index><Name>MARKER-boiler</Name></Generation></Generation_Collection>' +
+    '<Generation_Collection><Generation><Index>1</Index><Name>MARKER-boiler</Name></Generation>' +
+    buildings.map((options, i) => options.energy ? energyGenerations(i + 1) : options.summer ? summerTank(i + 1) : '').join('') + '</Generation_Collection>' + (buildings.some(options => options.energy) ? energyBranches : '') +
     `<Batiment_Collection>${buildings.map((options, i) => building(i + 1, options)).join('')}</Batiment_Collection>` +
-    `<Simu>${leaves({ Index: 1, Mode: 3, Departement: department, Altitude: altitude })}</Simu></Entree_Projet>`
-  const out = results ? `<Sortie_Projet><Index>1</Index><Sortie_Batiment_B_Collection>${buildings.map((_, i) => output(i + 1)).join('')}</Sortie_Batiment_B_Collection></Sortie_Projet>` : ''
+    `<Simu>${leaves({ Index: 1, Mode: 3, Departement: department, Altitude: altitude, ...(buildings.some(options => options.energy) ? { Date_depot_PC: '2025-02-01' } : {}) })}</Simu></Entree_Projet>`
+  // In another order than the buildings, so that only their Index can tell whose they are.
+  const each = record => buildings.map((_, i) => record(i + 1, full === true ? {} : full)).reverse().join('')
+  const others = `<Sortie_Batiment_C_Collection>${each(energy)}</Sortie_Batiment_C_Collection>` +
+    `<Sortie_Batiment_D_Collection>${each(summer)}</Sortie_Batiment_D_Collection>`
+  const out = results ? `<Sortie_Projet><Index>1</Index><Sortie_Batiment_B_Collection>${buildings.map((_, i) => output(i + 1)).join('')}</Sortie_Batiment_B_Collection>${full ? others : ''}</Sortie_Projet>` : ''
   const body = '<projet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1">' +
     '<Datas_Comp version="9999.D0.0.0"><donnees_generales><maitre_ouvrage><nom>MARKER &amp; owner</nom></maitre_ouvrage></donnees_generales></Datas_Comp>' +
     `<RSET><!-- MARKER comment -->${input}${out}</RSET><RSEnv version="9999"><lot><![CDATA[MARKER <carbon>]]></lot></RSEnv></projet>`
