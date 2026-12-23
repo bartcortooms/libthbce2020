@@ -393,8 +393,7 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .exact output { float: right; font-weight: 600; }
 .typed { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .typed input { width: 84px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 8px; background: var(--paper); font: inherit; }
 .exact small { color: var(--faint); } .exact .bad { margin: 0 0 5px; }
-.fileNote, .imported { margin-bottom: 10px; }
-.imported p { font-size: 13px; color: var(--soft); margin: 4px 0; }
+.fileNote { margin-bottom: 10px; }
 .nextSteps { display: grid; gap: 8px; justify-items: start; margin: 10px 0 4px; }
 
 /* The numbers under the picture: the same white sheet, one account that adds up to the figure and one beside it */
@@ -579,11 +578,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .studySays p, .studyOnly p { margin-top: 5px; font-size: 13.5px; color: var(--soft); }
 .ours { font-size: 13px; } .studyLead ~ .stageHead { min-height: 0; margin: 9px 0 7px; } .studyLead ~ .stageHead > div:first-child { flex: 1; }
 @media (min-width: 1181px) { .studyLead ~ .stageHead > div:has(> .ours) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; } }
-.twoBar { display: grid; grid-template-columns: 88px minmax(0, 1fr) 46px 84px; align-items: center; gap: 0 10px; min-height: 30px; font-size: 13px; }
+.twoBar { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px 84px; align-items: center; gap: 0 10px; min-height: 30px; font-size: 13px; }
 .twoBar > b { text-align: right; font-size: 15px; } .twoBar > small { color: var(--faint); font-size: 12px; white-space: nowrap; }
 .twoTrack { position: relative; height: 16px; } .twoValue { display: flex; height: 100%; transition: width .5s; } .twoValue i { height: 100%; }
 .twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
-.besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 98px; font-size: 12px; color: var(--soft); }
+.besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: 12px; color: var(--soft); }
 .besideKeys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; } .besideKeys .link { margin-left: auto; font-size: 12.5px; }
 .studyOnly { display: grid; justify-items: start; align-content: start; max-width: 780px; padding: 8px 0 30px; } .studyOnly > p { max-width: 640px; font-size: 14px; }
 .studyOnly .twoBars { width: 100%; margin: 24px 0 8px; } .studyOnly .twoBar { min-height: 50px; } .studyOnly .twoTrack { height: 26px; } .studyOnly .cannot { margin: 20px 0 12px; }
@@ -603,7 +602,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 #tabs.ofFile .tab::after { display: none; }
 .private { font-size: 13px; color: var(--soft); }
 #foot:has(.second) { grid-template-columns: 3fr 2fr; gap: 8px; }
-[data-narrow="true"] .studyLead { grid-template-columns: minmax(0, 1fr); } [data-narrow="true"] .twoBar { grid-template-columns: 82px minmax(0, 1fr) 40px; padding-bottom: 2px; } [data-narrow="true"] .twoBar > small { grid-column: 2 / -1; text-align: right; } [data-narrow="true"] .twoBar > small:empty { display: none; } [data-narrow="true"] .besideKeys { margin-left: 0; } [data-narrow="true"] .besideKeys .link { padding-block: 13px; }
+[data-narrow="true"] .studyLead { grid-template-columns: minmax(0, 1fr); } [data-narrow="true"] .twoBar { grid-template-columns: 100px minmax(0, 1fr) 40px; padding-bottom: 2px; } [data-narrow="true"] .twoBar > small { grid-column: 2 / -1; text-align: right; } [data-narrow="true"] .twoBar > small:empty { display: none; } [data-narrow="true"] .besideKeys { margin-left: 0; } [data-narrow="true"] .besideKeys .link { padding-block: 13px; }
 #foot { display: none; }
 
 @media (min-width: 1181px) and (max-width: 1400px) { .nrUnit { display: none; } }
@@ -684,7 +683,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }
   .openLine { flex: 1 1 100%; min-width: 0; margin: 4px 0 0; } .openLine > .houses { flex: 0 1 auto; min-width: 0; } .houses summary { padding: 11px 12px; } .openLine > .link { padding-block: 11px; } .houses .x { width: 44px; height: 44px; } .houses .link { padding-block: 10px; }
   .pop.houses > .readings { position: absolute; right: auto; left: 0; width: min(340px, calc(100vw - 24px)); flex-flow: column nowrap; background: var(--paper); border: 1px solid var(--edge); box-shadow: 0 6px 22px rgb(23 32 43 / .18); padding: 10px 14px; }
-  .compared { flex-basis: 100%; font-size: 13px; } .compared summary { padding-block: 11px; margin-block: -6px; color: var(--accent); } .compared .imported { max-width: 560px; margin: 4px 0 8px; padding: 8px 12px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; } .compared h3 { display: none; } .nextSteps .second { padding-block: 10px; }
+  .nextSteps .second { padding-block: 10px; } .studyOnly .second { min-height: 44px; }
   .way:not(.small) .wayText, .way:not(.small) .wayButtons { flex: 1 1 100%; } .way button, .sheetActions button, .whichYear button { min-height: 44px; } .wayButtons .second { padding-inline: 14px; }
   .drop label { width: 100%; padding: 12px; text-align: center; } .slot .link { padding-block: 10px; } .typed :is(input, button) { min-height: 44px; } 
   #toast { left: 12px; right: 12px; bottom: 66px; } #toast { display: grid; grid-template-columns: 1fr auto; padding-left: 14px; } #toast .link { grid-area: 2 / 1; justify-self: start; padding-block: 10px 12px; } #toast .x { width: 44px; height: 44px; }
@@ -706,7 +705,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 1180px) {
   /* A tablet has room beside the headline: keep the picture high. */
-  #verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } #verdict > .verdictLine { flex: 1 1 100%; } .openLine { flex-basis: auto; margin: 0 0 0 auto; } .compared .nextSteps { display: flex; } .verdictLine > p { flex: 1 1 0; } .verdictLine > .pop { margin-left: auto; }
+  #verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; } #verdict > .verdictLine { flex: 1 1 100%; } .openLine { flex-basis: auto; margin: 0 0 0 auto; } .verdictLine > p { flex: 1 1 0; } .verdictLine > .pop { margin-left: auto; }
 }
 /* Beside the changes there is no room for the way back: the menu holds it. */
 @media (min-width: 1181px) and (max-width: 1519px) { .verdictLine:has(.changes) .openLine > .link { display: none; } .verdictLine:has(.changes) .houses summary { max-width: 124px; } }

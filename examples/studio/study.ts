@@ -9,7 +9,7 @@ import { allowanceFrom, computed } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { declare, defaults } from './model.ts'
 import { comparison, isStudy, ofStudy, ownWeather, readFrom, readTitle, reasonOfWeather } from './rsee.ts'
-import { phone, toHeadline } from './screen.ts'
+import { isNarrow, phone, toHeadline } from './screen.ts'
 import { go, onScreen, show, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf } from './study-figures.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -151,7 +151,7 @@ function heatScale({ dh, dhMax }: RseeFileResults) {
     at = (value: number) => (100 * value) / top + '%',
     end = dhMax ?? top,
     // A name near the right edge stands before its mark.
-    side = (value: number) => (value > 0.72 * top ? 'before' : '')
+    side = (value: number) => (value > (isNarrow() ? 0.6 : 0.72) * top ? 'before' : '')
   return h(
     'div.heatScale',
     {
@@ -186,7 +186,9 @@ function heatScale({ dh, dhMax }: RseeFileResults) {
       : h(
           'span.example',
           { class: side(example), style: { left: at(example) } },
-          L(`la maison d’exemple, à Tours : ${n(example, 0)}`, `the example house, in Tours: ${n(example, 0)}`)
+          isNarrow()
+            ? L(`l’exemple, à Tours : ${n(example, 0)}`, `the example, in Tours: ${n(example, 0)}`)
+            : L(`la maison d’exemple, à Tours : ${n(example, 0)}`, `the example house, in Tours: ${n(example, 0)}`)
         )
   )
 }
@@ -272,7 +274,7 @@ function madeOf({ last }: OpenedStudy) {
       ? h(
           'tr',
           h('th', { scope: 'row' }, name, note ? h('small', note) : null),
-          h('td', n(mine.area, 0) + ' m²'),
+          h('td', n(mine.area, 0) + '\u00a0m²'),
           h('td', h('b', fixed(mine.u, 2))),
           h('td', fixed(its.u, 2))
         )
