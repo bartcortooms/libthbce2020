@@ -2,6 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.6.0
+
+### Calculated results
+
+- **Car parks of a project** are calculated: their light, and their fans when they have any (Annexe III §§10.3 and 10.4). Each house carries its part by floor area in Cep, Cep,nr and final energy. (AMB-091, AMB-092)
+
+A house in a project with a car park was refused before. The results of the 21 examples stay the same.
+
+### Declarations and interface
+
+Added:
+
+- `installedUses.carParks` of a study declaration describes the car parks and the reference area of the project, with `parkingLighting` and `parkingVentilation` set to `CAR_PARK`. The hourly, monthly and annual energy then have a `carParks` record.
+- `importRseeEnergy` reads the car parks of a study and the area of every zone of the project. New blockers: `CAR_PARK_VALUES` and `PROJECT_AREAS`. `SHARED_SERVICES` now means a lift or an escalator only ([what is read](docs/rsee.md#import-the-installation-for-cep)).
+
 ## 0.5.0
 
 ### Calculated results
