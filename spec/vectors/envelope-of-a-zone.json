@@ -1,0 +1,4500 @@
+{
+ "component": "envelope-of-a-zone",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-base-zn1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     103.7
+    ],
+    "A_gr_op": [
+     162.5
+    ],
+    "A_gr_opv": [
+     69
+    ],
+    "A_gr_ophh": [
+     46.5
+    ],
+    "A_gr_ophb": [
+     47
+    ],
+    "A_baies_v": [
+     16.525
+    ],
+    "A_baies_h": [
+     1.3
+    ],
+    "A_baies_sud": [
+     7.75
+    ],
+    "A_baies_nord": [
+     2.375
+    ],
+    "A_baies_ouest": [
+     3.6
+    ],
+    "A_baies_est": [
+     2.8
+    ],
+    "Q_4Pa_surf": [
+     0.75
+    ],
+    "A_baies": [
+     17.825
+    ],
+    "L_gr_pt": [
+     45.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 103.7,
+    "S_CE1_zn": 103.7,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 133.325,
+    "A_T_perm_surf_zn": 1.28567984570878,
+    "A_op_zn": 162.5,
+    "A_op_surf_zn": 1.56702025072324,
+    "A_opv_zn": 69,
+    "A_opv_surf_zn": 0.665380906460945,
+    "A_ophh_zn": 46.5,
+    "A_ophh_surf_zn": 0.448408871745419,
+    "A_ophb_zn": 47,
+    "A_ophb_surf_zn": 0.453230472516876,
+    "A_T_zn": 180.325,
+    "A_T_surf_zn": 1.73891031822565,
+    "A_baies_zn": 17.825,
+    "A_baies_surf_zn": 0.171890067502411,
+    "L_PT_zn": 45.5,
+    "L_PT_surf_zn": 0.438765670202507,
+    "Q4Pa_surf_zn": 0.75,
+    "Part_baies_sud_zn": 0.434782608695652,
+    "Part_baies_nord_zn": 0.133239831697055,
+    "Part_baies_ouest_zn": 0.201963534361851,
+    "Part_baies_est_zn": 0.157082748948107,
+    "Part_baies_horiz_zn": 0.0729312762973352
+   }
+  },
+  {
+   "id": "reader-house-opsurf-literal-zn1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     103.7
+    ],
+    "A_gr_op": [
+     162.5
+    ],
+    "A_gr_opv": [
+     69
+    ],
+    "A_gr_ophh": [
+     46.5
+    ],
+    "A_gr_ophb": [
+     47
+    ],
+    "A_baies_v": [
+     16.525
+    ],
+    "A_baies_h": [
+     1.3
+    ],
+    "A_baies_sud": [
+     7.75
+    ],
+    "A_baies_nord": [
+     2.375
+    ],
+    "A_baies_ouest": [
+     3.6
+    ],
+    "A_baies_est": [
+     2.8
+    ],
+    "Q_4Pa_surf": [
+     0.75
+    ],
+    "A_baies": [
+     17.825
+    ],
+    "L_gr_pt": [
+     45.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 103.7,
+    "S_CE1_zn": 103.7,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 133.325,
+    "A_T_perm_surf_zn": 1.28567984570878,
+    "A_op_zn": 162.5,
+    "A_opv_zn": 69,
+    "A_opv_surf_zn": 0.665380906460945,
+    "A_ophh_zn": 46.5,
+    "A_ophh_surf_zn": 0.448408871745419,
+    "A_ophb_zn": 47,
+    "A_ophb_surf_zn": 0.453230472516876,
+    "A_T_zn": 180.325,
+    "A_T_surf_zn": 1.73891031822565,
+    "A_baies_zn": 17.825,
+    "A_baies_surf_zn": 0.171890067502411,
+    "L_PT_zn": 45.5,
+    "L_PT_surf_zn": 0.438765670202507,
+    "Q4Pa_surf_zn": 0.75,
+    "Part_baies_sud_zn": 0.434782608695652,
+    "Part_baies_nord_zn": 0.133239831697055,
+    "Part_baies_ouest_zn": 0.201963534361851,
+    "Part_baies_est_zn": 0.157082748948107,
+    "Part_baies_horiz_zn": 0.0729312762973352
+   },
+   "readings": {
+    "ratio-of-the-opaque-walls": "as-printed"
+   }
+  },
+  {
+   "id": "reader-house-orient-literal-zn1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     103.7
+    ],
+    "A_gr_op": [
+     162.5
+    ],
+    "A_gr_opv": [
+     69
+    ],
+    "A_gr_ophh": [
+     46.5
+    ],
+    "A_gr_ophb": [
+     47
+    ],
+    "A_baies_v": [
+     16.525
+    ],
+    "A_baies_h": [
+     1.3
+    ],
+    "A_baies_sud": [
+     7.75
+    ],
+    "A_baies_nord": [
+     2.375
+    ],
+    "A_baies_ouest": [
+     3.6
+    ],
+    "A_baies_est": [
+     2.8
+    ],
+    "Q_4Pa_surf": [
+     0.75
+    ],
+    "A_baies": [
+     17.825
+    ],
+    "L_gr_pt": [
+     45.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 103.7,
+    "S_CE1_zn": 103.7,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 133.325,
+    "A_T_perm_surf_zn": 1.28567984570878,
+    "A_op_zn": 162.5,
+    "A_op_surf_zn": 1.56702025072324,
+    "A_opv_zn": 69,
+    "A_opv_surf_zn": 0.665380906460945,
+    "A_ophh_zn": 46.5,
+    "A_ophh_surf_zn": 0.448408871745419,
+    "A_ophb_zn": 47,
+    "A_ophb_surf_zn": 0.453230472516876,
+    "A_T_zn": 180.325,
+    "A_T_surf_zn": 1.73891031822565,
+    "A_baies_zn": 17.825,
+    "A_baies_surf_zn": 0.171890067502411,
+    "L_PT_zn": 45.5,
+    "L_PT_surf_zn": 0.438765670202507,
+    "Q4Pa_surf_zn": 0.75,
+    "Part_baies_sud_zn": 0.434782608695652,
+    "Part_baies_nord_zn": 0.434782608695652,
+    "Part_baies_ouest_zn": 0.434782608695652,
+    "Part_baies_est_zn": 0.434782608695652,
+    "Part_baies_horiz_zn": 0.0729312762973352
+   },
+   "readings": {
+    "south-in-every-direction": "as-printed"
+   }
+  },
+  {
+   "id": "reader-zone-3-groups-base-zn1",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. The drafter had seen this case before drafting. The reader gives the use as 99, which Table 4 does not have. We pass 16",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     120.5,
+     62,
+     33.5
+    ],
+    "A_gr_op": [
+     156.5,
+     186.5,
+     210.5
+    ],
+    "A_gr_opv": [
+     66,
+     81,
+     93
+    ],
+    "A_gr_ophh": [
+     45.5,
+     50.5,
+     54.5
+    ],
+    "A_gr_ophb": [
+     45,
+     55,
+     63
+    ],
+    "A_baies_v": [
+     15.85,
+     19.225,
+     21.925
+    ],
+    "A_baies_h": [
+     1.2,
+     1.7,
+     2.1
+    ],
+    "A_baies_sud": [
+     7.5,
+     8.75,
+     9.75
+    ],
+    "A_baies_nord": [
+     2.25,
+     2.875,
+     3.375
+    ],
+    "A_baies_ouest": [
+     3.4,
+     4.4,
+     5.2
+    ],
+    "A_baies_est": [
+     2.7,
+     3.2,
+     3.6
+    ],
+    "Q_4Pa_surf": [
+     0.7,
+     0.95,
+     1.15
+    ],
+    "A_baies": [
+     17.05,
+     20.925,
+     24.025
+    ],
+    "L_gr_pt": [
+     43,
+     55.5,
+     65.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 216,
+    "A_T_perm_zn": 452.5,
+    "A_T_perm_surf_zn": 2.09490740740741,
+    "A_op_zn": 553.5,
+    "A_op_surf_zn": 2.5625,
+    "A_opv_zn": 240,
+    "A_opv_surf_zn": 1.11111111111111,
+    "A_ophh_zn": 150.5,
+    "A_ophh_surf_zn": 0.696759259259259,
+    "A_ophb_zn": 163,
+    "A_ophb_surf_zn": 0.75462962962963,
+    "A_T_zn": 615.5,
+    "A_T_surf_zn": 2.84953703703704,
+    "A_baies_zn": 62,
+    "A_baies_surf_zn": 0.287037037037037,
+    "L_PT_zn": 164,
+    "L_PT_surf_zn": 0.759259259259259,
+    "Q4Pa_surf_zn": 0.954790055248619,
+    "Part_baies_sud_zn": 0.419354838709677,
+    "Part_baies_nord_zn": 0.137096774193548,
+    "Part_baies_ouest_zn": 0.209677419354839,
+    "Part_baies_est_zn": 0.153225806451613,
+    "Part_baies_horiz_zn": 0.0806451612903226
+   }
+  },
+  {
+   "id": "reader-zone-3-groups-orient-literal-zn1",
+   "why": "One zone with three groups of unequal area; use code 99 is invented and only means \"neither 1 nor 2\", so SU. The drafter had seen this case before drafting. The reader gives the use as 99, which Table 4 does not have. We pass 16",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     120.5,
+     62,
+     33.5
+    ],
+    "A_gr_op": [
+     156.5,
+     186.5,
+     210.5
+    ],
+    "A_gr_opv": [
+     66,
+     81,
+     93
+    ],
+    "A_gr_ophh": [
+     45.5,
+     50.5,
+     54.5
+    ],
+    "A_gr_ophb": [
+     45,
+     55,
+     63
+    ],
+    "A_baies_v": [
+     15.85,
+     19.225,
+     21.925
+    ],
+    "A_baies_h": [
+     1.2,
+     1.7,
+     2.1
+    ],
+    "A_baies_sud": [
+     7.5,
+     8.75,
+     9.75
+    ],
+    "A_baies_nord": [
+     2.25,
+     2.875,
+     3.375
+    ],
+    "A_baies_ouest": [
+     3.4,
+     4.4,
+     5.2
+    ],
+    "A_baies_est": [
+     2.7,
+     3.2,
+     3.6
+    ],
+    "Q_4Pa_surf": [
+     0.7,
+     0.95,
+     1.15
+    ],
+    "A_baies": [
+     17.05,
+     20.925,
+     24.025
+    ],
+    "L_gr_pt": [
+     43,
+     55.5,
+     65.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 216,
+    "A_T_perm_zn": 452.5,
+    "A_T_perm_surf_zn": 2.09490740740741,
+    "A_op_zn": 553.5,
+    "A_op_surf_zn": 2.5625,
+    "A_opv_zn": 240,
+    "A_opv_surf_zn": 1.11111111111111,
+    "A_ophh_zn": 150.5,
+    "A_ophh_surf_zn": 0.696759259259259,
+    "A_ophb_zn": 163,
+    "A_ophb_surf_zn": 0.75462962962963,
+    "A_T_zn": 615.5,
+    "A_T_surf_zn": 2.84953703703704,
+    "A_baies_zn": 62,
+    "A_baies_surf_zn": 0.287037037037037,
+    "L_PT_zn": 164,
+    "L_PT_surf_zn": 0.759259259259259,
+    "Q4Pa_surf_zn": 0.954790055248619,
+    "Part_baies_sud_zn": 0.419354838709677,
+    "Part_baies_nord_zn": 0.419354838709677,
+    "Part_baies_ouest_zn": 0.419354838709677,
+    "Part_baies_est_zn": 0.419354838709677,
+    "Part_baies_horiz_zn": 0.0806451612903226
+   },
+   "readings": {
+    "south-in-every-direction": "as-printed"
+   }
+  },
+  {
+   "id": "reader-building-2-uses-base-zn1",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     210,
+     147.5
+    ],
+    "A_gr_op": [
+     168.5,
+     198.5
+    ],
+    "A_gr_opv": [
+     72,
+     87
+    ],
+    "A_gr_ophh": [
+     47.5,
+     52.5
+    ],
+    "A_gr_ophb": [
+     49,
+     59
+    ],
+    "A_baies_v": [
+     17.2,
+     20.575
+    ],
+    "A_baies_h": [
+     1.4,
+     1.9
+    ],
+    "A_baies_sud": [
+     8,
+     9.25
+    ],
+    "A_baies_nord": [
+     2.5,
+     3.125
+    ],
+    "A_baies_ouest": [
+     3.8,
+     4.8
+    ],
+    "A_baies_est": [
+     2.9,
+     3.4
+    ],
+    "Q_4Pa_surf": [
+     0.8,
+     1.05
+    ],
+    "A_baies": [
+     18.6,
+     22.475
+    ],
+    "L_gr_pt": [
+     48,
+     60.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 357.5,
+    "S_CE1_zn": 210,
+    "S_CE2_zn": 147.5,
+    "A_T_perm_zn": 300.075,
+    "A_T_perm_surf_zn": 0.839370629370629,
+    "A_op_zn": 367,
+    "A_op_surf_zn": 1.02657342657343,
+    "A_opv_zn": 159,
+    "A_opv_surf_zn": 0.444755244755245,
+    "A_ophh_zn": 100,
+    "A_ophh_surf_zn": 0.27972027972028,
+    "A_ophb_zn": 108,
+    "A_ophb_surf_zn": 0.302097902097902,
+    "A_T_zn": 408.075,
+    "A_T_surf_zn": 1.14146853146853,
+    "A_baies_zn": 41.075,
+    "A_baies_surf_zn": 0.114895104895105,
+    "L_PT_zn": 108.5,
+    "L_PT_surf_zn": 0.303496503496503,
+    "Q4Pa_surf_zn": 0.934945430309089,
+    "Part_baies_sud_zn": 0.419963481436397,
+    "Part_baies_nord_zn": 0.136944613511869,
+    "Part_baies_ouest_zn": 0.209373097991479,
+    "Part_baies_est_zn": 0.153377967133293,
+    "Part_baies_horiz_zn": 0.0803408399269629
+   }
+  },
+  {
+   "id": "reader-building-2-uses-base-zn2",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The reader gives the use as 99, which Table 4 does not have. We pass 16",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     90.5,
+     50
+    ],
+    "A_gr_op": [
+     174.5,
+     222.5
+    ],
+    "A_gr_opv": [
+     75,
+     99
+    ],
+    "A_gr_ophh": [
+     48.5,
+     56.5
+    ],
+    "A_gr_ophb": [
+     51,
+     67
+    ],
+    "A_baies_v": [
+     17.875,
+     23.275
+    ],
+    "A_baies_h": [
+     1.5,
+     2.3
+    ],
+    "A_baies_sud": [
+     8.25,
+     10.25
+    ],
+    "A_baies_nord": [
+     2.625,
+     3.625
+    ],
+    "A_baies_ouest": [
+     4,
+     5.6
+    ],
+    "A_baies_est": [
+     3,
+     3.8
+    ],
+    "Q_4Pa_surf": [
+     0.85,
+     1.25
+    ],
+    "A_baies": [
+     19.375,
+     25.575
+    ],
+    "L_gr_pt": [
+     50.5,
+     70.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 140.5,
+    "A_T_perm_zn": 323.95,
+    "A_T_perm_surf_zn": 2.30569395017794,
+    "A_op_zn": 397,
+    "A_op_surf_zn": 2.82562277580071,
+    "A_opv_zn": 174,
+    "A_opv_surf_zn": 1.23843416370107,
+    "A_ophh_zn": 105,
+    "A_ophh_surf_zn": 0.747330960854093,
+    "A_ophb_zn": 118,
+    "A_ophb_surf_zn": 0.839857651245552,
+    "A_T_zn": 441.95,
+    "A_T_surf_zn": 3.14555160142349,
+    "A_baies_zn": 44.95,
+    "A_baies_surf_zn": 0.319928825622776,
+    "L_PT_zn": 121,
+    "L_PT_surf_zn": 0.861209964412811,
+    "Q4Pa_surf_zn": 1.07358388640222,
+    "Part_baies_sud_zn": 0.411568409343715,
+    "Part_baies_nord_zn": 0.139043381535039,
+    "Part_baies_ouest_zn": 0.21357063403782,
+    "Part_baies_est_zn": 0.151279199110122,
+    "Part_baies_horiz_zn": 0.0845383759733037
+   }
+  },
+  {
+   "id": "reader-building-2-uses-opsurf-literal-zn1",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     210,
+     147.5
+    ],
+    "A_gr_op": [
+     168.5,
+     198.5
+    ],
+    "A_gr_opv": [
+     72,
+     87
+    ],
+    "A_gr_ophh": [
+     47.5,
+     52.5
+    ],
+    "A_gr_ophb": [
+     49,
+     59
+    ],
+    "A_baies_v": [
+     17.2,
+     20.575
+    ],
+    "A_baies_h": [
+     1.4,
+     1.9
+    ],
+    "A_baies_sud": [
+     8,
+     9.25
+    ],
+    "A_baies_nord": [
+     2.5,
+     3.125
+    ],
+    "A_baies_ouest": [
+     3.8,
+     4.8
+    ],
+    "A_baies_est": [
+     2.9,
+     3.4
+    ],
+    "Q_4Pa_surf": [
+     0.8,
+     1.05
+    ],
+    "A_baies": [
+     18.6,
+     22.475
+    ],
+    "L_gr_pt": [
+     48,
+     60.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 357.5,
+    "S_CE1_zn": 210,
+    "S_CE2_zn": 147.5,
+    "A_T_perm_zn": 300.075,
+    "A_T_perm_surf_zn": 0.839370629370629,
+    "A_op_zn": 367,
+    "A_opv_zn": 159,
+    "A_opv_surf_zn": 0.444755244755245,
+    "A_ophh_zn": 100,
+    "A_ophh_surf_zn": 0.27972027972028,
+    "A_ophb_zn": 108,
+    "A_ophb_surf_zn": 0.302097902097902,
+    "A_T_zn": 408.075,
+    "A_T_surf_zn": 1.14146853146853,
+    "A_baies_zn": 41.075,
+    "A_baies_surf_zn": 0.114895104895105,
+    "L_PT_zn": 108.5,
+    "L_PT_surf_zn": 0.303496503496503,
+    "Q4Pa_surf_zn": 0.934945430309089,
+    "Part_baies_sud_zn": 0.419963481436397,
+    "Part_baies_nord_zn": 0.136944613511869,
+    "Part_baies_ouest_zn": 0.209373097991479,
+    "Part_baies_est_zn": 0.153377967133293,
+    "Part_baies_horiz_zn": 0.0803408399269629
+   },
+   "readings": {
+    "ratio-of-the-opaque-walls": "as-printed"
+   }
+  },
+  {
+   "id": "reader-building-2-uses-opsurf-literal-zn2",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The reader gives the use as 99, which Table 4 does not have. We pass 16",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     90.5,
+     50
+    ],
+    "A_gr_op": [
+     174.5,
+     222.5
+    ],
+    "A_gr_opv": [
+     75,
+     99
+    ],
+    "A_gr_ophh": [
+     48.5,
+     56.5
+    ],
+    "A_gr_ophb": [
+     51,
+     67
+    ],
+    "A_baies_v": [
+     17.875,
+     23.275
+    ],
+    "A_baies_h": [
+     1.5,
+     2.3
+    ],
+    "A_baies_sud": [
+     8.25,
+     10.25
+    ],
+    "A_baies_nord": [
+     2.625,
+     3.625
+    ],
+    "A_baies_ouest": [
+     4,
+     5.6
+    ],
+    "A_baies_est": [
+     3,
+     3.8
+    ],
+    "Q_4Pa_surf": [
+     0.85,
+     1.25
+    ],
+    "A_baies": [
+     19.375,
+     25.575
+    ],
+    "L_gr_pt": [
+     50.5,
+     70.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 140.5,
+    "A_T_perm_zn": 323.95,
+    "A_T_perm_surf_zn": 2.30569395017794,
+    "A_op_zn": 397,
+    "A_opv_zn": 174,
+    "A_opv_surf_zn": 1.23843416370107,
+    "A_ophh_zn": 105,
+    "A_ophh_surf_zn": 0.747330960854093,
+    "A_ophb_zn": 118,
+    "A_ophb_surf_zn": 0.839857651245552,
+    "A_T_zn": 441.95,
+    "A_T_surf_zn": 3.14555160142349,
+    "A_baies_zn": 44.95,
+    "A_baies_surf_zn": 0.319928825622776,
+    "L_PT_zn": 121,
+    "L_PT_surf_zn": 0.861209964412811,
+    "Q4Pa_surf_zn": 1.07358388640222,
+    "Part_baies_sud_zn": 0.411568409343715,
+    "Part_baies_nord_zn": 0.139043381535039,
+    "Part_baies_ouest_zn": 0.21357063403782,
+    "Part_baies_est_zn": 0.151279199110122,
+    "Part_baies_horiz_zn": 0.0845383759733037
+   },
+   "readings": {
+    "ratio-of-the-opaque-walls": "as-printed"
+   }
+  },
+  {
+   "id": "reader-building-2-uses-orient-literal-zn1",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     210,
+     147.5
+    ],
+    "A_gr_op": [
+     168.5,
+     198.5
+    ],
+    "A_gr_opv": [
+     72,
+     87
+    ],
+    "A_gr_ophh": [
+     47.5,
+     52.5
+    ],
+    "A_gr_ophb": [
+     49,
+     59
+    ],
+    "A_baies_v": [
+     17.2,
+     20.575
+    ],
+    "A_baies_h": [
+     1.4,
+     1.9
+    ],
+    "A_baies_sud": [
+     8,
+     9.25
+    ],
+    "A_baies_nord": [
+     2.5,
+     3.125
+    ],
+    "A_baies_ouest": [
+     3.8,
+     4.8
+    ],
+    "A_baies_est": [
+     2.9,
+     3.4
+    ],
+    "Q_4Pa_surf": [
+     0.8,
+     1.05
+    ],
+    "A_baies": [
+     18.6,
+     22.475
+    ],
+    "L_gr_pt": [
+     48,
+     60.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 357.5,
+    "S_CE1_zn": 210,
+    "S_CE2_zn": 147.5,
+    "A_T_perm_zn": 300.075,
+    "A_T_perm_surf_zn": 0.839370629370629,
+    "A_op_zn": 367,
+    "A_op_surf_zn": 1.02657342657343,
+    "A_opv_zn": 159,
+    "A_opv_surf_zn": 0.444755244755245,
+    "A_ophh_zn": 100,
+    "A_ophh_surf_zn": 0.27972027972028,
+    "A_ophb_zn": 108,
+    "A_ophb_surf_zn": 0.302097902097902,
+    "A_T_zn": 408.075,
+    "A_T_surf_zn": 1.14146853146853,
+    "A_baies_zn": 41.075,
+    "A_baies_surf_zn": 0.114895104895105,
+    "L_PT_zn": 108.5,
+    "L_PT_surf_zn": 0.303496503496503,
+    "Q4Pa_surf_zn": 0.934945430309089,
+    "Part_baies_sud_zn": 0.419963481436397,
+    "Part_baies_nord_zn": 0.419963481436397,
+    "Part_baies_ouest_zn": 0.419963481436397,
+    "Part_baies_est_zn": 0.419963481436397,
+    "Part_baies_horiz_zn": 0.0803408399269629
+   },
+   "readings": {
+    "south-in-every-direction": "as-printed"
+   }
+  },
+  {
+   "id": "reader-building-2-uses-orient-literal-zn2",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The reader gives the use as 99, which Table 4 does not have. We pass 16",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     90.5,
+     50
+    ],
+    "A_gr_op": [
+     174.5,
+     222.5
+    ],
+    "A_gr_opv": [
+     75,
+     99
+    ],
+    "A_gr_ophh": [
+     48.5,
+     56.5
+    ],
+    "A_gr_ophb": [
+     51,
+     67
+    ],
+    "A_baies_v": [
+     17.875,
+     23.275
+    ],
+    "A_baies_h": [
+     1.5,
+     2.3
+    ],
+    "A_baies_sud": [
+     8.25,
+     10.25
+    ],
+    "A_baies_nord": [
+     2.625,
+     3.625
+    ],
+    "A_baies_ouest": [
+     4,
+     5.6
+    ],
+    "A_baies_est": [
+     3,
+     3.8
+    ],
+    "Q_4Pa_surf": [
+     0.85,
+     1.25
+    ],
+    "A_baies": [
+     19.375,
+     25.575
+    ],
+    "L_gr_pt": [
+     50.5,
+     70.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 140.5,
+    "A_T_perm_zn": 323.95,
+    "A_T_perm_surf_zn": 2.30569395017794,
+    "A_op_zn": 397,
+    "A_op_surf_zn": 2.82562277580071,
+    "A_opv_zn": 174,
+    "A_opv_surf_zn": 1.23843416370107,
+    "A_ophh_zn": 105,
+    "A_ophh_surf_zn": 0.747330960854093,
+    "A_ophb_zn": 118,
+    "A_ophb_surf_zn": 0.839857651245552,
+    "A_T_zn": 441.95,
+    "A_T_surf_zn": 3.14555160142349,
+    "A_baies_zn": 44.95,
+    "A_baies_surf_zn": 0.319928825622776,
+    "L_PT_zn": 121,
+    "L_PT_surf_zn": 0.861209964412811,
+    "Q4Pa_surf_zn": 1.07358388640222,
+    "Part_baies_sud_zn": 0.411568409343715,
+    "Part_baies_nord_zn": 0.411568409343715,
+    "Part_baies_ouest_zn": 0.411568409343715,
+    "Part_baies_est_zn": 0.411568409343715,
+    "Part_baies_horiz_zn": 0.0845383759733037
+   },
+   "readings": {
+    "south-in-every-direction": "as-printed"
+   }
+  },
+  {
+   "id": "reader-month-change-base-zn1",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     125
+    ],
+    "A_gr_op": [
+     180.5
+    ],
+    "A_gr_opv": [
+     78
+    ],
+    "A_gr_ophh": [
+     49.5
+    ],
+    "A_gr_ophb": [
+     53
+    ],
+    "A_baies_v": [
+     18.55
+    ],
+    "A_baies_h": [
+     1.6
+    ],
+    "A_baies_sud": [
+     8.5
+    ],
+    "A_baies_nord": [
+     2.75
+    ],
+    "A_baies_ouest": [
+     4.2
+    ],
+    "A_baies_est": [
+     3.1
+    ],
+    "Q_4Pa_surf": [
+     0.9
+    ],
+    "A_baies": [
+     20.15
+    ],
+    "L_gr_pt": [
+     53
+    ]
+   },
+   "expect": {
+    "SREF_zn": 125,
+    "S_CE1_zn": 125,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 147.65,
+    "A_T_perm_surf_zn": 1.1812,
+    "A_op_zn": 180.5,
+    "A_op_surf_zn": 1.444,
+    "A_opv_zn": 78,
+    "A_opv_surf_zn": 0.624,
+    "A_ophh_zn": 49.5,
+    "A_ophh_surf_zn": 0.396,
+    "A_ophb_zn": 53,
+    "A_ophb_surf_zn": 0.424,
+    "A_T_zn": 200.65,
+    "A_T_surf_zn": 1.6052,
+    "A_baies_zn": 20.15,
+    "A_baies_surf_zn": 0.1612,
+    "L_PT_zn": 53,
+    "L_PT_surf_zn": 0.424,
+    "Q4Pa_surf_zn": 0.9,
+    "Part_baies_sud_zn": 0.421836228287841,
+    "Part_baies_nord_zn": 0.136476426799007,
+    "Part_baies_ouest_zn": 0.208436724565757,
+    "Part_baies_est_zn": 0.153846153846154,
+    "Part_baies_horiz_zn": 0.0794044665012407
+   }
+  },
+  {
+   "id": "reader-zero-needs-base-zn1",
+   "why": "All needs zero; also no windows (shares are 0/0) and never occupied (mean of nothing): null = undefined. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_op": [
+     162.5
+    ],
+    "A_gr_opv": [
+     69
+    ],
+    "A_gr_ophh": [
+     46.5
+    ],
+    "A_gr_ophb": [
+     47
+    ],
+    "A_baies_v": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "A_baies_sud": [
+     0
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "Q_4Pa_surf": [
+     0.75
+    ],
+    "A_baies": [
+     0
+    ],
+    "L_gr_pt": [
+     45.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 115.5,
+    "A_T_perm_surf_zn": 1.155,
+    "A_op_zn": 162.5,
+    "A_op_surf_zn": 1.625,
+    "A_opv_zn": 69,
+    "A_opv_surf_zn": 0.69,
+    "A_ophh_zn": 46.5,
+    "A_ophh_surf_zn": 0.465,
+    "A_ophb_zn": 47,
+    "A_ophb_surf_zn": 0.47,
+    "A_T_zn": 162.5,
+    "A_T_surf_zn": 1.625,
+    "A_baies_zn": 0,
+    "A_baies_surf_zn": 0,
+    "L_PT_zn": 45.5,
+    "L_PT_surf_zn": 0.455,
+    "Q4Pa_surf_zn": 0.75
+   }
+  },
+  {
+   "id": "reader-zero-one-group-base-zn1",
+   "why": "A zone in which one group has no needs at all: its area still counts in the weighted reading and does not count in the plain sum. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     90,
+     30
+    ],
+    "A_gr_op": [
+     162.5,
+     192.5
+    ],
+    "A_gr_opv": [
+     69,
+     84
+    ],
+    "A_gr_ophh": [
+     46.5,
+     51.5
+    ],
+    "A_gr_ophb": [
+     47,
+     57
+    ],
+    "A_baies_v": [
+     16.525,
+     19.9
+    ],
+    "A_baies_h": [
+     1.3,
+     1.8
+    ],
+    "A_baies_sud": [
+     7.75,
+     9
+    ],
+    "A_baies_nord": [
+     2.375,
+     3
+    ],
+    "A_baies_ouest": [
+     3.6,
+     4.6
+    ],
+    "A_baies_est": [
+     2.8,
+     3.3
+    ],
+    "Q_4Pa_surf": [
+     0.75,
+     1
+    ],
+    "A_baies": [
+     17.825,
+     21.7
+    ],
+    "L_gr_pt": [
+     45.5,
+     58
+    ]
+   },
+   "expect": {
+    "SREF_zn": 120,
+    "S_CE1_zn": 90,
+    "S_CE2_zn": 30,
+    "A_T_perm_zn": 290.525,
+    "A_T_perm_surf_zn": 2.42104166666667,
+    "A_op_zn": 355,
+    "A_op_surf_zn": 2.95833333333333,
+    "A_opv_zn": 153,
+    "A_opv_surf_zn": 1.275,
+    "A_ophh_zn": 98,
+    "A_ophh_surf_zn": 0.816666666666667,
+    "A_ophb_zn": 104,
+    "A_ophb_surf_zn": 0.866666666666667,
+    "A_T_zn": 394.525,
+    "A_T_surf_zn": 3.28770833333333,
+    "A_baies_zn": 39.525,
+    "A_baies_surf_zn": 0.329375,
+    "L_PT_zn": 103.5,
+    "L_PT_surf_zn": 0.8625,
+    "Q4Pa_surf_zn": 0.885272351776956,
+    "Part_baies_sud_zn": 0.423782416192283,
+    "Part_baies_nord_zn": 0.135989879822897,
+    "Part_baies_ouest_zn": 0.207463630613536,
+    "Part_baies_est_zn": 0.154332700822264,
+    "Part_baies_horiz_zn": 0.0784313725490196
+   }
+  },
+  {
+   "id": "reader-use-codes-base-zn1",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "2"
+    ],
+    "SREF_gr": [
+     70,
+     50,
+     46
+    ],
+    "A_gr_op": [
+     150.5,
+     156.5,
+     162.5
+    ],
+    "A_gr_opv": [
+     63,
+     66,
+     69
+    ],
+    "A_gr_ophh": [
+     44.5,
+     45.5,
+     46.5
+    ],
+    "A_gr_ophb": [
+     43,
+     45,
+     47
+    ],
+    "A_baies_v": [
+     15.175,
+     15.85,
+     16.525
+    ],
+    "A_baies_h": [
+     1.1,
+     1.2,
+     1.3
+    ],
+    "A_baies_sud": [
+     7.25,
+     7.5,
+     7.75
+    ],
+    "A_baies_nord": [
+     2.125,
+     2.25,
+     2.375
+    ],
+    "A_baies_ouest": [
+     3.2,
+     3.4,
+     3.6
+    ],
+    "A_baies_est": [
+     2.6,
+     2.7,
+     2.8
+    ],
+    "Q_4Pa_surf": [
+     0.65,
+     0.7,
+     0.75
+    ],
+    "A_baies": [
+     16.275,
+     17.05,
+     17.825
+    ],
+    "L_gr_pt": [
+     40.5,
+     43,
+     45.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 166,
+    "S_CE1_zn": 70,
+    "S_CE2_zn": 96,
+    "A_T_perm_zn": 385.65,
+    "A_T_perm_surf_zn": 2.32319277108434,
+    "A_op_zn": 469.5,
+    "A_op_surf_zn": 2.82831325301205,
+    "A_opv_zn": 198,
+    "A_opv_surf_zn": 1.19277108433735,
+    "A_ophh_zn": 136.5,
+    "A_ophh_surf_zn": 0.822289156626506,
+    "A_ophb_zn": 135,
+    "A_ophb_surf_zn": 0.813253012048193,
+    "A_T_zn": 520.65,
+    "A_T_surf_zn": 3.13644578313253,
+    "A_baies_zn": 51.15,
+    "A_baies_surf_zn": 0.308132530120482,
+    "L_PT_zn": 129,
+    "L_PT_surf_zn": 0.77710843373494,
+    "Q4Pa_surf_zn": 0.701238169324517,
+    "Part_baies_sud_zn": 0.439882697947214,
+    "Part_baies_nord_zn": 0.131964809384164,
+    "Part_baies_ouest_zn": 0.19941348973607,
+    "Part_baies_est_zn": 0.158357771260997,
+    "Part_baies_horiz_zn": 0.0703812316715543
+   }
+  },
+  {
+   "id": "reader-split-in-two-base-zn1",
+   "why": "Two identical groups: a house cut in two halves should keep its Bbio; the plain sum doubles it. The drafter had seen this case before drafting",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     60,
+     60
+    ],
+    "A_gr_op": [
+     174.5,
+     174.5
+    ],
+    "A_gr_opv": [
+     75,
+     75
+    ],
+    "A_gr_ophh": [
+     48.5,
+     48.5
+    ],
+    "A_gr_ophb": [
+     51,
+     51
+    ],
+    "A_baies_v": [
+     17.875,
+     17.875
+    ],
+    "A_baies_h": [
+     1.5,
+     1.5
+    ],
+    "A_baies_sud": [
+     8.25,
+     8.25
+    ],
+    "A_baies_nord": [
+     2.625,
+     2.625
+    ],
+    "A_baies_ouest": [
+     4,
+     4
+    ],
+    "A_baies_est": [
+     3,
+     3
+    ],
+    "Q_4Pa_surf": [
+     0.85,
+     0.85
+    ],
+    "A_baies": [
+     19.375,
+     19.375
+    ],
+    "L_gr_pt": [
+     50.5,
+     50.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 120,
+    "S_CE1_zn": 120,
+    "S_CE2_zn": 0,
+    "A_T_perm_zn": 285.75,
+    "A_T_perm_surf_zn": 2.38125,
+    "A_op_zn": 349,
+    "A_op_surf_zn": 2.90833333333333,
+    "A_opv_zn": 150,
+    "A_opv_surf_zn": 1.25,
+    "A_ophh_zn": 97,
+    "A_ophh_surf_zn": 0.808333333333333,
+    "A_ophb_zn": 102,
+    "A_ophb_surf_zn": 0.85,
+    "A_T_zn": 387.75,
+    "A_T_surf_zn": 3.23125,
+    "A_baies_zn": 38.75,
+    "A_baies_surf_zn": 0.322916666666667,
+    "L_PT_zn": 101,
+    "L_PT_surf_zn": 0.841666666666667,
+    "Q4Pa_surf_zn": 0.85,
+    "Part_baies_sud_zn": 0.425806451612903,
+    "Part_baies_nord_zn": 0.135483870967742,
+    "Part_baies_ouest_zn": 0.206451612903226,
+    "Part_baies_est_zn": 0.154838709677419,
+    "Part_baies_horiz_zn": 0.0774193548387097
+   }
+  },
+  {
+   "id": "reader-building-2-uses-all-groups",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. The drafter had seen this case before drafting. The groups of both zones together, for Eq. 2401",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     210,
+     147.5,
+     90.5,
+     50
+    ],
+    "A_gr_op": [
+     168.5,
+     198.5,
+     174.5,
+     222.5
+    ],
+    "A_gr_opv": [
+     72,
+     87,
+     75,
+     99
+    ],
+    "A_gr_ophh": [
+     47.5,
+     52.5,
+     48.5,
+     56.5
+    ],
+    "A_gr_ophb": [
+     49,
+     59,
+     51,
+     67
+    ],
+    "A_baies_v": [
+     17.2,
+     20.575,
+     17.875,
+     23.275
+    ],
+    "A_baies_h": [
+     1.4,
+     1.9,
+     1.5,
+     2.3
+    ],
+    "A_baies_sud": [
+     8,
+     9.25,
+     8.25,
+     10.25
+    ],
+    "A_baies_nord": [
+     2.5,
+     3.125,
+     2.625,
+     3.625
+    ],
+    "A_baies_ouest": [
+     3.8,
+     4.8,
+     4,
+     5.6
+    ],
+    "A_baies_est": [
+     2.9,
+     3.4,
+     3,
+     3.8
+    ],
+    "Q_4Pa_surf": [
+     0.8,
+     1.05,
+     0.85,
+     1.25
+    ],
+    "A_baies": [
+     18.6,
+     22.475,
+     19.375,
+     25.575
+    ],
+    "L_gr_pt": [
+     48,
+     60.5,
+     50.5,
+     70.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 498,
+    "Q4Pa_surf_zn": 1.0069167901927
+   }
+  },
+  {
+   "id": "a-house-of-one-group",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     19
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_op_zn": 225,
+    "A_op_surf_zn": 2.25,
+    "A_opv_zn": 105,
+    "A_opv_surf_zn": 1.05,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 244,
+    "A_T_surf_zn": 2.44,
+    "A_T_perm_zn": 184,
+    "A_T_perm_surf_zn": 1.84,
+    "A_baies_zn": 19,
+    "A_baies_surf_zn": 0.19,
+    "Part_baies_sud_zn": 0.5263157894736842,
+    "Part_baies_nord_zn": 0.10526315789473684,
+    "Part_baies_ouest_zn": 0.21052631578947367,
+    "Part_baies_est_zn": 0.15789473684210525,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 60,
+    "L_PT_surf_zn": 0.6,
+    "Q4Pa_surf_zn": 0.5
+   },
+   "intermediate": {
+    "A_T_gr": [
+     244
+    ],
+    "A_T_perm_gr": [
+     184
+    ],
+    "A_sud_zn": 10,
+    "A_nord_zn": 2,
+    "A_ouest_zn": 4,
+    "A_est_zn": 3
+   }
+  },
+  {
+   "id": "a-house-with-roof-windows",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     3
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     22
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_op_zn": 225,
+    "A_op_surf_zn": 2.25,
+    "A_opv_zn": 105,
+    "A_opv_surf_zn": 1.05,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 247,
+    "A_T_surf_zn": 2.47,
+    "A_T_perm_zn": 187,
+    "A_T_perm_surf_zn": 1.87,
+    "A_baies_zn": 22,
+    "A_baies_surf_zn": 0.22,
+    "Part_baies_sud_zn": 0.45454545454545453,
+    "Part_baies_nord_zn": 0.09090909090909091,
+    "Part_baies_ouest_zn": 0.18181818181818182,
+    "Part_baies_est_zn": 0.13636363636363635,
+    "Part_baies_horiz_zn": 0.13636363636363635,
+    "L_PT_zn": 60,
+    "L_PT_surf_zn": 0.6,
+    "Q4Pa_surf_zn": 0.5
+   },
+   "intermediate": {
+    "A_T_gr": [
+     247
+    ],
+    "A_T_perm_gr": [
+     187
+    ],
+    "A_sud_zn": 10,
+    "A_nord_zn": 2,
+    "A_ouest_zn": 4,
+    "A_est_zn": 3
+   }
+  },
+  {
+   "id": "all-windows-to-the-south",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     18
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     18
+    ],
+    "A_baies": [
+     18
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_op_zn": 225,
+    "A_op_surf_zn": 2.25,
+    "A_opv_zn": 105,
+    "A_opv_surf_zn": 1.05,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 243,
+    "A_T_surf_zn": 2.43,
+    "A_T_perm_zn": 183,
+    "A_T_perm_surf_zn": 1.83,
+    "A_baies_zn": 18,
+    "A_baies_surf_zn": 0.18,
+    "Part_baies_sud_zn": 1,
+    "Part_baies_nord_zn": 0,
+    "Part_baies_ouest_zn": 0,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 60,
+    "L_PT_surf_zn": 0.6,
+    "Q4Pa_surf_zn": 0.5
+   },
+   "intermediate": {
+    "A_T_gr": [
+     243
+    ],
+    "A_T_perm_gr": [
+     183
+    ],
+    "A_sud_zn": 18,
+    "A_nord_zn": 0,
+    "A_ouest_zn": 0,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "a-small-leaky-group-beside-a-large-tight-one",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     90,
+     10
+    ],
+    "A_gr_opv": [
+     80,
+     20
+    ],
+    "A_gr_ophh": [
+     50,
+     10
+    ],
+    "A_gr_ophb": [
+     50,
+     10
+    ],
+    "A_baies_sud": [
+     10,
+     0
+    ],
+    "A_baies_nord": [
+     2,
+     1
+    ],
+    "A_baies_ouest": [
+     4,
+     0
+    ],
+    "A_baies_est": [
+     3,
+     0
+    ],
+    "A_baies_h": [
+     0,
+     0
+    ],
+    "L_gr_pt": [
+     50,
+     12
+    ],
+    "Q_4Pa_surf": [
+     0.4,
+     1.6
+    ],
+    "A_gr_op": [
+     180,
+     40
+    ],
+    "A_baies_v": [
+     19,
+     1
+    ],
+    "A_baies": [
+     19,
+     1
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 90,
+    "S_CE2_zn": 10,
+    "A_op_zn": 220,
+    "A_op_surf_zn": 2.2,
+    "A_opv_zn": 100,
+    "A_opv_surf_zn": 1,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 240,
+    "A_T_surf_zn": 2.4,
+    "A_T_perm_zn": 180,
+    "A_T_perm_surf_zn": 1.8,
+    "A_baies_zn": 20,
+    "A_baies_surf_zn": 0.2,
+    "Part_baies_sud_zn": 0.5,
+    "Part_baies_nord_zn": 0.15,
+    "Part_baies_ouest_zn": 0.2,
+    "Part_baies_est_zn": 0.15,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 62,
+    "L_PT_surf_zn": 0.62,
+    "Q4Pa_surf_zn": 0.6066666666666667
+   },
+   "intermediate": {
+    "A_T_gr": [
+     199,
+     41
+    ],
+    "A_T_perm_gr": [
+     149,
+     31
+    ],
+    "A_sud_zn": 10,
+    "A_nord_zn": 3,
+    "A_ouest_zn": 4,
+    "A_est_zn": 3
+   }
+  },
+  {
+   "id": "flats-of-both-categories",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     60,
+     45
+    ],
+    "A_gr_opv": [
+     40,
+     30
+    ],
+    "A_gr_ophh": [
+     0,
+     0
+    ],
+    "A_gr_ophb": [
+     0,
+     0
+    ],
+    "A_baies_sud": [
+     6,
+     0
+    ],
+    "A_baies_nord": [
+     0,
+     5
+    ],
+    "A_baies_ouest": [
+     2,
+     0
+    ],
+    "A_baies_est": [
+     0,
+     2
+    ],
+    "A_baies_h": [
+     0,
+     0
+    ],
+    "L_gr_pt": [
+     20,
+     18
+    ],
+    "Q_4Pa_surf": [
+     1,
+     1
+    ],
+    "A_gr_op": [
+     40,
+     30
+    ],
+    "A_baies_v": [
+     8,
+     7
+    ],
+    "A_baies": [
+     8,
+     7
+    ]
+   },
+   "expect": {
+    "SREF_zn": 105,
+    "S_CE1_zn": 60,
+    "S_CE2_zn": 45,
+    "A_op_zn": 70,
+    "A_op_surf_zn": 0.6666666666666666,
+    "A_opv_zn": 70,
+    "A_opv_surf_zn": 0.6666666666666666,
+    "A_ophh_zn": 0,
+    "A_ophh_surf_zn": 0,
+    "A_ophb_zn": 0,
+    "A_ophb_surf_zn": 0,
+    "A_T_zn": 85,
+    "A_T_surf_zn": 0.8095238095238095,
+    "A_T_perm_zn": 85,
+    "A_T_perm_surf_zn": 0.8095238095238095,
+    "A_baies_zn": 15,
+    "A_baies_surf_zn": 0.14285714285714285,
+    "Part_baies_sud_zn": 0.4,
+    "Part_baies_nord_zn": 0.3333333333333333,
+    "Part_baies_ouest_zn": 0.13333333333333333,
+    "Part_baies_est_zn": 0.13333333333333333,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 38,
+    "L_PT_surf_zn": 0.3619047619047619,
+    "Q4Pa_surf_zn": 1
+   },
+   "intermediate": {
+    "A_T_gr": [
+     48,
+     37
+    ],
+    "A_T_perm_gr": [
+     48,
+     37
+    ],
+    "A_sud_zn": 6,
+    "A_nord_zn": 5,
+    "A_ouest_zn": 2,
+    "A_est_zn": 2
+   }
+  },
+  {
+   "id": "offices-of-both-categories",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     200,
+     150
+    ],
+    "A_gr_opv": [
+     90,
+     60
+    ],
+    "A_gr_ophh": [
+     0,
+     150
+    ],
+    "A_gr_ophb": [
+     0,
+     0
+    ],
+    "A_baies_sud": [
+     20,
+     0
+    ],
+    "A_baies_nord": [
+     10,
+     20
+    ],
+    "A_baies_ouest": [
+     5,
+     5
+    ],
+    "A_baies_est": [
+     5,
+     5
+    ],
+    "A_baies_h": [
+     0,
+     0
+    ],
+    "L_gr_pt": [
+     70,
+     60
+    ],
+    "Q_4Pa_surf": [
+     1.7,
+     1.7
+    ],
+    "A_gr_op": [
+     90,
+     210
+    ],
+    "A_baies_v": [
+     40,
+     30
+    ],
+    "A_baies": [
+     40,
+     30
+    ]
+   },
+   "expect": {
+    "SREF_zn": 350,
+    "S_CE1_zn": 200,
+    "S_CE2_zn": 150,
+    "A_op_zn": 300,
+    "A_op_surf_zn": 0.8571428571428571,
+    "A_opv_zn": 150,
+    "A_opv_surf_zn": 0.42857142857142855,
+    "A_ophh_zn": 150,
+    "A_ophh_surf_zn": 0.42857142857142855,
+    "A_ophb_zn": 0,
+    "A_ophb_surf_zn": 0,
+    "A_T_zn": 370,
+    "A_T_surf_zn": 1.0571428571428572,
+    "A_T_perm_zn": 370,
+    "A_T_perm_surf_zn": 1.0571428571428572,
+    "A_baies_zn": 70,
+    "A_baies_surf_zn": 0.2,
+    "Part_baies_sud_zn": 0.2857142857142857,
+    "Part_baies_nord_zn": 0.42857142857142855,
+    "Part_baies_ouest_zn": 0.14285714285714285,
+    "Part_baies_est_zn": 0.14285714285714285,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 130,
+    "L_PT_surf_zn": 0.37142857142857144,
+    "Q4Pa_surf_zn": 1.7
+   },
+   "intermediate": {
+    "A_T_gr": [
+     130,
+     240
+    ],
+    "A_T_perm_gr": [
+     130,
+     240
+    ],
+    "A_sud_zn": 20,
+    "A_nord_zn": 30,
+    "A_ouest_zn": 10,
+    "A_est_zn": 10
+   }
+  },
+  {
+   "id": "no-windows",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     40
+    ],
+    "A_gr_opv": [
+     60
+    ],
+    "A_gr_ophh": [
+     40
+    ],
+    "A_gr_ophb": [
+     40
+    ],
+    "A_baies_sud": [
+     0
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     30
+    ],
+    "Q_4Pa_surf": [
+     0.6
+    ],
+    "A_gr_op": [
+     140
+    ],
+    "A_baies_v": [
+     0
+    ],
+    "A_baies": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_zn": 40,
+    "S_CE1_zn": 40,
+    "S_CE2_zn": 0,
+    "A_op_zn": 140,
+    "A_op_surf_zn": 3.5,
+    "A_opv_zn": 60,
+    "A_opv_surf_zn": 1.5,
+    "A_ophh_zn": 40,
+    "A_ophh_surf_zn": 1,
+    "A_ophb_zn": 40,
+    "A_ophb_surf_zn": 1,
+    "A_T_zn": 140,
+    "A_T_surf_zn": 3.5,
+    "A_T_perm_zn": 100,
+    "A_T_perm_surf_zn": 2.5,
+    "A_baies_zn": 0,
+    "A_baies_surf_zn": 0,
+    "Part_baies_sud_zn": 0,
+    "Part_baies_nord_zn": 0,
+    "Part_baies_ouest_zn": 0,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 30,
+    "L_PT_surf_zn": 0.75,
+    "Q4Pa_surf_zn": 0.6
+   },
+   "intermediate": {
+    "A_T_gr": [
+     140
+    ],
+    "A_T_perm_gr": [
+     100
+    ],
+    "A_sud_zn": 0,
+    "A_nord_zn": 0,
+    "A_ouest_zn": 0,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "a-group-without-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     100,
+     0
+    ],
+    "A_gr_opv": [
+     105,
+     8
+    ],
+    "A_gr_ophh": [
+     60,
+     0
+    ],
+    "A_gr_ophb": [
+     60,
+     0
+    ],
+    "A_baies_sud": [
+     10,
+     0
+    ],
+    "A_baies_nord": [
+     2,
+     1
+    ],
+    "A_baies_ouest": [
+     4,
+     0
+    ],
+    "A_baies_est": [
+     3,
+     0
+    ],
+    "A_baies_h": [
+     0,
+     0
+    ],
+    "L_gr_pt": [
+     60,
+     5
+    ],
+    "Q_4Pa_surf": [
+     0.5,
+     0.5
+    ],
+    "A_gr_op": [
+     225,
+     8
+    ],
+    "A_baies_v": [
+     19,
+     1
+    ],
+    "A_baies": [
+     19,
+     1
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_op_zn": 233,
+    "A_op_surf_zn": 2.33,
+    "A_opv_zn": 113,
+    "A_opv_surf_zn": 1.13,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 253,
+    "A_T_surf_zn": 2.53,
+    "A_T_perm_zn": 193,
+    "A_T_perm_surf_zn": 1.93,
+    "A_baies_zn": 20,
+    "A_baies_surf_zn": 0.2,
+    "Part_baies_sud_zn": 0.5,
+    "Part_baies_nord_zn": 0.15,
+    "Part_baies_ouest_zn": 0.2,
+    "Part_baies_est_zn": 0.15,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 65,
+    "L_PT_surf_zn": 0.65,
+    "Q4Pa_surf_zn": 0.5
+   },
+   "intermediate": {
+    "A_T_gr": [
+     244,
+     9
+    ],
+    "A_T_perm_gr": [
+     184,
+     9
+    ],
+    "A_sud_zn": 10,
+    "A_nord_zn": 3,
+    "A_ouest_zn": 4,
+    "A_est_zn": 3
+   }
+  },
+  {
+   "id": "walls-that-do-not-leak",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     19
+    ]
+   },
+   "expect": {
+    "SREF_zn": 100,
+    "S_CE1_zn": 100,
+    "S_CE2_zn": 0,
+    "A_op_zn": 225,
+    "A_op_surf_zn": 2.25,
+    "A_opv_zn": 105,
+    "A_opv_surf_zn": 1.05,
+    "A_ophh_zn": 60,
+    "A_ophh_surf_zn": 0.6,
+    "A_ophb_zn": 60,
+    "A_ophb_surf_zn": 0.6,
+    "A_T_zn": 244,
+    "A_T_surf_zn": 2.44,
+    "A_T_perm_zn": 184,
+    "A_T_perm_surf_zn": 1.84,
+    "A_baies_zn": 19,
+    "A_baies_surf_zn": 0.19,
+    "Part_baies_sud_zn": 0.5263157894736842,
+    "Part_baies_nord_zn": 0.10526315789473684,
+    "Part_baies_ouest_zn": 0.21052631578947367,
+    "Part_baies_est_zn": 0.15789473684210525,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 60,
+    "L_PT_surf_zn": 0.6,
+    "Q4Pa_surf_zn": 0
+   },
+   "intermediate": {
+    "A_T_gr": [
+     244
+    ],
+    "A_T_perm_gr": [
+     184
+    ],
+    "A_sud_zn": 10,
+    "A_nord_zn": 2,
+    "A_ouest_zn": 4,
+    "A_est_zn": 3
+   }
+  },
+  {
+   "id": "a-zone-that-touches-the-outdoors-nowhere",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     50
+    ],
+    "A_gr_opv": [
+     0
+    ],
+    "A_gr_ophh": [
+     0
+    ],
+    "A_gr_ophb": [
+     0
+    ],
+    "A_baies_sud": [
+     0
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     0
+    ],
+    "Q_4Pa_surf": [
+     1
+    ],
+    "A_gr_op": [
+     0
+    ],
+    "A_baies_v": [
+     0
+    ],
+    "A_baies": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_zn": 50,
+    "S_CE1_zn": 50,
+    "S_CE2_zn": 0,
+    "A_op_zn": 0,
+    "A_op_surf_zn": 0,
+    "A_opv_zn": 0,
+    "A_opv_surf_zn": 0,
+    "A_ophh_zn": 0,
+    "A_ophh_surf_zn": 0,
+    "A_ophb_zn": 0,
+    "A_ophb_surf_zn": 0,
+    "A_T_zn": 0,
+    "A_T_surf_zn": 0,
+    "A_T_perm_zn": 0,
+    "A_T_perm_surf_zn": 0,
+    "A_baies_zn": 0,
+    "A_baies_surf_zn": 0,
+    "Part_baies_sud_zn": 0,
+    "Part_baies_nord_zn": 0,
+    "Part_baies_ouest_zn": 0,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 0,
+    "L_PT_surf_zn": 0,
+    "Q4Pa_surf_zn": 0
+   },
+   "intermediate": {
+    "A_T_gr": [
+     0
+    ],
+    "A_T_perm_gr": [
+     0
+    ],
+    "A_sud_zn": 0,
+    "A_nord_zn": 0,
+    "A_ouest_zn": 0,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "only-a-lowest-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     50
+    ],
+    "A_gr_opv": [
+     0
+    ],
+    "A_gr_ophh": [
+     0
+    ],
+    "A_gr_ophb": [
+     50
+    ],
+    "A_baies_sud": [
+     0
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     0
+    ],
+    "Q_4Pa_surf": [
+     1
+    ],
+    "A_gr_op": [
+     50
+    ],
+    "A_baies_v": [
+     0
+    ],
+    "A_baies": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_zn": 50,
+    "S_CE1_zn": 50,
+    "S_CE2_zn": 0,
+    "A_op_zn": 50,
+    "A_op_surf_zn": 1,
+    "A_opv_zn": 0,
+    "A_opv_surf_zn": 0,
+    "A_ophh_zn": 0,
+    "A_ophh_surf_zn": 0,
+    "A_ophb_zn": 50,
+    "A_ophb_surf_zn": 1,
+    "A_T_zn": 50,
+    "A_T_surf_zn": 1,
+    "A_T_perm_zn": 0,
+    "A_T_perm_surf_zn": 0,
+    "A_baies_zn": 0,
+    "A_baies_surf_zn": 0,
+    "Part_baies_sud_zn": 0,
+    "Part_baies_nord_zn": 0,
+    "Part_baies_ouest_zn": 0,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 0,
+    "L_PT_surf_zn": 0,
+    "Q4Pa_surf_zn": 0
+   },
+   "intermediate": {
+    "A_T_gr": [
+     50
+    ],
+    "A_T_perm_gr": [
+     0
+    ],
+    "A_sud_zn": 0,
+    "A_nord_zn": 0,
+    "A_ouest_zn": 0,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "refused-no-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     0
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [],
+    "SREF_gr": [],
+    "A_gr_opv": [],
+    "A_gr_ophh": [],
+    "A_gr_ophb": [],
+    "A_baies_sud": [],
+    "A_baies_nord": [],
+    "A_baies_ouest": [],
+    "A_baies_est": [],
+    "A_baies_h": [],
+    "L_gr_pt": [],
+    "Q_4Pa_surf": [],
+    "A_gr_op": [],
+    "A_baies_v": [],
+    "A_baies": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-window",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     -1
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     16
+    ],
+    "A_baies": [
+     16
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-opaque-walls-that-do-not-add-up",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     300
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-roof-windows-spread-over-the-directions",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     13
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     3
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     22
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-windows-that-do-not-add-up",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     100
+    ],
+    "A_gr_opv": [
+     105
+    ],
+    "A_gr_ophh": [
+     60
+    ],
+    "A_gr_ophb": [
+     60
+    ],
+    "A_baies_sud": [
+     10
+    ],
+    "A_baies_nord": [
+     2
+    ],
+    "A_baies_ouest": [
+     4
+    ],
+    "A_baies_est": [
+     3
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     60
+    ],
+    "Q_4Pa_surf": [
+     0.5
+    ],
+    "A_gr_op": [
+     225
+    ],
+    "A_baies_v": [
+     19
+    ],
+    "A_baies": [
+     25
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     166.3
+    ],
+    "A_gr_opv": [
+     106.1
+    ],
+    "A_gr_ophh": [
+     92.5
+    ],
+    "A_gr_ophb": [
+     59.2
+    ],
+    "A_baies_sud": [
+     8.7
+    ],
+    "A_baies_nord": [
+     0
+    ],
+    "A_baies_ouest": [
+     1.2
+    ],
+    "A_baies_est": [
+     11.4
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     44.5
+    ],
+    "Q_4Pa_surf": [
+     0.8
+    ],
+    "A_gr_op": [
+     257.8
+    ],
+    "A_baies_v": [
+     21.3
+    ],
+    "A_baies": [
+     21.3
+    ]
+   },
+   "expect": {
+    "SREF_zn": 166.3,
+    "S_CE1_zn": 166.3,
+    "S_CE2_zn": 0,
+    "A_op_zn": 257.8,
+    "A_op_surf_zn": 1.550210463018641,
+    "A_opv_zn": 106.1,
+    "A_opv_surf_zn": 0.6380036079374625,
+    "A_ophh_zn": 92.5,
+    "A_ophh_surf_zn": 0.5562236921226699,
+    "A_ophb_zn": 59.2,
+    "A_ophb_surf_zn": 0.35598316295850874,
+    "A_T_zn": 279.1,
+    "A_T_surf_zn": 1.6782922429344558,
+    "A_T_perm_zn": 219.9,
+    "A_T_perm_surf_zn": 1.3223090799759472,
+    "A_baies_zn": 21.3,
+    "A_baies_surf_zn": 0.1280817799158148,
+    "Part_baies_sud_zn": 0.4084507042253521,
+    "Part_baies_nord_zn": 0,
+    "Part_baies_ouest_zn": 0.056338028169014086,
+    "Part_baies_est_zn": 0.5352112676056338,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 44.5,
+    "L_PT_surf_zn": 0.2675886951292844,
+    "Q4Pa_surf_zn": 0.8
+   },
+   "intermediate": {
+    "A_T_gr": [
+     279.1
+    ],
+    "A_T_perm_gr": [
+     219.9
+    ],
+    "A_sud_zn": 8.7,
+    "A_nord_zn": 0,
+    "A_ouest_zn": 1.2,
+    "A_est_zn": 11.4
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     120.7,
+     80.8
+    ],
+    "A_gr_opv": [
+     28.2,
+     137.7
+    ],
+    "A_gr_ophh": [
+     96.6,
+     20.4
+    ],
+    "A_gr_ophb": [
+     76.3,
+     37
+    ],
+    "A_baies_sud": [
+     9.8,
+     5.2
+    ],
+    "A_baies_nord": [
+     10.5,
+     10.2
+    ],
+    "A_baies_ouest": [
+     8.6,
+     0
+    ],
+    "A_baies_est": [
+     5.3,
+     1.2
+    ],
+    "A_baies_h": [
+     0,
+     3.8
+    ],
+    "L_gr_pt": [
+     35.2,
+     18.3
+    ],
+    "Q_4Pa_surf": [
+     0.6,
+     0.9
+    ],
+    "A_gr_op": [
+     201.1,
+     195.1
+    ],
+    "A_baies_v": [
+     34.2,
+     16.6
+    ],
+    "A_baies": [
+     34.2,
+     20.4
+    ]
+   },
+   "expect": {
+    "SREF_zn": 201.5,
+    "S_CE1_zn": 201.5,
+    "S_CE2_zn": 0,
+    "A_op_zn": 396.2,
+    "A_op_surf_zn": 1.9662531017369727,
+    "A_opv_zn": 165.9,
+    "A_opv_surf_zn": 0.8233250620347394,
+    "A_ophh_zn": 117,
+    "A_ophh_surf_zn": 0.5806451612903226,
+    "A_ophb_zn": 113.3,
+    "A_ophb_surf_zn": 0.5622828784119107,
+    "A_T_zn": 450.8,
+    "A_T_surf_zn": 2.2372208436724565,
+    "A_T_perm_zn": 337.5,
+    "A_T_perm_surf_zn": 1.6749379652605458,
+    "A_baies_zn": 54.6,
+    "A_baies_surf_zn": 0.2709677419354839,
+    "Part_baies_sud_zn": 0.27472527472527475,
+    "Part_baies_nord_zn": 0.3791208791208791,
+    "Part_baies_ouest_zn": 0.1575091575091575,
+    "Part_baies_est_zn": 0.11904761904761904,
+    "Part_baies_horiz_zn": 0.0695970695970696,
+    "L_PT_zn": 53.5,
+    "L_PT_surf_zn": 0.2655086848635236,
+    "Q4Pa_surf_zn": 0.7586666666666667
+   },
+   "intermediate": {
+    "A_T_gr": [
+     235.3,
+     215.5
+    ],
+    "A_T_perm_gr": [
+     159,
+     178.5
+    ],
+    "A_sud_zn": 15,
+    "A_nord_zn": 20.7,
+    "A_ouest_zn": 8.6,
+    "A_est_zn": 6.5
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "2"
+    ],
+    "SREF_gr": [
+     151.7
+    ],
+    "A_gr_opv": [
+     53.6
+    ],
+    "A_gr_ophh": [
+     6.6
+    ],
+    "A_gr_ophb": [
+     28.5
+    ],
+    "A_baies_sud": [
+     9.5
+    ],
+    "A_baies_nord": [
+     5.7
+    ],
+    "A_baies_ouest": [
+     0
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     17.5
+    ],
+    "Q_4Pa_surf": [
+     0.2
+    ],
+    "A_gr_op": [
+     88.7
+    ],
+    "A_baies_v": [
+     15.2
+    ],
+    "A_baies": [
+     15.2
+    ]
+   },
+   "expect": {
+    "SREF_zn": 151.7,
+    "S_CE1_zn": 0,
+    "S_CE2_zn": 151.7,
+    "A_op_zn": 88.7,
+    "A_op_surf_zn": 0.5847066578773896,
+    "A_opv_zn": 53.6,
+    "A_opv_surf_zn": 0.35332893869479237,
+    "A_ophh_zn": 6.6,
+    "A_ophh_surf_zn": 0.043506921555702044,
+    "A_ophb_zn": 28.5,
+    "A_ophb_surf_zn": 0.18787079762689518,
+    "A_T_zn": 103.9,
+    "A_T_surf_zn": 0.6849044166117337,
+    "A_T_perm_zn": 75.4,
+    "A_T_perm_surf_zn": 0.4970336189848385,
+    "A_baies_zn": 15.2,
+    "A_baies_surf_zn": 0.1001977587343441,
+    "Part_baies_sud_zn": 0.625,
+    "Part_baies_nord_zn": 0.375,
+    "Part_baies_ouest_zn": 0,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 17.5,
+    "L_PT_surf_zn": 0.11535926170072512,
+    "Q4Pa_surf_zn": 0.2
+   },
+   "intermediate": {
+    "A_T_gr": [
+     103.9
+    ],
+    "A_T_perm_gr": [
+     75.4
+    ],
+    "A_sud_zn": 9.5,
+    "A_nord_zn": 5.7,
+    "A_ouest_zn": 0,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "categorie_CE1_CE2": [
+     "2",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     146.7,
+     112,
+     134
+    ],
+    "A_gr_opv": [
+     100.5,
+     94.7,
+     78.3
+    ],
+    "A_gr_ophh": [
+     86.5,
+     67.7,
+     70.2
+    ],
+    "A_gr_ophb": [
+     42.9,
+     80.1,
+     28.1
+    ],
+    "A_baies_sud": [
+     5.7,
+     11.2,
+     0
+    ],
+    "A_baies_nord": [
+     3.6,
+     10.9,
+     2.7
+    ],
+    "A_baies_ouest": [
+     6.1,
+     4.6,
+     11.4
+    ],
+    "A_baies_est": [
+     9,
+     0,
+     4.6
+    ],
+    "A_baies_h": [
+     0,
+     0,
+     0
+    ],
+    "L_gr_pt": [
+     76.3,
+     81.1,
+     21.4
+    ],
+    "Q_4Pa_surf": [
+     0.9,
+     1.2,
+     1.4
+    ],
+    "A_gr_op": [
+     229.9,
+     242.5,
+     176.6
+    ],
+    "A_baies_v": [
+     24.4,
+     26.7,
+     18.7
+    ],
+    "A_baies": [
+     24.4,
+     26.7,
+     18.7
+    ]
+   },
+   "expect": {
+    "SREF_zn": 392.7,
+    "S_CE1_zn": 246,
+    "S_CE2_zn": 146.7,
+    "A_op_zn": 649,
+    "A_op_surf_zn": 1.6526610644257702,
+    "A_opv_zn": 273.5,
+    "A_opv_surf_zn": 0.6964604023427553,
+    "A_ophh_zn": 224.4,
+    "A_ophh_surf_zn": 0.5714285714285714,
+    "A_ophb_zn": 151.1,
+    "A_ophb_surf_zn": 0.3847720906544436,
+    "A_T_zn": 718.8,
+    "A_T_surf_zn": 1.8304048892284186,
+    "A_T_perm_zn": 567.7,
+    "A_T_perm_surf_zn": 1.445632798573975,
+    "A_baies_zn": 69.8,
+    "A_baies_surf_zn": 0.17774382480264833,
+    "Part_baies_sud_zn": 0.24212034383954154,
+    "Part_baies_nord_zn": 0.24641833810888253,
+    "Part_baies_ouest_zn": 0.3166189111747851,
+    "Part_baies_est_zn": 0.19484240687679083,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 178.8,
+    "L_PT_surf_zn": 0.4553093964858671,
+    "Q4Pa_surf_zn": 1.147190417474018
+   },
+   "intermediate": {
+    "A_T_gr": [
+     254.3,
+     269.2,
+     195.3
+    ],
+    "A_T_perm_gr": [
+     211.4,
+     189.1,
+     167.2
+    ],
+    "A_sud_zn": 16.9,
+    "A_nord_zn": 17.2,
+    "A_ouest_zn": 22.1,
+    "A_est_zn": 13.6
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "2",
+     "1",
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     43.8,
+     164.2,
+     120.9,
+     24.7
+    ],
+    "A_gr_opv": [
+     97.7,
+     28.1,
+     24.4,
+     106.9
+    ],
+    "A_gr_ophh": [
+     94.3,
+     27.3,
+     27.9,
+     48.5
+    ],
+    "A_gr_ophb": [
+     9.6,
+     3.4,
+     48.5,
+     49.2
+    ],
+    "A_baies_sud": [
+     8.2,
+     3.7,
+     8.1,
+     0
+    ],
+    "A_baies_nord": [
+     5.8,
+     7.2,
+     0,
+     3.7
+    ],
+    "A_baies_ouest": [
+     0,
+     4.2,
+     5.6,
+     9.3
+    ],
+    "A_baies_est": [
+     1.6,
+     1,
+     4.3,
+     1.7
+    ],
+    "A_baies_h": [
+     0,
+     0,
+     3.9,
+     0
+    ],
+    "L_gr_pt": [
+     16.2,
+     51.1,
+     32.8,
+     59.2
+    ],
+    "Q_4Pa_surf": [
+     0.6,
+     0.4,
+     1.1,
+     1.4
+    ],
+    "A_gr_op": [
+     201.6,
+     58.8,
+     100.8,
+     204.6
+    ],
+    "A_baies_v": [
+     15.6,
+     16.1,
+     18,
+     14.7
+    ],
+    "A_baies": [
+     15.6,
+     16.1,
+     21.9,
+     14.7
+    ]
+   },
+   "expect": {
+    "SREF_zn": 353.6,
+    "S_CE1_zn": 285.1,
+    "S_CE2_zn": 68.5,
+    "A_op_zn": 565.8,
+    "A_op_surf_zn": 1.6001131221719458,
+    "A_opv_zn": 257.1,
+    "A_opv_surf_zn": 0.7270927601809954,
+    "A_ophh_zn": 198,
+    "A_ophh_surf_zn": 0.5599547511312217,
+    "A_ophb_zn": 110.7,
+    "A_ophb_surf_zn": 0.3130656108597285,
+    "A_T_zn": 634.1,
+    "A_T_surf_zn": 1.7932692307692308,
+    "A_T_perm_zn": 523.4,
+    "A_T_perm_surf_zn": 1.4802036199095023,
+    "A_baies_zn": 68.3,
+    "A_baies_surf_zn": 0.19315610859728508,
+    "Part_baies_sud_zn": 0.29282576866764276,
+    "Part_baies_nord_zn": 0.2445095168374817,
+    "Part_baies_ouest_zn": 0.2796486090775988,
+    "Part_baies_est_zn": 0.1259150805270864,
+    "Part_baies_horiz_zn": 0.05710102489019034,
+    "L_PT_zn": 159.3,
+    "L_PT_surf_zn": 0.45050904977375567,
+    "Q4Pa_surf_zn": 0.9035536874283531
+   },
+   "intermediate": {
+    "A_T_gr": [
+     217.2,
+     74.9,
+     122.7,
+     219.3
+    ],
+    "A_T_perm_gr": [
+     207.6,
+     71.5,
+     74.2,
+     170.1
+    ],
+    "A_sud_zn": 20,
+    "A_nord_zn": 16.7,
+    "A_ouest_zn": 19.1,
+    "A_est_zn": 8.6
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     97.7,
+     73.9,
+     99.9,
+     141.8
+    ],
+    "A_gr_opv": [
+     112.3,
+     115.8,
+     64,
+     57.8
+    ],
+    "A_gr_ophh": [
+     31.4,
+     6.7,
+     80.5,
+     79.1
+    ],
+    "A_gr_ophb": [
+     25.2,
+     93.3,
+     71.2,
+     59
+    ],
+    "A_baies_sud": [
+     5.2,
+     5.1,
+     0,
+     8.6
+    ],
+    "A_baies_nord": [
+     3.5,
+     12,
+     0,
+     2.8
+    ],
+    "A_baies_ouest": [
+     2.9,
+     1.2,
+     1.5,
+     11.9
+    ],
+    "A_baies_est": [
+     9.5,
+     11.4,
+     11.4,
+     8.8
+    ],
+    "A_baies_h": [
+     0,
+     0,
+     2.3,
+     1.1
+    ],
+    "L_gr_pt": [
+     49.6,
+     48.9,
+     72,
+     38.8
+    ],
+    "Q_4Pa_surf": [
+     0.3,
+     0.7,
+     1.2,
+     1.5
+    ],
+    "A_gr_op": [
+     168.9,
+     215.8,
+     215.7,
+     195.9
+    ],
+    "A_baies_v": [
+     21.1,
+     29.7,
+     12.9,
+     32.1
+    ],
+    "A_baies": [
+     21.1,
+     29.7,
+     15.2,
+     33.2
+    ]
+   },
+   "expect": {
+    "SREF_zn": 413.3,
+    "S_CE1_zn": 413.3,
+    "S_CE2_zn": 0,
+    "A_op_zn": 796.3,
+    "A_op_surf_zn": 1.9266876360996854,
+    "A_opv_zn": 349.9,
+    "A_opv_surf_zn": 0.846600532300992,
+    "A_ophh_zn": 197.7,
+    "A_ophh_surf_zn": 0.4783450278248246,
+    "A_ophb_zn": 248.7,
+    "A_ophb_surf_zn": 0.6017420759738689,
+    "A_T_zn": 895.5,
+    "A_T_surf_zn": 2.166706992499395,
+    "A_T_perm_zn": 646.8,
+    "A_T_perm_surf_zn": 1.5649649165255262,
+    "A_baies_zn": 99.2,
+    "A_baies_surf_zn": 0.24001935639970964,
+    "Part_baies_sud_zn": 0.1905241935483871,
+    "Part_baies_nord_zn": 0.1844758064516129,
+    "Part_baies_ouest_zn": 0.17641129032258066,
+    "Part_baies_est_zn": 0.41431451612903225,
+    "Part_baies_horiz_zn": 0.034274193548387094,
+    "L_PT_zn": 209.3,
+    "L_PT_surf_zn": 0.5064118074038229,
+    "Q4Pa_surf_zn": 0.9319264069264069
+   },
+   "intermediate": {
+    "A_T_gr": [
+     190,
+     245.5,
+     230.9,
+     229.1
+    ],
+    "A_T_perm_gr": [
+     164.8,
+     152.2,
+     159.7,
+     170.1
+    ],
+    "A_sud_zn": 18.9,
+    "A_nord_zn": 18.3,
+    "A_ouest_zn": 17.5,
+    "A_est_zn": 41.1
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1"
+    ],
+    "SREF_gr": [
+     67.5
+    ],
+    "A_gr_opv": [
+     120
+    ],
+    "A_gr_ophh": [
+     6.2
+    ],
+    "A_gr_ophb": [
+     90.2
+    ],
+    "A_baies_sud": [
+     3.1
+    ],
+    "A_baies_nord": [
+     2.3
+    ],
+    "A_baies_ouest": [
+     7.5
+    ],
+    "A_baies_est": [
+     0
+    ],
+    "A_baies_h": [
+     0
+    ],
+    "L_gr_pt": [
+     57.8
+    ],
+    "Q_4Pa_surf": [
+     0.7
+    ],
+    "A_gr_op": [
+     216.4
+    ],
+    "A_baies_v": [
+     12.9
+    ],
+    "A_baies": [
+     12.9
+    ]
+   },
+   "expect": {
+    "SREF_zn": 67.5,
+    "S_CE1_zn": 67.5,
+    "S_CE2_zn": 0,
+    "A_op_zn": 216.4,
+    "A_op_surf_zn": 3.205925925925926,
+    "A_opv_zn": 120,
+    "A_opv_surf_zn": 1.7777777777777777,
+    "A_ophh_zn": 6.2,
+    "A_ophh_surf_zn": 0.09185185185185185,
+    "A_ophb_zn": 90.2,
+    "A_ophb_surf_zn": 1.3362962962962963,
+    "A_T_zn": 229.3,
+    "A_T_surf_zn": 3.397037037037037,
+    "A_T_perm_zn": 139.1,
+    "A_T_perm_surf_zn": 2.0607407407407408,
+    "A_baies_zn": 12.9,
+    "A_baies_surf_zn": 0.19111111111111112,
+    "Part_baies_sud_zn": 0.24031007751937986,
+    "Part_baies_nord_zn": 0.17829457364341086,
+    "Part_baies_ouest_zn": 0.5813953488372093,
+    "Part_baies_est_zn": 0,
+    "Part_baies_horiz_zn": 0,
+    "L_PT_zn": 57.8,
+    "L_PT_surf_zn": 0.8562962962962963,
+    "Q4Pa_surf_zn": 0.7
+   },
+   "intermediate": {
+    "A_T_gr": [
+     229.3
+    ],
+    "A_T_perm_gr": [
+     139.1
+    ],
+    "A_sud_zn": 3.1,
+    "A_nord_zn": 2.3,
+    "A_ouest_zn": 7.5,
+    "A_est_zn": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "16",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "2"
+    ],
+    "SREF_gr": [
+     115.8,
+     72.3,
+     198.7
+    ],
+    "A_gr_opv": [
+     27.1,
+     101.9,
+     135.1
+    ],
+    "A_gr_ophh": [
+     31.6,
+     73.5,
+     66.3
+    ],
+    "A_gr_ophb": [
+     94.5,
+     81.3,
+     68
+    ],
+    "A_baies_sud": [
+     1.3,
+     10.5,
+     11.2
+    ],
+    "A_baies_nord": [
+     5.4,
+     2.5,
+     11
+    ],
+    "A_baies_ouest": [
+     3,
+     1.6,
+     1.3
+    ],
+    "A_baies_est": [
+     7.3,
+     1,
+     6.7
+    ],
+    "A_baies_h": [
+     4.7,
+     4.4,
+     2.3
+    ],
+    "L_gr_pt": [
+     70.8,
+     53.6,
+     44.6
+    ],
+    "Q_4Pa_surf": [
+     0.6,
+     1.3,
+     0.6
+    ],
+    "A_gr_op": [
+     153.2,
+     256.7,
+     269.4
+    ],
+    "A_baies_v": [
+     17,
+     15.6,
+     30.2
+    ],
+    "A_baies": [
+     21.7,
+     20,
+     32.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 386.8,
+    "S_CE1_zn": 115.8,
+    "S_CE2_zn": 271,
+    "A_op_zn": 679.3,
+    "A_op_surf_zn": 1.7562047569803516,
+    "A_opv_zn": 264.1,
+    "A_opv_surf_zn": 0.6827817993795243,
+    "A_ophh_zn": 171.4,
+    "A_ophh_surf_zn": 0.4431230610134436,
+    "A_ophb_zn": 243.8,
+    "A_ophb_surf_zn": 0.6302998965873836,
+    "A_T_zn": 753.5,
+    "A_T_surf_zn": 1.9480351602895554,
+    "A_T_perm_zn": 509.7,
+    "A_T_perm_surf_zn": 1.3177352637021718,
+    "A_baies_zn": 74.2,
+    "A_baies_surf_zn": 0.19183040330920373,
+    "Part_baies_sud_zn": 0.30997304582210244,
+    "Part_baies_nord_zn": 0.25471698113207547,
+    "Part_baies_ouest_zn": 0.07951482479784366,
+    "Part_baies_est_zn": 0.20215633423180593,
+    "Part_baies_horiz_zn": 0.15363881401617252,
+    "L_PT_zn": 169,
+    "L_PT_surf_zn": 0.43691830403309206,
+    "Q4Pa_surf_zn": 0.8683539336864823
+   },
+   "intermediate": {
+    "A_T_gr": [
+     174.9,
+     276.7,
+     301.9
+    ],
+    "A_T_perm_gr": [
+     80.4,
+     195.4,
+     233.9
+    ],
+    "A_sud_zn": 23,
+    "A_nord_zn": 18.9,
+    "A_ouest_zn": 5.9,
+    "A_est_zn": 15
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     167.9,
+     193.7,
+     23
+    ],
+    "A_gr_opv": [
+     100.5,
+     132.2,
+     145.5
+    ],
+    "A_gr_ophh": [
+     40.8,
+     79.7,
+     0.5
+    ],
+    "A_gr_ophb": [
+     52.9,
+     17.2,
+     65.8
+    ],
+    "A_baies_sud": [
+     7.3,
+     8.3,
+     11.4
+    ],
+    "A_baies_nord": [
+     0,
+     11.8,
+     7.2
+    ],
+    "A_baies_ouest": [
+     2.6,
+     11.6,
+     9.5
+    ],
+    "A_baies_est": [
+     6.6,
+     11.5,
+     10.4
+    ],
+    "A_baies_h": [
+     0,
+     3.2,
+     0
+    ],
+    "L_gr_pt": [
+     75.2,
+     75.5,
+     81.8
+    ],
+    "Q_4Pa_surf": [
+     0.6,
+     1.3,
+     1.6
+    ],
+    "A_gr_op": [
+     194.2,
+     229.1,
+     211.8
+    ],
+    "A_baies_v": [
+     16.5,
+     43.2,
+     38.5
+    ],
+    "A_baies": [
+     16.5,
+     46.4,
+     38.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 384.6,
+    "S_CE1_zn": 361.6,
+    "S_CE2_zn": 23,
+    "A_op_zn": 635.1,
+    "A_op_surf_zn": 1.6513260530421217,
+    "A_opv_zn": 378.2,
+    "A_opv_surf_zn": 0.983359334373375,
+    "A_ophh_zn": 121,
+    "A_ophh_surf_zn": 0.31461258450338014,
+    "A_ophb_zn": 135.9,
+    "A_ophb_surf_zn": 0.3533541341653666,
+    "A_T_zn": 736.5,
+    "A_T_surf_zn": 1.9149765990639624,
+    "A_T_perm_zn": 600.6,
+    "A_T_perm_surf_zn": 1.561622464898596,
+    "A_baies_zn": 101.4,
+    "A_baies_surf_zn": 0.26365054602184085,
+    "Part_baies_sud_zn": 0.26627218934911245,
+    "Part_baies_nord_zn": 0.1873767258382643,
+    "Part_baies_ouest_zn": 0.23372781065088757,
+    "Part_baies_est_zn": 0.28106508875739644,
+    "Part_baies_horiz_zn": 0.03155818540433925,
+    "L_PT_zn": 232.5,
+    "L_PT_surf_zn": 0.6045241809672387,
+    "Q4Pa_surf_zn": 1.2082417582417582
+   },
+   "intermediate": {
+    "A_T_gr": [
+     210.7,
+     275.5,
+     250.3
+    ],
+    "A_T_perm_gr": [
+     157.8,
+     258.3,
+     184.5
+    ],
+    "A_sud_zn": 27,
+    "A_nord_zn": 19,
+    "A_ouest_zn": 23.7,
+    "A_est_zn": 28.5
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "10",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     47.2,
+     57.8,
+     139.4
+    ],
+    "A_gr_opv": [
+     86.7,
+     27.9,
+     98
+    ],
+    "A_gr_ophh": [
+     4,
+     27.5,
+     14.1
+    ],
+    "A_gr_ophb": [
+     56,
+     36.7,
+     30.3
+    ],
+    "A_baies_sud": [
+     4.8,
+     0,
+     8.8
+    ],
+    "A_baies_nord": [
+     4.4,
+     2.8,
+     0
+    ],
+    "A_baies_ouest": [
+     1.3,
+     2.9,
+     4.3
+    ],
+    "A_baies_est": [
+     5.6,
+     8.5,
+     4.7
+    ],
+    "A_baies_h": [
+     0,
+     2.3,
+     0
+    ],
+    "L_gr_pt": [
+     16.5,
+     15.6,
+     62.8
+    ],
+    "Q_4Pa_surf": [
+     0.6,
+     0.8,
+     1.6
+    ],
+    "A_gr_op": [
+     146.7,
+     92.1,
+     142.4
+    ],
+    "A_baies_v": [
+     16.1,
+     14.2,
+     17.8
+    ],
+    "A_baies": [
+     16.1,
+     16.5,
+     17.8
+    ]
+   },
+   "expect": {
+    "SREF_zn": 244.4,
+    "S_CE1_zn": 186.6,
+    "S_CE2_zn": 57.8,
+    "A_op_zn": 381.2,
+    "A_op_surf_zn": 1.5597381342062193,
+    "A_opv_zn": 212.6,
+    "A_opv_surf_zn": 0.869885433715221,
+    "A_ophh_zn": 45.6,
+    "A_ophh_surf_zn": 0.18657937806873978,
+    "A_ophb_zn": 123,
+    "A_ophb_surf_zn": 0.5032733224222586,
+    "A_T_zn": 431.6,
+    "A_T_surf_zn": 1.7659574468085106,
+    "A_T_perm_zn": 308.6,
+    "A_T_perm_surf_zn": 1.262684124386252,
+    "A_baies_zn": 50.4,
+    "A_baies_surf_zn": 0.20621931260229132,
+    "Part_baies_sud_zn": 0.2698412698412698,
+    "Part_baies_nord_zn": 0.14285714285714285,
+    "Part_baies_ouest_zn": 0.16865079365079366,
+    "Part_baies_est_zn": 0.373015873015873,
+    "Part_baies_horiz_zn": 0.04563492063492063,
+    "L_PT_zn": 94.9,
+    "L_PT_surf_zn": 0.3882978723404255,
+    "Q4Pa_surf_zn": 1.0675307841866495
+   },
+   "intermediate": {
+    "A_T_gr": [
+     162.8,
+     108.6,
+     160.2
+    ],
+    "A_T_perm_gr": [
+     106.8,
+     71.9,
+     129.9
+    ],
+    "A_sud_zn": 13.6,
+    "A_nord_zn": 7.2,
+    "A_ouest_zn": 8.5,
+    "A_est_zn": 18.8
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "categorie_CE1_CE2": [
+     "1",
+     "2",
+     "1",
+     "2"
+    ],
+    "SREF_gr": [
+     191.6,
+     149.8,
+     24.5,
+     167.2
+    ],
+    "A_gr_opv": [
+     99.3,
+     110.4,
+     60.9,
+     42.5
+    ],
+    "A_gr_ophh": [
+     47.6,
+     59,
+     88.2,
+     69.1
+    ],
+    "A_gr_ophb": [
+     25.5,
+     51.5,
+     0.8,
+     89.9
+    ],
+    "A_baies_sud": [
+     0,
+     3.6,
+     5,
+     7.6
+    ],
+    "A_baies_nord": [
+     0,
+     2.7,
+     11.1,
+     5.6
+    ],
+    "A_baies_ouest": [
+     10,
+     8.7,
+     12,
+     6.4
+    ],
+    "A_baies_est": [
+     4.7,
+     4.3,
+     1.9,
+     3.2
+    ],
+    "A_baies_h": [
+     2.5,
+     0,
+     1.1,
+     3.4
+    ],
+    "L_gr_pt": [
+     70.5,
+     10.1,
+     46.5,
+     84
+    ],
+    "Q_4Pa_surf": [
+     1.7,
+     0.3,
+     0.6,
+     0.8
+    ],
+    "A_gr_op": [
+     172.4,
+     220.9,
+     149.9,
+     201.5
+    ],
+    "A_baies_v": [
+     14.7,
+     19.3,
+     30,
+     22.8
+    ],
+    "A_baies": [
+     17.2,
+     19.3,
+     31.1,
+     26.2
+    ]
+   },
+   "expect": {
+    "SREF_zn": 533.1,
+    "S_CE1_zn": 216.1,
+    "S_CE2_zn": 317,
+    "A_op_zn": 744.7,
+    "A_op_surf_zn": 1.3969236540986683,
+    "A_opv_zn": 313.1,
+    "A_opv_surf_zn": 0.5873194522603639,
+    "A_ophh_zn": 263.9,
+    "A_ophh_surf_zn": 0.49502907522040895,
+    "A_ophb_zn": 167.7,
+    "A_ophb_surf_zn": 0.31457512661789533,
+    "A_T_zn": 838.5,
+    "A_T_surf_zn": 1.5728756330894766,
+    "A_T_perm_zn": 670.8,
+    "A_T_perm_surf_zn": 1.2583005064715813,
+    "A_baies_zn": 93.8,
+    "A_baies_surf_zn": 0.17595197899080847,
+    "Part_baies_sud_zn": 0.17270788912579957,
+    "Part_baies_nord_zn": 0.2068230277185501,
+    "Part_baies_ouest_zn": 0.39552238805970147,
+    "Part_baies_est_zn": 0.15031982942430705,
+    "Part_baies_horiz_zn": 0.07462686567164178,
+    "L_PT_zn": 211.1,
+    "L_PT_surf_zn": 0.39598574376289625,
+    "Q4Pa_surf_zn": 0.8257901013714967
+   },
+   "intermediate": {
+    "A_T_gr": [
+     189.6,
+     240.2,
+     181,
+     227.7
+    ],
+    "A_T_perm_gr": [
+     164.1,
+     188.7,
+     180.2,
+     137.8
+    ],
+    "A_sud_zn": 16.2,
+    "A_nord_zn": 19.4,
+    "A_ouest_zn": 37.1,
+    "A_est_zn": 14.1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "15",
+    "categorie_CE1_CE2": [
+     "2",
+     "1"
+    ],
+    "SREF_gr": [
+     62.3,
+     152.5
+    ],
+    "A_gr_opv": [
+     120.8,
+     98.1
+    ],
+    "A_gr_ophh": [
+     1.5,
+     76.7
+    ],
+    "A_gr_ophb": [
+     1.5,
+     11.4
+    ],
+    "A_baies_sud": [
+     11.4,
+     9.7
+    ],
+    "A_baies_nord": [
+     11.7,
+     0
+    ],
+    "A_baies_ouest": [
+     5,
+     6.8
+    ],
+    "A_baies_est": [
+     9.6,
+     6.7
+    ],
+    "A_baies_h": [
+     0,
+     1.9
+    ],
+    "L_gr_pt": [
+     66.8,
+     71
+    ],
+    "Q_4Pa_surf": [
+     0.9,
+     0.4
+    ],
+    "A_gr_op": [
+     123.8,
+     186.2
+    ],
+    "A_baies_v": [
+     37.7,
+     23.2
+    ],
+    "A_baies": [
+     37.7,
+     25.1
+    ]
+   },
+   "expect": {
+    "SREF_zn": 214.8,
+    "S_CE1_zn": 152.5,
+    "S_CE2_zn": 62.3,
+    "A_op_zn": 310,
+    "A_op_surf_zn": 1.4432029795158288,
+    "A_opv_zn": 218.9,
+    "A_opv_surf_zn": 1.0190875232774674,
+    "A_ophh_zn": 78.2,
+    "A_ophh_surf_zn": 0.36405959031657353,
+    "A_ophb_zn": 12.9,
+    "A_ophb_surf_zn": 0.06005586592178771,
+    "A_T_zn": 372.8,
+    "A_T_surf_zn": 1.7355679702048417,
+    "A_T_perm_zn": 359.9,
+    "A_T_perm_surf_zn": 1.675512104283054,
+    "A_baies_zn": 62.8,
+    "A_baies_surf_zn": 0.29236499068901306,
+    "Part_baies_sud_zn": 0.3359872611464968,
+    "Part_baies_nord_zn": 0.18630573248407642,
+    "Part_baies_ouest_zn": 0.18789808917197454,
+    "Part_baies_est_zn": 0.25955414012738853,
+    "Part_baies_horiz_zn": 0.030254777070063694,
+    "L_PT_zn": 137.8,
+    "L_PT_surf_zn": 0.6415270018621974,
+    "Q4Pa_surf_zn": 0.6222839677688247
+   },
+   "intermediate": {
+    "A_T_gr": [
+     161.5,
+     211.3
+    ],
+    "A_T_perm_gr": [
+     160,
+     199.9
+    ],
+    "A_sud_zn": 21.1,
+    "A_nord_zn": 11.7,
+    "A_ouest_zn": 11.8,
+    "A_est_zn": 16.3
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "categorie_CE1_CE2": [
+     "1",
+     "1",
+     "1"
+    ],
+    "SREF_gr": [
+     196.1,
+     121.6,
+     146.5
+    ],
+    "A_gr_opv": [
+     47.8,
+     85.2,
+     124
+    ],
+    "A_gr_ophh": [
+     6.6,
+     7.7,
+     38.7
+    ],
+    "A_gr_ophb": [
+     19.8,
+     12.1,
+     29.4
+    ],
+    "A_baies_sud": [
+     0,
+     1.9,
+     7
+    ],
+    "A_baies_nord": [
+     3.3,
+     1.5,
+     2.8
+    ],
+    "A_baies_ouest": [
+     7.2,
+     0,
+     10.6
+    ],
+    "A_baies_est": [
+     7,
+     5,
+     1.1
+    ],
+    "A_baies_h": [
+     3.2,
+     3.5,
+     0
+    ],
+    "L_gr_pt": [
+     20.9,
+     35.9,
+     71.4
+    ],
+    "Q_4Pa_surf": [
+     0.3,
+     1.6,
+     0.2
+    ],
+    "A_gr_op": [
+     74.2,
+     105,
+     192.1
+    ],
+    "A_baies_v": [
+     17.5,
+     8.4,
+     21.5
+    ],
+    "A_baies": [
+     20.7,
+     11.9,
+     21.5
+    ]
+   },
+   "expect": {
+    "SREF_zn": 464.2,
+    "S_CE1_zn": 464.2,
+    "S_CE2_zn": 0,
+    "A_op_zn": 371.3,
+    "A_op_surf_zn": 0.7998707453683757,
+    "A_opv_zn": 257,
+    "A_opv_surf_zn": 0.5536406721240844,
+    "A_ophh_zn": 53,
+    "A_ophh_surf_zn": 0.11417492460146489,
+    "A_ophb_zn": 61.3,
+    "A_ophb_surf_zn": 0.13205514864282636,
+    "A_T_zn": 425.4,
+    "A_T_surf_zn": 0.9164153382162861,
+    "A_T_perm_zn": 364.1,
+    "A_T_perm_surf_zn": 0.7843601895734598,
+    "A_baies_zn": 54.1,
+    "A_baies_surf_zn": 0.11654459284791038,
+    "Part_baies_sud_zn": 0.1645101663585952,
+    "Part_baies_nord_zn": 0.14048059149722736,
+    "Part_baies_ouest_zn": 0.3290203327171904,
+    "Part_baies_est_zn": 0.24214417744916822,
+    "Part_baies_horiz_zn": 0.12384473197781885,
+    "L_PT_zn": 128.2,
+    "L_PT_surf_zn": 0.2761740629039207,
+    "Q4Pa_surf_zn": 0.6235924196649272
+   },
+   "intermediate": {
+    "A_T_gr": [
+     94.9,
+     116.9,
+     213.6
+    ],
+    "A_T_perm_gr": [
+     75.1,
+     104.8,
+     184.2
+    ],
+    "A_sud_zn": 8.9,
+    "A_nord_zn": 7.6,
+    "A_ouest_zn": 17.8,
+    "A_est_zn": 13.1
+   }
+  }
+ ]
+}

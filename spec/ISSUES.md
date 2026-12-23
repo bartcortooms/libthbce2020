@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 38 |
-| Contradictions | Two places in the text disagree | 163 |
-| Gaps | The text does not say what to do, or leaves something undefined | 165 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 66 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
+| Contradictions | Two places in the text disagree | 166 |
+| Gaps | The text does not say what to do, or leaves something undefined | 170 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 67 |
 
 ## Errors
 
@@ -115,6 +115,28 @@ Status: No official answer known. The print of 2012 and the heat flow agree.
 In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
 
 Status: No official answer known. Two editions print it.
+
+### Which windows are counted for the north, the west and the east?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `south-in-every-direction` · Eqs. 2396 to 2398, p. 1361
+
+- `as-printed`: Those that face south, in all four equations.
+- `own-direction` **(chosen)**: Those that face that way.
+
+In 2012: Eqs. 181 to 183, p. 161, print the area of each direction.
+
+Status: Shown from the equations. The previous official text prints it.
+
+### What does the second line of Eq. 2388 define?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `ratio-of-the-opaque-walls` · Eq. 2388, p. 1360, whose second line is the same as that of Eq. 2389
+
+- `as-printed`: The vertical walls per m² of floor, once more. The ratio of all opaque walls is then not defined. This component returns the printed value for A_op_surf_zn.
+- `all-opaque-walls` **(chosen)**: All opaque walls per m² of floor.
+
+In 2012: Eq. 184, p. 161, gives the area of all opaque walls and no ratio. Eqs. 185 to 187 divide by another floor area, SHON_RT.
+
+Status: The repetition is shown. No official answer known on what was meant.
 
 ### What happens to the opening while the temperature falls?
 
@@ -711,6 +733,17 @@ Status: Settled by the equations and Table 8.
 In 2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
 
 Status: The equation of this sheet. No official answer known.
+
+### Which numbers stand for the categories CE1 and CE2?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `numbers-of-the-categories` · Table 331, p. 1356, against Eq. 2387, p. 1360
+
+- `one-and-two` **(chosen)**: 1 for CE1 and 2 for CE2.
+- `zero-and-one`: 0 and 1, as the table lists. To calculate it, turn them into 1 and 2 first.
+
+In 2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
+
+Status: Settled by p. 990.
 
 ### Which factor do the windows of the house get while the walls of the space are open?
 
@@ -2091,6 +2124,28 @@ In 2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
 
 Status: No official answer known. Two editions agree.
 
+### Are January and February those of the calendar or those of the scenarios?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `months-of-the-calendar` · Eq. 2404, p. 1362, which prints m = 1 and 2, against Eqs. 2407 and 2408, which print IMOIS ≤ 2
+
+- `calendar` **(chosen)**: Those of the calendar, which IMOIS counts.
+- `scenarios`: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS, and take H_ges_hiver_gr from that run.
+
+In 2012: Eq. 198, p. 163, prints IMOIS ≤ 2 for the windows too.
+
+Status: No official answer known for 2020. The previous official text prints IMOIS.
+
+### Whose occupation selects the hours of the mean flows?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `occupied-zone-or-group` · Table 331, p. 1356, which lists the occupation of the group, against p. 1364
+
+- `zone` **(chosen)**: That of the zone.
+- `group`: That of the group. To calculate it, pass it as i_occ_zone.
+
+In 2012: Page 222 names iocczone too.
+
+Status: Settled by p. 1364.
+
 ### From where are the altitudes in Eqs. 136 and 137 measured?
 
 [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes` · §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152, against §5.6.1, p. 136, and Table 21, p. 138
@@ -2465,6 +2520,51 @@ Status: The formula as printed. No official answer known.
 In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
 
 Status: Read from Eq. 30 and p. 1402. No official answer known.
+
+### What is the share of the horizontal windows?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `share-in-the-roof` · The sentence above Eq. 2395, p. 1361, which has no equation for it, and Eqs. 272 to 281, pp. 278–280
+
+- `all-roof-windows` **(chosen)**: That of all windows below 60°, which Eq. 281 calls horizontal.
+- `flat-only`: That of the windows at 0°, as Eq. 280 has it for a group. Not calculated here, because group-windows does not give their area.
+- `none`: There is none. The text defines four shares. Ignore Part_baies_horiz_zn then.
+
+In 2012: Page 161 has four shares and no horizontal one.
+
+Status: No official answer known.
+
+### Is the leak in Eq. 2400 the value that was entered, or the one after the corrections for sampling and remaining work?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `which-permeability` · Eq. 2400, p. 1361, against p. 153, which uses the same symbol for the value entered
+
+- `after-the-corrections` **(chosen)**: The one with which the calculation goes on, after the factor 1.2 and the addition of 0.3. It is the output of zone-wind-leaks.
+- `as-entered`: The measured value. To calculate it, pass Q_4Pa_mesure.
+
+In 2012: Eq. 194, p. 163, has the same symbol and another formula: the inverse of a sum of inverses. For two equal groups that leak 0.6 it gives 0.15. Eq. 2400 is a mean weighted by area and gives 0.6.
+
+Status: No official answer known.
+
+### What are the areas of the categories in a zone that is not a home?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `categories-outside-homes` · Eq. 2387, p. 1360, which starts with the condition that the use is 1 or 2 and has no other branch
+
+- `as-printed`: The text gives none. This component returns 0 then.
+- `every-use` **(chosen)**: The same sums.
+
+In 2012: Eqs. 173 and 174, p. 160, have both branches, each with the area that belongs to the use.
+
+Status: No official answer known for 2020. The previous official text prints the sums for every use.
+
+### What are the shares of a zone without windows, and the air tightness of one without walls, roof and windows?
+
+[Areas, windows and air tightness of a zone](components/envelope-of-a-zone.yaml), `nothing-to-divide-by` · Eqs. 2395 to 2398 and 2400, p. 1361
+
+- `undefined`: They have no value, because the equations divide by 0. Such a zone is then refused.
+- `zero` **(chosen)**: They are 0.
+
+In 2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
+
+Status: No official answer known.
 
 ### What is the factor when it is exactly as warm outdoors as indoors?
 
@@ -3901,6 +4001,17 @@ Status: No official answer known for 2020. The previous official text prints the
 
 Status: No official answer known.
 
+### What are the mean flows of a zone that is never occupied?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `never-occupied` · Eqs. 2409 to 2411, p. 1364
+
+- `undefined`: They have no value, because the equations divide by 0 hours. Such a zone is then refused, also for its losses in winter.
+- `zero` **(chosen)**: They are 0.
+
+In 2012: Page 222 takes the same means and does not help.
+
+Status: No official answer known.
+
 ### Does the day change at midnight UTC or at midnight legal time?
 
 [Highest temperature of the day before](components/yesterdays-highest-temperature.yaml), `utc-or-legal-day` · Eq. 175, p. 187, and Table 33, p. 180, with p. 31
@@ -4626,6 +4737,17 @@ Status: No official answer known.
 In 2012: Eq. 346, p. 245, has no condition on the hour or the occupation.
 
 Status: The sentence on p. 260.
+
+### Is it the mean of all hours of January and February, or the mean of the two monthly means?
+
+[Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `mean-over-two-months` · Eqs. 2404, 2407 and 2408, p. 1362
+
+- `all-hours` **(chosen)**: The mean of all their hours. January then counts for a little more, because it is longer.
+- `two-monthly-means`: The mean of each month first, then the mean of the two.
+
+In 2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition IMOIS ≤ 2.
+
+Status: No official answer known.
 
 ### What is the highest temperature of a day that stays below 0 °C?
 
