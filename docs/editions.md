@@ -38,6 +38,29 @@ if (limits.dh?.status === 'computed') {
 
 The four raw limits depend on the declarations and can be evaluated independently of the selected annual indicators. The example uses synthetic weather and assumed equipment. The limits carry no project compliance verdict.
 
+## Ceilings without a simulation
+
+`houseCeilings` gives the maxima of a single house from its filing facts alone, for a table by floor area or a first estimate. It uses the calculation of a simulated report, so both agree for the same facts. The names are those of `limits.maxima`, and `...house.limits.maxima` can supply them.
+
+```js
+import { houseCeilings } from 'libthbce2020'
+
+const { edition, bbio, cep, cepNr, icEnergie } = houseCeilings({
+  permitDepositDate: '2026-07-01', climateZone: 'H2b', altitude: 120, habitableArea: 76,
+  noiseZone: 'BR1', noiseBasis: 'CHAPTER_V_ESTABLISHED', airConditioned: false,
+  constraint: { basis: 'CHAPTER_V_ESTABLISHED', category: 1 },
+  applicability: 'ORDINARY_NEW_METROPOLITAN_RESIDENTIAL_FULL_R172_4',
+  finishedAtticFloorAreaBelow1p8: 0,
+  ceilingHeight: { basis: 'UNIFORM_HABITABLE_CEILING_HEIGHT', meters: 2.9, source: 'Plans' }
+})
+console.log(edition, bbio.maximum, cep.maximum, cepNr.maximum, icEnergie.maximum)
+// RIVATON_2026, then about 84.84, 91.5, 67.1 and 195.2
+```
+
+Each ceiling has its `unit`, the `base` of an average house and the `coefficients` that modulate it. `maximum` is unrounded and equals `base × (1 + the sum of the coefficients)`. For Bbio it is the `maximum` of `distancesToMaxima`.
+
+**Ic énergie** is available here only. Chapter II.II gives it the same modulation as Cep,nr in all four editions, including the ceiling-height term from July 2026. Chapter III.II sets its base at 160 kg CO₂e/m² for a house without a district heating network, whatever the filing year. Décret 2024-1258 added another base for a house on such a network, which this function does not cover. The library does not calculate the Ic énergie of a house, so a report has no such ceiling.
+
 ## What to declare
 
 For a single dwelling, `limits.maxima` opts into all four limits. It requires the caller to establish ordinary new metropolitan residential applicability under R172-4, the Chapter V noise classification and constraint category, and the finished attic floor area below 1.8 m. Declare zero for a house without a finished attic. The method uses the same part ID, habitable reference area (SHAB), site, filing date and equipment as the house. The expanded declaration includes `limits.dh` automatically. The compact input rejects a second, competing DH declaration.
