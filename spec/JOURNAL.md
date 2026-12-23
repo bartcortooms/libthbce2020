@@ -49,15 +49,16 @@ An earlier version of this table said 1,263: the tool planted some errors twice.
 
 **The previous method answers questions that the current one raises.** The Th-BCE 2012 method, in the Bulletin officiel of 25 May 2013, has the same sheets under other numbers. Comparing the disputed places, from page images of both, showed that 2020 lost text in transcription. Eq. 506 of 2012 has the window term that Eq. 366 lacks. Eqs. 486 to 490 give the light walls their heat and print the share f_rs that 2020 only names. These are the options we had chosen from algebra. For other places 2012 prints the same doubtful formula, so it proves that the doubt is old and nothing more. A reading now has a field `in_2012`. It shows intent and is not a rule for 2020. **This step belongs before the blind reading's differences are resolved, for every component.**
 
-**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Three trials so far:
+**Listing before looking.** The pilot's reviewer missed a reading that had been deleted. Reviewers now write their own list of ambiguities before they open the component. Four trials so far:
 
 | Component | Planted | Found | Missed |
 | --- | --- | --- | --- |
 | thermal-bridges | 3 | 3 | – |
 | group-exchanges | 5 | 4 | The deleted reading on dry or moist air. The reviewer had noted that the flows are in dry air, took it as settled by another sheet, and did not see that the component no longer said so |
 | opaque-walls | 5 | 5 | – |
+| artificial-lighting | 5 | 5 | – |
 
-Of the five readings deleted in these trials, four were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
+Of the seven readings deleted in these trials, six were noticed. In the pilot it was one of two. The numbers are small, but the pattern holds: a missing ambiguity is the error a review is most likely to pass.
 
 **What reviews still find.** After a blind reading and every automatic check, each review found real faults, and none in a formula. They were claims in the explanations: evidence against a choice left out, a sentence that could lead a caller to use the wrong density, an accuracy that fails when two inputs nearly coincide.
 
@@ -67,3 +68,7 @@ Of the five readings deleted in these trials, four were noticed. In the pilot it
 
 - **Texts cut at a comma.** In `{ meaning: heat, per kelvin }` YAML reads `per kelvin` as another name, so a program that reads the component gets half a sentence. A drafter noticed it. Four finished components had such texts. No formula or number was affected. `check.py` now refuses them.
 - **A comparison with earlier notes on the method.** Ambiguities recorded before this work began, among them those in `docs/choices-*.md`, are now compared with each component after its independent reading, never before. They are leads: a point enters a component only if the official page shows it.
+
+**What that comparison found.** Over thirteen components, finished or in draft, about 63 points stood on both sides with the same choice, 49 only in the components, 8 on both sides with different choices, and 6 only in the earlier notes. "Only" means that a search found nothing on the other side. One of the 6 is a fault in a component that had passed every step: above 800 m the altitude correction of p. 31 takes 2.25 g/kg from the outdoor humidity and sets no lower limit, so the driest hours come out below zero. `group-exchanges` refused them, and a year could not be calculated there.
+
+No step had looked at what the component upstream can deliver. The domain said "a mass of water is not negative", which is sensible and wrong for this method. A limit in `domain` must therefore be compared with the formulas that supply the input, and components have to be run together over real ranges.

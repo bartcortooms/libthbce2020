@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 4 |
 | Contradictions | Two places in the text disagree | 16 |
-| Gaps | The text does not say what to do, or leaves something undefined | 17 |
+| Gaps | The text does not say what to do, or leaves something undefined | 19 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 5 |
 
 ## Errors
@@ -282,6 +282,15 @@ In 2012: Page 183 prints the same condition, also without a consequence.
 
 Status: No official answer known for 2020. The previous official text prints the same.
 
+### What is the mass temperature before the first hour of the year?
+
+[Hourly heat balance of a group](components/group-heat-balance.yaml), `first-hour` · Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it, because the text gives none.
+- `eighteen-degrees`: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+
+Status: No official answer known.
+
 ### What happens in an hour without entering air (H_gei = 0)?
 
 [Hourly heat balance of a group](components/group-heat-balance.yaml), `no-entering-air` · Eqs. 362, 364, 366 and 367, pp. 318–319
@@ -342,11 +351,22 @@ Status: No official answer known for 2020. The previous official text prints no 
 [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air` · Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
 
 - `dry-air` **(chosen)**: Dry air. The flows are used as they are given.
-- `moist-air`: Moist air. Divide each flow by 1 + omega_a to get the dry air that Eqs. 333 and 337 need.
+- `moist-air`: Moist air. Divide each flow by 1 + omega_ma to get the dry air that Eqs. 333 and 337 need.
 
 In 2012: Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
 
 Status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
+
+### What if the humidity of outdoor air comes out below zero?
+
+[Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `negative-humidity` · Eqs. 333 to 337, p. 315, with the altitude correction on pp. 31–32 and Table 1, p. 28
+
+- `as-it-comes` **(chosen)**: Use the negative value. The formulas still have a result.
+- `limit-to-zero`: Take 0 instead, because air cannot hold less than no water.
+
+In 2012: Page 41 prints the same formula without a limit. Page 39 gives the same bounds for we0, and pp. 41–42 the same altitudes.
+
+Status: No official answer known for 2020. The previous official text has the same gap.
 
 ### What are the humidity and temperature of the entering air when none enters?
 

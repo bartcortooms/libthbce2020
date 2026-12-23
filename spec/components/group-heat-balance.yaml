@@ -1,6 +1,6 @@
 id: group-heat-balance
 title: Hourly heat balance of a group
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -68,7 +68,7 @@ state:
   theta_mq_previous:
     unit: degC
     meaning: mass temperature at the end of the previous hour
-    initial: Not stated by the text for this temperature. The caller supplies the first value.
+    initial: Not stated by the text for this temperature. See the reading first-hour.
 
 equations:
   phi_s_windows:
@@ -122,6 +122,20 @@ equations:
 outputs: [theta_i_mean, theta_s_mean, theta_mq_mean, theta_rm_mean, theta_op_mean, theta_i_end, theta_s_end, theta_mq_end, theta_rm_end, theta_op_end]
 
 readings:
+  first-hour:
+    kind: gap
+    question: What is the mass temperature before the first hour of the year?
+    where: Eq. 365, p. 319, against the notes under Eqs. 353, 354 and 358, pp. 317–318
+    options:
+      supplied-by-the-caller:
+        says: The component asks for it, because the text gives none.
+      eighteen-degrees:
+        says: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+    chosen: supplied-by-the-caller
+    because: >
+      The notes start other temperatures at 18 °C and do not name this one. 18 °C is the natural value to supply, since a mean
+      of 18 °C over the hours before the year supposes it. Whoever compares two programs should first check that they start alike.
+    status: No official answer known.
   glazing-term-in-the-mass-forcing:
     kind: error
     question: Does the outdoor temperature seen by the windows drive the mass?
