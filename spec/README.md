@@ -4,6 +4,7 @@ A specification of the French energy method for new buildings, one calculation a
 
 **It is unfinished and unofficial.** [The state of each component](STATUS.md) says what is written and how it was checked. Agreement with it is no proof of agreement with the official calculation engine, nor of compliance. The arrêté du 4 août 2021 and its annexes remain the authority. [Sources](../docs/sources.md) says where to read them.
 
+- **To see how much of the method is written,** read the [coverage](COVERAGE.md), sheet by sheet.
 - **To implement a component,** read [FORMAT.md](FORMAT.md) and one file of [`components/`](components). Then test with its file in [`vectors/`](vectors).
 - **To join them into the Bbio of a whole year,** read [YEAR.md](YEAR.md). It comes with an invented house, invented weather and the expected results.
 - **To check or add one,** read [PROCESS.md](PROCESS.md).

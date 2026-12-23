@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 107 |
-| Contradictions | Two places in the text disagree | 437 |
-| Gaps | The text does not say what to do, or leaves something undefined | 586 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 253 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 108 |
+| Contradictions | Two places in the text disagree | 455 |
+| Gaps | The text does not say what to do, or leaves something undefined | 604 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 264 |
 
 ## Errors
 
@@ -883,6 +883,17 @@ Status: Settled by Annexe II.
 In 2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
 
 Status: Shown from the equations. No official answer known.
+
+### Up to which speed in the duct does the test of the cowl count?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `end-of-the-test` · Eq. 689, p. 421, against Eq. 688, p. 420
+
+- `as-printed`: 8 m/s × 8 / wind. In a wind below 8 m/s that is beyond the end of the test. The loop of Eq. 694 can then run past the table. Here the last straight line is extended, which no page says.
+- `in-proportion-to-the-wind` **(chosen)**: 8 m/s × wind / 8, the speed that Eq. 688 turns into the last one of the test.
+
+In 2012: Eq. 803, p. 449, is the same, beside the same figure.
+
+Status: Shown from the equations and the figure. No official correction known.
 
 ### Which way does the transmittance change between 120° and 150°?
 
@@ -3926,6 +3937,194 @@ In 2012: The same table (p. 567) and the same sentence (p. 570).
 
 Status: No official answer known.
 
+### Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `heat-or-efficiency` · Table 63, p. 397, which calls it an efficiency, against Eq. 627, p. 399
+
+- `heat` **(chosen)**: The share that warms the air. The other 20 % does not reach it.
+- `efficiency`: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+
+In 2012: Eq. 754, p. 430, is the same.
+
+Status: Settled by the equation. No effect on the results.
+
+### Does a period from 11 h to 12 h hold one hour or two?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `hours-of-the-high-flow` · Table 67, p. 425, and the closed intervals in Eqs. 706 and 708, pp. 426 and 427, against the second Table 57, p. 336
+
+- `as-printed`: Two in a house and three in collective housing, because both ends count. The legal time is that at the end of the hour.
+- `hours-between-the-ends` **(chosen)**: One in a house and two in collective housing. An hour counts if it lies between the two times.
+- `hours-by-their-start`: One in a house and two in collective housing, with the legal time at the start of each hour. The end does not count.
+
+In 2012: Eqs. 820 and 822 and Table 68, pp. 453 to 455, are the same. Page 453 also allowed other durations from a technical assessment. The 2020 text dropped that.
+
+Status: Shown from the two tables. No official answer known.
+
+### Does the fan also run at the hours of Table 67 in a home without a high flow?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `no-high-flow` · The first line of Table 67, p. 425, against Eqs. 706 and 708, pp. 426 and 427
+
+- `no-hours` **(chosen)**: No. With Dugd = 0 the hours do not apply.
+- `as-in-the-equations`: Yes. The equations look at the hour only.
+
+In 2012: Table 68 and Eqs. 820 and 822, pp. 453 to 455, are the same.
+
+Status: Read in the table.
+
+### Which flow does the fan give, the weekly mean in every hour, or the high and the normal flow in turn?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `flow-of-the-fan` · Eq. 706, p. 426, against p. 425
+
+- `weekly-mean` **(chosen)**: The weekly mean in every hour in which it runs.
+- `in-turn`: The high flow in the hours of Table 67, the normal flow in the others.
+
+In 2012: Eq. 820, p. 454, and the words on p. 453 are the same.
+
+Status: No official answer known.
+
+### Where does the air that comes down the ducts enter the balance of the group?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `air-that-comes-down` · The note below Eq. 707, p. 426, against Eqs. 704 and 705, p. 424, and Table 65, p. 416
+
+- `as-supplied-air` **(chosen)**: As air blown in, with the temperature and the humidity outdoors.
+- `as-extraction-above-0`: As a flow drawn out that is positive, as the note says. Eq. 165 then gives it the density of the group, and it does not count as supplied air.
+- `not-at-all`: Nowhere. Eq. 707 is then 0 and no other equation has the air.
+
+In 2012: Eqs. 818, 819 and 821, pp. 452 and 454, the note, and Eqs. 827 and 828, p. 456, are the same.
+
+Status: No official answer known.
+
+### Between which thresholds does each power of the fan count?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `steps-of-the-fan` · The loops of Eq. 708, p. 427, against Figure 78 on the same page and Table 65, p. 414
+
+- `as-printed` **(chosen)**: Power k from threshold k + 1 up to threshold k. Power 1 counts from threshold 2 up to the limit of the fan. Threshold 1 then has no effect.
+- `between-the-rows`: Power k from threshold k up to threshold k - 1, as the figure draws it. Power 1 counts from threshold 1 up to the limit of the fan. There is one power more than thresholds.
+- `as-in-2012`: The same, but the last row is that of the number of thresholds, so that the last threshold has no effect.
+
+In 2012: Eq. 822, p. 455, compares with threshold k and not k + 1, beside the same figure. So the 2020 text changed the loops.
+
+Status: No official answer known.
+
+### Do the surroundings of the duct follow the room at the end of this hour or of the previous one?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `hour-of-the-room-temperature` · Eq. 710, p. 428, which prints θi,g,fin(h), against Eq. 709, which prints h-1
+
+- `previous-hour` **(chosen)**: The previous one.
+- `this-hour`: This one, as printed. Not calculated here, because the temperature of this hour depends on the ventilation.
+
+In 2012: Eqs. 823 and 824, p. 456, are the same.
+
+Status: Read in the table of inputs. No official correction known.
+
+### Which calculations use this sheet?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `calculations-that-use-it` · §6.6.2, p. 412, which says that its table serves the calculation of the Bbio, against sheet 6.1, p. 321
+
+- `consumption-and-summer` **(chosen)**: Consumption (Th-C) and the summer indicator Th-D, with the installed system. Not the Bbio.
+- `bbio-too`: The Bbio as well. No formula changes.
+
+Status: No official answer known.
+
+### At which height is the pressure P_ib that Eq. 698 adds?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `origin-of-the-pressure` · Eq. 698, p. 423, with pp. 412 and 417, against §§5.6.3.2.2 and 5.6.3.3.1, pp. 149 and 152
+
+- `as-printed`: At the floor of the zone. Eq. 698 takes it unchanged.
+- `brought-to-the-floor` **(chosen)**: At altitude 0, as sheet 5.6 calculates it. It is first brought to the floor, with the densities with which it was found.
+- `height-from-altitude-0`: At altitude 0. The height h_mot then also starts there.
+
+In 2012: Eq. 812, p. 451, is the same as Eq. 698. Pages 184 and 188 have altitudes above sea level too.
+
+Status: Shown from the equations of both sheets. No official answer known.
+
+### Does the coefficient Cdep also raise a natural flow?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `excess-on-a-natural-flow` · Eqs. 702 and 704, p. 424, against the first paragraph of §6.6.3.2.1 on the same page
+
+- `as-printed` **(chosen)**: Yes. The vents pass Cdep times what the balance gives them.
+- `not-applied`: No. Vents and leaks together pass what goes up the duct.
+
+In 2012: Eqs. 816 and 818, p. 452, and the paragraph above them are the same.
+
+Status: No official answer known.
+
+### Is the indoor density that at the end of this hour or of the previous one?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `hour-of-the-indoor-density` · Table 65, p. 412, whose name has h-1 and whose description has h, and Eqs. 692, 697 and 698
+
+- `previous-hour` **(chosen)**: The previous one, from the temperature and the humidity at its end (Eq. 132). The ρint without an hour in Eqs. 686 and 687 is the same.
+- `this-hour`: This one. Not calculated here, because the temperature of this hour depends on the ventilation.
+
+In 2012: Eqs. 806, 811 and 812, pp. 449 to 451, print h-1 too.
+
+Status: Settled by the equations.
+
+### Does the density of the indoor air count its humidity?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `humidity-in-the-indoor-density` · ρi,fin(h-1) in Table 65, p. 412, with Eq. 132, p. 142, and Eq. 656, p. 408
+
+- `moist` **(chosen)**: Yes, by Eq. 132.
+- `dry`: No, by Eq. 656 of sheet 6.5, which prints the same symbol as Table 65.
+
+Status: No official answer known.
+
+### Is the section of a duct calculated from its perimeter, or the real one?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `section-of-the-duct` · Eq. 683, p. 420, against p. 419, which keeps the real perimeter and section of a shared duct
+
+- `from-the-perimeter` **(chosen)**: Calculated, as if every duct were round.
+- `real`: The real one. Not calculated here, because Table 65 has no input for it.
+
+In 2012: Page 447 has the same sentence and Eq. 797 is the same.
+
+Status: No official answer known.
+
+### Does the height of a shared duct include that of the vent above the floor?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `height-of-a-shared-duct` · §6.6.3, p. 417, against §6.6.3.1.3, p. 419
+
+- `without` **(chosen)**: No. It is the height of the outlet above the mean height of the vents. No formula changes.
+- `with`: Yes, the height of a vent above the floor is added. No formula changes. The caller gives a larger h_cond.
+
+In 2012: Page 447 has the same sentence as p. 419.
+
+Status: No official answer known.
+
+### Is h_zone in Eq. 700 the height of the zone, or that of its floor above the ground?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `height-of-the-zone` · Table 65, p. 412, against the sentence below Eq. 700, p. 423, and Table 21, p. 138. No effect in homes, where Eq. 138 (p. 146) never leads to Eq. 700
+
+- `height-of-the-zone` **(chosen)**: The height between the lowest and the highest point of the zone. No formula changes.
+- `height-of-the-floor`: The height of the floor of the zone above the ground. No formula changes. The caller gives that height.
+- `height-of-the-ceiling`: The height of the ceiling of the zone above the ground. No formula changes. The caller gives that height.
+
+In 2012: Eq. 814 and the sentence below it, p. 451, are the same.
+
+Status: Shown from the sentence below the equation. No official correction known.
+
+### Are the speeds in the test of the cowl fixed, or do they come with the product?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `speeds-of-the-test` · The table on p. 420, against Table 65, p. 414, and the legend of Figure 77, p. 421
+
+- `fixed` **(chosen)**: Fixed: a wind of 8 m/s, and 0, 0.5, 1, 1.5, 2, 3, 4 and 8 m/s in the duct.
+- `of-the-product`: Those of the test report. Not calculated here, because the speeds are constants.
+
+In 2012: Page 448 has the same table and p. 449 the same legend.
+
+Status: Read in the sheet. No official answer known.
+
+### Is the wind at the cowl that of the weather file, or that corrected for the surroundings?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `which-wind` · Table 65, p. 412, whose description names the weather files, with the symbol vvent,c, against §3.2.3.8, p. 41
+
+- `corrected` **(chosen)**: The corrected wind, 0.9 times that of the file.
+- `of-the-file`: That of the file. No formula changes. The caller gives the uncorrected speed.
+
+In 2012: Page 450 has the same symbol.
+
+Status: No official answer known.
+
 ### Does the angle leave out what lies behind slightly protective obstacles?
 
 [How exposed a window is to traffic noise](components/noise-class-of-a-window.yaml), `obstacles-to-deduct` · The first paragraph of §5.11.6 against its definitions, p. 247, and the figure on p. 248
@@ -5452,6 +5651,15 @@ Status: No official answer known. An effect between seasons only, where the two 
 - `own`: The project gives it. The caller then replaces the values of M_Rprot1_auto_sv. The formulas stay the same.
 
 In 2012: Page 265 leaves the table to the user, and Figure 54 (p. 283) is empty.
+
+Status: No official answer known.
+
+### Which calculations use this sheet?
+
+[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `calculations-that-use-it` · §6.7.2, p. 430, which names the Cep only
+
+- `consumption-and-summer` **(chosen)**: Consumption (Th-C) and the summer indicator Th-D, with the installed system. Not the Bbio.
+- `consumption-only`: Consumption only. The caller then needs another flow for Th-D.
 
 Status: No official answer known.
 
@@ -9507,6 +9715,51 @@ In 2012: The same sentence (p. 570) and the same table (p. 567).
 
 Status: No official answer known.
 
+### Which density is ρi,g?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `density-of-the-air` · Eqs. 622 and 627, p. 399. Table 63 does not list it
+
+- `moist` **(chosen)**: That of Eq. 132 (p. 142), from the temperature and the humidity of the group at the end of the previous hour.
+- `reference`: The 1.2 kg/m³ of Table 21.
+- `dry`: That of Eq. 656 (p. 408), from the temperature alone.
+
+In 2012: Eqs. 749 and 754, p. 430, print the same symbol.
+
+Status: No official answer known.
+
+### What does each group get of the electricity of a fan that serves several groups?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `fan-for-several-groups` · §6.4.4.1 and §6.4.4.2, p. 399, against Eqs. 642 and 646, pp. 407 and 408
+
+- `whole-fan` **(chosen)**: The sheet does not divide it. Cvent is that of the whole fan. No formula changes. The caller must count it once.
+- `divided-by-flow`: In proportion to the flow of the groups, as in sheet 6.5. No formula changes. The caller uses extract-fan, which has the same equations for the rest.
+
+In 2012: Page 430 has no division either.
+
+Status: No official answer known.
+
+### What does a system give that draws no air?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `duct-without-air` · Eqs. 622, 623 and 627, p. 399, which divide by the flow
+
+- `refused` **(chosen)**: It has no result. The caller leaves the system out.
+- `power-only`: Equation 620 gives the power without any flow. Not calculated here, because the temperatures have no value.
+
+In 2012: Eqs. 749, 750 and 754, p. 430, divide by the flow too.
+
+Status: No official answer known.
+
+### Where are the flows and the humidity that the sheet announces?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `what-the-sheet-announces` · §6.4.1, p. 396, and the first sentence of §6.4.4, p. 399
+
+- `elsewhere-or-nowhere` **(chosen)**: The flows come from sheet 6.2. The humidity of the extracted air is not calculated.
+- `as-extract-fan`: The humidity is that of the group, as extract-fan chooses. No formula changes here. The caller takes omega_i_fin.
+
+In 2012: Page 430 has the same first sentence and no humidity.
+
+Status: Read in the sheet. No official answer known.
+
 ### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
 
 [Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `which-month` · Eqs. 2379 to 2384, p. 1359, which only write that the hour is in the month
@@ -9539,6 +9792,133 @@ Status: No official answer known.
 In 2012: Eq. 91, p. 109, also adds only the lighting of the groups.
 
 Status: No page says it in words. FAQ RE2020 004 of the ministry (last changed on 8 October 2026) is evidence for the choice. For the Cep it contradicts the printed sheets on car parks, and both stand.
+
+### Do the flows that the fan must reach count for one duct or for all identical ones?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `flow-of-identical-ducts` · Eq. 706, p. 426, which multiplies the leaks by Nid and not the flow of the vents
+
+- `all` **(chosen)**: For all of them together.
+- `each`: For each duct. The flow of the vents is then multiplied as well.
+
+In 2012: Eq. 820, p. 454, is the same.
+
+Status: No official answer known.
+
+### Which flow cools in the duct when the fan runs?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `flow-that-cools` · qv,cond in Eq. 709, p. 428, which only the natural balance gives
+
+- `as-printed`: That of the natural balance, also in these hours.
+- `flow-of-the-fan` **(chosen)**: That which the fan moves through one duct: vents and all leaks, divided by the number of ducts.
+
+In 2012: Eq. 823, p. 456, is the same.
+
+Status: No official answer known.
+
+### Which temperature has the air at the top of a duct in which nothing moves?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `duct-without-air` · Eq. 709, p. 428
+
+- `as-printed`: The formula divides by the flow and has no value.
+- `surroundings` **(chosen)**: That of the surroundings of the duct, which the formula approaches when the flow becomes small. Without an area that loses heat it stays that of the group.
+
+In 2012: Eq. 823, p. 456, is the same.
+
+Status: Algebra.
+
+### Is Acond,rep in Eq. 712 the area of one duct or of all identical ones?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `area-that-loses-heat` · Eq. 712, p. 428. Table 65 does not list Acond,rep
+
+- `one-duct` **(chosen)**: That of one duct, the Acond of the leaks.
+- `all-ducts`: That of all identical ducts.
+
+In 2012: Eq. 826, p. 456, is the same.
+
+Status: Settled by Eq. 709.
+
+### Is the power that of one fan, or of all fans of identical ducts?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `power-of-identical-fans` · Eq. 708, p. 427, which has no Nid, with Table 65, pp. 414 and 416
+
+- `all` **(chosen)**: That of all of them together.
+- `each`: That of one fan, so it is multiplied by the number of ducts.
+
+In 2012: Eq. 822, p. 455, is the same.
+
+Status: No official answer known.
+
+### Which pressure does the zone have before the first hour?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `pressure-of-the-first-hour` · Eq. 698, p. 423, which takes Pib(h-1)
+
+- `none` **(chosen)**: That of the air outdoors at the floor. No formula changes. The caller gives P_ib = 0 and rho_ext_prev = rho_int_prev.
+- `from-the-balance`: That which the balance of the zone gives without the ducts. No formula changes. The caller runs zone-air-balance once before.
+
+Status: No official answer known.
+
+### How is the flow divided over vents and leaks when the vents are self-regulating?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `leaks-beside-a-self-regulating-vent` · Eqs. 701 and 704, p. 424, which use Aboucheeq, and §6.6.3.1.1, p. 418, which defines it for fixed vents only
+
+- `as-printed`: With Aboucheeq, for all vents. The caller must then give an opening for a self-regulating vent.
+- `from-the-measurements` **(chosen)**: With the flows and leaks of the measurements between which the vent works, as in Eqs. 679 to 682. Fixed vents follow the equation.
+- `own-law`: The leaks follow their own law, Eq. 678, at the pressure of the vent. The vents get the rest. Fixed vents follow the equation.
+
+In 2012: Eqs. 815 and 818, p. 452, and Eq. 788, p. 446, are the same.
+
+Status: No official answer known.
+
+### Which density is ρref in the law of the vent?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `density-at-the-vent` · Eqs. 676, 701 and 704, pp. 418 and 424. Table 65 does not list it
+
+- `reference` **(chosen)**: The 1.2 kg/m³ of Table 21, whatever the air.
+- `indoor-air`: That of the air of the group, which passes the vent.
+
+In 2012: Eqs. 790 and 815, pp. 446 and 452, are the same.
+
+Status: No official answer known.
+
+### Whose air is in a shared duct that serves several groups?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `duct-of-several-groups` · §6.6.3, p. 417, and Table 65, p. 412, which has the temperature of one group
+
+- `each-group-its-own` **(chosen)**: The sheet runs for each group with its own air and the vents of that group. No formula changes.
+- `mixed`: The mixed air of all groups on the duct. It is not calculated, because no page says how to mix it or how to divide the flow.
+
+Status: No official answer known.
+
+### Which area of the duct counts for the leaks if the project gives none?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `area-of-the-duct` · Table 65, p. 413, with Eqs. 421 and 424, pp. 339 and 340, and note 2 on p. 332
+
+- `default-values` **(chosen)**: The default values of sheet 6.2, divided over the N_id ducts. In a house 0.05 m² per m² of living area. In collective housing 0.05 m² per m³/h of the high flow. The caller gives A_cond.
+- `own-value-only`: None. The project must give the area. The caller gives A_cond.
+
+Status: No official answer known.
+
+### Which density has the air in the duct when it comes down from outdoors?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `density-of-air-that-comes-down` · Eqs. 686 and 687, p. 420, with p. 419 and Eq. 713, p. 428
+
+- `as-printed` **(chosen)**: That of the group, whichever way the air goes.
+- `outdoors`: That of the outdoor air when it comes down.
+
+In 2012: Eqs. 800 and 801, p. 448, are the same.
+
+Status: No official answer known.
+
+### What if a cowl takes so little pressure without wind that 20 steps do not reach the end of the test?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `weak-loss-in-the-cowl` · The loop of Eq. 692, p. 421, which stops at n = 20
+
+- `refuse` **(chosen)**: Refuse the data of the cowl.
+- `as-printed`: Go on with n = 20. The pressure then falls while the flow rises. Not calculated here, because the balance can then have several solutions.
+
+In 2012: Eq. 806, p. 449, stops at 20 too.
+
+Status: No official answer known.
 
 ### In which band does a distance lie that is exactly a limit, such as 65 m?
 
@@ -11505,6 +11885,26 @@ Status: No official answer known.
 In 2012: Pages 263, 283 and 284 use the two in the same places.
 
 Status: No official answer known. No effect with the components zone-schedules and occupancy-for-shutters, which always agree.
+
+### Which flow enters through the windows?
+
+[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `where-the-flow-comes-from` · §6.7.1, p. 429, which announces the flows, and Table 68, p. 430, which lists the same flow as an input and as an output
+
+- `sheet-6-2` **(chosen)**: That of sheet 6.2. The caller supplies it. No formula changes.
+- `calculated-here`: One from the size of the windows and the weather. Not calculated here, because no equation of the sheet gives it.
+
+Status: Read in both sheets.
+
+### Does the air keep the humidity of outdoors when it has passed a buffer space?
+
+[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `humidity-after-a-buffer-space` · Eq. 718, p. 431, which has no condition, beside Eqs. 715 and 716, which have one
+
+- `outdoors` **(chosen)**: Yes.
+- `of-the-buffer-space`: No, it takes that of the buffer space. Not calculated here, because no page of the sheet gives one.
+
+In 2012: Eq. 832, p. 459, is the same.
+
+Status: Read in the equation.
 
 ### What is the humidity of a group before the first hour of the year?
 
@@ -13572,6 +13972,28 @@ In 2012: The same words (pp. 566 and 570).
 
 Status: Answered by FAQ RE2020 048 of the ministry (last changed on 19 June 2024).
 
+### Is Dugd in Eq. 619 one number for the system or one for each outlet?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `hours-at-the-high-flow` · Eq. 619, p. 399, which prints Dugd with the index s of the system and takes the largest over the outlets
+
+- `each-outlet` **(chosen)**: One for each outlet. The fan follows the outlet with the most hours.
+- `one-per-system`: The system has one number, and the maximum changes nothing. Not calculated here, because no page says how the outlets would give it.
+
+In 2012: Eq. 746, p. 430, is the same.
+
+Status: Read in the equation.
+
+### Is Cvent a power in W or an energy in Wh?
+
+[Fan of extract ventilation at low pressure in collective housing](components/low-pressure-extract-fan.yaml), `power-or-energy` · The sentence above Eq. 621, p. 399, which has Wh, against Table 63, p. 398, which has W
+
+- `power` **(chosen)**: The mean power over the hour, in W.
+- `energy`: The energy of the hour, in Wh. The number is the same. No formula changes.
+
+In 2012: Page 430 has the same sentence.
+
+Status: No effect with steps of one hour.
+
 ### Are the monthly needs those of one month, or a rate per year?
 
 [Needs of a group in one month](components/monthly-needs-of-a-group.yaml), `yearly-unit-for-a-month` · Table 331, p. 1357, unit kWh/(m².an)
@@ -13593,6 +14015,95 @@ Status: Settled by the equations.
 In 2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
 
 Status: Settled by p. 57 and the equations. FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) is evidence for it, not an answer.
+
+### Must the wind be weak and the outdoor air warm, or is one of them enough?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `wind-and-temperature` · The two dashes on p. 425, which no word connects, with Eq. 706, p. 426
+
+- `both` **(chosen)**: Both.
+- `one-of-them`: One is enough.
+
+In 2012: Eqs. 820 and 822, pp. 454 and 455, print it too.
+
+Status: Settled by the equations.
+
+### Is Cvent a power in W or an energy in Wh?
+
+[Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `power-or-energy` · Table 65, p. 416, and the last line of Eq. 708, p. 427, which have Wh, against the powers in the same equation
+
+- `power` **(chosen)**: The mean power over the hour, in W.
+- `energy`: The energy of the hour, in Wh. The number is the same. No formula changes.
+
+In 2012: Eq. 822, p. 455, is the same.
+
+Status: No effect with steps of one hour.
+
+### Does Eq. 700 also count for a zone of 3 m or less in which air can move between the storeys?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `low-zones` · The words in brackets beside Eq. 700, p. 423, with Eq. 138, p. 146
+
+- `indicator-only` **(chosen)**: Yes. Only δpermea_verticale decides.
+- `above-3-m-only`: No. Such a zone follows Eq. 699.
+
+In 2012: Page 451 has the same words.
+
+Status: Read in the sheet.
+
+### Is the coefficient of the cowl negative when the wind draws air out?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `sign-of-the-coefficient` · §6.6.3.1.4.1, p. 420, which calls it a coefficient of "dépression", with Eq. 673 and Figure 77, pp. 418 and 421
+
+- `negative` **(chosen)**: Yes. dP_extr is counted as a loss.
+- `positive`: No. Suction is positive. The caller changes the sign before use.
+
+In 2012: Eqs. 787 and 811 and Figure 71, pp. 446, 450 and 449, are the same.
+
+Status: Read in the equations and the figure.
+
+### To which table do the columns j in Eq. 694 belong?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `table-of-the-cowl` · Eq. 694, p. 422, which names Table 66
+
+- `cowl` **(chosen)**: To the table of the cowl on p. 420, which has no number.
+- `vent`: To Table 66, that of the self-regulating vents. Not calculated here, because it has neither speeds nor coefficients.
+
+In 2012: Eq. 808, p. 450, names a "tableau 2".
+
+Status: Settled by the equation.
+
+### Does a fixed vent have its large opening in the hours at the high flow only?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `mean-opening` · Eq. 674, p. 418, against Table 67, p. 425
+
+- `weekly-mean` **(chosen)**: No. Every hour has the mean opening over the week.
+- `hour-by-hour`: Yes, in the hours of Table 67. Not calculated here.
+
+In 2012: Eq. 788, p. 446, and Table 68, p. 453, are the same.
+
+Status: Read in the equation.
+
+### From which flow on does Eq. 679 replace the straight lines of a self-regulating vent?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `end-of-the-measurements` · The condition of Eq. 679 against the words in italics below Eq. 680, p. 419
+
+- `with-leaks` **(chosen)**: From the largest measured flow plus the leaks at that pressure.
+- `without-leaks`: From the largest measured flow. Not calculated here, because the pressure would then fall suddenly at that flow.
+
+In 2012: The conditions of Eqs. 793 and 795, p. 447, have no leaks. The 2020 text has them there and still not in the words.
+
+Status: Settled by the conditions.
+
+### Is qv,rep,cond in Eq. 685 the flow of the balance, and does it count upwards?
+
+[Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `flow-in-the-duct` · Eq. 685, p. 420. Table 65 does not list the symbol
+
+- `upwards` **(chosen)**: Yes, it is qv,cond of one duct, positive when the air goes up.
+- `seen-from-the-group`: It is a flow drawn out of the group, so negative when the air goes up. Not calculated here, because the losses would then drive the air.
+- `all-ducts`: It is the flow of all identical ducts together. Not calculated here, because the section is that of one duct.
+
+In 2012: Eq. 799, p. 448, has the same symbol.
+
+Status: Settled by the text around it.
 
 ### Can a roof window that sees the road have a partial view?
 
@@ -14458,6 +14969,15 @@ Status: The text itself. shutter-closing has the contradiction for roller blinds
 In 2012: The list on p. 275 and Eqs. 372 to 375, pp. 283 and 284, are the same.
 
 Status: The text itself, by the equations and the tables.
+
+### Which density has air that comes through a buffer space?
+
+[Air of a group that is ventilated by opening its windows](components/ventilation-by-opening-windows.yaml), `mass-through-a-buffer-space` · ρair_souff in Eq. 162, p. 156
+
+- `as-it-enters` **(chosen)**: That at the temperature at which it enters the group.
+- `outdoors`: That of the outdoor air.
+
+Status: Read in the equations.
 
 ### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
 

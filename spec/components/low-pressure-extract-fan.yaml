@@ -1,0 +1,221 @@
+id: low-pressure-extract-fan
+title: Fan of extract ventilation at low pressure in collective housing
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.4.4, Eqs. 619 to 627, with 5.6.3.1.1, Eq. 132
+  sheet: 6.4 C_VEN_Mécanique_Basse-Pression
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In some blocks of flats a fan on the roof draws air at low pressure through the old shafts of natural ventilation, all day. This component gives the electricity of that fan in one hour, and the temperature of the air in the shaft before and after it.
+how_to_use: >
+  Run it once per hour for each group and system. The flows come from extract-ventilation-of-a-dwelling. Read its reading low-pressure-fan first: with its chosen option the leaks of the shaft have the high pressure of 160 Pa.
+  The air that leaves the group is the q_m_spec_repris of that component: Eq. 166 (p. 156), for this system, is the same as its Eq. 154. Cvent counts in the consumption (Th-C). The Bbio has another, imaginary system.
+  The sheet has equations for extraction only (Isouf = 0). They hold whether people are in or not, so Ivent has no effect. Neither has ITypologie.
+  For a system with one group, extract-fan has the same equations and also gives the mass and humidity of the air. If the fan serves several groups, see the reading fan-for-several-groups.
+
+indexes:
+  terminal: { meaning: 'an outlet that draws air out of the group (bouche de reprise)' }
+
+constants:
+  h_week: { unit: h, value: '168', eq: '620', page: 399, meaning: 'the printed 168, hours in a week. The name is ours' }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '63', page: 397, meaning: specific heat of air }
+  pel: { unit: '1', value: '0.8', table: '63', page: 397, meaning: share of the power of the fan that warms the air. See the reading heat-or-efficiency }
+  s_per_h: { unit: s/h, value: '3600', eq: 622 and 627, page: 399, meaning: 'the printed 3600, seconds in an hour. The name is ours' }
+  R_surface: { unit: m**2*K/W, value: '0.02', eq: '625', page: 399, meaning: 'the printed 0.02, added to the resistance of the duct. The name is ours' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
+  T_0: { unit: K, value: '273', eq: '132', page: 142, meaning: the printed 273 that turns °C into kelvins }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+inputs:
+  Pventbase: { unit: W, meaning: 'electric power of the fan at the normal flow (Table 63, p. 397)' }
+  Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 63, p. 397)' }
+  Dugd: { unit: h, per: terminal, from: extract-ventilation-of-a-dwelling, meaning: 'hours per week at the high flow, for each outlet of the system. It is mechanical ventilation, so the lines of the second Table 57 (p. 336) for that apply' }
+  q_spec_repris: { unit: m**3/h, from: extract-ventilation-of-a-dwelling, meaning: 'air that the system draws out of the group, negative (Eq. 428, p. 341)' }
+  q_repris_cond: { unit: m**3/h, from: extract-ventilation-of-a-dwelling, meaning: 'the same with all leaks of the ducts, negative (Eq. 430, p. 341). Printed qrep,cond' }
+  A_cond_rep: { unit: m**2, from: extract-ventilation-of-a-dwelling, meaning: area of the extract ducts }
+  Ratfuitevc: { unit: '1', from: extract-ventilation-of-a-dwelling, meaning: 'share of the ducts inside the heated volume, 0 to 1. Equation 626 uses it and Table 63 does not list it. In sheet 6.2 it is also the share of the leaks' }
+  R_rep: { unit: m**2*K/W, meaning: 'thermal resistance of the ducts outside the heated volume (Table 63, p. 397)' }
+  b: { unit: '1', meaning: 'how cold the surroundings of these ducts are: 0 as warm as the group, 1 as cold as outdoors (Table 63, p. 397)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+
+state:
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 63, p. 397)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', from: water-balance-of-a-group.omega_i_end, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour, initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+
+equations:
+  Dugd_equ: { unit: h, eq: '619', page: 399, is: 'max_over(terminal, Dugd)', meaning: 'hours per week in which the fan runs at the high flow: those of the outlet that has the most' }
+  Pvent: { unit: W, eq: '620', page: 399, is: (Pventpointe * Dugd_equ + Pventbase * (h_week - Dugd_equ)) / h_week, meaning: 'mean power over the week, which holds in every hour, whether anyone is at home or not' }
+  Cvent: { unit: W, eq: '621', page: 399, is: Pvent, meaning: 'electricity of the fan. See the reading power-or-energy' }
+  rho_i_g: { unit: kg/m**3, eq: '132', page: 142, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin) * ((1 + omega_i_fin) / (1 + omega_i_fin * (M_a / M_w))), meaning: 'density of the air of the group. See the reading density-of-the-air' }
+  A_cond_rep_ext: { unit: m**2, eq: '626', page: 399, is: (1 - Ratfuitevc) * A_cond_rep, meaning: area of the ducts outside the heated volume }
+  H_cond_rep_ext: { unit: W/K, eq: '625', page: 399, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that these ducts lose per kelvin }
+  T_Lnc: { unit: degC, eq: '624', page: 399, is: (1 - b) * theta_i_fin + b * theta_ext, meaning: temperature around these ducts }
+  theta_i_cond: { unit: degC, eq: '623', page: 399, is: (q_spec_repris * theta_i_fin + (q_repris_cond - q_spec_repris) * T_Lnc) / q_repris_cond, meaning: 'temperature in the ducts after the leaks outside the heated volume, which bring air at T_Lnc' }
+  T_extr1:
+    unit: degC
+    eq: '622'
+    page: 399
+    is: theta_i_cond - (theta_i_cond - T_Lnc) * (1 - exp(-(s_per_h * H_cond_rep_ext / (C_pa * rho_i_g * abs(q_repris_cond)))))
+    meaning: 'temperature at the end of the ducts, before the fan. In 2012 the first term was that of the group, without the air of the leaks (Eq. 749, p. 430)'
+  T_extr2: { unit: degC, eq: '627', page: 399, is: T_extr1 + s_per_h * pel * Pvent / (C_pa * rho_i_g * abs(q_repris_cond)), meaning: temperature after the fan }
+
+outputs: [Cvent, T_extr1, T_extr2]
+
+readings:
+  density-of-the-air:
+    kind: gap
+    question: Which density is ρi,g?
+    where: Eqs. 622 and 627, p. 399. Table 63 does not list it
+    options:
+      moist:
+        says: That of Eq. 132 (p. 142), from the temperature and the humidity of the group at the end of the previous hour.
+      reference:
+        says: The 1.2 kg/m³ of Table 21.
+        sets:
+          rho_i_g: rho_ref
+      dry:
+        says: That of Eq. 656 (p. 408), from the temperature alone.
+        sets:
+          rho_i_g: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin)
+    chosen: moist
+    because: >
+      The index names the group. Equation 166 (p. 156) turns the flow of this system into a mass with ρint, the density of the group, and Eq. 132 gives it. Against it, sheet 6.5 has the same equations and prints Eq. 656 for its indoor air. The difference is below 1 %. The sheet has no density among its data, so the text leaves it open.
+    in_2012: Eqs. 749 and 754, p. 430, print the same symbol.
+    status: No official answer known.
+  fan-for-several-groups:
+    kind: gap
+    question: What does each group get of the electricity of a fan that serves several groups?
+    where: §6.4.4.1 and §6.4.4.2, p. 399, against Eqs. 642 and 646, pp. 407 and 408
+    options:
+      whole-fan:
+        says: The sheet does not divide it. Cvent is that of the whole fan. No formula changes. The caller must count it once.
+      divided-by-flow:
+        says: In proportion to the flow of the groups, as in sheet 6.5. No formula changes. The caller uses extract-fan, which has the same equations for the rest.
+        effect: elsewhere
+        in: extract-fan
+    chosen: whole-fan
+    because: >
+      Table 63 (p. 398) calls Cvent the consumption of the fans of the zone, not of the group. Its temperature equations have the flow of one group. Against it, Eq. 627 then puts the heat of the whole fan in the air of one group, which is too warm if there are others. No effect with one group.
+    in_2012: Page 430 has no division either.
+    status: No official answer known.
+  duct-without-air:
+    kind: gap
+    question: What does a system give that draws no air?
+    where: Eqs. 622, 623 and 627, p. 399, which divide by the flow
+    options:
+      refused:
+        says: It has no result. The caller leaves the system out.
+      power-only:
+        says: Equation 620 gives the power without any flow. Not calculated here, because the temperatures have no value.
+        effect: not-calculated
+    chosen: refused
+    because: The sheet does not treat the case. Without flow there is no air to give a temperature. The caller must know that a fan that runs without moving air is then not counted. extract-fan does the same.
+    in_2012: Eqs. 749, 750 and 754, p. 430, divide by the flow too.
+    status: No official answer known.
+  heat-or-efficiency:
+    kind: contradiction
+    question: Is pel the share of the electricity that becomes heat in the air, or the efficiency of the fan?
+    where: Table 63, p. 397, which calls it an efficiency, against Eq. 627, p. 399
+    options:
+      heat:
+        says: The share that warms the air. The other 20 % does not reach it.
+      efficiency:
+        says: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+        effect: none
+    chosen: heat
+    because: Equation 627 uses it as such, and Table 64 (p. 403) calls the same number in sheet 6.5 a rate of recovery.
+    in_2012: Eq. 754, p. 430, is the same.
+    status: Settled by the equation. No effect on the results.
+  hours-at-the-high-flow:
+    kind: wording
+    question: Is Dugd in Eq. 619 one number for the system or one for each outlet?
+    where: Eq. 619, p. 399, which prints Dugd with the index s of the system and takes the largest over the outlets
+    options:
+      each-outlet:
+        says: One for each outlet. The fan follows the outlet with the most hours.
+      one-per-system:
+        says: The system has one number, and the maximum changes nothing. Not calculated here, because no page says how the outlets would give it.
+        effect: not-calculated
+    chosen: each-outlet
+    because: The words in the equation name all outlets of the system, and a maximum of one number has no purpose. Table 63 (p. 398) speaks of several outlets.
+    in_2012: Eq. 746, p. 430, is the same.
+    status: Read in the equation.
+  power-or-energy:
+    kind: wording
+    question: Is Cvent a power in W or an energy in Wh?
+    where: The sentence above Eq. 621, p. 399, which has Wh, against Table 63, p. 398, which has W
+    options:
+      power:
+        says: The mean power over the hour, in W.
+      energy:
+        says: The energy of the hour, in Wh. The number is the same. No formula changes.
+        effect: none
+    chosen: power
+    because: Equation 621 sets it equal to a power. One hour at 1 W uses 1 Wh.
+    in_2012: Page 430 has the same sentence.
+    status: No effect with steps of one hour.
+  what-the-sheet-announces:
+    kind: gap
+    question: Where are the flows and the humidity that the sheet announces?
+    where: §6.4.1, p. 396, and the first sentence of §6.4.4, p. 399
+    options:
+      elsewhere-or-nowhere:
+        says: The flows come from sheet 6.2. The humidity of the extracted air is not calculated.
+      as-extract-fan:
+        says: The humidity is that of the group, as extract-fan chooses. No formula changes here. The caller takes omega_i_fin.
+        effect: elsewhere
+        in: caller
+    chosen: elsewhere-or-nowhere
+    because: Table 63 lists the flows as inputs and as an output, and no equation of the sheet calculates them. Nothing on p. 399 gives a humidity, and Table 63 has none among its outputs.
+    in_2012: Page 430 has the same first sentence and no humidity.
+    status: Read in the sheet. No official answer known.
+
+domain:
+  - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 63 (p. 397) has the lower bound 0' }
+  - { require: count(terminal) > 0, because: Eq. 619 takes the largest of the outlets }
+  - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: a week has 168 hours }
+  - { require: q_spec_repris <= 0, because: 'what leaves is negative (p. 136)' }
+  - { require: q_repris_cond <= q_spec_repris, because: 'the leaks outside the heated volume add to the flow (Eqs. 428 and 430, p. 341)' }
+  - { require: q_repris_cond < 0, because: the temperatures divide by it. See the reading duct-without-air }
+  - { require: A_cond_rep >= 0 and R_rep >= 0, because: neither can be negative }
+  - { require: Ratfuitevc >= 0 and Ratfuitevc <= 1, because: it is a share }
+  - { require: b >= 0 and b <= 1, because: 'Table 63 (p. 397) gives these limits' }
+  - { require: theta_i_fin > -T_0, because: Eq. 132 divides by the temperature in kelvins }
+  - { require: omega_i_fin > -(M_w / M_a), because: 'Eq. 132 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
+
+properties:
+  - name: over a week the fan runs at the high power in its hours and at the normal power in the others
+    zero: Cvent * h_week - Pventbase * h_week - Dugd_equ * (Pventpointe - Pventbase)
+  - name: no outlet has more hours at the high flow than the fan
+    per: terminal
+    true: Dugd <= Dugd_equ
+  - name: and one outlet has as many
+    true: 'sum_over(terminal, 1 if Dugd == Dugd_equ else 0) >= 1'
+  - name: the air reaches the fan between the temperatures of the group and outdoors
+    true: min(theta_i_fin, theta_ext) <= T_extr1 and T_extr1 <= max(theta_i_fin, theta_ext)
+  - name: the fan warms the air by its share of the electricity
+    zero: (T_extr2 - T_extr1) * C_pa * rho_i_g * -q_repris_cond / s_per_h - pel * Cvent
+  - name: without leaks and heat loss the air reaches the fan at the temperature of the group
+    when: A_cond_rep * (1 - Ratfuitevc) == 0 and q_spec_repris == q_repris_cond
+    zero: T_extr1 - theta_i_fin
+  - name: leaks bring air of the surroundings, and the duct loses heat to them
+    when: b * (theta_i_fin - theta_ext) != 0 and q_spec_repris < 0 and (1 - Ratfuitevc) * A_cond_rep / (R_rep + R_surface) * s_per_h < 20 * C_pa * rho_i_g * -q_repris_cond
+    zero: >
+      C_pa * rho_i_g * -q_repris_cond / s_per_h * (R_rep + R_surface)
+      * log(q_spec_repris / q_repris_cond * b * (theta_i_fin - theta_ext) / (T_extr1 - theta_i_fin + b * (theta_i_fin - theta_ext))) - (1 - Ratfuitevc) * A_cond_rep
+  - name: at the same pressure a volume holds as many moles of moist air as of dry air
+    zero: rho_i_g / (1 + omega_i_fin) * (1 / M_a + omega_i_fin / M_w) * (T_0 + theta_i_fin) - rho_ref / M_a * (T_0 + theta_ref)
+  - name: twice the system in every part has the same temperatures
+    scale: { by: '2', of: [Pventbase, Pventpointe, q_spec_repris, q_repris_cond, A_cond_rep], grows: [Cvent] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, a few quotients and one exponential. Nothing is rounded.
