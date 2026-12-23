@@ -1,6 +1,6 @@
 id: opaque-walls
 title: Opaque walls of a group
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -46,7 +46,7 @@ inputs:
     one_of: [Th-B, Th-C, Th-D]
     meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
   is_confort_adaptatif:
-    { unit: '1', meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
+    { unit: '1', from: adaptive-comfort-period, meaning: 'the value of this day: 1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
   h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last. Always count this way, also for the other option of the reading number-of-the-hour' }
   other_side:
     unit: choice
@@ -371,6 +371,7 @@ readings:
 domain:
   - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }
   - { require: h >= first_hour and h <= h_max, because: 'the input counts the 8760 hours of the year from 1. Table 48 (p. 289) admits 0 to 8760, one number more than there are hours' }
+  - { require: floor(h / first_hour) == h / first_hour, because: the hours have whole numbers }
   - { per: wall, require: Type_vegetal == 0 or Type_vegetal == 1, because: it is an indicator }
   - { per: wall, require: 0 <= beta_k and beta_k <= 180, because: 'Table 48 (p. 289) gives 0° and 180° as its limits' }
   - { per: wall, require: A_k >= 0, because: 'Table 48 (p. 289) gives 0 as its minimum' }

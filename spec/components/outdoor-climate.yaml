@@ -1,0 +1,321 @@
+id: outdoor-climate
+title: Outdoor climate at the site
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 3.1.3 without the legal time, the illuminances and the adaptive comfort period, and 3.2.3.8
+  sheet: 3.1 C_EEX_Climat exterieur, 3.2 C_EEX_environnement_proche
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A weather file describes one hour at sea level. This component turns it into the weather at the site: colder air and
+  cold water, less water vapour and less wind. It also gives the winter temperature for which a heating system is
+  designed there.
+how_to_use: >
+  Run it once per hour, with the weather file that belongs to the site. This sheet does not say which file that is. The
+  results feed the other components under their own names, and the outdoor air temperature has three of them: T_e for
+  sun-and-sky-on-a-surface, theta_e for group-exchanges and theta_ext for zone-air-balance. I_Dn, I_di and T_eciel
+  also go to sun-and-sky-on-a-surface, we and V_ventc to zone-air-balance, and theta_cw to hot-water-needs. we is the
+  omega_a of air that enters a group from outdoors. theta_base_ext goes to the sheets on restarting the heating and on
+  distribution networks, which call it θext_base (pp. 557, 570 and 611). Everything else in the file keeps its name and its value (p. 31):
+  the position of the sun, which goes straight to sun-and-sky-on-a-surface, the direction of the wind, for which these pages
+  do not say from where it is counted, and the calendar.
+  theta_base_ext is the same in every hour of the year. The components that need only a part of the results do not need
+  the inputs of the others.
+  One calculation does without this component: the simulated laboratory test of water heaters with a heat pump (IdCET) fixes the
+  outdoor air at 7 °C and the cold water at 10 °C, without altitude correction (Eq. 2225, p. 1275).
+  Three calculations on the same pages are left out: the illuminances (p. 32), which are in sun-and-sky-on-a-surface,
+  the legal time (p. 31), which is in legal-time, and the adaptive comfort period (Eqs. 1 and 2, pp. 32–33), which is in
+  running-mean-outdoor-temperature and adaptive-comfort-period.
+
+constants:
+  Alt_1: { unit: m, value: '400', section: 3.1.3, page: 32, meaning: 'altitude up to which the lowest correction applies, inclusive. The three names for altitudes of sites and the three for corrections are ours' }
+  Alt_2: { unit: m, value: '800', section: 3.1.3, page: 32, meaning: 'altitude up to which the middle correction applies, inclusive' }
+  altcorr_1: { unit: m, value: '100', section: 3.1.3, page: 32, meaning: 'altitude that stands for a site up to 400 m. Also for a site at sea level' }
+  altcorr_2: { unit: m, value: '500', section: 3.1.3, page: 32, meaning: altitude that stands for a site above 400 m and up to 800 m }
+  altcorr_3: { unit: m, value: '900', section: 3.1.3, page: 32, meaning: 'altitude that stands for any site above 800 m, however high' }
+  dT_alt: { unit: K/m, value: '0.005', section: 3.1.3, page: 31, meaning: 'fall of the temperature of air and water per metre of altitude. Printed without a name or a unit, like the next one' }
+  dw_alt: { unit: g/(kg*m), value: '0.0025', section: 3.1.3, page: 31, meaning: fall of the water vapour per metre of altitude }
+  g_per_kg: { unit: g/kg, value: '1000', section: 3.1.3, page: 31, meaning: the 1000 that turns g/kg into kg/kg }
+  Cvent: { unit: '1', value: '0.9', section: 3.2.3.8, page: 41, meaning: 'local correction of the wind speed, a fixed convention (also p. 37). The formula prints Cven' }
+
+inputs:
+  departement:
+    unit: choice
+    one_of: [
+      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17',
+      '18', '19', '21', '22', '23', '24', '25', '26', '27', '28', '29', '2A', '2B', '30', '31', '32', '33',
+      '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50',
+      '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67',
+      '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84',
+      '85', '86', '87', '88', '89', '90', '91', '92', '93', '94', '95']
+    meaning: 'the French département of the site. Table 1 (p. 28) calls it a number from 1 to 95. The table of p. 31 has 2A and 2B for Corsica, and no 20 and no overseas départements'
+  Alt: { unit: m, meaning: 'altitude of the site above sea level. Table 1 gives 0 as the minimum. A site below it is calculated like one at 0. See the reading limits-of-table-1' }
+  Te0: { unit: degC, meaning: 'dry-bulb temperature of the outdoor air at sea level, as an ordinary thermometer shows it. Table 1 gives −20 and 50 as its limits. See the reading limits-of-table-1' }
+  we0: { unit: g/kg, meaning: 'grams of water vapour per kg of dry air at sea level. Table 1 gives 0 and 25 as its limits' }
+  Teau0: { unit: degC, meaning: 'temperature of the cold water that supplies the hot water system, at altitude 0' }
+  T_eciel_0: { unit: degC, meaning: 'temperature of the sky in the weather file. The text writes Teciel both for this and for the result. The 0 is ours. See the reading unit-of-the-sky-temperature of sun-and-sky-on-a-surface' }
+  RdirnDn: { unit: W/m**2, meaning: direct solar irradiance on a plane facing the sun }
+  Rdiff: { unit: W/m**2, meaning: diffuse solar irradiance on a horizontal plane }
+  Vent: { unit: m/s, meaning: 'wind speed at a height of 10 m in the weather file, not yet multiplied by Cvent' }
+
+tables:
+  T_base_ext_0:
+    unit: degC
+    by: [departement]
+    table: 'without a number, §3.1.3'
+    page: 31
+    meaning: 'winter design temperature of the département at altitude 0. The table prints no unit. Table 1 (p. 29) gives °C'
+    values: {
+      '01': '-9', '02': '-9', '03': '-9', '05': '-9', '08': '-9', '10': '-9', '14': '-9', '15': '-9',
+      '19': '-9', '21': '-9', '23': '-9', '25': '-9', '27': '-9', '28': '-9', '38': '-9', '39': '-9',
+      '42': '-9', '43': '-9', '45': '-9', '51': '-9', '52': '-9', '54': '-9', '55': '-9', '57': '-9',
+      '58': '-9', '59': '-9', '60': '-9', '61': '-9', '62': '-9', '63': '-9', '67': '-9', '68': '-9',
+      '69': '-9', '70': '-9', '71': '-9', '73': '-9', '74': '-9', '75': '-9', '76': '-9', '77': '-9',
+      '78': '-9', '80': '-9', '87': '-9', '88': '-9', '89': '-9', '90': '-9', '91': '-9', '92': '-9',
+      '93': '-9', '94': '-9', '95': '-9', '04': '-6', '07': '-6', '09': '-6', '12': '-6', '16': '-6',
+      '17': '-6', '18': '-6', '22': '-6', '24': '-6', '26': '-6', '29': '-6', '31': '-6', '32': '-6',
+      '33': '-6', '35': '-6', '36': '-6', '37': '-6', '40': '-6', '41': '-6', '44': '-6', '46': '-6',
+      '47': '-6', '48': '-6', '49': '-6', '50': '-6', '53': '-6', '56': '-6', '64': '-6', '65': '-6',
+      '72': '-6', '79': '-6', '82': '-6', '81': '-6', '84': '-6', '85': '-6', '86': '-6', '06': '-3',
+      '11': '-3', '13': '-3', '2A': '-3', '2B': '-3', '30': '-3', '34': '-3', '66': '-3', '83': '-3' }
+
+equations:
+  altcorr:
+    unit: m
+    basis: Three cases printed without a number in §3.1.3, p. 32
+    is: altcorr_1 if Alt <= Alt_1 else altcorr_2 if Alt <= Alt_2 else altcorr_3
+    meaning: 'altitude that the corrections use instead of the real one. See the reading steps-of-the-altitude'
+  theta_base_ext_0: { unit: degC, basis: 'Table without a number in §3.1.3, p. 31', is: 'T_base_ext_0[departement]', meaning: winter design temperature at altitude 0 }
+  theta_base_ext:
+    unit: degC
+    basis: 'Printed without a number in §3.1.3, p. 31'
+    is: theta_base_ext_0 - dT_alt * altcorr
+    meaning: 'winter design temperature at the site (température extérieure de base), the same all year. The formula prints θbase_ext, its table θbase_ex_0'
+  T_e: { unit: degC, basis: 'Printed without a number in §3.1.3, p. 31', is: Te0 - dT_alt * altcorr, meaning: temperature of the outdoor air at the site }
+  theta_e: { unit: degC, basis: Another name for T_e. Ours., is: T_e, meaning: T_e under the name that group-exchanges uses }
+  theta_ext: { unit: degC, basis: Another name for T_e. Ours., is: T_e, meaning: T_e under the name that zone-air-balance uses }
+  we:
+    unit: '1'
+    basis: 'Printed without a number in §3.1.3, p. 31'
+    is: (we0 - dw_alt * altcorr) / g_per_kg
+    meaning: 'kg of water vapour per kg of dry outdoor air at the site. Can be slightly negative. See the readings negative-humidity and more-vapour-than-air-can-hold'
+  theta_cw:
+    unit: degC
+    basis: 'Printed without a number in §3.1.3, p. 31, as Teau'
+    is: Teau0 - dT_alt * altcorr
+    meaning: 'temperature of the cold water at the site. Printed Teau here and θcw where it is used. Page 34 announces this temperature in sheet 3.2 too, but the only formula is this one. See the reading cold-water-below-zero'
+  I_Dn: { unit: W/m**2, basis: See the reading two-names-for-sunlight., is: RdirnDn, meaning: 'direct solar irradiance on a plane facing the sun, not corrected for altitude' }
+  I_di: { unit: W/m**2, basis: See the reading two-names-for-sunlight., is: Rdiff, meaning: 'diffuse solar irradiance on a horizontal plane, not corrected for altitude' }
+  T_eciel: { unit: degC, basis: Page 31 says in words that an output with the name of an input has its value, is: T_eciel_0, meaning: temperature of the sky. See the reading sky-temperature-at-altitude }
+  V_ventc:
+    unit: m/s
+    basis: 'Printed without a number in §3.2.3.8, p. 41, as Ventc'
+    is: Vent * Cvent
+    meaning: 'wind speed at a height of 10 m, corrected for the surroundings. Figures 18 and 19 (pp. 131–132) send it to the air flows, and Eq. 100 (p. 114) compares it with a limit for blinds'
+
+outputs: [T_e, theta_e, theta_ext, we, theta_cw, theta_base_ext, I_Dn, I_di, T_eciel, V_ventc]
+
+readings:
+  steps-of-the-altitude:
+    kind: wording
+    question: Which correction applies at exactly 400 m?
+    where: §3.1.3, p. 32
+    options:
+      lowest:
+        says: That for 100 m. The middle one starts just above 400 m and includes 800 m.
+      middle:
+        says: That for 500 m. Its case also names 400 m, and the word "inclus" could cover both ends.
+        sets:
+          altcorr: altcorr_1 if Alt < Alt_1 else altcorr_2 if Alt <= Alt_2 else altcorr_3
+    chosen: lowest
+    because: >
+      The first case says that the altitude is below or equal to 400 m, so it holds there. The second says between 400 m
+      and 800 m inclusive, and the third above 800 m, so 800 m is in the second. Nothing is interpolated: one metre more
+      than 400 m makes the air 2 K colder. A site at sea level gets the correction for 100 m too, although the weather
+      data already hold for sea level.
+    in_2012: Pages 41–42 print the same three cases.
+    status: The text itself.
+  negative-humidity:
+    kind: gap
+    question: What if the humidity comes out below zero?
+    where: §3.1.3, pp. 31–32, and Table 1, p. 28
+    options:
+      as-it-comes:
+        says: Use the negative value.
+      limit-to-zero:
+        says: Take 0 instead, because air cannot hold less than no water.
+        sets:
+          we: max(0, (we0 - dw_alt * altcorr) / g_per_kg)
+    chosen: as-it-comes
+    because: >
+      The formula has no lower limit. Table 1 lets we0 be 0, so the result can go down to −0.00225 kg/kg. It is negative when
+      we0 is below 0.25, 1.25 or 2.25 g/kg, for a site up to 400 m, up to 800 m and above. That is no real humidity, and a
+      program should not call it one. But a limit would be a rule of our own. group-exchanges and zone-air-balance accept
+      the negative value.
+    in_2012: Page 41 prints the same formula without a limit, and p. 39 the same bounds for we0.
+    status: No official answer known. Two editions have the same gap.
+  cold-water-below-zero:
+    kind: gap
+    question: What if the cold water comes out at or below 0 °C?
+    where: §3.1.3, pp. 31–32, and Table 1, p. 28
+    options:
+      as-it-comes:
+        says: Use the value, also when it is negative.
+      limit-to-zero:
+        says: Take 0 °C instead, because water in a pipe is not colder than ice.
+        sets:
+          theta_cw: max(0, Teau0 - dT_alt * altcorr)
+    chosen: as-it-comes
+    because: >
+      The formula has no lower limit, and Table 1 gives none for Teau0. The result is negative when Teau0 is below 0.5, 2.5 or
+      4.5 °C, for a site up to 400 m, up to 800 m and above. The need for hot water is a difference from 40 °C, so
+      hot-water-needs can use such a value. A limit would be a rule of our own.
+    in_2012: Page 41 prints the same formula without a limit, and p. 39 gives none for Teau0.
+    status: No official answer known. Two editions have the same gap.
+  more-vapour-than-air-can-hold:
+    kind: gap
+    question: What if the colder air at the site cannot hold the water vapour that is left?
+    where: §3.1.3, p. 31, and Table 1, pp. 28–30
+    options:
+      as-it-comes:
+        says: Use the corrected humidity, also above saturation.
+      limit-to-saturation:
+        says: >
+          Take the most that the air can hold at its corrected temperature. Table 1 lists the saturation pressure Pvs and the
+          pressure P, but this sheet prints no formula with them, so this option cannot be calculated here.
+    chosen: as-it-comes
+    because: >
+      The two corrections are independent, and no equation of the sheet compares them. In warm air the humidity falls
+      too little to match. Saturated air of 20 °C holds about 14.7 g/kg. Above 800 m the method makes it 15.5 °C with
+      about 12.4 g/kg, where air at the pressure of Table 1 holds about 11.
+    in_2012: Page 41 prints the same two formulas, and p. 40 lists Pvs and P, also without a formula on those pages.
+    status: No official answer known.
+  sky-temperature-at-altitude:
+    kind: gap
+    question: Does the sky temperature follow the altitude correction of the air temperature?
+    where: §3.1.3, p. 31, and Table 1, pp. 28–29
+    options:
+      as-given:
+        says: >
+          No. The sky temperature of the file is used unchanged, as p. 31 says of outputs that have the name of an input. The
+          air is 0.5, 2.5 or 4.5 K colder at the site, so the difference with a cold sky shrinks by as much.
+      same-difference:
+        says: >
+          Yes. Keep the difference between sky and air that the file has. Table 1 calls it dTeciel. The text does not print this.
+        sets:
+          T_eciel: T_e + (T_eciel_0 - Te0)
+    chosen: as-given
+    because: >
+      It is what p. 31 prints, and its list of corrections has no sky temperature. Against it, Table 1 declares dTeciel
+      and no formula of sheets 3.1 and 3.2 uses it, which hints at the other option. As printed, a sky less than 4.5 K colder than the air in the file can be warmer than the air at the site. sun-and-sky-on-a-surface has the same reading.
+    in_2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
+    status: No official answer known.
+  limits-of-table-1:
+    kind: gap
+    question: Must a value outside the minimum and maximum of Table 1 be refused?
+    where: Table 1, p. 28, with §3.1.3, pp. 31–32
+    options:
+      only-the-impossible:
+        says: >
+          Refuse only what cannot exist: negative water vapour, wind or sunlight in the file. Calculate an air temperature
+          outside −20 to 50 °C, more than 25 g/kg of water vapour, more than 1370 W/m² of sunlight and a site below sea level.
+      every-limit:
+        says: Refuse everything outside the table. No formula changes, so this option is not calculated here.
+    chosen: only-the-impossible
+    because: >
+      The text does not say what happens outside the limits. The formulas hold there: the first case of p. 32 covers every
+      altitude up to 400 m, also a negative one. The limits describe the input, since −20 °C itself becomes −24.5 °C at the
+      site. A program may warn. Against it, a value far outside is probably a mistake in the file. zone-air-balance
+      does refuse a site below sea level.
+    in_2012: Table 1, p. 39, prints the same limits, and pp. 41–42 the same cases without a word on them.
+    status: No official answer known. The choice changes no result that both options give.
+  two-names-for-sunlight:
+    kind: wording
+    question: Are the irradiances IDn and Idi those of the weather file?
+    where: Table 1, pp. 28–29, and §3.1.3, pp. 31–32
+    options:
+      the-same:
+        says: Yes, unchanged. IDn is RdirnDn and Idi is Rdiff.
+    chosen: the-same
+    because: >
+      Page 31 passes on the values whose name does not change. These two names change, and no formula turns one into the other.
+      But Table 1 describes them in the same words and the same unit on both pages, and p. 32 uses IDn and Idi as known values.
+    in_2012: The same two pairs of names, pp. 39–40, and no formula on pp. 41–42.
+    status: No official answer known. No other reading was found.
+  listed-but-never-used:
+    kind: gap
+    question: What do the distances to the sea and to the town, and the other unused names of Table 1, change?
+    where: Table 1, pp. 28–30, and §3.1.3, pp. 31–33
+    options:
+      nothing:
+        says: Nothing. No input stands for them here.
+      local-correction:
+        says: >
+          They correct the weather for the place of the building. The text prints no formula for that, so this option cannot be
+          calculated here.
+    chosen: nothing
+    because: >
+      Table 1 lists Dmer and Durb, the relative humidity Hr0, the saturation pressure Pvs, the pressure P, the difference dTeciel and
+      the latitude and longitude, and Mode, the number of the calculation that is running. No formula of §3.1.3 uses them. Dmer and Durb return only in a table (p. 99) and two diagrams
+      (pp. 101 and 177), which send them to the weather sheet. The one local correction that is printed, that of the wind, is
+      a fixed factor for every site. Hr0 belongs to the air at sea level. It is not the relative humidity at the site, which the
+      sheet does not give.
+    in_2012: Table 1, pp. 39–40, lists the same names, and pp. 41–42 use none of them.
+    status: No official answer known.
+
+domain:
+  - { require: we0 >= 0, because: a mass of water is not negative. Only the correction can make it so }
+  - { require: RdirnDn >= 0, because: an irradiance is not negative (Table 1) }
+  - { require: Rdiff >= 0, because: an irradiance is not negative (Table 1) }
+  - { require: Vent >= 0, because: a speed is not negative (Table 1) }
+
+properties:
+  - name: from sea level up to 1200 m the altitude that counts is never more than 300 m from the real one
+    when: Alt >= 0 and Alt <= Alt_1 + Alt_2
+    true: abs(altcorr - Alt) <= altcorr_2 - 2 * altcorr_1
+  - name: it is 100 m above the lower end of a step of 400 m, and the third step has no upper end
+    zero: altcorr - Alt_1 / 4 - Alt_1 * min(2, max(0, 0 - floor(0 - Alt / Alt_1) - 1))
+  - name: air and cold water cool by the same amount
+    zero: (Te0 - T_e) - (Teau0 - theta_cw)
+  - name: so does the design temperature
+    zero: (Te0 - T_e) - (T_base_ext_0[departement] - theta_base_ext)
+  - name: >
+      when the air cools by the 3 K between the design temperatures of Lille and Nantes, every kilogram of it loses 1.5 g
+      of water
+    zero: 1000 * (we0 / g_per_kg - we) - 1.5 * (Te0 - T_e) / (T_base_ext_0['44'] - T_base_ext_0['59'])
+  - name: a site is colder than sea level by at least a sixth of those 3 K and at most one and a half times
+    true: >
+      6 * (Te0 - T_e) >= T_base_ext_0['44'] - T_base_ext_0['59']
+      and 2 * (Te0 - T_e) <= 3 * (T_base_ext_0['44'] - T_base_ext_0['59'])
+  - name: the air loses water and never gains it
+    true: g_per_kg * we < we0
+  - name: the correction takes at most 2.25 g of water per kg of air
+    true: we >= -0.00225
+  - name: there are three design temperatures, those of Lille, Nantes and Nice
+    zero: (theta_base_ext_0 - T_base_ext_0['59']) * (theta_base_ext_0 - T_base_ext_0['44']) * (theta_base_ext_0 - T_base_ext_0['06'])
+  - name: the three names for the temperature of the air mean the same
+    true: theta_e == T_e and theta_ext == T_e
+  - name: a weather file that is warmer everywhere by one amount gives a site that is warmer by it
+    shift: { by: '7.3', of: [Te0, Teau0, T_eciel_0], outputs: [T_e, theta_e, theta_ext, theta_cw, T_eciel] }
+  - name: a warmer sky changes nothing but the sky
+    shift: { by: '7.3', of: [T_eciel_0], outputs: [T_eciel] }
+  - name: warmer cold water changes nothing but the cold water
+    shift: { by: '7.3', of: [Teau0], outputs: [theta_cw] }
+  - name: a lower site is never colder, and its air never drier
+    when: Alt >= Alt_1
+    rises: { by: '-390', of: [Alt], outputs: [T_e, theta_e, theta_ext, we, theta_cw, theta_base_ext] }
+  - name: twice the wind and sunlight at sea level give twice as much at the site
+    scale: { by: '2', of: [Vent, RdirnDn, Rdiff], grows: [V_ventc, I_Dn, I_di] }
+  - name: the surroundings take a tenth of the wind
+    zero: 10 * (Vent - V_ventc) - Vent
+  - name: the sunlight is that of the file
+    true: I_Dn == RdirnDn and I_di == Rdiff
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. The results jump at 400 m and 800 m. Compare the altitude exactly.

@@ -1,0 +1,3611 @@
+{
+ "component": "hot-water-needs",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-N1-house-middle",
+   "why": "both emitters in the 30-70 m2 branch, N_max < 1.75, cap 392",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 120,
+    "Rat_eme": [
+     0.55,
+     0.45
+    ],
+    "Nb_lgt_e": [
+     2,
+     1
+    ],
+    "corr_e": [
+     0.9,
+     1.05
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0137,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     66,
+     54
+    ],
+    "N_adeq_em": [
+     2.1125,
+     1.45
+    ],
+    "V_uw_hebdo": [
+     828.1,
+     568.4
+    ],
+    "V_uw_hebdo_corr": [
+     745.29,
+     596.82
+    ],
+    "V_uw_em": [
+     10.210473,
+     8.176434
+    ],
+    "Q_w_em": [
+     359.8058369997,
+     288.1285400826
+    ],
+    "Q_w_gr": 647.9343770823,
+    "Q_w_bruts_gr": 674.192396745
+   }
+  },
+  {
+   "id": "reader-N2-house-outer",
+   "why": "first and third branches of 1684, both branches of 1685",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 200,
+    "Rat_eme": [
+     0.1,
+     0.9
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.95,
+     0.88
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0137,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     20,
+     180
+    ],
+    "N_adeq_em": [
+     1,
+     2.575
+    ],
+    "V_uw_hebdo": [
+     392,
+     1009.4
+    ],
+    "V_uw_hebdo_corr": [
+     372.4,
+     888.272
+    ],
+    "V_uw_em": [
+     5.10188,
+     12.1693264
+    ],
+    "Q_w_em": [
+     179.784639132,
+     428.83367607696
+    ],
+    "Q_w_gr": 608.61831520896,
+    "Q_w_bruts_gr": 676.557984102
+   }
+  },
+  {
+   "id": "reader-N3-house-thresholds",
+   "why": "exactly 30 and exactly 70 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9,
+     0.8
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.021,
+    "theta_cw": 12.3
+   },
+   "expect": {
+    "A_gr_em": [
+     30,
+     70
+    ],
+    "N_adeq_em": [
+     1,
+     1.75
+    ],
+    "V_uw_hebdo": [
+     392,
+     686
+    ],
+    "V_uw_hebdo_corr": [
+     352.8,
+     548.8
+    ],
+    "V_uw_em": [
+     7.4088,
+     11.5248
+    ],
+    "Q_w_em": [
+     238.67523288,
+     371.27258448
+    ],
+    "Q_w_gr": 609.94781736,
+    "Q_w_bruts_gr": 729.2854338
+   }
+  },
+  {
+   "id": "reader-N4-house-tiny",
+   "why": "7.2 m2 takes 40*A, 12.8 m2 takes 392",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 20,
+    "Rat_eme": [
+     0.36,
+     0.64
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9,
+     1.1
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.021,
+    "theta_cw": 12.3
+   },
+   "expect": {
+    "A_gr_em": [
+     7.2,
+     12.8
+    ],
+    "N_adeq_em": [
+     1,
+     1
+    ],
+    "V_uw_hebdo": [
+     288,
+     392
+    ],
+    "V_uw_hebdo_corr": [
+     259.2,
+     431.2
+    ],
+    "V_uw_em": [
+     5.4432,
+     9.0552
+    ],
+    "Q_w_em": [
+     175.35323232,
+     291.71417352
+    ],
+    "Q_w_gr": 467.06740584,
+    "Q_w_bruts_gr": 460.031628
+   }
+  },
+  {
+   "id": "reader-N5-flats",
+   "why": "middle and upper branches of 1688",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 320,
+    "Rat_eme": [
+     0.225,
+     0.775
+    ],
+    "Nb_lgt_e": [
+     3,
+     4
+    ],
+    "corr_e": [
+     0.9,
+     0.85
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0083,
+    "theta_cw": 14.1
+   },
+   "expect": {
+    "A_gr_em": [
+     72,
+     248
+    ],
+    "N_adeq_em": [
+     3.7875,
+     7.504
+    ],
+    "V_uw_hebdo": [
+     1484.7,
+     2941.568
+    ],
+    "V_uw_hebdo_corr": [
+     1336.23,
+     2500.3328
+    ],
+    "V_uw_em": [
+     11.090709,
+     20.75276224
+    ],
+    "Q_w_em": [
+     334.0710092853,
+     625.108478364608
+    ],
+    "Q_w_gr": 959.179487649908,
+    "Q_w_bruts_gr": 1106.61174956948
+   }
+  },
+  {
+   "id": "reader-N6-flats-thresholds",
+   "why": "exactly 10 and exactly 50 m2",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 250,
+    "Rat_eme": [
+     0.2,
+     0.8
+    ],
+    "Nb_lgt_e": [
+     5,
+     4
+    ],
+    "corr_e": [
+     0.9,
+     0.8
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0083,
+    "theta_cw": 14.1
+   },
+   "expect": {
+    "A_gr_em": [
+     50,
+     200
+    ],
+    "N_adeq_em": [
+     5,
+     7
+    ],
+    "V_uw_hebdo": [
+     1960,
+     2744
+    ],
+    "V_uw_hebdo_corr": [
+     1764,
+     2195.2
+    ],
+    "V_uw_em": [
+     14.6412,
+     18.22016
+    ],
+    "Q_w_em": [
+     441.01783404,
+     548.822193472
+    ],
+    "Q_w_gr": 989.840027512,
+    "Q_w_bruts_gr": 1176.04755744
+   }
+  },
+  {
+   "id": "reader-N7-flats-tiny",
+   "why": "8 m2 rooms: lower branch of 1688 and 40*A in 1690; 30 m2 beside it",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 160,
+    "Rat_eme": [
+     0.25,
+     0.75
+    ],
+    "Nb_lgt_e": [
+     5,
+     4
+    ],
+    "corr_e": [
+     0.9,
+     0.8
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0083,
+    "theta_cw": 14.1
+   },
+   "expect": {
+    "A_gr_em": [
+     40,
+     120
+    ],
+    "N_adeq_em": [
+     5,
+     5.5
+    ],
+    "V_uw_hebdo": [
+     1600,
+     2156
+    ],
+    "V_uw_hebdo_corr": [
+     1440,
+     1724.8
+    ],
+    "V_uw_em": [
+     11.952,
+     14.31584
+    ],
+    "Q_w_em": [
+     360.0145584,
+     431.217437728
+    ],
+    "Q_w_gr": 791.231996128,
+    "Q_w_bruts_gr": 939.03797316
+   }
+  },
+  {
+   "id": "reader-N8a-one-house-one-emitter",
+   "why": "one 120 m2 house, one emitter",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 120,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.9
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0137,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     120
+    ],
+    "N_adeq_em": [
+     2.125
+    ],
+    "V_uw_hebdo": [
+     833
+    ],
+    "V_uw_hebdo_corr": [
+     749.7
+    ],
+    "V_uw_em": [
+     10.27089
+    ],
+    "Q_w_em": [
+     361.934865621
+    ],
+    "Q_w_gr": 361.934865621,
+    "Q_w_bruts_gr": 402.14985069
+   }
+  },
+  {
+   "id": "reader-N8b-one-house-two-emitters",
+   "why": "same house served by two emitters; Nb_maison min is 1",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 120,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.9,
+     0.9
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0137,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     60,
+     60
+    ],
+    "N_adeq_em": [
+     1.5625,
+     1.5625
+    ],
+    "V_uw_hebdo": [
+     612.5,
+     612.5
+    ],
+    "V_uw_hebdo_corr": [
+     551.25,
+     551.25
+    ],
+    "V_uw_em": [
+     7.552125,
+     7.552125
+    ],
+    "Q_w_em": [
+     266.1285776625,
+     266.1285776625
+    ],
+    "Q_w_gr": 532.257155325,
+    "Q_w_bruts_gr": 591.39683925
+   }
+  },
+  {
+   "id": "reader-N8c-one-house-half-counts",
+   "why": "same, houses shared between emitters",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 120,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     0.5,
+     0.5
+    ],
+    "corr_e": [
+     0.9,
+     0.9
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0137,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     60,
+     60
+    ],
+    "N_adeq_em": [
+     1.0625,
+     1.0625
+    ],
+    "V_uw_hebdo": [
+     416.5,
+     416.5
+    ],
+    "V_uw_hebdo_corr": [
+     374.85,
+     374.85
+    ],
+    "V_uw_em": [
+     5.135445,
+     5.135445
+    ],
+    "Q_w_em": [
+     180.9674328105,
+     180.9674328105
+    ],
+    "Q_w_gr": 361.934865621,
+    "Q_w_bruts_gr": 402.14985069
+   }
+  },
+  {
+   "id": "reader-W1-key-sums-to-one",
+   "why": "the key is a distribution: sum over 168 h = 1 in every month. The whole week at once: p_s_ECS is the sum of its hours",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 180,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.88
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 1,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "V_uw_hebdo_corr": [
+     888.272
+    ],
+    "V_uw_em": [
+     888.272
+    ],
+    "Q_w_gr": 31301.7281808
+   }
+  },
+  {
+   "id": "reader-W2-key-carries-season",
+   "why": "the key carries the seasonal variation of Note 1: sum over 168 h = seasonal factor. The whole week at once: p_s_ECS is the sum of its hours",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 180,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.88
+    ],
+    "p_a_ECS": 1.15,
+    "p_s_ECS": 1,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "V_uw_hebdo_corr": [
+     888.272
+    ],
+    "V_uw_em": [
+     1021.5128
+    ],
+    "Q_w_gr": 35996.98740792
+   }
+  },
+  {
+   "id": "reader-W3a-absence-ignored",
+   "why": "as printed: I_occ_zone enters no formula",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 180,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.88
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.05,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "V_uw_hebdo_corr": [
+     888.272
+    ],
+    "Q_w_em": [
+     1565.08640904
+    ]
+   }
+  },
+  {
+   "id": "house-on-a-winter-morning",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     20.75846976
+    ],
+    "Q_w_em": [
+     772.54721058816
+    ],
+    "Q_w_gr": 772.54721058816,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-on-a-summer-morning",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.028,
+    "theta_cw": 19
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     18.78147264
+    ],
+    "Q_w_em": [
+     458.69990628672
+    ],
+    "Q_w_gr": 458.69990628672,
+    "Q_w_bruts_gr": 502.96042356
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0266
+   }
+  },
+  {
+   "id": "house-at-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "house-in-the-absent-week",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 0,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "house-with-large-bath",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     1.02
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     789.684
+    ],
+    "V_uw_em": [
+     23.2167096
+    ],
+    "Q_w_em": [
+     864.0330644736
+    ],
+    "Q_w_gr": 864.0330644736,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-of-exactly-30-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 30,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     30
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     392
+    ],
+    "V_uw_hebdo_corr": [
+     357.504
+    ],
+    "V_uw_em": [
+     10.5106176
+    ],
+    "Q_w_em": [
+     391.1631446016
+    ],
+    "Q_w_gr": 391.1631446016,
+    "Q_w_bruts_gr": 428.9069568
+   },
+   "intermediate": {
+    "A_lgt": [
+     30
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1.375
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-of-50-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 50,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     50
+    ],
+    "N_adeq_em": [
+     1.375
+    ],
+    "V_uw_hebdo": [
+     539
+    ],
+    "V_uw_hebdo_corr": [
+     491.568
+    ],
+    "V_uw_em": [
+     14.4520992
+    ],
+    "Q_w_em": [
+     537.8493238272
+    ],
+    "Q_w_gr": 537.8493238272,
+    "Q_w_bruts_gr": 589.7470656
+   },
+   "intermediate": {
+    "A_lgt": [
+     50
+    ],
+    "N_max_house": [
+     1.375
+    ],
+    "N_max_flat": [
+     1.75
+    ],
+    "N_max": [
+     1.375
+    ],
+    "Nu_em": [
+     1.375
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-of-exactly-70-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 70,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     70
+    ],
+    "N_adeq_em": [
+     1.75
+    ],
+    "V_uw_hebdo": [
+     686
+    ],
+    "V_uw_hebdo_corr": [
+     625.632
+    ],
+    "V_uw_em": [
+     18.3935808
+    ],
+    "Q_w_em": [
+     684.5355030528
+    ],
+    "Q_w_gr": 684.5355030528,
+    "Q_w_bruts_gr": 750.5871744
+   },
+   "intermediate": {
+    "A_lgt": [
+     70
+    ],
+    "N_max_house": [
+     1.75
+    ],
+    "N_max_flat": [
+     2.45
+    ],
+    "N_max": [
+     1.75
+    ],
+    "Nu_em": [
+     1.75
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-of-20-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 20,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     20
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     392
+    ],
+    "V_uw_hebdo_corr": [
+     357.504
+    ],
+    "V_uw_em": [
+     10.5106176
+    ],
+    "Q_w_em": [
+     391.1631446016
+    ],
+    "Q_w_gr": 391.1631446016,
+    "Q_w_bruts_gr": 428.9069568
+   },
+   "intermediate": {
+    "A_lgt": [
+     20
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1.1875
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-below-the-weekly-limit",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 8,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     8
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     320
+    ],
+    "V_uw_hebdo_corr": [
+     291.84
+    ],
+    "V_uw_em": [
+     8.580096
+    ],
+    "Q_w_em": [
+     319.316852736
+    ],
+    "Q_w_gr": 319.316852736,
+    "Q_w_bruts_gr": 350.128128
+   },
+   "intermediate": {
+    "A_lgt": [
+     8
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     320
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "three-attached-houses",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 255,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     3
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     255
+    ],
+    "N_adeq_em": [
+     5.5875
+    ],
+    "V_uw_hebdo": [
+     2190.3
+    ],
+    "V_uw_hebdo_corr": [
+     1997.5536
+    ],
+    "V_uw_em": [
+     58.72807584
+    ],
+    "Q_w_em": [
+     2185.62407046144
+    ],
+    "Q_w_gr": 2185.62407046144,
+    "Q_w_bruts_gr": 2396.51762112
+   },
+   "intermediate": {
+    "A_lgt": [
+     85
+    ],
+    "N_max_house": [
+     2.125
+    ],
+    "N_max_flat": [
+     2.975
+    ],
+    "N_max": [
+     2.125
+    ],
+    "Nu_em": [
+     5.5875
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-with-two-systems",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.912,
+     1
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     50,
+     50
+    ],
+    "N_adeq_em": [
+     1.375,
+     1.375
+    ],
+    "V_uw_hebdo": [
+     539,
+     539
+    ],
+    "V_uw_hebdo_corr": [
+     491.568,
+     539
+    ],
+    "V_uw_em": [
+     14.4520992,
+     15.8466
+    ],
+    "Q_w_em": [
+     537.8493238272,
+     589.7470656
+    ],
+    "Q_w_gr": 1127.5963894272,
+    "Q_w_bruts_gr": 1179.4941312
+   },
+   "intermediate": {
+    "A_lgt": [
+     50,
+     50
+    ],
+    "N_max_house": [
+     1.375,
+     1.375
+    ],
+    "N_max_flat": [
+     1.75,
+     1.75
+    ],
+    "N_max": [
+     1.375,
+     1.375
+    ],
+    "Nu_em": [
+     1.375,
+     1.375
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-divided-over-two-systems",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     0.5,
+     0.5
+    ],
+    "corr_e": [
+     0.912,
+     1
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     50,
+     50
+    ],
+    "N_adeq_em": [
+     0.9875,
+     0.9875
+    ],
+    "V_uw_hebdo": [
+     387.1,
+     387.1
+    ],
+    "V_uw_hebdo_corr": [
+     353.0352,
+     387.1
+    ],
+    "V_uw_em": [
+     10.37923488,
+     11.38074
+    ],
+    "Q_w_em": [
+     386.27360529408,
+     423.54561984
+    ],
+    "Q_w_gr": 809.81922513408,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100,
+     100
+    ],
+    "N_max_house": [
+     2.5,
+     2.5
+    ],
+    "N_max_flat": [
+     3.5,
+     3.5
+    ],
+    "N_max": [
+     2.5,
+     2.5
+    ],
+    "Nu_em": [
+     0.9875,
+     0.9875
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "flats-of-60-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 1200,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     20
+    ],
+    "corr_e": [
+     0.96
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     1200
+    ],
+    "N_adeq_em": [
+     37.1
+    ],
+    "V_uw_hebdo": [
+     14543.2
+    ],
+    "V_uw_hebdo_corr": [
+     13961.472
+    ],
+    "V_uw_em": [
+     410.4672768
+    ],
+    "Q_w_em": [
+     15275.9501733888
+    ],
+    "Q_w_gr": 15275.9501733888,
+    "Q_w_bruts_gr": 15912.44809728
+   },
+   "intermediate": {
+    "A_lgt": [
+     60
+    ],
+    "N_max_house": [
+     1.5625
+    ],
+    "N_max_flat": [
+     2.1
+    ],
+    "N_max": [
+     2.1
+    ],
+    "Nu_em": [
+     37.1
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "flats-of-exactly-10-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 200,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     20
+    ],
+    "corr_e": [
+     0.96
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     200
+    ],
+    "N_adeq_em": [
+     20
+    ],
+    "V_uw_hebdo": [
+     7840
+    ],
+    "V_uw_hebdo_corr": [
+     7526.4
+    ],
+    "V_uw_em": [
+     221.27616
+    ],
+    "Q_w_em": [
+     8235.01357056
+    ],
+    "Q_w_gr": 8235.01357056,
+    "Q_w_bruts_gr": 8578.139136
+   },
+   "intermediate": {
+    "A_lgt": [
+     10
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     20
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "flats-of-exactly-50-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 1000,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     20
+    ],
+    "corr_e": [
+     0.96
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     1000
+    ],
+    "N_adeq_em": [
+     35
+    ],
+    "V_uw_hebdo": [
+     13720
+    ],
+    "V_uw_hebdo_corr": [
+     13171.2
+    ],
+    "V_uw_em": [
+     387.23328
+    ],
+    "Q_w_em": [
+     14411.27374848
+    ],
+    "Q_w_gr": 14411.27374848,
+    "Q_w_bruts_gr": 15011.743488
+   },
+   "intermediate": {
+    "A_lgt": [
+     50
+    ],
+    "N_max_house": [
+     1.375
+    ],
+    "N_max_flat": [
+     1.75
+    ],
+    "N_max": [
+     1.75
+    ],
+    "Nu_em": [
+     35
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "flats-of-30-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 600,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     20
+    ],
+    "corr_e": [
+     0.96
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     600
+    ],
+    "N_adeq_em": [
+     27.5
+    ],
+    "V_uw_hebdo": [
+     10780
+    ],
+    "V_uw_hebdo_corr": [
+     10348.8
+    ],
+    "V_uw_em": [
+     304.25472
+    ],
+    "Q_w_em": [
+     11323.14365952
+    ],
+    "Q_w_gr": 11323.14365952,
+    "Q_w_bruts_gr": 11794.941312
+   },
+   "intermediate": {
+    "A_lgt": [
+     30
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1.375
+    ],
+    "N_max": [
+     1.375
+    ],
+    "Nu_em": [
+     27.5
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "flats-on-two-systems",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 1200,
+    "Rat_eme": [
+     0.25,
+     0.75
+    ],
+    "Nb_lgt_e": [
+     8,
+     12
+    ],
+    "corr_e": [
+     0.96,
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     300,
+     900
+    ],
+    "N_adeq_em": [
+     12.125,
+     24.15
+    ],
+    "V_uw_hebdo": [
+     4753,
+     9466.8
+    ],
+    "V_uw_hebdo_corr": [
+     4562.88,
+     8633.7216
+    ],
+    "V_uw_em": [
+     134.148672,
+     253.83141504
+    ],
+    "Q_w_em": [
+     4992.476977152,
+     9446.58994212864
+    ],
+    "Q_w_gr": 14439.06691928064,
+    "Q_w_bruts_gr": 15558.59985792
+   },
+   "intermediate": {
+    "A_lgt": [
+     37.5,
+     75
+    ],
+    "N_max_house": [
+     1.140625,
+     1.875
+    ],
+    "N_max_flat": [
+     1.515625,
+     2.625
+    ],
+    "N_max": [
+     1.515625,
+     2.625
+    ],
+    "Nu_em": [
+     12.125,
+     24.15
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "cold-water-above-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 41
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     20.75846976
+    ],
+    "Q_w_em": [
+     -24.14210033088
+    ],
+    "Q_w_gr": -24.14210033088,
+    "Q_w_bruts_gr": -26.47160124
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "cold-water-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": -0.5
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     20.75846976
+    ],
+    "Q_w_em": [
+     977.75506340064
+    ],
+    "Q_w_gr": 977.75506340064,
+    "Q_w_bruts_gr": 1072.09985022
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "no-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 0,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     0
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     0
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     0
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     0
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "emitter-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1,
+     0
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.912,
+     1
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     100,
+     0
+    ],
+    "N_adeq_em": [
+     1.975,
+     1
+    ],
+    "V_uw_hebdo": [
+     774.2,
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704,
+     0
+    ],
+    "V_uw_em": [
+     20.75846976,
+     0
+    ],
+    "Q_w_em": [
+     772.54721058816,
+     0
+    ],
+    "Q_w_gr": 772.54721058816,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100,
+     0
+    ],
+    "N_max_house": [
+     2.5,
+     1
+    ],
+    "N_max_flat": [
+     3.5,
+     1
+    ],
+    "N_max": [
+     2.5,
+     1
+    ],
+    "Nu_em": [
+     1.975,
+     1
+    ],
+    "a_em": [
+     392,
+     0
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "refused-shares-that-leave-area-out",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.5,
+     0.4
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     1,
+     1
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "three-shares-of-0.333",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.333,
+     0.333,
+     0.333
+    ],
+    "Nb_lgt_e": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.912,
+     0.912,
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     33.3,
+     33.3,
+     33.3
+    ],
+    "N_adeq_em": [
+     1.061875,
+     1.061875,
+     1.061875
+    ],
+    "V_uw_hebdo": [
+     416.255,
+     416.255,
+     416.255
+    ],
+    "V_uw_hebdo_corr": [
+     379.62456,
+     379.62456,
+     379.62456
+    ],
+    "V_uw_em": [
+     11.160962064,
+     11.160962064,
+     11.160962064
+    ],
+    "Q_w_em": [
+     415.366364173824,
+     415.366364173824,
+     415.366364173824
+    ],
+    "Q_w_gr": 1246.099092521472,
+    "Q_w_bruts_gr": 1366.336724256
+   },
+   "intermediate": {
+    "A_lgt": [
+     33.3,
+     33.3,
+     33.3
+    ],
+    "N_max_house": [
+     1.061875,
+     1.061875,
+     1.061875
+    ],
+    "N_max_flat": [
+     1.436875,
+     1.436875,
+     1.436875
+    ],
+    "N_max": [
+     1.061875,
+     1.061875,
+     1.061875
+    ],
+    "Nu_em": [
+     1.061875,
+     1.061875,
+     1.061875
+    ],
+    "a_em": [
+     392,
+     392,
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "three-shares-of-0.333333",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.333333,
+     0.333333,
+     0.333333
+    ],
+    "Nb_lgt_e": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.912,
+     0.912,
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     33.3333,
+     33.3333,
+     33.3333
+    ],
+    "N_adeq_em": [
+     1.062499375,
+     1.062499375,
+     1.062499375
+    ],
+    "V_uw_hebdo": [
+     416.499755,
+     416.499755,
+     416.499755
+    ],
+    "V_uw_hebdo_corr": [
+     379.84777656,
+     379.84777656,
+     379.84777656
+    ],
+    "V_uw_em": [
+     11.167524630864,
+     11.167524630864,
+     11.167524630864
+    ],
+    "Q_w_em": [
+     415.6105966622346,
+     415.6105966622346,
+     415.6105966622346
+    ],
+    "Q_w_gr": 1246.8317899867038,
+    "Q_w_bruts_gr": 1367.140120599456
+   },
+   "intermediate": {
+    "A_lgt": [
+     33.3333,
+     33.3333,
+     33.3333
+    ],
+    "N_max_house": [
+     1.062499375,
+     1.062499375,
+     1.062499375
+    ],
+    "N_max_flat": [
+     1.437499375,
+     1.437499375,
+     1.437499375
+    ],
+    "N_max": [
+     1.062499375,
+     1.062499375,
+     1.062499375
+    ],
+    "Nu_em": [
+     1.062499375,
+     1.062499375,
+     1.062499375
+    ],
+    "a_em": [
+     392,
+     392,
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "refused-three-shares-of-0.33",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     0.33,
+     0.33,
+     0.33
+    ],
+    "Nb_lgt_e": [
+     1,
+     1,
+     1
+    ],
+    "corr_e": [
+     0.912,
+     0.912,
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-emitter",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [],
+    "Nb_lgt_e": [],
+    "corr_e": [],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-dwelling",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     0
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": -1,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-correction",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     -0.1
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share-of-the-week",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": -0.01,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 20.8,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     1,
+     12
+    ],
+    "corr_e": [
+     0.98,
+     0.93
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.014,
+    "theta_cw": 10.3
+   },
+   "expect": {
+    "A_gr_em": [
+     10.4,
+     10.4
+    ],
+    "N_adeq_em": [
+     1.0075,
+     12
+    ],
+    "V_uw_hebdo": [
+     394.94,
+     416
+    ],
+    "V_uw_hebdo_corr": [
+     387.0412,
+     386.88
+    ],
+    "V_uw_em": [
+     5.4185768,
+     5.41632
+    ],
+    "Q_w_em": [
+     187.16360310648,
+     187.085650752
+    ],
+    "Q_w_gr": 374.24925385848,
+    "Q_w_bruts_gr": 392.150634876
+   },
+   "intermediate": {
+    "A_lgt": [
+     10.4,
+     0.8666666666666667
+    ],
+    "N_max_house": [
+     1,
+     1
+    ],
+    "N_max_flat": [
+     1.0075,
+     1
+    ],
+    "N_max": [
+     1.0075,
+     1
+    ],
+    "Nu_em": [
+     1.0075,
+     12
+    ],
+    "a_em": [
+     392,
+     34.666666666666664
+    ],
+    "ah": 0.014
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 98.7,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     3
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 0,
+    "p_s_ECS": 0.029,
+    "theta_cw": 10.5
+   },
+   "expect": {
+    "A_gr_em": [
+     98.7
+    ],
+    "N_adeq_em": [
+     3.163125
+    ],
+    "V_uw_hebdo": [
+     1239.945
+    ],
+    "V_uw_hebdo_corr": [
+     1130.82984
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     32.9
+    ],
+    "N_max_house": [
+     1.054375
+    ],
+    "N_max_flat": [
+     1.429375
+    ],
+    "N_max": [
+     1.054375
+    ],
+    "Nu_em": [
+     3.163125
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 88.4,
+    "Rat_eme": [
+     0,
+     1
+    ],
+    "Nb_lgt_e": [
+     1,
+     12
+    ],
+    "corr_e": [
+     1.02,
+     0.95
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.029,
+    "theta_cw": 12.3
+   },
+   "expect": {
+    "A_gr_em": [
+     0,
+     88.4
+    ],
+    "N_adeq_em": [
+     1,
+     12
+    ],
+    "V_uw_hebdo": [
+     0,
+     3536
+    ],
+    "V_uw_hebdo_corr": [
+     0,
+     3359.2
+    ],
+    "V_uw_em": [
+     0,
+     92.54596
+    ],
+    "Q_w_em": [
+     0,
+     2981.377355996
+    ],
+    "Q_w_gr": 2981.377355996,
+    "Q_w_bruts_gr": 3138.29195368
+   },
+   "intermediate": {
+    "A_lgt": [
+     0,
+     7.366666666666666
+    ],
+    "N_max_house": [
+     1,
+     1
+    ],
+    "N_max_flat": [
+     1,
+     1
+    ],
+    "N_max": [
+     1,
+     1
+    ],
+    "Nu_em": [
+     1,
+     12
+    ],
+    "a_em": [
+     0,
+     294.6666666666667
+    ],
+    "ah": 0.02755
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 2082,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     12
+    ],
+    "corr_e": [
+     0.98
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.029,
+    "theta_cw": 3.8
+   },
+   "expect": {
+    "A_gr_em": [
+     2082
+    ],
+    "N_adeq_em": [
+     36.561
+    ],
+    "V_uw_hebdo": [
+     14331.912
+    ],
+    "V_uw_hebdo_corr": [
+     14045.27376
+    ],
+    "V_uw_em": [
+     386.947292088
+    ],
+    "Q_w_em": [
+     16290.713165280053
+    ],
+    "Q_w_gr": 16290.713165280053,
+    "Q_w_bruts_gr": 16623.17669926536
+   },
+   "intermediate": {
+    "A_lgt": [
+     173.5
+    ],
+    "N_max_house": [
+     4.3375
+    ],
+    "N_max_flat": [
+     6.0725
+    ],
+    "N_max": [
+     6.0725
+    ],
+    "Nu_em": [
+     36.561
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.02755
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 2,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.029,
+    "theta_cw": 1.3
+   },
+   "expect": {
+    "A_gr_em": [
+     2
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     80
+    ],
+    "V_uw_hebdo_corr": [
+     80
+    ],
+    "V_uw_em": [
+     2.204
+    ],
+    "Q_w_em": [
+     99.1978524
+    ],
+    "Q_w_gr": 99.1978524,
+    "Q_w_bruts_gr": 99.1978524
+   },
+   "intermediate": {
+    "A_lgt": [
+     2
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     80
+    ],
+    "ah": 0.02755
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 4.1,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.98
+    ],
+    "p_a_ECS": 0,
+    "p_s_ECS": 0,
+    "theta_cw": 2.1
+   },
+   "expect": {
+    "A_gr_em": [
+     4.1
+    ],
+    "N_adeq_em": [
+     1
+    ],
+    "V_uw_hebdo": [
+     164
+    ],
+    "V_uw_hebdo_corr": [
+     160.72
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     4.1
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     1
+    ],
+    "a_em": [
+     164
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 105.7,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     1.02
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     105.7
+    ],
+    "N_adeq_em": [
+     2.01775
+    ],
+    "V_uw_hebdo": [
+     790.958
+    ],
+    "V_uw_hebdo_corr": [
+     806.77716
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     105.7
+    ],
+    "N_max_house": [
+     2.6425
+    ],
+    "N_max_flat": [
+     3.6995
+    ],
+    "N_max": [
+     2.6425
+    ],
+    "Nu_em": [
+     2.01775
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 110.4,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nb_lgt_e": [
+     12,
+     4
+    ],
+    "corr_e": [
+     1,
+     0.8928
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.0215,
+    "theta_cw": 19.3
+   },
+   "expect": {
+    "A_gr_em": [
+     33.12,
+     77.28
+    ],
+    "N_adeq_em": [
+     12,
+     4.699
+    ],
+    "V_uw_hebdo": [
+     1324.8,
+     1842.008
+    ],
+    "V_uw_hebdo_corr": [
+     1324.8,
+     1644.5447424
+    ],
+    "V_uw_em": [
+     29.90736,
+     37.12559755968
+    ],
+    "Q_w_em": [
+     719.992775376,
+     893.7653482114923
+    ],
+    "Q_w_gr": 1613.7581235874923,
+    "Q_w_bruts_gr": 1721.07403457346
+   },
+   "intermediate": {
+    "A_lgt": [
+     2.76,
+     19.32
+    ],
+    "N_max_house": [
+     1,
+     1
+    ],
+    "N_max_flat": [
+     1,
+     1.17475
+    ],
+    "N_max": [
+     1,
+     1.17475
+    ],
+    "Nu_em": [
+     12,
+     4.699
+    ],
+    "a_em": [
+     110.4,
+     392
+    ],
+    "ah": 0.022575
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 201.6,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nb_lgt_e": [
+     1,
+     2
+    ],
+    "corr_e": [
+     0.98,
+     0.93
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0,
+    "theta_cw": 12.7
+   },
+   "expect": {
+    "A_gr_em": [
+     60.48,
+     141.12
+    ],
+    "N_adeq_em": [
+     1.5715,
+     3.5084
+    ],
+    "V_uw_hebdo": [
+     616.028,
+     1375.2928
+    ],
+    "V_uw_hebdo_corr": [
+     603.70744,
+     1279.022304
+    ],
+    "V_uw_em": [
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     60.48,
+     70.56
+    ],
+    "N_max_house": [
+     1.5715,
+     1.764
+    ],
+    "N_max_flat": [
+     2.1168,
+     2.4696
+    ],
+    "N_max": [
+     1.5715,
+     1.764
+    ],
+    "Nu_em": [
+     1.5715,
+     3.5084
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 1193.4,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     1,
+     12
+    ],
+    "corr_e": [
+     0.96,
+     0.93
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.0215,
+    "theta_cw": 6.8
+   },
+   "expect": {
+    "A_gr_em": [
+     596.7,
+     596.7
+    ],
+    "N_adeq_em": [
+     7.49035,
+     20.938125
+    ],
+    "V_uw_hebdo": [
+     2936.2172,
+     8207.745
+    ],
+    "V_uw_hebdo_corr": [
+     2818.768512,
+     7633.20285
+    ],
+    "V_uw_em": [
+     63.6336991584,
+     172.31955433875
+    ],
+    "Q_w_em": [
+     2456.9989384244773,
+     6653.53370430608
+    ],
+    "Q_w_gr": 9110.532642730557,
+    "Q_w_bruts_gr": 9713.711210650314
+   },
+   "intermediate": {
+    "A_lgt": [
+     596.7,
+     49.725
+    ],
+    "N_max_house": [
+     14.9175,
+     1.36984375
+    ],
+    "N_max_flat": [
+     20.8845,
+     1.74484375
+    ],
+    "N_max": [
+     20.8845,
+     1.74484375
+    ],
+    "Nu_em": [
+     7.49035,
+     20.938125
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.022575
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 95.4,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.98,
+     1
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.0215,
+    "theta_cw": 23.6
+   },
+   "expect": {
+    "A_gr_em": [
+     47.7,
+     47.7
+    ],
+    "N_adeq_em": [
+     1.331875,
+     1.331875
+    ],
+    "V_uw_hebdo": [
+     522.095,
+     522.095
+    ],
+    "V_uw_hebdo_corr": [
+     511.6531,
+     522.095
+    ],
+    "V_uw_em": [
+     11.00054165,
+     11.2250425
+    ],
+    "Q_w_em": [
+     209.81553099878,
+     214.097480611
+    ],
+    "Q_w_gr": 423.91301160978,
+    "Q_w_bruts_gr": 428.194961222
+   },
+   "intermediate": {
+    "A_lgt": [
+     47.7,
+     47.7
+    ],
+    "N_max_house": [
+     1.331875,
+     1.331875
+    ],
+    "N_max_flat": [
+     1.706875,
+     1.706875
+    ],
+    "N_max": [
+     1.331875,
+     1.331875
+    ],
+    "Nu_em": [
+     1.331875,
+     1.331875
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.0215
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 2767.2,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     12,
+     12
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.0215,
+    "theta_cw": 11.4
+   },
+   "expect": {
+    "A_gr_em": [
+     1383.6,
+     1383.6
+    ],
+    "N_adeq_em": [
+     29.2278,
+     29.2278
+    ],
+    "V_uw_hebdo": [
+     11457.2976,
+     11457.2976
+    ],
+    "V_uw_hebdo_corr": [
+     10884.43272,
+     11686.443552
+    ],
+    "V_uw_em": [
+     222.314538306,
+     238.6956095496
+    ],
+    "Q_w_em": [
+     7394.581710226511,
+     7939.445625716885
+    ],
+    "Q_w_gr": 15334.027335943396,
+    "Q_w_bruts_gr": 15567.540442582129
+   },
+   "intermediate": {
+    "A_lgt": [
+     115.3,
+     115.3
+    ],
+    "N_max_house": [
+     2.8825,
+     2.8825
+    ],
+    "N_max_flat": [
+     4.0355,
+     4.0355
+    ],
+    "N_max": [
+     4.0355,
+     4.0355
+    ],
+    "Nu_em": [
+     29.2278,
+     29.2278
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.020425
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 20.6,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     2
+    ],
+    "corr_e": [
+     1
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0,
+    "theta_cw": 5.7
+   },
+   "expect": {
+    "A_gr_em": [
+     20.6
+    ],
+    "N_adeq_em": [
+     2
+    ],
+    "V_uw_hebdo": [
+     784
+    ],
+    "V_uw_hebdo_corr": [
+     784
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     10.3
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1.005625
+    ],
+    "N_max": [
+     1
+    ],
+    "Nu_em": [
+     2
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 4459,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nb_lgt_e": [
+     1,
+     30,
+     4
+    ],
+    "corr_e": [
+     0.912,
+     1,
+     1.02
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.014,
+    "theta_cw": 7.8
+   },
+   "expect": {
+    "A_gr_em": [
+     891.8,
+     1560.65,
+     2006.55
+    ],
+    "N_adeq_em": [
+     10.5889,
+     53.136825,
+     25.968775
+    ],
+    "V_uw_hebdo": [
+     4150.8488,
+     20829.6354,
+     10179.7598
+    ],
+    "V_uw_hebdo_corr": [
+     3785.5741056,
+     20829.6354,
+     10383.354996
+    ],
+    "V_uw_em": [
+     52.9980374784,
+     291.6148956,
+     145.366969944
+    ],
+    "Q_w_em": [
+     1984.7023063136103,
+     10920.56957936616,
+     5443.789510644879
+    ],
+    "Q_w_gr": 18349.061396324647,
+    "Q_w_bruts_gr": 18433.8267884176
+   },
+   "intermediate": {
+    "A_lgt": [
+     891.8,
+     52.02166666666667,
+     501.6375
+    ],
+    "N_max_house": [
+     22.295,
+     1.41290625,
+     12.5409375
+    ],
+    "N_max_flat": [
+     31.213,
+     1.8207583333333333,
+     17.5573125
+    ],
+    "N_max": [
+     31.213,
+     1.8207583333333333,
+     17.5573125
+    ],
+    "Nu_em": [
+     10.5889,
+     53.136825,
+     25.968775
+    ],
+    "a_em": [
+     392,
+     392,
+     392
+    ],
+    "ah": 0.014
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 64,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     4
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0,
+    "theta_cw": 40
+   },
+   "expect": {
+    "A_gr_em": [
+     64
+    ],
+    "N_adeq_em": [
+     4.45
+    ],
+    "V_uw_hebdo": [
+     1744.4
+    ],
+    "V_uw_hebdo_corr": [
+     1590.8928
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     16
+    ],
+    "N_max_house": [
+     1
+    ],
+    "N_max_flat": [
+     1.1125
+    ],
+    "N_max": [
+     1.1125
+    ],
+    "Nu_em": [
+     4.45
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 60,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nb_lgt_e": [
+     1,
+     1
+    ],
+    "corr_e": [
+     0.93,
+     0.95
+    ],
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.014,
+    "theta_cw": 12.7
+   },
+   "expect": {
+    "A_gr_em": [
+     18,
+     42
+    ],
+    "N_adeq_em": [
+     1,
+     1.225
+    ],
+    "V_uw_hebdo": [
+     392,
+     480.2
+    ],
+    "V_uw_hebdo_corr": [
+     364.56,
+     456.19
+    ],
+    "V_uw_em": [
+     4.848648,
+     6.067327
+    ],
+    "Q_w_em": [
+     153.9440891352,
+     192.6370255173
+    ],
+    "Q_w_gr": 346.5811146525,
+    "Q_w_bruts_gr": 368.307094974
+   },
+   "intermediate": {
+    "A_lgt": [
+     18,
+     42
+    ],
+    "N_max_house": [
+     1,
+     1.225
+    ],
+    "N_max_flat": [
+     1.15,
+     1.6
+    ],
+    "N_max": [
+     1,
+     1.225
+    ],
+    "Nu_em": [
+     1,
+     1.225
+    ],
+    "a_em": [
+     392,
+     392
+    ],
+    "ah": 0.0133
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 678.4,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     4
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0,
+    "theta_cw": 14.7
+   },
+   "expect": {
+    "A_gr_em": [
+     678.4
+    ],
+    "N_adeq_em": [
+     12.0232
+    ],
+    "V_uw_hebdo": [
+     4713.0944
+    ],
+    "V_uw_hebdo_corr": [
+     4477.43968
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     169.6
+    ],
+    "N_max_house": [
+     4.24
+    ],
+    "N_max_flat": [
+     5.936
+    ],
+    "N_max": [
+     5.936
+    ],
+    "Nu_em": [
+     12.0232
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  }
+ ]
+}

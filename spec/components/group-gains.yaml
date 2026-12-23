@@ -29,7 +29,7 @@ constants:
 
 inputs:
   A_tparois: { unit: m**2, from: group-exchanges, meaning: 'total interior area of walls, floor and ceiling, windows included (Eq. 313). Table 52 does not say so, but Eqs. 351 and 352 subtract the windows from it' }
-  A_baies: { unit: m**2, meaning: interior area of the windows of the group }
+  A_baies: { unit: m**2, from: group-windows, meaning: interior area of the windows of the group }
   A_mq: { unit: m**2, from: group-exchanges, meaning: equivalent exchange area of the heavy walls for the daily storage (Eq. 317) }
   H_ges:
     unit: W/K
@@ -38,8 +38,8 @@ inputs:
       conductance of the windows between outdoors and the surface point, in this hour (Eq. 341). The text sets no bound. A
       negative value is calculated like any other. So is one above 9.1 × A_baies, with which the windows lose more heat than
       lands on them
-  F_s1: { unit: W, meaning: sunlight that enters through the windows as short-wave radiation. Table 52 calls it φs1 among the inputs and φsd elsewhere }
-  F_s3: { unit: W, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
+  F_s1: { unit: W, from: group-windows, meaning: sunlight that enters through the windows as short-wave radiation. Table 52 calls it φs1 among the inputs and φsd elsewhere }
+  F_s3: { unit: W, from: group-windows, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
   phi_int_conv: { unit: W, meaning: 'convective heat from appliances and other uses, without the occupants' }
   phi_int_occ_conv: { unit: W, meaning: convective heat from the occupants }
   phi_recup_conv: { unit: W, meaning: 'recoverable losses of the systems, convective part. Negative if a cold system takes heat, which the text does not say' }

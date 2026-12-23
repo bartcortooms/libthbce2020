@@ -1,6 +1,6 @@
 {
  "component": "opaque-walls",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "cases": [
   {
@@ -11601,6 +11601,112 @@
    "expect": "refused"
   },
   {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "calculation": "Th-B",
+    "is_confort_adaptatif": 0,
+    "h": 4000.5,
+    "other_side": [
+     "outdoors",
+     "outdoors",
+     "outdoors",
+     "buffer"
+    ],
+    "A_k": [
+     80,
+     60,
+     50,
+     12
+    ],
+    "U_k": [
+     0.2,
+     0.125,
+     0.25,
+     0.4
+    ],
+    "Incl_k": [
+     "vertical",
+     "upward",
+     "downward",
+     "vertical"
+    ],
+    "beta_k": [
+     90,
+     45,
+     180,
+     90
+    ],
+    "Type_vegetal": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "S_f_c_k": [
+     0.005,
+     0.004,
+     0.006,
+     0.01
+    ],
+    "S_f_e_k": [
+     0.008,
+     0.007,
+     0.01,
+     0.016
+    ],
+    "S_f_c_v_k": [
+     0.002,
+     0.0015,
+     0.003,
+     0.004
+    ],
+    "S_f_e_v_k": [
+     0.003,
+     0.0025,
+     0.005,
+     0.006
+    ],
+    "Drp_k": [
+     300,
+     450,
+     0,
+     300
+    ],
+    "Dfp_k": [
+     50,
+     85,
+     0,
+     50
+    ],
+    "Rrp_k": [
+     20,
+     6,
+     40,
+     20
+    ],
+    "Q_er_k": [
+     0,
+     -40,
+     0,
+     0
+    ],
+    "b_therm_k": [
+     1,
+     1,
+     1,
+     0.6
+    ],
+    "b_solaire_k": [
+     1,
+     1,
+     1,
+     0.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
    "id": "refused-slope-above-180",
    "origin": "evaluator",
    "given": {
@@ -11775,7 +11881,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-29",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -11998,7 +12104,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -12155,7 +12261,7 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-D",
@@ -12279,7 +12385,7 @@
    }
   },
   {
-   "id": "random-32",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "calculation": "Th-C",

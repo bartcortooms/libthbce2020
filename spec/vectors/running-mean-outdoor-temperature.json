@@ -1,0 +1,1554 @@
+{
+ "component": "running-mean-outdoor-temperature",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-A1-day-2",
+   "why": "day 2 of: year in whole degrees, D(j)=22-floor(|j-200|/8); one warm period",
+   "origin": "independent-reading",
+   "given": {
+    "j": 2,
+    "T_e": [
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0,
+     3.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0,
+     -4.0
+    ],
+    "theta_rm_previous": 0.0
+   },
+   "expect": {
+    "theta_rm": -0.4
+   }
+  },
+  {
+   "id": "reader-A1-day-154",
+   "why": "day 154 of: year in whole degrees, D(j)=22-floor(|j-200|/8); one warm period",
+   "origin": "independent-reading",
+   "given": {
+    "j": 154,
+    "T_e": [
+     14.0,
+     14.0,
+     14.0,
+     14.0,
+     14.0,
+     14.0,
+     14.0,
+     14.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0,
+     15.0
+    ],
+    "theta_rm_previous": 15.7984059749792
+   },
+   "expect": {
+    "theta_rm": 16.0387247799833
+   }
+  },
+  {
+   "id": "reader-A1-day-365",
+   "why": "day 365 of: year in whole degrees, D(j)=22-floor(|j-200|/8); one warm period",
+   "origin": "independent-reading",
+   "given": {
+    "j": 365,
+    "T_e": [
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0,
+     -1.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "theta_rm_previous": 2.49217291264854
+   },
+   "expect": {
+    "theta_rm": 2.39373833011883
+   }
+  },
+  {
+   "id": "reader-A1-literal-day-200",
+   "why": "year in whole degrees, D(j)=22-floor(|j-200|/8); one warm period. Eq. 1 as printed",
+   "origin": "independent-reading",
+   "readings": {
+    "first-hour-or-first-day": "first-hour"
+   },
+   "given": {
+    "j": 200,
+    "T_e": [
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     27.0,
+     27.0,
+     27.0,
+     27.0,
+     27.0,
+     27.0,
+     27.0,
+     27.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0
+    ],
+    "theta_rm_previous": 0.0
+   },
+   "expect": {
+    "theta_rm": 0.0
+   }
+  },
+  {
+   "id": "reader-A2-day-103",
+   "why": "day 103 of: theta_rm exactly 16 on days 103..109 and 111, 17 on day 110",
+   "origin": "independent-reading",
+   "given": {
+    "j": 103,
+    "T_e": [
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     29.0,
+     37.0,
+     37.0,
+     37.0,
+     37.0,
+     37.0,
+     37.0,
+     37.0,
+     37.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0
+    ],
+    "theta_rm_previous": 12.0
+   },
+   "expect": {
+    "theta_rm": 16.0
+   }
+  },
+  {
+   "id": "reader-A4-day-160",
+   "why": "day 160 of: two warm periods with a cold one between",
+   "origin": "independent-reading",
+   "given": {
+    "j": 160,
+    "T_e": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0
+    ],
+    "theta_rm_previous": 10.0132276076115
+   },
+   "expect": {
+    "theta_rm": 9.61058208608918
+   }
+  },
+  {
+   "id": "reader-A5-S0-day-1",
+   "why": "day 1 of: warm first days and warm last days: start of the recursion",
+   "origin": "independent-reading",
+   "given": {
+    "j": 1,
+    "T_e": [],
+    "theta_rm_previous": 0
+   },
+   "expect": {
+    "theta_rm": 0.0
+   }
+  },
+  {
+   "id": "reader-A5-S0-day-9",
+   "why": "day 9 of: warm first days and warm last days: start of the recursion",
+   "origin": "independent-reading",
+   "given": {
+    "j": 9,
+    "T_e": [
+     17.0,
+     17.0,
+     17.0,
+     17.0,
+     17.0,
+     17.0,
+     17.0,
+     17.0,
+     25.0,
+     25.0,
+     25.0,
+     25.0,
+     25.0,
+     25.0,
+     25.0,
+     25.0,
+     18.0,
+     18.0,
+     18.0,
+     18.0,
+     18.0,
+     18.0,
+     18.0,
+     18.0
+    ],
+    "theta_rm_previous": 15.805696
+   },
+   "expect": {
+    "theta_rm": 16.6445568
+   }
+  },
+  {
+   "id": "reader-A6-Te-day-200",
+   "why": "day 200 of: T_e corrected for altitude, Te = Te0 - 0.005*altcorr, altitude 600 m",
+   "origin": "independent-reading",
+   "given": {
+    "j": 200,
+    "T_e": [
+     16.5,
+     16.5,
+     16.5,
+     16.5,
+     16.5,
+     16.5,
+     16.5,
+     16.5,
+     24.5,
+     24.5,
+     24.5,
+     24.5,
+     24.5,
+     24.5,
+     24.5,
+     24.5,
+     17.5,
+     17.5,
+     17.5,
+     17.5,
+     17.5,
+     17.5,
+     17.5,
+     17.5
+    ],
+    "theta_rm_previous": 19.1850093359049
+   },
+   "expect": {
+    "theta_rm": 19.2480074687239
+   }
+  },
+  {
+   "id": "reader-comfort-normal-640-day-200",
+   "why": "day 200 of: cool spell inside summer; altitude class matters",
+   "origin": "independent-reading",
+   "given": {
+    "j": 200,
+    "T_e": [
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     7.800000000000001,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0,
+     13.0
+    ],
+    "theta_rm_previous": 11.7252216577821
+   },
+   "expect": {
+    "theta_rm": 11.4601773262257
+   }
+  },
+  {
+   "id": "reader-comfort-warm-january-day1_zero-day-30",
+   "why": "day 30 of: warm start of the year: initial value matters",
+   "origin": "independent-reading",
+   "given": {
+    "j": 30,
+    "T_e": [
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     19.0,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8,
+     27.8
+    ],
+    "theta_rm_previous": 23.3547378173136
+   },
+   "expect": {
+    "theta_rm": 23.3637902538509
+   }
+  },
+  {
+   "id": "warm-day-in-june",
+   "origin": "evaluator",
+   "given": {
+    "j": 180,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22,
+     22
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": {
+    "theta_rm": 18
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 22
+   }
+  },
+  {
+   "id": "first-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "T_e": [],
+    "theta_rm_previous": 0
+   },
+   "expect": {
+    "theta_rm": 0
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 0
+   }
+  },
+  {
+   "id": "first-day-ignores-what-it-is-given",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "T_e": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     9,
+     9,
+     9,
+     12,
+     12,
+     12,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     15,
+     15,
+     15,
+     12,
+     12,
+     12
+    ],
+    "theta_rm_previous": 9
+   },
+   "expect": {
+    "theta_rm": 0
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 12
+   }
+  },
+  {
+   "id": "second-day-has-a-fifth-of-the-first",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "T_e": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     9,
+     9,
+     9,
+     12,
+     12,
+     12,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     15,
+     15,
+     15,
+     12,
+     12,
+     12
+    ],
+    "theta_rm_previous": 0
+   },
+   "expect": {
+    "theta_rm": 2.4
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 12
+   }
+  },
+  {
+   "id": "constant-weather-changes-nothing",
+   "origin": "evaluator",
+   "given": {
+    "j": 200,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16
+    ],
+    "theta_rm_previous": 16
+   },
+   "expect": {
+    "theta_rm": 16
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 16
+   }
+  },
+  {
+   "id": "frost",
+   "origin": "evaluator",
+   "given": {
+    "j": 20,
+    "T_e": [
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -14,
+     -11,
+     -11,
+     -11,
+     -8,
+     -8,
+     -8,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -2,
+     -5,
+     -5,
+     -5,
+     -8,
+     -8,
+     -8
+    ],
+    "theta_rm_previous": -3
+   },
+   "expect": {
+    "theta_rm": -4
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -8
+   }
+  },
+  {
+   "id": "last-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "T_e": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     9,
+     9,
+     9,
+     12,
+     12,
+     12,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     15,
+     15,
+     15,
+     12,
+     12,
+     12
+    ],
+    "theta_rm_previous": 4
+   },
+   "expect": {
+    "theta_rm": 5.6
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 12
+   }
+  },
+  {
+   "id": "refused-23-hours",
+   "origin": "evaluator",
+   "given": {
+    "j": 180,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-25-hours",
+   "origin": "evaluator",
+   "given": {
+    "j": 180,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22,
+     22,
+     20
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-day-0",
+   "origin": "evaluator",
+   "given": {
+    "j": 0,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22,
+     22
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-day-366",
+   "origin": "evaluator",
+   "given": {
+    "j": 366,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22,
+     22
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-day",
+   "origin": "evaluator",
+   "given": {
+    "j": 1.5,
+    "T_e": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     19,
+     19,
+     19,
+     22,
+     22,
+     22,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     25,
+     25,
+     25,
+     22,
+     22,
+     22
+    ],
+    "theta_rm_previous": 17
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "T_e": [
+     -3.2,
+     2.7,
+     -1.8,
+     -4.7,
+     -5.8,
+     -5.9,
+     -4.9,
+     -2.4,
+     1.5,
+     -3.2,
+     5.8,
+     1.5,
+     4.5,
+     -5.4,
+     0.3,
+     1.4,
+     2.8,
+     -3.9,
+     4.2,
+     -0.8,
+     -2.6,
+     -1.3,
+     -4.5,
+     4.6
+    ],
+    "theta_rm_previous": -1.2
+   },
+   "expect": {
+    "theta_rm": -1.1358333333333333
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -0.8791666666666667
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "T_e": [
+     8.5,
+     15.3,
+     17.8,
+     12.5,
+     13.7,
+     13.9,
+     7.1,
+     11,
+     15.3,
+     9.6,
+     9.2,
+     6.4,
+     17.2,
+     11.3,
+     17.4,
+     11,
+     12,
+     11,
+     6.4,
+     9.4,
+     13.3,
+     13.6,
+     15.4,
+     16.3
+    ],
+    "theta_rm_previous": 9.5
+   },
+   "expect": {
+    "theta_rm": 10.055
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 12.275
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "j": 77,
+    "T_e": [
+     -13.5,
+     -11.5,
+     -5.3,
+     -11.4,
+     -9.8,
+     -5.2,
+     -3.4,
+     -3.2,
+     -4.1,
+     -10.7,
+     -7.4,
+     -13.5,
+     -9.3,
+     -13.4,
+     -13.7,
+     -6.8,
+     -5.8,
+     -3.7,
+     -7.1,
+     -6,
+     -9.6,
+     -12.1,
+     -8.6,
+     -10.9
+    ],
+    "theta_rm_previous": -13.3
+   },
+   "expect": {
+    "theta_rm": -12.356666666666667
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -8.583333333333334
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "j": 4,
+    "T_e": [
+     -1.6,
+     1.3,
+     1.3,
+     4.7,
+     5.2,
+     6.7,
+     -2.4,
+     -2.4,
+     5.1,
+     2.8,
+     1.8,
+     -1.1,
+     4.8,
+     1.7,
+     5.6,
+     3.5,
+     0.3,
+     -2.3,
+     7.4,
+     -2.4,
+     5.7,
+     5,
+     8.2,
+     1.6
+    ],
+    "theta_rm_previous": 2.5
+   },
+   "expect": {
+    "theta_rm": 2.504166666666667
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 2.5208333333333335
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "j": 359,
+    "T_e": [
+     2.5,
+     6.2,
+     -3,
+     4.3,
+     4.6,
+     -2.3,
+     -1.8,
+     1.9,
+     0.9,
+     1.8,
+     6.7,
+     -3.9,
+     2.5,
+     4.1,
+     5.1,
+     6.3,
+     -2.3,
+     6.5,
+     6.1,
+     -4,
+     -2.7,
+     -1,
+     3.6,
+     4.4
+    ],
+    "theta_rm_previous": 4.7
+   },
+   "expect": {
+    "theta_rm": 4.1475
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 1.9375
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "T_e": [
+     4,
+     3.9,
+     6.1,
+     6.5,
+     11.7,
+     13.8,
+     11.6,
+     13.2,
+     4.7,
+     11.7,
+     13.5,
+     7.2,
+     9.2,
+     8.2,
+     8.2,
+     7.5,
+     12.7,
+     12.3,
+     15.3,
+     11.2,
+     9.8,
+     8.8,
+     9.1,
+     8
+    ],
+    "theta_rm_previous": 6.1
+   },
+   "expect": {
+    "theta_rm": 6.781666666666666
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 9.508333333333333
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "j": 2,
+    "T_e": [
+     12.7,
+     10.8,
+     11,
+     6.7,
+     12.6,
+     16.3,
+     17.6,
+     17,
+     17.6,
+     17.5,
+     11.4,
+     10.5,
+     12.4,
+     13.1,
+     13.9,
+     9.5,
+     8.3,
+     16.5,
+     17.3,
+     16.8,
+     16.4,
+     6.9,
+     15.3,
+     16.3
+    ],
+    "theta_rm_previous": 16.3
+   },
+   "expect": {
+    "theta_rm": 15.743333333333334
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 13.516666666666667
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "j": 103,
+    "T_e": [
+     -1,
+     0.7,
+     -6.2,
+     2.1,
+     -7.3,
+     -0.7,
+     -6.7,
+     -1.7,
+     2.3,
+     -6.6,
+     4,
+     0.7,
+     3.6,
+     -1,
+     -2.3,
+     -0.3,
+     -3.6,
+     3.5,
+     -3,
+     -1.8,
+     -6.1,
+     -2.4,
+     3,
+     -4.9
+    ],
+    "theta_rm_previous": -4.9
+   },
+   "expect": {
+    "theta_rm": -4.2175
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -1.4875
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "j": 58,
+    "T_e": [
+     -6.8,
+     -4.3,
+     -2.7,
+     -2.9,
+     -0.8,
+     -8.6,
+     -2.2,
+     -6.9,
+     -4.9,
+     0.3,
+     1.8,
+     -6.2,
+     -1.3,
+     -0.4,
+     -7.2,
+     -3.4,
+     -6.2,
+     -2.5,
+     0.6,
+     -0.7,
+     -0.2,
+     -6.4,
+     -0.6,
+     -3.3
+    ],
+    "theta_rm_previous": -6
+   },
+   "expect": {
+    "theta_rm": -5.431666666666667
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -3.158333333333333
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "j": 80,
+    "T_e": [
+     16.1,
+     8,
+     11.3,
+     15.1,
+     18.2,
+     15.5,
+     11.9,
+     9.4,
+     10.6,
+     9.4,
+     19.2,
+     14.7,
+     19.2,
+     14.2,
+     16,
+     12.1,
+     10.5,
+     19.6,
+     16.3,
+     16.1,
+     18.1,
+     18.8,
+     9.9,
+     12.3
+    ],
+    "theta_rm_previous": 15.5
+   },
+   "expect": {
+    "theta_rm": 15.254166666666666
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 14.270833333333334
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "T_e": [
+     21.5,
+     19.4,
+     19.2,
+     18.7,
+     25.8,
+     27.1,
+     23.4,
+     19,
+     30.5,
+     20.2,
+     22.9,
+     19.9,
+     27.3,
+     22.7,
+     25.6,
+     29.3,
+     24.3,
+     26.3,
+     30.2,
+     19.5,
+     27.9,
+     21.2,
+     23.7,
+     23.9
+    ],
+    "theta_rm_previous": 21.3
+   },
+   "expect": {
+    "theta_rm": 0
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 23.729166666666668
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "j": 56,
+    "T_e": [
+     15.6,
+     22.1,
+     13.6,
+     21,
+     15.9,
+     14.6,
+     17.1,
+     18.2,
+     14.4,
+     20.1,
+     20.4,
+     15.9,
+     12.6,
+     14.6,
+     20,
+     21.1,
+     16.3,
+     13.1,
+     20.8,
+     17.2,
+     23.6,
+     20.9,
+     16.5,
+     20.4
+    ],
+    "theta_rm_previous": 13
+   },
+   "expect": {
+    "theta_rm": 13.95
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 17.75
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "T_e": [
+     11.2,
+     17.4,
+     17.8,
+     12.2,
+     14.6,
+     10.8,
+     16.3,
+     14.4,
+     16.7,
+     7.9,
+     17,
+     10.5,
+     10.6,
+     16.2,
+     10.8,
+     11,
+     10.8,
+     9.1,
+     11.6,
+     11.6,
+     17.6,
+     16,
+     9.8,
+     9.3
+    ],
+    "theta_rm_previous": 17.8
+   },
+   "expect": {
+    "theta_rm": 16.833333333333332
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 12.966666666666667
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "j": 1,
+    "T_e": [],
+    "theta_rm_previous": 0.9
+   },
+   "expect": {
+    "theta_rm": 0
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "j": 336,
+    "T_e": [
+     12.9,
+     4.6,
+     3.3,
+     6.9,
+     7.2,
+     3.9,
+     7.1,
+     2.5,
+     12.1,
+     8.9,
+     6.9,
+     9.1,
+     10.8,
+     11,
+     6.7,
+     6.1,
+     2.2,
+     10.1,
+     2.1,
+     5,
+     4.4,
+     8.8,
+     1.9,
+     1.9
+    ],
+    "theta_rm_previous": 7.4
+   },
+   "expect": {
+    "theta_rm": 7.223333333333334
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 6.516666666666667
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "j": 212,
+    "T_e": [
+     -6.3,
+     -0.1,
+     4.6,
+     1.4,
+     1.4,
+     -4.8,
+     -6.1,
+     4.3,
+     4.1,
+     2.6,
+     -4.6,
+     -6.2,
+     -6.2,
+     -2.2,
+     0.2,
+     -2.7,
+     -2.8,
+     -0.7,
+     -0.3,
+     -5.7,
+     3.7,
+     -4.9,
+     -6,
+     4.8
+    ],
+    "theta_rm_previous": 1.2
+   },
+   "expect": {
+    "theta_rm": 0.6891666666666667
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": -1.3541666666666667
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "j": 365,
+    "T_e": [
+     28.6,
+     21.2,
+     21.8,
+     29.9,
+     22.6,
+     29.7,
+     22.2,
+     24.6,
+     24.1,
+     24.5,
+     20.4,
+     20.5,
+     25.9,
+     28,
+     28.3,
+     31,
+     24.4,
+     26,
+     30.4,
+     26,
+     20.6,
+     30.6,
+     20.1,
+     29.2
+    ],
+    "theta_rm_previous": 24.9
+   },
+   "expect": {
+    "theta_rm": 25.008333333333333
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 25.441666666666666
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "j": 293,
+    "T_e": [
+     -2.9,
+     -2.5,
+     0.2,
+     4.8,
+     3,
+     5.8,
+     -1.4,
+     -2.9,
+     -3.7,
+     6.4,
+     2.2,
+     -1.1,
+     -3.5,
+     0,
+     -0.4,
+     0.5,
+     -4.1,
+     -4.5,
+     4.3,
+     1.1,
+     -4.9,
+     3.5,
+     1.3,
+     -0.5
+    ],
+    "theta_rm_previous": 4
+   },
+   "expect": {
+    "theta_rm": 3.2058333333333335
+   },
+   "intermediate": {
+    "IHJ": 1,
+    "theta_ei_moy": 0.029166666666666667
+   }
+  }
+ ]
+}

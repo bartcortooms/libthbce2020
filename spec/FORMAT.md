@@ -24,7 +24,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
-**To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If your implementation departs from a chosen option, say so by the name of the reading.
+**To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
 
@@ -48,6 +48,8 @@ An input that is missing, infinite or not a number is outside the domain of ever
 - `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
 - `count(wall)`.
 
+A formula with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own.
+
 ### Choices and tables
 
 A quantity whose unit is `choice` holds one of the words in its `one_of`. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with two keys, in the order of its `by`.
@@ -63,6 +65,10 @@ An equation can have `zero` and `between` instead of `is`. Its value is the numb
 ## Units
 
 Every name has a unit, and the units of every formula are checked, including the scale: adding W to kW is an error. `degC` marks a temperature and `K` a difference. Both count as kelvins in the check, so it cannot tell them apart. The `shift` properties do that.
+
+## Rounding
+
+Page 16 of the Annexe says: « Les résultats de calculs, intermédiaires ou finaux, doivent être fournis arrondis avec un chiffre après la virgule ». We take *fournis* to mean the results that a program shows or hands over. **Nothing is rounded inside a calculation.** The other reading, rounding every step to one decimal, cannot work: an hourly share of 0.028 would become 0, and so would the water it stands for. The text does not say how to round a half. No test case is rounded.
 
 ## Properties
 

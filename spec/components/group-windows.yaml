@@ -1,0 +1,475 @@
+id: group-windows
+title: Totals of the windows of a group
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '5.14'
+  sheet: 5.14 C_BAT_ensemble_baies
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Each window of a group lets heat and light through. This component adds up the results of the windows for the whole
+  group: their conductance, four flows of heat and three kinds of light. It also gives the area of the windows, and how
+  that area is divided between south, north, west, east and horizontal.
+how_to_use: >
+  Run it once per group and per hour, with every window of the group. The heat totals and A_baies are inputs of
+  group-exchanges, group-gains and group-heat-balance under the same names. The light totals go to the calculation of
+  daylight (sheet 7.1, p. 475). The areas and shares follow from the geometry alone, so once per group is enough for
+  them. The shares are fractions of 1, although Table 45 (p. 274) speaks of percentages: Eqs. 271 and 272 give an area
+  only that way. A zone reports the areas (pp. 1360 and 1361). Page 272 also announces the greatest opening ratio of each window, and Table 45 (p. 273) lists the month and the solar irradiance among the inputs.
+  No equation of the sheet uses them. Nor does the sheet say whether an opaque door counts as a window.
+  In a large volume the method does not allow windows of type 1 beside horizontal windows of type 0, nor both kinds of
+  large volume in one group (p. 472). This component does not check that, nor that a window of type 1 is horizontal.
+
+indexes:
+  window: a window of the group
+
+constants:
+  beta_v: { unit: '1', value: '60', eq: '271, 279, 281', page: '278, 279, 280', meaning: slope in degrees from which a window counts as vertical }
+  beta_max: { unit: '1', value: '90', eq: '271, 279', page: '278, 279', meaning: slope in degrees of an upright window }
+
+inputs:
+  H_ges_b: { unit: W/K, per: window, from: window-heat-and-light, meaning: 'conductance of the window between indoors and outdoors in this hour, shutters and blinds included (Eq. 210 or 211, p. 232). Negative when the reduction factor b_therm of a buffer space is negative' }
+  F_s1_b: { unit: W, per: window, from: window-heat-and-light, meaning: 'sunlight that enters as short-wave radiation (Eq. 219, p. 240)' }
+  F_s2_b: { unit: W, per: window, from: window-heat-and-light, meaning: 'solar heat given to the group by long-wave radiation and convection (Eq. 220, p. 240)' }
+  F_s3_b: { unit: W, per: window, from: window-heat-and-light, meaning: 'solar heat brought in by the ventilated air gap between the glazing and an interior blind (Eq. 221, p. 240)' }
+  F_tvc_b: { unit: W, per: window, from: window-heat-and-light, meaning: 'heat reaching the group because of the exchange with the sky (Eq. 222, p. 240). Negative is a loss' }
+  Flt1_b: { unit: lm, per: window, from: window-heat-and-light, meaning: 'direct light that enters (Eq. 231, p. 243, or 235, p. 244)' }
+  Flt2_b: { unit: lm, per: window, from: window-heat-and-light, meaning: 'diffuse light that enters. Table 45 calls the group total hemispherical (Eq. 232, p. 243, or 236, p. 244)' }
+  Flt3_b: { unit: lm, per: window, from: window-heat-and-light, meaning: 'light reflected by the ground that enters towards the ceiling (Eq. 233, p. 243, or 237, p. 244)' }
+  type_baie_l:
+    unit: '1'
+    per: window
+    meaning: >
+      kind of window for the calculation of daylight (Table 35, p. 225, and p. 230). 0: in a large volume, vertical, or
+      horizontal without lighting the volume evenly. 1: horizontal and lighting a large volume evenly. 2: in any
+      other room, such as those of a house. Other pages swap the numbers: see the reading numbers-of-the-types
+  A_b: { unit: m**2, per: window, meaning: 'area of the window (p. 225). See the reading which-area' }
+  alpha_b: { unit: '1', per: window, meaning: 'direction the window faces, in degrees: 0 south, 90 west, 180 north, 270 east (Table 45, p. 273). It has no effect below a slope of 60°, but p. 233 gives horizontal windows a direction too' }
+  beta_b: { unit: '1', per: window, meaning: 'slope in degrees: 0 faces up, 90 is vertical (p. 225). Table 45 does not list it, nor A_b or type_baie_l, although the equations use them' }
+
+functions:
+  b_n:
+    of: { flux: lm, type: '1', n: '1' }
+    unit: lm
+    basis: 'The notation b(n) of Table 45 (p. 273): the light of a window carries the number of its type as an index (pp. 177 and 230)'
+    is: flux if type == n else 0
+    meaning: the light of a window under index n. Under any index but its own type a window has none
+
+equations:
+  H_TH_b:
+    { unit: W/K, eq: '257', page: 276, is: 'sum_over(window, H_ges_b)',
+      meaning: 'conductance of all windows. Printed Hges here and HTH,b on the right of Eq. 341 (p. 315)' }
+  F_s1:
+    { unit: W, eq: '258', page: 276, is: 'sum_over(window, F_s1_b)',
+      meaning: 'sunlight that enters as short-wave radiation' }
+  F_s2:
+    { unit: W, eq: '259', page: 276, is: 'sum_over(window, F_s2_b)',
+      meaning: 'solar heat given by long-wave radiation and convection' }
+  F_s3:
+    { unit: W, eq: '260', page: 276, is: 'sum_over(window, F_s3_b)',
+      meaning: 'solar heat brought in by the ventilated air gaps' }
+  F_tvc:
+    { unit: W, eq: '261', page: 276, is: 'sum_over(window, F_tvc_b)',
+      meaning: 'heat due to the exchange with the sky. Negative is a loss' }
+  Flt1_0:
+    { unit: lm, eq: '262', page: 276, is: 'sum_over(window, b_n(Flt1_b, type_baie_l, 0) if type_baie_l == 0 else 0)',
+      meaning: 'direct light through the windows of type 0' }
+  Flt1_1:
+    { unit: lm, eq: '263', page: 277, is: 'sum_over(window, b_n(Flt1_b, type_baie_l, 1) if type_baie_l == 0 else 0)',
+      meaning: 'direct light through the windows of type 1' }
+  Flt1_2:
+    { unit: lm, eq: '264', page: 277, is: 'sum_over(window, b_n(Flt1_b, type_baie_l, 2) if type_baie_l == 0 else 0)',
+      meaning: 'direct light through the windows of type 2' }
+  Flt2_0:
+    { unit: lm, eq: '265', page: 277, is: 'sum_over(window, b_n(Flt2_b, type_baie_l, 0) if type_baie_l == 0 else 0)',
+      meaning: 'diffuse light through the windows of type 0' }
+  Flt2_1:
+    { unit: lm, eq: '266', page: 277, is: 'sum_over(window, b_n(Flt2_b, type_baie_l, 1) if type_baie_l == 0 else 0)',
+      meaning: 'diffuse light through the windows of type 1' }
+  Flt2_2:
+    { unit: lm, eq: '267', page: 277, is: 'sum_over(window, b_n(Flt2_b, type_baie_l, 1) if type_baie_l == 0 else 0)',
+      meaning: 'diffuse light through the windows of type 2. Printed Flt2(1) on both sides. See the reading type-of-window' }
+  Flt3_0:
+    { unit: lm, eq: '268', page: 278, is: 'sum_over(window, b_n(Flt3_b, type_baie_l, 0) if type_baie_l == 0 else 0)',
+      meaning: 'ground-reflected light through the windows of type 0' }
+  Flt3_1:
+    { unit: lm, eq: '269', page: 278, is: 'sum_over(window, b_n(Flt3_b, type_baie_l, 1) if type_baie_l == 0 else 0)',
+      meaning: 'ground-reflected light through the windows of type 1' }
+  Flt3_2:
+    { unit: lm, eq: '270', page: 278, is: 'sum_over(window, b_n(Flt3_b, type_baie_l, 2) if type_baie_l == 0 else 0)',
+      meaning: 'ground-reflected light through the windows of type 2' }
+  A_baies_v:
+    { unit: m**2, eq: '279', page: 279, is: 'sum_over(window, A_b if beta_v <= beta_b and beta_b <= beta_max else 0)',
+      meaning: 'area of the vertical windows' }
+  A_baies_h:
+    { unit: m**2, eq: '281', page: 280, is: 'sum_over(window, A_b if beta_b < beta_v else 0)',
+      meaning: 'area of the horizontal windows, which here means every slope below 60°' }
+  A_baies:
+    { unit: m**2, eq: '282', page: 280, is: 'A_baies_v + A_baies_h',
+      meaning: 'area of all windows' }
+  A_share:
+    { unit: m**2, eq: '271, 273, 275, 277', page: '278, 279', is: A_baies_v,
+      meaning: 'the denominator of the four equations, which print the sum of Eq. 279. Named here once' }
+  A_v_sud:
+    { unit: m**2, eq: '271', page: 278, is: 'sum_over(window, A_b if -45 <= alpha_b and alpha_b <= 45 and beta_v <= beta_b and beta_b <= beta_max else 0)',
+      meaning: 'area of the vertical windows that face south. The numerator of the equation, named here once' }
+  part_baies_sud:
+    { unit: '1', eq: '271', page: 278, is: 'A_v_sud / A_share',
+      meaning: 'share of the vertical windows that faces south' }
+  A_baies_sud:
+    { unit: m**2, eq: '272', page: 278, is: 'part_baies_sud * A_baies',
+      meaning: 'area assigned to the south. See the reading area-by-direction' }
+  A_v_nord:
+    { unit: m**2, eq: '273', page: 278, is: 'sum_over(window, A_b if 135 <= alpha_b and alpha_b <= 225 and beta_v <= beta_b and beta_b <= beta_max else 0)',
+      meaning: 'area of the vertical windows that face north. The numerator of the equation, named here once' }
+  part_baies_nord:
+    { unit: '1', eq: '273', page: 278, is: 'A_v_nord / A_share',
+      meaning: 'share of the vertical windows that faces north' }
+  A_baies_nord:
+    { unit: m**2, eq: '274', page: 279, is: 'part_baies_nord * A_baies',
+      meaning: 'area assigned to the north. See the reading area-by-direction' }
+  A_v_ouest:
+    { unit: m**2, eq: '275', page: 279, is: 'sum_over(window, A_b if 45 < alpha_b and alpha_b < 135 and beta_v <= beta_b and beta_b <= beta_max else 0)',
+      meaning: 'area of the vertical windows that face west. The numerator of the equation, named here once' }
+  part_baies_ouest:
+    { unit: '1', eq: '275', page: 279, is: 'A_v_ouest / A_share',
+      meaning: 'share of the vertical windows that faces west' }
+  A_baies_ouest:
+    { unit: m**2, eq: '276', page: 279, is: 'part_baies_ouest * A_baies',
+      meaning: 'area assigned to the west. See the reading area-by-direction' }
+  A_v_est:
+    { unit: m**2, eq: '277', page: 279, is: 'sum_over(window, A_b if 225 < alpha_b and alpha_b < 315 and beta_v <= beta_b and beta_b <= beta_max else 0)',
+      meaning: 'area of the vertical windows that face east. The numerator of the equation, named here once' }
+  part_baies_est:
+    { unit: '1', eq: '277', page: 279, is: 'A_v_est / A_share',
+      meaning: 'share of the vertical windows that faces east' }
+  A_baies_est:
+    { unit: m**2, eq: '278', page: 279, is: 'part_baies_est * A_baies',
+      meaning: 'area assigned to the east. See the reading area-by-direction' }
+  A_b_horiz:
+    { unit: m**2, eq: '280', page: 280, is: 'sum_over(window, A_b if beta_b == 0 else 0)',
+      meaning: 'area of the windows that lie flat. The numerator of the equation, named here once' }
+  part_baies_horiz:
+    { unit: '1', eq: '280', page: 280, is: 'A_b_horiz / sum_over(window, A_b)',
+      meaning: 'share of the windows that lies flat' }
+
+outputs: [H_TH_b, F_s1, F_s2, F_s3, F_tvc, Flt1_0, Flt1_1, Flt1_2, Flt2_0, Flt2_1, Flt2_2, Flt3_0, Flt3_1, Flt3_2, A_baies, A_baies_v, A_baies_h, part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, part_baies_horiz, A_baies_sud, A_baies_nord, A_baies_ouest, A_baies_est]
+
+readings:
+  type-of-window:
+    kind: error
+    question: Which windows count in the light of types 1 and 2?
+    where: Eqs. 263, 264, 266, 267, 269 and 270, pp. 277–278
+    options:
+      as-printed:
+        says: >
+          All nine sums run over the windows of type 0. A window of type 0 has no light under index 1 or 2, so the six totals
+          for those types are always 0, and the light of the other windows disappears. Eq. 267 moreover prints Flt2(1)
+          twice, so Flt2(2) has no equation at all. The 0 that this option gives it is our completion.
+      the-type-of-the-total:
+        says: The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2).
+        sets:
+          Flt1_1: 'sum_over(window, b_n(Flt1_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt1_2: 'sum_over(window, b_n(Flt1_b, type_baie_l, 2) if type_baie_l == 2 else 0)'
+          Flt2_1: 'sum_over(window, b_n(Flt2_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt2_2: 'sum_over(window, b_n(Flt2_b, type_baie_l, 2) if type_baie_l == 2 else 0)'
+          Flt3_1: 'sum_over(window, b_n(Flt3_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt3_2: 'sum_over(window, b_n(Flt3_b, type_baie_l, 2) if type_baie_l == 2 else 0)'
+      number-in-brackets-ignored:
+        says: >
+          Keep the condition and ignore the number in brackets. The totals of types 1 and 2 then repeat that of type 0: its light
+          counts three times, and that of the other windows is lost.
+        sets:
+          Flt1_1: 'sum_over(window, Flt1_b if type_baie_l == 0 else 0)'
+          Flt1_2: 'sum_over(window, Flt1_b if type_baie_l == 0 else 0)'
+          Flt2_1: 'sum_over(window, Flt2_b if type_baie_l == 0 else 0)'
+          Flt2_2: 'sum_over(window, Flt2_b if type_baie_l == 0 else 0)'
+          Flt3_1: 'sum_over(window, Flt3_b if type_baie_l == 0 else 0)'
+          Flt3_2: 'sum_over(window, Flt3_b if type_baie_l == 0 else 0)'
+      eq-267-gives-type-2-the-light-of-type-1:
+        says: >
+          Correct the conditions, but in Eq. 267 only the name of the result. Flt2(2) is then the light of the windows of type 1.
+        sets:
+          Flt1_1: 'sum_over(window, b_n(Flt1_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt1_2: 'sum_over(window, b_n(Flt1_b, type_baie_l, 2) if type_baie_l == 2 else 0)'
+          Flt2_1: 'sum_over(window, b_n(Flt2_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt2_2: 'sum_over(window, b_n(Flt2_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt3_1: 'sum_over(window, b_n(Flt3_b, type_baie_l, 1) if type_baie_l == 1 else 0)'
+          Flt3_2: 'sum_over(window, b_n(Flt3_b, type_baie_l, 2) if type_baie_l == 2 else 0)'
+    chosen: the-type-of-the-total
+    because: >
+      The sentence above each equation, Table 45 (p. 274) and p. 177 say that each total is for the windows of its own type.
+      Only this option passes on all the light of all windows, once. The sentence above Eq. 267 announces Flt2(2), and the daylight sheet uses it (p. 484). The
+      condition was probably copied from Eq. 262.
+    in_2012: Eqs. 431 to 433, pp. 323–324, sum over all windows of the group. The types are new in 2020, so it does not help.
+    status: No official answer known.
+  numbers-of-the-types:
+    kind: contradiction
+    question: Which number belongs to which kind of window?
+    where: Table 35, p. 225, and p. 230, against p. 220 and Table 76, pp. 471–472
+    options:
+      as-table-35:
+        says: 0 for a large volume without even lighting from the roof, 1 for the roof windows that light one evenly, 2 for any other room.
+      as-page-220:
+        says: Types 1 and 2 are swapped. The formulas here stay the same, but the caller numbers the windows differently.
+      as-table-76:
+        says: >
+          1 for ordinary rooms, 0 for roof windows that light a large volume evenly, 2 for the other windows of a large volume.
+          Here too only the numbers that the caller gives change.
+    chosen: as-table-35
+    because: >
+      Pages 230, 242, 274, 475 and 482 to 484 use the same numbers as Table 35, among them the formulas that turn these totals
+      into daylight. An ordinary room takes only the light of type 2 (Eq. 784, p. 483). With the numbers of p. 220 or Table 76 its
+      windows would give it no daylight.
+    in_2012: The sheet has no types of window (pp. 321–324). It does not help.
+    status: No official answer known.
+  directions-between-315-and-360:
+    kind: contradiction
+    question: Does a window that faces between 315° and 360° face south?
+    where: Eq. 271, p. 278, against Table 45, p. 273, and p. 225
+    options:
+      as-printed:
+        says: South is from −45° to 45°. A direction given from 0° to 360° never falls between −45° and 0°, so a window at 330° faces no direction at all.
+      full-circle:
+        says: Angles that differ by 360° are the same direction. South is up to 45° and from 315°.
+        sets:
+          A_v_sud: 'sum_over(window, A_b if (alpha_b <= 45 or alpha_b >= 315) and beta_v <= beta_b and beta_b <= beta_max else 0)'
+    chosen: full-circle
+    because: >
+      Page 225 lets the direction run from 0° to 360°. The east ends just below 315°, which is −45° on the circle, so the
+      four ranges then cover it exactly once. The method itself brings an azimuth back between −π and π elsewhere (p. 39).
+      Table 45 (p. 274) names one angle for each direction, such as 0° for the south. The ranges are in the equations and the text.
+    in_2012: The same ranges in Eqs. 434 to 440, pp. 324–325, and the same 0° to 360° on p. 293. It does not help.
+    status: No official answer known. Geometry supports the chosen option.
+  no-vertical-windows:
+    kind: gap
+    question: What are the shares by direction in a group without vertical windows?
+    where: Eqs. 271, 273, 275 and 277, pp. 278–279
+    options:
+      as-printed:
+        says: The formulas divide by zero and have no value.
+      zero:
+        says: No window faces any direction, so each share is 0, and so is each area by direction.
+        sets:
+          part_baies_sud: 0 if A_share == 0 else A_v_sud / A_share
+          part_baies_nord: 0 if A_share == 0 else A_v_nord / A_share
+          part_baies_ouest: 0 if A_share == 0 else A_v_ouest / A_share
+          part_baies_est: 0 if A_share == 0 else A_v_est / A_share
+    chosen: zero
+    because: >
+      A group with roof windows only, or with none, is ordinary, and its other totals must still have a value. The areas by direction are
+      then 0, as they should be. The value of the shares themselves is a convention. The four do not add up to 1 here.
+    in_2012: The same divisions in Eqs. 434 to 440, pp. 324–325. It does not help.
+    status: No official answer known.
+  no-windows:
+    kind: gap
+    question: What is the horizontal share in a group without windows?
+    where: Eq. 280, p. 280
+    options:
+      as-printed:
+        says: The formula divides by zero and has no value.
+      zero:
+        says: The share is 0.
+        sets:
+          part_baies_horiz: '0 if A_baies == 0 else A_b_horiz / sum_over(window, A_b)'
+    chosen: zero
+    because: The other totals must still have a value, and there is no horizontal window. It is a convention.
+    in_2012: The same division in Eq. 443, p. 325. It does not help.
+    status: No official answer known.
+  area-by-direction:
+    kind: error
+    question: Which area does the share of a direction multiply?
+    where: Eqs. 272, 274, 276 and 278, pp. 278–279, against the headings above them
+    options:
+      as-printed:
+        says: The area of all windows, roof windows included. They are then spread over the four directions.
+      vertical-windows:
+        says: The area of the vertical windows, by which the share was divided. The result is the area that really faces that way.
+        sets:
+          A_baies_sud: part_baies_sud * A_baies_v
+          A_baies_nord: part_baies_nord * A_baies_v
+          A_baies_ouest: part_baies_ouest * A_baies_v
+          A_baies_est: part_baies_est * A_baies_v
+      share-of-all-windows:
+        says: >
+          Divide by the area of all windows in Eqs. 271, 273, 275 and 277 instead, as the words of Table 45 (p. 274) allow. The
+          areas are those of vertical-windows, and the shares become smaller where there are roof windows.
+        sets:
+          A_share: A_baies
+          A_baies_sud: part_baies_sud * A_baies
+          A_baies_nord: part_baies_nord * A_baies
+          A_baies_ouest: part_baies_ouest * A_baies
+          A_baies_est: part_baies_est * A_baies
+    chosen: vertical-windows
+    because: >
+      The headings announce the area of the vertical windows that face each way. As printed, 1 m² of south window and 20 m² of
+      roof window give 21 m² to the south, more than all the vertical windows of the group (1 m², Eq. 279). The denominators
+      of the shares print the slopes from 60° to 90°, so they stay. The areas serve the shares of a zone (Eqs. 2395 to 2398,
+      p. 1361), under a heading that names the horizontal windows as well. As printed, the four directions
+      would leave nothing for those. Eqs. 2396 to 2398 print the southern area for the other three directions too,
+      a separate slip. Against this option, the same symbol is printed four times. We found no heat balance that takes these areas.
+    in_2012: Eqs. 435, 437, 439 and 441, pp. 324–325, print the same product under the same headings. The formula is old, which speaks against this option.
+    status: No official answer known for 2020. The previous official text prints the formula that we do not follow.
+  what-is-horizontal:
+    kind: contradiction
+    question: Below which slope does a window count as horizontal in the horizontal share?
+    where: Eq. 280, p. 280, and the sentence above it, p. 279, against Eq. 281, p. 280, and p. 233
+    options:
+      flat-only:
+        says: Only at 0°, as Eq. 280 and Table 45 (p. 274) print. A window at 45° then counts in A_baies_h and not in the horizontal share. Neither does one at 0.5°.
+      below-60-degrees:
+        says: Below 60°, as in Eq. 281. The share is then A_baies_h / A_baies.
+        sets:
+          A_b_horiz: 'sum_over(window, A_b if beta_b < beta_v else 0)'
+      flat-everywhere:
+        says: Only at 0° in Eq. 281 too. A window between 0° and 60° is then in no area, and A_baies is not the total that its heading announces.
+        sets:
+          A_baies_h: 'sum_over(window, A_b if beta_b == 0 else 0)'
+    chosen: flat-only
+    because: >
+      The equation, the sentence above it and the table all say 0°, and p. 230 calls no other window horizontal. Against it, p. 233 announces for the rest of the
+      calculations that below 60° a window is called horizontal, and the heading above Eq. 281 uses the word that way.
+      A third limit, 30° (p. 231), serves the thermal transmittance only.
+    in_2012: Eqs. 443 and 444, p. 325, print the same two limits, and p. 299 the same convention. It does not help.
+    status: No official answer known. Taking below-60-degrees changes part_baies_horiz only.
+  which-area:
+    kind: gap
+    question: Is A_baies the interior area that the heat balance uses?
+    where: Eq. 282, p. 280, against Table 52, p. 308
+    options:
+      the-same:
+        says: One area per window serves everywhere. A_baies goes to group-gains and group-heat-balance as it is.
+      another-area:
+        says: >
+          Table 52 describes A_baies as the interior area of the windows. Page 225 calls A_b the area of the
+          window and does not say how it is measured, or whether the frame counts. If the two differ, a second area per window is needed, which the
+          sheets do not list. The option cannot be calculated here.
+    chosen: the-same
+    because: The symbol is the same, and we found no equation for another area.
+    status: No official answer known.
+
+domain:
+  - { per: window, require: A_b >= 0, because: 'an area is not negative (p. 225)' }
+  - { per: window, require: 0 <= alpha_b and alpha_b <= 360, because: 'p. 225 gives these limits. Give 315 for −45' }
+  - { per: window, require: 0 <= beta_b and beta_b <= beta_max, because: 'p. 225 gives these limits. Neither Eq. 279 nor Eq. 281 counts a window that faces down, so it would be missing from A_baies, but not from the denominator of Eq. 280' }
+  - { per: window, require: type_baie_l == 0 or type_baie_l == 1 or type_baie_l == 2, because: there are three types (p. 225) }
+  - { per: window, require: F_s1_b >= 0 and F_s2_b >= 0 and F_s3_b >= 0, because: 'sunlight does not cool the group. The factor of a buffer space is 0 (Eq. 112, p. 124) or an average of solar factors (Eq. 127, p. 127), never negative' }
+  - { per: window, require: Flt1_b >= 0 and Flt2_b >= 0 and Flt3_b >= 0, because: 'an amount of light is not negative. The same holds for the factor of a buffer space (Eqs. 113 and 129)' }
+
+properties:
+  - name: all the direct light that enters is in one of the three totals
+    zero: Flt1_0 + Flt1_1 + Flt1_2 - sum_over(window, Flt1_b)
+  - name: all the diffuse light that enters is in one of the three totals
+    zero: Flt2_0 + Flt2_1 + Flt2_2 - sum_over(window, Flt2_b)
+  - name: all the ground-reflected light that enters is in one of the three totals
+    zero: Flt3_0 + Flt3_1 + Flt3_2 - sum_over(window, Flt3_b)
+  - name: the light of a window of type 0 is in the totals of that type
+    per: window
+    when: type_baie_l == 0
+    true: Flt1_0 >= Flt1_b and Flt2_0 >= Flt2_b and Flt3_0 >= Flt3_b
+  - name: without a window of type 0 there is no light of that type
+    when: sum_over(window, 1 if type_baie_l == 0 else 0) == 0
+    zero: Flt1_0 + Flt2_0 + Flt3_0
+  - name: the light of a window of type 1 is in the totals of that type
+    per: window
+    when: type_baie_l == 1
+    true: Flt1_1 >= Flt1_b and Flt2_1 >= Flt2_b and Flt3_1 >= Flt3_b
+  - name: without a window of type 1 there is no light of that type
+    when: sum_over(window, 1 if type_baie_l == 1 else 0) == 0
+    zero: Flt1_1 + Flt2_1 + Flt3_1
+  - name: the light of a window of type 2 is in the totals of that type
+    per: window
+    when: type_baie_l == 2
+    true: Flt1_2 >= Flt1_b and Flt2_2 >= Flt2_b and Flt3_2 >= Flt3_b
+  - name: without a window of type 2 there is no light of that type
+    when: sum_over(window, 1 if type_baie_l == 2 else 0) == 0
+    zero: Flt1_2 + Flt2_2 + Flt3_2
+  - name: every window is in the total area once
+    zero: A_baies - sum_over(window, A_b)
+  - name: an upright window is in the vertical area
+    per: window
+    when: beta_b == 90
+    true: A_baies_v >= A_b
+  - name: a flat window is in the horizontal area and the horizontal share
+    per: window
+    when: beta_b == 0
+    true: A_baies_h >= A_b and part_baies_horiz * A_baies_h >= part_baies_horiz * A_b and (A_b == 0 or part_baies_horiz > 0)
+  - name: a group of windows that all slope 60° or more has no horizontal area
+    when: count(window) > 0 and sum_over(window, 1 if beta_b < 60 else 0) == 0
+    true: A_baies_h == 0 and A_baies_v == A_baies and part_baies_horiz == 0
+  - name: a group of windows that all slope less than 60° has no vertical area
+    when: sum_over(window, 1 if beta_b >= 60 else 0) == 0
+    true: A_baies_v == 0 and A_baies_h == A_baies and part_baies_sud + part_baies_nord + part_baies_ouest + part_baies_est == 0
+  - name: windows that all lie flat have a horizontal share of 1
+    when: A_baies > 0 and max_over(window, beta_b) == 0
+    zero: part_baies_horiz - 1
+  - name: the windows that lie flat are at most the horizontal ones
+    true: 0 <= part_baies_horiz and part_baies_horiz * A_baies <= A_baies_h
+  - name: every vertical window faces one direction and no more
+    when: A_baies_v > 0
+    zero: part_baies_sud + part_baies_nord + part_baies_ouest + part_baies_est - 1
+  - name: the areas by direction and the horizontal area add up to the area of all windows
+    zero: A_baies_sud + A_baies_nord + A_baies_ouest + A_baies_est + A_baies_h - A_baies
+  - name: a window that slopes less than 60° faces no direction, so the areas by direction are at most the vertical one
+    true: max(A_baies_sud, A_baies_nord, A_baies_ouest, A_baies_est) <= A_baies_v
+  - name: a share is not negative
+    true: part_baies_sud >= 0 and part_baies_nord >= 0 and part_baies_ouest >= 0 and part_baies_est >= 0
+  - name: the area of the south is that of the vertical windows that look at least 135° away from north
+    zero: 'A_baies_sud - sum_over(window, A_b if beta_b >= 60 and abs(alpha_b - 180) >= 135 else 0)'
+  - name: the area of the north is that of the vertical windows that look at most 45° away from north
+    zero: 'A_baies_nord - sum_over(window, A_b if beta_b >= 60 and abs(alpha_b - 180) <= 45 else 0)'
+  - name: the area of the west is that of the vertical windows that look less than 45° away from west
+    zero: 'A_baies_ouest - sum_over(window, A_b if beta_b >= 60 and abs(alpha_b - 90) < 45 else 0)'
+  - name: the area of the east is that of the vertical windows that look less than 45° away from east
+    zero: 'A_baies_est - sum_over(window, A_b if beta_b >= 60 and abs(alpha_b - 270) < 45 else 0)'
+  - name: a share is the area of its direction divided by the vertical area
+    zero: >
+      abs(part_baies_sud * A_baies_v - A_baies_sud) + abs(part_baies_nord * A_baies_v - A_baies_nord)
+      + abs(part_baies_ouest * A_baies_v - A_baies_ouest) + abs(part_baies_est * A_baies_v - A_baies_est)
+  - name: what the horizontal share leaves out is the windows that slope at all
+    zero: '(1 - part_baies_horiz) * A_baies - sum_over(window, A_b if beta_b > 0 else 0)'
+  - name: without any window area every share is 0
+    when: A_baies == 0
+    true: part_baies_horiz == 0 and part_baies_sud == 0 and part_baies_nord == 0 and part_baies_ouest == 0 and part_baies_est == 0
+  - name: windows twice as large have twice the areas and the same shares
+    scale: { by: '2', of: [A_b], grows: [A_baies, A_baies_v, A_baies_h, A_baies_sud, A_baies_nord, A_baies_ouest, A_baies_est] }
+  - name: twice the conductances of every window gives twice that total and nothing else
+    scale: { by: '2', of: [H_ges_b], grows: [H_TH_b] }
+  - name: the total of the conductances is the number of windows times a value between the smallest and the largest
+    when: count(window) > 0
+    true: count(window) * min_over(window, H_ges_b) <= H_TH_b and H_TH_b <= count(window) * max_over(window, H_ges_b)
+  - name: twice the short-wave sunlight of every window gives twice that total and nothing else
+    scale: { by: '2', of: [F_s1_b], grows: [F_s1] }
+  - name: the total of the short-wave sunlight is the number of windows times a value between the smallest and the largest
+    when: count(window) > 0
+    true: count(window) * min_over(window, F_s1_b) <= F_s1 and F_s1 <= count(window) * max_over(window, F_s1_b)
+  - name: twice the heat by long-wave radiation and convection of every window gives twice that total and nothing else
+    scale: { by: '2', of: [F_s2_b], grows: [F_s2] }
+  - name: the total of the heat by long-wave radiation and convection is the number of windows times a value between the smallest and the largest
+    when: count(window) > 0
+    true: count(window) * min_over(window, F_s2_b) <= F_s2 and F_s2 <= count(window) * max_over(window, F_s2_b)
+  - name: twice the heat from the air gaps of every window gives twice that total and nothing else
+    scale: { by: '2', of: [F_s3_b], grows: [F_s3] }
+  - name: the total of the heat from the air gaps is the number of windows times a value between the smallest and the largest
+    when: count(window) > 0
+    true: count(window) * min_over(window, F_s3_b) <= F_s3 and F_s3 <= count(window) * max_over(window, F_s3_b)
+  - name: twice the exchange with the sky of every window gives twice that total and nothing else
+    scale: { by: '2', of: [F_tvc_b], grows: [F_tvc] }
+  - name: the total of the exchange with the sky is the number of windows times a value between the smallest and the largest
+    when: count(window) > 0
+    true: count(window) * min_over(window, F_tvc_b) <= F_tvc and F_tvc <= count(window) * max_over(window, F_tvc_b)
+  - name: twice the direct light gives twice its three totals and nothing else
+    scale: { by: '2', of: [Flt1_b], grows: [Flt1_0, Flt1_1, Flt1_2] }
+  - name: twice the diffuse light gives twice its three totals and nothing else
+    scale: { by: '2', of: [Flt2_b], grows: [Flt2_0, Flt2_1, Flt2_2] }
+  - name: twice the ground-reflected light gives twice its three totals and nothing else
+    scale: { by: '2', of: [Flt3_b], grows: [Flt3_0, Flt3_1, Flt3_2] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is a sum, a product or a quotient. Light can reach 100,000 lumens, so its totals need the relative tolerance.
