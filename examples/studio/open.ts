@@ -1,11 +1,11 @@
 // « Ouvrir »: a file becomes one more open house. It is chosen in the sheet or dropped anywhere on the page. What it
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
-import { h, fill, named } from './dom.ts'
+import { h, el, fill, named } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
 import { openMine } from './own-form.ts'
 import { state, add, draw, show, go, emit, onScreen } from './store.ts'
-import { declare, defaults } from './model.ts'
-import { buildingName, contentOf, openStudy, readTitle, whyNot, writeStudy } from './rsee.ts'
+import { declare, defaults, exampleStudy } from './model.ts'
+import { buildingName, contentOf, openStudy, readTitle, whyNot, withResults, writeStudy } from './rsee.ts'
 import { recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
@@ -15,7 +15,7 @@ import { isWorkbook } from './workbook.ts'
 import type { Opened } from './sheets.ts'
 import type { Study } from './studies.ts'
 import type { Origin, View, WeatherFiles } from './types.ts'
-import type { RseeBuilding } from '../../dist/index.js'
+import type { RseeBuilding, RseeFileResults } from '../../dist/index.js'
 
 // ---- One file, or several at once
 /** Each new choice of files makes the one before it void. */
@@ -55,13 +55,15 @@ const addSaved = (
 async function take(
   name: string,
   text: string,
-  years: File[] = []
+  years: File[] = [],
+  example?: boolean
 ): Promise<{ id: number; view: Partial<View> } | 'weather' | undefined> {
   const found = recognise(name, text)
   if (found.kind === 'weather') return 'weather'
   if (found.kind === 'rsee') {
     const study = await openStudy(text, buildings => askBuilding(name, buildings))
     if (!study) return
+    study.example = example
     const id = add({
       name,
       origin: 'study',
@@ -252,14 +254,12 @@ export function openSheet(): Opened {
     body: [
       h(
         'p',
-        L('Vous avez l’étude RE2020 d’une maison ? Son ', 'Do you have the RE2020 study of a house? Its '),
+        L('Ouvrez le ', 'Open the '),
         h('b', L('fichier RSEE', 'RSEE file')),
         L(
-          ' (.xml) montre ici par où passe sa chaleur, et son Bbio.',
-          ' (.xml) shows here where its heat goes, and its Bbio.'
-        ),
-        ' ',
-        L('Demandez-le au constructeur ou au bureau d’études.', 'Ask the builder or the engineering office for it.')
+          ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi la maison est faite et par où passe sa chaleur.',
+          ' of your RE2020 study (.xml): its three figures, what the house is made of and where its heat goes.'
+        )
       ),
       h(
         'div.drop',
@@ -269,21 +269,26 @@ export function openSheet(): Opened {
           h('span.mouse', L('ou déposez-le n’importe où sur la page.', 'or drop it anywhere on the page.'))
         ),
         input,
+        h(
+          'p.private',
+          L(
+            'Il est lu ici, dans votre navigateur, et n’est envoyé nulle part.',
+            'It is read here, in your browser, and is sent nowhere.'
+          )
+        ),
         status
       ),
       h(
         'p',
-        h('button.link', { type: 'button', onclick: openExample }, L('Essayer avec un exemple', 'Try an example')),
+        h('b', L('Pas ce fichier ? ', 'Not that file? ')),
         L(
-          ' : l’enveloppe d’une maison inventée, sans résultats à comparer.',
-          ': the envelope of an invented house, without results to compare.'
-        )
-      ),
-      h(
-        'p.note',
-        L(
-          'Le fichier est lu sur votre appareil et n’est envoyé nulle part. La maison affichée reste ouverte à côté.',
-          'The file is read on your device and is sent nowhere. The house on screen stays open beside it.'
+          'Demandez au bureau d’études ou au constructeur « le fichier RSEE de l’étude, en .xml ». Le PDF ne suffit pas. ',
+          'Ask the engineering office or the builder for “the RSEE file of the study, in .xml”. The PDF is not enough. '
+        ),
+        h(
+          'button.link',
+          { type: 'button', 'data-key': 'example', onclick: openExample },
+          L('Voir une étude d’exemple', 'See an example study')
         )
       ),
       h('h3', L('S’ouvrent aussi', 'These open too')),
@@ -312,7 +317,7 @@ export function openSheet(): Opened {
       ),
       h(
         'p.noFile',
-        h('b', L('Pas de fichier ?', 'No file?')),
+        h('b', L('Pas d’étude ?', 'No study?')),
         ' ',
         L(
           'Trois questions suffisent pour voir une première estimation, avant ou après les travaux. ',
@@ -333,12 +338,14 @@ export function openSheet(): Opened {
     }
   }
 }
-/** The envelope of a house of the page, written as a study file and opened like one. */
+/**
+ * A house of the page, written as a study file with the results that the page has for it, and opened like one. They were
+ * calculated when the page was built.
+ */
 async function openExample() {
-  const made = await take(
-    L('Exemple d’étude', 'Example study') + '.xml',
-    writeStudy(declare({ ...defaults, example: 'pitched' })).xml
-  )
+  const results = JSON.parse(el('example-study')?.textContent ?? '{}') as RseeFileResults,
+    { xml } = writeStudy(declare(exampleStudy))
+  const made = await take(L('Exemple d’étude', 'Example study') + '.xml', withResults(xml, results), [], true)
   if (made && made !== 'weather') enter(made)
 }
 /** Reads what was pasted, as if it came from a file. */

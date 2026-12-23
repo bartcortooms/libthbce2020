@@ -279,6 +279,8 @@ export interface OpenedStudy {
   settings: RseeAutomaticProtection | undefined
   last: RseeImport
   json: string
+  /** The study that the page writes itself, to be tried without a file. */
+  example?: boolean | undefined
 }
 /** A house without its year: what a comparison starts from. */
 export interface Base {

@@ -53,6 +53,14 @@ export interface RseeFileResults {
   readonly referenceSurfaceM2?: number
   readonly bbio?: number
   readonly bbioMax?: number
+  /** Summer discomfort in °C·h, of the one group of the building. Absent when the file prints several groups. */
+  readonly dh?: number
+  readonly dhMax?: number
+  /** Primary energy in kWhep per m² of reference surface, and its non-renewable part. */
+  readonly cep?: number
+  readonly cepMax?: number
+  readonly cepNr?: number
+  readonly cepNrMax?: number
   /** Annual needs in kWh per m² of reference surface. */
   readonly heatingKWhM2?: number
   readonly coolingKWhM2?: number
@@ -176,7 +184,23 @@ interface Source {
   readonly simulation: XmlNode
   readonly buildings: XmlNode[]
   readonly version: string
-  readonly results?: XmlNode
+  readonly results?: Output
+}
+
+/** The result records of the Th-B, Th-C and Th-D parts, each an element with one record for each building. */
+interface Output { readonly b: XmlNode, readonly c?: XmlNode, readonly d?: XmlNode }
+
+function outputOf(xml: string): Output | undefined {
+  const from = Math.max(0, xml.indexOf('<Sortie_Projet'))
+  const part = (letter: string) => {
+    const text = sliceElement(xml, 'Sortie_Batiment_' + letter + '_Collection', from)
+    return text === undefined ? undefined : parseXml(text).children[0]
+  }
+  const b = part('B')
+  if (!b) return undefined
+  // A fault in the other two parts leaves out their figures, not those of Th-B.
+  const other = (letter: string) => { try { return part(letter) } catch { return undefined } }
+  return defined({ b, c: other('C'), d: other('D') }) as Output
 }
 
 function read(xml: string, ledger: Ledger): Source {
@@ -198,11 +222,9 @@ function read(xml: string, ledger: Ledger): Source {
   const simulation = ledger.child(input, 'Simu')
   const buildings = ledger.children(ledger.child(input, 'Batiment_Collection'), 'Batiment')
   if (!simulation || !buildings.length) refuse('INVALID_FILE', 'The thermal input has no Simu record or no building.')
-  const from = xml.indexOf('<Sortie_Projet')
-  const output = from < 0 ? undefined : sliceElement(xml, 'Sortie_Batiment_B_Collection', from)
-  let results: XmlNode | undefined
-  if (output !== undefined) {
-    try { results = parseXml(output).children[0] } catch { results = undefined }
+  let results: Output | undefined
+  if (xml.includes('<Sortie_Projet')) {
+    try { results = outputOf(xml) } catch { results = undefined }
   }
   return { input, simulation, buildings, version, ...(results ? { results } : {}) }
 }
@@ -270,7 +292,26 @@ function defined<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as T
 }
 
-function results(node: XmlNode): RseeFileResults {
+/** The record of one building in another part of the results. Only its own Index says that it is the same building. */
+function sameBuilding(collection: XmlNode | undefined, name: string, index: string | undefined): XmlNode | undefined {
+  const matches = outputChildren(collection, name).filter(item => index !== undefined && outputText(item, 'Index') === index)
+  return matches.length === 1 ? matches[0] : undefined
+}
+
+/** Cep, Cep,nr and DH as printed. DH belongs to a group: with several there is no single figure for the building. */
+function otherFigures(output: Output, index: string | undefined): RseeFileResults {
+  const energy = sameBuilding(output.c, 'Sortie_Batiment_C', index), summer = sameBuilding(output.d, 'Sortie_Batiment_D', index)
+  const groups = outputChildren(summer && outputChild(summer, 'Sortie_Zone_D_Collection'), 'Sortie_Zone_D')
+    .flatMap(zone => outputChildren(outputChild(zone, 'Sortie_Groupe_D_Collection'), 'Sortie_Groupe_D'))
+  const group = groups.length === 1 ? groups[0] : undefined
+  return defined({
+    dh: group && plain(group, 'O_NbDegresHeures'), dhMax: group && plain(group, 'O_NbDegresHeures_max'),
+    cep: energy && plain(energy, 'O_Cep_annuel'), cepMax: energy && plain(energy, 'O_Cep_Max'),
+    cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max')
+  })
+}
+
+function results(output: Output, node: XmlNode): RseeFileResults {
   const zone = outputChildren(outputChild(node, 'Sortie_Zone_B_Collection'), 'Sortie_Zone_B')[0]
   const months = defined({ heatingKWhM2: monthly(node, 'O_B_Ch_mois'), coolingKWhM2: monthly(node, 'O_B_Fr_mois'),
     lightingKWhM2: monthly(node, 'O_B_Ecl_mois'), bbio: monthly(node, 'O_Bbio_pts_mois') })
@@ -278,6 +319,7 @@ function results(node: XmlNode): RseeFileResults {
     bridges: plain(zone, 'H_Th_PT'), ventilation: plain(zone, 'H_Vent_Hiver'), infiltration: plain(zone, 'H_V_Def_Hiver') }) : {}
   return defined({
     referenceSurfaceM2: plain(node, 'O_SREF'), bbio: plain(node, 'O_Bbio_pts_annuel'), bbioMax: plain(node, 'O_Bbio_Max'),
+    ...otherFigures(output, outputText(node, 'Index')),
     heatingKWhM2: plain(node, 'O_B_Ch_annuel'), coolingKWhM2: plain(node, 'O_B_Fr_annuel'),
     lightingKWhM2: plain(node, 'O_B_Ecl_annuel'),
     monthly: Object.keys(months).length ? months : undefined, lossesWK: Object.keys(losses).length ? losses : undefined
@@ -285,19 +327,18 @@ function results(node: XmlNode): RseeFileResults {
 }
 
 /** The output record of a building: by its Index when that is unambiguous, else by position. */
-function resultsOf(collection: XmlNode | undefined, index: string | undefined, position: number): RseeFileResults | undefined {
-  const all = outputChildren(collection, 'Sortie_Batiment_B')
+function resultsOf(output: Output | undefined, index: string | undefined, position: number): RseeFileResults | undefined {
+  const all = outputChildren(output?.b, 'Sortie_Batiment_B')
   const matches = all.filter(item => outputText(item, 'Index') === index)
   const node = matches.length === 1 ? matches[0] : all[position]
-  return node ? results(node) : undefined
+  return output && node ? results(output, node) : undefined
 }
 
-/** The Th-B results of one building in an engine output or a complete study file. */
+/** The results of one building in an engine output or a complete study file. */
 export function rseeResults(xml: string, building = 0): RseeFileResults | undefined {
   if (typeof xml !== 'string') throw new TypeError('Supply the text of the XML file.')
-  const output = sliceElement(xml, 'Sortie_Batiment_B_Collection', Math.max(0, xml.indexOf('<Sortie_Projet')))
-  const node = output === undefined ? undefined : outputChildren(parseXml(output).children[0], 'Sortie_Batiment_B')[building]
-  return node ? results(node) : undefined
+  const output = outputOf(xml), node = outputChildren(output?.b, 'Sortie_Batiment_B')[building]
+  return output && node ? results(output, node) : undefined
 }
 
 // The seven matrices of fixed or sun-tracking slats of a bay.

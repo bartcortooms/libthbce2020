@@ -108,7 +108,7 @@ describe('The page draws everything', () => {
             await sound(page, [figure, zoom].join(', '))
           }
         }
-        if (size[0] <= 1180) await page.locator('#foot button').click()
+        if (size[0] <= 1180) await page.locator('#foot [data-key="settings"]').click()
         expect(await page.locator('.lever').count()).toBeGreaterThan(10)
         await sound(page, 'the settings')
         expect(errors).toEqual([])
@@ -211,7 +211,7 @@ describe('The page keeps still', () => {
 
   it('on a phone the house stays in sight while a setting is chosen', { timeout: 120000 }, async () => {
     const { page, close } = await visit([390, 844])
-    await page.locator('#foot button').click()
+    await page.locator('#foot [data-key="settings"]').click()
     await choose(page, 'wall', 3)
     const { bottom, sheet, start } = await page.evaluate(() => {
       const picture = document.querySelector('#image .frame > :first-child').getBoundingClientRect()
@@ -246,9 +246,7 @@ describe('The files', () => {
       expect(cancelled).toEqual([true, true])
       await page.locator('.houses').waitFor()
       await calculated(page)
-      expect(await page.locator('h1').innerText()).toMatch(
-        /^Dans l’étude, le Bbio est de [\d,]+ pour un plafond de [\d,]+$/
-      )
+      expect(await page.locator('h1').innerText()).toMatch(/^Dans l’étude, Bbio est sous son plafond$/)
       expect(errors).toEqual([])
       await close()
     }
@@ -344,13 +342,13 @@ describe('Several open houses', () => {
     const mine = await value(page)
     await open(page, [study('une.xml'), study('deux.xml', { results: false })])
     expect(await focused(page)).toBe('headline')
-    expect(await headline(page)).toBe('Cette étude ne contient pas de Bbio')
+    expect(await headline(page)).toBe('Cette étude ne contient pas de résultats')
     expect(await housesOf(page)).toEqual(['L’exemple modifié', 'une.xml', 'deux.xml'])
     await page.locator('.houses summary').click()
     await page.locator('[data-key="house-1"]').click()
     await calculated(page)
-    expect(await headline(page)).toMatch(/^Dans l’étude, le Bbio est de 72/)
-    expect(await page.locator('#aside .imported').innerText()).toMatch(/une\.xml[\s\S]*72,0/)
+    expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
+    expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
     // One step, the changes are still there and nothing is calculated again.
     await page.getByRole('button', { name: 'Revenir à l’exemple modifié', exact: true }).click()
     expect(await value(page)).toBe(mine)
@@ -363,7 +361,7 @@ describe('Several open houses', () => {
     await page.getByRole('button', { name: 'Retirer une.xml' }).click()
     expect(await value(page)).toBe(mine)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
-    expect(await headline(page)).toMatch(/^Dans l’étude, le Bbio est de 72/)
+    expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(errors).toEqual([])
     await close()
   })
@@ -545,16 +543,100 @@ describe('A visitor with no file at hand', () => {
     expect(errors).toEqual([])
     await close()
   })
-  it('opens an example study, and says that it has no results', { timeout: 60000 }, async () => {
-    const { page, errors, close } = await visit(widths[0])
-    await command(page, 'Ouvrir')
-    await command(page, 'Essayer avec un exemple')
-    await page.waitForFunction(() => !document.querySelector('#sheet').open)
-    await calculated(page)
-    expect(await page.locator('#verdict').innerText()).toMatch(/Exemple d’étude/)
-    expect(errors).toEqual([])
+})
+
+describe('A study that the visitor received', () => {
+  const whole = study('etude.xml', { full: true })
+  for (const size of widths)
+    for (const language of ['fr', 'en'])
+      it(`${size[0]} px, ${language}: its three figures are read from the file`, { timeout: 60000 }, async () => {
+        const { page, errors, close } = await visit(size, language)
+        await command(page, { fr: 'Ouvrir', en: 'Open' }[language])
+        await page.locator('#open-file').setInputFiles(whole)
+        await page.waitForFunction(() => !document.querySelector('#sheet').open)
+        await calculated(page)
+        const at = await top(page, '#year')
+        // Ours stands beside it, under its own name.
+        const two = await page.locator('.twoBar').allInnerTexts()
+        expect(two[0]).toMatch({ fr: /L’étude[\s\S]*72,0[\s\S]*75/, en: /The study[\s\S]*72\.0[\s\S]*75/ }[language])
+        expect(two[1]).toMatch({ fr: /Notre calcul\s+\d/, en: /Our calculation\s+\d/ }[language])
+        await sound(page, 'bbio')
+        for (const [key, figure] of [
+          ['bbio', /^72[.,]0$/],
+          ['dh', /^600$/],
+          ['cep', /^(60|50)[.,]0$/]
+        ]) {
+          await page.locator('#tab-' + key).click()
+          expect(await page.locator('#value-' + key).innerText()).toMatch(figure)
+          await sound(page, key)
+          if (size[0] > 1180) expect(Math.abs((await top(page, '#year')) - at), key).toBeLessThanOrEqual(1)
+        }
+        // Words over one another are not read.
+        await page.locator('#tab-dh').click()
+        const over = await page.locator('.heatScale > span').evaluateAll(nodes => {
+          const boxes = nodes.map(node => {
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            return range.getBoundingClientRect()
+          })
+          return boxes.some((x, i) =>
+            boxes.some(
+              (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 2 && y.top < x.bottom - 2
+            )
+          )
+        })
+        expect(over).toBe(false)
+        expect(errors).toEqual([])
+        await close()
+      })
+  it(
+    'says which figure its file does not hold, and gives the way to that of the example',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await open(page, study('bbio.xml'))
+      await page.locator('#tab-dh').click()
+      expect(await page.locator('.studyOnly h2').innerText()).toBe('Pas de DH dans ce fichier')
+      expect(await page.locator('.heatScale').count()).toBe(0)
+      await page.locator('[data-key="to-example"]').click()
+      await calculated(page)
+      expect(await headline(page)).toMatch(/^Cette maison/)
+      expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+  it('keeps the figures of the file under another climate', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await open(page, whole)
+    const ours = () => page.locator('.twoBar b').last().innerText(),
+      before = await ours()
+    await choose(page, 'future', 2)
+    expect(await ours()).not.toBe(before)
+    expect(await page.locator('#value-bbio').innerText()).toBe('72,0')
     await close()
   })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: can be tried from the first screen without a file`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await page.locator('[data-key="study"]:visible').click()
+      expect(await page.locator('#sheet').innerText()).toMatch(/fichier RSEE[\s\S]*envoyé nulle part/)
+      await page.locator('[data-key="example"]').click()
+      await page.waitForFunction(() => !document.querySelector('#sheet').open)
+      await calculated(page)
+      expect(await page.locator('#verdict').innerText()).toMatch(/Exemple d’étude/)
+      expect(await headline(page)).toMatch(/^Dans l’étude, /)
+      // Both come from the same calculation of the same envelope.
+      const [its, ours] = (await page.locator('.twoBar b').allInnerTexts()).map(text => Number(text.replace(',', '.')))
+      expect(Math.abs(its - ours)).toBeLessThan(0.02 * its)
+      // The page says so again after a reload.
+      await page.reload()
+      await calculated(page)
+      if (size[0] < 1181) await page.locator('#foot [data-key="settings"]').click()
+      expect(await page.locator('.ofStudy').innerText()).toContain('écrit par l’Atelier')
+      expect(errors).toEqual([])
+      await close()
+    })
 })
 
 describe('The visitor’s own house', () => {
@@ -726,7 +808,7 @@ describe('A reload', () => {
     expect(await page.locator('#toast').innerText()).toMatch(/retrouvées/)
     // The original file is not kept, what it said is.
     expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/Entree_Projet/)
-    expect(await page.locator('#aside .imported').innerText()).toMatch(/72,0/)
+    expect(await page.locator('.twoBars').innerText()).toMatch(/72,0/)
     await page.getByRole('button', { name: 'Revenir à l’exemple modifié', exact: true }).click()
     await calculated(page)
     expect(await value(page)).toBe(mine)
@@ -792,7 +874,7 @@ describe('Nothing changes or misleads unannounced', () => {
     { timeout: 60000 },
     async () => {
       const { page, errors, close } = await visit(widths[0])
-      await page.locator('#foot button').click()
+      await page.locator('#foot [data-key="settings"]').click()
       const figures = () => page.locator('.tabValue b').allInnerTexts(),
         own = await figures()
       await page.locator('[data-key="set-wall"] .leverTrack').click()
@@ -1061,7 +1143,7 @@ describe('The equipment', () => {
       { timeout: 60000 },
       async () => {
         const { page, close } = await visit(size)
-        if (size[0] < 1181) await page.locator('#foot button').click()
+        if (size[0] < 1181) await page.locator('#foot [data-key="settings"]').click()
         await openRow(page, 'water')
         const gas = page.locator('[data-key="watergas"]')
         expect(await gas.getAttribute('aria-disabled')).toBe('true')
@@ -1639,7 +1721,7 @@ describe('What explains itself', () => {
   it('gives the ceiling of every place under its figures', { timeout: 60000 }, async () => {
     for (const size of [widths[0], widths[2]]) {
       const { page, close } = await visit(size)
-      if (size[0] < 1181) await page.locator('#foot button').click()
+      if (size[0] < 1181) await page.locator('#foot [data-key="settings"]').click()
       await page.locator('[data-key="set-zone"]').click()
       const limits = await page.locator('.choose .cell.max').allInnerTexts()
       expect(limits).toHaveLength(24)
@@ -1652,9 +1734,9 @@ describe('What explains itself', () => {
     const { page, errors, close } = await visit(widths[2])
     await open(page, study('etude.xml'))
     expect(await page.locator('.lever').count()).toBe(0)
-    expect(await page.locator('.house').innerText()).toContain(
-      'vous pouvez la placer sous un climat plus chaud'.slice(5)
-    )
+    const said = await page.locator('.house').innerText()
+    for (const words of ['De quoi elle est faite', 'Pourquoi deux Bbio ?', 'Ce que cette page ne dit pas'])
+      expect(said).toContain(words)
     await page.locator('[data-key="set-future"]').click()
     expect(await page.locator('.choose .option').count()).toBeGreaterThan(2)
     expect(errors).toEqual([])
@@ -1722,7 +1804,7 @@ describe('A phone gives its height to the picture', () => {
             }).length
         )
     expect(await reached()).toBe(1)
-    await page.locator('#foot button').click()
+    await page.locator('#foot [data-key="settings"]').click()
     expect(await reached()).toBe(0)
     await page.locator('#aside .close').click()
     expect(await reached()).toBe(1)
@@ -1738,7 +1820,7 @@ describe('A phone gives its height to the picture', () => {
             .filter(node => node.offsetWidth && node.offsetHeight < 43.5)
             .map(node => node.className + ' ' + node.textContent)
         )
-    await page.locator('#foot button').click()
+    await page.locator('#foot [data-key="settings"]').click()
     expect(await low()).toEqual([])
     await choose(page, 'wall', 0)
     expect(await low()).toEqual([])
@@ -1750,7 +1832,7 @@ describe('A phone gives its height to the picture', () => {
 
 /** Opens the settings of a phone. With a change on trial its button leads to the answer, which leads on to them. */
 async function openSettings(page) {
-  await page.locator('#foot button').click()
+  await page.locator('#foot [data-key="settings"]').click()
   if (await page.locator('#aside .back').count()) await page.locator('#aside .back').click()
 }
 /** A setting chosen beside the picture, or in the sheet of a phone. */

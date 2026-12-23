@@ -12,7 +12,7 @@ import {
 import { h } from './dom.ts'
 import { L, fixed, n } from './i18n.ts'
 import { refusedValue } from './messages.ts'
-import { state, go, onScreen, replace } from './store.ts'
+import { state, onScreen, replace } from './store.ts'
 import { prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import type {
@@ -22,11 +22,12 @@ import type {
   RseeBuilding,
   RseeDifference,
   RseeExportNote,
+  RseeFileResults,
   RseeImportReport,
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
-import type { Declared, House, Inputs, OpenedStudy } from './types.ts'
+import type { Declared, Inputs, OpenedStudy } from './types.ts'
 import type { Need } from './accounts.ts'
 import type { Attrs } from './dom.ts'
 
@@ -318,13 +319,13 @@ const difference = (item: RseeDifference, report: RseeImportReport, building: Bu
 }
 
 /** Whether this house is still the one read from the file. */
-const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs.json === current()?.json
+export const isStudy = (inputs: Inputs) => inputs.example === 'custom' && inputs.json === current()?.json
 
 /** What the study itself says of its Bbio, while its house is on screen. */
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? (current()!.last.report.fileResults ?? {}) : undefined)
 
 /** "The study says X, this calculation gives Y", once the imported house has been calculated. */
-function comparison({ last }: OpenedStudy, ceiling = false) {
+export function comparison({ last }: OpenedStudy, ceiling = false) {
   const { fileResults: file } = last.report,
     { run } = state
   if (!file)
@@ -386,7 +387,7 @@ function comparison({ last }: OpenedStudy, ceiling = false) {
   ]
 }
 /** The name of the visitor's own weather file, when that is what the house on screen is calculated with. */
-const ownWeather = () => (state.inputs.climate === 'csv' ? (state.files.bc?.name ?? 'Th-BC') : undefined)
+export const ownWeather = () => (state.inputs.climate === 'csv' ? (state.files.bc?.name ?? 'Th-BC') : undefined)
 
 // Found by matching a daylight figure printed in real files: see docs/rsee.md. Never applied unasked.
 const suggestion = { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }
@@ -574,36 +575,21 @@ export async function openStudy(
 }
 
 const inFuture = () => state.inputs.climate === 'open' && state.inputs.future !== 'now'
+/** What the weather does to the comparison. That of the example study is known: the page wrote it. */
+export const reasonOfWeather = ({ last, example }: OpenedStudy) =>
+  example && !ownWeather() && !inFuture()
+    ? L(
+        'Cet exemple a été écrit par l’Atelier. Ses deux chiffres viennent du même calcul, sous la même météo. Avec une vraie étude, la météo serait une autre.',
+        'This example was written by the Atelier. Its two figures come from the same calculation, with the same weather. With a real study the weather would be another one.'
+      )
+    : statement(last.report, ownWeather(), inFuture())
 export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was read from the study')
 /** The size and zone of a study, which name it better than its file does. */
 export const studySize = ({ last }: OpenedStudy) => {
   const { location, zones } = last.declaration.building
   return n(zones[0].groups[0].area, 0) + ' m², zone ' + location.climateZone
 }
-/** An imported house beside its study: the figures of both, what they can be compared for, and what to do next. */
-export function comparedBox({ name, study }: House) {
-  if (!study || !isStudy(state.inputs)) return null
-  const { report } = study.last
-  return h(
-    'div.imported',
-    h('p', readFrom(name, study)),
-    h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
-    comparison(study),
-    report.fileResults ? h('p', statement(report, ownWeather(), inFuture())) : null,
-    h(
-      'div.nextSteps',
-      h(
-        'button.second',
-        { type: 'button', onclick: () => go({ sheet: 'weather' }) },
-        ownWeather()
-          ? L('Changer d’année météo…', 'Change the weather year…')
-          : L('J’ai cette année météo…', 'I have that weather year…')
-      ),
-      h('button.second', { type: 'button', onclick: () => go({ sheet: 'study' }) }, readTitle())
-    )
-  )
-}
-const readFrom = (name: string, study: OpenedStudy) => [
+export const readFrom = (name: string, study: OpenedStudy) => [
   L('Enveloppe lue dans ', 'Envelope read from '),
   h('span.fileName', name),
   L(' : ', ': ') + studySize(study) + '. ',
@@ -629,7 +615,7 @@ export function studySheet() {
     const status = h('p.bad', { role: 'status' })
     const reload = (next: number, settings?: RseeAutomaticProtection) => {
       try {
-        house.study = take(text!, buildings, next, settings)
+        house.study = { ...take(text!, buildings, next, settings), example: house.study!.example }
       } catch (error) {
         status.textContent = reason(error as Error)
         return
@@ -666,7 +652,7 @@ export function studySheet() {
         status,
         h('h3', L('L’étude et ce calcul', 'The study and this calculation')),
         figures,
-        report.fileResults ? h('p.rseeStatement', statement(report, ownWeather(), inFuture())) : null,
+        report.fileResults ? h('p.rseeStatement', reasonOfWeather(study)) : null,
         report.fileResults && verdict.complete
           ? h(
               'p.note',
@@ -768,6 +754,38 @@ export function writeStudy(house: Declared) {
       { cause: error }
     )
   }
+}
+
+/** Writes results beside the envelope, as the file of a study holds them. Only for the example of the page. */
+export function withResults(xml: string, results: RseeFileResults) {
+  const field = (name: string, value: number | undefined) => (value === undefined ? '' : `<${name}>${value}</${name}>`),
+    record = (letter: string, inside: string) =>
+      `<Sortie_Batiment_${letter}_Collection><Sortie_Batiment_${letter}><Index>1</Index>${inside}</Sortie_Batiment_${letter}></Sortie_Batiment_${letter}_Collection>`
+  const { bbio, bbioMax, heatingKWhM2, coolingKWhM2, lightingKWhM2, cep, cepMax, cepNr, cepNrMax, dh, dhMax } = results
+  const output =
+    record(
+      'B',
+      field('O_B_Ch_annuel', heatingKWhM2) +
+        field('O_B_Fr_annuel', coolingKWhM2) +
+        field('O_B_Ecl_annuel', lightingKWhM2) +
+        field('O_Bbio_pts_annuel', bbio) +
+        field('O_Bbio_Max', bbioMax)
+    ) +
+    record(
+      'C',
+      field('O_Cep_annuel', cep) +
+        field('O_Cep_Max', cepMax) +
+        field('O_Cep_nr_annuel', cepNr) +
+        field('O_Cep_nr_Max', cepNrMax)
+    ) +
+    record(
+      'D',
+      '<Sortie_Zone_D_Collection><Sortie_Zone_D><Index>1</Index><Sortie_Groupe_D_Collection><Sortie_Groupe_D><Index>1</Index>' +
+        field('O_NbDegresHeures', dh) +
+        field('O_NbDegresHeures_max', dhMax) +
+        '</Sortie_Groupe_D></Sortie_Groupe_D_Collection></Sortie_Zone_D></Sortie_Zone_D_Collection>'
+    )
+  return xml.replace('</RSET>', `<Sortie_Projet>${output}</Sortie_Projet></RSET>`)
 }
 
 /** What the saved file holds in another form, and what it leaves out. */

@@ -38,9 +38,9 @@ function write({ id, origin, name, content, inputs, before, from, study }: House
     period
   })
   if (!study) return { id, origin, name, content, saved }
-  const { buildings, position, settings, last } = study
+  const { buildings, position, settings, last, example } = study
   // The declaration is written once: the content is made from it again.
-  return { id, origin, name, saved, study: { buildings, position, settings, last } }
+  return { id, origin, name, saved, study: { buildings, position, settings, last, example } }
 }
 function read({ id, origin, name, content = '', saved, study }: Written): House {
   const { current, reference } = readStudy(saved, false),

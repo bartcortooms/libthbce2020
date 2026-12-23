@@ -8,25 +8,57 @@ import { look } from './effects.ts'
 import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.ts'
 import { panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
-import { comparedBox } from './rsee.ts'
+import { studyOnScreen, studySide } from './study.ts'
 import { describeButton, ownForm, ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
+import type { Inputs } from './types.ts'
 
+const toDeclaration = (kind: string, words: string) =>
+  h('button', { type: 'button', class: kind, onclick: () => go({ sheet: 'json' }) }, words)
+const studyName = () => L('La maison de l’étude', 'The house of the study')
+/** The way in for someone who has received a study. It leads to the sheet that says which file, and has an example. */
+const studyButton = (kind = 'second.wide') =>
+  h(
+    `button.${kind}`,
+    { type: 'button', 'data-key': 'study', onclick: () => go({ sheet: 'open', panel: '' }) },
+    L('J’ai une étude', 'I have a study')
+  )
+/** The visitor's own weather, and the way back to that of the page. */
+const weatherNote = (inputs: Inputs) =>
+  inputs.climate === 'csv'
+    ? h(
+        'p.fileNote',
+        L('Météo : ', 'Weather: '),
+        state.files.bc
+          ? [L('votre fichier ', 'your file '), h('span.fileName', state.files.bc.name), '. ']
+          : L('vos fichiers. ', 'your files. '),
+        h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Changer…', 'Change…')),
+        ' · ',
+        h(
+          'button.link',
+          { type: 'button', onclick: () => change({ climate: 'open' }) },
+          L('Reprendre la météo fournie', 'Use the bundled weather again')
+        )
+      )
+    : null
 /** The house: what it stands in, then its settings. A house from a file has none, and says what can be asked of it. */
 function house(root: HTMLElement) {
   const { inputs } = state,
     custom = inputs.example === 'custom',
-    study = comparedBox(onScreen()),
-    list = leverList(root)
+    // Another type of house would take the place of the study: it is chosen on the visitor's own.
+    study = studySide(
+      [contextRow(inputs, ['example']), weatherNote(inputs)],
+      toDeclaration('link block', L('Voir et modifier sa déclaration', 'See and edit its declaration'))
+    )
+  if (study) return h('section.house.ofStudy', h('h2', studyName()), study)
+  const list = leverList(root)
   return h(
     'section.house',
-    h('h2', study ? L('La maison de l’étude', 'The house of the study') : L('Changer la maison', 'Change the house')),
-    study,
-    inputs.example === 'mine' ? ownSummary() : study ? null : describeButton(),
-    // Another type of house would take the place of the study: it is chosen on the visitor's own.
-    contextRow(inputs, study ? ['example'] : []),
+    h('h2', L('Changer la maison', 'Change the house')),
+    inputs.example === 'mine' ? ownSummary() : h('div.ways', describeButton(), studyButton()),
+    contextRow(inputs),
     custom
       ? h(
           'p',
@@ -42,31 +74,8 @@ function house(root: HTMLElement) {
               )
         )
       : null,
-    inputs.climate === 'csv'
-      ? h(
-          'p.fileNote',
-          L('Météo : ', 'Weather: '),
-          state.files.bc
-            ? [L('votre fichier ', 'your file '), h('span.fileName', state.files.bc.name), '. ']
-            : L('vos fichiers. ', 'your files. '),
-          h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Changer…', 'Change…')),
-          ' · ',
-          h(
-            'button.link',
-            { type: 'button', onclick: () => change({ climate: 'open' }) },
-            L('Reprendre la météo fournie', 'Use the bundled weather again')
-          )
-        )
-      : null,
-    custom
-      ? h(
-          'button',
-          { type: 'button', class: study ? 'link block' : 'second', onclick: () => go({ sheet: 'json' }) },
-          study
-            ? L('Voir et modifier sa déclaration', 'See and edit its declaration')
-            : L('Voir et modifier la déclaration', 'See and edit the declaration')
-        )
-      : null,
+    weatherNote(inputs),
+    custom ? toDeclaration('second', L('Voir et modifier la déclaration', 'See and edit the declaration')) : null,
     list
   )
 }
@@ -177,7 +186,8 @@ const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
 /** The bar at the foot of a phone: the way to the settings, or to the answer of a trial that waits for one. */
-const renderFoot = () =>
+function renderFoot() {
+  const study = studyOnScreen()
   fill(
     el('foot'),
     h(
@@ -187,6 +197,9 @@ const renderFoot = () =>
         'data-key': 'settings',
         onclick: state.trial ? toTrial : () => go({ sheet: 'house', panel: '' })
       },
-      state.trial ? answerWords() : L('Changer la maison', 'Change the house')
-    )
+      state.trial ? answerWords() : study ? studyName() : L('Changer la maison', 'Change the house')
+    ),
+    // On the first screen of a phone it is the only word about a study.
+    state.trial || onScreen().origin !== 'own' ? null : studyButton('second')
   )
+}

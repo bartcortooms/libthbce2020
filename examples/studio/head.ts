@@ -9,7 +9,6 @@ import {
   undoAll,
   fromHere,
   giveBack,
-  onScreen,
   shown,
   reference,
   changes,
@@ -25,7 +24,9 @@ import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
-import { comparedBox, ofStudy } from './rsee.ts'
+import { ofStudy } from './rsee.ts'
+import { studyTitle } from './study.ts'
+import { hasFigures, printed } from './study-figures.ts'
 import { describedAs, housesMenu } from './houses.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
 import type { Path } from './budget.ts'
@@ -83,6 +84,11 @@ export function renderTop() {
   )
 }
 
+/** The figures that the file of a study prints. They are known as soon as it is opened, and no setting moves them. */
+const ofFile = () => {
+  const file = ofStudy(state.inputs)
+  return hasFigures(file) ? printed(file!) : undefined
+}
 /** Figures of the house on screen. Before the first year is there, those calculated with the page, if this is that house. */
 const current = () => {
   const run = shown()
@@ -93,19 +99,10 @@ const subject = () => (ahead() ? state : (shown() ?? state)).inputs
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
-function studySays({ bbio, bbioMax }: NonNullable<ReturnType<typeof ofStudy>>) {
-  if (bbio === undefined) return L('Cette étude ne contient pas de Bbio', 'This study holds no Bbio')
-  return bbioMax === undefined
-    ? L(`Dans l’étude, le Bbio est de ${n(bbio, 1)}`, `In the study, Bbio is ${n(bbio, 1)}`)
-    : L(
-        `Dans l’étude, le Bbio est de ${n(bbio, 1)} pour un plafond de ${n(bbioMax, 1)}`,
-        `In the study, Bbio is ${n(bbio, 1)} for a ceiling of ${n(bbioMax, 1)}`
-      )
-}
 function title(item: Figures | undefined) {
   // What the study says does not wait for the calculation.
-  const file = ofStudy(state.inputs)
-  if (file) return studySays(file)
+  const study = studyTitle()
+  if (study) return study
   if (!item)
     return state.error
       ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
@@ -303,19 +300,6 @@ function changed(list: Change[]) {
         h('div.readings', items, all)
       )
 }
-/** On a phone the study and the calculation open under the headline: beside the picture there is no room. */
-function besideStudy() {
-  const box = comparedBox(onScreen())
-  return (
-    box &&
-    h(
-      'details.pop.compared',
-      { open: el('verdict').querySelector<HTMLDetailsElement>('.compared')?.open },
-      h('summary', L('L’étude et ce calcul', 'The study and this calculation')),
-      box
-    )
-  )
-}
 export function renderVerdict() {
   const { trial } = state,
     list = changes(),
@@ -379,8 +363,7 @@ export function renderVerdict() {
       other,
       mine,
       other || mine ? null : h('p', about() + '.'),
-      details(state.busy ? undefined : reference(), shown()),
-      phone() ? besideStudy() : null
+      details(state.busy ? undefined : reference(), shown())
     )
   )
 }
@@ -409,17 +392,7 @@ function standing(key: Figure, item: Figures) {
   const near = tightest(item, key) as Nearest & { value: number },
     { key: by, value, limit, over } = near,
     { unit } = names()[key],
-    inputs = subject(),
-    shell = inputs.example === 'shell',
-    study = key === 'bbio' ? ofStudy(inputs)?.bbio : undefined
-  if (study !== undefined)
-    return h(
-      'span.standing',
-      h('b.asWritten', n(study, 1)),
-      inputs.climate === 'csv'
-        ? L(' dans l’étude', ' in the study')
-        : L(' dans l’étude, autre météo', ' in the study, other weather')
-    )
+    shell = subject().example === 'shell'
   if (limit === undefined)
     return h(
       'span.standing',
@@ -450,9 +423,11 @@ function standing(key: Figure, item: Figures) {
   )
 }
 export function renderTabs() {
-  const item = current(),
+  const file = ofFile(),
+    study = ofStudy(state.inputs) !== undefined,
+    item = file ?? current(),
     run = shown(),
-    was = ahead() ? state.before : reference(),
+    was = file ? undefined : ahead() ? state.before : reference(),
     before = was && figuresOf(was.report),
     meta = names()
   const tab = (key: Figure, ...inside: Child[]) =>
@@ -479,6 +454,7 @@ export function renderTabs() {
       },
       inside
     )
+  el('tabs').classList.toggle('ofFile', Boolean(file))
   fill(
     el('tabs'),
     mains.map(key => {
@@ -498,11 +474,13 @@ export function renderTabs() {
           label,
           h(
             'span.standing',
-            run?.shell
-              ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
-              : item || run
-                ? L('Pas calculé pour cette maison', 'Not calculated for this house')
-                : '…'
+            study
+              ? L('Pas dans ce fichier', 'Not in this file')
+              : run?.shell
+                ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
+                : item || run
+                  ? L('Pas calculé pour cette maison', 'Not calculated for this house')
+                  : '…'
           )
         )
       return tab(
@@ -510,6 +488,8 @@ export function renderTabs() {
         label,
         h(
           'span.tabValue',
+          // With a study on screen each figure says whose it is.
+          study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
           // The figure before stands first: a difference written after a figure was read as a part of it.
           moved
             ? h(

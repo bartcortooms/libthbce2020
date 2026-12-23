@@ -6,6 +6,7 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, tally, over, pathNames } from './budget.ts'
 import { drawHouse } from './house3d.ts'
+import { drawUnfolded, unfold } from './unfolded.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
@@ -16,6 +17,7 @@ import type { Part, Path } from './budget.ts'
 import type { Massing } from './model.ts'
 import type { Colour } from './color.ts'
 import type { Offered } from './options.ts'
+import type { Surface, Unfolded } from './unfolded.ts'
 
 type Side = 'left' | 'right'
 /** Across the whole width, upright in a column with the heat falling through it, or lying low with short words. */
@@ -31,9 +33,10 @@ interface Stream {
 }
 /** Signed kWh by path. */
 type Balance = Partial<Record<string, number>>
-/** What the drawing of a house needs: its shape, and the budget lines and area behind each part. */
+/** What the drawing of a house needs: its shape or its surfaces, and the budget lines and area behind each part. */
 interface Plan {
-  shape: Massing
+  shape?: Massing
+  net?: Unfolded
   parts: Record<string, { list: HeatBudgetLine[]; area: number }>
 }
 
@@ -70,9 +73,34 @@ function planOf(run: NeedRun) {
   if (!plans.has(run)) plans.set(run, readPlan(run))
   return plans.get(run)
 }
+/** A study without a plan has surfaces: each element of the file has its own lines in the budget. */
+function readSurfaces(run: NeedRun): Plan | undefined {
+  const net = unfold(run.house)
+  if (!net) return
+  const { lines } = run.report.heatBudget,
+    parts: Plan['parts'] = {},
+    panes = [...net.sides.map(({ glass }) => glass), net.skylight]
+  const put = (id: string, { area, names }: Pick<Surface, 'area' | 'names'>, kind?: string) => {
+    const list = lines.filter(
+      ({ component, componentId }) =>
+        component === kind || (['wall', 'roof', 'floor'].includes(component) && names.includes(componentId!))
+    )
+    if (list.length && area > 0) parts[id] = { list, area }
+  }
+  net.sides.forEach(({ wall }, k) => put('wall:' + k, wall))
+  put('roof', net.roof)
+  // The budget has one line for all the windows: they share their mean.
+  put(
+    'window',
+    { area: panes.reduce((acc, { area }) => acc + area, 0), names: panes.flatMap(({ names }) => names) },
+    'window'
+  )
+  put('floor', net.floor)
+  return { net, parts }
+}
 function readPlan(run: NeedRun): Plan | undefined {
   const shape = massing(run.house)
-  if (!shape) return
+  if (!shape) return readSurfaces(run)
   const lines = (...kinds: HeatBudgetLine['component'][]) =>
       run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
     parts: Plan['parts'] = {}
@@ -276,7 +304,7 @@ export function flowPicture({
     lit: Path | undefined,
     dens: Record<string, number>,
     densMax: number,
-    drawing: ReturnType<typeof drawHouse> | undefined,
+    drawing: ReturnType<typeof drawHouse> | ReturnType<typeof drawUnfolded> | undefined,
     growing = false
   const open = () => String(part) !== String(monthsIn('winter'))
   const pick = (part: Path) => {
@@ -308,59 +336,65 @@ export function flowPicture({
       )
       return
     }
-    drawing = drawHouse(plan.shape, {
-      azimuth,
-      size: [house.width, house.height],
-      label: L(
-        'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
-        'The house. Left and right arrows turn it, Enter on a part changes it.'
-      ),
-      paint(id) {
-        const value = dens[sourceOf(dens, id)]
-        return {
-          label:
-            pathNames(false, false)[partOf(id)] +
-            (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-          colour: value === undefined ? palette.raised : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax)),
-          selected: false
-        }
-      },
-      onHover(id, event) {
-        if (!id) {
-          light()
-          return tooltip(event)
-        }
-        const part = partOf(id),
-          source = sourceOf(dens, id),
-          value = dens[source]
-        light(part)
-        const area = plan!.parts[source]?.area,
-          key = settings[part]
-        const u = ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (run.inputs[key!] as number) : undefined
-        tooltip(
-          event,
-          h(
-            'div',
-            h('b', pathNames(false, false)[part]),
-            area
-              ? h(
-                  'div',
-                  n(area, 2) + ' m²',
-                  u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)'
-                )
-              : null,
-            value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-            source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null,
-            canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
+    const { shape, net } = plan,
+      look: Parameters<typeof drawHouse>[1] = {
+        azimuth,
+        size: [house.width, house.height],
+        label: shape
+          ? L(
+              'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
+              'The house. Left and right arrows turn it, Enter on a part changes it.'
+            )
+          : L('Les surfaces de la maison, dépliées', 'The surfaces of the house, unfolded'),
+        paint(id) {
+          const value = dens[sourceOf(dens, id)]
+          return {
+            label:
+              pathNames(false, false)[partOf(id)] +
+              (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
+            colour: value === undefined ? palette.raised : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax)),
+            selected: false
+          }
+        },
+        onHover(id, event) {
+          if (!id) {
+            light()
+            return tooltip(event)
+          }
+          const part = partOf(id),
+            source = sourceOf(dens, id),
+            value = dens[source]
+          light(part)
+          const area = plan!.parts[source]?.area,
+            key = settings[part]
+          const u = ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (run.inputs[key!] as number) : undefined
+          tooltip(
+            event,
+            h(
+              'div',
+              h('b', pathNames(false, false)[part]),
+              area
+                ? h(
+                    'div',
+                    n(area, 2) + ' m²',
+                    u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)'
+                  )
+                : null,
+              value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
+              source === 'window'
+                ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows'))
+                : null,
+              canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
+            )
           )
-        )
-      },
-      onSelect: id => pick(partOf(id)),
-      onTurn: next => {
-        azimuth = next
-        onTurn?.(next)
+        },
+        onSelect: id => pick(partOf(id)),
+        onTurn: next => {
+          azimuth = next
+          onTurn?.(next)
+        }
       }
-    })
+    drawing = shape ? drawHouse(shape, look) : drawUnfolded(net!, look)
     for (const [key, value] of Object.entries(house)) drawing.svg.setAttribute(key, String(value))
     top.replaceChildren(drawing.svg)
   }
@@ -545,14 +579,14 @@ export function flowPicture({
     light,
     /** Turns the house as the one beside it was turned. */
     face: (next: number) => drawing?.face(next),
-    hasPlan: () => Boolean(plan),
+    hasPlan: () => Boolean(plan?.shape),
     /**
      * Shows a house over a part of the year. `reference` is the starting house, `others` share its scale, and `partner`
      * is the part in the picture beside this one.
      */
     show(next: NeedRun, nextPart: Part, reference: NeedRun | undefined, others: NeedRun[] = [], partner?: Part) {
       const samePart = JSON.stringify(part) === JSON.stringify(nextPart),
-        oldPlan = plan && JSON.stringify(plan.shape),
+        oldPlan = plan && JSON.stringify([plan.shape, plan.net]),
         known = Boolean(run)
       run = next
       part = nextPart
@@ -589,7 +623,7 @@ export function flowPicture({
       before = reference ? balance(reference, part) : undefined
       beside = partner && balance(next, partner)
       target = all[0]
-      if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
+      if (!known || oldPlan !== (plan && JSON.stringify([plan.shape, plan.net]))) mount()
       else drawing?.repaint()
       stop?.()
       if (!Object.keys(current).length || !samePart) {

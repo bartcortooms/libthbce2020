@@ -4,8 +4,8 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, loadClimate, measureShape, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
-import { declare, defaults, describedInputs, massing, siteOfDeclaration } from '../examples/studio/model.ts'
+import { compile, importRsee, loadClimate, measureShape, rseeResults, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
+import { declare, defaults, describedInputs, exampleStudy, massing, siteOfDeclaration } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
 import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
@@ -36,7 +36,9 @@ import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
-import { statement, writeStudy } from '../examples/studio/rsee.ts'
+import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
+import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
@@ -1506,6 +1508,100 @@ describe('Atelier palette', () => {
         // Fonts, a colour set by the drawing, and how much of each calculation is done.
         .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
+  })
+})
+
+describe('What a study says, in words', () => {
+  const file = { bbio: 72, bbioMax: 75, dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
+  /** Every wording, in both languages. */
+  const inBoth = say =>
+    ['fr', 'en'].map(code => {
+      vi.stubGlobal('document', { documentElement: {} })
+      try {
+        setLanguage(code)
+        return say()
+      } finally {
+        setLanguage('fr')
+        vi.unstubAllGlobals()
+      }
+    })
+  it('has one sentence that is true for every set of figures', () => {
+    expect(inBoth(() => headlineOf(file))).toEqual([
+      'Dans l’étude, Bbio, DH, Cep et Cep,nr sont sous leurs plafonds',
+      'In the study, Bbio, DH, Cep and Cep,nr are under their ceilings'
+    ])
+    expect(headlineOf({ ...file, dh: 1300 })).toBe(
+      'Dans l’étude, DH dépasse son plafond ; Bbio, Cep et Cep,nr sont sous leurs plafonds'
+    )
+    expect(headlineOf({ bbio: 75, bbioMax: 75 })).toBe('Dans l’étude, Bbio atteint son plafond')
+    expect(headlineOf({ bbio: 80, bbioMax: 75, dh: 1300, dhMax: 1250 })).toBe(
+      'Dans l’étude, Bbio et DH dépassent leurs plafonds'
+    )
+    expect(headlineOf({ bbio: 72, dh: 600 })).toBe('L’étude donne Bbio et DH, sans plafond')
+    expect(headlineOf({})).toBe('Cette étude ne contient pas de résultats')
+    // A figure without its ceiling is not among those that are said to be under theirs.
+    expect(headlineOf({ bbio: 72, bbioMax: 75, cep: 60 })).toBe('Dans l’étude, Bbio est sous son plafond')
+  })
+  it('does not hide a small excess behind rounded figures', () => {
+    expect(placeOf(67.116, 67.1)).toBe('above')
+    expect(titleOf('bbio', { bbio: 75.02, bbioMax: 75 })).toBe('Bbio 75 : juste au-dessus du plafond')
+    expect(titleOf('bbio', file)).toBe('Bbio 72 : 4 % sous le plafond')
+    expect(titleOf('dh', { bbio: 72 })).toBe('Pas de DH dans ce fichier')
+    expect(printed({ bbio: 72 })).toEqual({ values: { bbio: 72 }, limits: {}, over: {} })
+  })
+  it('explains the DH from its value', () => {
+    expect(meaningOf('dh', file)).toMatch(/300 heures à 2 °C[\s\S]*Au-dessus de 350/)
+    expect(meaningOf('dh', { ...file, dh: 300 })).not.toMatch(/Au-dessus de 350/)
+    expect(meaningOf('dh', { ...file, dh: 0 })).not.toMatch(/par exemple/)
+    expect(meaningOf('dh', {})).not.toMatch(/par exemple/)
+  })
+  it('never sounds like a certificate', () => {
+    for (const figures of [file, { ...file, bbio: 90, dh: 1300, cep: 90, cepNr: 70 }, {}])
+      for (const text of inBoth(() =>
+        [headlineOf(figures), ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])].join()
+      ))
+        expect(text).not.toMatch(/admis|refus|conforme|valid|réussi|échou|complian|pass(es|ed)?\b|fail/i)
+  })
+  it('splits a Bbio only into needs that add up to it', () => {
+    const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 }
+    expect(pointsOf({ bbio: 72, ...needs })).toEqual([50, 10, 12])
+    expect(pointsOf({ bbio: 90, ...needs })).toBeUndefined()
+    expect(pointsOf({ bbio: 72, heatingKWhM2: 25 })).toBeUndefined()
+  })
+  it('reads the example study back as it was written', () => {
+    const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 },
+      { xml } = writeStudy(declare(exampleStudy))
+    expect(rseeResults(withResults(xml, { ...file, ...needs }))).toEqual({ ...file, ...needs })
+  })
+})
+
+describe('A house known by its surfaces', () => {
+  const { declaration } = importRsee(syntheticRsee()),
+    net = unfold(declaration),
+    { envelope } = declaration.building,
+    total = list => list.reduce((acc, { area }) => acc + area, 0)
+  it('is unfolded without losing a surface', () => {
+    const { sides, roof, skylight, floor } = net,
+      behind = envelope.walls.filter(({ id }) => id.includes('-bay-'))
+    expect(behind).toHaveLength(1)
+    expect(total(sides.map(side => side.wall))).toBeCloseTo(total(envelope.walls) - total(behind))
+    expect(total(sides.map(side => side.glass)) + skylight.area).toBeCloseTo(total(envelope.windows) + total(behind))
+    expect(roof.area).toBeCloseTo(total(envelope.roofs))
+    expect(floor.area).toBeCloseTo(total(envelope.floors))
+  })
+  it('puts every wall on its own side, also when the house is turned', () => {
+    // The method counts a direction in degrees from the south, and names the eight main ones.
+    const wall = (orientation, area) => ({ id: 'w' + area, area, uValue: 0.2, orientation }),
+      at = (...walls) => unfold({ building: { envelope: { walls } } }).sides
+    const plain = at(wall('N', 10), wall('E', 20), wall('S', 30), wall('W', 40))
+    expect(plain.map(side => side.wall.area)).toEqual([10, 20, 30, 40])
+    expect(plain.map(side => directionOf(side.bearing))).toEqual(['nord', 'est', 'sud', 'ouest'])
+    const turned = at(wall(20, 30), wall(110, 40), wall(200, 10), wall(290, 20))
+    expect(turned.map(side => side.wall.area)).toEqual([10, 20, 30, 40])
+    expect(turned.map(side => Math.round(side.bearing))).toEqual([20, 110, 200, 290])
+  })
+  it('is not made of a house that has a plan', () => {
+    expect(unfold(declare(defaults))).toBeUndefined()
   })
 })
 
