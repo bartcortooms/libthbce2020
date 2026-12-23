@@ -10,7 +10,7 @@ import { describedBy } from './own.ts'
 import { assumedWords } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
-import { toHeadline } from './screen.ts'
+import { phone, toHeadline } from './screen.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
@@ -106,7 +106,9 @@ export function housesMenu() {
         'data-key': 'houses',
         'aria-label': L('Maisons ouvertes : ', 'Open houses: ') + nameOf(list.find(({ id }) => id === now.id)!)
       },
-      h('b', nameOf(list.find(({ id }) => id === now.id)!))
+      h('b', nameOf(list.find(({ id }) => id === now.id)!)),
+      // Beside the picture the list of settings says it. On a phone that list is closed.
+      phone() && state.inputs.example === 'mine' ? h('small', assumedWords(state.inputs)) : null
     ),
     h(
       'div.readings',
