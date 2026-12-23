@@ -7,8 +7,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 40 |
-| Contradictions | Two places in the text disagree | 168 |
-| Gaps | The text does not say what to do, or leaves something undefined | 180 |
+| Contradictions | Two places in the text disagree | 172 |
+| Gaps | The text does not say what to do, or leaves something undefined | 189 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 70 |
 
 ## Errors
@@ -744,6 +744,52 @@ Status: The equation of this sheet. No official answer known.
 In 2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
 
 Status: Settled by p. 990.
+
+### Does the high flow of an installed system run in hours of its own, or is it spread over the week?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `weekly-mean-or-hour-by-hour` · Eq. 403, p. 336, against Eqs. 404 and 405, p. 337
+
+- `spread` **(chosen)**: It is spread. Every hour has the weekly mean.
+- `hour-by-hour`: An indicator of the hour, CTRLvent,granddebit, chooses the high or the normal flow. Not calculated here, because the sheet does not define the indicator.
+
+In 2012: Page 377 has the mean of Eqs. 543 and 544, and no hourly formula.
+
+Status: Read in the sheets and in the previous official text. No official answer known.
+
+### How much duct does a house have by default, 0.05 or 0.1 m² per m² of living area?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `area-of-the-ducts` · Table 60, p. 340, against p. 1774
+
+- `table-60` **(chosen)**: 0.05.
+- `page-1774`: 0.1.
+
+In 2012: Table 61, p. 381, has 0.1 for houses, and the same shares, pressures and Ratdebcond as used here. Table 59, p. 379, has a lower Cdep, 1.25 and 1.10.
+
+Status: Read in the sheet and in the previous official text. No official answer known.
+
+### What pressure do the ducts of a mechanical extract system at low pressure have?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `low-pressure-fan` · Sheet 6.4, p. 396, and Eq. 166, p. 156, which name "ventilation Mécanique Basse Pression", against Table 60 and the text below it, p. 340
+
+- `as-high-pressure` **(chosen)**: 160 Pa in collective housing, and 80 Pa in a house, as for every mechanical extract system.
+- `as-low-pressure`: 20 Pa. Not calculated here, because the inputs do not tell such a system apart.
+- `medium-pressure`: 40 Pa, as in 2012. Not calculated here, for the same reason.
+
+In 2012: Table 61, p. 381, has a third column, medium pressure, with 40 Pa, and names this system as the one that it is for. So 2012 speaks against the choice.
+
+Status: No official answer known for 2020. The previous official text had a value of its own, which is gone.
+
+### Which leak has a duct of class D?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `class-D` · Table 56, p. 328, which names the classes A, B, C and D, against Table 59, p. 339, which has no D
+
+- `refuse` **(chosen)**: There is no value. The caller must choose another class.
+- `as-default`: D stands for the default value DEF. No formula changes. The caller gives DEF.
+- `as-C`: That of class C. No formula changes. The caller gives C.
+
+In 2012: Pages 370 and 380 have the same four classes and the same table.
+
+Status: No official answer known.
 
 ### Which factor do the windows of the house get while the walls of the space are open?
 
@@ -2594,6 +2640,103 @@ Status: No official answer known for 2020. The previous official text prints the
 - `zero` **(chosen)**: They are 0.
 
 In 2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
+
+Status: No official answer known.
+
+### Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-in-th-d` · §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
+
+- `installed` **(chosen)**: The installed one, as for consumption. This component applies.
+- `as-the-bbio`: That of the Bbio. Use bbio-ventilation-flows and bbio-ventilation instead of this component.
+
+Status: No official answer known.
+
+### Does Cdep also multiply the mean flow Qvarepspec of an assessment, or does that flow already include the excess?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `excess-on-an-assessed-flow` · Table 58 and Eq. 412, p. 338, with note 4, p. 337
+
+- `multiply` **(chosen)**: Cdep multiplies it like any other flow.
+- `already-included`: It is included. Cdep is 1 for an outlet with such a flow.
+
+In 2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
+
+Status: No official answer known.
+
+### Are the ducts free of leaks when their own outlet draws no air, or only when the whole network draws none?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `outlet-without-flow` · The condition qrep,dep = 0, p. 339, whose flow has the index of the group and the system
+
+- `whole-network` **(chosen)**: Only when the network draws none. A fan that draws air through one outlet keeps all ducts under pressure.
+- `each-outlet`: For each outlet by itself. No formula changes. The caller leaves the ducts of an outlet without flow out of A_cond_projet.
+
+In 2012: Page 380 has the same condition.
+
+Status: No official answer known.
+
+### What if the formula for systems that follow humidity gives a normal flow below 0?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `negative-normal-flow` · The formula without a number, p. 332, with Table 56, p. 327, whose lower bound is 0, and note 4, p. 337
+
+- `keep-it` **(chosen)**: Keep it. The weekly mean is then still the flow of the assessment.
+- `at-least-0`: The normal flow is 0. The mean is then above that of the assessment.
+- `refuse`: Refuse the data, because they contradict each other. Not calculated here.
+
+In 2012: Page 374 says only that these flows follow from the assessment, and p. 377 has a note like note 4. Neither has the formula.
+
+Status: No official answer known.
+
+### Do attached houses get the default ducts of a house or those of collective housing?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `attached-houses` · Eqs. 421 and 424 and Table 60, pp. 339 and 340, which name "maison individuelle" and "bâtiment collectif", against Table 4, p. 57
+
+- `as-a-house` **(chosen)**: Those of a house.
+- `as-collective-housing`: Those of collective housing. No formula changes. The caller gives Usage_number 2.
+
+In 2012: Table 61 and the title above Eq. 559, p. 381, print "Maison individuelle ou accolée", and so does Table 58, p. 377. This supports the choice.
+
+Status: No official answer known for 2020. The previous official text names attached houses with houses.
+
+### If a house has two separate extract systems in one group, does each get the default ducts for the whole living area?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `several-networks-in-a-group` · Eq. 421, p. 339, and the note on p. 340
+
+- `each-system` **(chosen)**: Yes. Each run takes the living area of the group.
+- `shared`: No. The ducts are shared by normal flow, as between outlets of one circuit. No formula changes. The caller then divides the living area over the systems.
+
+In 2012: Eq. 559, p. 381, has the same indexes and no note.
+
+Status: No official answer known.
+
+### If one system serves several zones of collective housing, does the rule to share by floor area also change the air drawn out of each group?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `system-for-several-zones` · The first paragraph of chapter 6, p. 321, against §6.2.3, p. 331
+
+- `fan-only` **(chosen)**: No. Each group keeps the flows of its own outlets. Only the power and the flow of the fan are shared.
+- `all-flows`: Yes. No formula changes. The caller then gives each zone its part, by floor area, of the outlets of the whole system.
+
+Status: No official answer known.
+
+### Whose living area gives the ducts of a house with several groups?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `whose-living-area` · Eq. 421, p. 339, where SHAB has no index
+
+- `group` **(chosen)**: That of the group. The groups together then have the ducts of the whole house.
+- `dwelling`: That of the dwelling, divided over all its outlets by their normal flow. No formula changes. The caller then gives each group its part of the living area.
+- `dwelling-in-each-group`: That of the dwelling, for every group. No formula changes. The caller then gives each group the whole living area.
+
+In 2012: Eq. 559, p. 381, has the same indexes and no note.
+
+Status: No official answer known.
+
+### Can a project give its own Ratfuitevc and keep the default area of the ducts?
+
+[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `own-share-with-default-area` · The two cases of Is_surf_cond_def, p. 339, against Table 60, p. 340
+
+- `both-or-none` **(chosen)**: No. With the default area comes the default share.
+- `separately`: Yes. No formula changes. The caller then chooses 0 for Is_surf_cond_def and gives the result of Eq. 421 or 424 as the area.
+
+In 2012: Table 61, p. 381, has the same two words. Page 380 has no choice between default and own values.
 
 Status: No official answer known.
 
