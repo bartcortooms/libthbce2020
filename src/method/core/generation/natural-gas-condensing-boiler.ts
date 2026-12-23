@@ -171,7 +171,7 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
     return watts(nonnegative(election.status === 'MEASURED' ? election.value : sourceValue, 'boiler.preparedPower'));
   }
   /**
-   * 🔧 DIV-010. The printed Th-BCE 2020 Eq. 1075, 1000·c5·Pn^c6·Pn, gives
+   * 🔧 The printed Th-BCE 2020 Eq. 1074, 1000·c5·Pn^c6·Pn, gives
    * about 25.6 kW of standby loss at 22 kW. This model therefore uses
    * Th-BCE 2012 §10.18.3 Eq. 1188 as an engineering convention.
    * Qp0 = Pn × (E + F × log10 Pn) / 100, with both powers in kW.
@@ -185,7 +185,7 @@ export function prepareNaturalGasCondensingBoiler(value: unknown): PreparedNatur
     if (declaration.wallLossCategory === 3) fail('boiler.standbyLoss',
       'No attributable default stand-by loss for wall category 3 (flue damper); declare a measured Q_po_30.');
     if (pnKW > 400) fail('boiler.standbyLoss',
-      'The default stand-by loss above 400 kW is unresolved (DIV-010); declare a measured Q_po_30.');
+      'The default stand-by loss above 400 kW is unresolved; declare a measured Q_po_30.');
     const row = declaration.wallLossCategory === 1 ? { e: 2.5, f: -.8 } : { e: 1.75, f: -.55 };
     return 1000 * pnKW * (row.e + row.f * Math.log10(pnKW)) / 100;
   }

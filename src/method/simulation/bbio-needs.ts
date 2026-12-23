@@ -1,5 +1,5 @@
 /**
- * 🔧 AMB-079: owner-elected raw-owned-Wh/parent-SREF and month-local reporting
+ * 🔧 AMB-079: adopted raw-owned-Wh/parent-SREF and month-local reporting
  * between contrary printed expressions; this is not an official erratum.
  * Fixed 2/2/5 coefficients and actual physical producers remain prescribed.
  */

@@ -21,7 +21,7 @@ console.log(change.months[0].bbio)
 console.log(authorBioclimatic(shell).building.envelope.floors[0])
 ```
 
-With this invented climate, the 76 m² house starts at 109.20 points. Moving from 0.23 to 0.15 W/(m²·K) reduces Bbio by about 8.15 points. The compiled baseline keeps its original wall. The two reports describe conventional needs. To estimate regulated electricity or fuel imports, move to a [house with installed equipment](houses.md).
+With this invented climate, the 76 m² house starts at 109.29 points. Moving from 0.23 to 0.15 W/(m²·K) reduces Bbio by about 8.15 points. The compiled baseline keeps its original wall. The two reports describe conventional needs. To estimate regulated electricity or fuel imports, move to a [house with installed equipment](houses.md).
 
 ## What the smaller document still needs
 

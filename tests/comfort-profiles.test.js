@@ -43,7 +43,7 @@ describe('summer comparison profiles', () => {
     const gains = flag => calculateDhThermalBridgeRadiationByGroup(
       [bridge], new Set(['g']), weather, sun, 4320, true, undefined, flag
     ).get('g')
-    const diagnostic = 'DIV-004:2025.E1.0.0'
+    const diagnostic = 'SIMPLIFIED_BRIDGE_SUN:2025.E1.0.0'
     // §5.18, Eq. 298. Only the south-facing quarter sees direct beam.
     // The diffuse and reflected limbs are 100/2 and (600/2+100) × .2/2.
     expect(gains().solar).toBeCloseTo(10 * 0.02 * (600 * Math.cos(Math.PI / 6) / 4 + 50 + 40), 10)

@@ -54,7 +54,7 @@ Use `withComfortProfile(model, '2025.E1.0.0')` to prepare a separate [Th-D compa
 | --- | --- |
 | `indicators` | A nonempty unique array of `bbio`, `dh`, `finalEnergy`, `cep`, `cepNr`. The usual house run requests all five. A bioclimatic study requests only Bbio by default. |
 | `hours` | Array of unique UTC indices from 0 through 8759 or `'all'`. Selected rows are returned chronologically. Omit for a small annual and monthly result. |
-| `ledger` | When true, select explicit hours too. Returns signed, source-cited Th-B heat flows. All hours can produce hundreds of thousands of lines. |
+| `ledger` | When true, select explicit hours too. Requires `bbio` or `dh`. Returns signed, source-cited heat flows of each that is requested. All hours can produce hundreds of thousands of lines. |
 | `heatBudget` | Accumulate a [monthly and annual Th-B budget](budget.md) by source, including element-level attributions where available. No recorded hours required. |
 | `onProgress` | Synchronous callback with `{ mode, completed, total }` at the end of each UTC month. Mode is `bbio`, `dh` or `thc`. |
 
@@ -69,6 +69,7 @@ Cep and Cep,nr reuse the same Th-D and Th-C calculations. Requesting only Cep le
 - `hours.bbio` contains per-group powers, balances, controls and temperatures. Use [`replayBbio(group)`](replay.md) for all recorded groups, including isolated mass and signed exterior conductances. A replay verifies just the thermal step.
 - Each group's `bays` gives the [window-level observations](bays.md) for that hour, including transmitted solar power, inward re-emission, movable shading and opening where applicable.
 - `hours.comfort` exposes the [comfort threshold and operative temperatures](comfort.md) used for DH. Use [`bays`](bays.md#follow-the-same-window-in-th-d) on each selected hour to inspect solar gains, shutter closure and opening limits together. `explainComfort(row)` shows the contribution.
+- `hours.comfortLedger` is present when `ledger` is true and `dh` is requested. It holds the [heat account of the Th-D hours](comfort.md#see-where-the-heat-of-an-hour-comes-from), and each line has `calculation: 'dh'`. `hours.ledger` holds the Th-B lines only.
 - `hours.energy` exposes [equipment operation](energy.md). The optional [`storage`](storage.md) record describes four cylinder temperatures and the hourly heat balance. The `airWater` record gives the [radiator or floor circuit and the heat pump](air-water-hour.md) where applicable. Both records have columns in `--format hourly` CSV exports. Inapplicable cells are empty. The [heating need](heating-need.md) in `heatingNeed` separates room, floor loss and emitter demand in Wh at every time scale. The annual and monthly ledgers in `finalEnergy.detail.annual` and `finalEnergy.detail.monthly` keep Wh, indexed by carrier and use.
 - `hours.energy[i].gasWaterHeater` and `hours.comfort[i].gasWaterHeater` expose the [fuel split and delayed heat](gas-water.md#follow-one-draw-into-the-room) for a dedicated gas water heater in the two years. Read these fields in the API or JSON report.
 - `cep.detail.physicalFinal` and `cep.detail.regulatoryFinal` are normalized kWh/m²/year. Compare them to identify a flat-rate cooling addition. The carrier factors live in `detail.byCarrier`.

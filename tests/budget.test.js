@@ -53,6 +53,24 @@ describe('Th-B heat budget', () => {
     expect(windows.every(l => l.componentId && l.attribution === 'direct')).toBe(true)
   }, 45000)
 
+  it('makes the heating replace what a colder start does not hold, and nothing after January', async () => {
+    // Eq. 365: one kelvin less in the mass is Cm x 1 K of heat that January has to supply, less what would have leaked away.
+    for (const inertiaClass of [2, 5]) {
+      const [cold, warm] = await Promise.all([18, 19].map(async massC => {
+        const house = exampleHouse('electric')
+        house.inertia.daily = { ...house.inertia.daily, inertiaClass }
+        house.initial.bbioMassC = massC
+        return simulate(compile(house, climate), { indicators: ['bbio'], hours: [0] })
+      }))
+      const group = cold.hours.bbio[0].groups[0], stored = group.model.capacityJK / 3.6e6
+      expect([group.previousMassC, warm.hours.bbio[0].groups[0].previousMassC]).toEqual([18, 19])
+      const extra = cold.months.map((month, i) => month.bbio.heatingKWh - warm.months[i].bbio.heatingKWh)
+      expect(extra[0] / stored).toBeGreaterThan(0.9)
+      expect(extra[0] / stored).toBeLessThanOrEqual(1)
+      for (const later of extra.slice(1)) expect(later).toBeCloseTo(0, 3)
+    }
+  }, 45000)
+
   it('uses the year for the budget even when one shuttered hour is observed', async () => {
     const report = await simulate(compile(exampleShading(), climate), {
       indicators: ['bbio'], heatBudget: true, hours: [0], ledger: true
