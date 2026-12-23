@@ -71,13 +71,23 @@ For Cep, the equipment packages reach much further than the other settings. They
 Each setting lists its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures once calculated. **Valeur exacte · Exact value** sets any value in its range.
 
 - **Place and climate**: see [below](#weather-and-records). A shell also takes a permit date, which gives it a Bbio ceiling.
-- **Fabric**: insulation, glazing with its closed-shutter value, airtightness and daily inertia class.
-- **Shape and windows**: the type of house, its width, the large south window, how far windows open and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement.
-- **Equipment**: seventeen packages under the energy they use (heat pump, all electric, gas, wood), one line each. The chosen one is described, and **Décrire chaque équipement · Describe every package** describes them all. With the keyboard, the arrows go from choice to choice and Enter takes one. A difference between two packages combines every difference between them.
+- **Fabric**: insulation, glazing, airtightness and daily inertia class.
+- **Shape and windows**: the type of house, its width, the large south window, how far windows open, roller shutters and, for the L-shaped house, its rotation. Changing the width keeps the 80 m² interior floor area. The opening ratios follow the window types of the method (Annexe III, Table 44): 20 % tilted, 40 % sliding, 80 % casement. **Volets roulants · Roller shutters** puts a manual exterior shutter on every window or on none, in every house. The U-value behind a closed one is set there, and new glazing moves it along.
+- **Equipment**: sixteen packages under the energy they use (heat pump, all electric, gas, wood), one line each. The chosen one is described, and **Décrire chaque équipement · Describe every package** describes them all. With the keyboard, the arrows go from choice to choice and Enter takes one. A difference between two packages combines every difference between them.
 
 The first change keeps the previous house as the one to compare with. The change stands beside the headline with a ✕ that takes it back; several open from their number. **Avant · Après** (**Before · After**) switches the picture, **Tout annuler · Undo all** returns to the first house and **Repartir d’ici · Start from here** compares from the present one. Differences appear beside the figures and in every picture. Open **Écarts et marges · Changes and headroom** to see changes in heating, cooling and lighting per square metre alongside total solar gains through windows and transmission losses. The band can show them hour by hour.
 
-The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Drawn houses keep the electric panels. **Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
+The [L-shaped example](drawing.md) uses drawn corners and positioned openings. The [heated gable and unheated attic](pitched.md) have two storeys. Changing the type of house brings its plan, its other windows and the insulation of its floor. Place, insulation, shutters and equipment stay, and the figures stand beside each type before one is chosen. A living-room window larger than 10 m² is reduced to that on the two-storey houses, and the page says so.
+
+Every package can be calculated in every house. On two storeys three kinds are declared again, which the page says before the choice:
+
+- the air-to-air heat pump has one indoor unit per floor
+- the stoves stand downstairs, with two bedrooms and the bathroom upstairs
+- a heating floor is the ground slab alone, because the library has no heating floor upstairs
+
+A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.2 to 81.2 points in the L-shaped house, nothing in the rectangle.
+
+**Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](shell.md#add-a-bbio-ceiling).
 
 ## What if…?
 
@@ -97,22 +107,22 @@ The [L-shaped example](drawing.md) uses drawn corners and positioned openings. T
 | | the house made a quarter turn? | The L-shaped house only |
 | | ventilation recovered heat? ⚡ | Balanced ventilation: Bbio judges the fabric with conventional ventilation and does not move |
 | DH | it were built of concrete? | Daily inertia to very heavy |
+| | it had no shutters? | None on any window, or on every window if it has none: better in summer, not free in winter |
 | | the windows hardly opened? | 20 % of their area, or 80 % if they hardly open now |
 | | it were 2050? | France at +2.7 °C, with today’s ceiling |
 | | you added air conditioning? ⚡ | DH is calculated with it off |
 | Cep | it had no heat pump? | Electric panels and tank in its place |
 | | you fitted solar panels? ⚡ | 3.2 kWp: the allocation is hourly |
-| | it were given shutters? ⚡ | Better in summer, not free in winter |
 | | a pellet stove did the heating? ⚡ | Cep and Cep,nr part ways |
 
-⚡ These compare packages of equipment, so they run on an all-electric house without shutters unless yours has electric panels. The page says so. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered. A question about equipment that your house already has, such as solar panels, is not offered.
+⚡ These start from electric panels. With other equipment they are asked about your house as if it had panels: same type, place, insulation and shutters. A shell or a declaration cannot take equipment, so there they run on an all-electric house without shutters, in Tours. The page says which. Your house is kept, and **Revenir à ma maison · Back to my house** brings it back. With your own weather files only the questions about your own house are offered. A question about equipment that your house already has, such as solar panels, is not offered.
 
 ## Opening and saving
 
 **Ouvrir · Open** takes a file, chosen or dropped anywhere on the page. It is recognised by its content:
 
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
-- a house saved here, of this version or an earlier one, or the results of a year
+- a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.
 - Th-BC and Th-D weather years (.csv)
 

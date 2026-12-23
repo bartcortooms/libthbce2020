@@ -1,6 +1,6 @@
 // A study records settings and what was on screen, never results or weather files.
 import { L, language, type Language } from './i18n.ts'
-import { declare, houses, systemKeys, isDrawn, isSection } from './model.ts'
+import { declare, houses, systemKeys, largestBay } from './model.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
 import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
@@ -46,6 +46,7 @@ const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = 
 const controls: Setting[] = [
   'example',
   'system',
+  'shutters',
   'climate',
   'zone',
   'future',
@@ -53,7 +54,8 @@ const controls: Setting[] = [
   ...(Object.keys(ranges) as NumberSetting[])
 ]
 // Studies saved before the regional weather existed carry no zone and name the invented year.
-// Older ones had one opening ratio for every window.
+// Older ones had one opening ratio for every window. Before shutters were a setting, two packages of the rectangular
+// house brought them, and one of the two was electric panels with shutters.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
 const modern = (input: any) =>
   input && typeof input === 'object' && !Array.isArray(input)
@@ -61,7 +63,11 @@ const modern = (input: any) =>
         zone: 'H2b',
         future: 'now',
         side: input.open,
+        ...(Object.hasOwn(input, 'shutters')
+          ? {}
+          : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
         ...input,
+        system: input.system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : input.system,
         climate: input.climate === 'synthetic' ? 'open' : input.climate
       }
     : input
@@ -92,7 +98,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
     ['open', 'csv'].includes(input.climate) &&
       zones.includes(input.zone) &&
       climates.includes(input.future) &&
-      (!isDrawn(input.example) || input.system === 'electric')
+      typeof input.shutters === 'boolean'
   )
   for (const [key, [min, max, step]] of Object.entries(ranges)) {
     const value = input[key]
@@ -103,7 +109,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
         Math.abs((value - min) / step - Math.round((value - min) / step)) < 1e-8
     )
   }
-  check(!isSection(input.example) || input.bay <= 10)
+  check(input.bay <= largestBay(input.example))
   const date = input.filing
   check(
     date === '' ||

@@ -1,7 +1,7 @@
 // The questions under the picture: « Et si… ? ». One change to the house on screen, a guess, then the reason.
 // An explanation is written from the two years. When they do not show what it says, `explain` gives the figures and no cause.
 import { L, n } from './i18n.ts'
-import { declare, defaults, isSection } from './model.ts'
+import { declare, defaults, largestBay } from './model.ts'
 import { figuresOf, names, digits, visible } from './figures.ts'
 import { changesBetween, relevant, steps } from './changes.ts'
 import { closedBehind } from './glazing.ts'
@@ -43,7 +43,7 @@ export interface Question {
   metric: Judged
   /** The setting it moves. */
   key: Setting
-  /** It needs a package of equipment, so it is asked on the electric house unless the visitor has that one. */
+  /** It starts from electric panels, so a house with other equipment is asked about as if it had these. */
   kit?: boolean
   /** This house has it already, so there is nothing to ask. */
   owned?: (inputs: Inputs) => boolean
@@ -60,7 +60,7 @@ export interface Question {
   look: Look
 }
 
-/** The house of the questions about equipment: all electric, without shutters and with ordinary insulation. */
+/** The house of the questions about equipment for a visitor whose own cannot take any: a shell or a declaration. */
 export const electric: Readonly<Inputs> = Object.freeze({
   ...defaults,
   system: 'electric',
@@ -68,6 +68,7 @@ export const electric: Readonly<Inputs> = Object.freeze({
   roof: 0.16,
   glass: 1.35,
   bay: 6,
+  shutters: false,
   protectedU: 1.12,
   side: 40
 })
@@ -153,7 +154,7 @@ export const questions = (): Question[] => [
     metric: 'bbio',
     key: 'bay',
     change: inputs => {
-      const bay = isSection(inputs.example) ? 10 : 16
+      const bay = largestBay(inputs.example)
       return inputs.bay <= bay - 2.5 ? { bay } : undefined
     },
     title: L('la baie au sud était plus grande ?', 'the south window were larger?'),
@@ -313,6 +314,60 @@ export const questions = (): Question[] => [
   },
 
   {
+    id: 'shutters',
+    fig: 'dh',
+    metric: 'dh',
+    key: 'shutters',
+    change: inputs => ({ shutters: !inputs.shutters }),
+    title: inputs =>
+      inputs.shutters
+        ? L('elle n’avait pas de volets ?', 'it had no shutters?')
+        : L('elle recevait des volets ?', 'it were given shutters?'),
+    ask: a =>
+      a.shutters
+        ? L(
+            'Les volets roulants disparaissent de toutes les fenêtres. Rien d’autre ne change.',
+            'The roller shutters go from every window. Nothing else changes.'
+          )
+        : L(
+            'Toutes les fenêtres reçoivent des volets roulants. Rien d’autre ne change.',
+            'Every window gets a roller shutter. Nothing else changes.'
+          ),
+    keep: b =>
+      b.shutters ? L('Garder les volets', 'Keep the shutters') : L('Rester sans volets', 'Stay without shutters'),
+    holds: (a, b) => {
+      const [shut, bare] = a.inputs.shutters ? [a, b] : [b, a]
+      return (
+        value(shut, 'dh') < value(bare, 'dh') &&
+        lost(shut, 'sun') < lost(bare, 'sun') &&
+        annual(shut).used.heating > annual(bare).used.heating
+      )
+    },
+    why: (a, b) => {
+      const [shut, bare] = a.inputs.shutters ? [a, b] : [b, a],
+        dh = from(value(a, 'dh'), value(b, 'dh')),
+        sun = [shut, bare].map(run => n(lost(run, 'sun'), 0)),
+        bought = [shut, bare].map(run => n(annual(run).used.heating / 1000, 0))
+      return (
+        (b.inputs.shutters
+          ? L(
+              `Les volets arrêtent le soleil d’été : le DH passe ${dh} °C·h.`,
+              `Shutters stop the summer sun: DH goes ${dh} °C·h.`
+            )
+          : L(
+              `Plus rien n’arrête le soleil d’été devant les vitres : le DH passe ${dh} °C·h.`,
+              `Nothing stops the summer sun in front of the glass any more: DH goes ${dh} °C·h.`
+            )) +
+        L(
+          ` L’hiver, les volets ont un prix. Ils laissent entrer moins de soleil, ${sun[0]} kWh au lieu de ${sun[1]} en saison de chauffe, et il faut acheter ${bought[0]} kWh par an pour chauffer au lieu de ${bought[1]}.`,
+          ` In winter shutters have a price. They let in less sun, ${sun[0]} kWh instead of ${sun[1]} in the heating season, and heating takes ${bought[0]} kWh bought a year instead of ${bought[1]}.`
+        )
+      )
+    },
+    look: [L('Comparer les trois jours les plus chauds', 'Compare the three hottest days'), { near: 1, jump: 'first' }]
+  },
+
+  {
     id: 'opening',
     fig: 'dh',
     metric: 'dh',
@@ -399,12 +454,12 @@ export const questions = (): Question[] => [
     fig: 'cep',
     metric: 'cep',
     key: 'system',
-    change: inputs => (inputs.system === 'typical' ? { system: 'shutters' } : undefined),
+    change: inputs => (inputs.system === 'typical' ? { system: 'electric' } : undefined),
     title: L('elle n’avait pas de pompe à chaleur ?', 'it had no heat pump?'),
-    ask: () =>
+    ask: a =>
       L(
-        'Des panneaux et un ballon électriques remplacent la pompe à chaleur, avec une ventilation à débit fixe. Murs, fenêtres et volets ne changent pas.',
-        'Electric panels and an electric tank replace the heat pump, with fixed-rate ventilation. Walls, windows and shutters stay the same.'
+        `Des panneaux et un ballon électriques remplacent la pompe à chaleur, avec une ventilation à débit fixe. ${a.shutters ? 'Murs, fenêtres et volets' : 'Murs et fenêtres'} ne changent pas.`,
+        `Electric panels and an electric tank replace the heat pump, with fixed-rate ventilation. ${a.shutters ? 'Walls, windows and shutters' : 'Walls and windows'} stay the same.`
       ),
     keep: () => L('Garder les panneaux électriques', 'Keep the electric panels'),
     holds: (a, b) =>
@@ -448,33 +503,6 @@ export const questions = (): Question[] => [
   },
 
   {
-    id: 'shutters',
-    fig: 'cep',
-    metric: 'cep',
-    key: 'system',
-    kit: true,
-    change: swap('shutters'),
-    title: L('elle recevait des volets ?', 'it were given shutters?'),
-    ask: () =>
-      L(
-        'Une maison électrique sans volets en reçoit sur toutes ses fenêtres.',
-        'An electric house without shutters gets them on every window.'
-      ),
-    keep: () => L('Garder les volets', 'Keep the shutters'),
-    holds: (a, b) =>
-      value(b, 'dh') < value(a, 'dh') &&
-      lost(b, 'sun') < lost(a, 'sun') &&
-      annual(b).used.heating > annual(a).used.heating &&
-      value(b, 'cep') > value(a, 'cep'),
-    why: (a, b) =>
-      L(
-        `Les volets coupent le soleil d’été : le DH passe ${from(value(a, 'dh'), value(b, 'dh'))} °C·h. Ils coupent aussi celui de l’hiver, ${n(lost(b, 'sun'), 0)} kWh au lieu de ${n(lost(a, 'sun'), 0)} en saison de chauffe. Il faut donc chauffer plus : ${n(annual(b).used.heating / 1000, 0)} kWh achetés au lieu de ${n(annual(a).used.heating / 1000, 0)}.`,
-        `Shutters cut the summer sun: DH goes ${from(value(a, 'dh'), value(b, 'dh'))} °C·h. They cut the winter sun too, ${n(lost(b, 'sun'), 0)} kWh instead of ${n(lost(a, 'sun'), 0)} in the heating season. More heating is needed: ${n(annual(b).used.heating / 1000, 0)} kWh bought instead of ${n(annual(a).used.heating / 1000, 0)}.`
-      ),
-    look: [L('Voir le soleil perdu l’hiver', 'See the sun lost in winter'), { fig: 'bbio', near: 0, period: 'winter' }]
-  },
-
-  {
     id: 'wood',
     fig: 'cep',
     metric: 'cepNr',
@@ -507,9 +535,10 @@ export const titleOf = (item: Question, inputs: Inputs) =>
 
 /** The two houses of a question: { from, to, guest }. `guest` says that they are not the house on screen. */
 export function pairOf(item: Question, inputs: Inputs): Pair | undefined {
-  const guest = Boolean(item.kit) && !(relevant('system', inputs) && inputs.system === 'electric')
+  const equippable = relevant('system', inputs),
+    guest = Boolean(item.kit) && !(equippable && inputs.system === 'electric')
   if (!guest && !relevant(item.key, inputs)) return
-  const base = guest ? electric : inputs,
+  const base: Inputs = !guest ? inputs : equippable ? { ...inputs, system: 'electric' } : electric,
     patch = item.change(base)
   return patch && { from: base, to: { ...base, ...patch }, guest }
 }

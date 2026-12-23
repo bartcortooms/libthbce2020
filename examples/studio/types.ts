@@ -34,7 +34,6 @@ export type System =
   | 'logs'
   | 'gas-water'
   | 'combi'
-  | 'shutters'
   | 'floor-cooling'
   | 'floor-pv'
   | 'floor-cet'
@@ -47,6 +46,8 @@ export interface Inputs {
   wall: number
   roof: number
   glass: number
+  /** Roller shutters on every window. `protectedU` is the U-value of a window behind a closed one. */
+  shutters: boolean
   protectedU: number
   open: number
   side: number

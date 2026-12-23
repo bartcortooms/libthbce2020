@@ -4,10 +4,10 @@ import { L, n, rich } from './i18n.ts'
 import { state, go, draw, ask, answer, askWhy, giveBack, keepAnswer, onScreen, reference, stale } from './store.ts'
 import { backTo } from './houses.ts'
 import { mains, names, digits } from './figures.ts'
-import { question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
+import { electric, question, titleOf, pairOf, offered, explain, direction, reasonFor } from './questions.ts'
 import { phone } from './screen.ts'
 import { jumps } from './jumps.ts'
-import type { Asked, Computed, Figure, Guess, Judged, Run, State } from './types.ts'
+import type { Asked, Computed, Figure, Guess, Judged, Pair, Run, State } from './types.ts'
 import type { Child } from './dom.ts'
 import type { Question } from './questions.ts'
 
@@ -24,6 +24,17 @@ const available = () => {
   const { inputs, run } = own()
   return run ? offered(inputs).filter(item => item.kit || run.report[item.metric]?.status === 'computed') : []
 }
+
+/** Which house a question is asked about, when it is not the one on screen. */
+const small = ({ guest, from }: Pair) =>
+  !guest
+    ? null
+    : h(
+        'small',
+        from === electric
+          ? L('sur une maison tout électrique', 'on an all-electric house')
+          : L('votre maison, avec des panneaux électriques', 'your house, with electric panels')
+      )
 
 /** Every question by figure: in a box beside the row, or in a sheet on a phone. */
 export function questionList() {
@@ -52,9 +63,7 @@ export function questionList() {
               'button',
               { type: 'button', 'data-key': 'ask-' + item.id, disabled: waiting(), onclick: () => begin(item) },
               titleOf(item, inputs),
-              pairOf(item, inputs)!.guest
-                ? h('small', L('sur une maison tout électrique', 'on an all-electric house'))
-                : null
+              small(pairOf(item, inputs)!)
             )
           )
         )
@@ -178,10 +187,15 @@ export function questionPanel(tools: Child) {
   const house = asked.guest
     ? h(
         'span.onHouse',
-        L(
-          'Sur une maison tout électrique, sans volets, à Tours. La vôtre est gardée.',
-          'On an all-electric house without shutters, in Tours. Yours is kept.'
-        ),
+        asked.from === electric
+          ? L(
+              'Sur une maison tout électrique, sans volets, à Tours. La vôtre est gardée.',
+              'On an all-electric house without shutters, in Tours. Yours is kept.'
+            )
+          : L(
+              'Sur votre maison, comme si elle avait des panneaux électriques. La vôtre est gardée.',
+              'On your house, as if it had electric panels. Yours is kept.'
+            ),
         asked.stage === 'ask' && state.busy ? L(' Son année se calcule…', ' Its year is being calculated…') : ''
       )
     : null
