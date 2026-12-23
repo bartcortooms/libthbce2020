@@ -1,0 +1,61 @@
+# How to read a component
+
+A component is one calculation of the method, small enough to be read, implemented and tested alone. Each is a YAML file in `components/`. This page is all you need to implement one, in any language.
+
+## The parts of a component
+
+| Key | Content |
+| --- | --- |
+| `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. Pages and equation numbers refer to that edition. Other editions number them differently |
+| `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
+| `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
+| `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
+| `outputs` | The names whose values a test case checks |
+| `readings` | Places where the text is unclear, incomplete or contradictory |
+| `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
+| `properties` | Statements that are true of every result, whatever the inputs |
+| `accuracy` | How far a result may lie from the expected one |
+
+## A formula is printed first, then read
+
+`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names.
+
+**To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If your implementation departs from a chosen option, say so by the name of the reading.
+
+An equation that cites no equation number gives a `basis` instead.
+
+## Notation
+
+Formulas use ordinary infix notation, with the usual precedence:
+
+- `+ - * /`, `**` for a power, and parentheses;
+- `min(a, b, ...)`, `max(a, b, ...)`, `abs(x)`, `sqrt(x)`, `exp(x)` and the natural `log(x)`;
+- `a if condition else b`, where only the branch that applies is evaluated;
+- `< <= > >= == !=`, `and`, `or`, `not`.
+
+An input that is missing, infinite or not a number is outside the domain of every component. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
+
+## Units
+
+Every name has a unit, and the units of every formula are checked, including the scale: adding W to kW is an error. `degC` marks a temperature and `K` a difference. Both count as kelvins in the check, so it cannot tell them apart. The `shift` properties do that.
+
+## Properties
+
+- `zero`: this expression is zero, up to rounding, for every admissible input.
+- `shift`: adding `by` to each input in `of` adds `by` to every output, or to those in `outputs`.
+- `scale`: multiplying each input in `of` by `by` leaves every output unchanged, except those in `grows`, which are multiplied too.
+
+They come from physics or algebra and not from the formulas, so they can reveal an error in the specification itself. Test them on your implementation with random inputs.
+
+## Test cases
+
+`vectors/<component>.json` holds cases with plain numbers. `given` holds the inputs and state, `expect` the outputs. `intermediate`, where present, helps to find an error and is not a requirement. A case whose `expect` is `refused` lies outside the domain. A case with `readings` uses those options instead of the chosen ones. You may skip it.
+
+`origin` says what agreement shows:
+
+| Origin | Where the numbers come from | What agreement shows |
+| --- | --- | --- |
+| `independent-reading` | Worked from the official pages by someone who saw neither this specification nor any implementation | The specification and that reader understood the text alike |
+| `evaluator` | The formulas of the component, in exact arithmetic (`tools/thspec.py`) | Your implementation follows the specification. Nothing about whether the specification is right |
+
+Neither shows agreement with the official calculation engine.

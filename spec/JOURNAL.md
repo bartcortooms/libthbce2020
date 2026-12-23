@@ -1,0 +1,44 @@
+# What we tried and what it taught us
+
+Newest last. A change of direction is recorded here with its reason.
+
+## 23 December 2026 · Is this worth doing?
+
+**Prior work.** A search in French and English found no open, implementation-neutral and machine-readable specification of Th-BCE 2020, and no test cases that may be redistributed. The [rules for evaluating RE2020 software](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/reglement_evaluation_logiciels_re2020.pdf) describe official self-tests that publishers undertake not to pass on. We therefore never copy them, and every case here records its own origin. The closest model to follow is the United Kingdom's open [Home Energy Model](https://dev.azure.com/Sustenic/Home%20Energy%20Model%20Reference/_git/Home%20Energy%20Model), with its schemas and tests at every level.
+
+**The order of work, for one component.**
+
+1. Draft it from the library and the text.
+2. Two readers who see only the official pages write down the same equations. Every difference is resolved or becomes a named reading.
+3. Units and properties are checked by machine, then small errors are planted to see what the checks miss.
+4. Someone who sees only the specification implements it. Their questions are its gaps.
+5. The implementation, the library and the cases are compared.
+
+**Decisions.**
+
+- A formula is stored as printed. A departure from it is an option of a named reading, so nobody has to guess what the text says and what we decided.
+- An equation number means nothing without its edition. Each component names the SHA-256 of the document that was read, and each formula its page.
+- What we infer from the results of the official engine stays out of the components. It is evidence about the engine, not about the text.
+- We write no language of our own beyond formulas, conditions and names. A component that needs more is a sign to stop and think.
+
+### The pilot: the heat balance of a group
+
+**What the readers found.** Two readers who saw only the official pages each wrote down Eqs. 361–371 and what is wrong with them. Both found the missing window term of Eq. 366, the undefined terms, the divisions by zero and the heat that disappears from the light walls. The draft had missed the last one, and the conflicting descriptions of the operative temperature, which one reader worked out in numbers. The library already returned that heat to the surface point, so no result of the library changed.
+
+**What the machine finds by itself.** The formula of Eq. 366 as printed breaks the shift property in 249 of 249 random cases and the storage balance in 248. It moves the operative temperature by up to 1.7 K.
+
+**Small planted errors.** `mutate.py` changes one operator, number, name or term at a time.
+
+| | Units | Properties | Independent cases | Missed |
+| --- | --- | --- | --- | --- |
+| 1,263 errors that change a result | 236 | 919 | 105 | 3 |
+
+The three all concern `phi_la`, which the reader's cases leave at zero.
+
+**Planted errors of meaning.** Eleven errors that pass every automatic check went into two copies: wrong constants, swapped descriptions, a false initial value, an invented official confirmation, and two readings deleted without trace. Reviewers with only the copy and the official pages found ten. They missed one deleted reading. **A review finds what is wrong better than what is absent**, so the readers of step 2, who list ambiguities from nothing, cannot be replaced by a review. The reviewers also found four real faults in the draft, among them a claim that a condition guarantees stability when it only guarantees a solution.
+
+**Blind implementations.** One in Rust and one in Python, by two smaller language models that saw only the format guide, the component and three examples. Both agree with all 36 cases and 20,000 random ones, with differences below 10⁻¹³ °C, and refuse the three they must refuse. Neither had to guess a formula. Their questions were about missing numbers, the order of the domain checks and the tolerance. The format guide now answers them.
+
+**The library** agrees with every case that has a result and follows the chosen readings.
+
+**Verdict: continue.** The steps find real faults, each for a kind of error the others miss. What this does not show: that the method scales to components with iterations, tables and long histories, and that our reading is that of the official engine. Every agent here is a language model from one family and may share a blind spot.
