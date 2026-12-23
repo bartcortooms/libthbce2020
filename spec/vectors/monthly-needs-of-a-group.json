@@ -1,0 +1,2510 @@
+{
+ "component": "monthly-needs-of-a-group",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-house-month-1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 1 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     21600,
+     24660,
+     20340
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     1560,
+     2400,
+     1680
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 0.642237222757956,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.0543876567020251
+   }
+  },
+  {
+   "id": "reader-house-month-5",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 5 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     2180,
+     2520
+    ],
+    "Q_sys_fr": [
+     -2960,
+     -2400
+    ],
+    "C_ECL_GR": [
+     440,
+     720
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 0.0453230472516876,
+    "B_Fr_mois": 0.0516875602700096,
+    "B_Ecl_mois": 0.0111861137897782
+   }
+  },
+  {
+   "id": "reader-house-month-7",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 7 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -14720,
+     -12480
+    ],
+    "C_ECL_GR": [
+     520,
+     800
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 0.262295081967213,
+    "B_Ecl_mois": 0.0127290260366442
+   }
+  },
+  {
+   "id": "reader-house-month-12",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 12 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     18180,
+     21240
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     2160,
+     1440
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 0.380135004821601,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.0347155255544841
+   }
+  },
+  {
+   "id": "reader-house-without-the-factor-month-1",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 1 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     21600,
+     24660,
+     20340
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     1560,
+     2400,
+     1680
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 642.237222757956,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 54.3876567020251
+   }
+  },
+  {
+   "id": "reader-house-with-the-printed-sign-month-7",
+   "why": "One house, one zone, one group; residential, so SHAB and not SU. Month 7 of gr1. The hours are few and invented. The reader gives this one the sign of Eq. 810",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-cooling-need": "as-printed"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 103.7,
+    "SU_gr": 96.4,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -14720,
+     -12480
+    ],
+    "C_ECL_GR": [
+     520,
+     800
+    ]
+   },
+   "expect": {
+    "SREF_gr": 103.7,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": -0.262295081967213,
+    "B_Ecl_mois": 0.0127290260366442
+   }
+  },
+  {
+   "id": "reader-flats-month-10",
+   "why": "Two zones of different use: SHAB in zone 1, SU in zone 2; (2387) only defined for zone 1. Month 10 of gr2. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 147.5,
+    "SU_gr": 160,
+    "Q_sys_ch": [
+     9438,
+     10764
+    ],
+    "Q_sys_fr": [
+     -2444,
+     -2080
+    ],
+    "C_ECL_GR": [
+     2184,
+     1560
+    ]
+   },
+   "expect": {
+    "SREF_gr": 147.5,
+    "B_Ch_mois": 0.136962711864407,
+    "B_Fr_mois": 0.030671186440678,
+    "B_Ecl_mois": 0.0253830508474576
+   }
+  },
+  {
+   "id": "reader-use-1-month-4",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. Month 4 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 70,
+    "SU_gr": 81,
+    "Q_sys_ch": [
+     3420,
+     3930
+    ],
+    "Q_sys_fr": [
+     -610,
+     -840
+    ],
+    "C_ECL_GR": [
+     510,
+     330
+    ]
+   },
+   "expect": {
+    "SREF_gr": 70,
+    "B_Ch_mois": 0.105,
+    "B_Fr_mois": 0.0207142857142857,
+    "B_Ecl_mois": 0.012
+   }
+  },
+  {
+   "id": "reader-use-2-month-4",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. Month 4 of gr2. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 50,
+    "SU_gr": 57,
+    "Q_sys_ch": [
+     2760,
+     3168
+    ],
+    "Q_sys_fr": [
+     -504,
+     -688
+    ],
+    "C_ECL_GR": [
+     480,
+     336
+    ]
+   },
+   "expect": {
+    "SREF_gr": 50,
+    "B_Ch_mois": 0.11856,
+    "B_Fr_mois": 0.02384,
+    "B_Ecl_mois": 0.01632
+   }
+  },
+  {
+   "id": "reader-use-3-month-4",
+   "why": "Group uses 1, 2 and 3 in one zone of use 2 (not said to be allowed): SHAB, SHAB, SU, and (2387) follows the use of the ZONE. Month 4 of gr3. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "3",
+    "SHAB_gr": 40,
+    "SU_gr": 46,
+    "Q_sys_ch": [
+     2088,
+     2394
+    ],
+    "Q_sys_fr": [
+     -390,
+     -528
+    ],
+    "C_ECL_GR": [
+     180,
+     306
+    ]
+   },
+   "expect": {
+    "SREF_gr": 46,
+    "B_Ch_mois": 0.0974347826086957,
+    "B_Fr_mois": 0.0199565217391304,
+    "B_Ecl_mois": 0.0105652173913043
+   }
+  },
+  {
+   "id": "reader-nothing-needed-month-6",
+   "why": "All needs zero; also no windows (shares are 0/0) and never occupied (mean of nothing): null = undefined. Month 6 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 115,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0
+   }
+  },
+  {
+   "id": "reader-hours-beside-the-change-of-month-month-1",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. Month 1 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 125,
+    "SU_gr": 140,
+    "Q_sys_ch": [
+     8000,
+     9000
+    ],
+    "Q_sys_fr": [
+     -100,
+     -300
+    ],
+    "C_ECL_GR": [
+     200,
+     400
+    ]
+   },
+   "expect": {
+    "SREF_gr": 125,
+    "B_Ch_mois": 0.136,
+    "B_Fr_mois": 0.0032,
+    "B_Ecl_mois": 0.0048
+   }
+  },
+  {
+   "id": "reader-hours-beside-the-change-of-month-month-2",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. Month 2 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 125,
+    "SU_gr": 140,
+    "Q_sys_ch": [
+     7000,
+     6000,
+     5000,
+     4500
+    ],
+    "Q_sys_fr": [
+     -700,
+     -1500,
+     -250,
+     -450
+    ],
+    "C_ECL_GR": [
+     600,
+     800,
+     500,
+     350
+    ]
+   },
+   "expect": {
+    "SREF_gr": 125,
+    "B_Ch_mois": 0.18,
+    "B_Fr_mois": 0.0232,
+    "B_Ecl_mois": 0.018
+   }
+  },
+  {
+   "id": "reader-hours-beside-the-change-of-month-month-3",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. Month 3 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 125,
+    "SU_gr": 140,
+    "Q_sys_ch": [
+     4000
+    ],
+    "Q_sys_fr": [
+     -650
+    ],
+    "C_ECL_GR": [
+     150
+    ]
+   },
+   "expect": {
+    "SREF_gr": 125,
+    "B_Ch_mois": 0.032,
+    "B_Fr_mois": 0.0052,
+    "B_Ecl_mois": 0.0012
+   }
+  },
+  {
+   "id": "reader-hours-beside-the-change-of-month-month-12",
+   "why": "Real step numbers h in 1..8760 around the ends of January (744), February (1416) and the year (8760); every other step has no needs and is left out of the means. Month 12 of gr1. The hours are few and invented. The reader writes the cooling need as a positive number, and we the negative one of Eq. 810",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 125,
+    "SU_gr": 140,
+    "Q_sys_ch": [
+     9500,
+     8750
+    ],
+    "Q_sys_fr": [
+     -50,
+     -150
+    ],
+    "C_ECL_GR": [
+     900,
+     1000
+    ]
+   },
+   "expect": {
+    "SREF_gr": 125,
+    "B_Ch_mois": 0.146,
+    "B_Fr_mois": 0.0016,
+    "B_Ecl_mois": 0.0152
+   }
+  },
+  {
+   "id": "winter-day-in-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0.381,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.012
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "the-same-in-a-flat",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0.381,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.012
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "the-same-in-use-3-counts-the-useful-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 90,
+    "B_Ch_mois": 0.42333333333333334,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.013333333333333334
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "the-same-in-an-office",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "16",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 90,
+    "B_Ch_mois": 0.42333333333333334,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.013333333333333334
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-kilowatt-hour-of-heat-per-square-metre",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     100000
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "C_ECL_GR": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 1,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "one-kilowatt-hour-of-cold-per-square-metre",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     -100000
+    ],
+    "C_ECL_GR": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 1,
+    "B_Ecl_mois": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     100000
+    ]
+   }
+  },
+  {
+   "id": "one-kilowatt-hour-of-light-per-square-metre",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "C_ECL_GR": [
+     100000
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 1
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "heat-and-cold-in-the-same-month",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     3000,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -2000,
+     0
+    ],
+    "C_ECL_GR": [
+     40,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0.03,
+    "B_Fr_mois": 0.02,
+    "B_Ecl_mois": 0.0004
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     2000,
+     0
+    ]
+   }
+  },
+  {
+   "id": "nothing-needed",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-useful-area-given-for-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 0,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 100,
+    "B_Ch_mois": 0.381,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.012
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-living-area-given-for-an-office",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "16",
+    "SHAB_gr": 0,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": 90,
+    "B_Ch_mois": 0.42333333333333334,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.013333333333333334
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "refused-cooling-as-a-positive-number",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     0
+    ],
+    "Q_sys_fr": [
+     500
+    ],
+    "C_ECL_GR": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-living-area-in-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     1500,
+     2400,
+     2400,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     1200,
+     2000,
+     2000,
+     2000,
+     2000,
+     2000,
+     1600,
+     1600
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     150,
+     150,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     180,
+     180,
+     180,
+     180,
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [
+     -500
+    ],
+    "Q_sys_fr": [
+     0
+    ],
+    "C_ECL_GR": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-hours",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "SU_gr": 90,
+    "Q_sys_ch": [],
+    "Q_sys_fr": [],
+    "C_ECL_GR": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "SHAB_gr": 98.5,
+    "SU_gr": 109.9,
+    "Q_sys_ch": [
+     7547,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -486
+    ],
+    "C_ECL_GR": [
+     9,
+     83,
+     198
+    ]
+   },
+   "expect": {
+    "SREF_gr": 109.9,
+    "B_Ch_mois": 0.0686715195632393,
+    "B_Fr_mois": 0.004422202001819836,
+    "B_Ecl_mois": 0.0026387625113739764
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     486
+    ]
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 255.2,
+    "SU_gr": 168.7,
+    "Q_sys_ch": [
+     7255,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -203,
+     -1768,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     66,
+     177,
+     142,
+     22,
+     69
+    ]
+   },
+   "expect": {
+    "SREF_gr": 255.2,
+    "B_Ch_mois": 0.028428683385579936,
+    "B_Fr_mois": 0.007723354231974922,
+    "B_Ecl_mois": 0.001865203761755486
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     203,
+     1768,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 257.2,
+    "SU_gr": 234.2,
+    "Q_sys_ch": [
+     1507,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1255,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     -1057,
+     0,
+     0,
+     0,
+     -2239
+    ],
+    "C_ECL_GR": [
+     173,
+     141,
+     100,
+     104,
+     183,
+     170,
+     146,
+     109
+    ]
+   },
+   "expect": {
+    "SREF_gr": 257.2,
+    "B_Ch_mois": 0.010738724727838258,
+    "B_Fr_mois": 0.0128149300155521,
+    "B_Ecl_mois": 0.004377916018662519
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     1057,
+     0,
+     0,
+     0,
+     2239
+    ]
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 295.1,
+    "SU_gr": 205.9,
+    "Q_sys_ch": [
+     0,
+     4966,
+     0,
+     0,
+     5885,
+     6397,
+     8000,
+     7660,
+     0,
+     64,
+     3363,
+     0,
+     5131,
+     0,
+     0,
+     0,
+     4192,
+     6291,
+     0,
+     5470
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -2645,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1686,
+     0,
+     0,
+     -1196,
+     -1353,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     77,
+     198,
+     116,
+     194,
+     32,
+     147,
+     179,
+     97,
+     64,
+     126,
+     84,
+     81,
+     44,
+     109,
+     132,
+     197,
+     118,
+     155,
+     193,
+     68
+    ]
+   },
+   "expect": {
+    "SREF_gr": 295.1,
+    "B_Ch_mois": 0.19457472043375126,
+    "B_Fr_mois": 0.02331413080311759,
+    "B_Ecl_mois": 0.008170111826499491
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     2645,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1686,
+     0,
+     0,
+     1196,
+     1353,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 85.2,
+    "SU_gr": 82.2,
+    "Q_sys_ch": [
+     504,
+     0,
+     0,
+     3068,
+     567,
+     0,
+     7537,
+     0,
+     3785,
+     1877,
+     0,
+     3977,
+     0,
+     0,
+     0,
+     6844,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -1438,
+     -1967,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -3778,
+     0,
+     0,
+     0,
+     -1957,
+     0,
+     -1154,
+     -3678
+    ],
+    "C_ECL_GR": [
+     40,
+     95,
+     136,
+     198,
+     178,
+     50,
+     24,
+     164,
+     159,
+     104,
+     69,
+     174,
+     3,
+     1,
+     65,
+     150,
+     91,
+     88
+    ]
+   },
+   "expect": {
+    "SREF_gr": 85.2,
+    "B_Ch_mois": 0.33050469483568073,
+    "B_Fr_mois": 0.1639906103286385,
+    "B_Ecl_mois": 0.020997652582159625
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     1438,
+     1967,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3778,
+     0,
+     0,
+     0,
+     1957,
+     0,
+     1154,
+     3678
+    ]
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 47.4,
+    "SU_gr": 185.8,
+    "Q_sys_ch": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1714,
+     0,
+     2610,
+     0,
+     0,
+     6194,
+     0,
+     4058,
+     7105,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -1149,
+     -756,
+     0,
+     0,
+     0,
+     -3812,
+     0,
+     0,
+     0,
+     0,
+     -2542,
+     0,
+     0,
+     -2285
+    ],
+    "C_ECL_GR": [
+     16,
+     94,
+     17,
+     137,
+     171,
+     24,
+     106,
+     185,
+     71,
+     84,
+     130,
+     182,
+     130,
+     140,
+     100
+    ]
+   },
+   "expect": {
+    "SREF_gr": 47.4,
+    "B_Ch_mois": 0.4574050632911392,
+    "B_Fr_mois": 0.22244725738396626,
+    "B_Ecl_mois": 0.033481012658227845
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     1149,
+     756,
+     0,
+     0,
+     0,
+     3812,
+     0,
+     0,
+     0,
+     0,
+     2542,
+     0,
+     0,
+     2285
+    ]
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 197.1,
+    "SU_gr": 111.1,
+    "Q_sys_ch": [
+     265,
+     3096,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3151,
+     0,
+     0,
+     7411,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -2892,
+     0,
+     -1416,
+     0,
+     -2567,
+     -684,
+     -3023,
+     -1225,
+     -2787,
+     0,
+     0,
+     -2317,
+     -735,
+     0,
+     -3320,
+     -2306,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     155,
+     150,
+     45,
+     194,
+     152,
+     84,
+     171,
+     196,
+     135,
+     63,
+     26,
+     78,
+     42,
+     17,
+     37,
+     157,
+     90,
+     168,
+     127,
+     141
+    ]
+   },
+   "expect": {
+    "SREF_gr": 197.1,
+    "B_Ch_mois": 0.07063926940639269,
+    "B_Fr_mois": 0.11807204464738712,
+    "B_Ecl_mois": 0.011303906646372399
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     2892,
+     0,
+     1416,
+     0,
+     2567,
+     684,
+     3023,
+     1225,
+     2787,
+     0,
+     0,
+     2317,
+     735,
+     0,
+     3320,
+     2306,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "12",
+    "SHAB_gr": 46.3,
+    "SU_gr": 214.4,
+    "Q_sys_ch": [
+     0,
+     0,
+     0,
+     5370,
+     7203,
+     6215,
+     0,
+     0,
+     0,
+     1645,
+     5411,
+     0,
+     7148
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     -2113,
+     0,
+     0,
+     0,
+     -342,
+     -2181,
+     0,
+     0,
+     0,
+     -179,
+     0
+    ],
+    "C_ECL_GR": [
+     199,
+     82,
+     113,
+     115,
+     13,
+     127,
+     168,
+     143,
+     145,
+     15,
+     125,
+     186,
+     108
+    ]
+   },
+   "expect": {
+    "SREF_gr": 214.4,
+    "B_Ch_mois": 0.15388059701492537,
+    "B_Fr_mois": 0.0224580223880597,
+    "B_Ecl_mois": 0.0071781716417910445
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     2113,
+     0,
+     0,
+     0,
+     342,
+     2181,
+     0,
+     0,
+     0,
+     179,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 249.9,
+    "SU_gr": 158.7,
+    "Q_sys_ch": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3678,
+     0
+    ],
+    "Q_sys_fr": [
+     -120,
+     0,
+     0,
+     0,
+     0,
+     -1391,
+     0,
+     -2879
+    ],
+    "C_ECL_GR": [
+     189,
+     39,
+     191,
+     132,
+     99,
+     82,
+     126,
+     168
+    ]
+   },
+   "expect": {
+    "SREF_gr": 249.9,
+    "B_Ch_mois": 0.014717887154861945,
+    "B_Fr_mois": 0.01756702681072429,
+    "B_Ecl_mois": 0.004105642256902761
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     120,
+     0,
+     0,
+     0,
+     0,
+     1391,
+     0,
+     2879
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "SHAB_gr": 239.9,
+    "SU_gr": 128.1,
+    "Q_sys_ch": [
+     4837,
+     0,
+     7270,
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     -3920,
+     -3976,
+     0
+    ],
+    "C_ECL_GR": [
+     72,
+     95,
+     22,
+     158,
+     84,
+     170
+    ]
+   },
+   "expect": {
+    "SREF_gr": 128.1,
+    "B_Ch_mois": 0.09451209992193599,
+    "B_Fr_mois": 0.06163934426229508,
+    "B_Ecl_mois": 0.004691647150663544
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     3920,
+     3976,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "SHAB_gr": 28.7,
+    "SU_gr": 106.4,
+    "Q_sys_ch": [
+     0,
+     3021
+    ],
+    "Q_sys_fr": [
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     8,
+     9
+    ]
+   },
+   "expect": {
+    "SREF_gr": 106.4,
+    "B_Ch_mois": 0.028392857142857143,
+    "B_Fr_mois": 0,
+    "B_Ecl_mois": 0.00015977443609022557
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 167.1,
+    "SU_gr": 41.2,
+    "Q_sys_ch": [
+     0,
+     4136,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4623,
+     3525,
+     4911,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     0,
+     0,
+     -1538,
+     -2570,
+     -3962,
+     0,
+     0,
+     -656,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     149,
+     43,
+     95,
+     164,
+     22,
+     61,
+     100,
+     36,
+     150,
+     6,
+     192,
+     200,
+     157
+    ]
+   },
+   "expect": {
+    "SREF_gr": 167.1,
+    "B_Ch_mois": 0.10290245362058648,
+    "B_Fr_mois": 0.05222022740873728,
+    "B_Ecl_mois": 0.008228605625374027
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     0,
+     0,
+     1538,
+     2570,
+     3962,
+     0,
+     0,
+     656,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "SHAB_gr": 72.8,
+    "SU_gr": 25.9,
+    "Q_sys_ch": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     0,
+     -2748,
+     -3920,
+     0
+    ],
+    "C_ECL_GR": [
+     197,
+     95,
+     8,
+     36
+    ]
+   },
+   "expect": {
+    "SREF_gr": 72.8,
+    "B_Ch_mois": 0,
+    "B_Fr_mois": 0.09159340659340659,
+    "B_Ecl_mois": 0.004615384615384616
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     2748,
+     3920,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 242.8,
+    "SU_gr": 134.2,
+    "Q_sys_ch": [
+     0,
+     2162,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Q_sys_fr": [
+     -1102,
+     0,
+     0,
+     -3679,
+     0,
+     -1178
+    ],
+    "C_ECL_GR": [
+     100,
+     142,
+     83,
+     174,
+     51,
+     113
+    ]
+   },
+   "expect": {
+    "SREF_gr": 242.8,
+    "B_Ch_mois": 0.008904448105436573,
+    "B_Fr_mois": 0.02454283360790774,
+    "B_Ecl_mois": 0.0027306425041186163
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     1102,
+     0,
+     0,
+     3679,
+     0,
+     1178
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SHAB_gr": 222.3,
+    "SU_gr": 127.3,
+    "Q_sys_ch": [
+     3721,
+     0,
+     1619,
+     0,
+     2720,
+     0,
+     0,
+     6432,
+     0,
+     0,
+     3916,
+     0,
+     7274,
+     0,
+     0,
+     0,
+     0,
+     7010,
+     0,
+     3021
+    ],
+    "Q_sys_fr": [
+     0,
+     -3508,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1988,
+     0,
+     0,
+     -1326,
+     0,
+     0,
+     0,
+     0,
+     -3222,
+     0,
+     0,
+     0
+    ],
+    "C_ECL_GR": [
+     143,
+     7,
+     123,
+     188,
+     32,
+     171,
+     95,
+     106,
+     11,
+     100,
+     111,
+     158,
+     136,
+     6,
+     173,
+     157,
+     45,
+     154,
+     122,
+     4
+    ]
+   },
+   "expect": {
+    "SREF_gr": 222.3,
+    "B_Ch_mois": 0.1606522717049033,
+    "B_Fr_mois": 0.04518218623481782,
+    "B_Ecl_mois": 0.00918578497525866
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "besoin_fr": [
+     0,
+     3508,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1988,
+     0,
+     0,
+     1326,
+     0,
+     0,
+     0,
+     0,
+     3222,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

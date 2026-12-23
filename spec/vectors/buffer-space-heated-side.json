@@ -1,0 +1,2899 @@
+{
+ "component": "buffer-space-heated-side",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-garage",
+   "why": "garage beside two groups, no water heater; both readings of Eq. 108",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.7,
+     17.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 18.7679551122195
+   }
+  },
+  {
+   "id": "reader-garage-108-literal",
+   "why": "garage beside two groups, no water heater; both readings of Eq. 108",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.7,
+     17.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 36.9
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-no-difference-off",
+   "why": "theta_i_eq = theta_ext without evaporator",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.0,
+     24.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.0
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-1",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.0,
+     19.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.0
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-2",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.4,
+     18.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 18.9153366583541
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     18.8,
+     17.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 18.3526184538653
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-start-110-minus-hour-4",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.9,
+     17.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.1543640897756
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-110-minus-hour-2",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     4.05,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.4,
+     18.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     23.85,
+     14.95
+    ],
+    "H_et_th_int_eq": 38.8,
+    "theta_i_eq": 18.8990979381443
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-110-minus-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     4.85,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     18.8,
+     17.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     24.65,
+     14.95
+    ],
+    "H_et_th_int_eq": 39.6,
+    "theta_i_eq": 18.3469696969697
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-1-110-minus-hour-3",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     4.05,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     18.8,
+     17.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     23.85,
+     14.95
+    ],
+    "H_et_th_int_eq": 38.8,
+    "theta_i_eq": 18.3376288659794
+   }
+  },
+  {
+   "id": "reader-garage-hours-106-h-1-110-minus-hour-4",
+   "why": "four consecutive hours from the initial values (theta_i 19, Phi 0); window coefficients of group 1 change with the shutters. Phi and th_i_fin listed at hour h are used at h+1",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     4.85,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.9,
+     17.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     24.65,
+     14.95
+    ],
+    "H_et_th_int_eq": 39.6,
+    "theta_i_eq": 19.1449494949495
+   }
+  },
+  {
+   "id": "reader-cap-at-one-summer",
+   "why": "outside above inside, space above both: ratio > 1, capped, heat gain lost",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.5,
+     24.5
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.5
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-2",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     18.9,
+     18.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 18.6390274314214
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-3",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.2,
+     18.4
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 18.9017456359102
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-4",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.8,
+     18.7
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.3899002493766
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-5",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.4,
+     19.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.9153366583541
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-6",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.9,
+     19.3
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 20.3034912718204
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-7",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.5,
+     19.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.9407730673317
+   }
+  },
+  {
+   "id": "reader-winter-hours-hour-8",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.1,
+     18.8
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 19.6153366583541
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-1",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.0,
+     19.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 38.0
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-2",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     18.9,
+     18.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 37.1
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-3",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.2,
+     18.4
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 37.6
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-4",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     19.8,
+     18.7
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 38.5
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-5",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.4,
+     19.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 39.5
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-6",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.9,
+     19.3
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 40.2
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-7",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.5,
+     19.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 39.5
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-winter-hours-108-literal-hour-8",
+   "why": "eight consecutive hours from initial 10 C: night, sun, blinds, opening, night again",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     20.1,
+     18.8
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 38.9
+   },
+   "readings": {
+    "weight-of-a-group": "total"
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-0",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.2,
+     22.7
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.0135910224439
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-1",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.25,
+     22.76
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.067319201995
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-2",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.3,
+     22.82
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.1210473815461
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-3",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.35,
+     22.88
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.1747755610973
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-4",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.4,
+     22.94
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.2285037406484
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-5",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.45,
+     23.0
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.2822319201995
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-6",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.5,
+     23.06
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.3359600997506
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-7",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.55,
+     23.12
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.3896882793017
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-8",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.6,
+     23.18
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.4434164588529
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-9",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.65,
+     23.24
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.497144638404
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-10",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.7,
+     23.3
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.5508728179551
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-11",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.75,
+     23.36
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.6046009975062
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-12",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.8,
+     23.42
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.6583291770574
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-13",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.85,
+     23.48
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.7120573566085
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-14",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.9,
+     23.54
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.7657855361596
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-15",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     23.95,
+     23.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.8195137157107
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-16",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.0,
+     23.66
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.8732418952618
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-17",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.05,
+     23.72
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.926970074813
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-18",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.1,
+     23.78
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 23.9806982543641
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-19",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.15,
+     23.84
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.0344264339152
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-20",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.2,
+     23.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.0881546134663
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-21",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.25,
+     23.96
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.1418827930175
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-22",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.3,
+     24.02
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.1956109725686
+   }
+  },
+  {
+   "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-23",
+   "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
+   "origin": "independent-reading",
+   "note": "The reader gives each window, wall and bridge. They are added up here.",
+   "given": {
+    "H_ges_set": [
+     5.35,
+     3.4
+    ],
+    "H_Th_set_op": [
+     17.5,
+     10.6
+    ],
+    "H_Th_set_pt": [
+     2.3,
+     0.95
+    ],
+    "theta_i_fin": [
+     24.35,
+     24.08
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     25.15,
+     14.95
+    ],
+    "H_et_th_int_eq": 40.1,
+    "theta_i_eq": 24.2493391521197
+   }
+  },
+  {
+   "id": "garage-beside-two-groups",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0
+    ],
+    "H_Th_set_op": [
+     7.5,
+     5
+    ],
+    "H_Th_set_pt": [
+     1.5,
+     1
+    ],
+    "theta_i_fin": [
+     20,
+     17
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     9,
+     6
+    ],
+    "H_et_th_int_eq": 15,
+    "theta_i_eq": 18.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "veranda-behind-one-group",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     7.2
+    ],
+    "H_Th_set_op": [
+     2.4
+    ],
+    "H_Th_set_pt": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     10.5
+    ],
+    "H_et_th_int_eq": 10.5,
+    "theta_i_eq": 19
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "first-hour-with-two-groups-at-19",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0
+    ],
+    "H_Th_set_op": [
+     7.5,
+     5
+    ],
+    "H_Th_set_pt": [
+     1.5,
+     1
+    ],
+    "theta_i_fin": [
+     19,
+     19
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     9,
+     6
+    ],
+    "H_et_th_int_eq": 15,
+    "theta_i_eq": 19
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "round-numbers",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0
+    ],
+    "H_Th_set_op": [
+     100,
+     50
+    ],
+    "H_Th_set_pt": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     20,
+     26
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     100,
+     50
+    ],
+    "H_et_th_int_eq": 150,
+    "theta_i_eq": 22
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "group-without-conductance",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0
+    ],
+    "H_Th_set_op": [
+     12,
+     0
+    ],
+    "H_Th_set_pt": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     20,
+     17
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     12,
+     0
+    ],
+    "H_et_th_int_eq": 12,
+    "theta_i_eq": 20
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "veranda-behind-two-groups",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     9,
+     4.5
+    ],
+    "H_Th_set_op": [
+     7.5,
+     5
+    ],
+    "H_Th_set_pt": [
+     1.5,
+     1
+    ],
+    "theta_i_fin": [
+     20,
+     17
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     18,
+     10.5
+    ],
+    "H_et_th_int_eq": 28.5,
+    "theta_i_eq": 18.894736842105264
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-without-any-group",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [],
+    "H_Th_set_op": [],
+    "H_Th_set_pt": [],
+    "theta_i_fin": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-without-conductance",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0
+    ],
+    "H_Th_set_op": [
+     0
+    ],
+    "H_Th_set_pt": [
+     0
+    ],
+    "theta_i_fin": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-window",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     -0.1
+    ],
+    "H_Th_set_op": [
+     2.4
+    ],
+    "H_Th_set_pt": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wall",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     7.2
+    ],
+    "H_Th_set_op": [
+     -0.1
+    ],
+    "H_Th_set_pt": [
+     0.9
+    ],
+    "theta_i_fin": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-bridge",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     7.2
+    ],
+    "H_Th_set_op": [
+     2.4
+    ],
+    "H_Th_set_pt": [
+     -0.1
+    ],
+    "theta_i_fin": [
+     19
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     22.1
+    ],
+    "H_Th_set_op": [
+     46.5
+    ],
+    "H_Th_set_pt": [
+     6.4
+    ],
+    "theta_i_fin": [
+     26.8
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     75
+    ],
+    "H_et_th_int_eq": 75,
+    "theta_i_eq": 26.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0,
+     19.8
+    ],
+    "H_Th_set_op": [
+     19.6,
+     24.4,
+     10.4
+    ],
+    "H_Th_set_pt": [
+     1.8,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     14,
+     15.2,
+     20
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     21.4,
+     24.4,
+     30.2
+    ],
+    "H_et_th_int_eq": 76,
+    "theta_i_eq": 16.769473684210528
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0
+    ],
+    "H_Th_set_op": [
+     55.7
+    ],
+    "H_Th_set_pt": [
+     0.5
+    ],
+    "theta_i_fin": [
+     26.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     56.2
+    ],
+    "H_et_th_int_eq": 56.2,
+    "theta_i_eq": 26.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     21.7
+    ],
+    "H_Th_set_op": [
+     46.6
+    ],
+    "H_Th_set_pt": [
+     2.5
+    ],
+    "theta_i_fin": [
+     22
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     70.8
+    ],
+    "H_et_th_int_eq": 70.8,
+    "theta_i_eq": 22
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0
+    ],
+    "H_Th_set_op": [
+     53,
+     56.1
+    ],
+    "H_Th_set_pt": [
+     0,
+     2.7
+    ],
+    "theta_i_fin": [
+     14.6,
+     22
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     53,
+     58.8
+    ],
+    "H_et_th_int_eq": 111.8,
+    "theta_i_eq": 18.491949910554563
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     17.6,
+     0,
+     13
+    ],
+    "H_Th_set_op": [
+     59.9,
+     19.6,
+     49.5
+    ],
+    "H_Th_set_pt": [
+     2.1,
+     4.8,
+     0
+    ],
+    "theta_i_fin": [
+     20.7,
+     16.1,
+     21.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     79.6,
+     24.4,
+     62.5
+    ],
+    "H_et_th_int_eq": 166.5,
+    "theta_i_eq": 20.476336336336335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     29.2,
+     0
+    ],
+    "H_Th_set_op": [
+     9.4,
+     13.8
+    ],
+    "H_Th_set_pt": [
+     0,
+     0.2
+    ],
+    "theta_i_fin": [
+     19.7,
+     15.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     38.6,
+     14
+    ],
+    "H_et_th_int_eq": 52.6,
+    "theta_i_eq": 18.475665399239542
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0,
+     20
+    ],
+    "H_Th_set_op": [
+     19.4,
+     47.6,
+     25.6
+    ],
+    "H_Th_set_pt": [
+     2.1,
+     5.9,
+     0
+    ],
+    "theta_i_fin": [
+     23.8,
+     18.4,
+     25.3
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     21.5,
+     53.5,
+     45.6
+    ],
+    "H_et_th_int_eq": 120.6,
+    "theta_i_eq": 21.971641791044775
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     1.4
+    ],
+    "H_Th_set_op": [
+     32,
+     23
+    ],
+    "H_Th_set_pt": [
+     0,
+     5.7
+    ],
+    "theta_i_fin": [
+     27.3,
+     19.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     32,
+     30.1
+    ],
+    "H_et_th_int_eq": 62.1,
+    "theta_i_eq": 23.37391304347826
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     17.8,
+     0,
+     0,
+     7.3
+    ],
+    "H_Th_set_op": [
+     51.2,
+     31,
+     46.2,
+     33
+    ],
+    "H_Th_set_pt": [
+     0,
+     2.7,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     26.4,
+     14.5,
+     16.7,
+     15.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     69,
+     33.7,
+     46.2,
+     40.3
+    ],
+    "H_et_th_int_eq": 189.2,
+    "theta_i_eq": 19.67526427061311
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     10.9,
+     28.6,
+     0,
+     20
+    ],
+    "H_Th_set_op": [
+     22.9,
+     57.3,
+     34.6,
+     5.3
+    ],
+    "H_Th_set_pt": [
+     7.4,
+     0,
+     0,
+     1.7
+    ],
+    "theta_i_fin": [
+     21.8,
+     27.4,
+     26,
+     17.3
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     41.2,
+     85.9,
+     34.6,
+     27
+    ],
+    "H_et_th_int_eq": 188.7,
+    "theta_i_eq": 24.47546369899311
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     25.3,
+     0
+    ],
+    "H_Th_set_op": [
+     38.5,
+     21.8
+    ],
+    "H_Th_set_pt": [
+     2.4,
+     2.8
+    ],
+    "theta_i_fin": [
+     23.2,
+     15.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     66.2,
+     24.6
+    ],
+    "H_et_th_int_eq": 90.8,
+    "theta_i_eq": 21.140969162995596
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     29.5,
+     24.8,
+     6.6
+    ],
+    "H_Th_set_op": [
+     42,
+     25.6,
+     45.2,
+     23.8
+    ],
+    "H_Th_set_pt": [
+     7.1,
+     1.4,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     26.7,
+     23.8,
+     15.2,
+     26.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     49.1,
+     56.5,
+     70,
+     30.4
+    ],
+    "H_et_th_int_eq": 206,
+    "theta_i_eq": 21.908300970873785
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     29,
+     0,
+     20.1
+    ],
+    "H_Th_set_op": [
+     35,
+     58.7,
+     50,
+     51.3
+    ],
+    "H_Th_set_pt": [
+     0,
+     0,
+     2.3,
+     5.4
+    ],
+    "theta_i_fin": [
+     28.1,
+     17.2,
+     15.7,
+     20.8
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     35,
+     87.7,
+     52.3,
+     76.8
+    ],
+    "H_et_th_int_eq": 251.8,
+    "theta_i_eq": 19.501548848292295
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     26.7
+    ],
+    "H_Th_set_op": [
+     49.8
+    ],
+    "H_Th_set_pt": [
+     4.6
+    ],
+    "theta_i_fin": [
+     27.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     81.1
+    ],
+    "H_et_th_int_eq": 81.1,
+    "theta_i_eq": 27.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     11.2,
+     9.5,
+     0
+    ],
+    "H_Th_set_op": [
+     20.7,
+     51.4,
+     45.6
+    ],
+    "H_Th_set_pt": [
+     0,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     18.2,
+     23.3,
+     23
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     31.9,
+     60.9,
+     45.6
+    ],
+    "H_et_th_int_eq": 138.4,
+    "theta_i_eq": 22.025650289017342
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     3.3
+    ],
+    "H_Th_set_op": [
+     36.8,
+     6
+    ],
+    "H_Th_set_pt": [
+     4.7,
+     0
+    ],
+    "theta_i_fin": [
+     18.6,
+     15.5
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     41.5,
+     9.3
+    ],
+    "H_et_th_int_eq": 50.8,
+    "theta_i_eq": 18.03248031496063
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     23.4
+    ],
+    "H_Th_set_op": [
+     5.1,
+     31
+    ],
+    "H_Th_set_pt": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     14.5,
+     15.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     5.1,
+     54.4
+    ],
+    "H_et_th_int_eq": 59.5,
+    "theta_i_eq": 15.78
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     2.2,
+     0
+    ],
+    "H_Th_set_op": [
+     40.6,
+     11.7
+    ],
+    "H_Th_set_pt": [
+     4.1,
+     0
+    ],
+    "theta_i_fin": [
+     14.3,
+     15.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     46.9,
+     11.7
+    ],
+    "H_et_th_int_eq": 58.6,
+    "theta_i_eq": 14.559556313993173
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     0,
+     27.2,
+     0
+    ],
+    "H_Th_set_op": [
+     39.4,
+     8,
+     22.5,
+     43.6
+    ],
+    "H_Th_set_pt": [
+     0,
+     7.4,
+     0,
+     7.7
+    ],
+    "theta_i_fin": [
+     23,
+     28.7,
+     18.1,
+     17.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     39.4,
+     15.4,
+     49.7,
+     51.3
+    ],
+    "H_et_th_int_eq": 155.8,
+    "theta_i_eq": 20.057637997432607
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     3.5
+    ],
+    "H_Th_set_op": [
+     43.4
+    ],
+    "H_Th_set_pt": [
+     3.7
+    ],
+    "theta_i_fin": [
+     18.4
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     50.6
+    ],
+    "H_et_th_int_eq": 50.6,
+    "theta_i_eq": 18.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     26.6,
+     26.3,
+     0
+    ],
+    "H_Th_set_op": [
+     3,
+     31.2,
+     30.5
+    ],
+    "H_Th_set_pt": [
+     0,
+     7.2,
+     2.3
+    ],
+    "theta_i_fin": [
+     21,
+     27.8,
+     15.2
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     29.6,
+     64.7,
+     32.8
+    ],
+    "H_et_th_int_eq": 127.1,
+    "theta_i_eq": 22.96475216365067
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     15.1,
+     29.9,
+     10
+    ],
+    "H_Th_set_op": [
+     1.6,
+     38.6,
+     56.9,
+     24.5
+    ],
+    "H_Th_set_pt": [
+     0,
+     0,
+     5.1,
+     2.3
+    ],
+    "theta_i_fin": [
+     16.4,
+     16.3,
+     15.7,
+     28.8
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     1.6,
+     53.7,
+     91.9,
+     36.8
+    ],
+    "H_et_th_int_eq": 184,
+    "theta_i_eq": 18.501195652173912
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0
+    ],
+    "H_Th_set_op": [
+     51.3
+    ],
+    "H_Th_set_pt": [
+     6.9
+    ],
+    "theta_i_fin": [
+     22.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     58.2
+    ],
+    "H_et_th_int_eq": 58.2,
+    "theta_i_eq": 22.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0
+    ],
+    "H_Th_set_op": [
+     39.9
+    ],
+    "H_Th_set_pt": [
+     3.3
+    ],
+    "theta_i_fin": [
+     21.7
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     43.2
+    ],
+    "H_et_th_int_eq": 43.2,
+    "theta_i_eq": 21.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     9.5
+    ],
+    "H_Th_set_op": [
+     53.2,
+     47.2
+    ],
+    "H_Th_set_pt": [
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     16.3,
+     17.1
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     53.2,
+     56.7
+    ],
+    "H_et_th_int_eq": 109.9,
+    "theta_i_eq": 16.712738853503186
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     0,
+     18.8
+    ],
+    "H_Th_set_op": [
+     17,
+     47.2
+    ],
+    "H_Th_set_pt": [
+     3.7,
+     0.8
+    ],
+    "theta_i_fin": [
+     17.9,
+     24.5
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     20.7,
+     66.8
+    ],
+    "H_et_th_int_eq": 87.5,
+    "theta_i_eq": 22.93862857142857
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     23,
+     0,
+     0,
+     27.1
+    ],
+    "H_Th_set_op": [
+     6.1,
+     18.4,
+     50.3,
+     44.9
+    ],
+    "H_Th_set_pt": [
+     6.7,
+     0,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     19.5,
+     17.8,
+     19.7,
+     25.9
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     35.8,
+     18.4,
+     50.3,
+     72
+    ],
+    "H_et_th_int_eq": 176.5,
+    "theta_i_eq": 21.990538243626062
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "H_ges_set": [
+     8,
+     27.2,
+     20.9
+    ],
+    "H_Th_set_op": [
+     45.6,
+     55.1,
+     45
+    ],
+    "H_Th_set_pt": [
+     1.2,
+     0,
+     0
+    ],
+    "theta_i_fin": [
+     28.3,
+     15.6,
+     21.6
+    ]
+   },
+   "expect": {
+    "H_et_th_int": [
+     54.8,
+     82.3,
+     65.9
+    ],
+    "H_et_th_int_eq": 203,
+    "theta_i_eq": 20.97615763546798
+   },
+   "intermediate": {}
+  }
+ ]
+}

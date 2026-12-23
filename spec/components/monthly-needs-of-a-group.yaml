@@ -1,0 +1,186 @@
+id: monthly-needs-of-a-group
+title: Needs of a group in one month
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.1.3, Eqs. 2375, 2376 and 2379 to 2381
+  sheet: 13.1, the outputs of the Th-B calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Bbio says how much a building asks for, before any equipment is chosen: heat, cold and artificial light. This component adds up what
+  one group of rooms needs in every hour of a month, and divides it by the floor area that the regulation counts.
+how_to_use: >
+  Run it once per group and per month, with all hours of that month. Q_sys_ch and Q_sys_fr are the needs with the season applied, which
+  heating-and-cooling-need gives. The three needs of the twelve months go to bbio-of-a-group, and SREF_gr to bbio-of-a-zone-or-building.
+
+indexes:
+  hour: { meaning: one hour of the month }
+
+constants:
+  one_hour: { unit: h, value: '1', eq: 2379 to 2381, page: 1359, meaning: 'length of a time step, which turns a mean power into the energy of the hour' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: 2379 to 2381, page: 1359, meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 1 and 2 are houses and flats' }
+  SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for houses and flats' }
+  SU_gr: { unit: m**2, meaning: 'useful area of the group. Used for all other uses' }
+  Q_sys_ch: { unit: Wh, per: hour, from: heating-and-cooling-need, meaning: 'heat that the conventional emitter gives in this hour (Table 331, p. 1356)' }
+  Q_sys_fr: { unit: Wh, per: hour, from: heating-and-cooling-need, meaning: 'the same for cooling, zero or negative (Eq. 810, p. 524)' }
+  C_ECL_GR: { unit: W, per: hour, from: artificial-lighting, meaning: 'power of the artificial light, on average over the hour (Eq. 786, p. 486). Table 331 lists it in Wh, which over one hour is the same number. The division by 1000 of Eqs. 787 and 789 must not be in it: see the reading unit-of-the-consumption there' }
+
+equations:
+  SREF_gr: { unit: m**2, eq: '2375, 2376', page: 1359, is: "SHAB_gr if Usage_number == '1' or Usage_number == '2' else SU_gr", meaning: reference area of the group }
+  Wh_par_unite: { unit: Wh/kWh, eq: 2379 to 2381, page: 1359, is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  besoin_fr: { unit: Wh, per: hour, eq: '2380', page: 1359, is: Q_sys_fr, meaning: 'cooling need of the hour as it enters the sum. The name is ours. See the reading sign-of-the-cooling-need' }
+  B_Ch_mois: { unit: kWh/m**2, eq: '2379', page: 1359, is: 'sum_over(hour, Q_sys_ch) / SREF_gr / Wh_par_unite', meaning: heating need of the month }
+  B_Fr_mois: { unit: kWh/m**2, eq: '2380', page: 1359, is: 'sum_over(hour, besoin_fr) / SREF_gr / Wh_par_unite', meaning: cooling need of the month }
+  B_Ecl_mois: { unit: kWh/m**2, eq: '2381', page: 1359, is: 'sum_over(hour, C_ECL_GR * one_hour) / SREF_gr / Wh_par_unite', meaning: electricity for artificial light in the month }
+
+outputs: [SREF_gr, B_Ch_mois, B_Fr_mois, B_Ecl_mois]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit are the needs that are weighed?
+    where: Eqs. 2379 to 2381, p. 1359, against Table 331, pp. 1356–1357
+    options:
+      as-printed:
+        says: As the equations stand, without a factor. The numbers are then watt-hours.
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: >
+      Table 331 lists the hourly needs in Wh and the results in kWh/(m².an), and the sentence above the equations gives kWh for the results too. The equations have no factor between them. Annexe II,
+      §5.2.1 (p. 94), says that the needs behind Bbio are in kWh/m². For the light the pages also contradict each other: Eqs. 787 and 789 (pp. 486 and 500) already divide by 1000, although Table 331 gives Wh. Whoever keeps that
+      division and divides here again gets a thousandth of the lighting. artificial-lighting leaves it out, so here all three needs are divided once.
+    in_2012: Eqs. 87 to 90, p. 108, also print no factor. Page 1146 explains it. The needs are in Wh/m² inside the calculation and are shown in kWh/m².
+    status: Settled by Annexe II.
+  sign-of-the-cooling-need:
+    kind: error
+    question: Does a cooling need raise Bbio?
+    where: Eqs. 2380 and 2385, p. 1359, against Eq. 810, p. 524
+    options:
+      as-printed:
+        says: The need goes in as Eq. 810 gives it, zero or negative. Cooling then lowers Bbio. The next components refuse a negative need, so this option ends here.
+      size:
+        says: The size of the need goes in.
+        sets:
+          besoin_fr: abs(Q_sys_fr)
+    chosen: size
+    because: >
+      Eq. 810 takes the smaller of 0 and the power, so Q_sys,fr is never above 0. Table 331 lists it under the same name and says nothing of a change of sign. A building that needs
+      more cooling would get a better Bbio. The indicator measures how well the building itself limits these needs (Annexe II, §5.2.1, p. 93).
+    in_2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108–109, print no change of sign.
+    status: Shown from the equations. No official answer known.
+  which-month:
+    kind: gap
+    question: Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+    where: Eqs. 2379 to 2384, p. 1359, which only write that the hour is in the month
+    options:
+      calendar:
+        says: Those of the calendar, 31 days for January.
+      scenarios:
+        says: Those of the scenarios. To calculate it, pass the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+    chosen: calendar
+    because: >
+      Page 1356 calls m the month of the simulation, and the same sheet uses IMOIS, the number of the month in Table 1 (p. 28), for its winter means (Eqs. 2407 and 2408, p. 1362). It does not say whether the month follows
+      legal time or UTC, nor to which month the hour that ends at midnight belongs. The year has the same total either way, provided that every hour has a month. The months of the scenarios end 25 hours before the year does, and needs in those hours would be lost.
+      Against it, p. 81 uses the months of the scenarios in the sheet on seasons.
+    in_2012: Eqs. 87 to 89, p. 108, do not say it either.
+    status: No official answer known. It changes the months, not the Bbio of the year.
+  yearly-unit-for-a-month:
+    kind: wording
+    question: Are the monthly needs those of one month, or a rate per year?
+    where: Table 331, p. 1357, unit kWh/(m².an)
+    options:
+      of-one-month:
+        says: The need of one month in kWh/m². Twelve of them add up to the year.
+      yearly-rate:
+        says: A rate per year, twelve times as high. Not calculated here.
+    chosen: of-one-month
+    because: Eqs. 2382 to 2384 add the twelve values to get the year.
+    in_2012: Page 109 also calls the points of the year a sum of twelve months.
+    status: Settled by the equations.
+  use-that-decides-the-area:
+    kind: wording
+    question: Whose use decides between living area and useful area, that of the zone or that of the building?
+    where: Eqs. 2375 and 2376, p. 1359, which name the use of the group, against p. 16, which speaks of buildings
+    options:
+      zone:
+        says: That of the zone, which its groups share. In a building with flats and offices the living area of the flats and the useful area of the offices are added up.
+      building:
+        says: One use for the whole building. To calculate it, pass that use for every group.
+    chosen: zone
+    because: Page 57 gives each zone exactly one use and none to a group or a building. Eqs. 2377 and 2378 add up areas that are already chosen.
+    in_2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
+    status: Settled by p. 57 and the equations.
+  group-without-area:
+    kind: gap
+    question: What does a group with a reference area of 0 add to Bbio?
+    where: Eqs. 2379 to 2381, p. 1359, which divide by that area
+    options:
+      refused:
+        says: It has no result. The component refuses it.
+      energy-counts:
+        says: Its energy still counts for the zone, whose area is not 0. Not calculated here, because the next components take needs per square metre of the group.
+    chosen: refused
+    because: The equations give such a group no value, and the text does not mention it. We do not guess a value that would change the Bbio of the building without a sign.
+    in_2012: Eqs. 87, p. 108, and 204, p. 165, divide only by the area of the building or the zone. There the energy of such a group would count.
+    status: No official answer known.
+  light-outside-the-rooms:
+    kind: gap
+    question: Does the light of shared halls, stairs and car parks count in Bbio?
+    where: Eq. 2381, p. 1359, beside sheets 7.2 (p. 502) and 10.4 (p. 1327)
+    options:
+      groups-only:
+        says: No. Only the light of the groups counts.
+      all-light:
+        says: Yes. Those sheets give it per zone or per car park, not per group. Not calculated here.
+    chosen: groups-only
+    because: >
+      Table 331 (p. 1356) lists only the lighting of the group under the assumptions of Th-B, and Annexe II, §5.2.1 (p. 93), speaks of the lighting of the rooms. The sheet that adds up the energy used lists the shared parts and the car parks
+      separately (p. 1386).
+    in_2012: Eq. 91, p. 109, also adds only the lighting of the groups.
+    status: No page says it in words.
+
+domain:
+  - { require: SHAB_gr >= 0 and SU_gr >= 0, because: an area is not negative }
+  - { require: SREF_gr > 0, because: 'the needs are divided by it. See the reading group-without-area' }
+  - { require: count(hour) >= 1, because: an empty month is a missing one }
+  - { require: Q_sys_ch >= 0, per: hour, because: 'a heating need is not negative (Eq. 810, p. 524)' }
+  - { require: Q_sys_fr <= 0, per: hour, because: 'Eq. 810 makes it zero or negative. A positive one follows another convention' }
+  - { require: C_ECL_GR >= 0, per: hour, because: lighting does not produce electricity }
+
+properties:
+  - name: a need is never negative
+    true: B_Ch_mois >= 0 and B_Fr_mois >= 0 and B_Ecl_mois >= 0
+  - name: more cooling never lowers the cooling need of the month
+    rises: { by: '-50', of: [Q_sys_fr], outputs: [B_Fr_mois] }
+  - name: the heat of the month lies between that of its least and its greatest hour
+    true: 'B_Ch_mois * SREF_gr * Wh_per_kWh >= count(hour) * min_over(hour, Q_sys_ch) * (1 - 1 / 10 ** 12) and B_Ch_mois * SREF_gr * Wh_per_kWh <= count(hour) * max_over(hour, Q_sys_ch) * (1 + 1 / 10 ** 12)'
+  - name: equal amounts of heat, cold and light give equal needs
+    zero: '(B_Ch_mois + B_Fr_mois + B_Ecl_mois) * SREF_gr * Wh_per_kWh - sum_over(hour, Q_sys_ch - Q_sys_fr + C_ECL_GR * one_hour)'
+  - name: twice the heat changes the heating need only
+    scale: { by: '2', of: [Q_sys_ch], grows: [B_Ch_mois] }
+  - name: twice the light changes the lighting only
+    scale: { by: '2', of: [C_ECL_GR], grows: [B_Ecl_mois] }
+  - name: twice the rooms with twice the needs have the same needs per square metre
+    scale: { by: '2', of: [SHAB_gr, SU_gr, Q_sys_ch, Q_sys_fr, C_ECL_GR], grows: [SREF_gr] }
+  - name: the useful area does not count in a home
+    when: Usage_number == '1' or Usage_number == '2'
+    scale: { by: '3', of: [SU_gr], grows: [] }
+  - name: nor the living area elsewhere
+    when: Usage_number != '1' and Usage_number != '2'
+    scale: { by: '3', of: [SHAB_gr], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of sums of up to 744 terms.

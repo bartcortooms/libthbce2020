@@ -1,0 +1,395 @@
+id: glazed-buffer-space-control
+title: Blinds and openings of a veranda or other glazed space
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.3
+  sheet: 5.3 Gestion/Régulation des espaces tampons solarisés
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  People close the blinds of a veranda when it gets too warm, and open its outer walls to let the heat out. This component gives, for one hour,
+  how far both are. Each has a temperature at which people start and a lower one at which they go back, so that nothing moves every hour. The temperatures depend on the season. In homes
+  the walls no longer move while people sleep: a part of them stays as it was in the evening, and the rest is shut.
+how_to_use: >
+  Run it once per hour for each glazed space, before glazed-buffer-space, which takes Rprot_et and Rouv_et_eff. Pass theta_et_regul, Rprot_et, Rouv_et_req, Rouv_veille and i_occ_zone to
+  the next hour. A space without glass has no such control (p. 107). The text assumes that the walls can be opened (idsurv = 1, Eq. 101, p. 114). For a wall
+  that cannot, Rouv_max is 0 in glazed-buffer-space. The groups are those that touch the space.
+
+indexes:
+  group: { meaning: a group of rooms that touches the space }
+  face: { meaning: 'an outer wall of the space with glass (Table 15, p. 109). They only serve to tell whether there is any light' }
+
+constants:
+  dtheta_ext_et_ouv: { unit: K, value: '-6', table: '17', page: 114, meaning: 'by how much it must at least be cooler outside than theta_et_regul before people open the walls. −6 in every season lets them open at up to 6 °C warmer. See the reading sign-of-the-difference' }
+  h_coucher: { unit: h, value: '22', eq: '103', page: 115, meaning: hour after which people sleep }
+  h_lever: { unit: h, value: '7', eq: '103', page: 115, meaning: hour at which they get up }
+  Rouv_demi: { unit: '1', value: '0.5', eq: '104', page: 117, meaning: the printed 0.5 }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. Used in the domain and the properties only }
+
+tables:
+  T16_limb: { unit: degC, by: [Saison_et], table: '16', page: 113, meaning: 'temperature down to which closed blinds stay closed, θet,i_pm_limb', values: { '1': '28', '2': '26', '3': '24', '4': '26' } }
+  T16_limh: { unit: degC, by: [Saison_et], table: '16', page: 113, meaning: 'temperature from which people close the blinds, θet,i_pm_limh', values: { '1': '30', '2': '28', '3': '26', '4': '28' } }
+  T17_seuil: { unit: degC, by: [Saison_et], table: '17', page: 114, meaning: lowest outdoor temperature at which people open the walls, values: { '1': '12', '2': '10', '3': '8', '4': '10' } }
+  T18_ouv1: { unit: degC, by: [Saison_et], table: '18', page: 115, meaning: temperature at which people start to open the walls, values: { '1': '29', '2': '27', '3': '25', '4': '27' } }
+  T18_ouv2: { unit: degC, by: [Saison_et], table: '18', page: 115, meaning: temperature from which they are fully open, values: { '1': '30', '2': '28', '3': '26', '4': '28' } }
+  T18_fer1: { unit: degC, by: [Saison_et], table: '18', page: 115, meaning: temperature at which people start to shut them, values: { '1': '27', '2': '25', '3': '23', '4': '25' } }
+  T18_fer2: { unit: degC, by: [Saison_et], table: '18', page: 115, meaning: temperature at which they are shut, values: { '1': '26', '2': '24', '3': '22', '4': '24' } }
+
+inputs:
+  blinds: { unit: choice, one_of: [none, inside, outside], meaning: 'movable blinds of the space, and on which side of the glass. The text has two indicators, idprot and Protet_ext. In 2012 the conventional value was no blinds (p. 122)' }
+  V_ventc_lim: { unit: m/s, meaning: 'wind speed above which people keep outside blinds up. Table 15 (p. 110) prints no conventional value. No effect on other blinds. See the reading wind-limit' }
+  Part_ouv_et_inocc: { unit: '1', meaning: 'share of the outer walls that can stay open while nobody watches (Table 14, p. 106). See the reading share-open-at-night' }
+  Aut_ch_pro: { unit: '1', per: group, from: season-of-the-day, meaning: 1 if the group is in its heating season on this day }
+  Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, meaning: 1 if it is in its cooling season }
+  i_hebergement: { unit: '1', per: group, from: zone-schedules, meaning: '1 if people live or stay the night in the zone of the group' }
+  i_occ_zone: { unit: '1', per: group, from: zone-schedules, meaning: '1 if the zone of the group is occupied in this hour. Printed iocc, with an index for the group' }
+  Etp_ev: { unit: lx, per: face, from: shading-by-masks, meaning: light on the wall after shading. Printed Etp* }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  V_ventc: { unit: m/s, from: outdoor-climate, meaning: corrected wind speed }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. See the reading start-or-end-of-the-hour' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23. Used by options of that reading' }
+
+state:
+  theta_op_1: { unit: degC, per: group, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) in Eq. 98. See the reading temperature-of-the-rooms', initial: Not stated in this sheet. See the reading first-hour }
+  theta_et_previous: { unit: degC, meaning: theta_et of glazed-buffer-space in the previous hour, initial: '10 °C (Table 19, p. 119)' }
+  i_occ_zone_previous: { unit: '1', per: group, meaning: i_occ_zone of the previous hour. Table 14 (p. 104) lists it, initial: Not stated. See the reading first-hour }
+  theta_et_regul_previous: { unit: degC, meaning: theta_et_regul of the previous hour, initial: Not stated. See the reading first-hour }
+  Rprot_et_previous: { unit: '1', meaning: Rprot_et of the previous hour, initial: Not stated. See the reading first-hour }
+  Rouv_et_req_previous: { unit: '1', meaning: Rouv_et_req of the previous hour, initial: Not stated. See the reading first-hour }
+  Rouv_veille_previous: { unit: '1', meaning: Rouv_veille of the previous hour. See the reading which-opening-is-kept, initial: Not stated. See the reading first-hour }
+
+equations:
+  chauffe: { unit: '1', basis: 'The first sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_ch_pro)', meaning: number of groups in their heating season }
+  refroidit: { unit: '1', basis: 'The second sum of Eq. 96, p. 112, named here', is: 'sum_over(group, Aut_fr_pro)', meaning: number of groups in their cooling season }
+  Saison_et:
+    unit: '1'
+    eq: '96'
+    page: 112
+    is: 4 if chauffe > 0 and refroidit > 0 else (1 if chauffe > 0 else (3 if refroidit > 0 else 2))
+    meaning: 'season of the space: 1 heating, 2 between seasons, 3 cooling, 4 both. Not the numbers of Saison_gr, where 1 is cooling and 3 heating'
+  i_hebergement_et: { unit: '1', eq: '97', page: 112, is: 'min_over(group, i_hebergement)', meaning: 1 if people live or stay the night in every group }
+  theta_et_regul:
+    unit: degC
+    eq: '98'
+    page: 112
+    is: 'max(theta_et_previous, max_over(group, i_occ_zone * theta_op_1))'
+    meaning: 'temperature that people react to: that of the space or of the warmest occupied group. An empty group counts as 0 °C, which matters only if the space is below that'
+  heure: { unit: h, basis: 'The hleg of Eq. 103, named here', is: Hleg, meaning: hour that Eq. 103 looks at }
+  nuit: { unit: '1', basis: 'The condition on the hour in Eq. 103, p. 115, named here', is: 1 if heure > h_coucher or heure < h_lever else 0, meaning: 1 at night }
+  i_per_sommeil: { unit: '1', eq: '103', page: '115, 116', is: 1 if i_hebergement_et == 1 and nuit == 1 else 0, meaning: 1 while people sleep }
+  Rprot_et:
+    unit: '1'
+    eq: '99, 100'
+    page: '113, 114'
+    is: >
+      0 if blinds == 'none' or sum_over(face, Etp_ev) <= 0 or (blinds == 'outside' and V_ventc > V_ventc_lim)
+      else (0 if theta_et_regul <= T16_limb[Saison_et] else (1 if theta_et_regul >= T16_limh[Saison_et] else Rprot_et_previous))
+    meaning: 'how far the blinds are closed: 0 open, 1 closed. Open without light and, outside, in strong wind. After a gust they come down again only at the upper limit'
+  Aut_ouv_et:
+    unit: '1'
+    eq: '102'
+    page: 114
+    is: 1 if T17_seuil[Saison_et] <= theta_ext and theta_ext <= theta_et_regul - dtheta_ext_et_ouv else 0
+    meaning: 1 if the outdoor temperature lets people open the walls
+  Rouv_monte:
+    unit: '1'
+    eq: '104'
+    page: 117
+    is: 'Rouv_et_req_previous if theta_et_regul <= T18_ouv1[Saison_et] else max((theta_et_regul - T18_ouv1[Saison_et]) / (T18_ouv2[Saison_et] - T18_ouv1[Saison_et]), Rouv_et_req_previous)'
+    meaning: the part of Eq. 104 for a rising or steady temperature. The name is ours
+  Rouv_descend:
+    unit: '1'
+    eq: '104'
+    page: 117
+    is: Rouv_demi if theta_et_regul >= T18_fer1[Saison_et] else Rouv_et_req_previous
+    meaning: 'the part of Eq. 104 for a falling temperature, as printed: a third line can then never apply. See the reading falling-temperature'
+  Rouv_104:
+    unit: '1'
+    eq: '104'
+    page: 117
+    is: 0 if theta_et_regul <= T18_fer2[Saison_et] else (1 if theta_et_regul >= T18_ouv2[Saison_et] else (Rouv_monte if theta_et_regul_previous <= theta_et_regul else Rouv_descend))
+    meaning: result of Eq. 104. The name is ours
+  Rouv_et_req: { unit: '1', basis: 'Eq. 104, p. 117, in every hour. See the reading while-people-sleep', is: Rouv_104, meaning: 'how far people want the walls open, 0 to 1, before the outdoor temperature counts' }
+  part_nuit: { unit: '1', basis: 'Eq. 105, p. 117, prints no share', is: '1', meaning: share of the opening that stays at night. See the reading share-open-at-night }
+  Rouv_et_eff: { unit: '1', eq: '105', page: 117, is: part_nuit * Rouv_et_req_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req, meaning: 'how far the walls really are open, as a share of what is possible' }
+  Rouv_veille:
+    unit: '1'
+    basis: The last opening while people are awake. Ours, for the reading which-opening-is-kept.
+    is: Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
+    meaning: 'Rouv_et_eff of the last hour in which people were awake'
+
+outputs: [Saison_et, theta_et_regul, Rprot_et, Rouv_et_req, Rouv_et_eff, Rouv_veille]
+
+readings:
+  falling-temperature:
+    kind: error
+    question: What happens to the opening while the temperature falls?
+    where: The last six lines of Eq. 104, p. 117, against Figure 17, p. 115
+    options:
+      as-printed:
+        says: Half open from fer1 up, and unchanged below it. The third line, for the values between fer2 and fer1, can never apply.
+      half-open-after-an-absence:
+        says: >
+          Unchanged from fer1 up, except half open if every group was empty in the previous hour. Between fer2 and fer1 the opening closes along the branch on the left of the figure.
+        sets:
+          Rouv_descend: >
+            (Rouv_demi if max_over(group, i_occ_zone_previous) == 0 else Rouv_et_req_previous) if theta_et_regul >= T18_fer1[Saison_et]
+            else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
+      half-open-if-a-group-was-empty:
+        says: As the option above, but one empty group is enough.
+        sets:
+          Rouv_descend: >
+            (Rouv_demi if min_over(group, i_occ_zone_previous) == 0 else Rouv_et_req_previous) if theta_et_regul >= T18_fer1[Saison_et]
+            else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
+      unchanged:
+        says: Unchanged from fer1 up, always, as the figure draws it. Below it as the options above.
+        sets:
+          Rouv_descend: >
+            Rouv_et_req_previous if theta_et_regul >= T18_fer1[Saison_et]
+            else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
+      always-half-open:
+        says: Half open from fer1 up, always. Below it as the options above.
+        sets:
+          Rouv_descend: >
+            Rouv_demi if theta_et_regul >= T18_fer1[Saison_et]
+            else min((theta_et_regul - T18_fer2[Saison_et]) / (T18_fer1[Saison_et] - T18_fer2[Saison_et]), Rouv_et_req_previous)
+    chosen: half-open-after-an-absence
+    because: >
+      Two lines beginning with "sinon" follow one condition, so a condition is missing above the 0.5. The method of 2012 prints the same six lines for windows, and there the missing line stands: nobody in the previous hour.
+      Table 14 (p. 104) lists the occupation of the previous hour among the inputs of the buffer spaces, and no equation uses it. Against it, Table 15 (p. 109) does not list it, and the figure has
+      no half-open position. After an absence walls that were shut also go half open. That every group must have been empty is our assumption: the rule of 2012 knows one zone only.
+    in_2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
+    status: No official answer known for 2020. The previous official text prints the condition for windows.
+  while-people-sleep:
+    kind: contradiction
+    question: Does the opening that people want go on changing while they sleep?
+    where: Eqs. 104 and 105, against §5.3.3.1.2, p. 112, and the text above Eq. 105, p. 117
+    options:
+      stops:
+        says: No. Rouv_et_req keeps its value of the evening until the morning.
+        sets:
+          Rouv_et_req: Rouv_et_req_previous if i_per_sommeil == 1 else Rouv_104
+      goes-on:
+        says: Yes, by Eq. 104 in every hour. The real opening then follows one hour behind.
+    chosen: stops
+    because: >
+      Page 112 says that the control is no longer active at night in homes, and p. 117 that the last opening of the evening is kept. Eq. 105 does that only if the
+      value of the previous hour is not calculated anew in between. Against it, Eq. 104 prints no exception, and the sentence above it speaks of hours with and without people.
+    in_2012: The same equations and sentences, on pp. 124, 129 and 130.
+    status: No official answer known.
+  which-opening-is-kept:
+    kind: contradiction
+    question: Is it the opening that people wanted in the evening that is kept, or the one that was real?
+    where: Eq. 105 against the sentence above it, p. 117, and Table 15
+    options:
+      wanted:
+        says: The one that they wanted, as printed. Walls that were shut in the evening because of the weather then open when people go to bed.
+      real:
+        says: The real one. Walls that were shut because of the weather stay shut.
+        sets:
+          Rouv_et_eff: part_nuit * Rouv_veille_previous if i_per_sommeil == 1 else Aut_ouv_et * Rouv_et_req
+    chosen: real
+    because: >
+      The sentence speaks of the last state of opening, under a heading about the real opening. Table 15 lists the real opening of the previous hour (as Rouvep_eff),
+      and no equation uses it. As printed, walls that were shut because of the weather would open when people go to bed. Against it, Eq. 105
+      names Rouv_et_req. This choice, stops and a-share follow the sentence together. The other three follow the equations. The two options differ when the weather kept the walls shut in the last hour before sleep.
+    in_2012: The same sentence and the same equation (144), on p. 130.
+    status: No official answer known.
+  share-open-at-night:
+    kind: contradiction
+    question: Do all open walls stay open at night, or only a share of them?
+    where: Eq. 105 against the sentence above it, p. 117, and Table 14, p. 106
+    options:
+      all:
+        says: All of them, as the equation prints.
+      a-share:
+        says: Only the share Part_ouv_et_inocc. The rest is shut.
+        sets:
+          part_nuit: Part_ouv_et_inocc
+    chosen: a-share
+    because: >
+      The sentence says so in plain words, gives the share its name and says what happens to the rest. Table 14 lists it as something the project gives, and it has no other use.
+      Against it, Eq. 105 leaves it out, and so do Table 15 of this sheet and Figure 15 (p. 107). With a share of 1 both options agree.
+    in_2012: The same sentence and the same equation (144), on p. 130.
+    status: No official answer known.
+  start-or-end-of-the-hour:
+    kind: contradiction
+    question: From when to when do people sleep?
+    where: Eq. 103 and the sentence above it, p. 115, with p. 31
+    options:
+      end:
+        says: Eq. 103 looks at the end of the hour. People sleep from 22 to 6 h.
+      start:
+        says: It looks at the start. They sleep from 23 to 7 h.
+        sets:
+          heure: Hleg_deb
+      whole-night:
+        says: From 22 to 7 h, as the sentence says. The signs of Eq. 103 do not give that with either end of the hour.
+        sets:
+          nuit: 1 if Hleg_deb >= h_coucher or Hleg_deb < h_lever else 0
+    chosen: whole-night
+    because: >
+      The sentence states the period and the equation is meant to express it. With whole hours, the end misses the hour from 6 to 7 h and the start the one from 22 to 23 h. Against it, the equation is
+      explicit, and p. 31 gives the legal time at the end of the hour. The options differ in one or two hours of the day.
+    in_2012: Eq. 142 and the sentence above it, p. 129, are the same.
+    status: No official answer known.
+  sign-of-the-difference:
+    kind: contradiction
+    question: May the walls be open when it is warmer outdoors than inside?
+    where: Eq. 102 and Table 17, p. 114, against Table 15, p. 110
+    options:
+      minus-6:
+        says: Yes, up to 6 °C warmer. That is what the printed −6 gives.
+      plus-6:
+        says: No. It must be at least 6 °C cooler outdoors.
+        sets:
+          Aut_ouv_et: 1 if T17_seuil[Saison_et] <= theta_ext and theta_ext <= theta_et_regul + dtheta_ext_et_ouv else 0
+    chosen: minus-6
+    because: >
+      Table 17 prints the sign in all three seasons, and says that it stands for people who open by hand. For the windows of the house Table 41 (p. 259) has −3 for the same purpose. Against it, Table 15 gives
+      0 as the minimum of this quantity, and air that is warmer than the space does not cool it.
+    in_2012: >
+      Table 17 and Eq. 141, p. 127, print the same. For the windows of the house Table 36 (p. 241) has −6 when people open them and Table 37 (p. 242) +2 for automatic ones, so
+      the sign looks deliberate.
+    status: No official answer known.
+  which-temperature:
+    kind: contradiction
+    question: Do people open the walls by the temperature of the space alone, or by that of the rooms too?
+    where: Figure 17, p. 115, against Eq. 104, p. 117, and §5.3.3.2, p. 112
+    options:
+      theta_et_regul:
+        says: By the higher of the two, as Eq. 104 prints.
+      theta_et:
+        says: By that of the space, as the axis of the figure says. It would also need the temperature of the space two hours ago, which no table lists. Not calculated here.
+    chosen: theta_et_regul
+    because: >
+      The equation and p. 112 agree, and Figure 16 (p. 113) has theta_et_regul on the same axis for the blinds. Against it, §5.3.1 (p. 108) bases the control on the air temperature of the space.
+    in_2012: The same figure and equation, on pp. 128 and 129.
+    status: No official answer known.
+  temperature-of-the-rooms:
+    kind: contradiction
+    question: Do people react to the operative temperature of the rooms or to that of the air?
+    where: Eq. 98, p. 112, against Table 14, p. 104, and Figure 15, p. 107
+    options:
+      operative:
+        says: To the operative temperature, theta_op_1.
+      air:
+        says: To the air temperature at the end of the previous hour. The caller gives that instead.
+    chosen: operative
+    because: Eq. 98 and Table 15 of this sheet name it. Table 14 and the figure belong to the sheet that puts the parts together. No formula changes.
+    in_2012: The same. Table 14 (p. 116) lists the air temperature, Table 15 (p. 121) the operative one.
+    status: No official answer known.
+  wind-limit:
+    kind: gap
+    question: Which wind limit holds for outside blinds if the project gives none?
+    where: Table 15, p. 110
+    options:
+      as-in-2012:
+        says: 15 m/s.
+      none:
+        says: There is no default. The project must give a limit.
+    chosen: as-in-2012
+    because: Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes.
+    in_2012: Table 15, p. 122, prints 15 m/s as the conventional value.
+    status: No official answer known for 2020. The previous official text prints 15 m/s.
+  blinds-at-dawn:
+    kind: gap
+    question: Do the blinds move while people sleep and it is already light?
+    where: Eq. 100, p. 114, against §5.3.3.1.2, p. 112
+    options:
+      as-by-day:
+        says: Yes. Eq. 100 holds in every hour.
+      as-in-the-evening:
+        says: No. They stay all night as they were when people went to bed, open or closed, also in the dark.
+        sets:
+          Rprot_et: >
+            0 if blinds == 'none' else (Rprot_et_previous if i_per_sommeil == 1 else (0 if sum_over(face, Etp_ev) <= 0 or (blinds == 'outside' and V_ventc > V_ventc_lim)
+            else (0 if theta_et_regul <= T16_limb[Saison_et] else (1 if theta_et_regul >= T16_limh[Saison_et] else Rprot_et_previous))))
+    chosen: as-by-day
+    because: >
+      Eq. 100 prints no exception, and §5.3.3.4.3 defines the sleep under the heading of the openings. There a second sentence (p. 117) says that the last state is kept, and nothing says so for the
+      blinds. Against it, p. 112 says of the control as a whole that it is not active at night, and Figure 15 (p. 107) lists an Rprotet_inocc that no table or equation defines.
+    in_2012: Eq. 139 (p. 126) and the sentence on p. 124 are the same.
+    status: No official answer known. It matters on warm summer mornings and evenings, when it is light and people sleep.
+  first-hour:
+    kind: gap
+    question: What do the state inputs hold in the first hour of the year?
+    where: Eqs. 98, 100, 104 and 105
+    options:
+      shut-and-open:
+        says: Walls shut (0), blinds open (0), nobody absent (1), and the temperature people react to equal to 10 °C, that of the space. The rooms have their own initial temperature.
+      free:
+        says: Whatever the caller likes.
+    chosen: shut-and-open
+    because: >
+      Table 19 (p. 119) gives 10 °C for the space, and no table gives the other values. The year starts at 1 h legal time (p. 56), while people sleep in homes. The walls then keep their first position until
+      7 h, so it matters that it is shut. In a normal January the space stays far below 24 °C, and the other values have no effect. A matter for the caller. No formula changes.
+    in_2012: Table 15 (p. 121) also gives 10 °C for the space and no value for the rest.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) > 0, because: 'a buffer space touches at least one group (p. 118)' }
+  - { per: group, require: (Aut_ch_pro == 0 or Aut_ch_pro == 1) and (Aut_fr_pro == 0 or Aut_fr_pro == 1), because: they are indicators }
+  - { per: group, require: (i_hebergement == 0 or i_hebergement == 1) and (i_occ_zone == 0 or i_occ_zone == 1) and (i_occ_zone_previous == 0 or i_occ_zone_previous == 1), because: the same }
+  - { per: face, require: Etp_ev >= 0, because: light cannot be negative }
+  - { require: V_ventc >= 0 and V_ventc_lim >= 0, because: a speed is not negative }
+  - { require: 0 <= Part_ouv_et_inocc and Part_ouv_et_inocc <= 1, because: 'it is a share (Table 14, p. 106)' }
+  - { require: 0 <= Rprot_et_previous and Rprot_et_previous <= 1 and 0 <= Rouv_et_req_previous and Rouv_et_req_previous <= 1, because: they are shares }
+  - { require: 0 <= Rouv_veille_previous and Rouv_veille_previous <= 1, because: the same }
+  - { require: 0 <= Hleg_deb and Hleg_deb <= 23 * one_hour and Hleg_deb == floor(Hleg_deb / one_hour) * one_hour, because: legal-time gives a whole number from 0 to 23 }
+  - { require: Hleg == (Hleg_deb + one_hour if Hleg_deb < 23 * one_hour else 0), because: 'the hour ends one hour after its start, and legal-time writes midnight as 0' }
+
+properties:
+  - name: blinds and walls lie between shut and open
+    true: 0 <= Rprot_et and Rprot_et <= 1 and 0 <= Rouv_et_req and Rouv_et_req <= 1 and 0 <= Rouv_et_eff and Rouv_et_eff <= 1
+  - name: without light the blinds are up
+    when: 'sum_over(face, Etp_ev) == 0'
+    zero: Rprot_et
+  - name: strong wind keeps outside blinds up
+    when: "blinds == 'outside' and V_ventc > V_ventc_lim"
+    zero: Rprot_et
+  - name: wind does not matter to inside blinds
+    when: "blinds == 'inside'"
+    shift: { by: '40', of: [V_ventc], outputs: [] }
+  - name: in no season are blinds closed below 24 °C or open to light above 30 °C
+    when: "blinds == 'inside' and sum_over(face, Etp_ev) > 0"
+    true: (Rprot_et == 0 or Rprot_et == Rprot_et_previous or theta_et_regul >= T16_limh[3]) and (theta_et_regul > T16_limb[3] or Rprot_et == 0) and (theta_et_regul < T16_limh[1] or Rprot_et == 1)
+  - name: people react to the space and to the occupied rooms
+    true: 'theta_et_regul >= theta_et_previous and theta_et_regul >= max_over(group, i_occ_zone * theta_op_1)'
+  - name: by day a space below 22 °C is shut and one above 30 °C is fully wanted open
+    when: Hleg_deb >= 7 * one_hour and Hleg_deb < 22 * one_hour
+    true: (theta_et_regul > T18_fer2[3] or Rouv_et_req == 0) and (theta_et_regul < T18_ouv2[1] or Rouv_et_req == 1)
+  - name: a temperature that does not fall never shuts the walls further, once above the closing branch
+    when: theta_et_regul >= theta_et_regul_previous and theta_et_regul > T18_fer2[1]
+    true: Rouv_et_req >= Rouv_et_req_previous
+  - name: a falling one never opens them further while somebody is there
+    when: theta_et_regul < theta_et_regul_previous and theta_et_regul < T18_ouv2[3] and max_over(group, i_occ_zone_previous) == 1
+    true: Rouv_et_req <= Rouv_et_req_previous
+  - name: while people sleep nothing they want changes
+    when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
+    true: Rouv_et_req == Rouv_et_req_previous and Rouv_et_eff == Part_ouv_et_inocc * Rouv_veille_previous
+  - name: the last opening before sleep is remembered through the night
+    when: 'min_over(group, i_hebergement) == 1 and (Hleg_deb >= 22 * one_hour or Hleg_deb < 7 * one_hour)'
+    true: Rouv_veille == Rouv_veille_previous
+  - name: while people are awake it is the real opening
+    when: 'min_over(group, i_hebergement) == 0 or (Hleg_deb >= 7 * one_hour and Hleg_deb < 22 * one_hour)'
+    true: Rouv_veille == Rouv_et_eff
+  - name: by day walls open only in mild weather
+    when: 'Rouv_et_eff > 0 and Hleg_deb >= 7 * one_hour and Hleg_deb < 22 * one_hour'
+    true: theta_ext >= T17_seuil[3] and theta_ext - theta_et_regul <= -dtheta_ext_et_ouv and Rouv_et_eff == Rouv_et_req
+  - name: an office next to the space keeps the control going at night
+    when: 'min_over(group, i_hebergement) == 0'
+    true: Rouv_et_eff == 0 or Rouv_et_eff == Rouv_et_req
+  - name: the season with both permissions counts as between seasons
+    true: T16_limb[4] == T16_limb[2] and T18_ouv1[4] == T18_ouv1[2] and T17_seuil[4] == T17_seuil[2]
+      and T16_limh[4] == T16_limh[2] and T18_ouv2[4] == T18_ouv2[2] and T18_fer1[4] == T18_fer1[2] and T18_fer2[4] == T18_fer2[2]
+  - name: more light never opens the blinds
+    rises: { by: '500', of: [Etp_ev], outputs: [Rprot_et] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Comparisons and one division by 1 °C. Rounding decides only when a temperature is exactly at a limit.

@@ -1,0 +1,114 @@
+id: buffer-space-heated-side
+title: What an unheated space sees of the heated rooms beside it
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.4.3.1
+  sheet: 5.4 Espaces tampons
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A garage, attic or veranda can touch several groups of rooms at different temperatures. This component adds up the
+  conductance between the space and each group, and gives the one indoor temperature that stands for all of them.
+how_to_use: >
+  Run it once per hour for each buffer space, with or without glass, before the component that calculates the space itself. That one takes
+  H_et_th_int_eq and theta_i_eq. Count only the windows, walls and bridges between this space and a group, each in its own group. The two
+  conductances can be calculated once, before the first hour (p. 123).
+
+indexes:
+  group: { meaning: a group of rooms that touches this buffer space }
+
+inputs:
+  H_ges_set:
+    unit: W/K
+    per: group
+    meaning: >
+      conductance of the windows between this group and the space, without the effect of the space: the first sum of Eq. 106. The text gives no formula for one window (Table 19,
+      p. 119). It is H_ges_b of window-heat-and-light (Eqs. 210 and 211, p. 232) with b_therm_b = 1. See the reading shutters-of-the-window. 0 without a window
+  H_Th_set_op: { unit: W/K, per: group, meaning: 'the same for the opaque walls: the sum of H_Th_set_k of opaque-walls (Eq. 296, p. 293) over the walls between this group and the space' }
+  H_Th_set_pt: { unit: W/K, per: group, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
+
+state:
+  theta_i_fin: { unit: degC, per: group, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: '19 °C (Table 19, p. 119)' }
+
+equations:
+  H_et_th_int:
+    unit: W/K
+    per: group
+    eq: '106'
+    page: 123
+    is: H_ges_set + H_Th_set_op + H_Th_set_pt
+    meaning: conductance between this group and the space
+  H_et_th_int_eq: { unit: W/K, eq: '107', page: 123, is: 'sum_over(group, H_et_th_int)', meaning: conductance between all heated rooms and the space }
+  theta_i_eq:
+    unit: degC
+    eq: '108'
+    page: 123
+    is: 'sum_over(group, H_et_th_int_eq * theta_i_fin) / H_et_th_int_eq'
+    meaning: 'the indoor temperature that the space sees. See the reading weight-of-a-group'
+
+outputs: [H_et_th_int, H_et_th_int_eq, theta_i_eq]
+
+readings:
+  weight-of-a-group:
+    kind: error
+    question: By what is the temperature of each group weighted?
+    where: Eq. 108, p. 123
+    options:
+      total:
+        says: By the total conductance, as printed. The fraction then reduces to the sum of the temperatures.
+      own:
+        says: By the conductance of the group itself, so that the result is an average.
+        sets:
+          theta_i_eq: 'sum_over(group, H_et_th_int * theta_i_fin) / H_et_th_int_eq'
+    chosen: own
+    because: >
+      As printed, two groups at 19 °C would give 38 °C. The heat that flows from all groups to the space equals H_et_th_int_eq times one temperature
+      difference only if each group counts with its own conductance. With a single group both options agree.
+    in_2012: Eq. 147, p. 136, prints the conductance of the group.
+    status: No official answer known. The print of 2012 and the heat flow agree.
+  shutters-of-the-window:
+    kind: contradiction
+    question: Does the conductance of a window follow its shutters from hour to hour?
+    where: Eq. 106 and the sentence under Eq. 107, p. 123, against Table 14, p. 104
+    options:
+      once:
+        says: No. It is calculated once, without closed shutters.
+      previous-hour:
+        says: Yes. The caller gives the value of the previous hour every hour.
+      this-hour:
+        says: Yes. The caller gives the value of this hour every hour.
+    chosen: once
+    because: >
+      Page 123 says that Eqs. 106 and 107 are calculated at the start of the simulation. Eq. 124 (p. 127) prints the total without an hour, and so does
+      Table 19 (p. 119) for the window. Against it, Table 14 (p. 104) lists the window with the previous hour, and Eqs. 106 and 107 themselves print an hour.
+      No page of the sheet says how the shutters stand in a value calculated once. That they are open is our assumption. The options change what the caller gives and no formula.
+    in_2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116) the previous hour, and Table 19 (p. 132) no hour.
+    status: No official answer known.
+
+domain:
+  - { per: group, require: H_ges_set >= 0 and H_Th_set_op >= 0 and H_Th_set_pt >= 0, because: 'they add up what opaque-walls, thermal-bridges and window-heat-and-light give without the factor of a buffer space, which is never negative. Table 50 (p. 299) sets 0 as the minimum for a bridge' }
+  - { require: H_et_th_int_eq > 0, because: 'a buffer space touches at least one wall or window of a group (p. 118), and Eq. 108 divides by the total' }
+
+properties:
+  - name: the temperature seen lies between the coldest and the warmest group
+    true: min_over(group, theta_i_fin) <= theta_i_eq and theta_i_eq <= max_over(group, theta_i_fin)
+  - name: one conductance and one temperature carry the heat of all groups
+    zero: 'sum_over(group, H_et_th_int * (theta_i_fin - theta_i_eq))'
+  - name: every window, wall and bridge counts exactly once
+    zero: 'H_et_th_int_eq - sum_over(group, H_ges_set) - sum_over(group, H_Th_set_op) - sum_over(group, H_Th_set_pt)'
+  - name: a group has at least the conductance of each kind of its elements
+    per: group
+    true: H_et_th_int >= H_ges_set and H_et_th_int >= H_Th_set_op and H_et_th_int >= H_Th_set_pt
+  - name: warmer rooms raise the temperature seen by as much
+    shift: { by: '7', of: [theta_i_fin], outputs: [theta_i_eq] }
+  - name: twice every conductance changes no temperature
+    scale: { by: '2', of: [H_ges_set, H_Th_set_op, H_Th_set_pt], grows: [H_et_th_int, H_et_th_int_eq] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: yes
+  basis: Sums and one division.
