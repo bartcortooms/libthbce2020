@@ -50,6 +50,30 @@ The sentence of p. 90 also decides Th-C for an uncooled house. Point 3 speaks fo
 
 **Table 34 and automatic control (AMB-087).** It is as open as this one, about even. For reaching the automatic share: Eqs. 202–204 keep « Mêmes valeurs qu’au paragraphe 5.9.3.3.2 » on other days, which is the paragraph on automatic control, and send to Table 34 on hot days without excluding it. The aims name the presence detector, which only an automatic control has, and lower solar gains in empty rooms. Against it: every row of the table for shutters and blinds is named `manu`. The detector acts only on the share that people operate by hand (p. 190), which the table does reach here. And p. 216 says that only the values Rprot0 change, which Figure 44 does not have.
 
+**What it changes.** Calculated after the note above, on the house that the Atelier describes by default, with air-to-air heating and the conventional weather. The automatic control closes from 32,000 lux and 25 °C, and lets go at 24 °C. A cooled house gives the same figures as an uncooled one. The hours are those in which somebody is there and it is too hot.
+
+| Zone, shutters | No cooling season (as calculated) | Cooling season |
+| --- | --- | --- |
+| H1a, manual | DH 876, 270 h | DH 819, 264 h |
+| H1a, automatic | DH 1,461, 357 h | DH 597, 227 h |
+| H1a, automatic, Table 34 on the automatic share | DH 956, 293 h | DH 572, 225 h |
+| H3, manual | DH 1,590, 801 h | DH 1,540, 777 h |
+| H3, automatic | DH 2,909, 1,120 h | DH 1,089, 666 h |
+| H3, automatic, Table 34 on the automatic share | DH 1,636, 813 h | DH 1,011, 636 h |
+
+So the question decides the DH of an automatic control, and hardly touches manual shutters: Table 34 already closes those on hot days.
+
+**The question for the ministry**, not sent yet:
+
+> **Objet : RE2020, annexe III de l’arrêté du 4 août 2021, saison de refroidissement et protections mobiles en mode Th-D**
+>
+> 1. En mode Th-D, un groupe a-t-il une saison de refroidissement propre (Aut_fr,pro(j) = 1, donc Saison(j) = 1 au tableau 11) ? Le §4.6.3.2 (p. 90) et les équations 88 et 90 fixent son début et sa fin en période de confort adaptatif. Mais la même page rend Aut_fr,pro nulle toute l’année si iclim = 0, et le §13.5.3.1 (p. 1399) passe un groupe climatisé en non climatisé.
+>    a) Pour un groupe climatisé en Th-C, quelle valeur de iclim faut-il retenir au §4.6.3.2 en Th-D ?
+>    b) Pour un groupe sans système de refroidissement, Aut_fr,pro est-elle nulle toute l’année en Th-D ? Et en Th-C, alors que l’équation 411 (p. 363), l’équation 762 (p. 466) et le §8.32.3.1 (p. 993) l’utilisent pour des groupes non climatisés ?
+> 2. En conséquence, quelles lignes des figures 35, 38 et 44 (hiver, mi-saison ou été) s’appliquent en Th-D pendant la période de confort adaptatif ?
+> 3. Pour une gestion automatique (Type_GPM = 1), lorsque Isconf_adapt = 1 et Topj-1max ≥ 26,5 °C, le tableau 34 remplace-t-il aussi les ratios automatiques de la figure 44 (Rprot1_1-partGPM), ou seulement ceux de la dérogation manuelle (Rprot1_partGPM) ? Ses lignes ne portent que des noms « manu ».
+> 4. Le tableau 33 ne donne pas de valeur conventionnelle pour Eclim_auto, Toph-1limh_auto et Toph-1limb_auto. Quelles valeurs retenir quand le produit n’est pas encore choisi ?
+
 ## Heat storage and mechanical ventilation
 
 - **AMB-047 · Slow thermal response** (§5.21.3.10, Eqs. 353–360). Both extra Th-D mass nodes start at 18 °C, with a history input of 18 °C for the first 24 hours for sequential inertia and 19 °C for the first 336 hours for annual inertia. The printed sums include both endpoints in Celsius (25 samples divided by 24 and 337 by 336), so a constant daily mass temperature of 20 °C then gives about 20.83 °C and 20.06 °C respectively.
