@@ -140,6 +140,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [solar-inverter](components/solar-inverter.yaml) | 2374 | One reader, 58 cases | Yes, then corrected | 2 of 471 | Python, agrees | Agrees |
 | [solar-loop](components/solar-loop.yaml) | 1963–1973, Table 293 | One reader, 32 cases | Yes, then corrected | 1 of 724 | Python, agrees | Has none |
 | [solar-panels](components/solar-panels.yaml) | 2366, 2367, 2369–2373, Table 329 | One reader, 42 cases | Yes, then corrected | 0 of 871 | Python, agrees | Agrees, but does not compare the power with the sunlight, and accepts another way for each of the three values. It cites equation numbers one higher |
+| [solar-water-heater-data](components/solar-water-heater-data.yaml) | 2263–2273 | One reader, 18 cases | Yes, then corrected | 0 of 57 | Python, agrees | Has none |
 | [source-electricity-by-use](components/source-electricity-by-use.yaml), fans and pumps of a heat pump | 1055 | One reader, 28 cases | Yes, then corrected | 0 of 143 | Python, agrees | Has none |
 | [summer-comfort-limit](components/summer-comfort-limit.yaml) | 2543–2547 | One reader, 101 cases | Yes, then corrected | 0 of 420 | Python, agrees | Takes the legal hour at its start, where we take the end, so homes adapt from 7 to 23 h instead of 6 to 22 h. Agrees otherwise, for homes |
 | [summer-degree-hours](components/summer-degree-hours.yaml) | 2548–2551 | One reader, 11 cases | Yes, then corrected | 0 of 157 | Python, agrees | Agrees |

@@ -1,6 +1,6 @@
 id: solar-loop
 title: Solar collectors that heat a tank of water
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,6 +21,7 @@ how_to_use: >
   The loop does not see the highest temperature of the tank. See the reading tank-at-its-highest-temperature.
   phi_vc is added over all generators (p. 1170), as generation-totals does. Q_cef_3_50 goes to energy-use-of-a-zone-or-building, with poste ecs and energie elec.
   It covers a tank for hot water only (id_fousto = 3). If the tank also heats the rooms, everything but Q_cef_3_50 holds: P_p is then shared between heating and hot water by their demand (p. 1170, and Eq. 2135, p. 1228). See the reading other-uses-of-the-tank.
+  The links to solar-water-heater-data hold for a solar water heater that was tested as a whole. For any other installation, enter these inputs.
   The orientation and slope of the collectors count in I_sr. No formula of the sheet uses them, nor the primary energy factors that Table 292 lists.
 
 constants:
@@ -37,20 +38,20 @@ inputs:
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the pipes in the building. Table 292 says only ambient temperature. That it is the air around the generation is our reading' }
   theta_b_moy_ech: { unit: degC, from: [tank-temperature-at-the-exchanger, shared-solar-loop], take: one, run: { tank-temperature-at-the-exchanger: base, shared-solar-loop: before-the-loop }, meaning: 'average temperature of the tank at the exchanger, printed θb_moy_ech: average over the zones that the exchanger covers, from zone 1 up, each as the mean of its temperature at the end of the hour before and after the draw (p. 1097). See the reading tank-temperature-without-an-exchanger. With one tank it comes from the first component, with several tanks on one loop from the second' }
   echangeur: { unit: choice, one_of: [with, without], meaning: 'whether an exchanger separates the liquid of the loop from the water of the tank (pp. 1167–1168)' }
-  A: { unit: m**2, meaning: 'aperture area of the collectors (superficie d’entrée). The two loss coefficients and the efficiency must be for the same area' }
+  A: { unit: m**2, from: solar-water-heater-data, meaning: 'aperture area of the collectors (superficie d’entrée). The two loss coefficients and the efficiency must be for the same area' }
   type_capteur: { unit: choice, one_of: [unglazed, glazed, tubular], meaning: 'kind of collector (Table 293, p. 1167). It counts only with default' }
-  voie_capteur: { unit: choice, one_of: [certified, default], meaning: 'whether the three values of the collector are certified and entered, or not known (p. 1167). The page does not say that certified and default values may be mixed, nor gives a default for the area' }
-  eta_0_saisi: { unit: '1', meaning: 'optical efficiency of the collectors: the share of the sunlight that becomes heat when they are as warm as the air. No effect with default' }
-  a_1_saisi: { unit: W/(m**2*K), meaning: 'loss coefficient of the first order. No effect with default' }
-  a_2_saisi: { unit: W/(m**2*K**2), meaning: 'loss coefficient of the second order. No effect with default' }
-  K_theta: { unit: '1', meaning: 'factor for the angle of the sunlight, from 0 to 1. The sheet has no default. See the reading angle-factor' }
-  UA_te: { unit: W/K, meaning: 'heat that the pipes lose to the outdoor air for each degree. The sheet has no default' }
-  UA_ti: { unit: W/K, meaning: 'the same inside the building. The sheet has no default' }
+  voie_capteur: { unit: choice, one_of: [certified, default], from: solar-water-heater-data, meaning: 'whether the three values of the collector are certified and entered, or not known (p. 1167). The page does not say that certified and default values may be mixed, nor gives a default for the area' }
+  eta_0_saisi: { unit: '1', from: solar-water-heater-data, meaning: 'optical efficiency of the collectors: the share of the sunlight that becomes heat when they are as warm as the air. No effect with default' }
+  a_1_saisi: { unit: W/(m**2*K), from: solar-water-heater-data, meaning: 'loss coefficient of the first order. No effect with default' }
+  a_2_saisi: { unit: W/(m**2*K**2), from: solar-water-heater-data, meaning: 'loss coefficient of the second order. No effect with default' }
+  K_theta: { unit: '1', from: solar-water-heater-data, meaning: 'factor for the angle of the sunlight, from 0 to 1. The sheet has no default. See the reading angle-factor' }
+  UA_te: { unit: W/K, from: solar-water-heater-data, meaning: 'heat that the pipes lose to the outdoor air for each degree. The sheet has no default' }
+  UA_ti: { unit: W/K, from: solar-water-heater-data, meaning: 'the same inside the building. The sheet has no default' }
   UA_hx: { unit: W/K, meaning: 'heat that the exchanger passes for each degree. 100 W/K for each m² of collector by convention (Table 292). See the reading conventional-values. Without an exchanger it has no effect: pass that value' }
-  P_np: { unit: W, meaning: 'nominal electric power of the pump. The sheet has no default' }
+  P_np: { unit: W, from: solar-water-heater-data, meaning: 'nominal electric power of the pump. The sheet has no default' }
   alpha_p: { unit: '1', meaning: 'share of the power of the pump that warms the liquid, 0.5 by convention (Table 292). The sheet does not say where the rest goes, and counts it nowhere as heat' }
-  type_regul_BS: { unit: choice, one_of: [temperature, irradiance], meaning: 'what the control of the pump looks at (p. 1169): temperature (0) or sunlight (1). Table 292 calls the first the outdoor temperature. See the reading which-temperature' }
-  installation: { unit: choice, one_of: [homes, other, kit], meaning: 'homes: the loop serves only houses or flats. other: it serves another use too. One other use is enough for that (p. 1169). kit: a solar water heater tested as a whole by NF EN 12976. For it pass 0 for a_2_saisi, UA_te and UA_ti, with certified (Eqs. 2268 to 2270, p. 1293). This is not checked. It counts only with temperature. See the reading control-value-of-a-kit' }
+  type_regul_BS: { unit: choice, one_of: [temperature, irradiance], from: solar-water-heater-data, meaning: 'what the control of the pump looks at (p. 1169): temperature (0) or sunlight (1). Table 292 calls the first the outdoor temperature. See the reading which-temperature' }
+  installation: { unit: choice, one_of: [homes, other, kit], from: solar-water-heater-data, meaning: 'homes: the loop serves only houses or flats. other: it serves another use too. One other use is enough for that (p. 1169). kit: a solar water heater tested as a whole by NF EN 12976. For it pass 0 for a_2_saisi, UA_te and UA_ti, with certified (Eqs. 2268 to 2270, p. 1293). This is not checked. It counts only with temperature. See the reading control-value-of-a-kit' }
   I_sr_min: { unit: W/m**2, meaning: 'sunlight at which the pump starts, 200 W/m² by convention (Table 292). It counts only with irradiance, and is compared with I_sr without K_theta. With 0 the pump never stops' }
 
 tables:

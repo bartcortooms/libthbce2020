@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 118 |
-| Contradictions | Two places in the text disagree | 499 |
-| Gaps | The text does not say what to do, or leaves something undefined | 663 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 315 |
+| Contradictions | Two places in the text disagree | 501 |
+| Gaps | The text does not say what to do, or leaves something undefined | 670 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 317 |
 
 ## Errors
 
@@ -5446,6 +5446,24 @@ Status: The text itself settles it.
 In 2012: Table 221, p. 997, has 3 K for every loop. We have not looked for a rule for kits there.
 
 Status: No official answer known.
+
+### Does the pump of a kit in a home run from 2 K on, or from 1 K?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `control-value-of-a-kit` · Eq. 2273, p. 1293, against Eq. 1968, p. 1169
+
+- `two` **(chosen)**: 2 K, the value for every kit.
+- `one`: 1 K, the value of the loop for homes. Pass homes as installation to solar-loop.
+
+Status: No official answer known.
+
+### Is the heat capacity of the kit, CS, an input?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `storage-capacity` · Table 308, p. 1291, against the list on p. 1292 and Eq. 2264
+
+- `not-used` **(chosen)**: No. The volume entered is that of the tank.
+- `gives-the-volume`: Yes. The volume would be the capacity divided by that of a litre of water. No equation says so, and it is not calculated here.
+
+Status: The text itself settles it.
 
 ### Is the electricity divided by the load of each service or by the time that hot water takes?
 
@@ -12157,6 +12175,72 @@ In 2012: Page 1137 prints the same factor without a limit.
 
 Status: No official answer known.
 
+### Which factor for the angle of the sunlight does a kit have?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `angle-factor-of-a-kit` · Kθ in the list on p. 1293, with Table 292, p. 1165
+
+- `one` **(chosen)**: 1, so the factor changes nothing.
+- `four-fifths`: 0.8. It cancels the 0.8 of Eq. 2266, and the heat from the sun is then the sunlight times the equivalent area.
+- `of-the-collectors`: The factor of the collectors in the kit, which the user enters in solar-loop in place of the value given here.
+
+Status: No official answer known.
+
+### What if the equivalent area is more than 0.8 times the real area?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `efficiency-above-1` · Eq. 2266, p. 1293, with η0 in Table 292, p. 1165
+
+- `refused` **(chosen)**: The efficiency would be above 1. The values are refused.
+- `cut-at-1`: The efficiency is 1, and Eq. 2267 uses that 1.
+- `cut-with-the-full-loss`: The efficiency is 1, and Eq. 2267 uses the value before the cut.
+- `no-limit`: The value counts as calculated, also above 1. solar-loop refuses it, so it is not calculated here.
+
+Status: No official answer known.
+
+### Should the loss for each m² of collector add up to the loss that the test found?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `loss-for-each-square-metre` · Eq. 2267 with Eq. 2266, p. 1293, against UC* on p. 1292
+
+- `as-printed` **(chosen)**: No. UC* times the efficiency, as Eq. 2267 prints. All collectors together then lose 1.25 times UC* times AC*.
+- `as-in-the-test`: Yes. UC* times the equivalent area, divided by the real area.
+
+Status: No official answer known. The equation is clear.
+
+### May a kit without a backup heater in its tank be entered this way?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `kit-without-a-heater-inside` · p. 1290 and the sentence above Eq. 2263, p. 1292, with Eq. 1950, p. 1157
+
+- `with-share-0` **(chosen)**: Yes. f_aux and V_ap are 0. Calculate the tank as one with a separate heater behind it, with four equal zones.
+- `not-covered`: No. Do not use this component if the backup heater is not in the tank.
+
+Status: No official answer known.
+
+### Are Eqs. 2263 to 2273 all that the official tool does?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `whole-of-the-tool` · pp. 1290, 1292 and 1293
+
+- `all-of-it` **(chosen)**: Yes. The results of the test are entered as they are, also if the laboratory calculated them for another size of the kit.
+- `more`: The tool may do more. The pages do not say what, and it is not calculated here.
+
+Status: No official answer known.
+
+### Does the pump of a kit follow the temperatures or the sunlight?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `kind-of-control` · Eq. 2273, p. 1293, with Type_regul_BS in Table 292, p. 1165
+
+- `temperatures` **(chosen)**: The temperatures, with the control value of Eq. 2273.
+- `of-the-product`: Whatever the kit has. Enter irradiance in solar-loop for a kit whose pump follows the sunlight. Eq. 2273 then has no effect.
+
+Status: No official answer known.
+
+### Does the loop of a kit still have an exchanger, or does the test already contain it?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `exchanger-of-a-kit` · The sentence below Eq. 2273, p. 1293, with (UA)hx in Table 292, p. 1165
+
+- `conventional` **(chosen)**: It has one, with the conventional 100 W/K for each m² of collector. Enter with as echangeur in solar-loop.
+- `in-the-test`: The test contains it. Enter without as echangeur in solar-loop.
+
+Status: No official answer known.
+
 ### Is the load for heating a part of the whole hour or of the time that hot water has left?
 
 [Load of a heat pump for both services, and where its fans and pumps count](components/source-electricity-by-use.yaml), `load-in-the-time-left` · The updates after the call of the heater, pp. 677 and 680
@@ -16186,6 +16270,24 @@ Status: Settled by the print of p. 1349.
 In 2012: Page 1136 prints the same.
 
 Status: Settled by the print of p. 1349.
+
+### Do results that are not certified get the 10 % that Eq. 1767 adds to the loss of a tank?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `proof-of-the-test` · The last paragraph of p. 1293, with Eqs. 1766 and 1767, p. 1091
+
+- `always-certified` **(chosen)**: No. All results count as certified. The tool is for certified kits only.
+- `as-the-test`: Yes. Enter justified for Statut_UA in tank-losses if the results are justified by a test and not certified.
+
+Status: No official answer known. The limit to certified kits supports it.
+
+### Do the units and limits of Table 308 still count, although all its rows are struck out?
+
+[Data of a solar water heater, from its test to the calculation](components/solar-water-heater-data.yaml), `table-that-is-struck-out` · Table 308, p. 1291
+
+- `from-other-pages` **(chosen)**: They are not needed. The equations and the tables of the solar loop and of the tank give the same.
+- `as-in-the-table`: They count.
+
+Status: The other pages settle it.
 
 ### In which uses does the limit stop adapting at night?
 
