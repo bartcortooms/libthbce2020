@@ -1,0 +1,722 @@
+{
+  "bin/study.js": {
+    "complexity": {
+      "count": 4
+    }
+  },
+  "examples/studio/changes.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "examples/studio/dom.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/energy-flow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/flow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/head.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/house-scene.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/lanes.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "examples/studio/model.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/numbers-energy.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "examples/studio/options.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/picture-days.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/picture-year.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "examples/studio/rank.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "examples/studio/side.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "examples/studio/stage.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/bbio-limit.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/comparison.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/drawing.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/explain.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-air-to-air-placement.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-double-flow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-edition.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-envelope.ts": {
+    "complexity": {
+      "count": 5
+    }
+  },
+  "src/method/authoring/compact-gas-radiator.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-manual-log.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/authoring/compact-pellet-complementary.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-pump.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-residential.ts": {
+    "complexity": {
+      "count": 13
+    }
+  },
+  "src/method/authoring/compact-shared-gas-radiator.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-shared-tank.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/compact-standalone-gas-hot-water.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/planar-bridge-authoring.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/authoring/residential-composed-evaluation.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/authoring/residential-evaluation-house.ts": {
+    "complexity": {
+      "count": 5
+    }
+  },
+  "src/method/authoring/residential-house-geometry.ts": {
+    "complexity": {
+      "count": 4
+    }
+  },
+  "src/method/authoring/residential-house.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/authoring/residential-later-cep-admission.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/authoring/residential-pitched-house-geometry.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/composition/components.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/composition/compose-residential.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/composition/shared-hp-declarations.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/composition/stored-hot-water-declarations.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/attic-b-factor.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/building.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/envelope.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/building/non-solarized-buffer-bay.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/slab-soil-conductivity.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/solarized-buffer-runtime.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/building/solarized-buffer.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/climate/site-base-temperature.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/air-to-air-cooling.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/air-to-air-heat-pump.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/air-water-ecs-matrix.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/ecs-only-air-heat-pump.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/generation/heating-emitter-typology.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/hydraulic-heating-temperature.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/instantaneous-natural-gas-water-heater.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/generation/natural-gas-condensing-boiler.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/photovoltaic-field.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/shared-air-water-heat-pump.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/generation/shared-hp-joule-heating-backup.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/lighting/bare-bay-light-transmission.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/lighting/bureaux-lighting.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/regulatory/calculators/bbio-max-calculator.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/core/regulatory/calculators/cep-max-calculator.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/regulatory/calculators/dh-maximum-raw.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/regulatory/calculators/residential-mi-maxima-raw.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/regulatory/modulation/building-modulation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/regulatory/modulation/surface-modulation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/solar/azimuthal-mask.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/solar/dh-manual-shutter.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/solar/gpm-control.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/core/solar/manual-venetian-optics.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/solar/near-mask.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/solar/sw-model.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/solar/thermal-bridge-radiation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/behavior-line.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/dh-ceiling-fan.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/thermal-model/dh-domestic-hot-water.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/thermal-model/dh-heating-emission.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/thermal-model/dh-indirect-hp-storage.ts": {
+    "complexity": {
+      "count": 6
+    }
+  },
+  "src/method/core/thermal-model/dh-moisture.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/envelope-transmission-adapter.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/heat-transfer.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/indirect-tank-joule-backup.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/manual-log-heating-emission.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/rc-network.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/thc-cooling-emission.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/thermal-model/thc-heating-step.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/core/thermal-model/underfloor-hydraulic-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/bay-noise-exposure.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/dh-bay-opening-control.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/dh-bay-opening.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/core/ventilation/dh-double-flow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/dh-single-flow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/exterior-inlet.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/fictitious-hall.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/fixed-exterior-inlet.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/fixed-sf-peak-duration.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/infiltration-calculator.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/opening-stack-height.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/residential-duct-reference-surface.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/residential-installed-mouth.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/core/ventilation/zone-airflow.ts": {
+    "complexity": {
+      "count": 6
+    }
+  },
+  "src/method/indicators/cep/residential-carrier-cep.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/annual-dh.ts": {
+    "complexity": {
+      "count": 6
+    }
+  },
+  "src/method/simulation/annual-simulation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/annual-thc.ts": {
+    "complexity": {
+      "count": 6
+    }
+  },
+  "src/method/simulation/bbio-needs.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/building-parts-bbio-preflight.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/dh-cooling-context.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/dh-direct-joule-tank-hour.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/gas-radiator-heating.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/heating-only-air-water-thd-floor-demand-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/indicative-airflow.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/ledger/energy-ledger.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/module-integrator.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/simulation/paired-joule-towel-generation-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/pellet-complementary-heating.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/residential-shared-hp-connected-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/residential-shared-hp-storage-hour.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/residential-shared-hp-thd-demand-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/residential-thc-hour.ts": {
+    "complexity": {
+      "count": 8
+    }
+  },
+  "src/method/simulation/residential-thc-shared-hour.ts": {
+    "complexity": {
+      "count": 4
+    }
+  },
+  "src/method/simulation/residential-underfloor-heating-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/shared-gas-radiator-heating.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/shared-zone-bbio.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/method/simulation/standalone-gas-hot-water.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/thc-hourly-controls.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/method/simulation/thc-seasonal-network-scope.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/thermodynamic-water-heater-tank-hour.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/method/simulation/winter-envelope-losses.ts": {
+    "complexity": {
+      "count": 4
+    }
+  },
+  "src/method/validation/interface-validator.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/recording.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/replay.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/response.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/rsee-account.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/rsee-export.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/rsee.ts": {
+    "complexity": {
+      "count": 3
+    }
+  },
+  "src/shell.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tests/annual.test.js": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tests/public-api.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tests/rsee.test.js": {
+    "complexity": {
+      "count": 1
+    }
+  }
+}

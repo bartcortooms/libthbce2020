@@ -11,9 +11,8 @@ import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/b
 import type { SolarizedBufferState } from '../core/building/solarized-buffer.js';
 import { preparePelletComplementaryHeating, calculatePelletComplementaryHeatingHour, requirePelletHeatingCheckpoint, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareManualLogComplementaryHeating, calculateManualLogComplementaryHeatingHour, requireManualLogHeatingCheckpoint, type ManualLogComplementaryHeatingInstallation, type ManualLogHeatingCheckpoint } from './manual-log-complementary-heating.js';
-import { captureManualLogOwnedField, captureManualLogOwnData } from '../core/generation/manual-log-own-data.js';
-import { capturePelletOwnedField, capturePelletOwnData } from '../core/generation/pellet-own-data.js';
-import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasOwnedField, captureGasDayCeilingFan, captureGasOwnData, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasHeatingCheckpoint } from './gas-radiator-heating.js';
+import { captureOwnData, captureOwnedField } from '../core/own-data.js';
+import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureGasDayCeilingFan, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasHeatingCheckpoint } from './gas-radiator-heating.js';
 import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { calculateResidentialUnderfloorHeatingDemandHour, type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
 import { calculateAirWaterHeatPumpHour } from '../core/generation/air-water-heat-pump.js';
@@ -233,7 +232,7 @@ export function captureHydronicPhotovoltaic(input: object, failure: (path: strin
   if ((descriptor === undefined && 'photovoltaic' in input) || (descriptor !== undefined &&
       (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')))) throw new Error('photovoltaic requires original enumerable own data.');
   if (descriptor === undefined || descriptor.value === undefined) return undefined;
-  const pv = captureGasOwnedField<BuildingPhotovoltaicInstallation>(input, 'photovoltaic', 'photovoltaic');
+  const pv = captureOwnedField<BuildingPhotovoltaicInstallation>(input, 'photovoltaic', 'photovoltaic');
   const refused = assessBuildingPhotovoltaicInstallation(pv)[0];
   if (refused !== undefined) throw failure(`photovoltaic${refused.inputPath}`, refused.message);
   return pv;
@@ -332,8 +331,8 @@ export type ResidentialPelletComplementaryThCConfiguration = ResidentialPelletCo
 
 /** REQ-100: copy declared pellet system inputs while preserving building and weather instances. */
 export function captureResidentialPelletThCConfiguration<T extends Pick<ResidentialPelletComplementaryThCConfiguration, 'pelletHeatingInstallation' | 'emitter' | 'generators' | 'ecsEmitter' | 'domesticHotWater' | 'system' | 'airInlets' | 'assessedVentilationYear'>>(input: T): T {
-  const installation = capturePelletOwnedField<T['pelletHeatingInstallation']>(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
-  const domesticHotWater = capturePelletOwnedField<T['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
+  const installation = captureOwnedField<T['pelletHeatingInstallation']>(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
+  const domesticHotWater = captureOwnedField<T['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
   const selected = domesticHotWater.kind === 'DIRECT_JOULE_STORAGE' ? 'directJouleTank'
     : domesticHotWater.kind === 'THERMODYNAMIC_WATER_HEATER' ? 'thermodynamicWaterHeater' : undefined;
   const absentForeignOwners: string[] = [];
@@ -347,25 +346,25 @@ export function captureResidentialPelletThCConfiguration<T extends Pick<Resident
       throw new Error(`${key} is an unselected pellet-family owner and requires absent or own undefined data.`);
     if (descriptor !== undefined) absentForeignOwners.push(key);
   }
-  const emitter = capturePelletOwnedField<T['emitter']>(input, 'emitter', 'emitter');
-  const generators = capturePelletOwnedField<T['generators']>(input, 'generators', 'generators');
-  const ecsEmitter = capturePelletOwnedField<T['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-  const system = capturePelletOwnedField<T['system']>(input, 'system', 'system');
-  const airInlets = capturePelletOwnedField<T['airInlets']>(input, 'airInlets', 'airInlets');
-  const selectedData = selected === undefined ? {} : { [selected]: capturePelletOwnedField(input, selected, selected) };
+  const emitter = captureOwnedField<T['emitter']>(input, 'emitter', 'emitter');
+  const generators = captureOwnedField<T['generators']>(input, 'generators', 'generators');
+  const ecsEmitter = captureOwnedField<T['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+  const system = captureOwnedField<T['system']>(input, 'system', 'system');
+  const airInlets = captureOwnedField<T['airInlets']>(input, 'airInlets', 'airInlets');
+  const selectedData = selected === undefined ? {} : { [selected]: captureOwnedField(input, selected, selected) };
   const optionalOwnedData: Record<string, unknown> = {};
   for (const key of ['photovoltaic', 'installedUses', 'initialCheckpoint']) {
     const descriptor = Object.getOwnPropertyDescriptor(input, key);
     if ((descriptor === undefined && key in input) || (descriptor !== undefined &&
       (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')))) throw new Error(`${key} requires enumerable own data before pellet capture.`);
-    if (descriptor !== undefined && descriptor.value !== undefined) optionalOwnedData[key] = capturePelletOwnData(descriptor.value, key);
+    if (descriptor !== undefined && descriptor.value !== undefined) optionalOwnedData[key] = captureOwnData(descriptor.value, key);
   }
 
   const yearDescriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
   if ((yearDescriptor === undefined && 'assessedVentilationYear' in input) || (yearDescriptor !== undefined &&
     (!yearDescriptor.enumerable || !Object.hasOwn(yearDescriptor, 'value')))) throw new Error('assessedVentilationYear requires own data.');
   const assessedYear = yearDescriptor === undefined || yearDescriptor.value === undefined ? {}
-    : { assessedVentilationYear: capturePelletOwnedField<T['assessedVentilationYear']>(input, 'assessedVentilationYear', 'assessedVentilationYear') };
+    : { assessedVentilationYear: captureOwnedField<T['assessedVentilationYear']>(input, 'assessedVentilationYear', 'assessedVentilationYear') };
   const captured = { ...input, ...optionalOwnedData, ...selectedData, ...assessedYear, pelletHeatingInstallation: installation, emitter, generators, ecsEmitter, domesticHotWater, system, airInlets };
   for (const key of absentForeignOwners) Reflect.deleteProperty(captured, key);
   return captured;
@@ -385,8 +384,8 @@ export interface ResidentialManualLogComplementaryThCConfiguration extends Omit<
 
 /** REQ-107: copy declared manual log system inputs while preserving building and weather instances. */
 export function captureResidentialManualLogThCConfiguration<T extends Pick<ResidentialManualLogComplementaryThCConfiguration, 'manualLogHeatingInstallation' | 'emitter' | 'generators' | 'ecsEmitter' | 'domesticHotWater' | 'system' | 'airInlets' | 'assessedVentilationYear'>>(input: T): T {
-  const installation = captureManualLogOwnedField<T['manualLogHeatingInstallation']>(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
-  const domesticHotWater = captureManualLogOwnedField<T['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
+  const installation = captureOwnedField<T['manualLogHeatingInstallation']>(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
+  const domesticHotWater = captureOwnedField<T['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
   if (domesticHotWater.kind !== 'DIRECT_JOULE_STORAGE') throw new Error('Manual log heating requires its separate electric tank.');
   const selected = 'directJouleTank';
   const absentForeignOwners: string[] = [];
@@ -400,27 +399,27 @@ export function captureResidentialManualLogThCConfiguration<T extends Pick<Resid
       throw new Error(`${key} is an unselected manual-log-family owner and requires absent or own undefined data.`);
     if (descriptor !== undefined) absentForeignOwners.push(key);
   }
-  const emitter = captureManualLogOwnedField<T['emitter']>(input, 'emitter', 'emitter');
-  const generators = captureManualLogOwnedField<T['generators']>(input, 'generators', 'generators');
+  const emitter = captureOwnedField<T['emitter']>(input, 'emitter', 'emitter');
+  const generators = captureOwnedField<T['generators']>(input, 'generators', 'generators');
   if (Object.keys(generators).length !== 2 || !Object.hasOwn(generators, 'heating') || !Object.hasOwn(generators, 'ecs'))
     throw new Error('Manual log Th-C generators must contain exactly the actual heating stove and separate ECS owner.');
-  const ecsEmitter = captureManualLogOwnedField<T['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-  const system = captureManualLogOwnedField<T['system']>(input, 'system', 'system');
-  const airInlets = captureManualLogOwnedField<T['airInlets']>(input, 'airInlets', 'airInlets');
-  const selectedData = { directJouleTank: captureManualLogOwnedField<DhDirectJouleTankSystem>(input, selected, selected) };
+  const ecsEmitter = captureOwnedField<T['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+  const system = captureOwnedField<T['system']>(input, 'system', 'system');
+  const airInlets = captureOwnedField<T['airInlets']>(input, 'airInlets', 'airInlets');
+  const selectedData = { directJouleTank: captureOwnedField<DhDirectJouleTankSystem>(input, selected, selected) };
   const optionalOwnedData: Record<string, unknown> = {};
   for (const key of ['photovoltaic', 'installedUses', 'initialCheckpoint']) {
     const descriptor = Object.getOwnPropertyDescriptor(input, key);
     if ((descriptor === undefined && key in input) || (descriptor !== undefined &&
       (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')))) throw new Error(`${key} requires enumerable own data before manual log capture.`);
-    if (descriptor !== undefined && descriptor.value !== undefined) optionalOwnedData[key] = captureManualLogOwnData(descriptor.value, key);
+    if (descriptor !== undefined && descriptor.value !== undefined) optionalOwnedData[key] = captureOwnData(descriptor.value, key);
   }
 
   const yearDescriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
   if ((yearDescriptor === undefined && 'assessedVentilationYear' in input) || (yearDescriptor !== undefined &&
     (!yearDescriptor.enumerable || !Object.hasOwn(yearDescriptor, 'value')))) throw new Error('assessedVentilationYear requires own data.');
   const assessedYear = yearDescriptor === undefined || yearDescriptor.value === undefined ? {}
-    : { assessedVentilationYear: captureManualLogOwnedField<T['assessedVentilationYear']>(input, 'assessedVentilationYear', 'assessedVentilationYear') };
+    : { assessedVentilationYear: captureOwnedField<T['assessedVentilationYear']>(input, 'assessedVentilationYear', 'assessedVentilationYear') };
   const captured = { ...input, ...optionalOwnedData, ...selectedData, ...assessedYear, manualLogHeatingInstallation: installation, emitter, generators, ecsEmitter, domesticHotWater, system, airInlets };
   for (const key of absentForeignOwners) Reflect.deleteProperty(captured, key);
   return captured;
@@ -983,7 +982,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
 function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration, checkpoint: ResidentialThCCheckpoint) {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if ('manualLogHeatingInstallation' in input) {
-    checkpoint = captureManualLogOwnData(checkpoint, 'initialCheckpoint');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
     input = captureResidentialManualLogThCConfiguration(input);
   }
   if ('heatingInstallation' in input) {
@@ -994,7 +993,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     }
   }
   if ('pelletHeatingInstallation' in input) {
-    checkpoint = capturePelletOwnData(checkpoint, 'initialCheckpoint');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
     input = captureResidentialPelletThCConfiguration(input);
   }
 
@@ -1025,11 +1024,11 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
 
   if ('heatingInstallation' in input) {
-    captureGasOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
-    captureGasOwnedField<HeatingOnlyAirWaterHydronicInstallation['emitter']>(input, 'emitter', 'emitter');
-    captureGasOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['generators']>(input, 'generators', 'generators');
-    const system = captureGasOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['system']>(input, 'system', 'system');
-    const airInlets = captureGasOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['airInlets']>(input, 'airInlets', 'airInlets');
+    captureOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
+    captureOwnedField<HeatingOnlyAirWaterHydronicInstallation['emitter']>(input, 'emitter', 'emitter');
+    captureOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['generators']>(input, 'generators', 'generators');
+    const system = captureOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['system']>(input, 'system', 'system');
+    const airInlets = captureOwnedField<ResidentialHeatingOnlyAirWaterHydronicThCConfiguration['airInlets']>(input, 'airInlets', 'airInlets');
     const radiator = input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR';
     const companionData: Record<string, unknown> = {};
     const cooling = captureRadiatorCoolingField<ThCCooledGroupDeclaration>(input, 'cooling', radiator, 'cooling');
@@ -1046,14 +1045,14 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     }
     const pv = captureHydronicPhotovoltaic(input, (path, message) => new Error(`${path}: ${message}`));
     if (pv !== undefined) companionData.photovoltaic = pv;
-    const domesticHotWater = captureGasOwnedField<typeof input.domesticHotWater>(input, 'domesticHotWater', 'domesticHotWater');
+    const domesticHotWater = captureOwnedField<typeof input.domesticHotWater>(input, 'domesticHotWater', 'domesticHotWater');
     const storageSelected = domesticHotWater.kind === 'DIRECT_JOULE_STORAGE';
-    if (storageSelected) captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank');
-    else captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
+    if (storageSelected) captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank');
+    else captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
     if (heatingBackup !== undefined) {
-      const installation = captureGasOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
-      const ecs = storageSelected ? captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank')
-        : captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
+      const installation = captureOwnedField<HeatingOnlyAirWaterHydronicInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation');
+      const ecs = storageSelected ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank')
+        : captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
       requireHeatingOnlyRadiatorBackup(heatingBackup, installation.generator, ecs, 'heatingBackup');
     }
     const absentForeignOwners: string[] = [];
@@ -1066,34 +1065,34 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         absentForeignOwners.push(key);
       }
     }
-    checkpoint = captureGasOwnData(checkpoint, 'initialCheckpoint');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
     let assessedVentilationYear: ResidentialThCConfiguration['assessedVentilationYear'];
     if ('assessedVentilationYear' in input) {
       const descriptor = Object.getOwnPropertyDescriptor(input, 'assessedVentilationYear');
       if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) throw new Error('assessedVentilationYear requires enumerable own data.');
-      if (descriptor.value !== undefined) assessedVentilationYear = captureGasOwnedField<NonNullable<ResidentialThCConfiguration['assessedVentilationYear']>>(input, 'assessedVentilationYear', 'assessedVentilationYear');
+      if (descriptor.value !== undefined) assessedVentilationYear = captureOwnedField<NonNullable<ResidentialThCConfiguration['assessedVentilationYear']>>(input, 'assessedVentilationYear', 'assessedVentilationYear');
     }
     // The predicate narrows the original declaration; its detached capture has the same discriminant.
     if (heatingOnlyFloorInstalled(input)) {
-      input = { ...input, heatingInstallation: captureGasOwnedField<HeatingOnlyAirWaterInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
-        emitter: captureGasOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
-        generators: captureGasOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['generators']>(input, 'generators', 'generators'),
-        system: captureGasOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['system']>(input, 'system', 'system'),
-        thermodynamicWaterHeater: captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater'),
+      input = { ...input, heatingInstallation: captureOwnedField<HeatingOnlyAirWaterInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
+        emitter: captureOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
+        generators: captureOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['generators']>(input, 'generators', 'generators'),
+        system: captureOwnedField<ResidentialHeatingOnlyAirWaterThCConfiguration['system']>(input, 'system', 'system'),
+        thermodynamicWaterHeater: captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater'),
         domesticHotWater: domesticHotWater as typeof input.domesticHotWater,
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     } else if (heatingOnlyRadiatorStorageInstalled(input)) {
-      input = { ...input, heatingInstallation: captureGasOwnedField<HeatingOnlyAirWaterRadiatorInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
-        emitter: captureGasOwnedField<ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
-        generators: captureGasOwnedField<ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration['generators']>(input, 'generators', 'generators'),
-        system, directJouleTank: captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank'),
+      input = { ...input, heatingInstallation: captureOwnedField<HeatingOnlyAirWaterRadiatorInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
+        emitter: captureOwnedField<ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
+        generators: captureOwnedField<ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration['generators']>(input, 'generators', 'generators'),
+        system, directJouleTank: captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank'),
         domesticHotWater: domesticHotWater as typeof input.domesticHotWater,
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     } else {
-      input = { ...input, heatingInstallation: captureGasOwnedField<HeatingOnlyAirWaterRadiatorInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
-        emitter: captureGasOwnedField<ResidentialHeatingOnlyAirWaterRadiatorCetThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
-        generators: captureGasOwnedField<ResidentialHeatingOnlyAirWaterRadiatorCetThCConfiguration['generators']>(input, 'generators', 'generators'),
-        system, thermodynamicWaterHeater: captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater'),
+      input = { ...input, heatingInstallation: captureOwnedField<HeatingOnlyAirWaterRadiatorInstallationDeclaration>(input, 'heatingInstallation', 'heatingInstallation'),
+        emitter: captureOwnedField<ResidentialHeatingOnlyAirWaterRadiatorCetThCConfiguration['emitter']>(input, 'emitter', 'emitter'),
+        generators: captureOwnedField<ResidentialHeatingOnlyAirWaterRadiatorCetThCConfiguration['generators']>(input, 'generators', 'generators'),
+        system, thermodynamicWaterHeater: captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater'),
         domesticHotWater: domesticHotWater as typeof input.domesticHotWater,
         airInlets, ...(assessedVentilationYear === undefined ? {} : { assessedVentilationYear }) };
     }
@@ -1102,12 +1101,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if ('standaloneGasHotWaterInstallation' in input) {
     input = captureRadiatorIndependentMode(input, 'cooling');
-    const installation = captureGasOwnedField<StandaloneGasHotWaterInstallation>(input, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
-    checkpoint = captureGasOwnData(checkpoint, 'initialCheckpoint');
-    const generators = captureGasOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['generators']>(input, 'generators', 'generators');
-    const emitter = captureGasOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureGasOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const domesticHotWater = captureGasOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater');
+    const installation = captureOwnedField<StandaloneGasHotWaterInstallation>(input, 'standaloneGasHotWaterInstallation', 'standaloneGasHotWaterInstallation');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
+    const generators = captureOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['generators']>(input, 'generators', 'generators');
+    const emitter = captureOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialStandaloneGasHotWaterThCConfiguration['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const domesticHotWater = captureOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater');
     // REQ-106: the independent split beside the Joule heater and the water heater; three distinct owners (REQ-089 admission below).
     const cooling = captureRadiatorCoolingField<ThCCooledGroupDeclaration>(input, 'cooling', true, 'cooling');
     input = { ...input, standaloneGasHotWaterInstallation: installation, generators, emitter, ecsEmitter, domesticHotWater,
@@ -1115,12 +1114,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if ('sharedGasHeatingInstallation' in input) {
     input = captureRadiatorIndependentMode(input, 'cooling');
-    const installation = captureGasOwnedField<SharedGasRadiatorHeatingInstallation>(input, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
-    checkpoint = captureGasOwnData(checkpoint, 'initialCheckpoint');
-    const generators = captureGasOwnedField<ResidentialSharedGasRadiatorThCConfiguration['generators']>(input, 'generators', 'generators');
-    const emitter = captureGasOwnedField<ResidentialSharedGasRadiatorThCConfiguration['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureGasOwnedField<ResidentialSharedGasRadiatorThCConfiguration['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
-    const domesticHotWater = captureGasOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater');
+    const installation = captureOwnedField<SharedGasRadiatorHeatingInstallation>(input, 'sharedGasHeatingInstallation', 'sharedGasHeatingInstallation');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
+    const generators = captureOwnedField<ResidentialSharedGasRadiatorThCConfiguration['generators']>(input, 'generators', 'generators');
+    const emitter = captureOwnedField<ResidentialSharedGasRadiatorThCConfiguration['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<ResidentialSharedGasRadiatorThCConfiguration['ecsEmitter']>(input, 'ecsEmitter', 'ecsEmitter');
+    const domesticHotWater = captureOwnedField<DhDomesticHotWaterDeclaration>(input, 'domesticHotWater', 'domesticHotWater');
     // REQ-106: the independent split beside the combi boiler, its own generator and generation (REQ-089 admission below).
     const cooling = captureRadiatorCoolingField<ThCCooledGroupDeclaration>(input, 'cooling', true, 'cooling');
     input = { ...input, sharedGasHeatingInstallation: installation, generators, emitter, ecsEmitter, domesticHotWater,
@@ -1128,12 +1127,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if ('gasHeatingInstallation' in input) {
     input = captureRadiatorIndependentMode(input, 'cooling');
-    const installation = captureGasOwnedField<GasRadiatorHeatingInstallation>(input, 'gasHeatingInstallation', 'gasHeatingInstallation');
-    checkpoint = captureGasOwnData(checkpoint, 'initialCheckpoint');
-    const generators = captureGasOwnedField<ResidentialGasRadiatorThCConfiguration['generators']>(input, 'generators', 'generators');
-    const emitter = captureGasOwnedField<ResidentialGasRadiatorThCConfiguration['emitter']>(input, 'emitter', 'emitter');
-    const ecsEmitter = captureGasOwnedField<DhMiEcsDemandEmitter>(input, 'ecsEmitter', 'ecsEmitter');
-    const domesticHotWater = captureGasOwnedField<ResidentialGasRadiatorThCConfiguration['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
+    const installation = captureOwnedField<GasRadiatorHeatingInstallation>(input, 'gasHeatingInstallation', 'gasHeatingInstallation');
+    checkpoint = captureOwnData(checkpoint, 'initialCheckpoint');
+    const generators = captureOwnedField<ResidentialGasRadiatorThCConfiguration['generators']>(input, 'generators', 'generators');
+    const emitter = captureOwnedField<ResidentialGasRadiatorThCConfiguration['emitter']>(input, 'emitter', 'emitter');
+    const ecsEmitter = captureOwnedField<DhMiEcsDemandEmitter>(input, 'ecsEmitter', 'ecsEmitter');
+    const domesticHotWater = captureOwnedField<ResidentialGasRadiatorThCConfiguration['domesticHotWater']>(input, 'domesticHotWater', 'domesticHotWater');
     const cooling = captureRadiatorCoolingField<ThCCooledGroupDeclaration>(input, 'cooling', true, 'cooling');
     if (cooling !== undefined) {
       if (!('cooling' in input) || input.cooling === undefined || !('cooling' in generators) || generators.cooling === undefined) throw new Error('generators.cooling requires the actual full independent cooler.');
@@ -1142,9 +1141,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const checkpointRefusal = assessResidentialCooledCheckpoint(checkpoint.state, generators.cooling);
       if (checkpointRefusal !== undefined) throw checkpointRefusal;
       const ecs = input.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE'
-        ? captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank')
+        ? captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank')
         : input.domesticHotWater.kind === 'THERMODYNAMIC_WATER_HEATER'
-          ? captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : { generator: generators.ecs };
+          ? captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater') : { generator: generators.ecs };
       requireRadiatorCoolerOwners(generators.cooling, installation.generator, undefined, ecs, 'generators.cooling');
     } else if ('cooling' in generators && generators.cooling !== undefined) throw new Error('cooling requires its actual group declaration.');
     const coolerSlot = cooling === undefined || !('cooling' in generators) ? {} : { cooling: generators.cooling };
@@ -1159,12 +1158,12 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     }
     // Capture the selected actual ECS owner before transport or preparation can read its operands.
     if (input.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE') {
-      const directJouleTank = captureGasOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank');
+      const directJouleTank = captureOwnedField<DhDirectJouleTankSystem>(input, 'directJouleTank', 'directJouleTank');
       input = { ...input, gasHeatingInstallation: installation, generators: { heating: installation.generator, ecs: directJouleTank.generator, ...coolerSlot }, emitter, ecsEmitter,
         domesticHotWater: { kind: 'DIRECT_JOULE_STORAGE' }, directJouleTank, thermodynamicWaterHeater: undefined };
       if (!sameInstalled(generators, input.generators) || !sameInstalled(domesticHotWater, input.domesticHotWater)) throw new Error('Gas storage requires its actual selected generators and ECS selector.');
     } else if (input.domesticHotWater.kind === 'THERMODYNAMIC_WATER_HEATER') {
-      const thermodynamicWaterHeater = captureGasOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
+      const thermodynamicWaterHeater = captureOwnedField<ThermodynamicWaterHeaterSystem>(input, 'thermodynamicWaterHeater', 'thermodynamicWaterHeater');
       input = { ...input, gasHeatingInstallation: installation, generators: { heating: installation.generator, ecs: thermodynamicWaterHeater.generator, ...coolerSlot }, emitter, ecsEmitter,
         domesticHotWater: { kind: 'THERMODYNAMIC_WATER_HEATER' }, directJouleTank: undefined, thermodynamicWaterHeater };
       if (!sameInstalled(generators, input.generators) || !sameInstalled(domesticHotWater, input.domesticHotWater)) throw new Error('Gas CET requires its actual selected generators and ECS selector.');
@@ -1746,22 +1745,22 @@ export const prepareResidentialThCSequence = ((
 ) => {
   captureThCSeasonalNetworkConnections(input, 'seasonalNetworkConnections');
   if (input && 'manualLogHeatingInstallation' in input) {
-    captureManualLogOwnedField(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
-    const owned = captureManualLogOwnData(checkpoint, 'initialCheckpoint');
+    captureOwnedField(input, 'manualLogHeatingInstallation', 'manualLogHeatingInstallation');
+    const owned = captureOwnData(checkpoint, 'initialCheckpoint');
     if (!('carry' in owned.state)) throw new Error('Manual log Th-C requires its direct actual-owner checkpoint.');
     return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state });
   }
   if (input && 'pelletHeatingInstallation' in input) {
-    capturePelletOwnedField(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
-    const owned = capturePelletOwnData(checkpoint, 'initialCheckpoint');
+    captureOwnedField(input, 'pelletHeatingInstallation', 'pelletHeatingInstallation');
+    const owned = captureOwnData(checkpoint, 'initialCheckpoint');
     if (!('carry' in owned.state)) throw new Error('Pellet Th-C requires its direct finite-owner checkpoint, not shared storage.');
     return prepareDirectResidentialThCSequence(input, { ...owned, state: owned.state });
   }
   if (input && 'heatingInstallation' in input) {
     input = captureRadiatorIndependentMode(input, 'cooling');
-    captureGasOwnedField(input, 'heatingInstallation', 'heatingInstallation');
+    captureOwnedField(input, 'heatingInstallation', 'heatingInstallation');
   }
-  if (input && 'gasHeatingInstallation' in input) return prepareDirectResidentialThCSequence(captureRadiatorIndependentMode(input, 'cooling'), captureGasOwnData(checkpoint as ResidentialThCCheckpoint, 'initialCheckpoint'));
+  if (input && 'gasHeatingInstallation' in input) return prepareDirectResidentialThCSequence(captureRadiatorIndependentMode(input, 'cooling'), captureOwnData(checkpoint as ResidentialThCCheckpoint, 'initialCheckpoint'));
   if (input && 'sharedSystem' in input) {
     return prepareResidentialSharedThCSequence(input, checkpoint as ResidentialSharedThCCheckpoint);
   }

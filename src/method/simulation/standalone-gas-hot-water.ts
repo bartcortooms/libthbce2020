@@ -2,7 +2,8 @@
 import { prepareInstantaneousNaturalGasWaterHeater, calculateInstantaneousNaturalGasWaterHeaterHour,
   type InstantaneousNaturalGasWaterHeaterDeclaration, type InstantaneousNaturalGasWaterHeaterState,
   type InstantaneousNaturalGasWaterHeaterHourRequest } from '../core/generation/instantaneous-natural-gas-water-heater.js';
-import { captureGasOwnData, recoverGasGeneration } from './gas-radiator-heating.js';
+import { captureOwnData } from '../core/own-data.js';
+import { recoverGasGeneration } from './gas-radiator-heating.js';
 import { celsius, type Celsius, type WattHours } from '../utils/units.js';
 
 export const STANDALONE_GAS_ECS_TOPOLOGY = 'DIRECT_JOULE_WITH_STANDALONE_INSTANTANEOUS_GAS_ECS' as const;
@@ -32,7 +33,7 @@ export interface StandaloneGasDhHotWaterCheckpoint extends StandaloneGasHotWater
   readonly startupConvention: 'CALLER_AUTHORED_MODE_OWNED';
 }
 export function prepareStandaloneGasHotWater(raw: StandaloneGasHotWaterInstallation, groupId: string) {
-  const installation = captureGasOwnData(raw, 'standaloneGasHotWaterInstallation');
+  const installation = captureOwnData(raw, 'standaloneGasHotWaterInstallation');
   if (Object.keys(installation).some(key => !['generator', 'operatingWaterC', 'operatingWaterSource', 'generationAmbient', 'source', 'basis'].includes(key)) ||
       !Number.isFinite(installation.operatingWaterC) || installation.operatingWaterC < -50 || installation.operatingWaterC > 100 ||
       typeof installation.operatingWaterSource !== 'string' || !installation.operatingWaterSource.trim() ||
@@ -70,7 +71,7 @@ export function standaloneGasGenerationAmbient(installation: StandaloneGasHotWat
 }
 export function requireStandaloneGasHotWaterCheckpoint(raw: StandaloneGasHotWaterCheckpoint,
   installation: StandaloneGasHotWaterInstallation, endHour: number): StandaloneGasHotWaterCheckpoint {
-  const checkpoint = captureGasOwnData(raw, 'standaloneGasHotWaterCheckpoint');
+  const checkpoint = captureOwnData(raw, 'standaloneGasHotWaterCheckpoint');
   const history = checkpoint?.waterHeater, owner = installation.generator;
   if (!history || history.endHour !== endHour || history.generatorId !== owner.generatorId ||
       history.generationId !== owner.generationId || history.groupId !== owner.groupId ||
