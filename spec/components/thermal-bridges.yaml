@@ -1,0 +1,315 @@
+id: thermal-bridges
+title: Thermal bridges of a group
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.19 and 5.20
+  sheet: 5.19 C_BAT_pont thermique, 5.20 C_BAT_ensemble_ponts_thermiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A thermal bridge is a line where the insulation is weaker, such as the edge of a floor. For each bridge of one group
+  and one hour, this component returns the conductance to outdoors, the solar heat that enters through it and the heat
+  exchanged with the sky. It then adds them up for the group.
+how_to_use: >
+  Run it once per group and per hour, with every thermal bridge of the group. The irradiances and Q_er_l already take
+  account of the orientation, the slope and the shading (§3.2). A bridge entered in the simplified way (sheet 5.18,
+  Eq. 298, p. 296) has no orientation. Give it as four elements, each with a quarter of the length and the same Psi_l,
+  S_f_c_l and S_f_e_l, vertical (β = 90°) and facing α = 0°, 90°, 180° and 270°, without shading or buffer space. Eq. 17 gives Q_er_l = 0 for a
+  vertical surface, so these four exchange nothing with the sky. The four quarters add up to the
+  whole length in L_gr_pt, so nothing more is to be done, although the figure on p. 297 sends the undivided length to
+  the sheet on the group. One group can hold bridges of both kinds: the text does not say
+  whether the choice is made per bridge or per group, and here it makes no difference. Page 294 also announces a
+  luminous flux, but no equation or output for one follows. The group totals go to Eq. 340 (H_Th_pt) and Eq. 345
+  (phi_sh_s_pt and phi_sh_vc_pt).
+
+indexes:
+  bridge: a linear thermal bridge of the group
+
+constants:
+  h_e: { unit: W/(m**2*K), value: '25', table: '50', page: 300, meaning: exterior exchange coefficient, convective and radiative together }
+  S_f_max: { unit: m, value: '1', table: '50', page: 299, meaning: 'largest solar factor that the table admits. It serves the domain only' }
+
+inputs:
+  calculation:
+    unit: choice
+    one_of: [Th-B, Th-C, Th-D]
+    meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)'
+  is_confort_adaptatif:
+    { unit: '1', meaning: '1 on a day in the adaptive comfort period, otherwise 0. Eq. 302 writes it for j, which it does not define and which is read here as the day. Read in Th-D only, but give 0 or 1 in every calculation' }
+  other_side:
+    unit: choice
+    one_of: [outdoors, buffer]
+    per: bridge
+    meaning: >
+      what the bridge leads to: outdoors, or a buffer space (an unheated space between the group and outdoors). The text
+      lists no such input. §5.19.3.2 (p. 301) makes the distinction in words
+  l_l: { unit: m, per: bridge, meaning: length }
+  Psi_l: { unit: W/(m*K), per: bridge, meaning: linear thermal transmittance }
+  S_f_c_l: { unit: m, per: bridge, meaning: solar factor in conditions c. See the reading unit-of-the-solar-factor }
+  S_f_e_l: { unit: m, per: bridge, meaning: 'solar factor in conditions e. It has no effect in Th-B and Th-C, where any value within the domain will do' }
+  Drp_l: { unit: W/m**2, per: bridge, meaning: direct solar irradiance on the bridge after shading (Drp* of the near-environment sheet) }
+  Dfp_l: { unit: W/m**2, per: bridge, meaning: diffuse solar irradiance on the bridge after shading (Dfp*) }
+  Rrp_l: { unit: W/m**2, per: bridge, meaning: reflected solar irradiance on the bridge after shading (Rrp*) }
+  Q_er_l: { unit: W/m**2, per: bridge, meaning: 'heat flux density exchanged with the sky (Eq. 17, p. 41). Negative when the sky is colder than the outdoor air. See the reading sign-of-the-sky-exchange' }
+  b_therm_l:
+    { unit: '1', per: bridge, meaning: 'reduction of the heat loss by a buffer space (Eqs. 110 and 111, or Eq. 126). Either can make it negative, and Eqs. 110 and 111 can also bring it above 1. 1 without a buffer space' }
+  b_solaire_l: { unit: '1', per: bridge, meaning: reduction of the solar heat by a buffer space (Eq. 112 or 127). 1 without a buffer space }
+
+equations:
+  I_sr_l: { unit: W/m**2, per: bridge, eq: '299', page: 301, is: Drp_l + Dfp_l + Rrp_l, meaning: 'total solar irradiance on the bridge. Table 50 (p. 300) gives its unit as W/m, a misprint: the three terms are in W/m². It even gives that unit to the index l' }
+  b_voute_l:
+    { unit: '1', per: bridge, basis: 'Printed without a number in §5.19.3.2, p. 301. See the reading sky-without-a-buffer.', is: '0',
+      meaning: reduction of the exchange with the sky by a buffer space }
+  f_ce:
+    unit: '1'
+    eq: '301, 302'
+    page: 301
+    is: 1 - is_confort_adaptatif if calculation == 'Th-D' else 1
+    meaning: weight of conditions c in the solar factor. Printed with the index of the bridge, but the same for all
+  S_f_l: { unit: m, per: bridge, eq: '303', page: 301, is: f_ce * S_f_c_l + (1 - f_ce) * S_f_e_l, meaning: solar factor of the hour }
+  phi_sh_s_l: { unit: W, per: bridge, eq: '300', page: 301, is: l_l * S_f_l * I_sr_l * b_solaire_l, meaning: solar heat absorbed by the bridge and passed to the group }
+  H_Th_l: { unit: W/K, per: bridge, eq: '304', page: 301, is: l_l * b_therm_l * Psi_l, meaning: conductance between the group and outdoors }
+  H_Th_set_l:
+    { unit: W/K, per: bridge, eq: '305', page: 301, is: l_l * Psi_l, meaning: the same as if there were no buffer space. See the reading name-of-the-second-conductance }
+  phi_sh_vc_l:
+    { unit: W, per: bridge, eq: '306', page: 302, is: l_l * b_voute_l * (Q_er_l * Psi_l / h_e), meaning: heat reaching the group because of the exchange with the sky. Negative is a loss }
+  H_Th_pt: { unit: W/K, eq: '307', page: 305, is: 'sum_over(bridge, H_Th_l)', meaning: 'conductance of all bridges of the group. Printed HTh here, HTh_pt in Table 49. The heading above it speaks of opaque walls, but the sum is over the bridges' }
+  phi_sh_s_pt: { unit: W, eq: '308', page: 305, is: 'sum_over(bridge, phi_sh_s_l)', meaning: 'solar heat through all bridges. Printed φsh_s here, φsh_s_pt in Table 49' }
+  phi_sh_vc_pt: { unit: W, eq: '309', page: 305, is: 'sum_over(bridge, phi_sh_vc_l)', meaning: 'sky exchange through all bridges. Printed φsh_vc here, φsh_vc_pt in Table 49' }
+  L_gr_pt: { unit: m, eq: '310', page: 305, is: 'sum_over(bridge, l_l)', meaning: 'total length of the bridges. Printed with the index l here, and as Lgr_pt in Table 49' }
+
+outputs: [phi_sh_s_l, phi_sh_vc_l, H_Th_l, H_Th_set_l, H_Th_pt, phi_sh_s_pt, phi_sh_vc_pt, L_gr_pt]
+
+readings:
+  unit-of-the-solar-factor:
+    question: Is the solar factor of a bridge in metres or per metre?
+    where: Table 50, pp. 299–300, against Eq. 300, p. 301
+    options:
+      per-metre:
+        says: Table 50 gives m⁻¹ for the three solar factors. Eq. 300 would then give W/m² and not W, so this option cannot be calculated here.
+      metre:
+        says: The factor is in metres, a width that receives the sun. The number is used as it is.
+    chosen: metre
+    because: >
+      Eq. 300 gives watts only if the factor is in metres. The Th-Bat rules that define the factor say that it is
+      expressed in metres, and calculate it (their Eq. 274) as an absorption coefficient × W/(m·K) × m²·K/W, which is metres.
+    in_2012: Table 52, pp. 344–345, prints the same m⁻¹, and Eq. 459, p. 346, the same product. It does not help.
+    status: >
+      Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 286
+      (SHA-256 d026d48c8579f2c6dd278255c5a01939ef9239984e6f85ee3ce52ef7a71af915).
+  direction-of-the-interpolation:
+    question: Does f_ce = 1 mean conditions c or conditions e?
+    where: Eq. 303, p. 301, against Table 50, p. 300
+    options:
+      as-the-equation:
+        says: Eq. 303 multiplies the factor of conditions c by f_ce, so 1 means conditions c.
+      as-the-table:
+        says: Table 50 describes 0 as conditions c and 1 as conditions e.
+        sets:
+          S_f_l: (1 - f_ce) * S_f_c_l + f_ce * S_f_e_l
+    chosen: as-the-equation
+    because: >
+      The equation is explicit. Table 50 itself says that the factor of conditions c is for the calculation of Cep, and with
+      Eq. 301 only the equation gives that factor in Th-C. Reversing Eqs. 301, 302 and 303 together would follow the
+      table and give the same results.
+    in_2012: Eq. 460, p. 346, has no f_ce. It gives the factor of conditions c to Cep, as Eq. 303 does in Th-C.
+    status: No official answer known for 2020. The previous official text agrees with the chosen option for Cep.
+  what-selects-the-solar-factor:
+    question: In Th-D, does the factor of conditions e apply all the time or only in the adaptive comfort period?
+    where: Eq. 302, p. 301, against Table 50, p. 299
+    options:
+      adaptive-period:
+        says: Only on days in the adaptive comfort period, as Eq. 302 prints.
+      kind-of-calculation:
+        says: >
+          Table 50 has a parameter Type_calcul (0 for Cep, 1 for Tic) and calls the two factors those for Cep and for Tic.
+          Taking Tic for the summer comfort calculation, conditions e would hold throughout Th-D.
+        sets:
+          f_ce: 0 if calculation == 'Th-D' else 1
+    chosen: adaptive-period
+    because: >
+      The equation is explicit, and p. 301 calls f_ce variable in time. No formula of the two sheets uses Type_calcul,
+      though the figure on p. 297 still sends it to the sheet on one bridge. Table 50 gives it no value for Th-B.
+    in_2012: >
+      Eq. 460, p. 346, selects the factor by Type_calcul: c for Cep, e for Tic. That is the other option. The 2020 text
+      replaced this equation by Eqs. 301 to 303 and kept the parameter in its table.
+    status: No official answer known for 2020. The previous official text prints the other option, in an equation that 2020 replaced.
+  sky-without-a-buffer:
+    question: What are the reduction coefficients of a bridge that leads outdoors?
+    where: §5.19.3.2, p. 301
+    options:
+      as-printed:
+        says: The only value printed is 0. Taken for every bridge, no bridge would ever exchange heat with the sky.
+      zero-in-the-detailed-calculation:
+        says: >
+          The heading limits the paragraph to the detailed calculation, so 0 could hold for every detailed bridge and 1 for
+          the simplified ones. Those are vertical and Eq. 17 gives them no exchange, so the results are those of as-printed.
+      one-without-a-buffer:
+        says: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
+        sets:
+          b_voute_l: 0 if other_side == 'buffer' else 1
+    chosen: one-without-a-buffer
+    because: >
+      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 306 would serve no purpose.
+      A reduction coefficient of 1 reduces nothing. The text does not state b_therm and b_solaire without a buffer space
+      either. Eq. 305 implies b_therm = 1 there, and b_solaire = 1 follows by analogy: see the domain.
+      The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange with the sky without a buffer space, and 0 with one.
+    in_2012: >
+      §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space.
+      For windows, Eq. 399, p. 306, writes both cases as in 2020.
+    status: No official answer known.
+  name-of-the-second-conductance:
+    question: What does Eq. 305 define?
+    where: Eqs. 304 and 305, p. 301, against Table 50, p. 299
+    options:
+      as-printed:
+        says: Both equations define HTh,l, and Eq. 305 is the value to use when there is no buffer space. HTh_set,l has no formula then, and HTh,l keeps its value because b_therm is 1.
+      replaces-eq-304:
+        says: Taken one after the other, Eq. 305 replaces Eq. 304 for every bridge. b_therm then has no effect.
+        sets:
+          H_Th_l: l_l * Psi_l
+      another-quantity:
+        says: Eq. 305 defines HTh_set,l, the conductance the bridge would have without a buffer space. Eq. 304 always gives HTh,l.
+    chosen: another-quantity
+    because: >
+      Table 50 describes HTh_set,l as the sentence above Eq. 305 does, except that the sentence speaks of an opaque wall k.
+      In the sheet on walls the same sentence introduces HTH_set,k (Eq. 296, p. 293), so the subscript was probably lost
+      in copying. Without a buffer space b_therm is 1 and all options give the same HTh,l.
+      No total is printed for HTh_set,l. The figure on p. 297 shows it among the results, but leaving the simplified
+      branch only.
+    in_2012: >
+      Eq. 462, p. 346, prints the same HTh,l under the same sentence. The sheet on walls prints HTH_set,k there (Eq. 455, p. 338).
+    status: No official answer known. Only replaces-eq-304 changes HTh,l and its total, for a bridge behind a buffer space.
+  sign-of-the-sky-exchange:
+    question: Is Q_er positive when the bridge loses heat to the sky?
+    where: Table 50, p. 299, against Eq. 17, p. 41
+    options:
+      as-eq-17:
+        says: Eq. 17 multiplies by the sky temperature minus the outdoor temperature. A colder sky gives a negative value, and Eq. 306 a negative heat.
+      as-the-table:
+        says: Table 50 describes a flux from the outdoor environment towards the sky. That would be positive under a cold sky, and Eq. 306 would need a minus sign.
+        sets:
+          phi_sh_vc_l: -(l_l * b_voute_l * (Q_er_l * Psi_l / h_e))
+    chosen: as-eq-17
+    because: Eq. 345 (p. 316) adds the result to the solar heat. With the sign of Eq. 17 a cold sky then cools the group, as it must.
+    in_2012: >
+      The same prints: the description in Table 52, p. 344, the difference of temperatures in Eq. 11, p. 49, and the sum
+      with plus signs in Eq. 481, p. 359.
+    status: No official answer known.
+  star-before-the-index:
+    question: Does "*l" after a name multiply by the length?
+    where: Eq. 299, p. 301, and Eq. 306, p. 302, against Table 50, p. 299
+    options:
+      part-of-the-name:
+        says: The star belongs to the name and l is the index of the bridge, although it is printed on the line.
+      product-with-the-length:
+        says: >
+          Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length
+          twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
+    chosen: part-of-the-name
+    because: Table 50 lists Drp*l, Dfp*l, Rrp*l and Qer*l as names, and the figure on p. 297 prints l as a subscript.
+    in_2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
+    status: No official answer known.
+  which-bridges-count-in-the-length:
+    question: Does the total length cover every bridge or only the vertical ones?
+    where: Eq. 310, p. 305, and Table 51, p. 304, against Table 49, p. 295, and Table 50, p. 299
+    options:
+      all:
+        says: Every bridge given for the group, as Eq. 310 prints.
+      vertical-only:
+        says: >
+          Table 49 describes the length of the vertical bridges that lose heat, and gives it in m². Table 50 calls
+          Psi_l that of a vertical bridge. The sheets give no test for "vertical", so this option cannot be calculated here.
+      heat-losing-only:
+        says: >
+          Tables 49 and 51 both speak of bridges that lose heat. The sheets do not define them, nor say whether a bridge
+          behind a buffer space is one, so this option cannot be calculated here.
+    chosen: all
+    because: >
+      Eq. 310 sums without a condition. Its heading and the introduction of the sheet (p. 303) say total length. Table 51
+      beside it says neither vertical nor m².
+    in_2012: >
+      The same prints: a sum without a condition on p. 350, "vertical" and m² in Table 51, p. 340, and neither in Table 53, p. 349.
+    status: No official answer known. The choice changes L_gr_pt only.
+
+domain:
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }
+  - { per: bridge, require: l_l >= 0, because: a length is not negative (Table 50) }
+  - { per: bridge, require: Psi_l >= 0, because: 'Table 50 (p. 299) gives 0 as its minimum. A corner measured on the outside can have a negative value, which the text does not discuss' }
+  - { per: bridge, require: 0 <= S_f_c_l and S_f_c_l <= S_f_max, because: 'Table 50 (p. 299) gives 0 and 1 as its limits' }
+  - { per: bridge, require: 0 <= S_f_e_l and S_f_e_l <= S_f_max, because: 'Table 50 (p. 299) gives 0 and 1 as its limits' }
+  - { per: bridge, require: Drp_l >= 0 and Dfp_l >= 0 and Rrp_l >= 0, because: an irradiance is not negative }
+  - { per: bridge, require: b_solaire_l >= 0, because: a buffer space cannot turn sunlight into a loss }
+  - { per: bridge, require: other_side == 'buffer' or (b_therm_l == 1 and b_solaire_l == 1), because: without a buffer space nothing is reduced }
+
+properties:
+  - name: the sun never cools the group
+    per: bridge
+    true: phi_sh_s_l >= 0
+  - name: each kind of sunlight only adds heat
+    per: bridge
+    true: I_sr_l >= Drp_l + Dfp_l and I_sr_l >= Drp_l + Rrp_l and I_sr_l >= Dfp_l + Rrp_l
+  - name: a sky colder than the air never warms the group, and a warmer one never cools it
+    per: bridge
+    true: Q_er_l * phi_sh_vc_l >= 0
+  - name: outdoors, the sky acts like a change of the outdoor temperature by Q_er / h_e
+    per: bridge
+    when: other_side == 'outdoors'
+    zero: phi_sh_vc_l - H_Th_l * (Q_er_l / h_e)
+  - name: behind a buffer space there is no exchange with the sky
+    per: bridge
+    when: other_side == 'buffer'
+    zero: phi_sh_vc_l
+  - name: a bridge that leads outdoors has the same conductance with and without the buffer factor
+    per: bridge
+    when: other_side == 'outdoors'
+    true: H_Th_l == H_Th_set_l
+  - name: the solar factor lies between its two values
+    per: bridge
+    true: min(S_f_c_l, S_f_e_l) <= S_f_l and S_f_l <= max(S_f_c_l, S_f_e_l)
+  - name: conditions e play no part outside the adaptive period of Th-D
+    when: calculation != 'Th-D' or is_confort_adaptatif == 0
+    scale: { by: '0.5', of: [S_f_e_l] }
+  - name: conditions c play no part inside the adaptive period of Th-D
+    when: calculation == 'Th-D' and is_confort_adaptatif == 1
+    scale: { by: '0.5', of: [S_f_c_l] }
+  - name: a warmer sky never takes more heat from the group
+    rises: { by: '3', of: [Q_er_l], outputs: [phi_sh_vc_l, phi_sh_vc_pt] }
+  - name: twice the length gives twice of everything
+    scale: { by: '2', of: [l_l], grows: [phi_sh_s_l, phi_sh_vc_l, H_Th_l, H_Th_set_l, H_Th_pt, phi_sh_s_pt, phi_sh_vc_pt, L_gr_pt] }
+  - name: twice the transmittance gives twice the conductance and sky exchange, and leaves the solar heat alone
+    scale: { by: '2', of: [Psi_l], grows: [phi_sh_vc_l, H_Th_l, H_Th_set_l, H_Th_pt, phi_sh_vc_pt] }
+  - name: twice the sunlight gives twice the solar heat and nothing else
+    scale: { by: '2', of: [Drp_l, Dfp_l, Rrp_l], grows: [phi_sh_s_l, phi_sh_s_pt] }
+  - name: half the solar factors give half the solar heat
+    scale: { by: '0.5', of: [S_f_c_l, S_f_e_l], grows: [phi_sh_s_l, phi_sh_s_pt] }
+  - name: twice Q_er gives twice the sky exchange and nothing else
+    scale: { by: '2', of: [Q_er_l], grows: [phi_sh_vc_l, phi_sh_vc_pt] }
+  - name: a bridge receives at least the heat of its strongest kind of sunlight
+    per: bridge
+    true: phi_sh_s_l >= b_solaire_l * l_l * S_f_l * max(Drp_l, Dfp_l, Rrp_l)
+  - name: behind buffer spaces that let half as much sun through, half the solar heat enters and nothing else changes
+    when: sum_over(bridge, 0 if other_side == 'buffer' else 1) == 0
+    scale: { by: '0.5', of: [b_solaire_l], grows: [phi_sh_s_l, phi_sh_s_pt] }
+  - name: behind buffer spaces that halve the heat loss, the conductance halves and nothing else changes
+    when: sum_over(bridge, 0 if other_side == 'buffer' else 1) == 0
+    scale: { by: '0.5', of: [b_therm_l], grows: [H_Th_l, H_Th_pt] }
+  - name: when it is colder outdoors than in the group, a buffer space takes heat from the group if it is colder than the group and gives heat if it is warmer
+    per: bridge
+    when: l_l > 0 and Psi_l > 0 and b_therm_l != 0
+    true: H_Th_l * b_therm_l > 0
+  - name: a group total is the number of bridges times a value between the smallest and the largest
+    when: count(bridge) > 0
+    true: >
+      count(bridge) * min_over(bridge, H_Th_l) <= H_Th_pt and H_Th_pt <= count(bridge) * max_over(bridge, H_Th_l)
+      and count(bridge) * min_over(bridge, phi_sh_s_l) <= phi_sh_s_pt and phi_sh_s_pt <= count(bridge) * max_over(bridge, phi_sh_s_l)
+      and count(bridge) * min_over(bridge, phi_sh_vc_l) <= phi_sh_vc_pt and phi_sh_vc_pt <= count(bridge) * max_over(bridge, phi_sh_vc_l)
+      and count(bridge) * min_over(bridge, l_l) <= L_gr_pt and L_gr_pt <= count(bridge) * max_over(bridge, l_l)
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only, for a group of the size of a building or a room. Every formula is closed, so there is no method error.

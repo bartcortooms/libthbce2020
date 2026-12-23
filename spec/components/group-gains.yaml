@@ -1,0 +1,309 @@
+id: group-gains
+title: Where the heat gains of a group go
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.21.3.9, and Eq. 372 of 5.21.3.14
+  sheet: 5.21 C_BAT_comportement thermique d'un groupe
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Sunlight, people, appliances, lighting and system losses heat a group of rooms. This component shares that heat
+  between the air, the windows, the light interior walls and the mass of the heavy walls. Convective heat goes to the air.
+  One tenth of the sunlight warms the air, and the rest lands on every surface but the windows. The other radiant heat
+  lands on all surfaces. Each surface receives its part in proportion to its area. The component also shares out the
+  radiant power of the emitters.
+how_to_use: >
+  Run it once per group and per hour. phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s and phi_sys_rad_mq are inputs of the
+  component group-heat-balance, under the same names. phi_l is given before the loss through the windows, which that
+  component deducts (Eq. 361). phi_sys_rad_s has it deducted already. The shares f_rs and f_rm serve all the runs of one
+  hour (§5.21.3.14). f_rs changes when H_ges does, for example when shutters close.
+
+constants:
+  f_sa: { unit: '1', value: '0.1', table: '52', page: 309, meaning: share of the sunlight that warms the air directly }
+  h_ci: { unit: W/(m**2*K), value: '2.5', eq: '311', page: 312, meaning: interior convective exchange coefficient }
+  h_rs: { unit: W/(m**2*K), value: '6.6', eq: '312, 325', page: '312, 314', meaning: corrected interior radiative exchange coefficient (1.2 × 5.5) }
+
+inputs:
+  A_tparois: { unit: m**2, from: group-exchanges, meaning: 'total interior area of walls, floor and ceiling, windows included (Eq. 313). Table 52 does not say so, but Eqs. 351 and 352 subtract the windows from it' }
+  A_baies: { unit: m**2, meaning: interior area of the windows of the group }
+  A_mq: { unit: m**2, from: group-exchanges, meaning: equivalent exchange area of the heavy walls for the daily storage (Eq. 317) }
+  H_ges:
+    unit: W/K
+    from: group-exchanges
+    meaning: >
+      conductance of the windows between outdoors and the surface point, in this hour (Eq. 341). The text sets no bound. A
+      negative value is calculated like any other. So is one above 9.1 × A_baies, with which the windows lose more heat than
+      lands on them
+  F_s1: { unit: W, meaning: sunlight that enters through the windows as short-wave radiation. Table 52 calls it φs1 among the inputs and φsd elsewhere }
+  F_s3: { unit: W, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
+  phi_int_conv: { unit: W, meaning: convective heat from appliances and other uses, without the occupants }
+  phi_int_occ_conv: { unit: W, meaning: convective heat from the occupants }
+  phi_recup_conv: { unit: W, meaning: 'recoverable losses of the systems, convective part. Negative if a cold system takes heat, which the text does not say' }
+  F_ecl_c: { unit: W, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
+  phi_int_rad: { unit: W, meaning: radiant heat from appliances and other uses, without the occupants }
+  phi_int_occ_rad: { unit: W, meaning: radiant heat from the occupants }
+  phi_recup_rad: { unit: W, meaning: 'recoverable losses of the systems, radiant part. Negative as above' }
+  F_ecl_r: { unit: W, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
+  phi_sys_rad: { unit: W, meaning: radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say }
+
+equations:
+  f_rl_baies: { unit: '1', eq: '349', page: 316, is: A_baies / A_tparois, meaning: 'share of the radiant gains, sunlight excepted, that reaches the windows' }
+  f_rm: { unit: '1', eq: '350', page: 316, is: A_mq / A_tparois, meaning: 'share of the same radiant gains that reaches the mass, and of the radiant power of the emitters (Eq. 372)' }
+  f_rld:
+    { unit: '1', eq: '351', page: 316, is: (A_tparois - A_mq - A_baies) / (A_tparois - A_baies),
+      meaning: 'share of the sunlight left after the air that reaches the light walls. Table 52 has no f_rld. It lists f_rsd, which no equation uses' }
+  f_rmd: { unit: '1', eq: '352', page: 317, is: A_mq / (A_tparois - A_baies), meaning: share of the sunlight left after the air that reaches the mass }
+  f_rla:
+    unit: '1'
+    basis: The text prints no such share. The name is ours. See the reading other-radiant-heat-on-the-light-walls.
+    is: 1 - f_rl_baies - f_rm
+    meaning: share of the radiant gains, sunlight excepted, that reaches the light walls
+  radiant_gains:
+    { unit: W, eq: '347, 348', page: 316, is: phi_int_rad + phi_int_occ_rad + phi_recup_rad + F_ecl_r,
+      meaning: 'the brackets of both equations, named here once: all radiant gains except sunlight. The list above Eq. 347 names only the system losses' }
+  phi_i:
+    { unit: W, eq: '346', page: 316, is: f_sa * F_s1 + F_s3 + phi_int_conv + phi_int_occ_conv + phi_recup_conv + F_ecl_c,
+      meaning: 'heat released into the air, without the emitters' }
+  phi_la_sun:
+    unit: W
+    basis: The text defines the share (Eq. 351) and prints no formula that uses it. See the reading sunlight-on-the-light-walls.
+    is: f_rld * (1 - f_sa) * F_s1
+    meaning: sunlight reaching the light walls
+  phi_la_other:
+    unit: W
+    basis: The same form as Eqs. 347 and 348, with the share f_rla.
+    is: f_rla * radiant_gains
+    meaning: the other radiant gains reaching the light walls
+  phi_l:
+    { unit: W, eq: '347', page: 316, is: f_rl_baies * radiant_gains,
+      meaning: radiant heat reaching the inner face of the windows. Sunlight is left out }
+  phi_mq:
+    { unit: W, eq: '348', page: 316, is: f_rmd * (1 - f_sa) * F_s1 + f_rm * radiant_gains,
+      meaning: 'heat reaching the mass, without the emitters' }
+  phi_la:
+    unit: W
+    basis: The sum of its two parts. The text has no name for it. See the reading window-loss-of-the-light-walls.
+    is: phi_la_sun + phi_la_other
+    meaning: radiant heat reaching the light interior walls
+  f_rs:
+    unit: '1'
+    basis: Eq. 372 (p. 320) uses this share and Table 52 (p. 309) describes it, but no formula is printed. See the reading emitter-share-of-the-surface-point.
+    is: 1 - f_rm - H_ges / ((h_ci + h_rs) * A_tparois)
+    meaning: share of the radiant power of the emitters given to the surface point
+  phi_sys_rad_s: { unit: W, eq: '372', page: 320, is: f_rs * phi_sys_rad, meaning: radiant heat from the emitters given to the surface point }
+  phi_sys_rad_mq: { unit: W, eq: '372', page: 320, is: f_rm * phi_sys_rad, meaning: 'radiant heat from the emitters given to the mass. Printed with the index m here and mq in Eq. 366' }
+
+outputs: [phi_i, phi_l, phi_la, phi_mq, f_rs, f_rm, phi_sys_rad_s, phi_sys_rad_mq]
+
+readings:
+  sunlight-on-the-light-walls:
+    question: How much sunlight reaches the light walls?
+    where: Eq. 351, p. 316, against Eqs. 347 and 348, p. 316
+    options:
+      after-the-air-share:
+        says: The share f_rld of what is left after the air has taken f_sa, as Eq. 348 does for the mass.
+      of-all-sunlight:
+        says: The share f_rld of the whole of F_s1.
+        sets:
+          phi_la_sun: f_rld * F_s1
+      as-printed:
+        says: >
+          Nothing. The text defines f_rld and never uses it, so this part of the sunlight disappears. To run the text exactly
+          as printed, take this option for the other radiant heat too.
+        sets:
+          phi_la_sun: '0'
+    chosen: after-the-air-share
+    because: >
+      f_rld and f_rmd add up to 1, and Eq. 348 multiplies f_rmd by (1 − f_sa) × F_s1. Air, light walls and mass then receive
+      all the sunlight, once. Table 52 lists a share f_rsd of sunlight given to θs (p. 309), taken here to be f_rld, and
+      counts short-wave sunlight in φl and φs (p. 310). Against it, p. 316 leaves sunlight out of φl.
+    in_2012: >
+      Eq. 486, p. 360, gives θs the heat f_rsd × (1 − f_sa) × F_s1. Eq. 490 defines f_rsd by the formula that Eq. 351 now
+      prints for f_rld.
+    status: No official answer known for 2020. The previous official text prints the chosen formula.
+  other-radiant-heat-on-the-light-walls:
+    question: How much of the radiant heat from people, appliances, lighting and systems reaches the light walls?
+    where: Eqs. 347 to 350, p. 316
+    options:
+      the-remainder:
+        says: What reaches neither the windows nor the mass.
+      as-printed:
+        says: Nothing. The text gives the shares of the windows and of the mass only, and the rest of the heat disappears.
+        sets:
+          f_rla: '0'
+    chosen: the-remainder
+    because: >
+      Eqs. 349 and 350 divide the area of one kind of surface by the total area. The same rule gives the light walls the
+      remainder. Table 52 describes φl as heat on the windows and the other light walls (p. 310) and lists their joint area
+      A_l (p. 309), which no equation uses. Against it, Eq. 347 and p. 316 speak of the windows only.
+    in_2012: >
+      Eqs. 486 and 488, p. 360, give θs all the radiant heat that does not reach the mass, less the loss H_ges / h_is through
+      the windows. The light walls' share is included.
+    status: No official answer known for 2020. The previous official text gives this heat to the surface point.
+  window-loss-of-the-light-walls:
+    question: Does heat on the light walls lose a part through the windows, as heat on the windows does?
+    where: Eq. 361, p. 318, with Table 52, p. 310
+    options:
+      no-loss:
+        says: Keep it apart from phi_l. Only the heat on the windows is reduced by Eq. 361.
+      the-loss-of-the-windows:
+        says: >
+          Add it to phi_l, as Table 52 describes φl. Eq. 361 then reduces all of it by the factor printed for the windows. To
+          treat the emitters alike, take the option the-loss-of-the-windows for them too.
+        sets:
+          phi_l: f_rl_baies * radiant_gains + phi_la_sun + phi_la_other
+          phi_la: '0'
+      a-loss-spread-over-both:
+        says: >
+          Treat windows and light walls as one surface of area A_tparois − A_mq, and divide by that area in Eq. 361. For all
+          radiant heat but sunlight the result is that of no-loss. Sunlight on the light walls
+          then loses a part, taken off here. It has no value if A_mq = A_tparois.
+        sets:
+          phi_la: phi_la_sun * (1 - H_ges / ((A_tparois - A_mq) * (h_ci + h_rs))) + phi_la_other
+    chosen: no-loss
+    because: >
+      The sentence above Eq. 361 deducts the loss from the heat on the inner face of the windows. The factor of Eq. 361 is
+      also exactly the part of the heat absorbed by the panes that returns to the room. A light interior wall has no outdoor
+      side, so it loses nothing. Against it, §5.21.1 (p. 306) and Table 52 (A_l, p. 309, and φl, p. 310) take windows and
+      light walls together.
+    in_2012: >
+      Eqs. 486, 488 and 490, p. 360, take a loss H_ges / h_is off the other radiant heat only. Its size does not grow with
+      the light walls. Sunlight loses nothing.
+    status: No official answer known for 2020. The previous official text gives the results of the chosen option.
+  emitter-share-of-the-surface-point:
+    question: Which share f_rs of the radiant power of the emitters goes to the surface point?
+    where: Eq. 372, p. 320, and Table 52, p. 309. No formula is printed.
+    options:
+      net-of-the-window-loss:
+        says: >
+          What does not reach the mass, less what the windows lose. The windows' share, reduced as in Eq. 361, plus the light
+          walls' share. The area of the windows cancels out.
+      all-but-the-mass:
+        says: Everything that does not reach the mass. Nothing is lost through the windows.
+        sets:
+          f_rs: 1 - f_rm
+      windows-only-net:
+        says: >
+          The windows' share, reduced as in Eq. 361. This is what Eqs. 347 and 361 print for
+          the other radiant gains, so it goes with as-printed in other-radiant-heat-on-the-light-walls. The light walls' share disappears.
+        sets:
+          f_rs: f_rl_baies - H_ges / ((h_ci + h_rs) * A_tparois)
+      windows-only:
+        says: The windows' share of Eq. 349 without any loss, if f_rs is another name of f_rl,baies. The light walls' share disappears.
+        sets:
+          f_rs: f_rl_baies
+      light-walls-only:
+        says: The light walls' share alone, if f_rs is f_rld without the exclusion of the windows. The windows' share disappears.
+        sets:
+          f_rs: (A_tparois - A_mq - A_baies) / A_tparois
+      the-loss-of-the-windows:
+        says: >
+          What does not reach the mass, all of it reduced by the factor of Eq. 361. It treats the emitters as the option of
+          the same name in window-loss-of-the-light-walls treats the other radiant gains.
+        sets:
+          f_rs: 1 - f_rm if A_baies == 0 else (1 - f_rm) * (1 - H_ges / (A_baies * (h_ci + h_rs)))
+    chosen: net-of-the-window-loss
+    because: >
+      Table 52 (p. 309) describes f_rs as the share of the radiant internal gains recovered at the surface point. With the
+      chosen readings above, that share is this one. Radiant heat is then treated alike, whether it comes from a radiator or
+      from a lamp. Against it, Table 52 lists f_rs among the physical constants of the model, while H_ges can change every
+      hour, and the sentence above Eq. 372 shares the power between two points without a loss. Both speak for
+      all-but-the-mass. The difference is H_ges / (9.1 × A_tparois): 0.7 % of the radiant power for windows of 28 W/K in a
+      home of 450 m² interior area.
+    in_2012: >
+      Eq. 488, p. 360, prints f_rs = (A_tgroupe − A_m − H_ges / h_is) / A_tgroupe, which is the chosen formula, with
+      h_is = h_ci + h_rs (Eq. 471, p. 358). Eq. 511, p. 363, applies it to the emitters as Eq. 372 does. The table of names
+      lists f_rs among the internal variables (p. 355), not among the constants (p. 356).
+    status: No official answer known for 2020. The previous official text prints the chosen formula.
+  heavy-area-above-the-room:
+    question: What if the heavy walls and the windows together exceed the total interior area?
+    where: Eqs. 350 to 352, pp. 316–317, with Eqs. 313 and 317, pp. 312–313
+    options:
+      no-limit:
+        says: Use the formulas as they are. The light walls receive a negative heat, and the mass more than its part.
+      cut-the-light-walls:
+        says: Give the light walls nothing and leave the other shares as they are. More heat arrives than enters.
+        sets:
+          f_rld: max(0, A_tparois - A_mq - A_baies) / (A_tparois - A_baies)
+          f_rla: max(0, 1 - f_rl_baies - f_rm)
+      cut-at-the-room:
+        says: In the shares, limit A_mq to the area that is not window. The light walls then receive nothing.
+        sets:
+          f_rm: min(A_mq, A_tparois - A_baies) / A_tparois
+          f_rmd: min(A_mq, A_tparois - A_baies) / (A_tparois - A_baies)
+          f_rld: max(0, A_tparois - A_mq - A_baies) / (A_tparois - A_baies)
+    chosen: no-limit
+    because: >
+      A_mq is an equivalent area, and Table 52 (p. 308) sets no upper limit on the value from which it is made. No equation
+      has a limit. The total heat stays right, because the negative share of the light walls balances the surplus of the
+      mass. It happens with the printed classes (Table 53, p. 313) when the windows exceed 1 m² per m² of floor in class 5,
+      or 1.5 m² in class 4.
+    in_2012: >
+      Eqs. 488 to 491, p. 360, have no limit either, and give θs the light walls' share even where it is negative. The
+      highest value allowed for A_m_surf is also infinite (p. 353).
+    status: No official answer known for 2020. The previous official text prints no limit.
+  unit-of-the-lighting-heat:
+    question: Is the heat from the lighting a power or an energy?
+    where: Table 52, p. 307, against Eqs. 346 to 348, p. 316
+    options:
+      average-power:
+        says: A power in W, the average over the time step.
+      energy-of-the-step:
+        says: An energy in Wh, as Table 52 prints. Divide it by the length of the step before passing it here.
+    chosen: average-power
+    because: The equations add it to powers in W. With the time step of one hour of this method, both are the same number.
+    in_2012: The same print. Wh in the table of names (p. 353), added to powers in Eqs. 485 to 487 (p. 360).
+    status: Units. It changes no result with a time step of one hour.
+
+domain:
+  - { require: A_baies >= 0, because: an area is not negative }
+  - { require: A_mq >= 0, because: an area is not negative }
+  - { require: A_tparois > A_baies, because: 'sunlight needs another surface than the windows to land on. Eqs. 351 and 352 have no value at equality. Below it the text sets no bound, and refusing is our choice' }
+  - { require: A_baies > 0 or H_ges == 0, because: without windows nothing passes through them }
+
+properties:
+  - name: every gain arrives once
+    zero: >
+      phi_i + phi_l + phi_la + phi_mq - F_s1 - F_s3 - phi_int_conv - phi_int_occ_conv - phi_recup_conv - F_ecl_c
+      - phi_int_rad - phi_int_occ_rad - phi_recup_rad - F_ecl_r
+  - name: one tenth of the sunlight warms the air, with all the convective heat
+    zero: 10 * (phi_i - F_s3 - phi_int_conv - phi_int_occ_conv - phi_recup_conv - F_ecl_c) - F_s1
+  - name: a square metre of light wall receives as much as a square metre of heavy wall
+    zero: phi_la * A_mq - phi_mq * (A_tparois - A_mq - A_baies)
+  - name: without sunlight, a square metre of window receives as much as a square metre of heavy wall
+    when: F_s1 == 0
+    zero: phi_l * A_mq - phi_mq * A_baies
+  - name: the windows receive the average radiant heat per square metre, and no sunlight
+    zero: phi_l * A_tparois - A_baies * (phi_int_rad + phi_int_occ_rad + phi_recup_rad + F_ecl_r)
+  - name: more heat of every kind never cools any part of the room
+    when: A_tparois >= A_mq + A_baies
+    rises: { by: '10', of: [F_s1, F_s3, phi_int_conv, phi_int_occ_conv, phi_recup_conv, F_ecl_c, phi_int_rad, phi_int_occ_rad, phi_recup_rad, F_ecl_r], outputs: [phi_i, phi_l, phi_la, phi_mq] }
+  - name: radiant heat from the emitters stays inside, except what the windows let out
+    # For the windows, uniform radiation equals a room warmer by (power / area) / (h_ci + h_rs). H_ges carries that difference outdoors.
+    zero: phi_sys_rad - phi_sys_rad_s - phi_sys_rad_mq - H_ges * (phi_sys_rad / A_tparois / (h_ci + h_rs))
+  - name: without windows the emitters lose nothing
+    when: A_baies == 0
+    zero: f_rs + f_rm - 1
+  - name: the emitters heat the mass in proportion to its area
+    zero: phi_sys_rad_mq * A_tparois - phi_sys_rad * A_mq
+  - name: the shares of the emitters are those of the other radiant gains, after the window loss of Eq. 361
+    when: A_baies > 0 and F_s1 == 0
+    zero: f_rs * radiant_gains - (1 - H_ges / (A_baies * (h_ci + h_rs))) * phi_l - phi_la
+  - name: a group twice as large with twice the heat receives twice as much everywhere
+    scale:
+      by: '2'
+      of: [A_tparois, A_baies, A_mq, H_ges, F_s1, F_s3, phi_int_conv, phi_int_occ_conv, phi_recup_conv, F_ecl_c, phi_int_rad, phi_int_occ_rad, phi_recup_rad, F_ecl_r, phi_sys_rad]
+      grows: [phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s, phi_sys_rad_mq]
+  - name: twice the heat in the same group gives twice as much everywhere, with the same shares
+    scale:
+      by: '2'
+      of: [F_s1, F_s3, phi_int_conv, phi_int_occ_conv, phi_recup_conv, F_ecl_c, phi_int_rad, phi_int_occ_rad, phi_recup_rad, F_ecl_r, phi_sys_rad]
+      grows: [phi_i, phi_l, phi_la, phi_mq, phi_sys_rad_s, phi_sys_rad_mq]
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only, for a group of the size of a building or a room. Every formula is closed, so there is no method error.

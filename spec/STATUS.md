@@ -7,5 +7,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | Component | Equations | Read blind | Reviewed | Planted errors missed | Implemented blind | Library |
 | --- | --- | --- | --- | --- | --- | --- |
 | [group-heat-balance](components/group-heat-balance.yaml) | 361–371 | Two readers | Yes, then corrected | 3 of 1,253 | Rust and Python, agree | Agrees |
+| [group-gains](components/group-gains.yaml) | 346–352, 372 | One reader, 74 cases | Yes, then corrected | 0 of 553 | Python, agrees | Agrees where both calculate; stricter in three places |
+| [thermal-bridges](components/thermal-bridges.yaml) | 299–310 | One reader, 14 cases | Yes, then corrected | 0 of 127 | Python, agrees | Agrees on what it calculates; it has no `H_Th_set_l` or total length |
 
 *Planted errors* are single small changes to a formula or number that change a result. Errors of meaning are harder. See the [journal](JOURNAL.md).
