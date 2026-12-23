@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 102 |
-| Contradictions | Two places in the text disagree | 418 |
-| Gaps | The text does not say what to do, or leaves something undefined | 544 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 244 |
+| Contradictions | Two places in the text disagree | 420 |
+| Gaps | The text does not say what to do, or leaves something undefined | 560 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 247 |
 
 ## Errors
 
@@ -3151,6 +3151,24 @@ Status: The introduction on p. 930 settles it.
 In 2012: Page 865 has the same sentence. We found no sheet for soil in that edition.
 
 Status: The equation settles it for refrigerant pipes. A machine with water in its pipes belongs to the source probes, where the pump counts.
+
+### Does the pivot of a machine on indoor air stand at 15 or at 20 °C?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `pivot-of-indoor-air` · Eq. 2226, p. 1275, and p. 1281, against the sentence below Figure 128, p. 786
+
+- `at-15` **(chosen)**: At 15 °C, in column 3.
+- `at-20`: At 20 °C, in column 4. heat-pump-performance-table then refuses the table.
+
+Status: No official answer known.
+
+### In the test the tank is held at the measured temperature of the hot water. Does that also hold in the year?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `setpoint-of-the-test` · Eq. 2233, p. 1279, against Eq. 1948, p. 1156
+
+- `fixed-in-the-year` **(chosen)**: No. In the year the setpoint is 55 °C, as in tank-thermostat.
+- `as-tested`: Yes, the setpoint is that of the test. Not calculated here, because tank-thermostat has no such input.
+
+Status: The text itself settles it.
 
 ### Does a building without a cooling system have a cooling need in Bbio?
 
@@ -6973,6 +6991,95 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### How much warmer than the tank is the fluid of the heater?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `rise-through-the-exchanger` · Step 1, p. 1149, and step 3, p. 1161
+
+- `as-in-2012` **(chosen)**: By the heat that passes in the hour, divided by the coefficient UA. That heat is what is asked, and at most what the machines can give.
+- `all-that-is-asked`: By the heat that is asked, divided by UA, also if the machines cannot give that much.
+- `while-the-machine-runs`: By the greatest power divided by UA, whenever heat is asked. A machine that goes on and off passes that power as long as it runs, also when it runs for a few minutes only.
+- `nothing`: Not at all. The heater meets the temperature of the tank.
+
+In 2012: The formula as we use it (Eq. 1496, p. 990), beside the same words and the same figure as in 2020 (pp. 993 and 994).
+
+Status: No official answer known for 2020. The previous official text prints the formula.
+
+### Which coefficient UA has an exchanger for which none is entered, as for a heat pump water heater?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `coefficient-that-is-not-known` · Figure 197, p. 1150, and the data of sheet 9.22, pp. 1270–1271 and 1279–1280
+
+- `from-the-volume` **(chosen)**: The one of 2012, a straight line through 1200 W/K at 200 litres and 12000 W/K at 2000 litres.
+- `fixed`: 800 W/K for every tank.
+- `must-be-entered`: The text has no value, so the calculation stops without one. Do not use unknown.
+
+In 2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
+
+Status: No official answer known for 2020. The previous official text prints the formula.
+
+### Does the straight line also hold for a tank below 200 or above 2000 litres?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `volume-outside-the-two-tanks` · Eq. 1497 of 2012, p. 990
+
+- `line-goes-on` **(chosen)**: Yes.
+- `value-of-the-nearest-tank`: No. A smaller tank has 1200 W/K and a larger one 12000 W/K.
+
+In 2012: No limit is printed (pp. 989 and 990).
+
+Status: No official answer known.
+
+### Which volume gives the coefficient if there is a backup heater too, in the same tank or in a second one?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `volume-that-counts` · Vtot in Table 219 of 2012, p. 989, with the kinds of assembly on p. 1155 of 2020
+
+- `whole-tank-of-the-exchanger` **(chosen)**: The whole volume of the tank in which this exchanger stands. Two exchangers in one tank have the same coefficient.
+- `part-that-the-heater-warms`: Only the part above the exchanger. Pass that volume as V_tot.
+- `both-tanks`: The volume of the main tank and the second tank together. Pass the sum.
+
+In 2012: The sheet names the main heater and the backup together, with one formula (pp. 989 and 990).
+
+Status: No official answer known.
+
+### The power of a heat pump depends on the temperature that is sought here. At which temperature is P_max taken?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `temperature-of-the-greatest-power` · Pmax in Table 219 of 2012, p. 989
+
+- `of-the-tank` **(chosen)**: At theta_b_moy_ech, the temperature of the tank at the exchanger. Run heat-pump-at-full-load twice.
+- `of-the-result`: At theta_aval itself. Repeat this component and heat-pump-at-full-load until theta_aval no longer changes.
+- `of-the-hour-before`: At theta_aval of the hour before.
+
+In 2012: The same order (p. 993), and no word on this question.
+
+Status: No official answer known.
+
+### Does P_max contain the limits of the machine, those of its temperatures and that of the extracted air?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `limits-of-the-machine` · Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
+
+- `with-the-limits` **(chosen)**: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech.
+- `without-the-limits`: No. P_max is always Pfou_pc_brut.
+
+Status: No official answer known.
+
+### Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `mean-or-hottest-fluid` · The words “température de fluide primaire”, p. 1149
+
+- `mean` **(chosen)**: The mean of what leaves the heater and what returns.
+- `leaving`: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for a tank.
+
+In 2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
+
+Status: No official answer known.
+
+### Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?
+
+[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `condenser-of-a-water-heater` · p. 1147, with pp. 1155 and 1269
+
+- `yes` **(chosen)**: Yes, like a heat pump that warms a coil with water.
+- `no`: No. Its fluid is not water. Use theta_b_moy_ech as theta_aval.
+
+Status: No official answer known.
+
 ### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
 
 [When ventilation runs faster to cool the rooms, and what it then does](components/extra-ventilation.yaml), `other-conditions` · The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
@@ -8266,6 +8373,79 @@ Status: No official answer known.
 In 2012: The same note (p. 879).
 
 Status: No official answer known. No effect on a machine that only heats rooms.
+
+### What if the test results are only declared by the maker, or there are none?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `test-without-proof` · p. 1270 and pp. 1287–1288
+
+- `not-this-way` **(chosen)**: Sheet 9.22 has no status for them, so this component refuses them. Use the general rules, with a declared COP or the default in heat-pump-performance-table, and the default loss in tank-losses.
+- `declared-pivot`: Use IdCET all the same, and give its COP the status declared. The COP is then reduced by a fifth and capped. Not calculated here.
+
+Status: No official answer known.
+
+### What is the source of a water heater that takes air from a heated room?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `indoor-air` · Table 304, pp. 1270 and 1272, with Eq. 2257, p. 1288
+
+- `as-an-unheated-space` **(chosen)**: The same as for any indoor air, the air of an unheated space. The machine must then stand in such a space.
+- `other-rule-needed`: The air of the room. No page gives a rule for it. Not calculated here.
+
+Status: No official answer known.
+
+### The results for extracted air depend on the flow of air in the test. Which flow counts?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `flow-of-the-extracted-air` · pp. 1454–1455. Sheet 9.22 itself is silent
+
+- `mean-flow-of-the-project` **(chosen)**: The mean flow of the project. Interpolate UA, COP and power in a straight line between the tests at the two flows around it, and pass the results.
+- `nearest-test-outside-the-range`: The mean flow of the project, but outside the tested flows the results of the nearest test.
+- `one-test`: That of the test. Pass its results for every flow.
+
+Status: No official answer known.
+
+### Which status holds if some of the test results are certified and others only justified?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `results-with-different-proof` · The conditions of Eqs. 2252 and 2254, p. 1287
+
+- `weakest` **(chosen)**: Justified for all. Enter justified.
+- `not-covered`: The sheet has no such case. Refuse the data.
+
+Status: No official answer known.
+
+### If the test left out the auxiliaries, is their electricity added to the power absorbed?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `share-at-rest-on-top-of-the-test` · Eq. 2250, p. 1287
+
+- `only-the-share-at-rest` **(chosen)**: No. The year gets a share at rest of 0.02 and the power as the tool finds it. The general rules count the power at rest as a part of that power while the machine works.
+- `raise-the-power-too`: Yes. Multiply the power at the pivot by 1.02 and divide the COP by 1.02 before you enter them.
+
+Status: No official answer known.
+
+### The tool takes 0 for the fans of the air ducts. Does that also hold in the year?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `fans-and-ducts-in-the-year` · The last sentence of p. 1281, with p. 912
+
+- `general-rules` **(chosen)**: No. A machine with ducts has the electricity of heat-pump-air-source-fans on top.
+- `nothing`: Yes, the test already contains it.
+
+Status: No official answer known.
+
+### The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `highest-temperature-and-height` · The table on p. 1280, against the list on pp. 1287–1289 and Table 281, p. 1088
+
+- `from-the-product` **(chosen)**: No. Enter those of the product, as for every tank.
+- `as-in-the-tool`: Yes. Pass 90 °C as theta_max and 0 as hrel_ech.
+
+Status: No official answer known.
+
+### What of an electric element inside the water heater, which the test keeps off?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `electric-element-in-the-tank` · p. 1270 and Table 304, p. 1271
+
+- `described-apart` **(chosen)**: Describe it as a backup of the tank, with the components for a tank with a backup. The three numbers of the tool do not change.
+- `left-out`: Leave it out, because Table 304 gives 0, a tank without backup, as the conventional type.
+
+Status: No official answer known.
 
 ### Which difference applies if no heat was exchanged in the hour before?
 
@@ -12516,6 +12696,33 @@ Status: The pages settle it.
 In 2012: Eq. 1298 (p. 880) is the same.
 
 Status: The equation settles it.
+
+### Does the tool already contain the corrections for a justified value, or does the calculation of the year make them?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `who-corrects-a-justified-value` · The note on p. 1288, with the name UAS,util
+
+- `the-year` **(chosen)**: The calculation of the year. Enter the numbers as the tool gives them. The year then takes 0.9 times the COP and 1.1 times the loss of the tank.
+- `the-tool`: The tool, as the name UAS,util suggests, which is the name of the corrected value on p. 1091. Enter the loss of the tank as certified.
+
+Status: The text itself settles it.
+
+### Equation 2252 sets Statut_donnees to “certified”, but Table 304 only allows the numbers 1 and 2. What is meant?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `words-of-the-status` · Eqs. 2252 and 2254, pp. 1287–1288, with Table 304, p. 1271, and Table 143, p. 750
+
+- `measured-with-a-status-for-the-cell` **(chosen)**: Statut_donnees is 1, measured, in both cases. The word certified or justified goes to the pivot in the table COR.
+- `number-of-the-same-order`: Certified is 1 and justified is 2. Then 2 would mean that no measured value exists, and a justified test would count for nothing. Not calculated here.
+
+Status: The text itself settles it.
+
+### Is the power absorbed corrected too, if the test is only justified?
+
+[Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `power-of-a-justified-test` · Eq. 2254, pp. 1287–1288, and the note on p. 1288
+
+- `not-corrected` **(chosen)**: No. Only the COP and the loss of the tank are.
+- `corrected`: Yes, like the COP. Not calculated here, because no page gives a factor.
+
+Status: The text itself settles it.
 
 ### Which difference is ΔθCond_CH, which Table 243 does not list?
 

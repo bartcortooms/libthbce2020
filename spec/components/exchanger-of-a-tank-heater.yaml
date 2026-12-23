@@ -1,0 +1,251 @@
+id: exchanger-of-a-tank-heater
+title: Temperature that a heater meets when it warms a tank through an exchanger
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.13.3 and 9.14.3.2.2
+  sheet: 9.13 S1_GEN_générateur_pour_ballon
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump or a boiler warms a hot water tank through an exchanger, for example a coil in the tank or a pipe wound around it. Heat only flows if the fluid of the heater is warmer than the water in the tank.
+  So the heater works at a higher temperature than that of the tank, and a heat pump then needs more electricity. This component finds that temperature for one hour. The heat that is asked does not change.
+how_to_use: >
+  Run it once per hour for each heater that warms a tank through an exchanger. Page 1149 gives the order: first the exchanger, then the heater. For an electric heat pump and one tank without a backup, the steps of an hour are these.
+  (1) tank-losses, and the draws with tank-draw and tank-zones. (2) tank-thermostat gives Q_req_sto_base. (3) tank-temperature-at-the-exchanger, run base, gives theta_b_moy_ech. (4) heat-pump-at-full-load, with theta_b_moy_ech as its theta_aval, gives the power for P_max.
+  (5) This component gives theta_aval. (6) heat-pump-at-full-load again, with this theta_aval: only these results count from here on. (7) heat-pump-extract-air-limit, for extracted air only, then heat-pump-in-an-hour, with the same theta_aval and with Q_req.
+  (8) tank-zones, run heating, with Q_fou of heat-pump-in-an-hour as Q_inj_1. (9) tank-totals, with its Q_cons. Equation 1946 (p. 1151) only gives Q_fou its name for the tank: Q_fou_sto_base, or Q_fou_sto_ap for a backup.
+  The exchanger loses no heat to the rooms (p. 1151). An electric element needs no exchanger, and that of a solar loop is part of solar-loop. Page 1161 speaks of the temperature of the zone and not of the mean along the exchanger: see the reading zone-or-mean-for-the-base of tank-temperature-at-the-exchanger. Left out: a heater connected to the tank by pipes without an exchanger (p. 1088).
+
+constants:
+  one_hour: { unit: h, value: '1', table: '285', page: 1116, meaning: 'length of a time step, printed (1h) in 2012' }
+  V_tot_1: { unit: L, value: '200', basis: 'Th-BCE 2012, Table 219 and Eq. 1497, pp. 989 and 990. The text of 2020 has no such value', meaning: volume of a first tank }
+  V_tot_2: { unit: L, value: '2000', basis: 'The same', meaning: volume of a second tank }
+  UA_hx_1: { unit: W/K, value: '1200', basis: 'The same', meaning: 'coefficient of the exchanger in the first tank, printed UAhx(Vtot_1)' }
+  UA_hx_2: { unit: W/K, value: '12000', basis: 'The same', meaning: 'the same for the second tank' }
+  UA_hx_fixe: { unit: W/K, value: '800', basis: 'Th-BCE 2012, Table 219, p. 989', meaning: 'a constant coefficient that no formula of 2012 uses. It counts only in an option of the reading coefficient-that-is-not-known' }
+
+inputs:
+  Q_req_sto: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, tank-thermostat-of-a-backup.Q_req_sto_ap], meaning: 'heat that the thermostat of one tank asks in this hour. Q_req_sto_base in the run base and Q_req_sto_ap in the run backup (Eq. 1945, p. 1149)' }
+  theta_b_moy_ech: { unit: degC, from: tank-temperature-at-the-exchanger, run: base, meaning: 'mean temperature of the tank along the exchanger in this hour, after the draws and before any heat goes in. The link holds for the run base. The run backup takes the run backup of that component' }
+  P_max: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give at the temperatures of this hour (2012, p. 989). The link holds for a heat pump without limits, calculated with theta_b_moy_ech as downstream temperature. For another heater it is its power. With 0 theta_aval is the temperature of the tank. See the readings temperature-of-the-greatest-power and limits-of-the-machine' }
+  R_dim: { unit: '1', meaning: 'number of equal machines that warm this one tank together (2012, p. 989)' }
+  origine_UA_hx: { unit: choice, one_of: [entered, unknown], meaning: 'whether the coefficient of the exchanger is entered. Enter unknown for a heat pump water heater whose data come from sheet 9.22. See the reading coefficient-that-is-not-known. The name and the words are ours' }
+  UA_hx_saisi: { unit: W/K, meaning: 'coefficient of the exchanger that the user enters: heat that passes for each kelvin between the fluid of the heater and the tank, printed UAhx (Figure 197, p. 1150). No effect with unknown, for example 0. The name is ours' }
+  V_tot: { unit: L, meaning: 'volume of the whole tank, as in tank-losses. It counts only with unknown, but it must always be above 0. See the reading volume-that-counts' }
+
+runs:
+  base: { page: 1149, meaning: 'for the only or main heater of the tank. The names of the runs are ours' }
+  backup: { page: 1149, meaning: 'for a backup heater that has an exchanger of its own in the tank' }
+
+equations:
+  Q_req: { unit: Wh, eq: '1945', page: 1149, is: Q_req_sto, meaning: 'heat asked of the heater. The exchanger does not change it (p. 1149)' }
+  UA_hx_V:
+    unit: W/K
+    basis: 'Th-BCE 2012, Eq. 1497, p. 990. The text of 2020 prints no formula'
+    is: (UA_hx_2 - UA_hx_1) / (V_tot_2 - V_tot_1) * V_tot + (UA_hx_1 * V_tot_2 - UA_hx_2 * V_tot_1) / (V_tot_2 - V_tot_1)
+    meaning: 'coefficient of the exchanger found from the volume of the tank. With these four numbers the second part is 0, and it is 6 W/K for each litre'
+  UA_hx: { unit: W/K, basis: 'Ours, to join the two cases', is: "UA_hx_saisi if origine_UA_hx == 'entered' else UA_hx_V", meaning: coefficient of the exchanger that is used }
+  dtheta_hx:
+    unit: K
+    basis: 'Th-BCE 2012, Eq. 1496, p. 990. The text of 2020 says that the exchanger raises the temperature (pp. 1149 and 1161), without a formula'
+    is: min(Q_req_sto, P_max * R_dim * one_hour) / (UA_hx * one_hour)
+    meaning: 'how much warmer the fluid of the heater is than the water at the exchanger. The name is ours'
+  theta_aval: { unit: degC, basis: 'Th-BCE 2012, Eq. 1496, p. 990, with the sentence on p. 1161 of 2020', is: theta_b_moy_ech + dtheta_hx, meaning: 'temperature downstream of the heater in this hour: the mean of the water that leaves it and the water that returns' }
+
+outputs: [Q_req, UA_hx, dtheta_hx, theta_aval]
+
+readings:
+  rise-through-the-exchanger:
+    kind: gap
+    question: How much warmer than the tank is the fluid of the heater?
+    where: Step 1, p. 1149, and step 3, p. 1161
+    options:
+      as-in-2012:
+        says: By the heat that passes in the hour, divided by the coefficient UA. That heat is what is asked, and at most what the machines can give.
+      all-that-is-asked:
+        says: By the heat that is asked, divided by UA, also if the machines cannot give that much.
+        sets:
+          dtheta_hx: Q_req_sto / (UA_hx * one_hour)
+      while-the-machine-runs:
+        says: By the greatest power divided by UA, whenever heat is asked. A machine that goes on and off passes that power as long as it runs, also when it runs for a few minutes only.
+        sets:
+          dtheta_hx: P_max * R_dim / UA_hx if Q_req_sto > 0 else 0 * P_max / UA_hx
+      nothing:
+        says: Not at all. The heater meets the temperature of the tank.
+        sets:
+          dtheta_hx: 0 * Q_req_sto / (UA_hx * one_hour)
+    chosen: as-in-2012
+    because: >
+      Both pages say that the exchanger raises the temperature, so nothing contradicts the text. Page 1149 describes the exchanger by its UA in W/K, and Figure 197 (p. 1150) gives it the temperature of the tank and the heat asked. These are the inputs of the formula of 2012, except for the greatest power, which the figure does not show there.
+      The sheet to which p. 1148 refers, C_STO_échangeur_ballon (9.11, from p. 1114), now treats the exchanger on the side of the taps and of the rooms, and has no such formula. Against the choice, the formula was printed in 2012 and is not in the text of 2020, and there the figure without the greatest power alone would lead to the heat that is asked. But more heat than the machines give cannot pass through the exchanger. The formula also takes the mean power of the hour, not the power while the machine runs.
+    in_2012: The formula as we use it (Eq. 1496, p. 990), beside the same words and the same figure as in 2020 (pp. 993 and 994).
+    status: No official answer known for 2020. The previous official text prints the formula.
+  coefficient-that-is-not-known:
+    kind: gap
+    question: Which coefficient UA has an exchanger for which none is entered, as for a heat pump water heater?
+    where: Figure 197, p. 1150, and the data of sheet 9.22, pp. 1270–1271 and 1279–1280
+    options:
+      from-the-volume:
+        says: The one of 2012, a straight line through 1200 W/K at 200 litres and 12000 W/K at 2000 litres.
+      fixed:
+        says: 800 W/K for every tank.
+        sets:
+          UA_hx_V: UA_hx_fixe
+      must-be-entered:
+        says: The text has no value, so the calculation stops without one. Do not use unknown.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-volume
+    because: >
+      Sheet 9.22 lists the data of the tank and of the heat pump one by one, and says that all that is not stated follows the general rules (p. 1275). It has no UA of an exchanger, although it speaks of an exchanger between the two (p. 1269). So a value that nobody enters must exist, as in 2012. Against it, Figure 197 shows UAhx on the side of what the user enters. The figure of 2012 did so too, and there it followed from the volume.
+      A tank of 200 litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K.
+    in_2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
+    status: No official answer known for 2020. The previous official text prints the formula.
+  volume-outside-the-two-tanks:
+    kind: gap
+    question: Does the straight line also hold for a tank below 200 or above 2000 litres?
+    where: Eq. 1497 of 2012, p. 990
+    options:
+      line-goes-on:
+        says: Yes.
+      value-of-the-nearest-tank:
+        says: No. A smaller tank has 1200 W/K and a larger one 12000 W/K.
+        sets:
+          UA_hx_V: UA_hx_1 + (UA_hx_2 - UA_hx_1) * (min(max(V_tot, V_tot_1), V_tot_2) - V_tot_1) / (V_tot_2 - V_tot_1)
+    chosen: line-goes-on
+    because: >
+      The formula has no condition, and Table 219 allows every volume. The line passes through 0, so it never gives a negative coefficient. The page calls it an interpolation, which can mean that it was made for tanks between the two. For 100 litres and 1000 W the fluid is 1.7 K warmer with the line and 0.8 K with the other option.
+    in_2012: No limit is printed (pp. 989 and 990).
+    status: No official answer known.
+  volume-that-counts:
+    kind: gap
+    question: Which volume gives the coefficient if there is a backup heater too, in the same tank or in a second one?
+    where: Vtot in Table 219 of 2012, p. 989, with the kinds of assembly on p. 1155 of 2020
+    options:
+      whole-tank-of-the-exchanger:
+        says: The whole volume of the tank in which this exchanger stands. Two exchangers in one tank have the same coefficient.
+      part-that-the-heater-warms:
+        says: Only the part above the exchanger. Pass that volume as V_tot.
+        effect: elsewhere
+        in: caller
+      both-tanks:
+        says: The volume of the main tank and the second tank together. Pass the sum.
+        effect: elsewhere
+        in: caller
+    chosen: whole-tank-of-the-exchanger
+    because: >
+      The table calls it the total volume of the tank. Page 1155 describes a second tank as a tank of its own, with its own heater. The exchanger of a backup is often smaller, but no page gives another rule for it. The input decides, so no formula changes. The question does not arise for a tank with one heater.
+    in_2012: The sheet names the main heater and the backup together, with one formula (pp. 989 and 990).
+    status: No official answer known.
+  temperature-of-the-greatest-power:
+    kind: gap
+    question: The power of a heat pump depends on the temperature that is sought here. At which temperature is P_max taken?
+    where: Pmax in Table 219 of 2012, p. 989
+    options:
+      of-the-tank:
+        says: At theta_b_moy_ech, the temperature of the tank at the exchanger. Run heat-pump-at-full-load twice.
+      of-the-result:
+        says: At theta_aval itself. Repeat this component and heat-pump-at-full-load until theta_aval no longer changes.
+        effect: elsewhere
+        in: caller
+      of-the-hour-before:
+        says: At theta_aval of the hour before.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-tank
+    because: >
+      The table says “in the conditions of upstream and downstream temperature”, which would be the result itself, but the exchanger is calculated before the heater (p. 1149), and no page asks for a repetition. The temperature of the tank is the only downstream temperature that is known at that moment.
+      The difference is small. By default the heat falls by about 3 % for 1 K, so for 1500 W and 200 litres theta_aval changes by about 0.05 K. The input decides, so no formula changes.
+    in_2012: The same order (p. 993), and no word on this question.
+    status: No official answer known.
+  limits-of-the-machine:
+    kind: gap
+    question: Does P_max contain the limits of the machine, those of its temperatures and that of the extracted air?
+    where: Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
+    options:
+      with-the-limits:
+        says: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech.
+      without-the-limits:
+        says: No. P_max is always Pfou_pc_brut.
+        effect: elsewhere
+        in: caller
+    chosen: with-the-limits
+    because: >
+      The table calls it the greatest power that the heater can give, and heat that the machine does not give does not pass through the exchanger. Against it, the table names only the temperatures upstream and downstream as conditions, not the air flow. The input decides, so no formula changes.
+      It matters mostly for a water heater on the extracted air of a home, where the air can hold less heat than the machine could give.
+    status: No official answer known.
+  mean-or-hottest-fluid:
+    kind: gap
+    question: Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
+    where: The words “température de fluide primaire”, p. 1149
+    options:
+      mean:
+        says: The mean of what leaves the heater and what returns.
+      leaving:
+        says: That of the fluid that leaves. It is warmer than the mean by half the difference between the two. Not calculated here, because no page gives that difference for a tank.
+        effect: not-calculated
+    chosen: mean
+    because: >
+      The result goes to the tables of a heat pump, whose downstream temperature is the mean of the two for water (p. 758). A single difference with the tank, divided through UA, also needs one temperature for the whole exchanger. Page 1149 itself does not say which one.
+    in_2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
+    status: No official answer known.
+  condenser-of-a-water-heater:
+    kind: gap
+    question: Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?
+    where: p. 1147, with pp. 1155 and 1269
+    options:
+      'yes':
+        says: Yes, like a heat pump that warms a coil with water.
+      'no':
+        says: No. Its fluid is not water. Use theta_b_moy_ech as theta_aval.
+        effect: elsewhere
+        in: caller
+    chosen: 'yes'
+    because: >
+      Page 1147 speaks of heaters with water, but also of an exchanger in or around the tank. Page 1269 describes the machine tested as a tank on one side, and the heat pump and an exchanger on the other. The input decides, so no formula changes.
+    status: No official answer known.
+
+domain:
+  - { require: Q_req_sto >= 0, because: 'a thermostat never asks to cool the tank (Eq. 1815, p. 1110)' }
+  - { require: P_max >= 0, because: 'a heater gives heat. 0 is allowed, for an hour in which it may not work' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: it counts machines }
+  - { require: V_tot > 0, because: 'a tank holds water. The text of 2012 allows every volume above 0 (p. 989)' }
+  - { require: UA_hx_saisi >= 0, because: 'heat passes from the warm side to the cold side. 0 is only a filler, see the next condition' }
+  - { require: "UA_hx_saisi > 0 or origine_UA_hx == 'unknown'", because: 'an exchanger that lets no heat through would have to be infinitely warm' }
+
+properties:
+  - name: every litre has the same share of the coefficient
+    zero: UA_hx_V * V_tot_1 - UA_hx_1 * V_tot
+    because: both tanks of 2012 have 6 W/K for each litre (p. 990), and so has the straight line through them
+  - name: the heater never works below the temperature of the tank
+    true: theta_aval >= theta_b_moy_ech
+  - name: without a demand the heater meets the tank itself
+    when: Q_req_sto == 0
+    zero: theta_aval - theta_b_moy_ech
+  - name: a heater that can give what is asked passes exactly that heat through the exchanger
+    when: Q_req_sto <= P_max * R_dim * one_hour
+    zero: UA_hx * one_hour * (theta_aval - theta_b_moy_ech) - Q_req
+  - name: a heater that is too small passes its full power
+    when: Q_req_sto > P_max * R_dim * one_hour
+    zero: UA_hx * (theta_aval - theta_b_moy_ech) - P_max * R_dim
+  - name: without an entered coefficient every litre counts the same
+    when: origine_UA_hx == 'unknown'
+    zero: UA_hx * V_tot_1 - UA_hx_1 * V_tot
+  - name: an entered coefficient is used as it is
+    when: origine_UA_hx == 'entered'
+    zero: UA_hx - UA_hx_saisi
+  - name: the exchanger does not change the heat that is asked
+    zero: Q_req - Q_req_sto
+  - name: a warmer tank makes the heater warmer by the same amount
+    shift: { by: '5', of: [theta_b_moy_ech], outputs: [theta_aval] }
+  - name: twice the heat through twice the exchanger needs the same rise
+    scale: { by: '2', of: [Q_req_sto, P_max, V_tot, UA_hx_saisi], grows: [Q_req, UA_hx] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.
