@@ -79,6 +79,13 @@ They come from physics or algebra and not from the formulas, so they can reveal 
 
 `vectors/<component>.json` holds cases with plain numbers. The numbers may differ by `absolute`, or by `absolute` times the largest value of that output where that is above 1 and `relative` is true. `given` holds the inputs and state, `expect` the outputs. `intermediate`, where present, helps to find an error and is not a requirement. A case whose `expect` is `refused` lies outside the domain. A case with `readings` uses those options instead of the chosen ones. You may skip it.
 
+### The questions implementers asked
+
+- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it.
+- **An empty list** is allowed unless a condition excludes it. All lists of one index have the same length. Refuse them otherwise.
+- **An input that a choice makes irrelevant** must still be a finite number, or a word it allows. Its other conditions apply unless they say otherwise.
+- **How a case reaches your program**, and what it does with an unknown name or an empty line, is up to you. For `tools/compare.py`: one case per line, as `name=value` separated by spaces, lists with commas. Answer each line with the outputs in the same form, or with `refused`.
+
 `origin` says what agreement shows:
 
 | Origin | Where the numbers come from | What agreement shows |
