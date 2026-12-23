@@ -1285,6 +1285,23 @@ describe('A phone gives its height to the picture', () => {
     expect(small).toEqual([])
     await close()
   })
+  it('passes by the buttons that an open sheet covers', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[0]),
+      reached = () =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll('#foot button')].filter(button => {
+              button.focus()
+              return document.activeElement === button
+            }).length
+        )
+    expect(await reached()).toBe(3)
+    await page.locator('#foot button').nth(1).click()
+    expect(await reached()).toBe(0)
+    await page.locator('#aside .close').click()
+    expect(await reached()).toBe(3)
+    await close()
+  })
   it('after a question: two lines, the picture, then what can be done', { timeout: 120000 }, async () => {
     for (const language of ['fr', 'en']) {
       const { page, close } = await visit(widths[0], language)
