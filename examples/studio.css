@@ -559,14 +559,12 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr); } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
 .unmoved { border-top: 1px solid var(--hair); font-size: 13px; margin-top: 10px; } .unmoved summary { padding: 11px 0; color: var(--soft); cursor: pointer; }
 /* One setting. A choice that cannot be calculated stays in its place, with its reason. */
-.guessing { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); margin-top: 8px; cursor: pointer; } .guessing input { margin: 0; width: 15px; height: 15px; }
 .option.blocked { color: var(--faint); cursor: default; } .option.blocked:hover { background: none; } .option.blocked::before { border-style: dashed; background: var(--raised); } .option.blocked .optionWords b { font-weight: 500; }
 .option .cannot { order: 1; grid-column: 2 / -1; font-size: 12px; white-space: nowrap; justify-self: end; } .option:has(.cannot) { grid-template-columns: minmax(0, 1fr) 0 auto; } .optionWords :is(.why, .follows) { display: block; } .optionWords .follows { color: var(--accent); } .optionWords b small { display: inline; font-weight: 400; }
 /* The change on trial. It stands under the settings, so the picture keeps its place. */
 .trial { flex: none; max-height: 68vh; overflow-y: auto; border-top: 2px solid var(--accent); background: var(--tint); padding: 12px 16px 14px; font-size: 13.5px; }
 .trialOf { font-size: 13px; color: var(--soft); } .trialOf b { color: var(--ink); font-weight: 600; } #aside .trial h2 { font-size: 19px; margin: 2px 0 3px; } .trial h2:focus { outline: none; } .trial h2 .unit { font: 400 13px var(--ui); color: var(--soft); }
-.trial .said { color: var(--soft); } .cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
-.guesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 9px 0 4px; } .guesses .second { text-align: center; padding: 8px 4px; font-size: 13px; line-height: 1.2; }
+.cause { line-height: 1.42; } .cause.coming { min-height: 116px; color: var(--soft); }
 /* Keep and cancel stay in sight where the answer is taller than its place. */
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }
 /* From the house before to the house after, a step for each part that moved. */
@@ -640,7 +638,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #aside { position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   #aside > .close { display: block; position: sticky; top: 0; width: 100%; text-align: right; padding: 9px 16px; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--hair); }
   .own .second, .ownHouse .second, .house > .second.wide { min-height: 44px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
-  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .guessing, .pending, .guesses .second, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
+  .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .chip { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
   #aside .trial { max-height: none; overflow: visible; border-top: 0; background: none; } .replies { background: var(--paper); bottom: 0; padding-block: 7px; margin-bottom: 0; } .pending { position: sticky; top: 44px; z-index: 2; display: block; width: 100%; padding: 8px 16px; background: var(--tint); border-bottom: 1px solid var(--accent); font-weight: 600; text-align: left; } .pending small { font-weight: 400; } .replies .primary { flex: 1; text-align: center; } .replies .second { flex: 1; text-align: center; }
   #aside section { padding-top: 8px; } .cellHead { position: sticky; top: 40px; z-index: 1; background: var(--paper); padding-block: 4px; }
   /* A finger needs 44 px. Under the picture the buttons grow; beside it their target does, past what is drawn. */

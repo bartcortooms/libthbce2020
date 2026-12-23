@@ -21,7 +21,6 @@ This is an independent study tool. It is unofficial, has [known differences](doc
 | Watch a figure build up | **Watch the year add up** adds the hours up to the figure and its ceiling |
 | Find what matters most | The settings stand in one list, ordered by how far each can still lower the figure on screen |
 | Test a design idea | Try a choice. The page shows the figure before and after, the steps between them and the cause, then you keep it or cancel it |
-| Check your intuition | Guess what a larger south window does before you see it |
 | See how a figure is calculated | Under the picture: the formula, its terms, each line of the balance, the equations of the hour and the legal reference |
 | Keep or show a result | Save the study or share it with a link |
 
