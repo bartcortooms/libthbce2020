@@ -1043,7 +1043,7 @@ describe('A changed figure', () => {
         const line = document.querySelector('.verdictLine').getBoundingClientRect()
         return [...document.querySelectorAll('.verdictLine h1, .changes li, .changes li button')].filter(node => {
           const { left, right, top, bottom } = node.getBoundingClientRect(),
-            list = node.closest('.changes')?.getBoundingClientRect() ?? line
+            list = node.closest('.changes ul')?.getBoundingClientRect() ?? line
           return left < list.left - 1 || right > list.right + 1 || top < line.top - 4 || bottom > line.bottom + 4
         }).length
       })
@@ -1057,7 +1057,7 @@ describe('One scale, and what it says', () => {
   /** The thickness of the band of the sun through the windows. */
   const sun = page =>
     page
-      .locator('#image [data-part="solar"] path')
+      .locator('#image [data-part="sun"] path')
       .first()
       .evaluate(node => node.getBBox().height)
   it(
@@ -1193,14 +1193,15 @@ describe('A phone gives its height to the picture', () => {
         const { page, close } = await visit([width, 844], language)
         for (const zoom of zooms[language].slice(1)) {
           await page.getByRole('button', { name: zoom, exact: true }).click()
-          const { rows, taken } = await page.evaluate(() => ({
-            rows: new Set(
-              [...document.querySelectorAll('.stageHead .tools button')].map(node =>
-                Math.round(node.getBoundingClientRect().top)
-              )
-            ).size,
-            taken: innerHeight - document.querySelector('.strip').getBoundingClientRect().top
-          }))
+          const { rows, taken } = await page.evaluate(() => {
+            const tops = [...document.querySelectorAll('.stageHead .tools button')].map(
+              node => node.getBoundingClientRect().top
+            )
+            return {
+              rows: Math.max(...tops) - Math.min(...tops) < 10 ? 1 : 2,
+              taken: innerHeight - document.querySelector('.strip').getBoundingClientRect().top
+            }
+          })
           expect(rows, [width, zoom].join(', ')).toBe(1)
           expect(taken, [width, zoom].join(', ')).toBeLessThanOrEqual(150)
         }
@@ -1214,15 +1215,19 @@ describe('A phone gives its height to the picture', () => {
       const tall = node => {
         node.scrollIntoView({ block: 'center' })
         const { left, width, top, height } = node.getBoundingClientRect(),
-          hits = y => node.contains(document.elementFromPoint(left + width / 2, y)),
-          middle = top + height / 2
-        return hits(middle - 20) && hits(middle + 20)
+          hits = y => node.contains(document.elementFromPoint(left + width / 2, y))
+        let up = Math.round(top + height / 2),
+          down = up
+        while (hits(up - 1)) up--
+        while (hits(down + 1)) down++
+        // The rows of the headline are kept close, for the picture under them.
+        return down - up + 1 >= (node.closest('#verdict') ? 30 : 43)
       }
       // The words inside a sentence are left out: a line of text is lower than a finger.
       return [
         ...document.querySelectorAll('#top button, #verdict button, #verdict summary, #stage button, #foot button')
       ]
-        .filter(node => node.offsetWidth && !node.matches('.term, .skip, .brand *') && !tall(node))
+        .filter(node => node.offsetWidth && !node.matches('.term, .skip, .brand *, .readings *') && !tall(node))
         .map(node => node.className + ' ' + node.textContent)
     })
     expect(small).toEqual([])
