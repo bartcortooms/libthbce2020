@@ -63,6 +63,15 @@ The sentence of p. 90 also decides Th-C for an uncooled house. Point 3 speaks fo
 
 So the question decides the DH of an automatic control, and hardly touches manual shutters: Table 34 already closes those on hot days.
 
+**What the studies say.** The reading above was fixed first. Then the houses of the [five tender dossiers](any-shape.md) that have automatic shutters were calculated from their simple description, with the settings at both ends of what products offer (10,000 lux and 24 °C, 80,000 lux and 26 °C). Median difference from the study, over the four groups of similar houses for development, and over ten houses held out:
+
+| Cooling season | DH, development | DH, held out | Hours too hot, development (three groups) | Hours too hot, held out |
+| --- | --- | --- | --- | --- |
+| None, as calculated | +161 to +481 % | +223 to +336 % | +67 to +199 % | +82 to +136 % |
+| Open | −9 to +110 % | +11 to +95 % | −12 to +50 % | −1 to +44 % |
+
+No setting in that range brings the present behaviour near a study. With the season, the range reaches three of the four development groups, and comes within 11 % of the held-out one, in hours as well as in DH. **The studies thus speak against the present behaviour, and for the reading that we find most likely in the text.** None of these houses is cooled, so this bears on the uncooled house and on the sentence of p. 90. This is no proof: the settings are unknown, and the description of these houses is simple. The studies cannot separate the two readings of Table 34. Manual shutters stay too warm either way (+20 % and, held out, +164 % with the season), so something else is at work there.
+
 **The question for the ministry**, not sent yet:
 
 > **Objet : RE2020, annexe III de l’arrêté du 4 août 2021, saison de refroidissement et protections mobiles en mode Th-D**
