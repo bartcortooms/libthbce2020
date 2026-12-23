@@ -1,0 +1,7908 @@
+{
+ "component": "equivalent-cooling-emitter-of-a-group",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-fan-coil",
+   "why": "The cooling half of a fan coil in a room of 4.5 m.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     4.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.2
+   }
+  },
+  {
+   "id": "reader-cooled-floor",
+   "why": "A cooled floor in a room of 6.5 m.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.8
+   }
+  },
+  {
+   "id": "reader-cooled-floor-that-lowers-the-setpoint",
+   "why": "The same with the values of Table 84 as a penalty.",
+   "origin": "independent-reading",
+   "readings": {
+    "sign-of-the-variation-in-space": "lowers"
+   },
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": -0.8
+   }
+  },
+  {
+   "id": "reader-three-emitters-in-part-of-the-group",
+   "why": "A fifth of the group has no cooling. Two emitters share the same rooms.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     0.5,
+     0.3,
+     0.3
+    ],
+    "Rat_t_fr": [
+     1,
+     0.65,
+     0.35
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-ceiling",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "C",
+     "B"
+    ],
+    "h_sp": [
+     4,
+     4.8,
+     4.8
+    ],
+    "delta_vs_own": [
+     0,
+     0,
+     0
+    ],
+    "temporal_source": [
+     "certified",
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.6,
+     0,
+     -0.7
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.625,
+     0.24375,
+     0.13125
+    ],
+    "Rat_em_eq_fr": 0.8,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.7465625,
+    "delta_vt_eq_fr": -1.02,
+    "delta_vs_eq_fr": 0.15125
+   }
+  },
+  {
+   "id": "reader-three-emitters",
+   "why": "The same three emitters with cooling everywhere.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     0.7,
+     0.3,
+     0.3
+    ],
+    "Rat_t_fr": [
+     1,
+     0.65,
+     0.35
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-ceiling",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "C",
+     "B"
+    ],
+    "h_sp": [
+     4,
+     4.8,
+     4.8
+    ],
+    "delta_vs_own": [
+     0,
+     0,
+     0
+    ],
+    "temporal_source": [
+     "certified",
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.6,
+     0,
+     -0.7
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.7,
+     0.195,
+     0.105
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.75725,
+    "delta_vt_eq_fr": -0.936,
+    "delta_vs_eq_fr": 0.161
+   }
+  },
+  {
+   "id": "reader-only-a-radiator",
+   "why": "Nothing cools.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     0
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0
+    ],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-radiator-and-fan-coil",
+   "why": "The radiator does not count for cooling. It is entered with a share of 0.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     0,
+     0.6
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     6
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0,
+     1
+    ],
+    "Rat_em_eq_fr": 0.6,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.4
+   }
+  },
+  {
+   "id": "reader-certified-value-with-the-opposite-sign",
+   "why": "Their certificate says +0.7 K.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.7
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.7,
+    "delta_vs_eq_fr": 0.2
+   }
+  },
+  {
+   "id": "reader-tested-value-with-the-opposite-sign",
+   "why": "Their test gives +0.8 K.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.8
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.3,
+    "delta_vs_eq_fr": 0.2
+   }
+  },
+  {
+   "id": "reader-tested-value",
+   "why": "Their test gives −0.8 K.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.8
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.3,
+    "delta_vs_eq_fr": 0.2
+   }
+  },
+  {
+   "id": "reader-justified-variation-in-space",
+   "why": "A justified value of 0.35 K.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0.35
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.35
+   }
+  },
+  {
+   "id": "reader-eight-metres-last-column",
+   "why": "A ceiling of exactly 8 m.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 1.2
+   }
+  },
+  {
+   "id": "reader-eight-metres-third-column",
+   "why": "The same in the third column.",
+   "origin": "independent-reading",
+   "readings": {
+    "ceiling-of-eight-metres": "third-column"
+   },
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.8
+   }
+  },
+  {
+   "id": "reader-table-84-class-a-3-9-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-table-84-class-a-4-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.4
+   }
+  },
+  {
+   "id": "reader-table-84-class-a-6-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.8
+   }
+  },
+  {
+   "id": "reader-table-84-class-a-8-1-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 1.2
+   }
+  },
+  {
+   "id": "reader-table-84-class-b-3-9-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-table-84-class-b-4-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.2
+   }
+  },
+  {
+   "id": "reader-table-84-class-b-6-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.4
+   }
+  },
+  {
+   "id": "reader-table-84-class-b-8-1-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.6
+   }
+  },
+  {
+   "id": "reader-table-84-class-c-3-9-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-table-84-class-c-4-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-table-84-class-c-6-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-table-84-class-c-8-1-m",
+   "why": "Cells of Tables 84, 86 and 87 as the reader copied them, for an emitter that is alone.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   }
+  },
+  {
+   "id": "reader-certified-value-on-the-limit",
+   "why": "The limit of −0.4 K, which the reader gives as allowed.",
+   "origin": "independent-reading",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.4
+    ]
+   },
+   "expect": {
+    "delta_vt_eq_fr": -0.4
+   }
+  },
+  {
+   "id": "air-conditioner",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "cooled-floor",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "cooled-ceiling",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "air-conditioner-with-a-certified-control",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.6
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.6,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.6
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "tested-value",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.3
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "justified-variation-in-space",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0.15
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0.15
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "justified-variation-that-lowers-the-setpoint",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.2
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": -0.2
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     -0.2
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "cooled-floor-downstairs-and-air-upstairs",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.55,
+     0.45
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cooled-floor",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.55,
+     0.45
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5375,
+    "delta_vt_eq_fr": -1.91,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2,
+     -1.8
+    ],
+    "Rat_fr": [
+     0.55,
+     0.45
+    ]
+   }
+  },
+  {
+   "id": "cooled-floor-helped-by-air-in-the-same-rooms",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1,
+     1
+    ],
+    "Rat_t_fr": [
+     0.7,
+     0.3
+    ],
+    "convection": [
+     "cooled-floor",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.7,
+     0.3
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.425,
+    "delta_vt_eq_fr": -1.94,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2,
+     -1.8
+    ],
+    "Rat_fr": [
+     0.7,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "air-conditioner-in-the-living-room-only",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.4
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.4,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "part-cooled-by-floor-and-air-in-a-high-hall",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.6,
+     0.2
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cooled-floor",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     6.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.75,
+     0.25
+    ],
+    "Rat_em_eq_fr": 0.8,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.3875,
+    "delta_vt_eq_fr": -1.95,
+    "delta_vs_eq_fr": 0.6
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0
+    ],
+    "delta_vs_fr": [
+     0.8,
+     0
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2,
+     -1.8
+    ],
+    "Rat_fr": [
+     0.6,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "air-conditioner-and-an-emitter-that-only-heats",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1,
+     0
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -2
+    ],
+    "Rat_fr": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "only-emitters-with-a-share-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     0
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0
+    ],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2
+    ],
+    "Rat_fr": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "only-emitters-that-only-heat",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0
+    ],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2
+    ],
+    "Rat_fr": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "group-without-emitters",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [],
+    "Rat_t_fr": [],
+    "convection": [],
+    "spatial_source": [],
+    "class_em": [],
+    "h_sp": [],
+    "delta_vs_own": [],
+    "temporal_source": [],
+    "full_stop": [],
+    "delta_vt_own": []
+   },
+   "expect": {
+    "Rat_eff_fr": [],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [],
+    "delta_vs_fr": [],
+    "P_emconv_fr": [],
+    "delta_vt_fr": [],
+    "Rat_fr": []
+   }
+  },
+  {
+   "id": "certified-value-on-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.4
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.4,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.4
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "tested-value-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.5,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.5
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "shares-on-the-margin-for-rounding",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1,
+     1e-09
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.999999999,
+     9.99999999e-10
+    ],
+    "Rat_em_eq_fr": 1.000000001,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.94999999925,
+    "delta_vt_eq_fr": -1.8000000002,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -2
+    ],
+    "Rat_fr": [
+     1,
+     1e-09
+    ]
+   }
+  },
+  {
+   "id": "ceiling-of-exactly-8-metres",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     8
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.6
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_fr": [
+     0.6
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.4
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.4
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.8
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8
+    ],
+    "delta_vs_fr": [
+     0.8
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-a-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 1.2
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_fr": [
+     1.2
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.2
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_fr": [
+     0.2
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.4
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.4
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-b-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.6
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_fr": [
+     0.6
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-below-4",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     3.9
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-4-to-6",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-6-to-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     6
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "class-c-above-8",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     8.1
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-cold-beam",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-cooled-ceiling",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-cooled-wall",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.35
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "convection-cooled-floor",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "control-without-a-full-stop",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-shares-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.7,
+     0.5
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0,
+     0
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-area-share-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1.2
+    ],
+    "Rat_t_fr": [
+     0.5
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area-share",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     -0.1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-energy-share-above-one",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.5
+    ],
+    "Rat_t_fr": [
+     1.2
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy-share",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     -0.1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ceiling-of-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     0
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-certified-value-too-near-to-zero",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.3
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-certified-value-with-the-sign-of-heating",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0.6
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-tested-value-with-the-sign-of-heating",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.1,
+     0.9
+    ],
+    "Rat_t_fr": [
+     0.45,
+     1
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     7.4,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.25,
+     0.26
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.11,
+     -0.54
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.047619047619047616,
+     0.9523809523809523
+    ],
+    "Rat_em_eq_fr": 0.945,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5142857142857142,
+    "delta_vt_eq_fr": -0.5671428571428572,
+    "delta_vs_eq_fr": 0.24761904761904763
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0.26
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.11,
+     -0.54
+    ],
+    "Rat_fr": [
+     0.045,
+     0.9
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.69
+    ],
+    "Rat_t_fr": [
+     0.25
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     1.1
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.41
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.1725,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.41,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.41
+    ],
+    "Rat_fr": [
+     0.1725
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.29,
+     0.06,
+     0.65
+    ],
+    "Rat_t_fr": [
+     0.84,
+     0.5,
+     0.5
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cooled-wall",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "justified",
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     7.3,
+     7.1,
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.1,
+     0.63,
+     0.3
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.69,
+     -0.71,
+     -0.74
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.40694954894754426,
+     0.05011693952555964,
+     0.5429335115268961
+    ],
+    "Rat_em_eq_fr": 0.5986,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.49248245907116606,
+    "delta_vt_eq_fr": -0.989615770130304,
+    "delta_vs_eq_fr": 0.1221850985633144
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     -0.1,
+     0,
+     0.3
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.35,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.69,
+     -0.71,
+     -1.24
+    ],
+    "Rat_fr": [
+     0.2436,
+     0.03,
+     0.325
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.24
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     8.4
+    ],
+    "delta_vs_own": [
+     0.66
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.95
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.24,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -1.45,
+    "delta_vs_eq_fr": 1.2
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2
+    ],
+    "delta_vs_fr": [
+     1.2
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.45
+    ],
+    "Rat_fr": [
+     0.24
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.31,
+     0.69
+    ],
+    "Rat_t_fr": [
+     1,
+     0.74
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "B"
+    ],
+    "h_sp": [
+     5.3,
+     6.4
+    ],
+    "delta_vs_own": [
+     0.95,
+     1.44
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.06,
+     -0.94
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.3777723616865708,
+     0.6222276383134292
+    ],
+    "Rat_em_eq_fr": 0.8206,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.4833292712649281,
+    "delta_vt_eq_fr": -1.1075603217158176,
+    "delta_vs_eq_fr": 0.32444552766268586
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2,
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.2,
+     0.4
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -0.56,
+     -1.44
+    ],
+    "Rat_fr": [
+     0.31,
+     0.5106
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.73,
+     0.19,
+     0.08
+    ],
+    "Rat_t_fr": [
+     0.5,
+     1,
+     0.25
+    ],
+    "convection": [
+     "cooled-floor",
+     "cooled-wall",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B",
+     "A"
+    ],
+    "h_sp": [
+     6.5,
+     5.5,
+     8.8
+    ],
+    "delta_vs_own": [
+     0.16,
+     1.2,
+     1.22
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.83,
+     -0.85,
+     -0.54
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.6347826086956522,
+     0.33043478260869563,
+     0.034782608695652174
+    ],
+    "Rat_em_eq_fr": 0.575,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.27043478260869563,
+    "delta_vt_eq_fr": -0.8265217391304348,
+    "delta_vs_eq_fr": 0.6156521739130435
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0.2,
+     1.2
+    ],
+    "delta_vs_fr": [
+     0.8,
+     0.2,
+     1.2
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.35,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -0.83,
+     -0.85,
+     -0.54
+    ],
+    "Rat_fr": [
+     0.365,
+     0.19,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.28,
+     0.72
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.33,
+     0.01
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.76,
+     -0.88
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.28,
+     0.72
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.842,
+    "delta_vt_eq_fr": -0.8464,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -0.76,
+     -0.88
+    ],
+    "Rat_fr": [
+     0.28,
+     0.72
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [],
+    "Rat_t_fr": [],
+    "convection": [],
+    "spatial_source": [],
+    "class_em": [],
+    "h_sp": [],
+    "delta_vs_own": [],
+    "temporal_source": [],
+    "full_stop": [],
+    "delta_vt_own": []
+   },
+   "expect": {
+    "Rat_eff_fr": [],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [],
+    "delta_vs_fr": [],
+    "P_emconv_fr": [],
+    "delta_vt_fr": [],
+    "Rat_fr": []
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.83,
+     0.17
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.82
+    ],
+    "convection": [
+     "cold-beam",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "C"
+    ],
+    "h_sp": [
+     6.6,
+     2.5
+    ],
+    "delta_vs_own": [
+     1.37,
+     1.38
+    ],
+    "temporal_source": [
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.86,
+     -1.24
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.5981550879215912,
+     0.4018449120784088
+    ],
+    "Rat_em_eq_fr": 0.3469,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8602767368117613,
+    "delta_vt_eq_fr": -1.574966849236091,
+    "delta_vs_eq_fr": 0.478524070337273
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0
+    ],
+    "delta_vs_fr": [
+     0.8,
+     0
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -1.24
+    ],
+    "Rat_fr": [
+     0.2075,
+     0.1394
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.36,
+     0.64
+    ],
+    "Rat_t_fr": [
+     0.58,
+     0.25
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "C"
+    ],
+    "h_sp": [
+     8.3,
+     3
+    ],
+    "delta_vs_own": [
+     0.2,
+     -0.25
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.4,
+     -0.12
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.5661605206073753,
+     0.43383947939262474
+    ],
+    "Rat_em_eq_fr": 0.3688,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.6047722342733188,
+    "delta_vt_eq_fr": -0.778524945770065,
+    "delta_vs_eq_fr": 0.5709327548806942
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2,
+     0
+    ],
+    "delta_vs_fr": [
+     1.2,
+     -0.25
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.35
+    ],
+    "delta_vt_fr": [
+     -0.9,
+     -0.62
+    ],
+    "Rat_fr": [
+     0.2088,
+     0.16
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     0.25
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     4.4
+    ],
+    "delta_vs_own": [
+     -0.05
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.88
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.25,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.38,
+    "delta_vs_eq_fr": -0.05
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_fr": [
+     -0.05
+    ],
+    "P_emconv_fr": [
+     0.35
+    ],
+    "delta_vt_fr": [
+     -1.38
+    ],
+    "Rat_fr": [
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.53,
+     0.47
+    ],
+    "Rat_t_fr": [
+     0.5,
+     1
+    ],
+    "convection": [
+     "cooled-wall",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     5.5
+    ],
+    "delta_vs_own": [
+     0.32,
+     -0.25
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.44,
+     -0.1
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.36054421768707484,
+     0.6394557823129252
+    ],
+    "Rat_em_eq_fr": 0.735,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2540816326530612,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 0.12789115646258503
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.2
+    ],
+    "delta_vs_fr": [
+     0,
+     0.2
+    ],
+    "P_emconv_fr": [
+     0.35,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2,
+     -2
+    ],
+    "Rat_fr": [
+     0.265,
+     0.47
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     0.25
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.4
+    ],
+    "delta_vs_own": [
+     0.78
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.48
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.25,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -0.98,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.35
+    ],
+    "delta_vt_fr": [
+     -0.98
+    ],
+    "Rat_fr": [
+     0.25
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.75,
+     0.04
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.5
+    ],
+    "convection": [
+     "cold-beam",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.97,
+     0.25
+    ],
+    "temporal_source": [
+     "default",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.42,
+     -0.59
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.9036144578313253,
+     0.0963855421686747
+    ],
+    "Rat_em_eq_fr": 0.2075,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8144578313253013,
+    "delta_vt_eq_fr": -1.8640963855421686,
+    "delta_vs_eq_fr": 0.8765060240963856
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0.97,
+     0
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2,
+     -0.59
+    ],
+    "Rat_fr": [
+     0.1875,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     6.6
+    ],
+    "delta_vs_own": [
+     0.97
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.83
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.33,
+    "delta_vs_eq_fr": 0.97
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.97
+    ],
+    "P_emconv_fr": [
+     0.35
+    ],
+    "delta_vt_fr": [
+     -1.33
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.89,
+     0.11
+    ],
+    "Rat_t_fr": [
+     0.5,
+     0.32
+    ],
+    "convection": [
+     "cooled-wall",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "B"
+    ],
+    "h_sp": [
+     6,
+     5.1
+    ],
+    "delta_vs_own": [
+     0.12,
+     0.61
+    ],
+    "temporal_source": [
+     "tested",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.81,
+     -0.14
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.9266972094960433,
+     0.07330279050395669
+    ],
+    "Rat_em_eq_fr": 0.4802,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.3829862557267805,
+    "delta_vt_eq_fr": -1.36057892544773,
+    "delta_vs_eq_fr": 0.15591836734693879
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.2
+    ],
+    "delta_vs_fr": [
+     0.12,
+     0.61
+    ],
+    "P_emconv_fr": [
+     0.35,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.31,
+     -2
+    ],
+    "Rat_fr": [
+     0.445,
+     0.0352
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0,
+     0.82,
+     0.01
+    ],
+    "Rat_t_fr": [
+     0.5,
+     0.5,
+     0.25
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cooled-floor",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "B",
+     "B",
+     "B"
+    ],
+    "h_sp": [
+     4.2,
+     4.8,
+     7
+    ],
+    "delta_vs_own": [
+     0.18,
+     1.17,
+     0.17
+    ],
+    "temporal_source": [
+     "tested",
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.52,
+     -0.61,
+     -0.25
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0,
+     0.9939393939393939,
+     0.006060606060606061
+    ],
+    "Rat_em_eq_fr": 0.4125,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -1.1078181818181818,
+    "delta_vs_eq_fr": 1.1639393939393938
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2,
+     0.2,
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.18,
+     1.17,
+     0.17
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.2,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.02,
+     -1.11,
+     -0.75
+    ],
+    "Rat_fr": [
+     0,
+     0.41,
+     0.0025
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     4.3
+    ],
+    "delta_vs_own": [
+     0.84
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.66
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -0.66,
+    "delta_vs_eq_fr": 0.2
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_fr": [
+     0.2
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.66
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.65,
+     0.35
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "B"
+    ],
+    "h_sp": [
+     8.3,
+     7.8
+    ],
+    "delta_vs_own": [
+     0.9,
+     1.16
+    ],
+    "temporal_source": [
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.88,
+     -1.07
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.65,
+     0.35
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.6575,
+    "delta_vt_eq_fr": -1.7195,
+    "delta_vs_eq_fr": 0.53
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6,
+     0.4
+    ],
+    "delta_vs_fr": [
+     0.6,
+     0.4
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -1.57
+    ],
+    "Rat_fr": [
+     0.65,
+     0.35
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     5.2
+    ],
+    "delta_vs_own": [
+     0.05
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.6
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.02
+    ],
+    "Rat_t_fr": [
+     0.5
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     4
+    ],
+    "delta_vs_own": [
+     -0.11
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.98
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.01,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.2
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2
+    ],
+    "delta_vs_fr": [
+     0.2
+    ],
+    "P_emconv_fr": [
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     0.01
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.08,
+     0.21
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.25
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B"
+    ],
+    "h_sp": [
+     8.6,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.14,
+     1.08
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.77,
+     -1.31
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.27586206896551724,
+     0.7241379310344828
+    ],
+    "Rat_em_eq_fr": 0.0725,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.6241379310344828,
+    "delta_vt_eq_fr": -1.1610344827586208,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.77,
+     -1.31
+    ],
+    "Rat_fr": [
+     0.02,
+     0.0525
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.95,
+     0.03,
+     0.02
+    ],
+    "Rat_t_fr": [
+     0.5,
+     0.25,
+     0.96
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cooled-ceiling",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.09,
+     -0.05,
+     0.7
+    ],
+    "temporal_source": [
+     "tested",
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.45,
+     -0.77,
+     -0.45
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.9467809447877218,
+     0.014949172812437711,
+     0.03826988239984054
+    ],
+    "Rat_em_eq_fr": 0.5017,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -0.9547837352999801,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.95,
+     -1.27,
+     -0.95
+    ],
+    "Rat_fr": [
+     0.475,
+     0.0075,
+     0.0192
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.63
+    ],
+    "Rat_t_fr": [
+     0.5
+    ],
+    "convection": [
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     3.7
+    ],
+    "delta_vs_own": [
+     0.4
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.01
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.315,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.01,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.01
+    ],
+    "Rat_fr": [
+     0.315
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.57,
+     0.43
+    ],
+    "Rat_t_fr": [
+     0.5,
+     1
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     7.5,
+     9.3
+    ],
+    "delta_vs_own": [
+     1.28,
+     -0.39
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.11,
+     -1.18
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.3986013986013986,
+     0.6013986013986014
+    ],
+    "Rat_em_eq_fr": 0.715,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.7706293706293706,
+    "delta_vt_eq_fr": -1.8797202797202797,
+    "delta_vs_eq_fr": 0.2756643356643357
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0.6
+    ],
+    "delta_vs_fr": [
+     1.28,
+     -0.39
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -2,
+     -1.8
+    ],
+    "Rat_fr": [
+     0.285,
+     0.43
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.56
+    ],
+    "Rat_t_fr": [
+     0.25
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     9
+    ],
+    "delta_vs_own": [
+     -0.26
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.87
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.14,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": -0.26
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_fr": [
+     -0.26
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2
+    ],
+    "Rat_fr": [
+     0.14
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     2.1
+    ],
+    "delta_vs_own": [
+     -0.03
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.72
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -0.72,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -0.72
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0.82
+    ],
+    "temporal_source": [
+     "default"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.31
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.8
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.65,
+     0.35
+    ],
+    "Rat_t_fr": [
+     0.25,
+     1
+    ],
+    "convection": [
+     "cooled-floor",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.2
+    ],
+    "delta_vs_own": [
+     -0.25,
+     -0.08
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -1.18,
+     -0.72
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.3170731707317073,
+     0.6829268292682927
+    ],
+    "Rat_em_eq_fr": 0.5125,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.6097560975609756,
+    "delta_vt_eq_fr": -1.3658536585365855,
+    "delta_vs_eq_fr": -0.13390243902439025
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     -0.25,
+     -0.08
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.68,
+     -1.22
+    ],
+    "Rat_fr": [
+     0.1625,
+     0.35
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.29,
+     0.65
+    ],
+    "Rat_t_fr": [
+     0.25,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     5.6,
+     5.7
+    ],
+    "delta_vs_own": [
+     0.71,
+     0.76
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.58,
+     -0.91
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.10034602076124567,
+     0.8996539792387543
+    ],
+    "Rat_em_eq_fr": 0.7225,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.3768858131487889,
+    "delta_vs_eq_fr": 0.22006920415224915
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0.2
+    ],
+    "delta_vs_fr": [
+     0.4,
+     0.2
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.08,
+     -1.41
+    ],
+    "Rat_fr": [
+     0.0725,
+     0.65
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.19,
+     0.43
+    ],
+    "Rat_t_fr": [
+     0.34,
+     1
+    ],
+    "convection": [
+     "cooled-floor",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.5,
+     -0.38
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.96,
+     -0.74
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.1306105944197331,
+     0.8693894055802669
+    ],
+    "Rat_em_eq_fr": 0.4946,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.46081682167408006,
+    "delta_vt_eq_fr": -1.9738778811160533,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -2
+    ],
+    "Rat_fr": [
+     0.0646,
+     0.43
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.32,
+     0.11
+    ],
+    "Rat_t_fr": [
+     0.5,
+     0.18
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "justified",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     6.4,
+     4.7
+    ],
+    "delta_vs_own": [
+     0.94,
+     1.25
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.02,
+     -1.03
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.8898776418242491,
+     0.11012235817575083
+    ],
+    "Rat_em_eq_fr": 0.1798,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.7669632925472748,
+    "delta_vt_eq_fr": -1.8,
+    "delta_vs_eq_fr": 0.8364849833147943
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0.94,
+     0
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -1.8
+    ],
+    "Rat_fr": [
+     0.16,
+     0.0198
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.4,
+     0.31
+    ],
+    "Rat_t_fr": [
+     0.5,
+     1
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "A"
+    ],
+    "h_sp": [
+     5.7,
+     2.5
+    ],
+    "delta_vs_own": [
+     1.17,
+     1.48
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.54,
+     -1.46
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.39215686274509803,
+     0.6078431372549019
+    ],
+    "Rat_em_eq_fr": 0.51,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.6823529411764706,
+    "delta_vt_eq_fr": -1.0992156862745097,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -0.54,
+     -1.46
+    ],
+    "Rat_fr": [
+     0.2,
+     0.31
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.37,
+     0.08
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.25
+    ],
+    "convection": [
+     "cooled-floor",
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "B"
+    ],
+    "h_sp": [
+     2,
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.44,
+     0.77
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.94,
+     -0.64
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.8222222222222222,
+     0.17777777777777778
+    ],
+    "Rat_em_eq_fr": 0.1125,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.22666666666666666,
+    "delta_vt_eq_fr": -0.8866666666666667,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.35
+    ],
+    "delta_vt_fr": [
+     -0.94,
+     -0.64
+    ],
+    "Rat_fr": [
+     0.0925,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.91,
+     0
+    ],
+    "Rat_t_fr": [
+     0.44,
+     0.25
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "C"
+    ],
+    "h_sp": [
+     4.1,
+     3.2
+    ],
+    "delta_vs_own": [
+     -0.19,
+     0.33
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.99,
+     -0.76
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1,
+     0
+    ],
+    "Rat_em_eq_fr": 0.4004,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.99,
+    "delta_vs_eq_fr": 0.2
+   },
+   "intermediate": {
+    "height_variation": [
+     0.2,
+     0
+    ],
+    "delta_vs_fr": [
+     0.2,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.99,
+     -0.76
+    ],
+    "Rat_fr": [
+     0.4004,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.88,
+     0.12
+    ],
+    "Rat_t_fr": [
+     1,
+     0.25
+    ],
+    "convection": [
+     "cooled-wall",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     6.1
+    ],
+    "delta_vs_own": [
+     -0.41,
+     1.03
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -1.32,
+     -0.58
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.967032967032967,
+     0.03296703296703297
+    ],
+    "Rat_em_eq_fr": 0.91,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.3697802197802198,
+    "delta_vt_eq_fr": -1.2956043956043957,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.35,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.32,
+     -0.58
+    ],
+    "Rat_fr": [
+     0.88,
+     0.03
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.69,
+     0.05,
+     0.26
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-ceiling",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "A",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     6.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.08,
+     0.97,
+     -0.24
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "no",
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.9,
+     -0.44,
+     -0.97
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.4394904458598726,
+     0.06369426751592357,
+     0.4968152866242038
+    ],
+    "Rat_em_eq_fr": 0.3925,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5487261146496816,
+    "delta_vt_eq_fr": -0.9054777070063694,
+    "delta_vs_eq_fr": 0.050955414012738856
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.8,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0.8,
+     0
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.5,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -0.9,
+     -0.44,
+     -0.97
+    ],
+    "Rat_fr": [
+     0.1725,
+     0.025,
+     0.195
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.31,
+     0.69
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-beam",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     6.3
+    ],
+    "delta_vs_own": [
+     -0.35,
+     -0.16
+    ],
+    "temporal_source": [
+     "default",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.86,
+     -0.96
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.31,
+     0.69
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8,
+    "delta_vt_eq_fr": -1.6274,
+    "delta_vs_eq_fr": 0.552
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0.8
+    ],
+    "delta_vs_fr": [
+     0,
+     0.8
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -2,
+     -1.46
+    ],
+    "Rat_fr": [
+     0.31,
+     0.69
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.94,
+     0.06
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cooled-floor",
+     "cold-beam"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.32,
+     0.26
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no"
+    ],
+    "delta_vt_own": [
+     -1.27,
+     -1.14
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.94,
+     0.06
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.236,
+    "delta_vt_eq_fr": -1.2622,
+    "delta_vs_eq_fr": -0.2852
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     -0.32,
+     0.26
+    ],
+    "P_emconv_fr": [
+     0.2,
+     0.8
+    ],
+    "delta_vt_fr": [
+     -1.27,
+     -1.14
+    ],
+    "Rat_fr": [
+     0.94,
+     0.06
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.71,
+     0.29
+    ],
+    "Rat_t_fr": [
+     0.05,
+     0.98
+    ],
+    "convection": [
+     "cooled-ceiling",
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "C"
+    ],
+    "h_sp": [
+     7.2,
+     2.4
+    ],
+    "delta_vs_own": [
+     -0.15,
+     1.31
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.1,
+     -0.19
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.11104160150140757,
+     0.8889583984985925
+    ],
+    "Rat_em_eq_fr": 0.3197,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.36665624022521115,
+    "delta_vt_eq_fr": -0.6800062558648733,
+    "delta_vs_eq_fr": 0.08883328120112606
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8,
+     0
+    ],
+    "delta_vs_fr": [
+     0.8,
+     0
+    ],
+    "P_emconv_fr": [
+     0.5,
+     0.35
+    ],
+    "delta_vt_fr": [
+     -0.6,
+     -0.69
+    ],
+    "Rat_fr": [
+     0.0355,
+     0.2842
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [],
+    "Rat_t_fr": [],
+    "convection": [],
+    "spatial_source": [],
+    "class_em": [],
+    "h_sp": [],
+    "delta_vs_own": [],
+    "temporal_source": [],
+    "full_stop": [],
+    "delta_vt_own": []
+   },
+   "expect": {
+    "Rat_eff_fr": [],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [],
+    "delta_vs_fr": [],
+    "P_emconv_fr": [],
+    "delta_vt_fr": [],
+    "Rat_fr": []
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.87
+    ],
+    "Rat_t_fr": [
+     0.23
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     0.32
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.29
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.2001,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -0.79,
+    "delta_vs_eq_fr": 0.32
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0.32
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -0.79
+    ],
+    "Rat_fr": [
+     0.2001
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.34
+    ],
+    "Rat_t_fr": [
+     0.55
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     8.9
+    ],
+    "delta_vs_own": [
+     -0.38
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.18
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.187,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -1.68,
+    "delta_vs_eq_fr": 0.6
+   },
+   "intermediate": {
+    "height_variation": [
+     0.6
+    ],
+    "delta_vs_fr": [
+     0.6
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.68
+    ],
+    "Rat_fr": [
+     0.187
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.67,
+     0.04
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.25
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "A",
+     "B"
+    ],
+    "h_sp": [
+     9.8,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.21,
+     0.26
+    ],
+    "temporal_source": [
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.88,
+     -0.57
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.9436619718309859,
+     0.056338028169014086
+    ],
+    "Rat_em_eq_fr": 0.1775,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.9077464788732394,
+    "delta_vt_eq_fr": -0.8625352112676057,
+    "delta_vs_eq_fr": 0.2128169014084507
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2,
+     0
+    ],
+    "delta_vs_fr": [
+     0.21,
+     0.26
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -0.88,
+     -0.57
+    ],
+    "Rat_fr": [
+     0.1675,
+     0.01
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.01,
+     0.98
+    ],
+    "Rat_t_fr": [
+     1,
+     0.25
+    ],
+    "convection": [
+     "cold-air",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class",
+     "justified"
+    ],
+    "class_em": [
+     "B",
+     "C"
+    ],
+    "h_sp": [
+     6.4,
+     6.1
+    ],
+    "delta_vs_own": [
+     1.01,
+     1.06
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.02,
+     -0.42
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.0392156862745098,
+     0.9607843137254902
+    ],
+    "Rat_em_eq_fr": 0.255,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -0.9043137254901961,
+    "delta_vs_eq_fr": 1.0341176470588236
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     0
+    ],
+    "delta_vs_fr": [
+     0.4,
+     1.06
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -0.52,
+     -0.92
+    ],
+    "Rat_fr": [
+     0.01,
+     0.245
+    ]
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.93
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cold-air"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     -0.01
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.67
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.93,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.95,
+    "delta_vt_eq_fr": -1.17,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.17
+    ],
+    "Rat_fr": [
+     0.93
+    ]
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "A"
+    ],
+    "h_sp": [
+     6.5
+    ],
+    "delta_vs_own": [
+     0.05
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.77
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -0.77,
+    "delta_vs_eq_fr": 0.05
+   },
+   "intermediate": {
+    "height_variation": [
+     0.8
+    ],
+    "delta_vs_fr": [
+     0.05
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.77
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.11,
+     0.55,
+     0.34
+    ],
+    "Rat_t_fr": [
+     1,
+     1,
+     1
+    ],
+    "convection": [
+     "cold-beam",
+     "cold-air",
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "B",
+     "B",
+     "A"
+    ],
+    "h_sp": [
+     2.5,
+     2.5,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.86,
+     1.07,
+     0.86
+    ],
+    "temporal_source": [
+     "default",
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.27,
+     -0.4,
+     -0.35
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.11,
+     0.55,
+     0.34
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.7295,
+    "delta_vt_eq_fr": -1.978,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.95,
+     0.35
+    ],
+    "delta_vt_fr": [
+     -1.8,
+     -2,
+     -2
+    ],
+    "Rat_fr": [
+     0.11,
+     0.55,
+     0.34
+    ]
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     1
+    ],
+    "Rat_t_fr": [
+     1
+    ],
+    "convection": [
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class"
+    ],
+    "class_em": [
+     "C"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     1
+    ],
+    "temporal_source": [
+     "certified"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.43
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 1,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.5,
+    "delta_vt_eq_fr": -1.43,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     0
+    ],
+    "P_emconv_fr": [
+     0.5
+    ],
+    "delta_vt_fr": [
+     -1.43
+    ],
+    "Rat_fr": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.63,
+     0.09
+    ],
+    "Rat_t_fr": [
+     1,
+     1
+    ],
+    "convection": [
+     "cold-beam",
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "A"
+    ],
+    "h_sp": [
+     9,
+     2.5
+    ],
+    "delta_vs_own": [
+     0.16,
+     1.26
+    ],
+    "temporal_source": [
+     "default",
+     "default"
+    ],
+    "full_stop": [
+     "no",
+     "no"
+    ],
+    "delta_vt_own": [
+     -0.9,
+     -0.29
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.875,
+     0.125
+    ],
+    "Rat_em_eq_fr": 0.72,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.725,
+    "delta_vt_eq_fr": -2,
+    "delta_vs_eq_fr": 1.05
+   },
+   "intermediate": {
+    "height_variation": [
+     1.2,
+     0
+    ],
+    "delta_vs_fr": [
+     1.2,
+     0
+    ],
+    "P_emconv_fr": [
+     0.8,
+     0.2
+    ],
+    "delta_vt_fr": [
+     -2,
+     -2
+    ],
+    "Rat_fr": [
+     0.63,
+     0.09
+    ]
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [],
+    "Rat_t_fr": [],
+    "convection": [],
+    "spatial_source": [],
+    "class_em": [],
+    "h_sp": [],
+    "delta_vs_own": [],
+    "temporal_source": [],
+    "full_stop": [],
+    "delta_vt_own": []
+   },
+   "expect": {
+    "Rat_eff_fr": [],
+    "Rat_em_eq_fr": 0,
+    "P_sd_eq_fr": 0,
+    "P_em_eq_fr": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [],
+    "delta_vs_fr": [],
+    "P_emconv_fr": [],
+    "delta_vt_fr": [],
+    "Rat_fr": []
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.33,
+     0.65
+    ],
+    "Rat_t_fr": [
+     0.25,
+     0.25
+    ],
+    "convection": [
+     "cooled-wall",
+     "cooled-ceiling"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     9.9,
+     4.4
+    ],
+    "delta_vs_own": [
+     -0.44,
+     1.09
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.34,
+     -0.2
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.336734693877551,
+     0.6632653061224489
+    ],
+    "Rat_em_eq_fr": 0.245,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.44948979591836735,
+    "delta_vt_eq_fr": -0.7471428571428571,
+    "delta_vs_eq_fr": 0
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0,
+     0
+    ],
+    "P_emconv_fr": [
+     0.35,
+     0.5
+    ],
+    "delta_vt_fr": [
+     -0.84,
+     -0.7
+    ],
+    "Rat_fr": [
+     0.0825,
+     0.1625
+    ]
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.04,
+     0.92
+    ],
+    "Rat_t_fr": [
+     0.5,
+     0.5
+    ],
+    "convection": [
+     "cooled-wall",
+     "cooled-wall"
+    ],
+    "spatial_source": [
+     "class",
+     "class"
+    ],
+    "class_em": [
+     "A",
+     "A"
+    ],
+    "h_sp": [
+     4,
+     8.6
+    ],
+    "delta_vs_own": [
+     0.42,
+     0.32
+    ],
+    "temporal_source": [
+     "tested",
+     "tested"
+    ],
+    "full_stop": [
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.73,
+     -0.77
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.041666666666666664,
+     0.9583333333333334
+    ],
+    "Rat_em_eq_fr": 0.48,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.35,
+    "delta_vt_eq_fr": -1.2683333333333333,
+    "delta_vs_eq_fr": 1.1666666666666667
+   },
+   "intermediate": {
+    "height_variation": [
+     0.4,
+     1.2
+    ],
+    "delta_vs_fr": [
+     0.4,
+     1.2
+    ],
+    "P_emconv_fr": [
+     0.35,
+     0.35
+    ],
+    "delta_vt_fr": [
+     -1.23,
+     -1.27
+    ],
+    "Rat_fr": [
+     0.02,
+     0.46
+    ]
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.8,
+     0.18,
+     0.02
+    ],
+    "Rat_t_fr": [
+     1,
+     0.5,
+     1
+    ],
+    "convection": [
+     "cold-air",
+     "cooled-floor",
+     "cold-air"
+    ],
+    "spatial_source": [
+     "justified",
+     "justified",
+     "justified"
+    ],
+    "class_em": [
+     "B",
+     "C",
+     "C"
+    ],
+    "h_sp": [
+     2.5,
+     8,
+     7.1
+    ],
+    "delta_vs_own": [
+     0.03,
+     0.15,
+     0.4
+    ],
+    "temporal_source": [
+     "certified",
+     "certified",
+     "certified"
+    ],
+    "full_stop": [
+     "yes",
+     "no",
+     "yes"
+    ],
+    "delta_vt_own": [
+     -1.12,
+     -0.53,
+     -0.58
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     0.8791208791208791,
+     0.0989010989010989,
+     0.02197802197802198
+    ],
+    "Rat_em_eq_fr": 0.91,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.8758241758241758,
+    "delta_vt_eq_fr": -1.0497802197802197,
+    "delta_vs_eq_fr": 0.05
+   },
+   "intermediate": {
+    "height_variation": [
+     0,
+     0,
+     0
+    ],
+    "delta_vs_fr": [
+     0.03,
+     0.15,
+     0.4
+    ],
+    "P_emconv_fr": [
+     0.95,
+     0.2,
+     0.95
+    ],
+    "delta_vt_fr": [
+     -1.12,
+     -0.53,
+     -0.58
+    ],
+    "Rat_fr": [
+     0.8,
+     0.09,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Rat_s_fr": [
+     0.68
+    ],
+    "Rat_t_fr": [
+     0.74
+    ],
+    "convection": [
+     "cooled-floor"
+    ],
+    "spatial_source": [
+     "justified"
+    ],
+    "class_em": [
+     "B"
+    ],
+    "h_sp": [
+     2.5
+    ],
+    "delta_vs_own": [
+     1.15
+    ],
+    "temporal_source": [
+     "tested"
+    ],
+    "full_stop": [
+     "yes"
+    ],
+    "delta_vt_own": [
+     -0.73
+    ]
+   },
+   "expect": {
+    "Rat_eff_fr": [
+     1
+    ],
+    "Rat_em_eq_fr": 0.5032,
+    "P_sd_eq_fr": 0.5,
+    "P_em_eq_fr": 0.2,
+    "delta_vt_eq_fr": -1.23,
+    "delta_vs_eq_fr": 1.15
+   },
+   "intermediate": {
+    "height_variation": [
+     0
+    ],
+    "delta_vs_fr": [
+     1.15
+    ],
+    "P_emconv_fr": [
+     0.2
+    ],
+    "delta_vt_fr": [
+     -1.23
+    ],
+    "Rat_fr": [
+     0.5032
+    ]
+   }
+  }
+ ]
+}

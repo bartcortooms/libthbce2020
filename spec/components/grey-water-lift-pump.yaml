@@ -1,0 +1,150 @@
+id: grey-water-lift-pump
+title: Electricity of the pump that lifts waste water to a heat exchanger
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.21.7
+  sheet: 9.21 C_BAT_Récupérateur de chaleur sur les eaux grises
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  If the drain of a shower lies too low for the heat exchanger, a pump lifts the waste water. It runs as long as it takes to move the water of the hour.
+  This component returns that time and the energy that the pumps use.
+how_to_use: >
+  Run it once per hour for each emitter that has grey-water-recovery and such pumps, after that component and with the same units in the same order. Give a unit without pump the power 0.
+  Q_relevage_em is an output of the sheet (Table 299, p. 1245), but the sheet does not say where it goes. Pass it to energy-use-of-a-zone-or-building as an amount with poste ecs and energie elec. See the readings use-of-the-electricity and primary-energy.
+  A search of the text of 2012 for this kind of recovery found nothing, so no reading has an entry for it.
+
+indexes:
+  unit: 'one kind of exchanger with its showers and its pump (index u), as in grey-water-recovery'
+
+constants:
+  debit_nominal: { unit: L/h, value: '480', table: '299', page: 1247, meaning: flow of one shower }
+  k_simultaneite: { unit: '1', value: '0.8', eq: '2223', page: 1268, meaning: numerator of the factor for showers in use at the same time }
+  Nb_seuil: { unit: '1', value: '5', eq: '2223', page: 1268, meaning: 'number of showers from which that factor applies. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step' }
+
+inputs:
+  P_relevage: { unit: W, per: unit, meaning: 'nominal power of one pump, printed Prelevage,nominal (Table 299, p. 1245). It has no default' }
+  Nb_echangeurs: { unit: '1', per: unit, meaning: 'number of identical exchangers of this kind, each with its pump, as in grey-water-recovery' }
+  Nb_relies: { unit: '1', per: unit, meaning: 'showers and baths whose drains lead to one such exchanger, as in grey-water-recovery' }
+  V_eg_recup: { unit: L, per: unit, from: grey-water-recovery, meaning: waste water that runs through one exchanger in this hour (Eq. 2164) }
+
+equations:
+  C_simultaneite: { unit: '1', per: unit, eq: '2223', page: 1268, is: k_simultaneite / sqrt(Nb_relies - 1) if Nb_relies >= Nb_seuil else 1, meaning: 'part of the showers for which the pump is sized. See the reading limit-of-five-showers' }
+  debit_relevage: { unit: L/h, per: unit, eq: '2222', page: '1267, 1268', is: C_simultaneite * Nb_relies * debit_nominal, meaning: 'nominal flow of one pump, printed debitnominal,relevage' }
+  dt_effectif: { unit: h, per: unit, eq: '2221', page: 1267, is: V_eg_recup / debit_relevage, meaning: 'time that one pump runs in this hour. The page prints this fraction upside down, see the reading running-time. For more than an hour see longer-than-an-hour' }
+  Q_relevage_u: { unit: Wh, per: unit, eq: '2220', page: 1267, is: P_relevage * dt_effectif, meaning: energy that one pump uses }
+  Q_relevage_em: { unit: Wh, eq: '2224', page: 1268, is: 'sum_over(unit, Nb_echangeurs * Q_relevage_u)', meaning: 'the same for all pumps of the emitter' }
+
+outputs: [debit_relevage, dt_effectif, Q_relevage_em]
+
+readings:
+  running-time:
+    kind: error
+    question: How long does the pump run?
+    where: Eq. 2221, p. 1267
+    options:
+      as-printed:
+        says: The flow of the pump divided by the volume of water. Its unit is 1/h, so the formula above cannot hold it. It is not calculated here.
+      volume-by-flow:
+        says: The volume divided by the flow, and 0 without water.
+        sets:
+          dt_effectif: 0 * one_hour if V_eg_recup == 0 else V_eg_recup / debit_relevage
+    chosen: volume-by-flow
+    because: >
+      The page gives the result in hours, the flow in L/h and Table 299 the volume in L. Only the volume divided by the flow is in hours. As printed, less water would make the pump run longer. An exchanger without a shower has no water and no
+      flow. The formula would divide 0 by 0, so the time is set to 0 whenever there is no water.
+    status: Follows from the units on the page.
+  limit-of-five-showers:
+    kind: contradiction
+    question: From how many showers on is the pump sized for only a part of them?
+    where: Eq. 2223, p. 1268, against Eqs. 2172 and 2174, pp. 1250–1251
+    options:
+      as-printed:
+        says: From five on.
+      from-two:
+        says: From two on, as in Eq. 2174.
+        sets:
+          C_simultaneite: k_simultaneite / sqrt(Nb_relies - 1) if Nb_relies >= 2 else 1
+    chosen: as-printed
+    because: >
+      The limit is printed clearly, and Eq. 2174 counts the showers taken in an hour, not the appliances. Against it, the flow falls at the limit: a pump for four showers moves 1920 L/h, one for five only 960. It takes 24 showers to
+      pass 1920 again. With the other limit the flow never falls. A smaller flow means a longer time and more energy.
+    status: No official answer known.
+  longer-than-an-hour:
+    kind: gap
+    question: What if the pump needs more than an hour for the water of one hour?
+    where: Eqs. 2220 and 2221, p. 1267
+    options:
+      as-printed:
+        says: The energy follows from the whole time.
+      at-most-one-hour:
+        says: The energy follows from one hour at most. The rest of the water is forgotten.
+        sets:
+          Q_relevage_u: P_relevage * min(dt_effectif, one_hour)
+    chosen: as-printed
+    because: The page has no limit, and all the water must be lifted at some time. The text does not carry water over to the next hour.
+    status: No official answer known.
+  use-of-the-electricity:
+    kind: gap
+    question: To which use does the electricity of the pump belong?
+    where: Eq. 2224, p. 1268, and Eqs. 2503 and 2505, p. 1390
+    options:
+      hot-water:
+        says: To hot water, with that of the generators.
+      pumps:
+        says: To the pumps of the water networks.
+      none:
+        says: To none. It is a result that is only shown.
+    chosen: hot-water
+    because: >
+      The equations on p. 1390 have no term for it. Eq. 2503 has generators and Eq. 2505 networks of pipes to the rooms. The pump serves only the recovery for hot water, and Annexe II, §5.2.2 (page numbered 94), counts the auxiliaries of generators in
+      the use that they serve. The exchanger is not a generator, so this is by analogy. Leaving it out would hide a part of what the recovery costs. The caller passes it on, so no formula changes.
+    status: No official answer known. The choice is ours.
+  primary-energy:
+    kind: contradiction
+    question: Is the result electricity or primary energy?
+    where: The sentences above Eqs. 2220 and 2224 and Table 299, p. 1245, against Eq. 2220, p. 1267
+    options:
+      electricity:
+        says: It is the electricity that the pumps take.
+      primary-energy:
+        says: It is primary energy, as the text calls it. The number is the same, but it must not be multiplied by a primary energy factor again.
+    chosen: electricity
+    because: >
+      Eq. 2220 multiplies the nominal power of the pump by a time, without a factor for primary energy. The sheet does not say whether that power is the electrical one. Against it, the text says primary energy three times.
+    status: No official answer known.
+
+domain:
+  - { require: P_relevage >= 0 and Nb_echangeurs >= 0 and Nb_relies >= 0 and V_eg_recup >= 0, per: unit, because: 'powers, numbers and volumes are not negative' }
+  - { require: V_eg_recup == 0 or Nb_relies > 0, per: unit, because: 'without a shower on the exchanger no water runs through it (Eq. 2159, p. 1248)' }
+
+properties:
+  - name: in its time each pump moves the water of the hour
+    per: unit
+    zero: dt_effectif * debit_relevage - V_eg_recup
+  - name: up to four showers the pump can take all of them at once
+    per: unit
+    when: Nb_relies < 5
+    zero: debit_relevage - Nb_relies * debit_nominal
+  - name: from five on it is sized for part of them
+    per: unit
+    when: Nb_relies >= 5
+    zero: (debit_relevage / debit_nominal) ** 2 * (Nb_relies - 1) - (k_simultaneite * Nb_relies) ** 2
+  - name: twice the water takes twice the time and the energy
+    scale: { by: '2', of: [V_eg_recup], grows: [dt_effectif, Q_relevage_em] }
+  - name: twice the power uses twice the energy
+    scale: { by: '2', of: [P_relevage], grows: [Q_relevage_em] }
+  - name: twice as many units use twice the energy
+    scale: { by: '2', of: [Nb_echangeurs], grows: [Q_relevage_em] }
+  - name: the energy is the power times the hours, added up over all pumps
+    zero: Q_relevage_em - sum_over(unit, P_relevage * dt_effectif * Nb_echangeurs)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

@@ -1,0 +1,629 @@
+id: grey-water-recovery
+title: Heat that the drains of showers give back to the cold water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.21.2 to 9.21.4 and 9.21.6, for recovery inside one group (Eqs. 2156 to 2200 and 2212 to 2219)
+  sheet: 9.21 C_BAT_Récupérateur de chaleur sur les eaux grises
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Water that runs from a shower into the drain is still warm. A heat exchanger in the drain uses it to warm the cold water on its way in.
+  The warmed water can go to the taps, to the water heater, or to both. At the taps less hot water is then mixed in. At the heater the water
+  has less far to go. This component returns the temperature of the warmed water and the hot water that is still needed in one hour.
+how_to_use: >
+  Run it once per hour for each emitter of the group that has a recovery system (I_recup = 1), after hot-water-needs. An emitter is what hot-water-needs calls one: all the taps,
+  showers and baths of the group on one hot water system. For an emitter without recovery, keep the results of hot-water-needs.
+  What changes for the other components:
+  Q_w_em takes the place of the Q_w_em of hot-water-needs, for hot-water-pipes-of-a-group and all that follows. With the position heater it has the same value. The need of the group, Q_w_gr,
+  is the sum over its emitters, with these new values (Eqs. 2183, 2186 and 2189).
+  theta_entrant takes the place of the cold water as theta_entrant of tank-zones. It is warmer only with the positions taps-and-heater and heater.
+  Keep the cold water itself as theta_entrant of tank-draw (Eq. 1791, p. 1105): Q_w_em is counted from the cold water in every position, so the volume that tank-draw finds is right, and
+  the tank supplies only what the preheated water still lacks. If several emitters draw from one tank, see the reading one-tank-for-several-emitters. If tank-draw got the preheated temperature too, nothing would be saved at the heater. See the reading need-from-the-cold-water.
+  A water heater without a tank has no theta_entrant, and the sheet gives it nothing else: with the position heater it then saves nothing.
+  Nothing else changes: not the volume at 40 °C (V_uw_em), the correction of hot-water-taps or the uncorrected need Q_w_bruts_gr.
+  Several showers can share one exchanger. Such an exchanger with its showers is a unit here (index u). Describe identical units once and give their number. A house with one exchanger under its only shower has one unit with
+  Nb_echangeurs = 1, Nb_relies = 1 and Nb_non_relies = 0. Baths count as showers (p. 1248).
+  Table 299 numbers the positions: 0 is taps-and-heater, 1 is heater, 2 is taps. Figure 205 (p. 1241) sends the preheated temperature back to the needs for positions 0 and 1. That is a slip: p. 1247 and the formulas need it for 0 and 2.
+  Left out: one exchanger for several groups (Type 0, p. 1242, Eqs. 2201 to 2211), and the pump that lifts the waste water, which is in grey-water-lift-pump.
+  The titles on p. 1266 give the numbers of the two types the other way round. The lines under them agree with p. 1242: 0 is several groups, 1 is one group.
+  Page 1241 admits only exchangers that need no cleaning or are easy to clean. Nothing here can check that.
+  Pages 1057 to 1066 print the calculation of the volumes and needs a second time (Eqs. 1695 to 1728), with the same mistakes. A search of the text of 2012 for this kind of recovery found nothing. Only the reading share-of-the-showers has an entry for it.
+
+indexes:
+  unit: 'one kind of exchanger with the showers and baths near it (index u, configuration unitaire). Identical ones are counted by Nb_echangeurs'
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '299, 303', page: '1247, 1265', meaning: 'density of water, printed ρeau in the tables' }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '299, 303', page: '1247, 1266', meaning: 'specific heat of water, printed cp,eau in the tables' }
+  theta_uw: { unit: degC, value: '40', section: 9.21.2.4.1, page: 1249, meaning: temperature of the mixed water at the tap }
+  dtheta_util: { unit: K, value: '3', eq: '2165', page: 1249, meaning: 'what the water loses between the shower head and the drain. Printed °C' }
+  debit_nominal: { unit: L/h, value: '480', table: '299', page: 1247, meaning: flow of one shower }
+  dt_arrondi: { unit: h, value: '0.083', table: '299', page: 1247, meaning: 'length of one shower, as the column of values prints it. See the reading length-of-a-shower' }
+  dt_cinq_minutes: { unit: h, value: '1/12', table: '299', page: 1247, meaning: 'the 5 minutes of the description in the same row. It serves an option of that reading only' }
+  k_simultaneite: { unit: '1', value: '0.8', eq: '2174, 2177', page: 1251, meaning: numerator of the factor for draws at the same time }
+  theta_amb: { unit: degC, value: '20', table: '301', page: 1259, meaning: temperature of heated rooms }
+  k_vc: { unit: 1/m, value: '0.0016', eq: '2199', page: 1260, meaning: 'share of the temperature difference that is lost per metre of drain in the heated volume. Printed 0,16/100' }
+  k_vnc: { unit: 1/m, value: '0.003', eq: '2199', page: 1260, meaning: 'the same outside the heated volume. Printed 0,30/100' }
+  f_justifie: { unit: '1', value: '0.9', section: 9.21.6.3.2.1, page: 1266, meaning: 'factor on values from a test report. The names of these factors are ours' }
+  f_declare: { unit: '1', value: '0.8', section: 9.21.6.3.2.1, page: '1266, 1267', meaning: 'factor on values that the maker declares, and in the default value' }
+  eps_plafond: { unit: '1', value: '0.15', section: 9.21.6.3.2.1, page: '1266, 1267', meaning: 'highest efficiency for values that the maker declares. The default is 0.8 times this number' }
+
+inputs:
+  T_position: { unit: choice, one_of: [taps-and-heater, heater, taps], meaning: 'where the preheated water goes: to the mixing taps and the hot water tank (0), to the tank only (1), or to the taps only (2) (p. 1242). One position for the whole emitter' }
+  V_uw_em: { unit: L, from: hot-water-needs, meaning: 'water at 40 °C that this emitter draws in this hour, after the correction for the taps. Take the value of this emitter. Page 1248 refers to 9.5.3.2 for the weekly volume. It is in 9.6.3.3' }
+  V_uw_gr: { unit: L, meaning: 'the same for the whole group: the sum of V_uw_em of hot-water-needs (Eq. 2156, p. 1248). Used only by the other option of water-of-the-group. With one emitter it is V_uw_em' }
+  Nb_autres_emetteurs: { unit: '1', meaning: 'showers and baths in the units of the other emitters of the group, added up as the reading identical-units says. Used only by the same option. 0 with one emitter. The name is ours' }
+  Rat_douches_bains: { unit: '1', meaning: 'percentage of the hot water that is used for showers and baths, from 0 to 100 (Table 299, p. 1244). 80 in homes, 50 in offices and 0 for every other use (Table 274, p. 1047, which is T274 of hot-water-taps, as 0.8 and 0.5). With 0 nothing is recovered. Pass 80, not 0.8: that is accepted and means less than 1 %. See the reading share-of-the-showers' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour. The sheet also prints θef for it' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  theta_2nd_e: { unit: degC, meaning: 'temperature of the water in the pipes of this emitter, 53 °C by convention. Pass what hot-water-pipes-of-a-group gets for it. The taps get their hot water at this temperature (Eq. 1679, p. 1048)' }
+  Nb_echangeurs: { unit: '1', per: unit, meaning: number of identical exchangers of this kind (p. 1243) }
+  Nb_relies: { unit: '1', per: unit, meaning: 'showers and baths whose drains lead to one such exchanger' }
+  Nb_non_relies: { unit: '1', per: unit, meaning: 'showers and baths of the emitter that have no exchanger, counted for each exchanger of this kind. Page 1243 says that they are the ones nearby. Count every shower and bath of the emitter exactly once. See the reading showers-without-exchanger' }
+  valeur_eps: { unit: choice, per: unit, one_of: [certified, justified, declared, default], meaning: 'where eps_saisie and C_trans come from: certified or justified by an accredited independent body, declared by the maker, or default if at least one of the two is not known (pp. 1266–1267)' }
+  eps_saisie: { unit: '1', per: unit, meaning: 'efficiency of the exchanger as entered: the part of the greatest possible heat that it passes on. Printed εech_eg_fixe. No effect with default. The name is ours, see the reading efficiency-corrected-once' }
+  C_trans: { unit: '1', per: unit, meaning: 'factor for the time that the exchanger needs to warm up (Table 303, p. 1265). No effect with default. The sheet does not say how it is measured' }
+  L_evac_vc: { unit: m, per: unit, meaning: 'length of the drain from the shower to the exchanger inside the heated volume (Table 301, p. 1258). 0 for an exchanger under the shower tray' }
+  L_evac_vnc: { unit: m, per: unit, meaning: 'the same outside the heated volume, where the air is taken as outdoor air' }
+
+state:
+  theta_ec_previous:
+    unit: degC
+    from: tank-zones.theta_b4
+    run: heating
+    meaning: 'temperature of the hot water drawn from the tank in the previous hour, printed θec(h−1). Used for the flow of the cold water only. Pass 55 if there is no tank. See the reading temperature-of-the-hot-water'
+    initial: '55 °C, the default of Table 299 (p. 1244). The tank itself starts at 50 °C (p. 1092)'
+
+equations:
+  Rat: { unit: '1', eq: '2161', page: 1249, is: (100 - Rat_douches_bains) / 100, meaning: share of the hot water that is used for showers and baths }
+  Nb_douches_bains: { unit: '1', per: unit, eq: '2162', page: 1249, is: Nb_relies + Nb_non_relies, meaning: 'showers and baths of one unit, with an exchanger or without' }
+  Nb_comptes: { unit: '1', per: unit, eq: '2159', page: 1248, is: Nb_douches_bains, meaning: 'what one kind of unit adds to the total number, the term of the double sum. The name is ours' }
+  Nb_ailleurs: { unit: '1', eq: '2159', page: 1248, is: Nb_autres_emetteurs, meaning: 'what the other emitters add to that sum. The name is ours' }
+  Nb_total: { unit: '1', eq: '2159, 2160', page: 1248, is: 'sum_over(unit, Nb_comptes) + Nb_ailleurs', meaning: 'all showers and baths among which the water is shared. The name is ours' }
+  V_partage: { unit: L, eq: '2159, 2160', page: 1248, is: V_uw_gr, meaning: 'the water that is shared among them. The name is ours' }
+  V_uw_relies: { unit: L, per: unit, eq: '2159', page: 1248, is: Rat * Nb_relies / Nb_total * V_partage, meaning: 'water at 40 °C drawn by the showers and baths on one exchanger' }
+  V_uw_non_relies: { unit: L, per: unit, eq: '2160', page: 1248, is: Rat * Nb_non_relies / Nb_total * V_partage, meaning: 'the same for those of the unit without exchanger' }
+  V_uw_u: { unit: L, per: unit, eq: '2158, 2163', page: '1248, 1249', is: V_uw_relies + V_uw_non_relies, meaning: 'both together. As much leaves as waste water' }
+  V_eg_recup: { unit: L, per: unit, eq: '2164', page: 1249, is: V_uw_relies, meaning: waste water that runs through one exchanger }
+  theta_eg: { unit: degC, per: unit, eq: '2166, 2195', page: '1249, 1259', is: theta_uw - dtheta_util, meaning: temperature of the water that enters the drain }
+
+  dt_nominal: { unit: h, table: '299', page: 1247, basis: Table 299 gives the value., is: dt_arrondi, meaning: length of one shower }
+  V_uw_equiv: { unit: L, eq: '2168', page: 1250, is: debit_nominal * dt_nominal, meaning: 'water of one shower. The sentence above the equation gives m³, m³/s and s, Table 299 L, L/h and h. Both give the same volume' }
+  N_relies: { unit: '1', per: unit, eq: '2167', page: 1250, is: -floor(-(V_uw_relies / V_uw_equiv)), meaning: 'number of showers taken in this hour above one exchanger, rounded up. The brackets on the page have a bar at the top only' }
+  N_non_relies: { unit: '1', per: unit, eq: '2169', page: 1250, is: -floor(-(V_uw_non_relies / V_uw_equiv)), meaning: the same for those without exchanger }
+  debit_effectif_relies: { unit: L/h, per: unit, eq: '2170', page: 1250, is: V_uw_relies / (N_relies * dt_nominal), meaning: 'flow of one such shower. All last as long, so the flow is what varies' }
+  debit_effectif_non_relies: { unit: L/h, per: unit, eq: '2171', page: 1250, is: V_uw_non_relies / (N_non_relies * dt_nominal), meaning: the same for those without exchanger }
+  Y_relies: { unit: '1', per: unit, eq: '2172, 2174', page: '1250, 1251', is: 1 if N_relies == 1 else k_simultaneite / sqrt(N_relies - 1), meaning: 'part of the showers that run at the same time. A single one has no factor (Eq. 2172)' }
+  Y_non_relies: { unit: '1', per: unit, eq: '2175, 2177', page: 1251, is: 1 if N_non_relies == 1 else k_simultaneite / sqrt(N_non_relies - 1), meaning: 'the same for those without exchanger. The sentence above Eq. 2177 says "reliés", the names in it say the opposite' }
+  debit_eg_recup: { unit: L/h, per: unit, eq: '2172, 2173, 2193', page: '1250, 1251, 1259', is: N_relies * debit_effectif_relies * Y_relies, meaning: 'waste water that runs through one exchanger while showers are in use. Printed with gw for eg in Eq. 2193' }
+  debit_eg_non_recup: { unit: L/h, per: unit, eq: '2175, 2176', page: 1251, is: N_non_relies * debit_effectif_non_relies * Y_non_relies, meaning: waste water of the unit that runs past the exchanger }
+
+  b_2nd_e: { unit: '1', per: unit, eq: '2196', page: 1260, is: L_evac_vnc / (L_evac_vc + L_evac_vnc), meaning: part of the drain that lies outside the heated volume }
+  theta_air: { unit: degC, per: unit, eq: '2197', page: 1260, is: (1 - b_2nd_e) * theta_amb + b_2nd_e * theta_ext, meaning: average temperature of the air around the drain }
+  F_am: { unit: '1', per: unit, eq: '2199', page: 1260, is: 1 - k_vc * L_evac_vc - k_vnc * L_evac_vnc, meaning: part of the temperature difference that is left at the end of the drain }
+  dtheta_2nd_e: { unit: K, per: unit, eq: '2198', page: 1260, is: (1 - F_am) * (theta_eg - theta_air), meaning: 'what the water loses in the drain. Below 0 it warms up' }
+  theta_eg_ech: { unit: degC, per: unit, eq: '2200, 2212', page: '1260, 1266', is: theta_eg - dtheta_2nd_e, meaning: 'temperature of the waste water that enters the exchanger. Eq. 2200 gives the name θeg^2nd-e, already used in Eq. 2195, a second value' }
+
+  eps_fixe:
+    unit: '1'
+    per: unit
+    section: 9.21.6.3.2.1
+    page: '1266, 1267'
+    basis: The four cases are a list without equation numbers.
+    is: >
+      C_trans * eps_saisie if valeur_eps == 'certified' else (f_justifie * C_trans * eps_saisie if valeur_eps == 'justified'
+      else (min(f_declare * C_trans * eps_saisie, eps_plafond) if valeur_eps == 'declared' else f_declare * eps_plafond))
+    meaning: 'efficiency that is used. Table 303 also lists a heat exchange coefficient UA, and no equation uses it. A poor exchanger with values from its maker can get less than the default'
+  dtheta_max: { unit: K, per: unit, basis: 'The first terms of Eq. 2218, named here once.', is: eps_fixe * (theta_eg_ech - theta_cw), meaning: 'by how much the cold water is warmed if no more of it flows than of waste water' }
+  theta_ep_boucle:
+    unit: degC
+    per: unit
+    basis: >
+      Where the loop of p. 1252 comes to rest. The page prints no formula for that. See the reading end-of-the-loop.
+    is: >
+      theta_cw + dtheta_max if theta_ec_previous >= theta_uw
+      else ((theta_uw + theta_cw + dtheta_max) - sqrt((theta_uw - theta_cw - dtheta_max) ** 2 + 4 * dtheta_max * (theta_uw - theta_ec_previous))) / 2
+    meaning: 'temperature of the preheated water if it goes to the taps only. As long as the hot water is at least at 40 °C, less cold water than waste water flows, and the first line holds. The root is never taken of a negative number, because the second line is for hot water below 40 °C'
+  debit_ef:
+    unit: L/h
+    per: unit
+    eq: '2178, 2180, 2194'
+    page: '1251, 1252, 1259'
+    is: >
+      debit_eg_recup + debit_eg_non_recup if T_position == 'taps-and-heater'
+      else ((debit_eg_recup + debit_eg_non_recup) * (theta_uw - theta_cw) / (theta_ec_previous - theta_cw) if T_position == 'heater'
+      else debit_eg_recup * (theta_uw - theta_ep_boucle) / (theta_ec_previous - theta_ep_boucle))
+    meaning: 'cold water that runs through one exchanger. The line for taps is the last step of the loop on p. 1252. The water of taps that are neither shower nor bath is not in it'
+  C_eg: { unit: W/K, per: unit, eq: '2214, 2216', page: '1266, 1267', is: rho_w * c_w * debit_eg_recup, meaning: heat that the waste water carries per kelvin }
+  C_ef: { unit: W/K, per: unit, eq: '2213, 2217', page: '1266, 1267', is: rho_w * c_w * debit_ef, meaning: heat that the cold water carries per kelvin }
+  eps_ech_eg: { unit: '1', per: unit, eq: '2215', page: 1267, is: 0 if C_ef == 0 or C_eg == 0 else eps_fixe, meaning: efficiency in this hour }
+  theta_ep: { unit: degC, per: unit, eq: '2218', page: 1267, is: 'theta_cw + eps_ech_eg * (theta_eg_ech - theta_cw) * min(C_eg, C_ef) / C_ef', meaning: temperature of the preheated water behind one exchanger }
+  theta_eg_evac: { unit: degC, per: unit, eq: '2219', page: 1267, is: 'theta_eg_ech + eps_ech_eg * (theta_cw - theta_eg_ech) * min(C_eg, C_ef) / C_eg', meaning: 'temperature of the waste water behind the exchanger. The sentence above the equation calls it preheated. It is cooled' }
+  theta_ep_em:
+    unit: degC
+    basis: The text has one θep for the emitter and does not say how to find it from several units. See the reading several-kinds-of-units.
+    is: 'theta_cw if sum_over(unit, Nb_echangeurs * V_uw_u) == 0 else sum_over(unit, Nb_echangeurs * V_uw_u * theta_ep) / sum_over(unit, Nb_echangeurs * V_uw_u)'
+    meaning: 'temperature of the preheated water for the whole emitter. With one kind of unit it is theta_ep. No effect with the position taps'
+
+  theta_ec: { unit: degC, eq: '1679', page: 1048, is: theta_2nd_e, meaning: 'temperature of the hot water at the taps, printed θec(h) in Eqs. 2181 to 2187 and θec in Eqs. 2183, 2186 and 2189. See the reading temperature-of-the-hot-water' }
+  V_ec_u:
+    unit: L
+    per: unit
+    eq: '2181, 2184, 2187'
+    page: '1253, 1254'
+    is: >
+      V_uw_u * (theta_uw - theta_ep) / (theta_ec - theta_ep) if T_position == 'taps-and-heater'
+      else (V_uw_u * (theta_uw - theta_cw) / (theta_ec - theta_cw) if T_position == 'heater'
+      else V_uw_relies * (theta_uw - theta_ep) / (theta_ec - theta_ep) + V_uw_non_relies * (theta_uw - theta_cw) / (theta_ec - theta_cw))
+    meaning: hot water that the showers and baths of one unit take
+  theta_autres:
+    unit: degC
+    basis: The last part of Eq. 2185 takes θep for all the water of the emitter, that of Eq. 2182 the cold water. For the position taps the text gives nothing.
+    is: theta_ep_em if T_position == 'taps-and-heater' else theta_cw
+    meaning: 'temperature of the water that the taps mix in where there is neither a shower nor a bath. The name is ours'
+  V_ec_em:
+    unit: L
+    eq: '2182, 2185, 2188'
+    page: '1253, 1254'
+    is: >
+      V_uw_em * (theta_uw - theta_ep_em) / (theta_ec - theta_ep_em) if T_position == 'taps-and-heater'
+      else (V_uw_em * (theta_uw - theta_cw) / (theta_ec - theta_cw) if T_position == 'heater'
+      else sum_over(unit, Nb_echangeurs * V_ec_u))
+    meaning: 'hot water that the whole emitter takes. The page prints it for one kind of unit. See the reading water-of-the-other-taps'
+  theta_entrant: { unit: degC, eq: '2191, 2192', page: 1257, is: theta_cw if T_position == 'taps' else theta_ep_em, meaning: 'temperature of the water that enters the tank, for tank-zones. Eq. 1774 (p. 1094) says the same' }
+  Q_w_em: { unit: Wh, eq: '2183, 2186, 2189', page: '1253, 1254', is: rho_w * c_w * V_ec_em * (theta_ec - theta_cw), meaning: 'heat needed for that water, counted from the cold water. It takes the place of Q_w_em of hot-water-needs' }
+
+outputs: [V_eg_recup, debit_eg_recup, debit_ef, theta_eg_ech, eps_fixe, theta_ep, theta_eg_evac, V_ec_em, Q_w_em, theta_entrant]
+
+readings:
+  share-of-the-showers:
+    kind: contradiction
+    question: Is Rat the share of the showers and baths, or of all the rest?
+    where: Eq. 2161, p. 1249, against the sentences around it, and Table 274, p. 1047
+    options:
+      as-printed:
+        says: Rat is 100 less the percentage for showers and baths. In homes that is 0.2.
+      the-share-itself:
+        says: Rat is the percentage for showers and baths, divided by 100. In homes that is 0.8.
+        sets:
+          Rat: Rat_douches_bains / 100
+    chosen: the-share-itself
+    because: >
+      The sentence above the equation calls Rat the proportion of the needs that goes to showers and baths. The one below calls Rat_douches-bains the percentage of the same thing. The equation makes one the opposite
+      of the other. Eqs. 2159 and 2160 multiply Rat by the water and share the product among the showers and baths, which fits only the first meaning. With the printed formula the exchanger would get the water
+      of the washbasins and the kitchen. Against it, Eq. 1700 (p. 1060) prints the same formula. For uses such as hotels Table 274 gives 0 %. The printed formula would then send all their water through showers.
+      Page 1047 says that the value lies between 0 and 1. A program that puts 0.8 into the printed formula gets 0.992.
+    in_2012: 'Page 939 has no recovery, but defines Ratdouches-bains in the same way: the percentage of the weekly needs for showers and baths. Table 207 gives 80 % for homes.'
+    status: No official answer known for 2020. The previous official text prints only the definition of the percentage.
+  identical-units:
+    kind: error
+    question: Are the showers of identical units all counted in the total by which the water is shared?
+    where: Eqs. 2159 and 2160, against Eq. 2157, p. 1248
+    options:
+      as-printed:
+        says: No. Each kind of unit counts once in the sum, however many exchangers of that kind there are.
+      all-of-them:
+        says: Yes. Each kind counts as often as it is there.
+        sets:
+          Nb_comptes: Nb_echangeurs * Nb_douches_bains
+    chosen: all-of-them
+    because: >
+      Eq. 2157 multiplies the water of a unit by the number of exchangers. With ten identical units in an emitter the showers would then draw ten times their water. With one exchanger of each kind both options agree.
+      A caller could also write ten identical units one by one. Only this option then gives the same result.
+    status: Algebra, given Eq. 2157. No official answer known.
+  water-of-the-group:
+    kind: contradiction
+    question: Do the units share the water of their own emitter, or that of the whole group?
+    where: Eqs. 2159 and 2160, p. 1248, against Eq. 2157, p. 1248, and Eqs. 2182 and 2185, p. 1253
+    options:
+      as-printed:
+        says: The water of the group is shared among all the showers and baths of the group.
+      of-the-emitter:
+        says: The water of the emitter is shared among its own showers and baths.
+        sets:
+          V_partage: V_uw_em
+          Nb_ailleurs: '0'
+    chosen: of-the-emitter
+    because: >
+      Eq. 2157 says that the units of an emitter add up to the water of that emitter, and Eqs. 2182 and 2185 use that. If the group is shared, this holds only if the water of the emitters happens to be in proportion to their
+      showers. In homes the water of an emitter follows its floor area (Eq. 1682, p. 1055), for other uses a number that is entered. An emitter without recovery is not asked for its showers (p. 1243), so its water would run through the exchangers of the others. Against it, the
+      equations print the group clearly, here and on p. 1060. In a group with one emitter, such as most houses, both options agree.
+    status: No official answer known. Open for a group with several hot water systems.
+  water-of-the-other-taps:
+    kind: contradiction
+    question: What happens to the hot water that is used neither for a shower nor for a bath?
+    where: Eqs. 2182, 2184 and 2185, p. 1253, and Eqs. 2187 and 2188, p. 1254, against Eqs. 2157 to 2160, p. 1248
+    options:
+      as-printed:
+        says: >
+          With the positions heater and taps-and-heater it is included, because the last part of Eqs. 2182 and 2185 starts from all the water of the emitter. The other taps then get the
+          preheated water too. With the position taps it is missing, because Eq. 2188 adds up only showers and baths.
+      count-it-everywhere:
+        says: >
+          As printed, and with the position taps the other taps mix their water with cold water. The formula adds the units and the other taps. With one kind of unit it gives what the last parts of Eqs. 2182 and 2185 give.
+        sets:
+          V_ec_em: 'sum_over(unit, Nb_echangeurs * V_ec_u) + (V_uw_em - sum_over(unit, Nb_echangeurs * V_uw_u)) * (theta_uw - theta_autres) / (theta_ec - theta_autres)'
+      preheated-showers-only:
+        says: The other taps mix their water with cold water in every position. Only showers and baths get the preheated water.
+        sets:
+          V_ec_em: 'sum_over(unit, Nb_echangeurs * V_ec_u) + (V_uw_em - sum_over(unit, Nb_echangeurs * V_uw_u)) * (theta_uw - theta_cw) / (theta_ec - theta_cw)'
+      showers-only:
+        says: The needs are those of the showers and baths in every position, as the middle part of Eqs. 2182 and 2185 gives them. The other water disappears.
+        sets:
+          V_ec_em: 'sum_over(unit, Nb_echangeurs * V_ec_u)'
+    chosen: count-it-everywhere
+    because: >
+      Eq. 2157 says that the units add up to all the water of the emitter. By Eqs. 2158 to 2160 they add up to the part Rat of it, 80 % in homes. Page 1253 says that the position heater does not change the needs, and only the last
+      part of Eq. 2182 gives that. With the position taps, Eq. 2188 would cut the needs by 20 % with an exchanger that recovers nothing, while p. 1254 says that only the connected
+      showers save. With taps-and-heater the last part of Eq. 2185 is followed, and p. 1242 says that all the cold water for the taps and the tank runs through the exchanger. Against it, Eq. 2184 is for the showers, and
+      all the
+      water is then taken to be as warm as while someone showers. If every shower is connected, this counts 25 % more heat than the waste water gives off. Heat does not balance over the hour in other cases either: the flows of the showers with and without
+      exchanger have their own factors (Eqs. 2174 and 2177), so they are not in proportion to the volumes.
+    status: No official answer known. The choice for the position taps-and-heater is the least certain.
+  previous-temperature:
+    kind: error
+    question: Which temperature stands in the denominator of Eq. 2180?
+    where: Eq. 2180, p. 1252, against Eq. 2179, p. 1251
+    options:
+      as-printed:
+        says: The cold water of the previous hour less the cold water of this hour. That is 0 whenever the cold water keeps its temperature, so it has no value. It is not calculated here.
+      hot-water:
+        says: The hot water of the previous hour less the cold water, as in Eq. 2179.
+    chosen: hot-water
+    because: >
+      The sentences around it say that the flow follows from the volume of Eq. 2179. That equation has the hot water there. Eq. 1719 (p. 1063) has the same mistake.
+    status: Algebra, given Eq. 2179.
+  temperature-of-the-hot-water:
+    kind: contradiction
+    question: Which temperature has the hot water?
+    where: Table 299, p. 1244, against Eq. 1679, p. 1048
+    options:
+      tank-for-the-flow-and-taps-for-the-need:
+        says: The flow of the cold water takes the tank in the previous hour. The needs take the temperature at the taps, which is that of the pipes.
+      tank-everywhere:
+        says: Both take the tank in the previous hour.
+        sets:
+          theta_ec: theta_ec_previous
+      always-55-in-the-flow:
+        says: The flow takes 55 °C in every hour. To calculate it, pass 55 as theta_ec_previous.
+    chosen: tank-for-the-flow-and-taps-for-the-need
+    because: >
+      Eqs. 2179 and 2180 and the loop take θec(h−1), and Eqs. 2181 to 2187 take θec(h). Table 299 lists only the first, as the water drawn from the tank in the previous hour. Eq. 1679 defines θec of an emitter as the
+      temperature of the pipes of the group. That fits the second, which serves to mix water at the taps. The table adds that the first is fixed at 55 °C by default and does not say when that applies. We take it for the first hour and for systems
+      without a tank. That we take the top zone of the tank is ours, since water is drawn there. The first temperature matters little. With the position taps it changes only debit_ef and theta_eg_evac, unless the tank is below 40 °C.
+      With the position heater it changes the flow, and theta_ep if more cold than waste water flows.
+    status: No official answer known.
+  end-of-the-loop:
+    kind: contradiction
+    question: When does the loop for the position taps end?
+    where: p. 1252
+    options:
+      where-it-comes-to-rest:
+        says: The result is the flow and the temperature that no longer change.
+      within-5-percent:
+        says: It ends as soon as two flows in a row differ by no more than 5 %. It is not calculated here.
+    chosen: where-it-comes-to-rest
+    because: >
+      The page prints "ou" between the two conditions for going on, so the loop makes at least 1001 passes. That is the same as coming to rest. The sentence after it speaks of a margin of 5 %, which suggests "et". If
+      the hot water is at 40 °C or more, both options give the same result: less cold than waste water flows, Eq. 2218 then no longer depends on the flow, and the first pass is exact. The final pass through the exchanger that the
+      page asks for removes what was left. The options differ only for a tank that has cooled below 40 °C. The formula for that case solves (θep − θcw)(θuw − θep) = Δθ(θec − θep), which is Eq. 2218 with the flow of the loop. Its other
+      solution lies above θec. For a very cool tank see the reading very-cool-tank. The first test also compares with a flow n−1 that does not exist yet.
+    status: No official answer known. It has no effect while the hot water is at 40 °C or more.
+  very-cool-tank:
+    kind: error
+    question: What does the loop give if the tank is colder than the preheated water would be?
+    where: The formula for the flow in the loop, p. 1252
+    options:
+      as-printed:
+        says: >
+          The loop starts above the temperature of the hot water, gets a flow below 0 and stays there. The cold water is then warmed by the full Δθ, with a flow below 0.
+        sets:
+          theta_ep_boucle: >
+            theta_cw + dtheta_max if theta_ec_previous >= theta_uw or theta_ec_previous < min(theta_cw + dtheta_max, (theta_eg_ech + theta_cw) / 2)
+            else ((theta_uw + theta_cw + dtheta_max) - sqrt((theta_uw - theta_cw - dtheta_max) ** 2 + 4 * dtheta_max * (theta_uw - theta_ec_previous))) / 2
+      flow-above-0:
+        says: The formula of end-of-the-loop still holds. It gives the only solution with a flow above 0.
+    chosen: flow-above-0
+    because: >
+      The border is where θec(h−1) is below both θcw + Δθ and the first value of the loop, (θeg + θcw)/2. With cold water of 10 °C, waste water of 37 °C and an efficiency of 0.5 that is 23.5 °C. A tank at 15 °C then gives 23.5 °C as printed
+      and 11.6 °C here. Above the border the loop ends at the same value as this formula. The page does not say which θeg
+      starts the loop. We take the one at the exchanger, because it calls this a first efficiency of 50 %. No water runs backwards, so the printed result cannot be right. Neither result is realistic: hot water below 40 °C cannot be mixed to 40 °C.
+      We do not refuse the hour, because a tank can cool down that far when it is not heated.
+    status: Algebra for the border. The choice is ours. No official answer known.
+  cold-water-at-the-taps:
+    kind: contradiction
+    question: Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?
+    where: The formula for the flow in the loop, against the first sentence for that position, p. 1252
+    options:
+      as-printed:
+        says: The formula gives the share of the hot water in the mixture.
+      cold-share:
+        says: The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.
+        sets:
+          debit_ef: >
+            debit_eg_recup + debit_eg_non_recup if T_position == 'taps-and-heater'
+            else ((debit_eg_recup + debit_eg_non_recup) * (theta_uw - theta_cw) / (theta_ec_previous - theta_cw) if T_position == 'heater'
+            else (debit_eg_recup * (theta_ec_previous - theta_uw) / (theta_ec_previous - theta_ep_boucle) if theta_ec_previous > theta_uw else 0 * debit_nominal))
+    chosen: as-printed
+    because: >
+      The sentence says that only the cold water on its way to the connected taps runs through the exchanger. To mix water of 40 °C from θec and θep, the share (θuw − θep)/(θec − θep) must be hot and the rest
+      cold, so the formula gives the wrong one. It looks copied from the position heater, where the hot water is meant. We still follow it, because both sheets print it and it changes no need: while the hot water is above 40 °C both shares are
+      below 1, less cold than waste water flows, and θep is the same. Only debit_ef and theta_eg_evac differ. At 40 °C and below the options do differ in θep.
+    status: No official answer known. The mistake follows from the algebra.
+  need-from-the-cold-water:
+    kind: contradiction
+    question: Is the need counted from the cold water or from the preheated water, if the water for the heater is preheated?
+    where: Eqs. 2183 and 2186, p. 1253, with Eqs. 1774, p. 1094, and 1791 and 1794, p. 1105
+    options:
+      from-the-cold-water:
+        says: From the cold water. The tank then gives the saving, because its volume follows from the cold water and it is refilled with preheated water.
+      from-the-preheated-water:
+        says: From the preheated water with the positions taps-and-heater and heater. Only then would tank-draw have to take the preheated temperature too.
+        sets:
+          Q_w_em: rho_w * c_w * V_ec_em * (theta_ec - theta_entrant)
+    chosen: from-the-cold-water
+    because: >
+      Both equations print the cold water, and p. 1253 says that the position heater leaves the needs as they are and shows its effect at the tank. Eq. 1794 divides the need by the tank temperature less θentrant to find the volume.
+      Eq. 1791 gives θentrant there the value θentrant,ecs, and Eq. 1774 gives the water that refills the tank another one, θpréchauffée,ecs. If the first is the cold water, the volume is that of the hot water, and the tank supplies its volume times
+      the difference with the preheated water. That is the heat really needed, with both positions. If both were the preheated water, the volume would grow and the tank would supply the whole need: the exchanger would save nothing with the
+      position heater. Page 1094 shows that the first is the cold water: without recovery the temperature does not change and equals θentrant,ecs, and Eq. 2190 (p. 1257) gives θef for that case. tank-zones has the same question in its reading preheated-water.
+    status: No official answer known. It decides whether the position heater saves anything.
+  water-for-the-tank:
+    kind: contradiction
+    question: Is all the water that enters the tank as warm as the water behind the exchanger?
+    where: Eq. 2191, p. 1257, against Eqs. 2178, p. 1251, and 2180, p. 1252
+    options:
+      as-printed:
+        says: Yes, also the water that replaces what the washbasins and the kitchen take.
+      showers-only:
+        says: No. Only the share for showers and baths is preheated. It mixes with cold water for the rest. For the taps themselves see water-of-the-other-taps.
+        sets:
+          theta_entrant: >
+            theta_cw if T_position == 'taps' or V_uw_em == 0
+            else theta_cw + sum_over(unit, Nb_echangeurs * V_uw_u) / V_uw_em * (theta_ep_em - theta_cw)
+    chosen: as-printed
+    because: >
+      Eq. 2191 is clear, and p. 1242 says that all the cold water runs through the exchanger. Against it, the flows in Eqs. 2178 and 2180 are those of showers and baths only. In homes they are 80 % of the water, so the tank
+      gets 25 % more heat than the exchanger gives to its supply. The other taps also draw when nobody showers.
+    status: No official answer known. As printed, the saving is on the high side.
+  one-tank-for-several-emitters:
+    kind: gap
+    question: Which temperature enters a tank that serves several emitters or groups?
+    where: Eq. 2191, p. 1257, and Eqs. 1774 and 1775, p. 1094, which have one emitter
+    options:
+      mean-by-need:
+        says: The mean of theta_entrant over the emitters, weighted by Q_w_em. An emitter without recovery counts with the cold water.
+      one-emitter-only:
+        says: The text covers one emitter per tank. Do not calculate the others.
+    chosen: mean-by-need
+    because: >
+      Each emitter has its own θentrant, and the tank takes one. What it draws for each follows from the need (Eq. 1794, p. 1105), and as much flows in. The mean is what comes out if these waters mix. The caller works it out, so no formula changes.
+      With one emitter it changes nothing.
+    status: No official answer known. The mean is ours.
+  showers-without-exchanger:
+    kind: contradiction
+    question: Is the number of showers and baths without exchanger given for each exchanger, or for the whole emitter?
+    where: Nb_non-relies, p. 1243, and Eq. 2157, p. 1248
+    options:
+      for-each-exchanger:
+        says: For each one. Two exchangers with one shower each and Nb_non_relies = 1 make four showers.
+      for-the-emitter:
+        says: For the emitter. The same numbers make three showers. To calculate it with one kind of unit, pass the number divided by Nb_echangeurs.
+    chosen: for-each-exchanger
+    because: >
+      Page 1243 says both: the appliances in the emitter, and a parameter defined within the exchanger for those nearby. Eq. 2157 multiplies the whole unit by the number of exchangers, so only the first adds up. A shower that belongs to no
+      exchanger can be a unit of its own with Nb_relies = 0. Its water then runs past every exchanger, also with the positions heater and taps-and-heater.
+    status: Algebra, given Eq. 2157. No official answer known.
+  no-draw:
+    kind: gap
+    question: What happens in an hour, or in a unit, in which no water is drawn?
+    where: Eqs. 2170 to 2177, pp. 1250–1251, and Eqs. 2218 and 2219, p. 1267
+    options:
+      as-printed:
+        says: The number of showers is 0. The formulas then divide by 0 and take the root of −1, and have no value.
+      nothing-flows:
+        says: The flows are 0, the efficiency is 0 as Eq. 2215 says, and both waters keep their temperature.
+        sets:
+          debit_effectif_relies: 0 * debit_nominal if N_relies == 0 else V_uw_relies / (N_relies * dt_nominal)
+          debit_effectif_non_relies: 0 * debit_nominal if N_non_relies == 0 else V_uw_non_relies / (N_non_relies * dt_nominal)
+          Y_relies: 1 if N_relies <= 1 else k_simultaneite / sqrt(N_relies - 1)
+          Y_non_relies: 1 if N_non_relies <= 1 else k_simultaneite / sqrt(N_non_relies - 1)
+          theta_ep: 'theta_cw if eps_ech_eg == 0 else theta_cw + eps_ech_eg * (theta_eg_ech - theta_cw) * min(C_eg, C_ef) / C_ef'
+          theta_eg_evac: 'theta_eg_ech if eps_ech_eg == 0 else theta_eg_ech + eps_ech_eg * (theta_cw - theta_eg_ech) * min(C_eg, C_ef) / C_eg'
+    chosen: nothing-flows
+    because: Eq. 2215 provides for flows of 0. A house where every shower has an exchanger has no draw without one, so the case occurs in every hour.
+    status: No official answer known. No other result makes sense.
+  no-drain:
+    kind: gap
+    question: What does Eq. 2196 give for an exchanger right under the shower?
+    where: Eq. 2196, p. 1260
+    options:
+      as-printed:
+        says: With both lengths 0 it divides 0 by 0 and has no value.
+      no-loss:
+        says: Any share will do, because F_am is 1 and nothing is lost.
+        sets:
+          b_2nd_e: 0 if L_evac_vc + L_evac_vnc == 0 else L_evac_vnc / (L_evac_vc + L_evac_vnc)
+    chosen: no-loss
+    because: Page 1242 names an exchanger under the shower tray as an example.
+    status: Algebra.
+  length-of-a-shower:
+    kind: contradiction
+    question: Does a shower last 5 minutes or 0.083 h?
+    where: Table 299, p. 1247
+    options:
+      hours-0-083:
+        says: 0.083 h, the value in the last column. One shower then takes 39.84 litres.
+      five-minutes:
+        says: 5 minutes, which is 1/12 h and gives 40 litres.
+        sets:
+          dt_nominal: dt_cinq_minutes
+    chosen: hours-0-083
+    because: >
+      The column of fixed values prints 0.083. The description of the same row writes 5 min = 0.083 h, so it is a rounded number. The length cancels out of
+      every temperature and need, unless it changes the number of showers. It does where a volume lies between a multiple of 39.84 litres and the same multiple of 40.
+    status: No official answer known.
+  several-kinds-of-units:
+    kind: gap
+    question: What is the temperature of the preheated water if one emitter has different kinds of units?
+    where: Eqs. 2185, 2188 and 2191, pp. 1253–1257, against Eq. 2157, p. 1248
+    options:
+      mean-by-volume:
+        says: The showers and baths of each unit get the water of their own exchanger, as Eq. 2184 says. The tank and the other taps get the mean of the units, weighted by the water that their showers and baths draw.
+      one-kind-only:
+        says: The text covers one kind of unit per emitter. It is not calculated here if there are more.
+    chosen: mean-by-volume
+    because: >
+      Eq. 2157 and the note on p. 1243 allow several kinds. The equations for the needs then print the product for one kind, without a sum, and the tank gets one temperature. The mean is what comes out if the waters are mixed. With one kind of
+      unit it changes nothing. With the position taps no mean is needed, only the sum.
+      With the mean in the last part of Eq. 2185 for all the water, the need would differ slightly, because Eq. 2184 is not linear in θep.
+    status: No official answer known. The formula is ours.
+  efficiency-corrected-once:
+    kind: wording
+    question: What do the formulas mean that give the efficiency from itself?
+    where: p. 1266, the three lines at the bottom
+    options:
+      once:
+        says: The name on the right is the value from the certificate, the test or the maker. The one on the left is the value that is used. The factors apply once.
+      as-printed:
+        says: Both are the same number. That holds only if it is 0 or the factors are 1. It is not calculated here.
+    chosen: once
+    because: >
+      The sentence above speaks of the value that the user enters and of what it must be, and each line says where the values on the right come from. Whoever enters a value that has already been reduced must
+      not reduce it again. A value that the maker declares counts for no more than 0.15, however good the exchanger is.
+    status: The text itself.
+
+domain:
+  - { require: V_uw_em >= 0 and V_uw_gr >= V_uw_em, because: 'a volume is not negative, and the emitter is a part of the group' }
+  - { require: Nb_autres_emetteurs >= 0, because: a number of showers is not negative }
+  - { require: Rat_douches_bains >= 0 and Rat_douches_bains <= 100, because: 'it is a percentage (Table 299, p. 1244)' }
+  - { require: Nb_echangeurs >= 0 and Nb_relies >= 0 and Nb_non_relies >= 0, per: unit, because: 'Table 299 gives 0 as the lowest value' }
+  - { require: eps_saisie >= 0 and eps_saisie <= 1, per: unit, because: 'Table 303 (p. 1265) gives 0 and 1 as the limits' }
+  - { require: C_trans >= 0 and C_trans <= 1, per: unit, because: 'Table 303 (p. 1265) gives 0 and 1 as the limits' }
+  - { require: L_evac_vc >= 0 and L_evac_vnc >= 0, per: unit, because: a length is not negative }
+  - { require: Nb_total > 0, because: 'the water is divided among the showers and baths. Without any there is no recovery' }
+  - { require: F_am >= 0, per: unit, because: 'the drain cannot lose more than the whole difference with the air. Eq. 2199 goes below 0 from 625 m in the heated volume, or 333 m outside it' }
+  - { require: theta_eg_ech >= theta_cw, per: unit, because: 'otherwise the exchanger would cool the water that it should warm. The text does not say what happens then. It takes a very long drain in the cold' }
+  - { require: theta_eg_ech < theta_uw, per: unit, because: 'water at 40 °C that has run through a shower and a drain is colder. Eq. 2198 breaks this only with a long drain in air far above 40 °C' }
+  - { require: theta_ec_previous > theta_cw, because: 'the flow is divided by this difference. A tank that has cooled below 40 °C is admitted' }
+  - { require: theta_2nd_e >= theta_uw, because: 'page 1048 asks for an error message if the water at the taps is below 40 °C' }
+
+properties:
+  - name: the showers and baths of all units draw their share of the water of the emitter
+    zero: 100 * sum_over(unit, Nb_echangeurs * V_uw_u) - Rat_douches_bains * V_uw_em
+  - name: every shower and bath draws the same
+    per: unit
+    zero: V_uw_relies * Nb_non_relies - V_uw_non_relies * Nb_relies
+  - name: the number of showers is the smallest whole number that is enough
+    per: unit
+    true: >
+      N_relies * debit_nominal * dt_nominal >= V_eg_recup and (V_eg_recup == 0 or (N_relies - 1) * debit_nominal * dt_nominal < V_eg_recup)
+      and N_non_relies * debit_nominal * dt_nominal >= V_uw_non_relies and (V_uw_non_relies == 0 or (N_non_relies - 1) * debit_nominal * dt_nominal < V_uw_non_relies)
+  - name: a single shower lets its water through in its own time
+    per: unit
+    when: V_eg_recup > 0 and V_eg_recup <= debit_nominal * dt_nominal
+    zero: debit_eg_recup * dt_nominal - V_eg_recup
+  - name: with more showers fewer run at the same time
+    per: unit
+    when: V_eg_recup > debit_nominal * dt_nominal
+    zero: (debit_eg_recup * dt_nominal) ** 2 * (N_relies - 1) - (k_simultaneite * V_eg_recup) ** 2
+  - name: the same for a single shower without exchanger
+    per: unit
+    when: V_uw_non_relies > 0 and V_uw_non_relies <= debit_nominal * dt_nominal
+    zero: debit_eg_non_recup * dt_nominal - V_uw_non_relies
+  - name: the same for several showers without exchanger
+    per: unit
+    when: V_uw_non_relies > debit_nominal * dt_nominal
+    zero: (debit_eg_non_recup * dt_nominal) ** 2 * (N_non_relies - 1) - (k_simultaneite * V_uw_non_relies) ** 2
+  - name: the drain loses heat over each stretch as if all the air had the mean temperature
+    per: unit
+    when: L_evac_vc + L_evac_vnc > 0
+    zero: >
+      (theta_eg - theta_eg_ech) * (L_evac_vc + L_evac_vnc)
+      - (k_vc * L_evac_vc + k_vnc * L_evac_vnc) * (L_evac_vc * (theta_eg - theta_amb) + L_evac_vnc * (theta_eg - theta_ext))
+  - name: without a drain pipe nothing is lost on the way
+    per: unit
+    when: L_evac_vc + L_evac_vnc == 0
+    zero: theta_eg_ech + dtheta_util - theta_uw
+  - name: the cold water gains what the waste water loses
+    per: unit
+    zero: debit_ef * (theta_ep - theta_cw) - debit_eg_recup * (theta_eg_ech - theta_eg_evac)
+  - name: the exchanger passes on its share of the greatest possible heat
+    per: unit
+    zero: debit_ef * (theta_ep - theta_cw) - eps_fixe * min(debit_ef, debit_eg_recup) * (theta_eg_ech - theta_cw)
+  - name: no water leaves the exchanger warmer or colder than what enters it
+    per: unit
+    true: theta_ep >= theta_cw and theta_ep <= theta_eg_ech and theta_eg_evac >= theta_cw and theta_eg_evac <= theta_eg_ech
+  - name: each source of the values has its ceiling
+    per: unit
+    true: eps_fixe <= 1 and (valeur_eps == 'certified' or eps_fixe <= f_justifie) and (valeur_eps == 'certified' or valeur_eps == 'justified' or eps_fixe <= eps_plafond)
+  - name: no factor raises an efficiency that is entered
+    per: unit
+    when: valeur_eps != 'default'
+    true: eps_fixe <= C_trans * eps_saisie
+  - name: at the taps the loop is at rest
+    per: unit
+    when: T_position == 'taps' and V_eg_recup > 0
+    zero: theta_ep - theta_ep_boucle
+  - name: the loop rests where the exchanger warms the water to the temperature from which its flow follows
+    per: unit
+    zero: >
+      theta_ep_boucle - theta_cw - eps_fixe * (theta_eg_ech - theta_cw)
+      * (1 if theta_ec_previous >= theta_uw else (theta_ec_previous - theta_ep_boucle) / (theta_uw - theta_ep_boucle))
+  - name: it rests between the cold water and the hot water
+    per: unit
+    true: theta_ep_boucle >= theta_cw and theta_ep_boucle < theta_ec_previous
+  - name: without any information the efficiency is 12 %
+    per: unit
+    when: valeur_eps == 'default'
+    zero: 100 * eps_fixe - 12
+  - name: with the position taps, cold and hot water at each exchanger mix to 40 °C
+    per: unit
+    when: T_position == 'taps'
+    zero: debit_ef * (theta_ec_previous - theta_ep) - debit_eg_recup * (theta_uw - theta_ep)
+  - name: with the position heater, the cold water that runs through is what the hot water takes from the tank
+    per: unit
+    when: T_position == 'heater'
+    zero: debit_ef * (theta_ec_previous - theta_cw) - (debit_eg_recup + debit_eg_non_recup) * (theta_uw - theta_cw)
+  - name: with the position taps-and-heater, as much cold water enters as waste water leaves
+    per: unit
+    when: T_position == 'taps-and-heater'
+    zero: debit_ef - debit_eg_recup - debit_eg_non_recup
+  - name: hot water and preheated water mix to 40 °C at the showers and baths of each unit
+    per: unit
+    when: T_position == 'taps-and-heater'
+    zero: V_ec_u * theta_ec + (V_uw_u - V_ec_u) * theta_ep - V_uw_u * theta_uw
+  - name: preheating the supply of the heater only does not change the needs
+    when: T_position == 'heater'
+    zero: Q_w_em - rho_w * c_w * V_uw_em * (theta_uw - theta_cw)
+  - name: a tank that draws by the cold water and is refilled with preheated water supplies the heat that is really lacking
+    when: T_position == 'taps-and-heater' and count(unit) == 1
+    zero: Q_w_em / (theta_2nd_e - theta_cw) * (theta_2nd_e - theta_entrant) - rho_w * c_w * V_uw_em * (theta_uw - theta_entrant)
+  - name: hot water and preheated water mix to 40 °C
+    when: T_position == 'taps-and-heater' and count(unit) == 1
+    zero: V_ec_em * theta_ec + (V_uw_em - V_ec_em) * theta_entrant - V_uw_em * theta_uw
+  - name: at the taps the needs fall by the heat in the preheated water that is mixed in
+    when: T_position == 'taps'
+    zero: >
+      rho_w * c_w * V_uw_em * (theta_uw - theta_cw) - Q_w_em
+      - rho_w * c_w * sum_over(unit, Nb_echangeurs * V_eg_recup * (theta_ec - theta_uw) / (theta_ec - theta_ep) * (theta_ep - theta_cw))
+  - name: recovery never raises the needs
+    true: Q_w_em <= rho_w * c_w * V_uw_em * (theta_uw - theta_cw) and Q_w_em >= 0
+  - name: the water for the tank is warmed unless the exchangers serve the taps only
+    true: theta_entrant >= theta_cw and (T_position != 'taps' or theta_entrant == theta_cw)
+  - name: with one kind of unit the tank gets the water of that exchanger
+    when: count(unit) == 1 and T_position != 'taps' and V_uw_em > 0 and Rat_douches_bains > 0 and Nb_total > 0
+    zero: sum_over(unit, theta_ep) - theta_entrant
+  - name: twice as many identical units with twice the water give twice the need
+    scale: { by: '2', of: [Nb_echangeurs, V_uw_em, V_uw_gr, Nb_autres_emetteurs], grows: [V_ec_em, Q_w_em] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. The flows jump where a volume passes a whole number of showers, and there a rounded volume can fall on the other side. If the hot water is hardly warmer than the water it is mixed with,
+    the flows divide by a small difference and digits are lost.

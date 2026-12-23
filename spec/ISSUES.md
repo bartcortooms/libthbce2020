@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 63 |
-| Contradictions | Two places in the text disagree | 291 |
-| Gaps | The text does not say what to do, or leaves something undefined | 386 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 155 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 67 |
+| Contradictions | Two places in the text disagree | 314 |
+| Gaps | The text does not say what to do, or leaves something undefined | 412 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 164 |
 
 ## Errors
 
@@ -268,6 +268,42 @@ Status: No official answer known. The 2012 text agrees.
 In 2012: Eq. 143, p. 129, has the same gap for buffer spaces. Eq. 345, p. 244, prints the condition for windows opened by hand. Eq. 346, p. 245, for automatic windows, is the option unchanged.
 
 Status: No official answer known for 2020. The previous official text prints the condition for windows.
+
+### How long does the pump run?
+
+[Electricity of the pump that lifts waste water to a heat exchanger](components/grey-water-lift-pump.yaml), `running-time` · Eq. 2221, p. 1267
+
+- `as-printed`: The flow of the pump divided by the volume of water. Its unit is 1/h, so the formula above cannot hold it. It is not calculated here.
+- `volume-by-flow` **(chosen)**: The volume divided by the flow, and 0 without water.
+
+Status: Follows from the units on the page.
+
+### Are the showers of identical units all counted in the total by which the water is shared?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `identical-units` · Eqs. 2159 and 2160, against Eq. 2157, p. 1248
+
+- `as-printed`: No. Each kind of unit counts once in the sum, however many exchangers of that kind there are.
+- `all-of-them` **(chosen)**: Yes. Each kind counts as often as it is there.
+
+Status: Algebra, given Eq. 2157. No official answer known.
+
+### Which temperature stands in the denominator of Eq. 2180?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `previous-temperature` · Eq. 2180, p. 1252, against Eq. 2179, p. 1251
+
+- `as-printed`: The cold water of the previous hour less the cold water of this hour. That is 0 whenever the cold water keeps its temperature, so it has no value. It is not calculated here.
+- `hot-water` **(chosen)**: The hot water of the previous hour less the cold water, as in Eq. 2179.
+
+Status: Algebra, given Eq. 2179.
+
+### What does the loop give if the tank is colder than the preheated water would be?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `very-cool-tank` · The formula for the flow in the loop, p. 1252
+
+- `as-printed`: The loop starts above the temperature of the hot water, gets a flow below 0 and stays there. The cold water is then warmed by the full Δθ, with a flow below 0.
+- `flow-above-0` **(chosen)**: The formula of end-of-the-loop still holds. It gives the only solution with a flow above 0.
+
+Status: Algebra for the border. The choice is ours. No official answer known.
 
 ### How much sunlight reaches the light walls?
 
@@ -1231,6 +1267,17 @@ In 2012: Eqs. 173 and 174, p. 160, test for 1 and 2.
 
 Status: Settled by p. 990.
 
+### Is the area that an emitter cools divided by the whole floor area of the group, or by the part that is cooled?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `area-of-the-group` · Table 81, p. 509, against §8.1.3.1.8, p. 518
+
+- `whole-group` **(chosen)**: The whole floor area, as p. 518 says.
+- `cooled-part`: Only the part with cooling, as Table 81 can be read. To calculate it, pass Rat_s_fr with that area.
+
+In 2012: Table 77, p. 507, and p. 516 have the same two wordings.
+
+Status: Page 518 supports the choice. No effect on the other results.
+
 ### What is the lowest certified variation in time of an emitter that is not direct electric heating?
 
 [One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `limit-of-a-certified-value` · §8.1.3.1.6, p. 517, against Table 81, p. 508
@@ -1320,6 +1367,42 @@ Status: No official answer known for 2020. The previous official text had a valu
 In 2012: Pages 370 and 380 have the same four classes and the same table.
 
 Status: No official answer known.
+
+### At which speed does a manual fan run after a restart?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `manual-fan-after-a-restart` · Eq. 812, p. 525, against the text on pp. 524 and 525
+
+- `as-printed` **(chosen)**: At high speed, as in the last hour of the restart, until people next arrive in an empty zone in an hour without a restart.
+- `speed-before-the-restart`: At the speed that it had before the restart. Not calculated here.
+- `chosen-on-arrival`: At the speed chosen from the need in the hour of arrival, also if the restart was then still running. Not calculated here.
+- `by-the-need`: At low or middle speed, chosen from the need in the first hour after the restart. The option by-the-need of the next reading sets the same formula, and would replace this one. To follow both, choose from the need after high and also after stopped.
+
+In 2012: Eq. 876, p. 523, and the text on p. 522 print the same.
+
+Status: No official answer known. Uncertain. All options agree if people arrive in the first hour after the restart. In the weekly timetables of the workbook to which p. 1409 refers (dated 29 April 2026) that is so for homes, offices and schools. In shops, most restaurants, nurseries and airports heating is back to normal before people arrive, which is the first case. The other two do not occur in any of its 28 sheets, but can with other timetables.
+
+### At which speed does a manual fan run when its season opens while people are already there?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `manual-fan-at-the-start-of-a-season` · Eq. 812, p. 525, against the text on the same page
+
+- `as-printed` **(chosen)**: It stays off, as in the hour before, until people next arrive or a restart runs.
+- `speed-of-the-last-season`: At the speed that it had when its season last closed. Not calculated here.
+- `by-the-need`: At low or middle speed, chosen from the need in the first hour of the season. To combine it with by-the-need of the previous reading, see there.
+
+In 2012: Eq. 876, p. 523, and the text on p. 522 print the same.
+
+Status: No official answer known. Uncertain. In a zone that is empty for a part of every day it matters for less than a day.
+
+### At which speed does a fan run if the need is exactly 20 Wh/m²?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `at-the-threshold` · Eq. 812, pp. 525 and 526, against Table 81, p. 507
+
+- `low` **(chosen)**: Low. The middle speed needs more than the threshold.
+- `middle`: Middle, from the threshold on.
+
+In 2012: Eq. 876, pp. 523 and 524, and Table 77, p. 506, print the same.
+
+Status: Follows the equation. It hardly ever matters.
 
 ### Does the only water heater of a house work in summer?
 
@@ -1482,6 +1565,119 @@ Status: Shown from the units. No official answer known.
 - `counted`: Yes. Table 1 ticks the benefits and burdens of export for the contribution of energy. Not calculated here.
 
 Status: Settled by the pages numbered 51 and 96.
+
+### From how many showers on is the pump sized for only a part of them?
+
+[Electricity of the pump that lifts waste water to a heat exchanger](components/grey-water-lift-pump.yaml), `limit-of-five-showers` · Eq. 2223, p. 1268, against Eqs. 2172 and 2174, pp. 1250–1251
+
+- `as-printed` **(chosen)**: From five on.
+- `from-two`: From two on, as in Eq. 2174.
+
+Status: No official answer known.
+
+### Is the result electricity or primary energy?
+
+[Electricity of the pump that lifts waste water to a heat exchanger](components/grey-water-lift-pump.yaml), `primary-energy` · The sentences above Eqs. 2220 and 2224 and Table 299, p. 1245, against Eq. 2220, p. 1267
+
+- `electricity` **(chosen)**: It is the electricity that the pumps take.
+- `primary-energy`: It is primary energy, as the text calls it. The number is the same, but it must not be multiplied by a primary energy factor again.
+
+Status: No official answer known.
+
+### Is Rat the share of the showers and baths, or of all the rest?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `share-of-the-showers` · Eq. 2161, p. 1249, against the sentences around it, and Table 274, p. 1047
+
+- `as-printed`: Rat is 100 less the percentage for showers and baths. In homes that is 0.2.
+- `the-share-itself` **(chosen)**: Rat is the percentage for showers and baths, divided by 100. In homes that is 0.8.
+
+In 2012: Page 939 has no recovery, but defines Ratdouches-bains in the same way: the percentage of the weekly needs for showers and baths. Table 207 gives 80 % for homes.
+
+Status: No official answer known for 2020. The previous official text prints only the definition of the percentage.
+
+### Do the units share the water of their own emitter, or that of the whole group?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `water-of-the-group` · Eqs. 2159 and 2160, p. 1248, against Eq. 2157, p. 1248, and Eqs. 2182 and 2185, p. 1253
+
+- `as-printed`: The water of the group is shared among all the showers and baths of the group.
+- `of-the-emitter` **(chosen)**: The water of the emitter is shared among its own showers and baths.
+
+Status: No official answer known. Open for a group with several hot water systems.
+
+### What happens to the hot water that is used neither for a shower nor for a bath?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `water-of-the-other-taps` · Eqs. 2182, 2184 and 2185, p. 1253, and Eqs. 2187 and 2188, p. 1254, against Eqs. 2157 to 2160, p. 1248
+
+- `as-printed`: With the positions heater and taps-and-heater it is included, because the last part of Eqs. 2182 and 2185 starts from all the water of the emitter. The other taps then get the preheated water too. With the position taps it is missing, because Eq. 2188 adds up only showers and baths.
+- `count-it-everywhere` **(chosen)**: As printed, and with the position taps the other taps mix their water with cold water. The formula adds the units and the other taps. With one kind of unit it gives what the last parts of Eqs. 2182 and 2185 give.
+- `preheated-showers-only`: The other taps mix their water with cold water in every position. Only showers and baths get the preheated water.
+- `showers-only`: The needs are those of the showers and baths in every position, as the middle part of Eqs. 2182 and 2185 gives them. The other water disappears.
+
+Status: No official answer known. The choice for the position taps-and-heater is the least certain.
+
+### Which temperature has the hot water?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `temperature-of-the-hot-water` · Table 299, p. 1244, against Eq. 1679, p. 1048
+
+- `tank-for-the-flow-and-taps-for-the-need` **(chosen)**: The flow of the cold water takes the tank in the previous hour. The needs take the temperature at the taps, which is that of the pipes.
+- `tank-everywhere`: Both take the tank in the previous hour.
+- `always-55-in-the-flow`: The flow takes 55 °C in every hour. To calculate it, pass 55 as theta_ec_previous.
+
+Status: No official answer known.
+
+### When does the loop for the position taps end?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `end-of-the-loop` · p. 1252
+
+- `where-it-comes-to-rest` **(chosen)**: The result is the flow and the temperature that no longer change.
+- `within-5-percent`: It ends as soon as two flows in a row differ by no more than 5 %. It is not calculated here.
+
+Status: No official answer known. It has no effect while the hot water is at 40 °C or more.
+
+### Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `cold-water-at-the-taps` · The formula for the flow in the loop, against the first sentence for that position, p. 1252
+
+- `as-printed` **(chosen)**: The formula gives the share of the hot water in the mixture.
+- `cold-share`: The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.
+
+Status: No official answer known. The mistake follows from the algebra.
+
+### Is the need counted from the cold water or from the preheated water, if the water for the heater is preheated?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `need-from-the-cold-water` · Eqs. 2183 and 2186, p. 1253, with Eqs. 1774, p. 1094, and 1791 and 1794, p. 1105
+
+- `from-the-cold-water` **(chosen)**: From the cold water. The tank then gives the saving, because its volume follows from the cold water and it is refilled with preheated water.
+- `from-the-preheated-water`: From the preheated water with the positions taps-and-heater and heater. Only then would tank-draw have to take the preheated temperature too.
+
+Status: No official answer known. It decides whether the position heater saves anything.
+
+### Is all the water that enters the tank as warm as the water behind the exchanger?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `water-for-the-tank` · Eq. 2191, p. 1257, against Eqs. 2178, p. 1251, and 2180, p. 1252
+
+- `as-printed` **(chosen)**: Yes, also the water that replaces what the washbasins and the kitchen take.
+- `showers-only`: No. Only the share for showers and baths is preheated. It mixes with cold water for the rest. For the taps themselves see water-of-the-other-taps.
+
+Status: No official answer known. As printed, the saving is on the high side.
+
+### Is the number of showers and baths without exchanger given for each exchanger, or for the whole emitter?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `showers-without-exchanger` · Nb_non-relies, p. 1243, and Eq. 2157, p. 1248
+
+- `for-each-exchanger` **(chosen)**: For each one. Two exchangers with one shower each and Nb_non_relies = 1 make four showers.
+- `for-the-emitter`: For the emitter. The same numbers make three showers. To calculate it with one kind of unit, pass the number divided by Nb_echangeurs.
+
+Status: Algebra, given Eq. 2157. No official answer known.
+
+### Does a shower last 5 minutes or 0.083 h?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `length-of-a-shower` · Table 299, p. 1247
+
+- `hours-0-083` **(chosen)**: 0.083 h, the value in the last column. One shower then takes 39.84 litres.
+- `five-minutes`: 5 minutes, which is 1/12 h and gives 40 litres.
+
+Status: No official answer known.
 
 ### Is the capacity of Table 53 per m² or times m²?
 
@@ -1666,6 +1862,84 @@ Status: The order of the calculation settles it.
 - `left-out`: No. Pass the power of the compressor, Pabs,pc minus Waux,0 of Eq. 1300.
 
 Status: The symbol settles it. No official correction known.
+
+### Which number of Statut_taux stands for a certified value?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `numbers-of-the-status` · Page 808 against Figure 225, p. 1690, and Table 143, p. 752
+
+- `as-page-808` **(chosen)**: 0 is certified, 1 justified and 2 default.
+- `as-figure-225`: 0 is default, 1 justified and 2 certified.
+- `as-table-143`: 0 is default and 1 declared. No other number exists, and no page says how a declared value is corrected.
+
+In 2012: The share has no status (p. 715), and the power at rest is the share times the power at the pivot (p. 788).
+
+Status: No official answer known.
+
+### Does a machine that heats and cools have one pair LRcontmin and Ccp, or one for each use?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `values-for-each-use` · Section 8.23.3.6.3, p. 809, against the list of inputs, p. 751
+
+- `one-for-each-use` **(chosen)**: One pair for each use. Each run gets its own.
+- `one-for-all`: One pair for the machine. Enter the same values in every run. No formula changes.
+
+In 2012: The list also has them once, without a mode (p. 715).
+
+Status: No official answer known.
+
+### Is the lost time of a start always 0.5 minutes, or can another value be entered?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `lost-time-of-a-start` · Section 8.23.3.6.2, p. 808, against the list of inputs, p. 752
+
+- `fixed` **(chosen)**: Always 0.5 minutes.
+- `entered`: A value from 0 to 60 minutes, with 0.5 as the usual one. It would be one more input. This is not calculated here.
+
+In 2012: It is a property of the machine that can be fitted to tests, with 0.5 as the default (p. 788).
+
+Status: No official answer known.
+
+### Is the pivot of a water heater on ambient air at 15 or at 20 °C?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-of-ambient-air` · The sentence below Figure 128 against the figure, Table 183 and the pivot (5,3), p. 786
+
+- `at-15` **(chosen)**: At 15 °C, the third column.
+- `at-20`: At 20 °C. The printed coefficients then have no base, because all of them compare with 15 °C. This cannot be calculated here.
+
+In 2012: The sentence says 15 °C, and the figure has the words for ambient air (p. 757). The rest of the section starts from 15 °C too (pp. 757 to 759).
+
+Status: No official answer known.
+
+### Which coefficient gives the COP on ambient air at 30 °C?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `coefficient-at-30-degrees` · The last line of Eq. 1259 against Tables 184 and 185, p. 787
+
+- `of-20-degrees`: The one of 20 °C, as the last line of the equation prints. It is 1.1 for the COP. The powers follow the same procedure, which gives 1.05.
+- `of-30-degrees` **(chosen)**: The one of 30 °C, from the tables. It is 1.3 for the COP and 1.15 for the power.
+
+In 2012: The same line for the COP (p. 758). The powers had an equation of their own, and its last line takes the coefficient of 30 °C (p. 759).
+
+Status: No official answer known.
+
+### Does the table grow from the column or from the row of the pivot?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `order-of-filling` · The sentence above Eq. 1239 against that equation, p. 763, and the same on pp. 767, 783, 785 and 787
+
+- `column-first` **(chosen)**: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+- `row-first`: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here, because every column would need its own start for the rows at 51 and 60 °C. That takes some thirty formulas that the chosen option does not use.
+
+In 2012: The same sentence without the brackets (p. 724), and the same order in the equations (pp. 725, 731, 750 and 751).
+
+Status: The equations settle it. No official answer known.
+
+### Can the pivot be a declared COP while other cells are certified or justified?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `declared-pivot-beside-measured-cells` · The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+
+- `not-possible` **(chosen)**: No. With measured values the pivot is one of them. A declared COP counts only if nothing was measured.
+- `possible`: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+
+In 2012: The general text lists declared as one of the origins of the pivot, without a condition (p. 719). The equations use it only where nothing was measured (p. 724).
+
+Status: The equation settles it. No official answer known.
 
 ### Does a building without a cooling system have a cooling need in Bbio?
 
@@ -4444,6 +4718,116 @@ In 2012: Eqs. 180 to 183, p. 161, divide by the same area and do not help.
 
 Status: No official answer known.
 
+### Which column of Table 84 holds for a ceiling of exactly 8 m?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `ceiling-of-eight-metres` · Table 84, p. 515
+
+- `last-column` **(chosen)**: The last, with the higher ceilings.
+- `third-column`: The third, with those from 6 m.
+
+In 2012: Table 80, p. 514, has the same headings and values.
+
+Status: No official answer known.
+
+### Which height counts if an emitter cools rooms with different ceilings?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `rooms-of-different-heights` · §8.1.3.1.3, p. 515, which speaks of the height of the room served
+
+- `room-by-room` **(chosen)**: Each its own. Give the emitter once for every height, with the floor area of those rooms in Rat_s_fr.
+- `one-height`: One height for the emitter, for example the average weighted by floor area. The caller works it out.
+
+In 2012: The same sentence, p. 514.
+
+Status: No official answer known. No effect if all ceilings are below 4 m, or with a justified value.
+
+### Which share of convection has an emitter that Table 86 does not name, such as a radiator with cold water or a beam that also blows in fresh air?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `emitter-in-no-row` · Table 86, p. 517, against the classes on p. 515
+
+- `nearest-row` **(chosen)**: The row of the emitters that cool in the same way. For every beam that is cold-beam, 0.80.
+- `beam-that-blows-is-blown-air`: The same, but 0.95 for a beam that blows in air.
+
+In 2012: Table 82, p. 515, has the same rows.
+
+Status: No official answer known.
+
+### What happens to a certified value between −0.4 K and 0?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `certified-value-above-the-limit` · §8.1.3.1.6, p. 517
+
+- `refuse` **(chosen)**: It cannot be entered. The component refuses it.
+- `lower-to-the-limit`: The limit is used instead. To calculate it, pass −0.4 K as delta_vt_own.
+
+In 2012: Page 515 has no limit. Table 77, p. 507, allows up to 0.
+
+Status: No official answer known.
+
+### Does the limit of −0.4 K also hold for a tested value, before −0.5 K is added?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `limit-of-a-tested-value` · §8.1.3.1.6, p. 517
+
+- `no-limit` **(chosen)**: No. The result is at most −0.5 K, which is beyond the limit.
+- `before-the-addition`: Yes. The result is then at most −0.9 K. To calculate it, pass at most −0.4 K as delta_vt_own.
+
+In 2012: Page 515 adds the same −0.5 K and has no limit.
+
+Status: No official answer known.
+
+### Does an emitter that heats and cools lose the same share behind it in both uses?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `one-back-loss-for-both` · Eq. 795, p. 517, with Eq. 810, p. 524
+
+- `one-value` **(chosen)**: Yes. P_per is the value that equivalent-emitter-of-a-group calculates, also for an emitter that only cools.
+- `each-its-own`: No. The surface resistance R_si inside R_i differs between a warm and a cold floor. Not calculated here.
+
+In 2012: Page 515 also has one Pper for heat and cold, and Eq. 874, p. 522, uses it for both. It prints no formula for the loss.
+
+Status: Settled by Eq. 810 for the one value. No official answer known on R_si.
+
+### Is the 0.5 of the thermostat fixed, or a default that a project may replace?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `conventional-thermostat` · Table 81, p. 508, which gives limits and a conventional value, and §8.1.3.1.7, p. 518
+
+- `fixed` **(chosen)**: Fixed, for every emitter.
+- `default`: A default. An emitter could have its own value, from 0 to 1. Not calculated here.
+
+In 2012: Page 516 has the same sentence, and Table 77, p. 507, the same limits.
+
+Status: Settled by p. 518.
+
+### What happens if the shares add up to more than 1?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `shares-above-one` · The sentence above Eq. 797, p. 520
+
+- `refuse` **(chosen)**: The input is wrong, and is refused.
+- `normalise`: Calculate Eq. 797 all the same. To do so, first divide each Rat_t_fr by the sum of the shares. Rat_em_eq_fr is then 1.
+
+In 2012: Page 517 has the same sentence.
+
+Status: No official answer known on what to do.
+
+### What is the equivalent emitter of a group without any cooling?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `group-without-cooling` · §8.1.3.2, p. 520, with Eqs. 802, 807 and 809, pp. 521 to 524
+
+- `all-zero` **(chosen)**: One with zeros only, as the text gives. The caller must see that it cools nothing.
+- `none`: There is none, and the sheet is not applied for cooling. Not calculated here.
+
+In 2012: Page 517 has the same sentence.
+
+Status: No official answer known.
+
+### Does an emitter that only heats count in Eq. 797 for cooling?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `emitters-that-only-heat` · Eqs. 797 and 798, p. 520, with idem_froid in Table 81, p. 506
+
+- `left-out` **(chosen)**: No. Give it a Rat_s_fr of 0.
+- `counted`: Yes, if a share for cooling was entered for it. List it with that share. Cold would then disappear, because Eq. 810 multiplies its part by 0.
+
+In 2012: Eqs. 862 and 863, p. 517, have no condition either.
+
+Status: No official answer known. The balance of heat supports the choice.
+
 ### Which column of Table 82 holds for a ceiling of exactly 8 m?
 
 [One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `ceiling-of-eight-metres` · Table 82, p. 514
@@ -4785,6 +5169,37 @@ In 2012: Table 61, p. 381, has the same two words. Page 380 has no choice betwee
 
 Status: No official answer known.
 
+### Does the cold that dries the air count in the need that sets the speed?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `need-to-dry-the-air` · Eq. 812, pp. 525 and 526, with Eq. 828, p. 529
+
+- `without` **(chosen)**: No. Only the need of Eq. 810 counts.
+- `with`: Yes, the sum of Eq. 828 counts. Not calculated here.
+
+Status: Settled by the order of the sheet.
+
+### Does a fan react to a need, or a restart, for a use that its emitter does not have?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `need-of-the-other-use` · Eq. 812, pp. 525 and 526
+
+- `as-printed` **(chosen)**: Yes. A fan coil that only cools runs at low speed while the radiators heat, if its season is open.
+- `own-use-only`: No. For the automatic controls only a need that the emitter can serve counts. For a restart this is not calculated here.
+
+In 2012: Eq. 876, pp. 523 and 524, has no such condition either.
+
+Status: No official answer known. No effect if every fan coil heats and cools.
+
+### Are the 20 and −20 Wh/m² fixed, or defaults that a project may replace?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `conventional-thresholds` · Table 81, p. 507, which gives them as conventional values, with limits
+
+- `fixed` **(chosen)**: Fixed, for every emitter.
+- `default`: Defaults. An emitter could have its own thresholds. Not calculated here.
+
+In 2012: Table 77, p. 506, has the same values and limits.
+
+Status: No official answer known.
+
 ### What happens to heat that is still missing when the heater is switched off for the season?
 
 [What a heater is asked for in one hour](components/generation-control.yaml), `demand-outside-the-season` · pp. 674 and 677, with Eq. 1028, p. 677
@@ -4976,6 +5391,61 @@ Status: No official answer known.
 - `area-of-the-building`: By that of the whole building. The results of the parts then add up to that of the building. Give the whole area as SREF, and the energy per m² of the whole building, to calculate it.
 
 Status: No official answer known.
+
+### What if the pump needs more than an hour for the water of one hour?
+
+[Electricity of the pump that lifts waste water to a heat exchanger](components/grey-water-lift-pump.yaml), `longer-than-an-hour` · Eqs. 2220 and 2221, p. 1267
+
+- `as-printed` **(chosen)**: The energy follows from the whole time.
+- `at-most-one-hour`: The energy follows from one hour at most. The rest of the water is forgotten.
+
+Status: No official answer known.
+
+### To which use does the electricity of the pump belong?
+
+[Electricity of the pump that lifts waste water to a heat exchanger](components/grey-water-lift-pump.yaml), `use-of-the-electricity` · Eq. 2224, p. 1268, and Eqs. 2503 and 2505, p. 1390
+
+- `hot-water` **(chosen)**: To hot water, with that of the generators.
+- `pumps`: To the pumps of the water networks.
+- `none`: To none. It is a result that is only shown.
+
+Status: No official answer known. The choice is ours.
+
+### Which temperature enters a tank that serves several emitters or groups?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `one-tank-for-several-emitters` · Eq. 2191, p. 1257, and Eqs. 1774 and 1775, p. 1094, which have one emitter
+
+- `mean-by-need` **(chosen)**: The mean of theta_entrant over the emitters, weighted by Q_w_em. An emitter without recovery counts with the cold water.
+- `one-emitter-only`: The text covers one emitter per tank. Do not calculate the others.
+
+Status: No official answer known. The mean is ours.
+
+### What happens in an hour, or in a unit, in which no water is drawn?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `no-draw` · Eqs. 2170 to 2177, pp. 1250–1251, and Eqs. 2218 and 2219, p. 1267
+
+- `as-printed`: The number of showers is 0. The formulas then divide by 0 and take the root of −1, and have no value.
+- `nothing-flows` **(chosen)**: The flows are 0, the efficiency is 0 as Eq. 2215 says, and both waters keep their temperature.
+
+Status: No official answer known. No other result makes sense.
+
+### What does Eq. 2196 give for an exchanger right under the shower?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `no-drain` · Eq. 2196, p. 1260
+
+- `as-printed`: With both lengths 0 it divides 0 by 0 and has no value.
+- `no-loss` **(chosen)**: Any share will do, because F_am is 1 and nothing is lost.
+
+Status: Algebra.
+
+### What is the temperature of the preheated water if one emitter has different kinds of units?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `several-kinds-of-units` · Eqs. 2185, 2188 and 2191, pp. 1253–1257, against Eq. 2157, p. 1248
+
+- `mean-by-volume` **(chosen)**: The showers and baths of each unit get the water of their own exchanger, as Eq. 2184 says. The tank and the other taps get the mean of the units, weighted by the water that their showers and baths draw.
+- `one-kind-only`: The text covers one kind of unit per emitter. It is not calculated here if there are more.
+
+Status: No official answer known. The formula is ours.
 
 ### Is a mass flow that of dry air or of moist air?
 
@@ -5286,6 +5756,84 @@ Status: No official answer known for other products.
 
 - `each-service` **(chosen)**: Yes. Run this component for each service in turn.
 - `no-limit`: No. Page 929 has conditions for the numbers 1, 2 and 3 only. Do not run this component for such a machine.
+
+Status: No official answer known.
+
+### What holds if Statut_fonct_part says that nothing is known, but the compressor can slow down?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `nothing-known-about-part-load` · Section 8.23.3.6.3, pp. 809 and 810, against Figure 224, p. 1690
+
+- `as-on-off` **(chosen)**: The machine counts as one that switches on and off, as Figure 224 shows.
+- `as-a-continuous-default`: Only the kind of compressor counts. A compressor that can slow down then has the defaults 0.4 and 1.
+
+Status: No official answer known.
+
+### What if the correction of a justified value lifts the minimum load above 1?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `minimum-load-above-full-load` · The second case of Statut_Fonctionnement_Continu, p. 809
+
+- `refuse` **(chosen)**: The data are refused.
+- `as-calculated`: The minimum load stays above 1. The machine then never runs without stops, not even at full load.
+- `at-most-1`: The minimum load is 1.
+
+In 2012: The method takes both values as they are entered. It has no status and no correction for them (pp. 715, 787 and 788).
+
+Status: No official answer known.
+
+### Does the check of the data also hold for a machine that only switches on and off?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `check-of-an-on-off-machine` · Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
+
+- `for-all` **(chosen)**: Yes, with 1 for the minimum load and for Ccp. The share at rest can then be 0.3 at most.
+- `only-if-it-can-slow-down`: No. The two other numbers are defined only for a compressor that can slow down.
+
+In 2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
+
+Status: No official answer known.
+
+### To which power does the share at rest refer in the check, if a machine with several uses cools?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `check-of-a-shared-machine-in-cooling` · Eq. 1282, p. 810, with the text on machines with several uses, p. 808
+
+- `share-as-it-is` **(chosen)**: To the power at the pivot of the heating. The check takes the share as it is.
+- `share-of-the-cooling`: To the power at the pivot of the cooling. The check takes W_aux_0 divided by that power. It needs Pabs_pivot_usage. Where that is 0, the share stays as it is.
+
+In 2012: The check compares the powers of the hour, so the question does not arise (p. 787).
+
+Status: No official answer known.
+
+### Does the calculation stop if the check of the data fails?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `message-of-the-check` · Eq. 1282, p. 810
+
+- `it-stops` **(chosen)**: Yes. The data are refused.
+- `only-a-warning`: No. The message is shown, and the calculation goes on with the same values.
+
+In 2012: It is a warning. Its text says that the data do not allow a correct calculation, nor a verdict on conformity (p. 787).
+
+Status: No official answer known.
+
+### Which power is compared with 100 kW?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `nominal-power-at-7-degrees` · The two headings of Table 151, p. 763, and of Table 154, p. 766
+
+- `heat-after-correction` **(chosen)**: The heat that one machine gives at the pivot, with the COP that the calculation uses.
+- `heat-as-entered`: The same heat, with the COP as it was entered or declared. Without either, the default.
+- `power-absorbed`: The electric power absorbed at the pivot.
+- `rated-by-the-maker`: The rated heating power of the product. It would be one more input, which the list of inputs (pp. 750 to 754) does not have.
+
+In 2012: The same two headings without a formula (pp. 724, 730 and 731).
+
+Status: No official answer known.
+
+### Which coefficient holds for a machine of exactly 100 kW?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `exactly-100-kW` · The two headings of Table 151, p. 763, and of Table 154, p. 766
+
+- `the-smaller-class` **(chosen)**: The one of the machines below 100 kW, 0.50.
+- `the-larger-class`: The one of the machines above 100 kW, 0.60.
+
+In 2012: The same gap (pp. 724, 730 and 731).
 
 Status: No official answer known.
 
@@ -8289,6 +8837,29 @@ In 2012: Eq. 311, p. 224, prints the same term without a sum, below the same sen
 
 Status: Settled by the sentence on p. 1390.
 
+### Does the variation in space raise or lower the cooling setpoint?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `sign-of-the-variation-in-space` · Table 84, p. 515, with Eq. 800, p. 521, and the note on p. 517
+
+- `raises` **(chosen)**: It raises it. A high ceiling makes cooling a little easier.
+- `lowers`: It lowers it, as the variation in time does. The values of Table 84 and justified values are then sizes.
+- `table-raises-own-value-lowers`: Table 84 raises it, but a justified value that is given as a positive number lowers it. To calculate it, pass the opposite as delta_vs_own.
+
+In 2012: Table 80, p. 514, has the same values, and p. 515 has a like note, also about time only.
+
+Status: Follows the equation. No official answer known. No effect if all ceilings are below 4 m and no value is justified.
+
+### What if the shares add up to less than 1, because some rooms have no cooling?
+
+[One equivalent cooling emitter for a group](components/equivalent-cooling-emitter-of-a-group.yaml), `rooms-without-cooling` · Eqs. 797 and 798, p. 520
+
+- `emitters-cool-it-all` **(chosen)**: The emitters that are there provide the cooling of the whole group. The shares are raised until they add up to 1.
+- `only-their-part`: The shares stay as they are. The averages then fall short too, as if the missing part had an emitter with only zeros.
+
+In 2012: Eqs. 862 and 863, p. 517, print the same.
+
+Status: Settled by Eq. 797.
+
 ### Does the height of the ceiling count for a stove or insert?
 
 [One equivalent heating emitter for a group](components/equivalent-emitter-of-a-group.yaml), `stove-under-a-high-ceiling` · Tables 82 and 83, p. 514
@@ -8407,6 +8978,37 @@ In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
 
 Status: No effect with steps of one hour.
 
+### Which density of the air is that of the previous hour?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `density-of-the-previous-hour` · Eq. 814, p. 526, with Eq. 132, p. 142
+
+- `end-of-the-previous-hour` **(chosen)**: The one that follows from the temperature and humidity at the end of the previous hour. It is the rho_int that zone-air-balance calculates in this hour.
+- `result-of-the-previous-hour`: The rho_int that zone-air-balance calculated one hour ago, from the state at the end of the hour before that. To calculate it, pass that value.
+
+Status: No official answer known. It changes only Q_m_recirc, and that very little.
+
+### Is the power that of one fan coil or of all fan coils of the emitter?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `one-unit-or-all` · Table 81, p. 507, which speaks of the fan coil, with Eq. 815, p. 526
+
+- `all-units` **(chosen)**: All of them together. The same holds for the flows. The caller adds them up.
+- `one-unit`: One. The number of units would have to be multiplied in. Not calculated here.
+
+In 2012: Table 77, p. 506, has the same words, and Eq. 878, p. 524, the same sum.
+
+Status: Settled by Eqs. 812 and 815.
+
+### Is Wvent_loc a power or the electricity of an hour?
+
+[Fans inside the heating and cooling emitters of a group, in one hour](components/fans-of-the-emitters.yaml), `power-or-energy` · Eq. 812, pp. 525 and 526, against Table 81, p. 512
+
+- `energy-of-an-hour` **(chosen)**: The electricity of one hour in Wh.
+- `power`: A power in W. The number is the same.
+
+In 2012: Eq. 876, pp. 523 and 524, prints the same.
+
+Status: Settled by Table 81. The number does not change.
+
 ### Does a warning go out when the heaters can meet the demand again?
 
 [Energy and warnings of all heaters together](components/generation-totals.yaml), `warning-that-stays` · Eqs. 1060 and 1061, p. 688, with Table 110, p. 659
@@ -8426,6 +9028,15 @@ Status: The text itself settles it.
 - `counted`: Yes, like any other use.
 
 Status: Settled by section 1.1.
+
+### What do the formulas mean that give the efficiency from itself?
+
+[Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `efficiency-corrected-once` · p. 1266, the three lines at the bottom
+
+- `once` **(chosen)**: The name on the right is the value from the certificate, the test or the maker. The one on the left is the value that is used. The factors apply once.
+- `as-printed`: Both are the same number. That holds only if it is 0 or the factors are 1. It is not calculated here.
+
+Status: The text itself.
 
 ### Which area does Eq. 317 multiply?
 
@@ -8467,6 +9078,39 @@ Status: No official answer known for 2020. The previous official text uses θei 
 - `any`: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
 
 Status: Pages 124 and 748 settle it for electric heat pumps.
+
+### Does the check use the values as entered or after their correction?
+
+[What a heat pump uses at rest, and how it works below full load](components/heat-pump-part-load-data.yaml), `values-in-the-check` · Section 8.23.3.6.4, p. 810
+
+- `corrected` **(chosen)**: After their correction, as the calculation uses them.
+- `as-entered`: As entered. Defaults stay as they are.
+
+In 2012: A similar check, in a method that has no correction for these values (p. 787).
+
+Status: No official answer known.
+
+### Which column is completed first for a water heater on extracted air?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `pivot-column-of-extract-air` · The reference to Eq. 1256, p. 785, against the pivot (5,4), p. 784
+
+- `the-column-of-the-pivot` **(chosen)**: The fourth, at 20 °C, where the pivot is. Eq. 1256 gives the procedure, not the number of the column.
+- `the-third-column`: The third, as Eq. 1256 is written for outdoor air. Without entered values the third column would then start from an empty cell, and so would every row but that of the pivot. This gives no usable table. It is not calculated here.
+
+In 2012: The equation is written out for this machine, with the fourth column (p. 754).
+
+Status: The text itself settles it. No official answer known.
+
+### Is a declared COP capped before or after it is reduced by 20 %?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `cap-and-reduction` · Page 756 against Eq. 1238, p. 763
+
+- `after` **(chosen)**: After. The COP used can reach the largest useful value itself.
+- `before`: Before. A declared COP then never counts for more than the default.
+
+In 2012: The same formula (p. 724).
+
+Status: The equation settles it. No official answer known.
 
 ### Is the extra heating before people come back part of Bbio?
 

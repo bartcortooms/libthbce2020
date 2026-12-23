@@ -1,6 +1,6 @@
 id: tank-zones
 title: Temperatures of the four zones of an electric hot water tank
-version: 0.3.1
+version: 0.3.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -287,8 +287,9 @@ readings:
         says: Both take the preheated temperature. The volume drawn is then larger.
     chosen: each-as-printed
     because: >
-      Eq. 1774 holds if the recovery serves the supply of the tank, alone or with the mixing taps. If it serves only the taps, the water that enters is cold (Eq. 1775). Where only the supply is preheated, the two equations fit together: the
-      demand counts heat above the cold water, the tank supplies the part above the preheated water, and the waste water the rest. We did not check whether they also fit if the taps are served too. The input decides, so no formula changes.
+      Eq. 1774 holds if the recovery serves the supply of the tank, alone or with the mixing taps. If it serves only the taps, the water that enters is cold (Eq. 1775). Page 1094 shows that θentrant,ecs of Eq. 1791 is the cold water: it
+      is what enters without recovery. The two equations fit together, also if the taps get preheated water: the demand counts heat above the cold water, the tank supplies the part above the preheated water, and the waste water the rest.
+      A property of grey-water-recovery checks this. The input decides, so no formula changes.
     in_2012: The sheet of the tank has no preheating, only one temperature of the water that enters (p. 972).
     status: No official answer known.
   limit-after-the-heating:

@@ -1,0 +1,696 @@
+id: heat-pump-performance-table
+title: Performance of an electric heat pump at full load, for all pairs of temperatures
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.23.3.1, 8.23.3.3.1, 8.23.3.3.2 and 8.23.3.4.1 to 8.23.3.4.3
+  sheet: 8.23, electric heat pumps
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump gives more heat for the same electricity when the source is warm and the heat is delivered at a low temperature. The method therefore uses two
+  tables: the COP, which is heat given divided by electricity used, and the electric power absorbed. Rows are temperatures downstream, on the side where the heat goes, and columns are
+  temperatures upstream, on the side where it comes from. One cell, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and water has two pairs of tables, so run it twice. It covers electric machines on air: for heating, outdoor air to water and
+  outdoor air to room air. For hot water, outdoor air, extracted air and ambient air. Machines on ground or water, on extracted air for heating, and cooling are left out.
+  A list holds one value for each row of the printed table, in any order. Column 1 is the coldest source: −15, −7, 2, 7 and 20 °C for heating, −7, 2, 7, 20 and 35 °C for hot water from outdoor air,
+  and 5, 10, 15, 20, 25 and 30 °C for the two others (table T_amont). The numbers of rows and columns are those of the page. The outputs for column 6 are 0 for heating and for hot water from outdoor air. This 0 means that the table has no such column: do not use it as a COP or as a power. The next step finds the values of each hour by linear interpolation between four cells (p. 756). It is not done here.
+
+indexes:
+  row: 'rows of the printed table, one for each downstream temperature, printed i'
+
+constants:
+  f_justified: { unit: '1', value: '0.9', eq: '1238', page: 763, meaning: factor on a COP that was tested and not certified. The names of the numbers in this list are ours }
+  f_declared: { unit: '1', value: '0.8', eq: '1238', page: 763, meaning: 'factor on a COP that is only declared by the maker, and on the largest useful value to get the default' }
+  P_large: { unit: kW, value: '100', table: 151 and 154, page: '763, 766', meaning: 'nominal power above which a heating machine takes another coefficient at −7 °C' }
+  Cnnam_large: { unit: '1', value: '0.6', table: 151 and 154, page: '763, 767', meaning: 'COP at −7 °C divided by the COP at 7 °C, for a heating machine above that power. All other coefficients are the same in both lists' }
+
+tables:
+  Val_util_max:
+    unit: '1'
+    by: [Sys_Thermo]
+    table: text above Figures 117, 118 and 126 to 128
+    page: '762, 766, 782, 784, 786'
+    meaning: 'largest useful COP at the pivot when nothing was measured'
+    values: { heating-water: '3.5', heating-air: '3.5', dhw-outdoor: '2.7', dhw-extract: '3.2', dhw-ambient: '3.1' }
+  j_pivot:
+    unit: '1'
+    by: [Sys_Thermo]
+    table: text below Figures 117, 118 and 126 to 128, and Eq. 1238 for heating with water
+    page: '762, 763, 766, 782, 784, 786'
+    meaning: 'column of the pivot. It stands for 7 °C, but for 20 °C with extracted air and 15 °C with ambient air. See the reading pivot-of-ambient-air'
+    values: { heating-water: '4', heating-air: '4', dhw-outdoor: '3', dhw-extract: '4', dhw-ambient: '3' }
+  N_aval:
+    unit: '1'
+    by: [Sys_Thermo]
+    table: Figures 117, 118 and 126 to 128
+    page: '762, 766, 782, 784, 786'
+    meaning: 'number of rows of the printed table'
+    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '7', dhw-extract: '7', dhw-ambient: '7' }
+  N_amont:
+    unit: '1'
+    by: [Sys_Thermo]
+    table: Figures 117, 118 and 126 to 128
+    page: '762, 766, 782, 784, 786'
+    meaning: 'number of its columns'
+    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '5', dhw-extract: '6', dhw-ambient: '6' }
+  T_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: Figures 117, 118 and 126 to 128
+    page: '762, 766, 782, 784, 786'
+    meaning: 'downstream temperature of each row as a number of °C. No formula uses it, only the properties. The interpolation needs it'
+    values: { '5': '5', '10': '10', '15': '15', '20': '20', '23.5': '23.5', '25': '25', '32.5': '32.5', '35': '35', '42.5': '42.5', '45': '45', '51': '51', '55': '55', '60': '60', '65': '65' }
+  T_amont:
+    unit: '1'
+    by: [Sys_Thermo, column]
+    table: Figures 117, 118 and 126 to 128
+    page: '762, 766, 782, 784, 786'
+    meaning: 'the same for the upstream temperature of each column'
+    values:
+      heating-water: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
+      heating-air: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
+      dhw-outdoor: { '1': '-7', '2': '2', '3': '7', '4': '20', '5': '35' }
+      dhw-extract: { '1': '5', '2': '10', '3': '15', '4': '20', '5': '25', '6': '30' }
+      dhw-ambient: { '1': '5', '2': '10', '3': '15', '4': '20', '5': '25', '6': '30' }
+  rang_aval:
+    unit: '1'
+    by: [Sys_Thermo, theta_aval]
+    table: Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183
+    page: '762, 766, 782, 784, 786'
+    meaning: 'order in which the rows are entered, printed priorité. 1 is the pivot'
+    values:
+      heating-water: { '23.5': '4', '32.5': '1', '42.5': '2', '51': '3', '60': '5' }
+      heating-air: { '5': '5', '10': '4', '15': '2', '20': '1', '25': '3' }
+      dhw-outdoor: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+      dhw-extract: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+      dhw-ambient: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+  rang_amont:
+    unit: '1'
+    by: [Sys_Thermo, column]
+    table: Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183
+    page: '762, 766, 782, 784, 786'
+    meaning: 'the same for the columns. The 7 is ours: that table has no sixth column, so nothing is ever entered there'
+    values:
+      heating-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4', '6': '7' }
+      heating-air: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4', '6': '7' }
+      dhw-outdoor: { '1': '4', '2': '2', '3': '1', '4': '3', '5': '5', '6': '7' }
+      dhw-extract: { '1': '6', '2': '4', '3': '2', '4': '1', '5': '3', '6': '5' }
+      dhw-ambient: { '1': '6', '2': '3', '3': '1', '4': '2', '5': '4', '6': '5' }
+  Cnnav_COP:
+    unit: '1'
+    by: [Sys_Thermo, theta_aval]
+    table: 151, 154, 178, 181 and 184
+    page: '763, 766, 767, 783, 785, 787'
+    meaning: 'COP of a row divided by the COP of the pivot row. For heating with water, 51 is divided by 42.5, and 60 by 51. The pivot has no coefficient'
+    values:
+      heating-water: { '23.5': '1.10', '42.5': '0.8', '51': '0.8', '60': '0.8' }
+      heating-air: { '5': '1.3', '10': '1.20', '15': '1.10', '25': '0.9' }
+      dhw-outdoor: { '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '55': '0.8', '65': '0.6' }
+      dhw-extract: { '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '55': '0.8', '65': '0.6' }
+      dhw-ambient: { '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '55': '0.8', '65': '0.6' }
+  Cnnam_COP:
+    unit: '1'
+    by: [Sys_Thermo, column]
+    table: 151, 154, 178, 181 and 184
+    page: '763, 766, 767, 783, 785, 787'
+    meaning: 'COP of a column divided by the COP of the pivot column. For heating, column 1 (−15 °C) is divided by column 2 (−7 °C). Two kinds of number are ours: 1 for the pivot column itself, and 0 where the table has no sixth column'
+    values:
+      heating-water: { '1': '0.80', '2': '0.50', '3': '0.80', '4': '1', '5': '1.25', '6': '0' }
+      heating-air: { '1': '0.80', '2': '0.50', '3': '0.80', '4': '1', '5': '1.25', '6': '0' }
+      dhw-outdoor: { '1': '0.50', '2': '0.80', '3': '1', '4': '1.25', '5': '1.50', '6': '0' }
+      dhw-extract: { '1': '0.7', '2': '0.8', '3': '0.9', '4': '1', '5': '1.1', '6': '1.2' }
+      dhw-ambient: { '1': '0.8', '2': '0.9', '3': '1', '4': '1.1', '5': '1.2', '6': '1.3' }
+  Cnnav_Pabs:
+    unit: '1'
+    by: [Sys_Thermo, theta_aval]
+    table: 152, 155, 179, 182 and 185
+    page: '765, 767, 783, 785, 787'
+    meaning: 'the same as Cnnav_COP for the power absorbed'
+    values:
+      heating-water: { '23.5': '1.09', '42.5': '0.9', '51': '0.915', '60': '0.91' }
+      heating-air: { '5': '1.15', '10': '1.10', '15': '1.05', '25': '0.95' }
+      dhw-outdoor: { '5': '1.40', '15': '1.30', '25': '1.20', '35': '1.10', '55': '0.90', '65': '0.80' }
+      dhw-extract: { '5': '1.40', '15': '1.30', '25': '1.20', '35': '1.10', '55': '0.90', '65': '0.80' }
+      dhw-ambient: { '5': '1.40', '15': '1.30', '25': '1.20', '35': '1.10', '55': '0.90', '65': '0.80' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [Sys_Thermo, column]
+    table: 152, 155, 179, 182 and 185
+    page: '765, 767, 783, 785, 787'
+    meaning: 'the same as Cnnam_COP for the power absorbed, with the same two numbers of ours'
+    values:
+      heating-water: { '1': '0.92', '2': '0.86', '3': '0.95', '4': '1', '5': '1.13', '6': '0' }
+      heating-air: { '1': '0.92', '2': '0.86', '3': '0.95', '4': '1', '5': '1.13', '6': '0' }
+      dhw-outdoor: { '1': '0.86', '2': '0.95', '3': '1', '4': '1.13', '5': '1.28', '6': '0' }
+      dhw-extract: { '1': '0.85', '2': '0.90', '3': '0.95', '4': '1', '5': '1.05', '6': '1.10' }
+      dhw-ambient: { '1': '0.90', '2': '0.95', '3': '1', '4': '1.05', '5': '1.10', '6': '1.15' }
+
+inputs:
+  Sys_Thermo: { unit: choice, one_of: [heating-water, heating-air, dhw-outdoor, dhw-extract, dhw-ambient], meaning: 'type of machine and use. Heating from outdoor air to water (printed Sys_Thermo_Ch = 1) or to room air (2). Hot water from outdoor air (Sys_Thermo_Ecs = 1), extracted air (2) or ambient air (3). The pages for hot water print IdFluide_amont = 1 for air (pp. 782, 784 and 786). The list on p. 753 has 2 for air and 1 for water, as the pages for heating do. No formula here uses that number' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or justified values exist, printed Statut_données_PC: 1 is measured, 2 is none (p. 750)' }
+  Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without measured values: whether the maker declares a COP at the pivot (1) or not (2) (p. 750). No effect if Statut_donnees is measured' }
+  Val_COP: { unit: '1', meaning: 'COP at the pivot that the maker declares, before any correction. No effect in the other cases, but it must still be a number that is not negative, for example 0' }
+  Val_Pabs: { unit: kW, meaning: 'power absorbed at the pivot, needed if Statut_donnees is none. There is no default for it. No effect if Statut_donnees is measured, for example 0' }
+  M_aval: { unit: '1', meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
+  M_amont: { unit: '1', meaning: 'the same for the columns (table rang_amont). Page 750 describes it with the words of the rows, but its list of values shows that columns are meant' }
+  theta_aval: { unit: choice, per: row, one_of: ['5', '10', '15', '20', '23.5', '25', '32.5', '35', '42.5', '45', '51', '55', '60', '65'], meaning: 'downstream temperature of the row in °C: the mean of the water that leaves and returns, or the air that enters (p. 758)' }
+  Performance_1: { unit: '1', per: row, meaning: 'COP measured at full load, at the temperature of this row and of column 1, before any correction. 0 if the cell is empty. The table above gives the temperature of each column' }
+  Performance_2: { unit: '1', per: row, meaning: 'the same for column 2' }
+  Performance_3: { unit: '1', per: row, meaning: 'the same for column 3' }
+  Performance_4: { unit: '1', per: row, meaning: 'the same for column 4' }
+  Performance_5: { unit: '1', per: row, meaning: 'the same for column 5' }
+  Performance_6: { unit: '1', per: row, meaning: 'the same for column 6' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of the COP in column 1: certified (1), justified (2), or none for an empty cell. The list of inputs has no number for none (p. 750), and p. 762 speaks of zero' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 2' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 3' }
+  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 4' }
+  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 5' }
+  COR_6: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 6' }
+  Pabs_1: { unit: kW, per: row, meaning: 'power absorbed at full load in the same cell, with the compressor, the auxiliaries inside the machine, and all or part of the power that moves the air and water outside it, by type of machine (p. 758). 0 if the cell is empty' }
+  Pabs_2: { unit: kW, per: row, meaning: 'the same for column 2' }
+  Pabs_3: { unit: kW, per: row, meaning: 'the same for column 3' }
+  Pabs_4: { unit: kW, per: row, meaning: 'the same for column 4' }
+  Pabs_5: { unit: kW, per: row, meaning: 'the same for column 5' }
+  Pabs_6: { unit: kW, per: row, meaning: 'the same for column 6' }
+
+equations:
+  rang_l:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      rang_aval[Sys_Thermo, theta_aval]
+    meaning: 'place of the row in the order in which rows are entered. The pivot row has 1'
+  saisi_1:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '1'] <= M_amont else 0
+    meaning: '1 if the user must enter the cell of this row in column 1, and 0 if the cell must be empty. Entered cells always form complete rows and columns (p. 757)'
+  saisi_2:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '2'] <= M_amont else 0
+    meaning: 'the same for column 2'
+  saisi_3:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '3'] <= M_amont else 0
+    meaning: 'the same for column 3'
+  saisi_4:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '4'] <= M_amont else 0
+    meaning: 'the same for column 4'
+  saisi_5:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '5'] <= M_amont else 0
+    meaning: 'the same for column 5'
+  saisi_6:
+    unit: '1'
+    per: row
+    basis: 'Figures 117, 118 and 126 to 128 with Tables 150, 153, 177, 180 and 183, pp. 762, 766, 782, 784 and 786, which show it without a formula'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[Sys_Thermo, '6'] <= M_amont else 0
+    meaning: 'the same for column 6'
+  COP_corr_1:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_1 if COR_1 == 'certified' else f_justified * Performance_1
+    meaning: 'COP that was entered in column 1, after the correction for its status, or 0 if the cell is empty'
+  COP_corr_2:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_2 if COR_2 == 'certified' else f_justified * Performance_2
+    meaning: 'the same for column 2'
+  COP_corr_3:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_3 if COR_3 == 'certified' else f_justified * Performance_3
+    meaning: 'the same for column 3'
+  COP_corr_4:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_4 if COR_4 == 'certified' else f_justified * Performance_4
+    meaning: 'the same for column 4'
+  COP_corr_5:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_5 if COR_5 == 'certified' else f_justified * Performance_5
+    meaning: 'the same for column 5'
+  COP_corr_6:
+    unit: '1'
+    per: row
+    eq: '1238'
+    page: 763
+    is: >
+      Performance_6 if COR_6 == 'certified' else f_justified * Performance_6
+    meaning: 'the same for column 6'
+  COP_corr_p:
+    unit: '1'
+    per: row
+    basis: 'It picks the column with the pivot. The name is ours'
+    is: >
+      COP_corr_3 if j_pivot[Sys_Thermo] == 3 else COP_corr_4
+    meaning: 'COP that was entered in the column of the pivot, after correction, or 0'
+  Pabs_p:
+    unit: kW
+    per: row
+    basis: 'It picks the column with the pivot. The name is ours'
+    is: >
+      Pabs_3 if j_pivot[Sys_Thermo] == 3 else Pabs_4
+    meaning: 'power that was entered in the column of the pivot, or 0'
+  COP_pivot:
+    unit: '1'
+    eq: '1238'
+    page: 763
+    is: >
+      sum_over(row, COP_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+      else (min(f_declared * Val_COP, Val_util_max[Sys_Thermo]) if Statut_val_pivot == 'declared'
+      else f_declared * Val_util_max[Sys_Thermo])
+    meaning: 'COP at the pivot that the calculation uses. The sum picks the pivot row. Only a declared COP is capped: a measured one, and any other cell, can exceed the largest useful value. See the readings cap-and-reduction and declared-pivot-beside-measured-cells'
+  Pabs_pivot:
+    unit: kW
+    section: 8.23.3.1
+    basis: 'Page 758: the entered power is used without a correction, whatever its status'
+    is: >
+      sum_over(row, Pabs_p if rang_l == 1 else 0) if Statut_donnees == 'measured' else Val_Pabs
+    meaning: 'power absorbed at the pivot'
+  P_nom:
+    unit: kW
+    basis: 'Pages 763 and 766 speak of the nominal power at 7 °C without a formula'
+    is: >
+      COP_pivot * Pabs_pivot
+    meaning: 'heat that one machine gives at the pivot. It decides between two coefficients for heating, and nothing for hot water. See the reading nominal-power-at-7-degrees'
+  COP_42_5:
+    unit: '1'
+    eq: '1239, 1241 and 1256'
+    page: '763, 767, 783'
+    is: >
+      sum_over(row, (COP_corr_p if COP_corr_p > 0 else COP_pivot * Cnnav_COP[Sys_Thermo, theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'COP in the column of the pivot for water at 42.5 °C. Row 51 starts from it. It is 0 if the table has no such row'
+  COP_51:
+    unit: '1'
+    eq: '1239, 1241 and 1256'
+    page: '763, 767, 783'
+    is: >
+      sum_over(row, (COP_corr_p if COP_corr_p > 0 else COP_42_5 * Cnnav_COP[Sys_Thermo, theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  COP_depart:
+    unit: '1'
+    per: row
+    eq: '1239, 1241 and 1256'
+    page: '763, 767, 783'
+    is: >
+      COP_42_5 if theta_aval == '51' else (COP_51 if theta_aval == '60' else COP_pivot)
+    meaning: 'COP from which the default of this row starts: the pivot, or for heating with water at 51 and 60 °C the row before it'
+  COP_col:
+    unit: '1'
+    per: row
+    eq: '1239, 1241 and 1256'
+    page: '763, 767, 783'
+    is: >
+      COP_pivot if rang_l == 1 else (COP_corr_p if COP_corr_p > 0 else COP_depart * Cnnav_COP[Sys_Thermo, theta_aval])
+    meaning: 'COP of this row in the column of the pivot. This column is completed first. See the readings order-of-filling and pivot-column-of-extract-air'
+  Pabs_42_5:
+    unit: kW
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      sum_over(row, (Pabs_p if Pabs_p > 0 else Pabs_pivot * Cnnav_Pabs[Sys_Thermo, theta_aval]) if theta_aval == '42.5' else 0)
+    meaning: 'power in the column of the pivot for water at 42.5 °C. Row 51 starts from it. It is 0 if the table has no such row'
+  Pabs_51:
+    unit: kW
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      sum_over(row, (Pabs_p if Pabs_p > 0 else Pabs_42_5 * Cnnav_Pabs[Sys_Thermo, theta_aval]) if theta_aval == '51' else 0)
+    meaning: 'the same for water at 51 °C. Row 60 starts from it'
+  Pabs_depart:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_42_5 if theta_aval == '51' else (Pabs_51 if theta_aval == '60' else Pabs_pivot)
+    meaning: 'power from which the default of this row starts: the pivot, or for heating with water at 51 and 60 °C the row before it'
+  Pabs_col:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_pivot if rang_l == 1 else (Pabs_p if Pabs_p > 0 else Pabs_depart * Cnnav_Pabs[Sys_Thermo, theta_aval])
+    meaning: 'power of this row in the column of the pivot. This column is completed first'
+  COP_util_2:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_2 if COP_corr_2 > 0 else COP_col * (Cnnam_large if (Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air') and P_nom > P_large else Cnnam_COP[Sys_Thermo, '2'])
+    meaning: 'COP in column 2 at full load. An entered value is kept. See the readings exactly-100-kW and nominal-power-at-7-degrees'
+  COP_util_1:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_1 if COP_corr_1 > 0 else (COP_util_2 if Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air' else COP_col) * Cnnam_COP[Sys_Thermo, '1']
+    meaning: 'the same for column 1. For heating, −15 °C starts from the value at −7 °C, also if that was entered'
+  COP_util_3:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_3 if COP_corr_3 > 0 else COP_col * Cnnam_COP[Sys_Thermo, '3']
+    meaning: 'the same for column 3'
+  COP_util_4:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_4 if COP_corr_4 > 0 else COP_col * Cnnam_COP[Sys_Thermo, '4']
+    meaning: 'the same for column 4'
+  COP_util_5:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_5 if COP_corr_5 > 0 else COP_col * Cnnam_COP[Sys_Thermo, '5']
+    meaning: 'the same for column 5'
+  COP_util_6:
+    unit: '1'
+    per: row
+    eq: '1240, 1242, 1257, 1258 and 1259'
+    page: '764, 767, 783, 785, 787'
+    is: >
+      COP_corr_6 if COP_corr_6 > 0 else COP_col * Cnnam_COP[Sys_Thermo, '4' if Sys_Thermo == 'dhw-ambient' else '6']
+    meaning: 'the same for column 6. A 0 means that the table of this machine has no sixth column, so there is nothing to use. See the reading coefficient-at-30-degrees'
+  Pabs_util_2:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_2 if Pabs_2 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '2']
+    meaning: 'power absorbed in column 2 at full load. An entered value is kept'
+  Pabs_util_1:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_1 if Pabs_1 > 0 else (Pabs_util_2 if Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air' else Pabs_col) * Cnnam_Pabs[Sys_Thermo, '1']
+    meaning: 'the same for column 1. For heating, −15 °C starts from the value at −7 °C, also if that was entered'
+  Pabs_util_3:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_3 if Pabs_3 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '3']
+    meaning: 'the same for column 3'
+  Pabs_util_4:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_4 if Pabs_4 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '4']
+    meaning: 'the same for column 4'
+  Pabs_util_5:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_5 if Pabs_5 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '5']
+    meaning: 'the same for column 5'
+  Pabs_util_6:
+    unit: kW
+    per: row
+    basis: 'Pages 765, 767, 783, 785 and 787: the powers follow the same procedure as the COP, with coefficients of their own. No equation is printed'
+    is: >
+      Pabs_6 if Pabs_6 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '4' if Sys_Thermo == 'dhw-ambient' else '6']
+    meaning: 'the same for column 6. A 0 means that the table of this machine has no sixth column, so there is nothing to use. See the reading coefficient-at-30-degrees'
+
+outputs: [COP_pivot, Pabs_pivot, COP_util_1, COP_util_2, COP_util_3, COP_util_4, COP_util_5, COP_util_6, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Pabs_util_6]
+
+readings:
+  nominal-power-at-7-degrees:
+    kind: gap
+    question: Which power is compared with 100 kW?
+    where: The two headings of Table 151, p. 763, and of Table 154, p. 766
+    options:
+      heat-after-correction:
+        says: The heat that one machine gives at the pivot, with the COP that the calculation uses.
+      heat-as-entered:
+        says: The same heat, with the COP as it was entered or declared. Without either, the default.
+        sets:
+          P_nom: >
+            Pabs_pivot * (sum_over(row, (Performance_3 if j_pivot[Sys_Thermo] == 3 else Performance_4) if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (Val_COP if Statut_val_pivot == 'declared' else COP_pivot))
+      power-absorbed:
+        says: The electric power absorbed at the pivot.
+        sets:
+          P_nom: Pabs_pivot
+      rated-by-the-maker:
+        says: The rated heating power of the product. It would be one more input, which the list of inputs (pp. 750 to 754) does not have.
+    chosen: heat-after-correction
+    because: >
+      The page gives no formula and no symbol. It says "at 7 °C", which is the column of the pivot. The same rule for the powers calls it the thermal power (pp. 765 and 767), so it is heat and not electricity.
+      The corrected COP times the power absorbed is the heat that the calculation gives this machine at the pivot, and it exists for every status. The page does not say that the correction counts, nor
+      whether several identical machines count together. The options differ only for large machines, far above that of a house.
+    in_2012: The same two headings without a formula (pp. 724, 730 and 731).
+    status: No official answer known.
+  exactly-100-kW:
+    kind: gap
+    question: Which coefficient holds for a machine of exactly 100 kW?
+    where: The two headings of Table 151, p. 763, and of Table 154, p. 766
+    options:
+      the-smaller-class:
+        says: The one of the machines below 100 kW, 0.50.
+      the-larger-class:
+        says: The one of the machines above 100 kW, 0.60.
+        sets:
+          COP_util_2: >
+            COP_corr_2 if COP_corr_2 > 0 else COP_col * (Cnnam_large if (Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air') and P_nom >= P_large else Cnnam_COP[Sys_Thermo, '2'])
+    chosen: the-smaller-class
+    because: >
+      The headings say below and above, and leave out equality. Nothing on the page decides. We take the lower COP, which does not favour the machine.
+      The power is a product, so rounding can put a machine that is meant to be at exactly 100 kW on either side. Its default COP at −7 °C, and that at −15 °C, then change by a fifth.
+    in_2012: The same gap (pp. 724, 730 and 731).
+    status: No official answer known.
+  pivot-of-ambient-air:
+    kind: contradiction
+    question: Is the pivot of a water heater on ambient air at 15 or at 20 °C?
+    where: The sentence below Figure 128 against the figure, Table 183 and the pivot (5,3), p. 786
+    options:
+      at-15:
+        says: At 15 °C, the third column.
+      at-20:
+        says: At 20 °C. The printed coefficients then have no base, because all of them compare with 15 °C. This cannot be calculated here.
+    chosen: at-15
+    because: >
+      The figure marks the cell at 15 °C, Table 183 starts with it, and the text gives its place as (5,3). Table 184, Table 185 and Eq. 1259 (p. 787) all start from 15 °C. Only the sentence says 20. It is the
+      same as the sentence for extracted air (p. 784), so it may have been copied. The figure
+      also has the words for extracted air above its columns.
+    in_2012: The sentence says 15 °C, and the figure has the words for ambient air (p. 757). The rest of the section starts from 15 °C too (pp. 757 to 759).
+    status: No official answer known.
+  coefficient-at-30-degrees:
+    kind: contradiction
+    question: Which coefficient gives the COP on ambient air at 30 °C?
+    where: The last line of Eq. 1259 against Tables 184 and 185, p. 787
+    options:
+      of-20-degrees:
+        says: The one of 20 °C, as the last line of the equation prints. It is 1.1 for the COP. The powers follow the same procedure, which gives 1.05.
+      of-30-degrees:
+        says: The one of 30 °C, from the tables. It is 1.3 for the COP and 1.15 for the power.
+        sets:
+          COP_util_6: >
+            COP_corr_6 if COP_corr_6 > 0 else COP_col * Cnnam_COP[Sys_Thermo, '6']
+          Pabs_util_6: >
+            Pabs_6 if Pabs_6 > 0 else Pabs_col * Cnnam_Pabs[Sys_Thermo, '6']
+    chosen: of-30-degrees
+    because: >
+      The table has a coefficient for 30 °C that no line of the equation uses, and the line for 20 °C uses its own. Every other line of Eqs. 1257 to 1259 takes the coefficient of its own column.
+      As printed, the COP would fall from 1.2 to 1.1 times the pivot when the air warms from 25 to 30 °C. The page prints no equation for the powers and says that the procedure is identical. Table 185 has a coefficient for 30 °C too.
+    in_2012: The same line for the COP (p. 758). The powers had an equation of their own, and its last line takes the coefficient of 30 °C (p. 759).
+    status: No official answer known.
+  pivot-column-of-extract-air:
+    kind: wording
+    question: Which column is completed first for a water heater on extracted air?
+    where: The reference to Eq. 1256, p. 785, against the pivot (5,4), p. 784
+    options:
+      the-column-of-the-pivot:
+        says: The fourth, at 20 °C, where the pivot is. Eq. 1256 gives the procedure, not the number of the column.
+      the-third-column:
+        says: The third, as Eq. 1256 is written for outdoor air. Without entered values the third column would then start from an empty cell, and so would every row but that of the pivot. This gives no usable table. It is not calculated here.
+    chosen: the-column-of-the-pivot
+    because: >
+      The same sentence says that the column with the pivot is completed first, and refers to the equation for the procedure. Eq. 1258 then starts every row from the fourth column.
+      No equation is printed for this machine, so there is none to copy. The formulas above therefore hold the procedure for the column of the pivot, as the sentence asks, and not the third column of Eq. 1256.
+    in_2012: The equation is written out for this machine, with the fourth column (p. 754).
+    status: The text itself settles it. No official answer known.
+  order-of-filling:
+    kind: contradiction
+    question: Does the table grow from the column or from the row of the pivot?
+    where: The sentence above Eq. 1239 against that equation, p. 763, and the same on pp. 767, 783, 785 and 787
+    options:
+      column-first:
+        says: First the column of the pivot, with the coefficients of the downstream temperatures. Then every row, starting from that column.
+      row-first:
+        says: First the row of the pivot, with the coefficients of the upstream temperatures. Then every column, starting from that row. It differs only if some cells beside the pivot are entered and others not. This is not calculated here, because every column would need its own start for the rows at 51 and 60 °C. That takes some thirty formulas that the chosen option does not use.
+    chosen: column-first
+    because: >
+      The sentence starts with the effect of the upstream temperatures, which can only be seen along a row. But its own brackets say the opposite: it goes along the column of the pivot, and then along all rows. The two
+      steps below it and all equations do that. A row with an entered value in the column of the pivot therefore passes it on to its empty cells. An empty row does not use the entered values of other columns.
+    in_2012: The same sentence without the brackets (p. 724), and the same order in the equations (pp. 725, 731, 750 and 751).
+    status: The equations settle it. No official answer known.
+  declared-pivot-beside-measured-cells:
+    kind: contradiction
+    question: Can the pivot be a declared COP while other cells are certified or justified?
+    where: The last sentence on Statut_données_PC = 1, p. 757, against the figure on p. 758 and Eq. 1238, p. 763
+    options:
+      not-possible:
+        says: No. With measured values the pivot is one of them. A declared COP counts only if nothing was measured.
+      possible:
+        says: Yes. The declared pivot, reduced and capped, then stands beside the measured cells. This is not calculated here. A table without a measured pivot is refused.
+    chosen: not-possible
+    because: >
+      Page 757 says that the user cannot enter a declared value for another cell than the pivot. This suggests that the pivot itself can be declared there. But the figure has a declared pivot only where nothing was measured,
+      and so has Eq. 1238. The tables of the order of entry always contain the pivot (pp. 762, 766, 782, 784 and 786), and an entered cell can only be certified or justified. Page 762 refuses a zero there.
+    in_2012: The general text lists declared as one of the origins of the pivot, without a condition (p. 719). The equations use it only where nothing was measured (p. 724).
+    status: The equation settles it. No official answer known.
+  cap-and-reduction:
+    kind: wording
+    question: Is a declared COP capped before or after it is reduced by 20 %?
+    where: Page 756 against Eq. 1238, p. 763
+    options:
+      after:
+        says: After. The COP used can reach the largest useful value itself.
+      before:
+        says: Before. A declared COP then never counts for more than the default.
+        sets:
+          COP_pivot: >
+            sum_over(row, COP_corr_p if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (f_declared * min(Val_COP, Val_util_max[Sys_Thermo]) if Statut_val_pivot == 'declared'
+            else f_declared * Val_util_max[Sys_Thermo])
+    chosen: after
+    because: >
+      The equation takes the smaller of the reduced COP and the cap. The words on p. 756 name the reduction first and add the cap, which agrees. So for heating a declared COP of 4.4 counts as 3.5 and the default as 2.8. That difference is in the text.
+    in_2012: The same formula (p. 724).
+    status: The equation settles it. No official answer known.
+
+domain:
+  - { require: 'count(row) == N_aval[Sys_Thermo]', because: 'the list holds all rows of the printed table, also the empty ones' }
+  - { require: 'sum_over(row, 2 ** rang_l) == 2 ** (N_aval[Sys_Thermo] + 1) - 2', because: 'each row is there once. The ranks go from 1 to the number of rows N, and N powers of 2 from 2 to 2 ** N add up to 2 ** (N + 1) − 2 only if all differ. A temperature that is not in the printed table of this machine has no rank and is refused' }
+  - { require: "M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= N_aval[Sys_Thermo]", because: 'it counts rows, and the pivot is always there' }
+  - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= N_amont[Sys_Thermo]", because: 'it counts columns, and the pivot is always there' }
+  - { require: Val_COP >= 0 and Val_Pabs >= 0, because: 'the lower bound is 0 (p. 750)' }
+  - { require: "Val_COP > 0 or Statut_donnees == 'measured' or Statut_val_pivot == 'default'", because: 'a COP of 0 stands for an empty cell' }
+  - { require: "Val_Pabs > 0 or Statut_donnees == 'measured'", because: 'the power at the pivot has no default (p. 758)' }
+  - { require: "(Performance_1 > 0 and Pabs_1 > 0 and COR_1 != 'none') if saisi_1 == 1 else (Performance_1 == 0 and Pabs_1 == 0 and COR_1 == 'none')", per: row, because: 'page 762 prints two error messages: one for a value outside the announced rows and columns, one for a zero inside them. It names all three matrices. Without measured data only the pivot is entered (p. 758), so all cells must be empty' }
+  - { require: "(Performance_2 > 0 and Pabs_2 > 0 and COR_2 != 'none') if saisi_2 == 1 else (Performance_2 == 0 and Pabs_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Performance_3 > 0 and Pabs_3 > 0 and COR_3 != 'none') if saisi_3 == 1 else (Performance_3 == 0 and Pabs_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+  - { require: "(Performance_4 > 0 and Pabs_4 > 0 and COR_4 != 'none') if saisi_4 == 1 else (Performance_4 == 0 and Pabs_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
+  - { require: "(Performance_5 > 0 and Pabs_5 > 0 and COR_5 != 'none') if saisi_5 == 1 else (Performance_5 == 0 and Pabs_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
+  - { require: "(Performance_6 > 0 and Pabs_6 > 0 and COR_6 != 'none') if saisi_6 == 1 else (Performance_6 == 0 and Pabs_6 == 0 and COR_6 == 'none')", per: row, because: 'the same for column 6' }
+
+properties:
+  - name: a certified COP is used as it is, and a justified one loses a tenth
+    per: row
+    true: >
+      (COR_1 == 'none' or 10 * COP_util_1 == (10 if COR_1 == 'certified' else 9) * Performance_1) and (COR_2 == 'none' or 10 * COP_util_2 == (10 if COR_2 == 'certified' else 9) * Performance_2) and (COR_3 == 'none' or 10 * COP_util_3 == (10 if COR_3 == 'certified' else 9) * Performance_3) and (COR_4 == 'none' or 10 * COP_util_4 == (10 if COR_4 == 'certified' else 9) * Performance_4) and (COR_5 == 'none' or 10 * COP_util_5 == (10 if COR_5 == 'certified' else 9) * Performance_5) and (COR_6 == 'none' or 10 * COP_util_6 == (10 if COR_6 == 'certified' else 9) * Performance_6)
+  - name: an entered power is used as it is
+    per: row
+    true: >
+      (Pabs_1 == 0 or Pabs_util_1 == Pabs_1) and (Pabs_2 == 0 or Pabs_util_2 == Pabs_2) and (Pabs_3 == 0 or Pabs_util_3 == Pabs_3) and (Pabs_4 == 0 or Pabs_util_4 == Pabs_4) and (Pabs_5 == 0 or Pabs_util_5 == Pabs_5) and (Pabs_6 == 0 or Pabs_util_6 == Pabs_6)
+  - name: the pivot stands in its own cell of the table
+    per: row
+    when: rang_l == 1
+    true: >
+      (COP_util_3 if j_pivot[Sys_Thermo] == 3 else COP_util_4) == COP_pivot and (Pabs_util_3 if j_pivot[Sys_Thermo] == 3 else Pabs_util_4) == Pabs_pivot
+  - name: the default is four fifths of the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'default'
+    zero: 5 * COP_pivot - 4 * Val_util_max[Sys_Thermo]
+  - name: a declared COP loses a fifth and never exceeds the largest useful value
+    when: Statut_donnees == 'none' and Statut_val_pivot == 'declared'
+    true: >
+      COP_pivot <= Val_util_max[Sys_Thermo] and 5 * COP_pivot <= 4 * Val_COP and (5 * COP_pivot == 4 * Val_COP or COP_pivot == Val_util_max[Sys_Thermo])
+  - name: every cell of the printed table is filled
+    per: row
+    true: >
+      COP_util_1 > 0 and COP_util_2 > 0 and COP_util_3 > 0 and COP_util_4 > 0 and COP_util_5 > 0 and Pabs_util_1 > 0 and Pabs_util_2 > 0 and Pabs_util_3 > 0 and Pabs_util_4 > 0 and Pabs_util_5 > 0
+      and (COP_util_6 > 0) == (N_amont[Sys_Thermo] == 6) and (Pabs_util_6 > 0) == (N_amont[Sys_Thermo] == 6)
+  - name: by default a warmer source gives a better COP
+    per: row
+    when: saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 + saisi_6 == 0
+    true: COP_util_1 < COP_util_2 and COP_util_2 < COP_util_3 and COP_util_3 < COP_util_4 and COP_util_4 < COP_util_5 and (N_amont[Sys_Thermo] == 5 or COP_util_5 < COP_util_6)
+  - name: by default heat at a higher temperature than the pivot costs COP, and at a lower one gains it
+    per: row
+    when: saisi_3 + saisi_4 == 0
+    true: >
+      COP_col == COP_pivot if rang_l == 1 else COP_col != COP_depart
+      and (COP_col < COP_depart) == (T_aval[theta_aval] > (32.5 if Sys_Thermo == 'heating-water' else (20 if Sys_Thermo == 'heating-air' else 45)))
+  - name: by default the power falls by 1 % for each degree downstream, as page 758 says
+    per: row
+    when: Pabs_p == 0 and rang_l > 1
+    zero: >
+      100 * (Pabs_col - Pabs_depart) + Pabs_depart * (T_aval[theta_aval]
+      - (42.5 if theta_aval == '51' else (51 if theta_aval == '60' else (32.5 if Sys_Thermo == 'heating-water' else (20 if Sys_Thermo == 'heating-air' else 45)))))
+  - name: by default the power rises by 1 % for each degree upstream, as page 758 says
+    per: row
+    when: saisi_1 + saisi_2 + saisi_3 + saisi_4 + saisi_5 + saisi_6 == 0
+    true: >
+      100 * (Pabs_util_3 - Pabs_util_2) == Pabs_col * (T_amont[Sys_Thermo, '3'] - T_amont[Sys_Thermo, '2'])
+      and 100 * (Pabs_util_4 - Pabs_util_3) == Pabs_col * (T_amont[Sys_Thermo, '4'] - T_amont[Sys_Thermo, '3'])
+      and 100 * (Pabs_util_5 - Pabs_util_4) == Pabs_col * (T_amont[Sys_Thermo, '5'] - T_amont[Sys_Thermo, '4'])
+      and (N_amont[Sys_Thermo] == 5 or 100 * (Pabs_util_6 - Pabs_util_5) == Pabs_col * (T_amont[Sys_Thermo, '6'] - T_amont[Sys_Thermo, '5']))
+      and 100 * (Pabs_util_2 - Pabs_util_1) == (T_amont[Sys_Thermo, '2'] - T_amont[Sys_Thermo, '1'])
+      * (Pabs_util_2 if Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air' else Pabs_col)
+  - name: by default a heating machine keeps half of its COP at −7 °C, and one above 100 kW three fifths
+    per: row
+    when: saisi_2 == 0 and (Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air')
+    zero: 10 * COP_util_2 - (5 if P_nom <= P_large else 6) * COP_util_4
+  - name: twice the power everywhere doubles the powers, and changes no COP unless the machine passes 100 kW
+    when: "2 * P_nom <= P_large or P_nom > P_large or (Sys_Thermo != 'heating-water' and Sys_Thermo != 'heating-air')"
+    scale: { by: '2', of: [Val_Pabs, Pabs_1, Pabs_2, Pabs_3, Pabs_4, Pabs_5, Pabs_6], grows: [Pabs_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Pabs_util_6] }
+  - name: twice the measured COP doubles all of them, and changes no power, unless the machine passes 100 kW
+    when: "Statut_donnees == 'measured' and (2 * P_nom <= P_large or P_nom > P_large or (Sys_Thermo != 'heating-water' and Sys_Thermo != 'heating-air'))"
+    scale: { by: '2', of: [Performance_1, Performance_2, Performance_3, Performance_4, Performance_5, Performance_6], grows: [COP_pivot, COP_util_1, COP_util_2, COP_util_3, COP_util_4, COP_util_5, COP_util_6] }
+  - name: a better declared COP never makes the machine worse
+    rises: { by: '1', of: [Val_COP] }
+  - name: what the maker declares has no effect beside measured values
+    when: Statut_donnees == 'measured'
+    scale: { by: '3', of: [Val_COP, Val_Pabs] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed. There is one jump: for heating, rounding of the nominal power near 100 kW can decide which coefficient holds. See the reading exactly-100-kW'
