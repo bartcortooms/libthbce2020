@@ -40,7 +40,7 @@ const parts: [id: string, act: () => void][] = [
 let drawn: true | undefined
 function everything() {
   // The full records of the hours are only worth fetching for the numbers of one hour.
-  wantRecord(state.near === 2 && state.fig !== 'what')
+  wantRecord(state.near === 2)
   closeTerm()
   for (const [id, act] of parts) safely(id, act)
   keepLater()
@@ -57,7 +57,7 @@ on('language', () => {
   document.title = 'Atelier Th-BCE · libthbce2020'
   el('skip').textContent = L('Aller à l’image', 'Go to the picture')
   el('tabs').setAttribute('aria-label', L('Les trois résultats', 'The three results'))
-  el('foot').setAttribute('aria-label', L('Questions et réglages', 'Questions and settings'))
+  el('foot').setAttribute('aria-label', L('Réglages', 'Settings'))
   renderTop()
   draw()
 })
@@ -66,12 +66,31 @@ on('day', () => {
   safely('numbers', renderNumbers)
   safely('sheet', renderSheet)
 })
-// A slider being dragged is left alone: the next drawing brings the figures beside it up to date.
-on('figures', () => {
-  safely('tabs', renderTabs)
-  if (!el('aside').querySelector('input:active')) safely('aside', renderSide)
-  if (state.fig === 'what') safely('image', renderStage)
-})
+// New figures come several times a second. They are drawn together, and never while something is held down: a button
+// that is drawn again between the press and the release would not answer, and a slider would leave the hand.
+let pressed = false,
+  late = false,
+  drawing: ReturnType<typeof setTimeout> | undefined
+function figuresSoon() {
+  drawing ??= setTimeout(() => {
+    drawing = undefined
+    late = pressed
+    if (late) return
+    safely('tabs', renderTabs)
+    safely('aside', renderSide)
+  }, 200)
+}
+on('figures', figuresSoon)
+addEventListener('pointerdown', () => (pressed = true), true)
+for (const end of ['pointerup', 'pointercancel'])
+  addEventListener(
+    end,
+    () => {
+      pressed = false
+      if (late) figuresSoon()
+    },
+    true
+  )
 
 // The pictures are drawn at the width they have: another width is another drawing.
 let width = el('image').clientWidth
@@ -85,7 +104,7 @@ addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll(phone() ? '.houses[open]' : '#verdict .pop[open], .moreAsks[open]').forEach(node => {
+  document.querySelectorAll(phone() ? '.houses[open]' : '#verdict .pop[open]').forEach(node => {
     if (node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
@@ -97,7 +116,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeDetails()
 })
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && ['ask', 'house'].includes(state.sheet)) go({ sheet: '', panel: '' })
+  if (event.key === 'Escape' && state.sheet === 'house') go({ sheet: '', panel: '' })
 })
 
 embed()

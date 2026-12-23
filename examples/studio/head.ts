@@ -19,17 +19,15 @@ import {
 import { phone } from './screen.ts'
 import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
-import { rows } from './rank.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './flow.ts'
 import { periods } from './budget.ts'
-import { ranked, choices } from './options.ts'
 import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
 import { houses } from './model.ts'
 import { comparedBox, ofStudy } from './rsee.ts'
 import { housesMenu } from './houses.ts'
-import type { Figure, Figures, Judged, Nearest, NeedRun, Run, Tab, View } from './types.ts'
+import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
@@ -287,7 +285,7 @@ function changed(list: Change[]) {
             type: 'button',
             'aria-label': L('Annuler : ', 'Undo: ') + item.label,
             title: L('Annuler ce changement', 'Undo this change'),
-            onclick: () => (state.asked?.origin && state.asked.stage !== 'ask' ? giveBack() : change(item.back))
+            onclick: () => (state.trial && state.trial.stage !== 'ask' ? giveBack() : change(item.back))
           },
           '✕'
         )
@@ -318,7 +316,7 @@ function besideStudy() {
   )
 }
 export function renderVerdict() {
-  const { asked } = state,
+  const { trial } = state,
     list = changes(),
     before = state.before,
     comparing = before && state.run && before !== state.run
@@ -348,7 +346,7 @@ export function renderVerdict() {
         'div.changes',
         changed(list),
         switcher,
-        comparing && !state.busy && !asked
+        comparing && !state.busy && !trial
           ? link(
               L('Repartir d’ici', 'Start from here'),
               fromHere,
@@ -450,68 +448,30 @@ function standing(key: Figure, item: Figures) {
     h('small', { class: second ? 'nrUnit' : '' }, ' ' + unit)
   )
 }
-/** The fourth tab carries a small version of its own picture: the reach of the settings on Bbio. */
-function miniature() {
-  const run = state.run,
-    inputs = run?.inputs ?? state.inputs,
-    files = run?.files ?? state.files,
-    home = run ? figuresOf(run.report) : figuresFor(inputs, files),
-    list = home ? rows('bbio', inputs, files, home).slice(0, 5) : []
-  const whole = ranked(inputs).every(key =>
-    choices(key, inputs).every(item => figuresFor({ ...inputs, ...item.patch }, files))
-  )
-  if (!whole || list.length < 2)
-    return [
-      h(
-        'span.standing',
-        ranked(inputs).length > 1
-          ? L('Chaque réglage, classé par son effet', 'Every setting, ranked by its effect')
-          : L('Rien à classer : ce qu’on peut lui demander', 'Nothing to rank: what you can ask of it')
-      )
-    ]
-  const top = Math.max(...list.map(row => row.high)),
-    low = Math.min(...list.map(row => row.low))
-  return [
-    h(
-      'span.mini',
-      { 'aria-hidden': 'true' },
-      list.map(row =>
-        h('i', {
-          style: {
-            left: (100 * (row.low - low)) / (top - low) + '%',
-            width: (100 * (row.high - row.low)) / (top - low) + '%'
-          }
-        })
-      )
-    )
-  ]
-}
 export function renderTabs() {
   const item = current(),
     run = shown(),
     was = ahead() ? state.before : reference(),
     before = was && figuresOf(was.report),
-    meta = names(),
-    order: Tab[] = [...mains, 'what']
-  const tab = (key: Tab, ...inside: Child[]) =>
+    meta = names()
+  const tab = (key: Figure, ...inside: Child[]) =>
     h(
       'button#tab-' + key + '.tab',
       {
         type: 'button',
         role: 'tab',
-        class: key === 'what' ? 'what' : '',
         'aria-selected': String(state.fig === key),
         'aria-controls': 'stage',
         tabindex: state.fig === key ? 0 : -1,
         onclick: () => {
-          go(key === 'what' ? { fig: key, rank: state.fig === 'what' ? state.rank : state.fig } : { fig: key })
+          go({ fig: key })
           if (phone()) el('tabs').scrollIntoView({ block: 'start' })
         },
         onkeydown: event => {
           const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key as 'ArrowLeft']
           if (!by) return
           event.preventDefault()
-          const next = order[(order.indexOf(key) + by + order.length) % order.length]
+          const next = mains[(mains.indexOf(key) + by + mains.length) % mains.length]
           el('tab-' + next).click()
           el('tab-' + next).focus()
         }
@@ -565,7 +525,6 @@ export function renderTabs() {
         gauge(key, item!, before),
         standing(key, item!)
       )
-    }),
-    tab('what', h('span.tabName', L('Ce qui compte le plus', 'What matters most')), miniature())
+    })
   )
 }

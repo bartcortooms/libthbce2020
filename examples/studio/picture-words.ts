@@ -2,7 +2,6 @@
 import { h } from './dom.ts'
 import { L, rich } from './i18n.ts'
 import { go, state } from './store.ts'
-import { askedHere, questionPanel, questionRow } from './asking.ts'
 import { jumps } from './jumps.ts'
 import { computed } from './figures.ts'
 import { phone, slim } from './screen.ts'
@@ -35,13 +34,9 @@ export const typicalYear = (run: Run) =>
       : L('année type', 'typical year')
 export const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1)
 
-/** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
-export function head(title: string, lead: string, tools: Child) {
-  const panel = askedHere() ? questionPanel(state.near ? [] : tools) : undefined
-  if (panel && !state.near) return panel
-  const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
-  return panel ? h('div', panel, words) : state.near ? words : h('div', words, questionRow())
-}
+/** The words over a picture. */
+export const head = (title: string, lead: string, tools: Child) =>
+  h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))
 /** `short` is what a phone shows of it. */
 export type Segment = [text: string, pressed: boolean, act: () => void, short?: string]
 export const segment = (label: string, items: Segment[], cls = '') =>

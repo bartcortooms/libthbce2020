@@ -42,13 +42,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
       : L('Côté de la grande baie', 'Side of the large window'),
   filing: L('Date du permis', 'Permit date')
 })
-/** Beside the house, the heading of the group says what a word is about, so it can be shorter. */
-export const shorts = (): Partial<Record<Offered, string>> => ({
-  open: L('Ouverture', 'Opening'),
-  width: L('Largeur', 'Width'),
-  example: L('Type', 'Type'),
-  turn: L('Rotation', 'Rotation')
-})
+
 export const groups = (inputs: Inputs) =>
   (
     [
@@ -66,11 +60,8 @@ export const groups = (inputs: Inputs) =>
 
 /** The choices of a setting that the calculation takes. */
 export const possible = (key: Offered, inputs: Inputs) => choices(key, inputs).filter(item => !item.blocked)
-/** The settings that "what matters most" compares. Another type of house also brings its other windows and its slab, so it is not one change. */
-export const ranked = (inputs: Inputs) =>
-  groups(inputs)
-    .flatMap(([, keys]) => keys)
-    .filter(key => !['example', 'filing'].includes(key) && possible(key, inputs).length > 1)
+/** The settings of a house, without their groups. */
+export const settingsOf = (inputs: Inputs) => groups(inputs).flatMap(([, keys]) => keys)
 
 type Exact = [field: NumberSetting, min: number, max: number, step: number, unit: string, digits: number, label: string]
 /** The exact values a setting accepts. */

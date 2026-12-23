@@ -1,14 +1,35 @@
-// Figures of whole-year runs that are already known, and the runs that find the missing ones. The page brings a table
+// Figures of whole years that are already known, and the workers that find the missing ones. The page brings a table
 // calculated when it was built. Every figure only answers for the house it was calculated for, which its name states.
 import { createWorker } from '../studio-worker-factory.ts'
 import { signature } from './options.ts'
 import { spareWorkers } from './screen.ts'
-import type { Answer, Figures, Inputs, Request, WeatherFiles, WorkerInput } from './types.ts'
+import type { Answer, Figure, Figures, Inputs, Request, WeatherFiles } from './types.ts'
 
-const known = new Map<string, Figures>()
-export const remember = (inputs: Inputs, figures: Figures, files?: WeatherFiles) =>
-  known.set(signature(inputs, files), figures)
-export const figuresFor = (inputs: Inputs, files?: WeatherFiles) => known.get(signature(inputs, files))
+/** The figures of a house. A list on one figure needs no other, so a year can be known in part. */
+interface Known extends Figures {
+  parts?: Set<Figure> | undefined
+}
+const known = new Map<string, Known>()
+export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles, fig?: Figure) {
+  const name = signature(inputs, files),
+    { values, limits, over, parts } = known.get(name) ?? { values: {}, limits: {}, over: {}, parts: new Set<Figure>() }
+  // Without its parts it is whole already.
+  if (fig && !parts) return
+  if (fig) parts!.add(fig)
+  // Cep needs the summer of DH, so both come together: with Bbio beside them the year is whole.
+  if (fig === 'cep') parts!.add('dh')
+  known.set(name, {
+    values: { ...values, ...figures.values },
+    limits: { ...limits, ...figures.limits },
+    over: { ...over, ...figures.over },
+    parts: !fig || parts!.size === 3 ? undefined : parts
+  })
+}
+/** The figures of a house, when all of them are known or when `fig` is. */
+export function figuresFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure): Figures | undefined {
+  const found = known.get(signature(inputs, files))
+  return found && (!found.parts || (fig && found.parts.has(fig))) ? found : undefined
+}
 /** The table written by `build.js`: { name: { values, limits, over } }. */
 export function embed() {
   const node = document.getElementById('known-results')
@@ -16,71 +37,78 @@ export function embed() {
     for (const [name, figures] of Object.entries<Figures>(JSON.parse(node.textContent))) known.set(name, figures)
 }
 
-/** Several houses calculated one after the other, beside the house on screen. One such series runs at a time. */
-export const series = { busy: false, done: 0, total: 0, name: '', error: '' }
-let workers: Worker[] = [],
-  token = 0
-export function cancelSeries() {
-  token++
-  for (const worker of workers) worker.terminate()
-  workers = []
-  series.busy = false
+/** One figure of one house. Without `fig` it is the whole year. */
+export interface Probe {
+  inputs: Inputs
+  files: WeatherFiles
+  fig?: Figure | undefined
 }
-/** The ranking of a house that is leaving the screen makes room for the year of the next one. What it found is kept. */
-export const yieldRanking = () => {
-  if (series.busy && series.name === 'all') cancelSeries()
-}
-/** The figures of one house from one worker. */
-const probe = (worker: Worker, mine: number, { house, weather }: WorkerInput) =>
-  new Promise<Figures>((resolve, reject) => {
-    worker.onerror = error => reject(new Error(error.message))
-    worker.onmessage = ({ data }: MessageEvent<Answer>) =>
-      data.type === 'error' ? reject(new Error(data.message)) : resolve((data as { figures: Figures }).figures)
-    worker.postMessage({ type: 'probe', token: mine, house, ...weather })
-  })
-/**
- * `request` turns a house into what the worker takes. `changed` is called after every run. Each worker takes the next
- * house of the list when it is free, so the houses come in the order they were asked for, give or take one.
- */
-export async function runSeries(
-  name: string,
-  houses: Inputs[],
-  files: WeatherFiles,
-  request: (inputs: Inputs, files: WeatherFiles) => Promise<Request>,
+/** What the workers need from the page: a house as they take it, and whom to tell of a new figure. */
+interface Means {
+  request: (inputs: Inputs, files: WeatherFiles) => Promise<Request>
   changed: () => void
-) {
-  cancelSeries()
-  const mine = token,
-    missing = [
-      ...new Map(
-        houses.filter(inputs => !figuresFor(inputs, files)).map(inputs => [signature(inputs, files), inputs])
-      ).values()
-    ]
-  Object.assign(series, { busy: missing.length > 0, done: 0, total: missing.length, name, error: '' })
-  if (!missing.length) return
-  changed()
-  const queue = missing.values()
-  async function work(worker: Worker) {
-    for (const inputs of queue) {
-      try {
-        const order = await request(inputs, files)
-        if (mine !== token) return
-        if (order.missing !== undefined) throw new Error(order.missing)
-        const figures = await probe(worker, mine, order)
-        if (mine !== token) return
-        remember(inputs, figures, files)
-      } catch (error) {
-        if (mine !== token) return
-        // One house that cannot be calculated leaves a gap in the table, not an end to it.
-        remember(inputs, { values: {}, limits: {}, over: {} }, files)
-        series.error = (error as Error).message
-      }
-      if (mine !== token) return
-      series.done++
-      if (series.done === series.total) cancelSeries()
-      changed()
-    }
+  /** The year on screen is being calculated: it comes first. */
+  busy: () => boolean
+}
+let queue: Probe[] = [],
+  means: Means | undefined,
+  resting: ReturnType<typeof setTimeout> | undefined
+/** The workers stay, with the weather they have read. Each has one probe at a time. */
+const crew = new Map<Worker, string | undefined>()
+const nameOf = ({ inputs, files, fig }: Probe) => signature(inputs, files) + (fig ?? '')
+const missing = ({ inputs, files, fig }: Probe) => !figuresFor(inputs, files, fig)
+
+/**
+ * The probes that the page wants now, the most wanted first. A new list takes the place of the one before: what is
+ * under way is finished, because it is short and somebody will want it.
+ */
+export function want(probes: Probe[], by: Means) {
+  means = by
+  queue = probes.filter(missing)
+  resume()
+}
+/** Gives every free worker its next probe. */
+export function resume() {
+  if (!means || means.busy()) return
+  clearTimeout(resting)
+  const idle = [...crew].filter(([, name]) => name === undefined).map(([worker]) => worker)
+  for (;;) {
+    const at = queue.findIndex(probe => missing(probe) && ![...crew.values()].includes(nameOf(probe)))
+    if (at < 0) break
+    const worker = idle.pop() ?? (crew.size < spareWorkers() ? createWorker() : undefined)
+    if (!worker) return
+    void work(worker, queue.splice(at, 1)[0], means)
   }
-  workers = Array.from({ length: Math.min(spareWorkers(), missing.length) }, createWorker)
-  await Promise.all(workers.map(work))
+  // Nothing left to do: the memory of the workers goes back after a while.
+  resting = setTimeout(dismiss, 60_000)
+}
+/** Sends every worker away. What they found is kept. */
+export function dismiss() {
+  clearTimeout(resting)
+  for (const worker of crew.keys()) worker.terminate()
+  crew.clear()
+}
+async function work(worker: Worker, probe: Probe, { request, changed }: Means) {
+  const { inputs, files, fig } = probe
+  crew.set(worker, nameOf(probe))
+  try {
+    const order = await request(inputs, files)
+    if (order.missing !== undefined) throw new Error(order.missing)
+    // An envelope has one figure, and a declaration of the visitor's own may be one.
+    const part = order.shell || inputs.example === 'custom' ? undefined : fig
+    const figures = await new Promise<Figures>((resolve, reject) => {
+      worker.onerror = error => reject(new Error(error.message))
+      worker.onmessage = ({ data }: MessageEvent<Answer>) =>
+        data.type === 'error' ? reject(new Error(data.message)) : resolve((data as { figures: Figures }).figures)
+      worker.postMessage({ type: 'probe', house: order.house, fig: part, ...order.weather })
+    })
+    remember(inputs, figures, files, part)
+  } catch {
+    // One house that cannot be calculated leaves a gap in the list, not an end to it.
+    remember(inputs, { values: {}, limits: {}, over: {} }, files)
+  }
+  if (!crew.has(worker)) return
+  crew.set(worker, undefined)
+  resume()
+  changed()
 }

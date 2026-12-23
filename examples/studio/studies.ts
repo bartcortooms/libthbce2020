@@ -5,7 +5,7 @@ import { packages } from './packages.ts'
 import { equipmentKeys, isEquipment, refusal, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
-import type { Inputs, Near, NumberSetting, Setting, State, Tab } from './types.ts'
+import type { Figure, Inputs, Near, NumberSetting, Setting, State } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -14,14 +14,14 @@ export interface Study {
   current: Inputs
   /** The house it is compared with. */
   reference: Inputs | null
-  figure: Tab
+  figure: Figure
   near: Near
   hour: number | null
   language: Language
 }
-const figures: Tab[] = ['bbio', 'dh', 'cep', 'what']
+const figures: Figure[] = ['bbio', 'dh', 'cep']
 // The views of the first format, as the figure and the distance that show the same thing now.
-const oldViews: Record<string, [Tab, Near]> = {
+const oldViews: Record<string, [Figure, Near]> = {
   balance: ['bbio', 0],
   house: ['bbio', 0],
   year: ['bbio', 0],

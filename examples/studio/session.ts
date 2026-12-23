@@ -1,6 +1,6 @@
 // What a reload finds again: the open houses of this tab, kept by the browser until the tab closes. Weather files and
 // the original XML of a study are never written. When the storage is full or refused the page works without it.
-import { state, openHouses, bringBack } from './store.ts'
+import { state, openHouses, reopen } from './store.ts'
 import { contentOf, jsonOf } from './rsee.ts'
 import { untouched } from './houses.ts'
 import { readStudy, snapshot } from './studies.ts'
@@ -89,7 +89,7 @@ export function restoreSession() {
     if (houses[0]?.origin !== 'own' || !now) return
     const { figure, near, hour } = now.saved
     Object.assign(state, { fig: figure, near, hour: hour ?? undefined })
-    bringBack(houses, session.house)
+    reopen(houses, session.house)
     state.told = { what: 'restored' }
     return session.link
   } catch {
