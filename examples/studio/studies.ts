@@ -2,7 +2,7 @@
 import { L, language, type Language } from './i18n.ts'
 import { declare, houses, largestBay } from './model.ts'
 import { packages } from './packages.ts'
-import { equipmentKeys, isEquipment, refusal, sizes } from './equipment.ts'
+import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
 import { state } from './store.ts'
 import { isDrawn } from './time.ts'
@@ -37,7 +37,7 @@ const oldViews: Record<string, [Figure, Near]> = {
 export const maxBytes = 2 * 1024 * 1024
 const prefix = '#study='
 const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
-  size: [sizes[0], sizes.at(-1)!, 1],
+  size: [...sizeRange, 1],
   width: [6, 16, 0.5],
   bay: [1, 16, 0.5],
   wall: [0.08, 0.6, 0.01],
@@ -108,7 +108,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   const custom = input?.example === 'custom'
   exact(input, custom ? [...controls, 'json'] : controls)
   check(!fromLink || shareable(input))
-  check(houses().some(([key]) => key === input.example) && isEquipment(input) && sizes.includes(input.size))
+  check(houses().some(([key]) => key === input.example) && isEquipment(input))
   check(
     ['open', 'csv'].includes(input.climate) &&
       zones.includes(input.zone) &&

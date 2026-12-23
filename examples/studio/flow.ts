@@ -368,6 +368,14 @@ export function flowPicture({
       }
     return sides
   }
+  /** Names closer together when they do not all fit. Two lines of words and the band itself always keep their room. */
+  function fit(list: Stream[], space: number) {
+    const over = list.reduce((acc, item) => acc + item.room, 0) - space,
+      least = list.map(item => Math.min(item.room, Math.max(27, item.size + 1))),
+      free = list.reduce((acc, item, i) => acc + item.room - least[i], 0)
+    if (over > 0 && free > 0)
+      list.forEach((item, i) => (item.room -= (item.room - least[i]) * Math.min(1, over / free)))
+  }
   /** Gives each stream of a side its place at the outer end and against the house. */
   function place(list: Stream[], left: boolean) {
     const whole = list.reduce((acc, item) => acc + item.size, 0)
@@ -375,6 +383,7 @@ export function flowPicture({
     else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
     // In a row the name of the season stands over the left column.
     const low = form === 'row' && left ? 38 : 2
+    if (!upright) fit(list, across - 2 - low)
     let inner = (upright ? W / 2 : H / 2 + (form === 'row' ? 4 : 8)) - whole / 2,
       outer = Math.max(low, (across - list.reduce((acc, item) => acc + item.room, 0)) / 2)
     for (const item of list) {

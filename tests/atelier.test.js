@@ -1,6 +1,8 @@
+import { Buffer, File } from 'node:buffer'
 import { readFileSync, readdirSync } from 'node:fs'
 import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
+import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
 import { compile, loadClimate, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
 import { declare, defaults, siteOfDeclaration } from '../examples/studio/model.ts'
@@ -32,6 +34,7 @@ import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, writeStudy } from '../examples/studio/rsee.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
+import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
 import { syntheticRsee } from './rsee-fixture.js'
@@ -81,6 +84,34 @@ const old = (data, view = 'compare') => ({
   hour: 4936,
   level: 2
 })
+
+/** A zip of text files, as a spreadsheet writes one. */
+function zip(files) {
+  const bodies = [],
+    directory = []
+  let at = 0
+  for (const [name, text] of Object.entries(files)) {
+    const packed = deflateRawSync(text),
+      local = Buffer.alloc(30),
+      entry = Buffer.alloc(46)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(name.length, 26)
+    entry.writeUInt32LE(0x02014b50, 0)
+    entry.writeUInt16LE(8, 10)
+    entry.writeUInt32LE(packed.length, 20)
+    entry.writeUInt32LE(text.length, 24)
+    entry.writeUInt16LE(name.length, 28)
+    entry.writeUInt32LE(at, 42)
+    bodies.push(local, Buffer.from(name), packed)
+    directory.push(entry, Buffer.from(name))
+    at += 30 + name.length + packed.length
+  }
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(Object.keys(files).length, 10)
+  end.writeUInt32LE(at, 16)
+  return Buffer.concat([...bodies, ...directory, end])
+}
 
 describe('Inspecting the same event across pictures', () => {
   it('keeps a season or a month from one figure to the next', () => {
@@ -493,7 +524,9 @@ describe('Atelier study files and links', () => {
       { cooling: 'yes' },
       { heat: 'logs', water: 'same' },
       { heat: 'pellet', water: 'tank', cooling: true },
-      { size: 80 },
+      { size: 39 },
+      { size: 80.5 },
+      { size: 201 },
       { size: 120, heat: 'air', water: 'tank' }
     ])
       expect(() => readStudy(now(patch), true), JSON.stringify(patch)).toThrow()
@@ -798,6 +831,21 @@ describe('One choice changes one thing', () => {
     expect(others).toEqual([])
     expect(change.detail).toContain('8,5 → 13,5 m²')
     expect({ ...large, ...change.back }).toEqual(defaults)
+  })
+
+  it('takes any useful area in whole square metres, and stops where the method does', () => {
+    for (const size of [40, 83, 137, 200]) {
+      const house = { ...defaults, ...sizeOffer(size, defaults).patch }
+      expect(declare(house).geometry.shabM2).toBe(size)
+      // The slab holds the useful area with the same share of walls as at 76 m².
+      const { widthM, depthM } = declare(house).geometry
+      expect((widthM * depthM) / size).toBeCloseTo(80 / 76, 6)
+      const saved = snapshot(true, { inputs: house, fig: 'bbio', near: 0 })
+      expect(readStudy(saved, true).current).toMatchObject({ size })
+    }
+    const split = { ...defaults, heat: 'air', water: 'tank' }
+    expect(sizeOffer(100, split).blocked).toBeUndefined()
+    expect(sizeOffer(101, split).blocked).toMatch(/100 m²/)
   })
 
   it('turns the rectangle by turning its windows, and says which way the large one looks', () => {
@@ -1517,6 +1565,41 @@ describe('What a file holds', () => {
       JSON.parse(JSON.stringify(declare({ ...defaults, ...packages.gas, shutters: false })))
     )
     expect(JSON.parse(bare.json).envelope.windowTypes.clear.pmType).toBeUndefined()
+  })
+  it('gives both years of the zone from a workbook laid out like that of the ministry, to the last digit', async () => {
+    const cell = (column, row, value) =>
+        typeof value === 'number'
+          ? `<c r="${column}${row}"><v>${value}</v></c>`
+          : `<c r="${column}${row}" t="s"><v>${['h', 'Te0', 'note & more'].indexOf(value)}</v></c>`,
+      sheet = shift =>
+        '<?xml version="1.0"?><worksheet><sheetData>' +
+        `<row r="1">${cell('A', 1, 'h')}${cell('B', 1, 'Te0')}<c r="C1" s="4"/>${cell('AA', 1, 'note & more')}</row>` +
+        `<row r="2">${cell('A', 2, 0)}<c r="B2"><f>1+1</f><v>${shift + 0.123456789}</v></c></row></sheetData></worksheet>`,
+      book = zip({
+        'xl/workbook.xml':
+          '<workbook><sheets><sheet name="H1a_Th-BC" sheetId="1" r:id="rId1"/><sheet name="H2b_Th-BC" sheetId="2" r:id="rId2"/>' +
+          '<sheet name="H2b_Th-D" sheetId="3" r:id="rId3"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels':
+          '<Relationships>' +
+          [1, 2, 3].map(k => `<Relationship Id="rId${k}" Target="worksheets/sheet${k}.xml"/>`).join('') +
+          '</Relationships>',
+        'xl/sharedStrings.xml':
+          '<sst><si><t>h</t></si><si><t>Te0</t></si><si><r><t>note </t></r><r><t>&amp; more</t></r></si></sst>',
+        'xl/worksheets/sheet1.xml': sheet(100),
+        'xl/worksheets/sheet2.xml': sheet(5),
+        'xl/worksheets/sheet3.xml': sheet(20)
+      }),
+      file = new File([book], 'meteo.xlsx'),
+      years = await yearsOf(file, 'H2b', ['bc', 'd'])
+    const [head, first] = (await years.bc.text()).trim().split('\n')
+    expect(head.split(',').slice(0, 2)).toEqual(['h', 'Te0'])
+    expect(head.split(',')[26]).toBe('note & more')
+    expect(first).toBe('0,5.123456789')
+    expect(await years.d.text()).toContain('0,20.123456789')
+    expect(modeOf(years.bc.name) + modeOf(years.d.name)).toBe('bcd')
+    // A zone that the workbook does not hold is never replaced by another.
+    await expect(yearsOf(file, 'H3', ['bc', 'd'])).rejects.toThrow(/H3_Th-BC ni H3_Th-D/)
+    await expect(yearsOf(new File(['PK not a zip'], 'a.xlsx'), 'H2b', ['bc'])).rejects.toThrow(/ne se lit pas/)
   })
   it('is refused with what to do, and never with the words of a parser', () => {
     for (const [name, start, words] of [

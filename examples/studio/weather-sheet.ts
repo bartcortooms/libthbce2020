@@ -1,10 +1,11 @@
 // « Vos années météo »: one form for the visitor's own weather. Each file is checked in its place before anything is
 // calculated. It serves the house on screen, and a saved house whose years have to be chosen again.
-import { h, fill, named } from './dom.ts'
+import { h, download, fill, named } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, openHouses, pairOnScreen, replace, useFiles } from './store.ts'
 import { declare, isExpanded, siteOfDeclaration } from './model.ts'
-import { cityOf } from './weather.ts'
+import { cityOf, openYears } from './weather.ts'
+import { isWorkbook, yearsOf } from './workbook.ts'
 import { checkYear, modeOf } from './weather-file.ts'
 import { isShell, type DesignInput } from '../../dist/index.js'
 import type { Checked, Mode } from './weather-file.ts'
@@ -47,15 +48,30 @@ const equipped = (inputs: Inputs) => {
   const house = declare(inputs)
   return !(isExpanded(house) || isShell(house as DesignInput))
 }
+const zoneOf = (inputs: Inputs) => {
+  const site = siteOfDeclaration(declare(inputs)) as Site
+  return (site.climateZone ?? site.zone)!
+}
 const placeOf = (inputs: Inputs) => {
-  const site = siteOfDeclaration(declare(inputs)) as Site,
-    zone = (site.climateZone ?? site.zone)!
+  const zone = zoneOf(inputs)
   return (inputs.example === 'custom' ? L('la ', '') : cityOf(zone) + ', ') + 'zone ' + zone
 }
 const open = (inputs: Inputs): Inputs => ({ ...inputs, climate: 'open' })
 const yearName = { bc: 'Th-BC', d: 'Th-D' }
 const uses = (mode: Mode) =>
   mode === 'bc' ? L('besoins et consommations', 'needs and consumption') : L('confort d’été', 'summer comfort')
+
+const workbookPage = 'https://rt-re-batiment.developpement-durable.gouv.fr/documents-complementaires-a706.html'
+/** The page's own year of a zone, as an example of the format. The official years may not be passed on. */
+async function giveModel(inputs: Inputs, mode: Mode) {
+  const zone = zoneOf(inputs),
+    years = await openYears(zone, 'now')
+  download(
+    `${L('modele', 'example')}-${zone}-Th-${mode === 'bc' ? 'BC' : 'D'}.csv`,
+    years[mode === 'bc' ? 'thBC' : 'thD'].csv,
+    'text/csv'
+  )
+}
 
 export function weatherSheet(): Opened {
   const saved = task,
@@ -80,7 +96,22 @@ export function weatherSheet(): Opened {
     apart = false,
     given = false
 
+  /** The workbook of the ministry holds every zone: the sheets of this house fill both places at once. */
+  const unfold = async (set: Slots, asked: Mode, book: File) => {
+    const slot: Slot = { file: book, result: undefined },
+      house = set === start ? pair.reference! : (own[0] ?? pair.current)
+    set[asked] = slot
+    redraw()
+    try {
+      const years = await yearsOf(book, zoneOf(house), modes)
+      if (set[asked] === slot) for (const mode of modes) place(set, mode, years[mode])
+    } catch (error) {
+      slot.result = { bad: (error as Error).message }
+      redraw()
+    }
+  }
   const place = async (set: Slots, mode: Mode, file: File) => {
+    if (isWorkbook(file.name)) return unfold(set, mode, file)
     const slot: Slot = { file, result: undefined }
     set[mode] = slot
     redraw()
@@ -93,7 +124,10 @@ export function weatherSheet(): Opened {
     slot.result = await checkYear(text, mode, modes.length > 1)
     redraw()
   }
-  const sort = (files: File[]) => {
+  const sort = (dropped: File[]) => {
+    const book = dropped.find(file => isWorkbook(file.name)),
+      files = dropped.filter(file => !isWorkbook(file.name))
+    if (book) unfold(slots, 'bc', book)
     idle = modes.length > 1 ? [] : files.filter(file => modeOf(file.name) === 'd')
     const wanted = files.filter(file => !idle.includes(file)),
       modeFor = (file: File) => modeOf(file.name) ?? (modes.length > 1 ? undefined : 'bc')
@@ -175,6 +209,17 @@ export function weatherSheet(): Opened {
         }
       }),
       h('label.link', { for: id }, slot ? L('Changer…', 'Change…') : L('Choisir…', 'Choose…')),
+      slot && !result?.bad
+        ? null
+        : h(
+            'button.link.quiet',
+            {
+              type: 'button',
+              'aria-label': L('Télécharger un modèle, ', 'Download an example, ') + yearName[mode],
+              onclick: () => giveModel(set === start ? pair.reference! : own[0], mode)
+            },
+            L('Modèle à télécharger (.csv)', 'Example to download (.csv)')
+          ),
       recent && !slot
         ? h(
             'button.link',
@@ -330,15 +375,30 @@ export function weatherSheet(): Opened {
         'p',
         named(
           L(
-            'Pour {}. Chaque année compte 8 760 heures. Rien dans un fichier ne dit sa zone : à vous de la vérifier.',
-            'For {}. Each year has 8,760 hours. Nothing in a file states its zone: that is for you to check.'
+            'Pour {}. Les années officielles de la RE2020 sont dans un classeur Excel du ministère : choisissez-le tel quel. ',
+            'For {}. The official RE2020 years are in an Excel workbook of the ministry: choose it as it is. '
           ),
           placeOf(own[0])
+        ),
+        h('a.link', { href: workbookPage, target: '_blank', rel: 'noopener' }, L('Où le trouver', 'Where to find it')),
+        L(
+          '. Une autre année s’ouvre en .csv, à la forme du modèle.',
+          '. Any other year opens as .csv, in the form of the example.'
         )
       ),
       root,
       h(
         'p.note',
+        again
+          ? ''
+          : L(
+              'Sans fichier, la page calcule déjà avec une météo ouverte pour chaque lieu. ',
+              'Without a file the page already calculates with open weather for each place. '
+            ),
+        L(
+          'Un .csv ne dit pas sa zone : à vous de la vérifier. ',
+          'A .csv does not state its zone: that is for you to check. '
+        ),
         again ? L('Avec une autre météo, les résultats changent. ', 'With other weather the results change. ') : '',
         L(
           'Les fichiers restent sur votre appareil et ne sont pas enregistrés avec la maison.',

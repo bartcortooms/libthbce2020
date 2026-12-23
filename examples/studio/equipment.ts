@@ -224,6 +224,8 @@ export function offers(key: EquipmentKey, inputs: Inputs): Offer[] {
 
 /** The useful areas on offer, in m². The example has 76. */
 export const sizes = [76, 100, 120]
+/** Any other area between these can be typed. */
+export const sizeRange = [40, 200] as const
 const half = (value: number) => Math.round(value * 2) / 2
 /** Another useful area: the shape of the house and the share of its windows stay. */
 export function sizeOffer(size: number, inputs: Inputs): Offer {
