@@ -2,7 +2,7 @@
 import type { CompactDirectJouleInput, CompactVentilation, CompactNativeFamilyResult } from './compact-residential.js';
 import type { ResidentialEquipment, ResidentialEvaluationWeather } from './residential-evaluation-types.js';
 import { validateCompactPhotovoltaic, withCompactGraphPhotovoltaic, type CompactPhotovoltaic } from './compact-photovoltaic.js';
-import { capturePelletOwnData } from '../core/generation/pellet-own-data.js';
+import { captureOwnData } from '../core/own-data.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, PELLET_COMPLEMENTARY_TOPOLOGY, PELLET_COMPLEMENTARY_STORAGE_TOPOLOGY, PELLET_COMPLEMENTARY_CET_TOPOLOGY, type PelletComplementaryTopology, isPelletComplementaryTopology, type PelletHeatingCheckpoint, type PelletComplementaryHeatingInstallation } from '../simulation/pellet-complementary-heating.js';
 import type { PelletStoveWithElectricComplementComponent } from '../composition/installation-graph.js';
 import type { ComposedFamily } from './compose-residential-request.js';
@@ -44,7 +44,7 @@ function named(value: unknown): value is string { return typeof value === 'strin
 export function authorCompactPelletComplementary(input: CompactPelletComplementaryInput, weather: ResidentialEvaluationWeather,
   authorEnvelopeAndEcs: (base: CompactDirectJouleInput, weather: ResidentialEvaluationWeather) => CompactNativeFamilyResult): CompactNativeFamilyResult {
   const invalid = (inputPath: string, message: string): Extract<CompactNativeFamilyResult, { status: 'invalid' }> => ({ status: 'invalid', reasons: [{ inputPath, message }] });
-  try { input = capturePelletOwnData(input, 'compact'); }
+  try { input = captureOwnData(input, 'compact'); }
   catch (error) { return invalid('installation', error instanceof Error ? error.message : String(error)); }
   const i = input.installation;
   if (!isPelletComplementaryTopology(i.kind) ||
@@ -64,7 +64,7 @@ export function authorCompactPelletComplementary(input: CompactPelletComplementa
   if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) return invalid('installation.pelletHeatingInstallation', 'Pellet installation requires stable own data.');
   const groupId = `${input.id}-part-group`;
   try {
-    installation = capturePelletOwnData<PelletComplementaryHeatingInstallation>(descriptor.value, 'installation.pelletHeatingInstallation');
+    installation = captureOwnData<PelletComplementaryHeatingInstallation>(descriptor.value, 'installation.pelletHeatingInstallation');
     preparePelletComplementaryHeating(installation, groupId, installation.emitter.groupAreaM2);
   } catch (error) { return invalid('installation.pelletHeatingInstallation', error instanceof Error ? error.message : String(error)); }
   if (installation.basis !== i.basis) return invalid('installation.basis', 'Selected installation and compact source basis must agree.');

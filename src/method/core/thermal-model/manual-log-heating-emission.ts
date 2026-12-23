@@ -1,5 +1,5 @@
 /** REQ-107: §8.2.4.2 complementary manually regulated wood, with actual regulated principal service. */
-import { captureManualLogOwnData } from '../generation/manual-log-own-data.js';
+import { captureOwnData } from '../own-data.js';
 import { kelvinDifference } from '../../utils/units.js';
 import { resolveDhSingleJouleEmitter, NON_DUCTED_AIR_SERVED_AREA_SUM_RELATIVE_TOLERANCE,
   type PairedJouleRoom, type PairedJouleEmitter, type DhSingleJouleEmitter } from './dh-heating-emission.js';
@@ -78,7 +78,7 @@ function areaCloses(actual: number, declared: number): boolean {
  * complementary wood fresh shares are .5A+.25B, never pellet1A+.5B.
  */
 export function resolveManualLogComplementaryEmission(declaration: ManualLogComplementaryEmitterInput) {
-  const input = captureManualLogOwnData(declaration, 'manualLogHeatingInstallation.emitter');
+  const input = captureOwnData(declaration, 'manualLogHeatingInstallation.emitter');
   record(input, ['kind', 'groupId', 'groupAreaM2', 'levelId', 'rooms', 'connections', 'roomCoverage', 'levelInventory',
     'generationScope', 'programming', 'distribution', 'stove', 'electricOwnership', 'electricBath', 'source'], 'manual log emitter');
   named(input.groupId, 'groupId'); named(input.levelId, 'stove levelId'); named(input.source, 'emitter.source');

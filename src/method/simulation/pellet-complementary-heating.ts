@@ -1,5 +1,5 @@
 /** REQ-100: three actual finite heating owners after one equivalent group emission. */
-import { capturePelletOwnData } from '../core/generation/pellet-own-data.js';
+import { captureOwnData } from '../core/own-data.js';
 import { calculatePelletStoveHour, preparePelletStove, type PelletStoveDeclaration } from '../core/generation/pellet-stove.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { resolvePelletComplementaryEmission, type PelletComplementaryEmitterInput, type PairedJouleEmitter } from '../core/thermal-model/dh-heating-emission.js';
@@ -41,7 +41,7 @@ function exact(value: object, keys: readonly string[], path: string): void {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) throw new Error(`${path} requires its complete closed owned record.`);
 }
 export function preparePelletComplementaryHeating(declaration: PelletComplementaryHeatingInstallation, groupId: string, groupAreaM2: number) {
-  const installation = capturePelletOwnData(declaration, 'pelletHeatingInstallation');
+  const installation = captureOwnData(declaration, 'pelletHeatingInstallation');
   exact(installation, ['emitter', 'generators', 'source', 'basis'], 'pelletHeatingInstallation');
   const selectedOutside = installation.emitter.outsideElectric;
   const distinctOutside = selectedOutside?.kind === 'DISTINCT';
@@ -70,14 +70,14 @@ export function preparePelletComplementaryHeating(declaration: PelletComplementa
     electricO = { generator, emitter };
   }
   if (stove.declaration.basis !== installation.basis) throw new Error('Pellet installation/product source basis must agree.');
-  const prepared = Object.freeze({ installation, emission: capturePelletOwnData(emission, 'preparedPellet.emission'), stove, ...(electricO === undefined ? {} : { electricO: capturePelletOwnData(electricO, 'preparedPellet.electricO') }) });
+  const prepared = Object.freeze({ installation, emission: captureOwnData(emission, 'preparedPellet.emission'), stove, ...(electricO === undefined ? {} : { electricO: captureOwnData(electricO, 'preparedPellet.electricO') }) });
   preparedInstances.add(prepared);
   return prepared;
 }
 export type PreparedPelletComplementaryHeating = ReturnType<typeof preparePelletComplementaryHeating>;
 export function requirePelletHeatingCheckpoint(previous: PelletHeatingCheckpoint, installation: PelletComplementaryHeatingInstallation,
   endHour: number, mode: 'TH_C' | 'TH_D'): PelletHeatingCheckpoint {
-  const checkpoint = capturePelletOwnData(previous, 'pelletHeatingCheckpoint');
+  const checkpoint = captureOwnData(previous, 'pelletHeatingCheckpoint');
   const distinctOutside = installation.emitter.outsideElectric?.kind === 'DISTINCT';
   exact(checkpoint, ['endHour', 'mode', 'stove', 'electricB', 'electricBath', 'startupConvention', 'source',
     ...(distinctOutside ? ['electricO'] : [])], 'pelletHeatingCheckpoint');
@@ -106,7 +106,7 @@ export function calculatePelletComplementaryHeatingHour(prepared: PreparedPellet
   readonly heatingAuthorized: boolean; readonly groupRestartActive: boolean; readonly previous: PelletHeatingCheckpoint;
 }) {
   if (prepared === null || typeof prepared !== 'object' || !preparedInstances.has(prepared)) throw new Error('Pellet hour requires an authentic prepared installation.');
-  const input = capturePelletOwnData(declaration, 'pelletHeatingHour');
+  const input = captureOwnData(declaration, 'pelletHeatingHour');
   exact(input, ['endHour', 'mode', 'freshGroupRequest', 'heatingAuthorized', 'groupRestartActive', 'previous'], 'pelletHeatingHour');
   if (!Number.isSafeInteger(input.endHour) || input.endHour < 1 || !['TH_C', 'TH_D'].includes(input.mode) ||
       !Number.isFinite(input.freshGroupRequest) || input.freshGroupRequest < 0 || typeof input.heatingAuthorized !== 'boolean' ||

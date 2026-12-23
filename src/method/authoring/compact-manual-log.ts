@@ -3,7 +3,7 @@ import type { CompactAuthoringReason, CompactDirectJouleInput, CompactNativeFami
   CompactResidentialInput } from './compact-residential.js';
 import type { ResidentialEvaluationWeather } from './residential-evaluation-types.js';
 import type { ManualLogStoveWithElectricPrincipalComponent } from '../composition/installation-graph.js';
-import { captureManualLogOwnData } from '../core/generation/manual-log-own-data.js';
+import { captureOwnData } from '../core/own-data.js';
 import { ManualLogStoveInputError } from '../core/generation/manual-log-stove.js';
 import { isManualLogComplementaryTopology, prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint,
   type ManualLogComplementaryHeatingInstallation, type ManualLogComplementaryTopology,
@@ -92,7 +92,7 @@ type AuthorWithPrincipal = (base: CompactDirectJouleInput, weather: ResidentialE
  */
 export function authorCompactManualLog(input: CompactManualLogInput, weather: ResidentialEvaluationWeather,
   authorWithPrincipal: AuthorWithPrincipal): CompactNativeFamilyResult {
-  try { input = captureManualLogOwnData(input, 'compact'); }
+  try { input = captureOwnData(input, 'compact'); }
   catch (error) { return invalid('installation', String(error)); }
   const i = input.installation;
   const initial = input.initial?.manualLogHeating;

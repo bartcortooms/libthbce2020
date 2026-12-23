@@ -1,5 +1,5 @@
 import { resolveManualLogComplementaryEmission, type ManualLogComplementaryEmitterInput } from './manual-log-heating-emission.js';
-import { capturePelletOwnData } from '../generation/pellet-own-data.js';
+import { captureOwnData } from '../own-data.js';
 /** REQ-048. Resolve heating emission for one Th-D group and hour. */
 import {
   type Kelvin, type KelvinDifference, type Watts, type WattHours,
@@ -811,7 +811,7 @@ export function resolvePelletComplementaryEmission(declaration: PelletComplement
   readonly shares: { readonly stove: number; readonly electricB: number; readonly electricBath: number; readonly electricO?: number };
   readonly areas: { readonly A: number; readonly B: number; readonly bath: number; readonly O?: number };
 } {
-  const input = capturePelletOwnData(declaration, 'pelletHeatingInstallation.emitter');
+  const input = captureOwnData(declaration, 'pelletHeatingInstallation.emitter');
   const extended = input.roomCoverage === 'COMPLETE_ACTUAL_ROOMS';
   record(input, ['kind', 'groupId', 'groupAreaM2', 'levelId', 'rooms', 'connections', 'roomCoverage',
     'generationScope', 'programming', 'distribution', 'stove', 'electricB', 'electricBath', 'source',

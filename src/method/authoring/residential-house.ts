@@ -1,5 +1,5 @@
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
-import { captureGasOwnData } from '../simulation/gas-radiator-heating.js';
+import { captureOwnData } from '../core/own-data.js';
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialResult, type CompactAuthoringRefusalCode, type CompactOneStoreyGeometry, type CompactTwoStoreyGeometry, type CompactOccupiedGableGeometry, type CompactOneLevelOccupiedGableGeometry, type CompactOrdinaryRoofSlope } from './compact-residential.js';
 import { deriveResidentialHouseGeometry, HouseGeometryError, type ResidentialHouseGeometry,
   type DerivedResidentialHouseGeometry, type HouseGeometryIssue, type HouseJunction, type PhysicalResidentialHouseGeometry, type PartialUpperStoreyHouseGeometry } from './residential-house-geometry.js';
@@ -123,7 +123,7 @@ export interface ResidentialHousePreparationInput {
     attic?: PhysicalHouseAtticDeclaration; ceiling?: HouseDeclarationSource & { uValue: number } };
 }
 export function prepareResidentialHouse(input: ResidentialHousePreparationInput): PreparedHouseAssembly {
-  try { input = captureGasOwnData(input, 'houseRequest'); }
+  try { input = captureOwnData(input, 'houseRequest'); }
   catch (error) { throw new HouseGeometryError({ code: 'INVALID_GEOMETRY', inputPath: 'houseRequest', componentId: 'house', message: String(error) }); }
   const derived = deriveResidentialHouseGeometry(input.house);
   function fail(code: HouseGeometryIssue['code'], path: string, id: string, message: string): never {
@@ -352,7 +352,7 @@ export function prepareResidentialHouse(input: ResidentialHousePreparationInput)
 /** Use the drawing's physical dimensions in the compact envelope and installation assembly. */
 export function authorResidentialHouse(input: ExpertResidentialHouseInput | ExpertPartialUpperStoreyInput | ExpertPitchedHouseInput, weather: ResidentialEvaluationWeather): ExpertResidentialHouseResult {
   try {
-    try { input = captureGasOwnData(input, 'houseRequest'); }
+    try { input = captureOwnData(input, 'houseRequest'); }
     catch (error) { throw new HouseGeometryError({ code: 'INVALID_GEOMETRY', inputPath: 'houseRequest', componentId: 'house', message: String(error) }); }
     const physicalHouse = prepareResidentialHouse(input);
     // REQ-084/085. Check the floor areas in the drawing. Compact validation checks
