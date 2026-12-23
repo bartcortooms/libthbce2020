@@ -344,6 +344,34 @@ describe('Nothing changes or misleads unannounced', () => {
   )
 })
 
+describe('Before the picture is ready', () => {
+  it(
+    'the tabs show the figures that are known, and the page says that the picture is the previous one',
+    { timeout: 60000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[3])
+      await page.locator('[data-key="set-wall"]').click()
+      const values = () => page.locator('.tabValue b').allInnerTexts(),
+        own = await values(),
+        choice = page.locator('.choose .option').first(),
+        promised = await choice.locator('.cell').allInnerTexts()
+      await choice.click()
+      expect(await page.evaluate(() => document.body.dataset.stale)).toBe('true')
+      const shown = await values()
+      expect(shown).not.toEqual(own)
+      expect(shown.map(value => value.replace(/\s/g, ''))).toEqual(promised.map(value => value.replace(/\s/g, '')))
+      expect(await page.locator('#busy').innerText()).toContain('l’image est encore celle d’avant')
+      expect(await page.locator('.tab em').count()).toBeGreaterThan(0)
+      const line = await page.locator('h1').innerText()
+      await calculated(page)
+      expect(await values()).toEqual(shown)
+      expect(await page.locator('h1').innerText()).toBe(line)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+})
+
 describe('At the edges', () => {
   it('just wide enough for the settings column, the picture is the wide one', { timeout: 60000 }, async () => {
     const { page, close } = await visit([1181, 900])

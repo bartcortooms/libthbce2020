@@ -3,6 +3,7 @@ import { h, el, fill } from './dom.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import {
   state,
+  ahead,
   go,
   change,
   undoAll,
@@ -76,8 +77,10 @@ export function renderTop() {
 /** Figures of the house on screen. Before the first year is there, those calculated with the page, if this is that house. */
 const current = () => {
   const run = shown()
-  return run ? figuresOf(run.report) : figuresFor(state.inputs, state.files)
+  return ahead() ?? (run ? figuresOf(run.report) : figuresFor(state.inputs, state.files))
 }
+/** The settings of the house that the figures belong to. */
+const subject = () => (ahead() ? state : (shown() ?? state)).inputs
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
@@ -99,7 +102,7 @@ function title(item: Figures | undefined) {
     who = guest ? L('la maison tout électrique', 'the all-electric house') : L('cette maison', 'this house'),
     all = over.length === judged.length,
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  const inputs = (shown() ?? state).inputs
+  const inputs = subject()
   if (!judged.length) {
     const file = ofStudy(inputs)
     if (file?.bbio !== undefined)
@@ -136,7 +139,7 @@ function title(item: Figures | undefined) {
     : words[0].toUpperCase() + words.slice(1)
 }
 function about() {
-  const { inputs } = shown() ?? state,
+  const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
@@ -389,7 +392,7 @@ function gauge(key: Figure, item: Figures, before: Figures | undefined) {
 function standing(key: Figure, item: Figures) {
   const { key: by, value, limit, over } = tightest(item, key) as Nearest & { value: number },
     { unit } = names()[key],
-    shell = (shown() ?? state).inputs.example === 'shell'
+    shell = subject().example === 'shell'
   if (limit === undefined)
     return h(
       'span.standing',
@@ -450,7 +453,8 @@ function miniature() {
 export function renderTabs() {
   const item = current(),
     run = shown(),
-    before = reference() && figuresOf(reference()!.report),
+    was = ahead() ? state.before : reference(),
+    before = was && figuresOf(was.report),
     meta = names(),
     order: Tab[] = [...mains, 'what']
   const tab = (key: Tab, ...inside: Child[]) =>

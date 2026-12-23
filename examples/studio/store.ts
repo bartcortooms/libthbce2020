@@ -4,6 +4,7 @@ import { defaults } from './model.ts'
 import { changesBetween } from './changes.ts'
 import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
+import { figuresFor, yieldRanking } from './results.ts'
 import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
 import type { Part } from './worker.ts'
 import type {
@@ -68,6 +69,15 @@ export const draw = () => emit('draw')
 export const shown = () => (state.side === 'before' && state.before ? state.before : state.run)
 export const reference = () =>
   state.before && state.run && state.before !== state.run && state.side !== 'before' ? state.before : undefined
+/**
+ * The figures of the next house, when they are known before its year is calculated again: the tabs show them while the
+ * picture is still that of the house before. A question keeps them for its answer.
+ */
+export function ahead() {
+  if (!state.busy || !state.run || state.asked?.stage === 'run' || state.asked?.guest) return
+  const figures = figuresFor(state.inputs, state.files)
+  return figures?.values.bbio === undefined ? undefined : figures
+}
 export const changes = () => (state.before ? changesBetween(state.before.inputs, state.inputs) : [])
 
 // ---- The year of the house on screen
@@ -96,10 +106,11 @@ listen({
   }
 })
 function calculate(inputs: Inputs, then: (run: Run) => void, part?: Part) {
-  halt()
   state.error = state.notice = ''
+  yieldRanking()
   const known = recall(inputs)
   if (known) {
+    halt()
     state.busy = false
     return then(known)
   }

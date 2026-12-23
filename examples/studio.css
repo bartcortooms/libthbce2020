@@ -149,7 +149,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #busy progress { position: absolute; inset: auto 0 0; width: 100%; height: 3px; border-radius: 0; }
 #image, #year, #tabs, #numbers { transition: opacity .25s; }
 [data-stale="true"] #image:not(:has(.asked)), [data-stale="true"] #image > :not(:has(.asked), .asked), [data-stale="true"] #year, [data-stale="true"] #numbers { opacity: .45; }
-[data-stale="true"] .tab > :not(.tabName) { opacity: .45; }
+[data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .tab.what > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 780px; margin-top: 3px; line-height: 1.4; }
