@@ -397,8 +397,13 @@ class Component:
         for rule in self.data.get('domain') or []:
             attempt('domain', lambda r=rule: unit_of(r['require'], units, self.scope, r.get('per')))
         for prop in self.data.get('properties') or []:
-            if 'zero' in prop:
-                attempt(f'property {prop["name"]}', lambda p=prop: unit_of(p['zero'], units, self.scope, p.get('per')))
+            for part in ('zero', 'true', 'when'):
+                if part in prop:
+                    attempt(f'property {prop["name"]}', lambda p=prop, k=part: unit_of(p[k], units, self.scope, p.get('per')))
+            for part in ('shift', 'scale'):
+                for name in (prop.get(part) or {}).get('of', []):
+                    if name not in units:
+                        faults.append(f'{self.id}: property {prop["name"]} moves unknown {name}')
         used = set().union(*(names(parse(i.get('is') or i['zero'])) for o in variants for i in self.equations(o).values()),
                            *(names(parse(i['is'])) for i in self.scope.functions.values()),
                            *(names(parse(r['require'])) for r in self.data.get('domain') or []),

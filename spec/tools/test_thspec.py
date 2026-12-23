@@ -25,7 +25,7 @@ equations:
   rise: { unit: K, eq: '3', page: 1, zero: 'P - loss(total, rise)', between: [0 * P / g, P / g], because: one }
 outputs: [H, total, rise]
 domain: [{ require: U > 0, per: wall, because: x }, { require: P >= 0, because: x }]
-properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, true: total >= max_over(wall, H), when: count(wall) > 0 }]
+properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, true: 'total >= max_over(wall, H)', when: count(wall) > 0 }]
 accuracy: { absolute: '1e-9', basis: x }
 """
 GIVEN = {'kind': 'heavy', 'U': ['0.1', '0.3'], 'A': [10, 20], 'P': 100}
@@ -61,6 +61,7 @@ class Tool(unittest.TestCase):
         self.assertTrue(any('sum_over' in f for f in toy(a=('sum_over(wall, H)', 'H')).check()))
         self.assertTrue(any('before it is known' in f for f in toy(a=('is: U * A', 'is: U * A + 0 * total')).check()))
         self.assertTrue(any('cites neither' in f for f in toy(a=("eq: '2', page: 1, ", '')).check()))
+        self.assertTrue(any('property size' in f for f in toy(a=('total >= max', 'nothing >= max')).check()))
         self.assertTrue(any('units differ' in f for f in toy(a=('loss(total, rise)', 'loss(rise, total)')).check()))
 
     def test_units_carry_their_scale(self):
