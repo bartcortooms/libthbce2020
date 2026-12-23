@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 15 |
-| Contradictions | Two places in the text disagree | 47 |
-| Gaps | The text does not say what to do, or leaves something undefined | 37 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 11 |
+| Contradictions | Two places in the text disagree | 52 |
+| Gaps | The text does not say what to do, or leaves something undefined | 43 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 12 |
 
 ## Errors
 
@@ -545,6 +545,61 @@ In 2012: Eqs. 449 and 450, pp. 331–332, and Table 49, p. 330, print the same.
 
 Status: No official answer known. The choice does not change any heat flow or conductance.
 
+### Do fins and overhangs apply to every outer wall of a buffer space, or only to its glazing?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `buffer-space-walls` · §3.2.1, p. 34, against §3.2.3.11, p. 42, and §3.2.3.12, p. 44
+
+- `every-wall` **(chosen)**: Pages 42 and 44 name the walls of a buffer space without more.
+- `glazing-only`: Page 34 names only the glazed ones. Give depths of 0 for the opaque ones. The formulas are the same.
+
+In 2012: The same difference, p. 43 against pp. 50 and 52.
+
+Status: No official answer known.
+
+### Do the near masks shade the whole surface, or only the part that has a blind?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `whole-surface-or-part` · Figures 7 and 8, pp. 42 and 44, and §3.2.3.16, pp. 50–51, against Eqs. 19 to 21 and Table 2, p. 35
+
+- `whole-surface` **(chosen)**: One factor for the whole surface, from its full width l_p and height h_p.
+- `two-parts`: One factor for the part with a blind (hp1 in Figure 8) and one for the rest (hp2). The figures draw the two parts, and p. 50 speaks of the protected part. No equation or list of inputs has hp1 or hp2, so this option cannot be calculated here.
+
+In 2012: The same figures, pp. 50 and 52, the same words, p. 56, and the same formulas.
+
+Status: No official answer known.
+
+### How much diffuse light does an overhang leave?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `share-of-the-sky-under-an-overhang` · Eq. 21, p. 46, against Eq. 9, p. 40
+
+- `share-of-the-angle` **(chosen)**: As printed, the share is the angle θg divided by 90°.
+- `share-of-the-view`: The share of the light of an even sky that reaches the centre of the surface under an endless overhang is the sine of that angle. It is larger. At 45° it is 0.71 and not 0.50.
+
+In 2012: Eq. 15, p. 53, is the same.
+
+Status: No official answer known. Two editions print it.
+
+### Can a surface have several masks of one kind?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `seven-masks` · Table 2, p. 36, against pp. 34, 39 and 50
+
+- `any-list` **(chosen)**: The list of masks can name a kind more than once, and the factors of all of them multiply. This component takes one of each kind. Run it again on its own results for the others.
+- `one-of-each`: Pages 34 and 39 count six types and page 50 names six. Refuse a second mask of the same kind. The formulas are the same.
+
+In 2012: The same maximum of seven, p. 45, and the same six names, p. 56.
+
+Status: No official answer known.
+
+### Which azimuths does the calculation accept?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `range-of-the-azimuths` · Table 2, p. 35, against §3.2.3, p. 39, and §5.14.3.4.1, p. 278
+
+- `any-way-of-counting` **(chosen)**: Accept −180 to 360 degrees for the surface and any azimuth for the sun.
+- `table-only`: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+
+In 2012: Table 1, p. 39, prints −π and +π as the limits for the sun, and Table 2, p. 44, 0 to 360 degrees for the surface.
+
+Status: No official answer known. The choice changes no result that both options give.
+
 ### What is the corrected height of the sun when it is behind a window?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `sun-behind-a-window` · Eq. 6, p. 40, against Eq. 4, p. 40
@@ -1042,6 +1097,73 @@ In 2012: Page 336 prints the same value 0 and the same sentence, and nothing for
 
 Status: No official answer known.
 
+### What is dhg, the distance that Eq. 20 takes off the shadow of the overhang?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `undefined-distance-of-the-overhang` · Eq. 20, p. 44, against Figure 8, p. 44, Table 2, p. 36, and Eq. 21, p. 46
+
+- `height-of-the-overhang-above-the-surface` **(chosen)**: dhg is dhp, the distance between the surface and the overhang.
+- `distance-of-the-left-fin`: dhg is dpg, because g stands for left elsewhere.
+- `zero`: Take off nothing, as if the overhang touched the surface.
+
+In 2012: Eq. 14, p. 52, prints dhp at this place. The letter changed in 2020.
+
+Status: No official answer known for 2020. The previous official text prints dhp.
+
+### Which direction does alpha give for a distant plane beside a horizontal surface?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `direction-of-a-mask-beside-a-flat-surface` · Table 2, p. 35, with Eq. 22, p. 47
+
+- `towards-the-mask` **(chosen)**: The direction in which one sees the mask from the surface. A building south of a flat roof has alpha = 0.
+- `the-side-that-the-mask-shows`: The direction that the mask itself faces. The same building shows the roof its north side and has alpha = 180.
+
+In 2012: The same words in Table 2, p. 44, and the same equation (Eq. 16, p. 54).
+
+Status: No official answer known.
+
+### What if a distant plane stands in another direction than the surface faces?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `mask-in-another-direction` · Eq. 22, p. 47, with Table 2, p. 35
+
+- `direction-of-the-surface` **(chosen)**: As printed, the plane always stands in front of the surface, square to alpha. It shades only when the sun is on that side.
+- `direction-of-the-mask`: Use the direction of the mask in phi_E for every slope. A building behind the ridge could then shade a sloping roof. The text has no input for this direction unless the surface is horizontal, so this option cannot be calculated here.
+
+In 2012: Table 2, p. 44, and Eq. 16, p. 54, are the same.
+
+Status: No official answer known.
+
+### Is the surface lit when the ray over the distant plane meets its centre exactly?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `ray-through-the-centre` · Eq. 22, p. 47
+
+- `in-the-sun` **(chosen)**: The text prints only dhE > hpE (1) and dhE < hpE (0). Leave the factor at 1 when neither holds.
+- `in-the-shade`: Count equality as shade.
+
+In 2012: Eq. 16, p. 54, has the same gap, p. 47 the same start at 1, and p. 55 the same rule for sectors.
+
+Status: No official answer known.
+
+### Is the total on a horizontal surface taken with or without its masks?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `total-on-a-horizontal-surface` · Eq. 26, p. 51, against Table 2, p. 37
+
+- `with-masks` **(chosen)**: Add the three irradiances after shading, those with a star. Each horizontal surface then has its own total.
+- `without-masks`: One value for the whole site, before any shading.
+
+In 2012: Page 57 has no such equation.
+
+Status: No official answer known.
+
+### What happens when the weather gives a sun below the horizon?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `sun-below-the-horizon` · Eqs. 20 and 22, pp. 44 and 47, against Table 1, p. 28
+
+- `only-without-direct-sunlight` **(chosen)**: Calculate with a negative height if the direct irradiance and illuminance are 0, and refuse the hour if they are not.
+- `refuse`: Table 1 gives 0 as the minimum height. Refuse every negative one, so that the weather must give 0 at night.
+
+In 2012: Table 1, p. 39, has the same minimum, and Eqs. 14 and 16, pp. 52 and 54, have no test either.
+
+Status: No official answer known.
+
 ### At which moment of the hour does the position of the sun hold?
 
 [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `moment-of-the-sun-position` · Table 1, pp. 28–29
@@ -1193,6 +1315,17 @@ Status: Confirmed by the ministry's Th-Bat rules of 29 April 2026, p. 309.
 In 2012: Eq. 450, p. 332, prints the same conditions in the same order.
 
 Status: No official answer known.
+
+### Is the left fin on the left of somebody outdoors who looks at the surface, or of somebody indoors who looks out?
+
+[Shading of a surface by masks](components/shading-by-masks.yaml), `which-side-is-left` · §3.2.3.11 and Figure 7, p. 42, with Eq. 19
+
+- `seen-from-outdoors` **(chosen)**: The left fin of a wall that faces south stands to the west and shades it in the afternoon.
+- `seen-from-indoors`: The left fin of that wall stands to the east. The two fins change places.
+
+In 2012: Eq. 13, p. 51, and Figure 1, p. 50, are the same.
+
+Status: No official answer known. It follows from the signs in the equation.
 
 ### Does "*l" after a name multiply by the length?
 
