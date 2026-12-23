@@ -97,6 +97,21 @@ function scrollFor(place: string, setting: string, at: number) {
   return to
 }
 
+let answered = ''
+/** The answer takes room from the choices above it: the one that was just taken comes out from under it, once. */
+function keepChoiceInSight(box: Element) {
+  const { trial } = state,
+    now = trial ? JSON.stringify([trial.setting, trial.to, trial.stage]) : ''
+  if (now === answered) return
+  answered = now
+  const choice = trial && box.querySelector('.option[aria-checked="true"]')
+  if (!choice) return
+  const { top, bottom } = choice.getBoundingClientRect(),
+    room = box.getBoundingClientRect()
+  if (bottom > room.bottom) box.scrollTop += Math.min(bottom - room.bottom + 6, top - room.top)
+  else if (top < room.top) box.scrollTop -= room.top - top + 6
+}
+
 /** What is seen is calculated first. The list of a computer is always there; that of a phone is likely to be asked for. */
 function ask(setting: Offered | 'own' | '') {
   if (!state.run) return
@@ -141,6 +156,7 @@ export function renderSide() {
   attend()
   const shown = over === answer && state.trial && [state.trial.stage === 'ask', state.trial.to]
   scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
+  if (!small) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
   renderFoot()
   ask(setting)
