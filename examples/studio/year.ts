@@ -8,12 +8,11 @@ import { jumps } from './jumps.ts'
 import { warmDays } from './lanes.ts'
 import { segment } from './picture-words.ts'
 import { replay } from './replay.ts'
-import { isNarrow } from './screen.ts'
+import { isNarrow, phone, slim } from './screen.ts'
 import { daysOf, legal, windowOf } from './tools.ts'
 import type { Figure, HeatRun, Near, Run, ShownRun, State } from './types.ts'
 
-/** `redraw` draws the page part again once a replay ends. */
-export function renderYear(redraw: () => void, run?: Run, before?: ShownRun) {
+export function renderYear(run?: Run, before?: ShownRun) {
   const root = el('year')
   root.hidden = state.fig === 'what' || !run || !available(run, state.fig)
   if (root.hidden) return root.replaceChildren()
@@ -31,16 +30,18 @@ export function renderYear(redraw: () => void, run?: Run, before?: ShownRun) {
   const layers = layersOf(fig, run!)
   if (state.layer && !layers.some(([key]) => key === state.layer)) state.layer = ''
   const actions = [
-    near === 0
+    near === 0 || slim()
       ? jumps(run!).map(([label, at]) =>
           h(
             'button.chip',
             {
               type: 'button',
               title: stamp(at),
+              'aria-pressed': near ? String(hour === at) : undefined,
               onclick: () => {
-                go({ near: 1, hour: at })
-                el('image').scrollIntoView({ block: 'nearest' })
+                go({ near: near || 1, hour: at })
+                if (phone()) el('tabs').scrollIntoView({ block: 'start' })
+                else el('image').scrollIntoView({ block: 'nearest' })
               }
             },
             label
@@ -60,7 +61,7 @@ export function renderYear(redraw: () => void, run?: Run, before?: ShownRun) {
     near === 0
       ? h(
           'button#replay.play',
-          { type: 'button', onclick: () => replay(strip, redraw) },
+          { type: 'button', onclick: () => replay(strip) },
           h('i', '▶'),
           L('Voir l’année s’additionner', 'Watch the year add up')
         )
