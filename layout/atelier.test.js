@@ -194,7 +194,7 @@ describe('The page keeps still', () => {
     await page.locator('#foot button').nth(1).click()
     await choose(page, 'wall', 3)
     const { bottom, sheet, start } = await page.evaluate(() => {
-      const picture = document.querySelector('#image .frame > svg').getBoundingClientRect()
+      const picture = document.querySelector('#image .frame > :first-child').getBoundingClientRect()
       return {
         start: picture.top,
         bottom: picture.bottom,
@@ -758,7 +758,7 @@ const words = page =>
   page.evaluate(() => {
     const sizes = new Set(),
       faults = []
-    for (const svg of document.querySelectorAll('#image .frame > svg')) {
+    for (const svg of document.querySelectorAll('#image .frame > svg, #image .half > svg')) {
       const frame = svg.getBoundingClientRect(),
         scale = frame.width / svg.viewBox.baseVal.width,
         texts = [...svg.querySelectorAll('text')].filter(node => node.textContent.trim() && !node.closest('.house3d'))
@@ -817,7 +817,7 @@ describe('The top of a phone', () => {
         await page.locator('#tab-' + figure).click()
         await page.evaluate(() => scrollTo(0, 0))
         const { bottom, bar, strip } = await page.evaluate(() => ({
-          bottom: document.querySelector('#image .frame > svg').getBoundingClientRect().bottom,
+          bottom: document.querySelector('#image .frame > :first-child').getBoundingClientRect().bottom,
           bar: document.querySelector('#foot').getBoundingClientRect().top,
           strip: document.querySelector('.strip').getBoundingClientRect().top
         }))
@@ -1082,7 +1082,8 @@ describe('A changed figure', () => {
     await pickSetting(page, true, 'wall', 0)
     for (const part of ['Air', 'Murs', 'Sol']) {
       const label = page.locator('#image .name', { has: page.getByText(part, { exact: true }) })
-      expect(await label.locator('.change').count(), part).toBe(1)
+      // Once in winter, once in summer.
+      expect(await label.locator('.change').count(), part).toBe(2)
     }
     await close()
   })
@@ -1106,26 +1107,66 @@ describe('A changed figure', () => {
 })
 
 describe('One scale, and what it says', () => {
-  /** The thickness of the band of the sun through the windows. */
-  const sun = page =>
-    page
-      .locator('#image [data-part="sun"] path')
-      .first()
-      .evaluate(node => node.getBBox().height)
+  /** What is drawn of the sun through the windows, in kWh, and the thickness of its band in pixels. */
+  const sun = (page, season = '') =>
+    page.evaluate(where => {
+      const picture = document.querySelector('#image ' + where),
+        [x, y] = picture
+          .querySelector('.stream[data-part="sun"] path')
+          .getAttribute('d')
+          .match(/L([\d.]+) ([\d.]+)C.+ ([\d.]+) ([\d.]+)Z$/)
+          .slice(3),
+        [, x0, y0] = /M([\d.]+) ([\d.]+)/.exec(
+          picture.querySelector('.stream[data-part="sun"] path').getAttribute('d')
+        ),
+        words = picture.querySelector('.name[data-part="sun"] .val').firstChild.textContent
+      return { thick: Math.hypot(x - x0, y - y0), kwh: Number(words.replace(/\D/g, '')) }
+    }, season)
   it(
-    'draws the sun of a season thinner than that of the year, and says that a month is wider',
+    'draws winter, summer and each alone at one thickness per kWh, and says that a month is wider',
     { timeout: 60000 },
     async () => {
       const { page, close } = await visit(widths[3])
-      const year = await sun(page)
+      const winter = await sun(page, '.winter'),
+        summer = await sun(page, '.summer'),
+        each = winter.thick / winter.kwh
+      expect(winter.kwh).toBeGreaterThan(1000)
+      expect(Math.abs(summer.thick / summer.kwh / each - 1)).toBeLessThan(0.01)
       await page.getByRole('button', { name: 'Été', exact: true }).click()
-      expect(await sun(page)).toBeLessThan(year * 0.75)
+      const alone = await sun(page)
+      expect(alone.kwh).toBe(summer.kwh)
+      expect(Math.abs(alone.thick / alone.kwh / each - 1)).toBeLessThan(0.01)
       expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
       await page.locator('.months button').first().click()
-      expect(await page.locator('.turnHint').innerText()).toMatch(/bandes \d+ fois plus larges que pour l’année/)
+      expect(await page.locator('.turnHint').innerText()).toMatch(/bandes \d+ fois plus larges que pour une saison/)
       await close()
     }
   )
+  it('shows both seasons whole on a phone, and says what neither covers', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[0])
+    const { winter, summer, foot } = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect()
+      return { winter: box('.half.winter'), summer: box('.half.summer'), foot: box('#foot') }
+    })
+    expect(winter.top).toBeGreaterThan(0)
+    expect(summer.bottom).toBeLessThanOrEqual(foot.top)
+    expect(winter.width).toBe(summer.width)
+    expect(await page.locator('.flowLead').innerText()).toMatch(/Mai, entre les deux, ajoute \d+ kWh de froid/)
+    await close()
+  })
+  it('points at the same part in both seasons, and turns the house in both', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('.winter .stream[data-part="sun"]').hover()
+    expect(await page.locator('.summer .stream[data-part="sun"]').getAttribute('class')).toContain('on')
+    const roof = () =>
+        page.locator('.house3d [data-id="roof"] path').evaluateAll(nodes => nodes.map(node => node.getAttribute('d'))),
+      before = await roof()
+    await page.locator('.winter .house3d').press('ArrowRight')
+    const after = await roof()
+    expect(after).not.toEqual(before)
+    expect(after.slice(0, after.length / 2)).toEqual(after.slice(after.length / 2))
+    await close()
+  })
   it('keeps what the drawing says of itself off its words', { timeout: 60000 }, async () => {
     for (const size of [[1181, 800], ...desktop])
       for (const language of ['fr', 'en']) {

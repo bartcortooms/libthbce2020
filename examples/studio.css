@@ -206,7 +206,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .asked { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 26px; align-content: start; min-height: 126px; margin: -12px -22px 0 -20px; padding: 8px 22px 8px 20px; background: var(--tint); border-bottom: 1px solid var(--rule); }
 /* The question keeps its title in sight while the year is calculated: the strip over it is reduced to its progress. */
 #stage:has(.asked) #busy:not(.still) { padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; } #stage:has(.asked) #busy:not(.still) > :not(progress) { display: none; }
-.whatIf { position: relative; z-index: 1; } div:has(> .whatIf) + .frame { margin-top: -10px; } div:has(> .whatIf) + .frame:has(> .season) { margin-top: 8px; }
+.whatIf { position: relative; z-index: 1; } div:has(> .whatIf) + .frame { margin-top: -10px; } div:has(> .whatIf) + .frame:has(> .season, > .halves) { margin-top: 8px; }
 .asked + .stageHead { margin-top: 12px; }
 .asked h2 { font: 620 20px/1.25 var(--text); align-self: center; } .asked h2:focus { outline: none; }
 .asked h2 small { font: 400 14px var(--ui); color: var(--soft); margin-left: 8px; white-space: nowrap; }
@@ -230,6 +230,18 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 svg text { font: 13px var(--ui); fill: var(--ink); }
 .flow .word { font-size: 14.5px; font-weight: 600; }
 .val { font-size: 13px; fill: var(--soft); }
+.flow.small .word { font-size: 13px; } .flow.small :is(.val, .change) { font-size: 12.5px; }
+/* Winter beside summer: two columns across the page, two rows on a phone, one scale. */
+.halves { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.half { margin: 0; position: relative; border-radius: 6px; } .half.winter { background: var(--in-winter); } .half.summer { background: var(--in-summer); }
+.half > svg { display: block; width: 100%; height: auto; }
+.half figcaption { display: flex; align-items: baseline; gap: 8px; height: 26px; padding: 5px 10px 0; font-size: 12.5px; color: var(--soft); }
+.half figcaption b { font: 620 17px/1.2 var(--text); color: var(--ink); }
+.halves.rows { grid-template-columns: 1fr; gap: 6px; }
+.rows figcaption { position: absolute; inset: 0 auto auto 0; display: block; height: auto; padding: 5px 0 0 8px; font-size: 12px; line-height: 1.25; } .rows figcaption b { display: block; }
+.rows .compass { display: none; }
+.legend:is(.halves + *) { position: static; margin-top: 6px; }
+.stageHead h2 b { font-weight: inherit; white-space: nowrap; } .stageHead h2 .hot { color: var(--heating); } .stageHead h2 .cold { color: var(--cooling); }
 .flow .faint .word { font-weight: 500; fill: var(--soft); font-size: 13px; }
 .flow .name.strong .word { font-weight: 700; }
 .flow .name.strong .val { fill: var(--ink); font-weight: 600; }
@@ -616,7 +628,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .pop > .readings { position: static; width: auto; max-width: none; flex-flow: row wrap; border: 0; box-shadow: none; background: none; padding: 5px 0; }
   /* While a setting is chosen the house stays whole above the choices: its title and tools step aside. */
   [data-sheet="house"] #top, [data-sheet="house"] #verdict, [data-sheet="house"] .stageHead, [data-sheet="house"] .whatIf, [data-sheet="house"] :is(.asked, .askedRest), [data-sheet="house"] .tab .standing { display: none; } [data-sheet="house"] .tab { padding-bottom: 3px; } [data-sheet="house"] .strip { position: static; }
-  [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); }
+  [data-sheet="house"] #aside { height: 44dvh; } [data-sheet="house"] #image .frame > svg { max-height: calc(56dvh - 112px); } [data-sheet="house"] .half > svg { max-height: calc(28dvh - 60px); }
   .bandHead { border-top: 1px solid var(--rule); margin: 8px -14px 5px; padding: 8px 14px 0; }
   .strip { position: sticky; bottom: 52px; z-index: 5; background: var(--paper); margin: 0 -14px; padding: 5px 14px 2px; border-top: 1px solid var(--rule); }
   /* A whole year is drawn to fit above the bar: nothing may lie over it. */

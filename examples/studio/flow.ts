@@ -1,5 +1,6 @@
 // The heat balance drawn on the house itself: what comes in on one side, what leaves on the other, every band
-// on one scale. The needs that Bbio counts are strong, everything the house does by itself is pale.
+// on one scale. The needs that Bbio counts are strong, everything the house does by itself is pale. The same drawing
+// stands across the page, upright in half of it or lying in a row: see `Form`.
 import { inspectDrawing } from '../../dist/index.js'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
@@ -8,7 +9,6 @@ import { drawHouse } from './house3d.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
-import { within } from './screen.ts'
 import { animate, ease, spread, text } from './tools.ts'
 import type { NeedRun, Run } from './types.ts'
 import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
@@ -18,6 +18,8 @@ import type { Colour } from './color.ts'
 import type { Offered } from './options.ts'
 
 type Side = 'left' | 'right'
+/** Across the whole width, upright in a column with the heat falling through it, or lying low with short words. */
+export type Form = 'wide' | 'upright' | 'row'
 /** What crosses a side of the house in kWh, and its place across the picture: beside the house and against it. */
 interface Stream {
   id: Path
@@ -127,41 +129,73 @@ const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
   ...(open ? { air: L('Air et ouvertures', 'Air and openings') } : {})
 })
 
-let azimuth = -34
+let azimuth = -34,
+  drawn = 0
+/** How thick the heat of the fullest season is drawn, in pixels. */
+export const thickness = (height: number) => height * 0.494
 export function flowPicture({
   W,
+  H,
+  form,
   narrow,
+  full,
+  name,
   onPick,
-  canPick
+  canPick,
+  onLight,
+  onTurn
 }: {
-  /** The width there is. Words and columns of words keep their size, the house and the bands take the rest. */
+  /** The room there is. Words and columns of words keep their size, the house and the bands take the rest. */
   W: number
+  H: number
+  form: Form
+  /** The picture stands on a phone: its words are a little smaller. */
   narrow: boolean
+  /** The thickness of all the heat of the fullest season: two pictures with the same one share their scale. */
+  full: number
+  /** What the picture shows, for who cannot see it. */
+  name: string
   onPick: (key: Offered) => void
   canPick: (key: Offered | undefined) => boolean
+  /** Tells the picture beside this one which part is pointed at, and how the house was turned. */
+  onLight?: (part: Path | undefined) => void
+  onTurn?: (azimuth: number) => void
 }) {
-  const tight = !narrow && W < 960,
-    H = Math.round(narrow ? 362 + within(0, (W - 400) * 0.3, 50) : within(324, W * 0.3236, 460)),
-    across = narrow ? W : H
-  const svg = s('svg.flow', { viewBox: `0 0 ${W} ${H}`, role: 'group', style: { 'max-width': W + 'px' } })
-  const pt = (a: number, c: number) => (narrow ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
-  const from = narrow ? 50 : tight ? 190 : 218,
-    to = narrow ? H - 71 : W - (tight ? 204 : 234),
-    mid = (from + to) / 2 + (narrow ? 3 : 6),
-    tip = narrow ? 9 : 12
+  const upright = form === 'upright',
+    small = form !== 'wide',
+    tight = !small && W < 960,
+    across = upright ? W : H,
+    // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
+    stepped = narrow || W < 440,
+    ends = `behind${++drawn}`
+  const svg = s('svg.flow' + (small ? '.small' : ''), {
+    viewBox: `0 0 ${W} ${H}`,
+    role: 'group',
+    style: { 'max-width': W + 'px' }
+  })
+  const pt = (a: number, c: number) => (upright ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
+  const from = upright ? 50 : form === 'row' ? 76 : tight ? 190 : 218,
+    to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
+    mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6),
+    tip = small ? 9 : 12
   const bands = s('g'),
     labels = s('g'),
     top = s('g')
   // Behind the house the flows fade out, so a long thin house does not show where they meet.
-  const tall = narrow ? H - 199 : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
+  const tall = upright
+      ? narrow
+        ? H - 199
+        : (to - from) * 0.74
+      : form === 'row'
+        ? Math.min(H * 0.6, (to - from) * 0.46)
+        : Math.min(H * 0.77, (to - from) * 0.66 * 0.659),
     house = {
       width: tall * 1.518,
       height: tall,
-      x: narrow ? (W - tall * 1.518) / 2 : mid - tall * 0.759,
-      y: mid - tall / 2
+      x: upright ? (W - tall * 1.518) / 2 : mid - tall * 0.759,
+      y: upright ? mid - tall / 2 : (H - tall) / 2 + (form === 'row' ? 4 : 11)
     }
-  if (!narrow) house.y = (H - tall) / 2 + 11
-  const reach = tall * (narrow ? 0.28 : 0.35),
+  const reach = tall * (upright ? 0.28 : 0.35),
     stop0 = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
     near = mid - reach,
     far = mid + reach
@@ -171,12 +205,12 @@ export function flowPicture({
       s(
         'linearGradient',
         {
-          id: 'meeting',
+          id: ends + 'fade',
           gradientUnits: 'userSpaceOnUse',
-          x1: narrow ? 0 : near,
-          x2: narrow ? 0 : far,
-          y1: narrow ? near : 0,
-          y2: narrow ? far : 0
+          x1: upright ? 0 : near,
+          x2: upright ? 0 : far,
+          y1: upright ? near : 0,
+          y2: upright ? far : 0
         },
         stop0(0, true),
         stop0(0.45),
@@ -185,17 +219,18 @@ export function flowPicture({
       ),
       s(
         'mask',
-        { id: 'behind', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H },
-        s('rect', { width: W, height: H, fill: 'url(#meeting)' })
+        { id: ends, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H },
+        s('rect', { width: W, height: H, fill: `url(#${ends}fade)` })
       )
     )
   )
-  bands.setAttribute('mask', 'url(#behind)')
+  bands.setAttribute('mask', `url(#${ends})`)
   svg.append(bands, top, labels)
   let run: NeedRun,
     plan: Plan | undefined,
     months: number[] = [],
     before: Balance | undefined,
+    beside: Balance | undefined,
     current: Balance = {},
     target: Balance = {},
     stop: (() => void) | undefined,
@@ -215,12 +250,12 @@ export function flowPicture({
     drawing = undefined
     if (!plan) {
       // A study without a plan has areas, but nothing says where its walls stand.
-      const [w, tall] = narrow ? [190, 108] : [300, 168],
+      const [w, tall] = small ? [Math.min(190, to - from), Math.min(108, H * 0.5)] : [300, 168],
         x = (W - w) / 2,
-        y = (H - tall) / 2 + (narrow ? 0 : 6)
+        y = (H - tall) / 2 + (small ? 0 : 6)
       top.replaceChildren(
         s('rect.noPlan', { x, y, width: w, height: tall, rx: 6 }),
-        ...(narrow
+        ...(small
           ? [
               L('Cette étude donne des surfaces,', 'This study gives areas,'),
               L('pas de plan : la maison', 'no plan: the house'),
@@ -285,6 +320,7 @@ export function flowPicture({
       onSelect: id => pick(partOf(id)),
       onTurn: next => {
         azimuth = next
+        onTurn?.(next)
       }
     })
     for (const [key, value] of Object.entries(house)) drawing.svg.setAttribute(key, String(value))
@@ -293,48 +329,53 @@ export function flowPicture({
   function light(part?: Path) {
     if (part === lit) return
     lit = part
+    onLight?.(part)
     svg.classList.toggle('lit', Boolean(part))
     svg
       .querySelectorAll<SVGElement>('[data-part]')
       .forEach(node => node.classList.toggle('on', node.dataset.part === part))
   }
   function paint(values: Balance) {
-    const words = tight ? { ...pathNames(false, open()), ...briefNames(open()) } : pathNames(narrow, open()),
+    const words = tight ? { ...pathNames(false, open()), ...briefNames(open()) } : pathNames(small, open()),
       full = pathNames(false, open()),
       sides: Record<Side, Stream[]> = { left: [], right: [] }
     for (const side of ['left', 'right'] as const)
       for (const id of order[side]) {
-        const value = Math.max(0, side === 'left' ? (values[id] ?? 0) : -(values[id] ?? 0))
-        if (value > scale.least)
-          sides[side].push({
-            id,
-            value,
-            size: value * scale.k,
-            room: 0
-          } as Stream)
+        const sign = side === 'left' ? 1 : -1,
+          value = Math.max(0, sign * (values[id] ?? 0)),
+          size = value > scale.least ? value * scale.k : 0,
+          there = sign * (beside?.[id] ?? 0)
+        // What only the picture beside this one shows keeps its place here, so that the two compare part by part.
+        if (size || there > scale.least)
+          sides[side].push({ id, value, size, room: Math.max(size, there * scale.k) } as Stream)
       }
     bands.replaceChildren()
     labels.replaceChildren()
     for (const [side, list] of Object.entries(sides)) {
       const left = side === 'left',
         whole = list.reduce((acc, item) => acc + item.size, 0)
-      if (narrow) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.size + 4)
-      else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.size + 6)
-      let inner = (narrow ? W / 2 : H / 2 + 8) - whole / 2,
-        outer = (across - list.reduce((acc, item) => acc + item.room, 0)) / 2
+      if (upright) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.room + 4)
+      else
+        for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
+      // In a row the name of the season stands over the left column.
+      const low = form === 'row' && left ? 38 : 2
+      let inner = (upright ? W / 2 : H / 2 + (form === 'row' ? 4 : 8)) - whole / 2,
+        outer = Math.max(low, (across - list.reduce((acc, item) => acc + item.room, 0)) / 2)
       for (const item of list) {
         item.at = Math.max(item.room / 2, outer + item.room / 2)
         outer += item.room
         item.inner = inner
         inner += item.size
       }
-      spread(list, 2, across - 2)
-      const close = narrow && list.length > 6
+      spread(list, low, across - 2)
+      const close = upright && stepped && list.length > 6
       list.forEach((item, rank) => {
         const strong = item.id === 'heating' || item.id === 'cooling',
           w = item.size,
           c0 = item.at - w / 2,
           c1 = item.inner
+        // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
+        if (!w && !strong) return
         const [a, b] = left ? [from, mid] : [mid, to],
           [y0, y1] = left ? [c0, c1] : [c1, c0],
           m = a + (b - a) * (left ? 0.5 : 0.62)
@@ -371,19 +412,19 @@ export function flowPicture({
           tooltip(event)
         })
         if (act) node.addEventListener('click', () => pick(item.id))
-        bands.append(node)
+        if (w) bands.append(node)
         const change =
           before && !growing
             ? item.value - (left ? Math.max(0, before[item.id] ?? 0) : Math.max(0, -(before[item.id] ?? 0)))
             : 0
-        const label = s('g.name' + (strong ? '.strong' : ''), { 'data-part': item.id }),
-          value = n(item.value, 0) + (narrow ? '' : ' kWh')
+        const label = s('g.name' + (strong && w ? '.strong' : ''), { 'data-part': item.id }),
+          value = n(item.value, 0) + (small ? '' : ' kWh')
         const entering = left && ['air', 'walls', 'roof', 'floor', 'windows', 'bridges'].includes(item.id),
           leaving = !left && ['sun', 'internal'].includes(item.id)
-        if (narrow) {
-          // When many names share a phone's width, every other one steps up a line.
+        if (upright) {
+          // When many names share a narrow width, every other one steps up a line.
           const x = Math.min(W - 26, Math.max(26, item.at)),
-            y = left ? 14 : H - 45,
+            y = left ? 14 : to + 26,
             up = close && rank % 2 ? (left ? 0 : 13) : 0
           if (!(close && item.size < 3 && rank % 2))
             label.append(
@@ -392,31 +433,37 @@ export function flowPicture({
               Math.abs(change) >= 1 ? text(x, y + 28 + up, signed(change, 0), 'change', 'middle') : ''
             )
         } else {
-          const x = left ? from - 12 : to + 22,
+          const x = left ? from - (small ? 7 : 12) : to + (small ? 14 : 22),
             anchor = left ? 'end' : 'start'
           label.append(
             text(
               x,
               item.at - 2,
-              words[item.id] + (entering ? L(' (entre)', ' (coming in)') : leaving ? L(' (sort)', ' (going out)') : ''),
+              words[item.id] +
+                (small ? '' : entering ? L(' (entre)', ' (coming in)') : leaving ? L(' (sort)', ' (going out)') : ''),
               'word',
               anchor
             ),
             s(
               'text.val',
-              { x, y: item.at + 14, 'text-anchor': anchor },
+              { x, y: item.at + (small ? 11 : 14), 'text-anchor': anchor },
               value,
-              Math.abs(change) >= 1 ? s('tspan.change', { dx: 7 }, signed(change, 0)) : ''
+              Math.abs(change) >= 1 ? s('tspan.change', { dx: small ? 4 : 7 }, signed(change, 0)) : ''
             )
           )
         }
         labels.append(label)
       })
     }
-    const say = (list: Stream[]) => list.map(item => full[item.id] + ' ' + n(item.value, 0) + ' kWh').join(', ')
+    const say = (list: Stream[]) =>
+      list
+        .filter(item => item.size)
+        .map(item => full[item.id] + ' ' + n(item.value, 0) + ' kWh')
+        .join(', ')
     svg.setAttribute(
       'aria-label',
-      L('Bilan de chaleur. Entre : ', 'Heat balance. Comes in: ') +
+      name +
+        L('. Bilan de chaleur. Entre : ', '. Heat balance. Comes in: ') +
         say(sides.left) +
         L('. Sort : ', '. Goes out: ') +
         say(sides.right) +
@@ -435,9 +482,21 @@ export function flowPicture({
 
   return {
     svg,
+    light,
+    /** Turns the house as the one beside it was turned. */
+    face: (next: number) => drawing?.face(next),
     hasPlan: () => Boolean(plan),
-    /** Shows a house over some months. `reference` is the starting house, `others` share its scale. */
-    show(next: NeedRun, nextMonths: number[], reference: NeedRun | undefined, others: NeedRun[] = []) {
+    /**
+     * Shows a house over some months. `reference` is the starting house, `others` share its scale, and `partner` are
+     * the months of the picture beside this one.
+     */
+    show(
+      next: NeedRun,
+      nextMonths: number[],
+      reference: NeedRun | undefined,
+      others: NeedRun[] = [],
+      partner?: number[]
+    ) {
       const sameMonths = String(months) === String(nextMonths),
         oldPlan = plan && JSON.stringify(plan.shape),
         known = Boolean(run)
@@ -451,9 +510,11 @@ export function flowPicture({
           Math.max(1e-6, ...houses.flatMap(item => spans.map(span => incoming(balance(item, span))))),
         darkest = (spans: number[][]) =>
           Math.max(1e-6, ...houses.flatMap(item => spans.flatMap(span => Object.values(density(planOf(item), span)))))
-      // The year and its seasons share one scale, so they compare by eye. A month would be a thread on it: the months
-      // have a wider scale of their own, by a whole number that the picture gives.
-      const seasons = periods().map(([, , list]) => list),
+      // The two seasons share one scale, so they compare by eye. A month would be a thread on it: the months have a
+      // wider scale of their own, by a whole number that the picture gives.
+      const seasons = periods()
+          .filter(([id]) => id !== 'year')
+          .map(([, , list]) => list),
         singles = Array.from({ length: 12 }, (_, month) => [month]),
         alone = months.length === 1,
         total = most(seasons),
@@ -461,12 +522,13 @@ export function flowPicture({
       scale = {
         least: 0.004 * Math.max(...all.map(incoming)),
         sum: Math.max(1e-6, incoming(all[0])),
-        k: ((narrow ? Math.min(210, W * 0.42) : H * 0.494) / total) * wider,
+        k: (full / total) * wider,
         wider
       }
       dens = density(plan, months)
       densMax = darkest(alone ? singles : seasons)
       before = reference ? balance(reference, months) : undefined
+      beside = partner && balance(next, partner)
       target = all[0]
       if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
       else drawing?.repaint()
@@ -482,21 +544,21 @@ export function flowPicture({
         paint(current)
       })
     },
-    /** The year adding up: finished months plus the elapsed share of the running one. */
+    /** The year adding up: finished months plus the elapsed share of the running one, among those of the picture. */
     grow(month: number, share: number) {
       stop?.()
       growing = true
       const done = balance(
           run,
-          Array.from({ length: month }, (_, i) => i)
+          months.filter(item => item < month)
         ),
-        running = balance(run, [month])
+        running = balance(run, months.includes(month) ? [month] : [])
       current = Object.fromEntries(Object.keys(target).map(id => [id, (done[id] ?? 0) + (running[id] ?? 0) * share]))
       paint(current)
     },
     /** What the colours of the house mean: the darkest value, absent when no part can be coloured. */
     top: () => (Object.keys(dens ?? {}).length ? densMax : undefined),
-    /** How many times wider than those of the year the bands are drawn. */
+    /** How many times wider than those of a season the bands are drawn. */
     wider: () => scale.wider
   }
 }

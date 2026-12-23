@@ -36,7 +36,7 @@ export const typicalYear = (run: Run) =>
 export const sentenceCase = (words: string) => words[0].toUpperCase() + words.slice(1)
 
 /** The words over a picture. A question on this figure takes their place over the year, and stands above them when closer. */
-export function head(title: string, lead: string, tools: Child) {
+export function head(title: Child, lead: string, tools: Child) {
   const panel = askedHere() ? questionPanel(state.near ? [] : tools) : undefined
   if (panel && !state.near) return panel
   const words = h('header.stageHead', h('div', h('h2', title), h('p', rich(lead))), h('div.tools', tools))

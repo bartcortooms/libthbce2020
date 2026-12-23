@@ -34,7 +34,8 @@ function inSight() {
   const strip = document.querySelector('.strip')!.getBoundingClientRect(),
     picture = document.querySelector('#image .frame')!.getBoundingClientRect(),
     by = Math.min(strip.bottom + 12 - innerHeight, picture.top - 8)
-  if (by > 0) scrollBy({ top: by, behavior: 'smooth' })
+  // Down to show the year, or back up to a picture that the reader had scrolled past.
+  if (by > 0 || picture.top < 8) scrollBy({ top: by, behavior: 'smooth' })
 }
 
 /** The figure as a sum: the year is swept once, and the picture, the bar and the figure grow with it. */
